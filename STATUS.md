@@ -12,7 +12,7 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### 1 December 2026. Zeros and the ramp sum
 
-*From zeros to ramp sums* now asks how large the oscillation forced by one pair of zeros is before the problem that answers it, and the problem states the consequence for \(\beta>\tfrac12\).  The sections open with their questions, and remarks that repeated the introduction, the Overview or a neighbouring sentence are removed or shortened.
+*From zeros to ramp sums* now asks how large the oscillation forced by one pair of zeros is before the problem that answers it, and the problem states the consequence for \(\beta>\tfrac12\).  The sections open with their questions, and remarks that repeated the introduction, the Overview or a neighbouring sentence are removed or shortened.  The fixed-prime criterion holds for every odd prime \(d\); the condition \(d\equiv7\pmod 8\) enters only with the choice of auxiliary primes.
 
 ### 1 December 2026. Hankel determinants of the lemniscatic sine
 
