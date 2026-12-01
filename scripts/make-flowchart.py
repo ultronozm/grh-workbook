@@ -915,9 +915,8 @@ def render_page(sheets, parts, svg, g):
               " chapter sits above the chapters it builds on.  Hover over a"
               " chapter to pick out its arrows.")
     if side_note:
-        intro += ("  The side series, a model in the function-field setting"
-                  " that the proof does not use, is drawn under the shortest"
-                  " column with dashed boxes.")
+        intro += ("  The optional side sheets appear in dashed boxes below"
+                  " the main columns.")
     overview = overview_sheet(Path(GUIDE).read_text(encoding="utf-8"))
     nav = "Back to the [[file:index.html][index]]."
     if overview:
