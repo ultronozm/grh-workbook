@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 1 December 2026. Asymptotic interfaces between the theorems
+
+The estimates passed from one theorem to the next now state only what their users need.  Theorem B gives a deficit \(O(Db^{-3})\) and \(\#J\,s_R\ll D\log b\); inside its proof the moment and near-isometry errors are single rates \(1+O(b^{-6})\) and \(O(b^{-4})\), the frequency, frame and sieve constants become \(\exp(O(f))\) and \(b^{O(\cdot)}\) bounds, and the numerical coefficient checks are replaced by comparisons with the moment window.  In the short-form chapters the reserves and local losses become \(o(U)\) and \(O(\cdot)\); in the final part the polynomial endpoints become \(x^{O(1)}\), the cutoff \(r^{16}\) becomes \(\max(q_1d,t)\), and Theorem C reads \(DH\le c+2\delta+O(DF)\).  Exact quantities stay exact: the leading coefficient of the target count, the moment window, the summability gaps, the signed main terms and the precision \(2^{-\ell}\).
+
 ### 1 December 2026. Zeros and the ramp sum
 
 *From zeros to ramp sums* now asks how large the oscillation forced by one pair of zeros is before the problem that answers it, and the problem states the consequence for \(\beta>\tfrac12\).  The sections open with their questions, and remarks that repeated the introduction, the Overview or a neighbouring sentence are removed or shortened.  The fixed-prime criterion holds for every odd prime \(d\); the condition \(d\equiv7\pmod 8\) enters only with the choice of auxiliary primes.
