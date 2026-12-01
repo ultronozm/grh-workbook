@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 1 December 2026. Zeros and the ramp sum
+
+*From zeros to ramp sums* now asks how large the oscillation forced by one pair of zeros is before the problem that answers it, and the problem states the consequence for \(\beta>\tfrac12\).  The section on one-sided bounds opens with its question; the remarks on Chebyshev's method and the arithmetic origin of the ramp, which the chapter introduction and the Overview already give, are removed.
+
 ### 1 December 2026. Hankel determinants of the lemniscatic sine
 
 A side sheet proves the upper bound \(c_\chi\le\log(4\pi/\varpi^2)\) proposed in *One CM determinant*.  It compares a Gaussian-factorial denominator with the growth of two entire functions at a sequence of nonzero Hankel determinants.
