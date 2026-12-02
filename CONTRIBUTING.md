@@ -66,6 +66,18 @@ Numbers change when chapters or problems are inserted; tags do not.  As in the S
 - A withdrawn sheet: retire all its tags, add a line for it to `scripts/withdrawn.tsv` (the site keeps a short page at its old URL), and remove it from the index.
 - Preview and CI run the stable-tag checks.  Use `tex-site tags check --since REV` to check against an earlier revision.  The check fails if a tagged label has disappeared without being retired, if a tag or an item is listed twice, or if a committed line was changed or deleted; it warns about untagged items.  A line not yet committed may still be dropped.
 
+## Looking back
+
+Put `\section{Looking back}\label{sec:back}` last among the numbered sections, after the chapter text and any Lean remark, directly before `\section*{Hints}`.  Reserve `sec:back` and `pr:back-*` for this section.  Use distinct words after `pr:back-`, preferably across the workbook as well as within each sheet.  List the chapter's main theorems, propositions or definitions by reference and follow with “Attempt these problems without consulting the chapter.”
+
+Start each problem with one of these tags.
+
+- `\emph{Reconstruct.}` Ask for a proof of a compact result or an outline of a longer proof or construction.  An outline explains what the inputs supply, the order of the steps and where the main term comes from.  Name at most three theorem-level or imported inputs, described in words with the reference in parentheses.  Leave the intermediate problems for the reader to reconstruct and ask for the scale of a bound when its exact constant would require recall.  If exact definitions are needed, say “You may look up the definitions of …”.
+- `\emph{Why this way?}` Ask where the proof uses a choice or hypothesis.
+- `\emph{Vary it.}` Change a hypothesis and end with a question about the proof.  Use `\emph{Extreme case.}` when an endpoint case makes the argument clearer.
+
+Put the hints under `\subsection*{\S\ref{sec:back}}`.  Give each hint as two to four clauses in words that suggest the order of moves.  Omit bare reference lists and references already in the problem.  A toolbox chapter of independent results with no capstone can have one Why or Vary problem and omits Reconstruct.
+
 ## Site infrastructure
 
 The site is built by [tex-site](https://github.com/ultronozm/tex-site), named in `.github/workflows/site.yml`.  Converter fixes, build steps and browser features that another site could use belong in tex-site.  Preview a checkout with `TEX_SITE=PATH-TO-TEX-SITE-CHECKOUT ./preview-site.sh --all`.  The workflow picks up tex-site releases through `@v1`.
