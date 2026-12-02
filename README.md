@@ -14,6 +14,6 @@ CI compiles the sheets in file-name order and then recompiles each sheet that im
 
 `./preview-site.sh [--all] [--port 8000]` builds what the deploy branch would contain into `_site/` with the same engine, from `HEAD` plus uncommitted and new unignored files; it needs a tex-site checkout at the pinned version in `../tex-site` or `$TEX_SITE`.
 
-## Licence
+## License
 
-The sheets and the index are licensed under the Creative Commons Attribution 4.0 International licence (`LICENSE`).
+The sheets and the index are licensed under the Creative Commons Attribution 4.0 International license (`LICENSE`).

@@ -316,7 +316,7 @@ def wrap(text, width_px, max_lines=4):
 
 
 def assign_lanes(intervals):
-    """Greedy interval colouring.  intervals: {key: (lo, hi)}."""
+    """Greedy interval coloring.  intervals: {key: (lo, hi)}."""
     lanes, ends = {}, []
     for key, (lo, hi) in sorted(intervals.items(), key=lambda kv: (kv[1][0], kv[1][1])):
         for i, end in enumerate(ends):

@@ -15,7 +15,7 @@ Escapes, for numbers that refer to another work or are not references:
   * in a .tex file, a comment on the same line,
         % check-numbers: ok (Davenport): Ch.~12; Ch.~17
     allows the listed matches on that line (as printed by this lint);
-    the parenthesised reason is optional, and "% check-numbers: ok"
+    the parenthesized reason is optional, and "% check-numbers: ok"
     without a list allows every match on the line;
   * in an .org file, a comment line "# check-numbers: ok[: ...]" applies
     to the next line.

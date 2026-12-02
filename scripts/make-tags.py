@@ -22,7 +22,7 @@ removed keeps its line, marked retired.
 Usage, from the repository root:
 
   scripts/make-tags.py            tag every untagged chapter, \\section
-                                  and labelled result of the stable
+                                  and labeled result of the stable
                                   Parts (STABLE below), appending lines
                                   to tags.tsv; existing lines are kept
   scripts/make-tags.py --check    change nothing; fail if a tagged label
@@ -68,7 +68,7 @@ UNRETIRED = {
     "20261125T007000", "20261124T220500", "20261124T221500",
 }
 
-# Environments whose labelled instances are tagged.
+# Environments whose labeled instances are tagged.
 TAGGED_ENVS = ["problem", "theorem", "proposition", "lemma", "definition"]
 
 ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
@@ -222,7 +222,7 @@ LABEL_AT = re.compile(r"\\label\{([^}]*)\}")
 
 def items(tex):
     """Return the taggable items of TEX in order as (label, kind, title):
-    labelled \\section's (kind "section") and labelled environments in
+    labeled \\section's (kind "section") and labeled environments in
     TAGGED_ENVS (kind the environment).  The label must follow the
     command, or the environment's optional argument, directly."""
     tex = strip_comments(tex)
@@ -576,7 +576,7 @@ def site(directory):
            "permanently, cite its tag (\u201cTag 2224\u201d) or link to "
            '<a href="tag/2224.html"><code>tag/2224.html</code></a>, '
            "which leads to the item wherever it "
-           "currently is.  On each page the tag is shown in grey beside the "
+           "currently is.  On each page the tag is shown in gray beside the "
            "item.</p>\n"
            '<table class="tags">\n<thead><tr><th>Tag</th><th>Chapter</th>'
            "<th>Item</th><th>Title</th></tr></thead>\n<tbody>\n"]

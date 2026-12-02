@@ -11,7 +11,7 @@
 ;; - Unlabelled theorem-like environments continue their counter within
 ;;   the section (Problem 2.1.3), instead of pandoc's running count.
 ;; - Items with a stable tag in tags.tsv (scripts/make-tags.py) show it,
-;;   small and grey, linking to tag/TAG.html.
+;;   small and gray, linking to tag/TAG.html.
 ;; - Problems carry stable IDs for the browser's progress tracker.
 
 ;;; Code:
@@ -49,7 +49,7 @@ is numbered with: itself, or COUNTER for \\newtheorem{ENV}[COUNTER]."
 
 (defun tex2html-local-fix-theorem-numbers (auxfile)
   "Number theorem-like divs as LaTeX does, using AUXFILE.
-Labelled environments take their number from the aux file.  Unlabelled
+Labeled environments take their number from the aux file.  Unlabeled
 ones continue the count of their counter within the current section, as
 for \\newtheorem{problem}{Problem}[section].  Environments declared
 with \\newtheorem in the note are handled too, and those declared as

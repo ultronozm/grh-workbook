@@ -490,7 +490,7 @@ export function startFeedback({
     }
     await Promise.all(Array.from({length: Math.min(4, candidates.length)}, worker));
     batch = null;
-    batchStatus.textContent = controller.signal.aborted ? "Cancelled."
+    batchStatus.textContent = controller.signal.aborted ? "Canceled."
       : failed ? `Could not get feedback on ${failed} ${failed === 1 ? "solution" : "solutions"}.` : "";
     refresh();
   });

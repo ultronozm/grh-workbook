@@ -40,7 +40,7 @@ The estimates passed from one theorem to the next now state only what their user
 
 ### 1 December 2026. Zeros and the ramp sum
 
-*From zeros to ramp sums* now asks how large the oscillation forced by one pair of zeros is before the problem that answers it, and the problem states the consequence for \(\beta>\tfrac12\).  The sections open with their questions, and remarks that repeated the introduction, the Overview or a neighbouring sentence are removed or shortened.  The fixed-prime criterion holds for every odd prime \(d\); the condition \(d\equiv7\pmod 8\) enters only with the choice of auxiliary primes.
+*From zeros to ramp sums* now asks how large the oscillation forced by one pair of zeros is before the problem that answers it, and the problem states the consequence for \(\beta>\tfrac12\).  The sections open with their questions, and remarks that repeated the introduction, the Overview or a neighboring sentence are removed or shortened.  The fixed-prime criterion holds for every odd prime \(d\); the condition \(d\equiv7\pmod 8\) enters only with the choice of auxiliary primes.
 
 ### 1 December 2026. Hankel determinants of the lemniscatic sine
 
@@ -52,7 +52,7 @@ A side sheet proves the upper bound \(c_\chi\le\log(4\pi/\varpi^2)\) proposed in
 
 ### 1 December 2026. Eichler's commutation relation at two
 
-*Hecke operators and theta lifts* counts the \(2\)-neighbours containing a given vector using the reduction of \(x\cdot x/2\).  This proves the degree-one commutation relation at \(2\) and gives the eigenvalue on constant functions in the rank-sixteen example.
+*Hecke operators and theta lifts* counts the \(2\)-neighbors containing a given vector using the reduction of \(x\cdot x/2\).  This proves the degree-one commutation relation at \(2\) and gives the eigenvalue on constant functions in the rank-sixteen example.
 
 ### 1 December 2026. The square-root error in Bombieri's count
 
@@ -112,11 +112,11 @@ After a read for economy and coherence, the four new chapters now ask the reader
 
 ### 1 December 2026. Hecke transfer and chain divisibility
 
-*Hecke operators and theta lifts* makes the neighbour counts and the rescaling between lifts explicit. *Divisibility along the chain* gives the change of variable for the split normalization and explains why the divisibility argument uses a full mark.
+*Hecke operators and theta lifts* makes the neighbor counts and the rescaling between lifts explicit. *Divisibility along the chain* gives the change of variable for the split normalization and explains why the divisibility argument uses a full mark.
 
 ### 1 December 2026. Four new chapters
 
-Four chapters turn statements that were taken from the Lean code into exercises: *Lattices of small discriminant: Siegel's lemma and a height zeta function* (Part VII, after the remaining terms), *An average on polynomials in a matrix* (Part VIII, after Pieri's inequalities), *Products span: peaks, isolation and the circle mean* (Part IX, after the comparison operator) and *The operator at one auxiliary place* (Part IX, after the auxiliary primes). Each was audited against the Lean proof. The neighbouring chapters point to them. Later chapters are renumbered; labels, tags and file names are unchanged.
+Four chapters turn statements that were taken from the Lean code into exercises: *Lattices of small discriminant: Siegel's lemma and a height zeta function* (Part VII, after the remaining terms), *An average on polynomials in a matrix* (Part VIII, after Pieri's inequalities), *Products span: peaks, isolation and the circle mean* (Part IX, after the comparison operator) and *The operator at one auxiliary place* (Part IX, after the auxiliary primes). Each was audited against the Lean proof. The neighboring chapters point to them. Later chapters are renumbered; labels, tags and file names are unchanged.
 
 ### 30 November 2026. A direct route
 

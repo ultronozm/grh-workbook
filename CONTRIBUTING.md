@@ -18,7 +18,7 @@ Each sheet treats one ingredient of the argument, in its simplest setting, in th
 - Each section opens with the question it answers, and its problems build to one stated result whose use the reader can see.
 - An object, toy model or normal form is defined in one place.  Other sheets recall it by statement with `\ref`.  Before adding a problem, search the other sheets for it.
 - A problem that another problem implies is cut.
-- Prose says what a result is for and adds nothing more.  One lead-in sentence introduces a theorem.  No remark afterwards restates it, re-derives a case or points ahead.  A capstone states the answer it computes.
+- Prose says what a result is for and adds nothing more.  One lead-in sentence introduces a theorem.  No remark afterward restates it, re-derives a case or points ahead.  A capstone states the answer it computes.
 - Do not over-cut.  Keep a sentence or a number that sets up a later payoff, such as a size that later cancels or the reason for a method.
 - Every number is used and checkable.  None is given at a parameter outside the problem's hypothesis.
 - A standard characterization that later problems need is stated in the text where its object is defined.  For example, "L is unimodular if and only if L → Hom(L, O) is bijective, if and only if det G = 1" belongs where unimodular lattices are defined.
@@ -33,6 +33,7 @@ Each sheet treats one ingredient of the argument, in its simplest setting, in th
 - A sheet that uses asymptotic notation says in its Prerequisites what is *fixed*.  \(A \ll B\) means \(\lvert A\rvert \le c\lvert B\rvert\) with \(c\) fixed, and \(x \ggg 1\) means that \(x\) is large in terms of the fixed quantities.  State \(x \ggg 1\) once per setting (a definition, a section, a theorem), not in every problem.  Once these conventions are set, words like "uniformly" are not needed.
 
 **Source formatting.**
+- American spelling (fiber, neighbor, labeled).
 - In the `.tex` and `.md` sources, end each sentence with two spaces before the next one (as in Emacs's `sentence-end-double-space`).  A single space follows an abbreviation that does not end a sentence, such as "Thm." or "Ch.".
 
 **Sources.**
@@ -43,7 +44,7 @@ Each sheet treats one ingredient of the argument, in its simplest setting, in th
 - The rewritten Lean proof is cited as `[GL]`, with the same `\bibitem` text in every sheet (repository, commit `72fead1`, readable edition `grh/`); a statement read from it goes in a remark "In the Lean formalization" that names the declaration.
 
 **Acceptance.**
-A sheet is added only after an independent solver, given just the sheet, its hints, its prerequisites, the earlier sheets and the cited books, has worked every problem.  Problems found false, unclear, missing a step or needing an unstated result are fixed first.  A separate read then checks the points under *Economy and coherence* against the neighbouring sheets, and compares the sheet with the written expositions of the same proof listed in the index.
+A sheet is added only after an independent solver, given just the sheet, its hints, its prerequisites, the earlier sheets and the cited books, has worked every problem.  Problems found false, unclear, missing a step or needing an unstated result are fixed first.  A separate read then checks the points under *Economy and coherence* against the neighboring sheets, and compares the sheet with the written expositions of the same proof listed in the index.
 
 **Numbering.**
 The index `20261125T012000--grh-workbook__guide.org` is the only record of the chapter order; the main chapters are numbered 1, 2, 3, … in that order.  The optional Overview precedes Part I and has its own section and problem numbers.  Never type a chapter, section, problem or theorem number.
@@ -57,7 +58,7 @@ The index `20261125T012000--grh-workbook__guide.org` is the only record of the c
 Build a sheet with `latexmk -pdf FILE.tex`; cross-sheet references use `xr`, so build earlier sheets first.  `./preview-site.sh` builds the whole site locally.
 
 **Tags.**
-Numbers change when chapters or problems are inserted; tags do not.  As in the Stacks project, every chapter, `\section` and labelled `problem`, `theorem`, `proposition`, `lemma` and `definition` of the Overview and the settled parts (for now Parts I–V and the side series S1–S2; the list is `STABLE_PARTS` and `STABLE_SIDE` in `scripts/make-tags.py`; Part VI stays untagged until its chapters stop changing) has a four-character tag such as `2B7K`, recorded in `tags.tsv` as tag, sheet ID and label (empty for the chapter).  The HTML shows it in grey beside the item; `tag/2B7K.html` leads to the item wherever it is, and `tags.html` lists all tags.  The PDF does not show tags.
+Numbers change when chapters or problems are inserted; tags do not.  As in the Stacks project, every chapter, `\section` and labeled `problem`, `theorem`, `proposition`, `lemma` and `definition` of the Overview and the settled parts (for now Parts I–V and the side series S1–S2; the list is `STABLE_PARTS` and `STABLE_SIDE` in `scripts/make-tags.py`; Part VI stays untagged until its chapters stop changing) has a four-character tag such as `2B7K`, recorded in `tags.tsv` as tag, sheet ID and label (empty for the chapter).  The HTML shows it in gray beside the item; `tag/2B7K.html` leads to the item wherever it is, and `tags.html` lists all tags.  The PDF does not show tags.
 - After adding an item to a settled part, run `scripts/make-tags.py`, which appends tags for the untagged items, and commit `tags.tsv` with the sheet.  Never edit, reorder or delete a line of `tags.tsv`, and never reuse a tag.
 - A tagged label must stay.  If its item must go, or changes beyond recognition, mark its line retired by adding a fourth column: `retired`, or `retired -> 2C3D` if the item `2C3D` replaces it, optionally followed by `; reason`.  A retired label may then be reused for a new item, which gets a new tag.
 - When Part VI settles, add it to the stable list and run `scripts/make-tags.py`.
