@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {startSync} from "../../progress-sync.js";
+import {startSync} from "../../_site/tex-site/exercises/sync.js";
 import worker from "../progress-sync.js";
 
 const id = "ab".repeat(32);
@@ -173,7 +173,7 @@ function client(t, fetchResponse, entries = []) {
   const fetch = t.mock.method(globalThis, "fetch", fetchResponse);
   t.mock.timers.enable({apis: ["setTimeout", "setInterval", "Date"], now: Date.now()});
   startSync({
-    endpoint, storage, stampPrefix, backupKey, optionalPrefixes: {},
+    namespace: "grh-workbook:", endpoint, storage, stampPrefix, backupKey, optionalPrefixes: {},
     isProgressKey: key => key === solution || key === mark,
     refresh() {},
     panel: {querySelector: () => ui},

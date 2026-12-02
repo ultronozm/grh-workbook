@@ -149,21 +149,17 @@ test("two Chrome profiles sync marks, solutions and settings through the Worker"
     res.writeHead(result.status, Object.fromEntries(result.headers));
     res.end(Buffer.from(await result.arrayBuffer()));
   });
-  const source = await readFile("progress.js", "utf8");
-  const endpointAssignment = /const SYNC_ENDPOINT = "([^"]*)";/;
-  const deployedEndpoint = source.match(endpointAssignment)[1];
-  const script = source.replace(endpointAssignment, 'const SYNC_ENDPOINT = "";');
+  const config = JSON.parse(await readFile(join(siteDirectory, "config.json"), "utf8"));
+  const deployedEndpoint = config.modules.exercises.sync.endpoint;
   const endpoint = `http://127.0.0.1:${port}`;
-  const enabled = script.replace('const SYNC_ENDPOINT = "";', `const SYNC_ENDPOINT = "${endpoint}";`);
   const assetTypes = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".txt": "text/plain"};
   let configured = false;
   await listen(t, async (req, res) => {
     try {
       const path = new URL(req.url, site).pathname.slice(1);
-      let contents = path === "progress.js" ? (configured ? enabled : script)
-        : await readFile(join(siteDirectory, path));
+      let contents = await readFile(join(siteDirectory, path));
       if (extname(path) === ".html" && deployedEndpoint) {
-        contents = contents.toString().replaceAll(deployedEndpoint, endpoint);
+        contents = contents.toString().replaceAll(deployedEndpoint, configured ? endpoint : "");
       }
       res.writeHead(200, {"Content-Type": assetTypes[extname(path)] || "application/octet-stream",
         "Cache-Control": "no-store"});
@@ -253,8 +249,10 @@ test("two Chrome profiles sync marks, solutions and settings through the Worker"
   }
   const cloudEntries = async () => (await cloudSnapshot()).entries;
   assert.deepEqual((await cloudSnapshot()).feedback, {[feedbackKey]: [0, feedback]});
-  assert.deepEqual((await cloudSnapshot()).snapshots, {[snapshotKey]: [0, snapshot]});
-  assert.deepEqual((await cloudEntries())[solutionKey], [0, solution]);
+  const timestamp = async key => Number(await a.stored("grh-workbook:sync-timestamp:" + key));
+  assert.ok(await timestamp(solutionKey) > 0);
+  assert.deepEqual((await cloudSnapshot()).snapshots, {[snapshotKey]: [await timestamp(snapshotKey), snapshot]});
+  assert.deepEqual((await cloudEntries())[solutionKey], [await timestamp(solutionKey), solution]);
   assert.deepEqual(Object.keys(await cloudEntries()).sort(), [doneKey, solutionKey].sort());
 
   await b.go(index, panel);
