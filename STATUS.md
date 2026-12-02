@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 2 December 2026. The existence of data
+
+In *The data*, the construction in the last section is now three problems: the sparse set of places, the principal level, and the level prime.  A sentence before Theorem 36.6.1 says which problems give which items of the definition.  Problem 36.6.4(i) now reads \(Q\le W^{O(1)}\).  Two remarks that pointed to later chapters are gone.
+
 ### 2 December 2026. The site's build
 
 The site is now built with version 1 of [tex-site](https://github.com/ultronozm/tex-site).  The chapters and their numbers are unchanged.  Bibliographies keep their labels and anchors with slightly different markup, the table of contents typesets the mathematics in section titles, and proofs fold with the keyboard as well as the mouse.
