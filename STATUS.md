@@ -14,6 +14,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 The chapters in Parts I and II and nine chapters in Parts VI–IX now end with “Looking back” exercises.  Try them from memory to reconstruct the main argument and see where it uses its hypotheses.
 
+### 3 December 2026. Looking back in Part V
+
+The chapters on denominators and congruences now have “Looking back” exercises on class groups, cocycles, congruence modules and Selmer classes.  Each of the four Galois toolbox chapters has one question on how a proof uses its hypotheses.
+
 ### 2 December 2026. Discussion
 
 Screen readers now announce that Discussion opens GitHub Discussions through giscus.app.  Existing threads still open from the same sheets.
