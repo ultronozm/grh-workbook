@@ -10,9 +10,9 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
-### 3 December 2026. Looking back in Parts I and II
+### 3 December 2026. Looking back
 
-Each chapter of Parts I and II now ends with references to its main results and two problems.  One reconstructs the main argument or construction from named inputs.  The other asks why a choice was made or what happens when a hypothesis or construction changes.
+Each chapter of Parts I and II, and nine chapters of Parts VI–IX, now end with a section "Looking back": references to the chapter's main results and two or three problems.  One reconstructs the main argument or construction from named inputs; the others ask why a choice was made or what happens when a hypothesis changes.
 
 ### 2 December 2026. Discussion
 
