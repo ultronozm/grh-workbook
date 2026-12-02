@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 3 December 2026. Looking back in Parts I and II
+
+Each chapter of Parts I and II now ends with references to its main results and two problems.  One reconstructs the main argument or construction from named inputs.  The other asks why a choice was made or what happens when a hypothesis or construction changes.
+
 ### 2 December 2026. Discussion
 
 Screen readers now announce that Discussion opens GitHub Discussions through giscus.app.  Existing threads still open from the same sheets.
