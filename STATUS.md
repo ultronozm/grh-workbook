@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 2 December 2026. Reading progress and feedback
+
+The workbook now uses tex-site’s exercises module for progress, solutions, sync and feedback.  It uses the same saved records and sync codes.  Keep the root files `progress.js`, `progress-sync.js`, `feedback.js` and `progress.css` for one release cycle so tabs opened before the change can finish loading the old client.  Remove those four files after that cycle.  The deployed Worker’s source stays in `worker/`.
+
 ### 2 December 2026. The existence of data
 
 In *The data*, the construction in the last section is now three problems: the sparse set of places, the principal level, and the level prime.  A sentence before Theorem 36.6.1 says which problems give which items of the definition.  Problem 36.6.4(i) now reads \(Q\le W^{O(1)}\).  Two remarks that pointed to later chapters are gone.
