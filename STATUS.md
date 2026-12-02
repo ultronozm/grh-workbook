@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 2 December 2026. Citations of Liu
+
+Nine citations of Liu's paper now point to a section or proposition (Chapters on Hecke operators and theta lifts, the bound is attained, the determinant of a chain, the norm of one lift, exceptional primes, which terms survive, the good part and the ramified forms, a measure for Hecke values), a repeated citation is removed, and a Lean link for the different in the sieve chapter now lands on \texttt{span\_deltaE}.
+
 ### 2 December 2026. Weil's quadratic form; Theorem C
 
 *From zeros to a one-sided bound* ends with a short section on Weil's quadratic form: for two nested intervals the form is computed exactly in terms of the ramp sum, and the one-sided bound \(G(x)\le x^{1/2+o(1)}\) appears as its nonnegativity at one test function for each \(x\) (new Problem 1.4.1).  Theorem C now states the hypothesis it is used with, \(d_T-n=O(d_Tb^{-2})\); the general completion bound stays in the problem before it.  Chapter 38 notes that the admissible filling is supplied for \(x\) sufficiently large.
