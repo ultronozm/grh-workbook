@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 3 December 2026. Looking back in Theorem A
+
+Nine chapters in Part VIII now end with “Looking back” exercises, from the short-form theorem through the seesaw construction and the bound for one lift at a small non-split prime.
+
 ### 3 December 2026. Looking back
 
 The chapters in Parts I and II and nine chapters in Parts VI–IX now end with “Looking back” exercises.  Try them from memory to reconstruct the main argument and see where it uses its hypotheses.
