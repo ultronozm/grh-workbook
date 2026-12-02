@@ -12,7 +12,7 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### 2 December 2026. Citations of Liu
 
-Nine citations of Liu's paper now point to a section or proposition (Chapters on Hecke operators and theta lifts, the bound is attained, the determinant of a chain, the norm of one lift, exceptional primes, which terms survive, the good part and the ramified forms, a measure for Hecke values), a repeated citation is removed, and a Lean link for the different in the sieve chapter now lands on \texttt{span\_deltaE}.
+Nine citations of Liu's paper now point to a section or proposition (Chapters on Hecke operators and theta lifts, the bound is attained, the determinant of a chain, the norm of one lift, exceptional primes, which terms survive, the good part and the ramified forms, a measure for Hecke values), a repeated citation is removed, and a Lean link for the different in the sieve chapter now lands on \texttt{span\_deltaE}.  Four sheets drop a citation of Liu where the Lean declaration they name already gives the statement (A twist for each prime; Theorem A, short forms; The bound is attained at many places; Positive type and the bootstrap).
 
 ### 2 December 2026. Weil's quadratic form; Theorem C
 
