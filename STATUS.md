@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 2 December 2026. Weil's quadratic form; Theorem C
+
+*From zeros to a one-sided bound* ends with a short section on Weil's quadratic form: for two nested intervals the form is computed exactly in terms of the ramp sum, and the one-sided bound \(G(x)\le x^{1/2+o(1)}\) appears as its nonnegativity at one test function for each \(x\) (new Problem 1.4.1).  Theorem C now states the hypothesis it is used with, \(d_T-n=O(d_Tb^{-2})\); the general completion bound stays in the problem before it.  Chapter 38 notes that the admissible filling is supplied for \(x\) sufficiently large.
+
 ### 1 December 2026. Asymptotic interfaces between the theorems
 
 The estimates passed from one theorem to the next now state only what their users need.  Theorem B gives a deficit \(O(Db^{-3})\) and \(\#J\,s_R\ll D\log b\); inside its proof the moment and near-isometry errors are single rates \(1+O(b^{-6})\) and \(O(b^{-4})\), the frequency, frame and sieve constants become \(\exp(O(f))\) and \(b^{O(\cdot)}\) bounds, and the numerical coefficient checks are replaced by comparisons with the moment window.  In the short-form chapters the reserves and local losses become \(o(U)\) and \(O(\cdot)\); in the final part the polynomial endpoints become \(x^{O(1)}\), the cutoff \(r^{16}\) becomes \(\max(q_1d,t)\), and Theorem C reads \(DH\le c+2\delta+O(DF)\).  Exact quantities stay exact: the leading coefficient of the target count, the moment window, the summability gaps, the signed main terms and the precision \(2^{-\ell}\).
