@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 2 December 2026. The local frame estimates (Chapters 46–53)
+
+Eight new chapters prove the local estimates behind the open-cell bound of Theorem B, which were previously stated as inputs: *A frame through one floor*, *Quadric slices and descent*, *Depth and two frames*, *Gains and shells*, *The real place: from a sphere to the Bessel degree*, *Free integral coordinates at the finite places*, *Congruence mass and the saving from a fixer* and *The last fiber and its Gram matrix*.  The first four give the one-floor quotient, a Fourier inequality on coordinate blocks, common-entry descent and the conditional wave and unequal-head estimates; the next two verify their hypotheses at the real and finite places; the last two give the finite bottom mass with the saving from fixers and the terminal density with its Fourier identity.  The open cell, the sieve over the entries, positive type and the bootstrap, good forms, unfolding twice and the Bessel function at a real place now cite these chapters where they stated the local inputs; the open cell gains four problems (the class average, the split density, the mass telescope and the exact mass identity) and constructs the local sieve forms, so that the sieve chapter depends on it and not conversely.  Later chapters are renumbered; no problem labels were removed.
+
 ### 2 December 2026. Citations of Liu
 
 Nine citations of Liu's paper now point to a section or proposition (Chapters on Hecke operators and theta lifts, the bound is attained, the determinant of a chain, the norm of one lift, exceptional primes, which terms survive, the good part and the ramified forms, a measure for Hecke values), a repeated citation is removed, and a Lean link for the different in the sieve chapter now lands on \texttt{span\_deltaE}.  Four sheets drop a citation of Liu where the Lean declaration they name already gives the statement (A twist for each prime; Theorem A, short forms; The bound is attained at many places; Positive type and the bootstrap).
