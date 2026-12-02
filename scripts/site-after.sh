@@ -7,7 +7,8 @@ failed=""
 step() { echo "== $*"; "$@" || failed="$failed [$*]"; }
 
 # The flowchart page, from the index and the sheets, exported like index.org.
-step python3 scripts/make-flowchart.py
+# A fixed hash seed keeps the layout (edge routing) stable between builds.
+step env PYTHONHASHSEED=0 python3 scripts/make-flowchart.py
 step emacs -Q --batch -l "$TEX_SITE_ENGINE/tex2html.el" \
      --eval '(progn (setq org-html-validation-link nil) (find-file "flowchart.org") (org-html-export-to-html))'
 # Withdrawn sheets keep their URLs: a short page links to the index.
