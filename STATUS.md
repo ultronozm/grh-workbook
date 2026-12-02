@@ -14,6 +14,8 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 The chapters in Parts I and II and nine chapters in Parts VI–IX now end with “Looking back” exercises.  Try them from memory to reconstruct the main argument and see where it uses its hypotheses.
 
+Eight more chapters in Part VII have these exercises, from the real and finite floor estimates to the count of good forms.
+
 ### 2 December 2026. Discussion
 
 Screen readers now announce that Discussion opens GitHub Discussions through giscus.app.  Existing threads still open from the same sheets.
