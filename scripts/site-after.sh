@@ -10,8 +10,6 @@ step() { echo "== $*"; "$@" || failed="$failed [$*]"; }
 step python3 scripts/make-flowchart.py
 step emacs -Q --batch -l "$TEX_SITE_ENGINE/tex2html.el" \
      --eval '(progn (setq org-html-validation-link nil) (find-file "flowchart.org") (org-html-export-to-html))'
-# tag/TAG.html redirects to each tagged item, tags.html lists them.
-step python3 scripts/make-tags.py --site .
 # Withdrawn sheets keep their URLs: a short page links to the index.
 step python3 scripts/make-withdrawn.py --site .
 

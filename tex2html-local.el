@@ -11,9 +11,7 @@
 ;;
 ;; - Unlabelled theorem-like environments continue their counter within
 ;;   the section (Problem 2.1.3), instead of pandoc's running count.
-;; - Items with a stable tag in tags.tsv (scripts/make-tags.py) show it,
-;;   small and gray, linking to tag/TAG.html.
-;; - Problems carry stable IDs for the browser's progress tracker.
+;; - Fold Lean remarks before exercises groups problems into cards.
 
 ;;; Code:
 
@@ -90,87 +88,11 @@ with \\newtheorem in the note are handled too, and those declared as
             (replace-match (concat "<strong>\\1 " number "</strong>")
                            t nil)))))))
 
-(defun tex2html-local--tags (sheet &optional retired)
-  "Return the live tags of SHEET in tags.tsv as (TAG . LABEL) pairs.
-SHEET is a Denote timestamp; LABEL is \"\" for the chapter itself.
-With RETIRED non-nil, return only the retired tags instead."
-  (when (file-exists-p "tags.tsv")
-    (with-temp-buffer
-      (insert-file-contents "tags.tsv")
-      (let (tags)
-        (dolist (line (split-string (buffer-string) "\n" t))
-          (unless (string-prefix-p "#" line)
-            (let ((cols (split-string line "\t")))
-              (when (and (equal (string-trim (or (nth 1 cols) "")) sheet)
-                         (eq (not retired)
-                             (string-empty-p (string-trim (or (nth 3 cols) "")))))
-                (push (cons (string-trim (nth 0 cols))
-                            (string-trim (or (nth 2 cols) "")))
-                      tags)))))
-        (nreverse tags)))))
-
-(defun tex2html-local-add-tags (auxfile)
-  "Show the stable tags of AUXFILE's sheet beside their items.
-The chapter's tag goes in the title, a section's in its heading, and a
-result's at the top of its box, each as a link to tag/TAG.html."
-  (let ((sheet (substring (file-name-nondirectory auxfile) 0
-                          (min 15 (length (file-name-nondirectory auxfile))))))
-    (dolist (tag (tex2html-local--tags sheet))
-      (let ((link (format (concat "<a class=\"stable-tag\" href=\"tag/%s.html\""
-                                  " title=\"Stable tag: cite as Tag %s\">Tag %s</a>")
-                          (car tag) (car tag) (car tag))))
-        (goto-char (point-min))
-        (cond
-         ((string-empty-p (cdr tag))
-          (when (re-search-forward "<h1 class=\"title\"[^>]*>" nil t)
-            (when (search-forward "</h1>" nil t)
-              (goto-char (match-beginning 0))
-              (insert " " link))))
-         ((re-search-forward
-           (format "<\\(h[1-6]\\|div\\)\\b[^>]* id=\"%s\"[^>]*>"
-                   (regexp-quote (cdr tag)))
-           nil t)
-          (if (equal (match-string 1) "div")
-              (insert link)
-            (when (search-forward (format "</%s>" (match-string 1)) nil t)
-              (goto-char (match-beginning 0))
-              (insert " " link))))
-         (t (message "Warning: no element for tag %s (%s)"
-                     (car tag) (cdr tag))))))))
-
-(defun tex2html-local-add-progress (auxfile)
-  "Emit progress IDs for the problems in AUXFILE's sheet.
-A tagged problem uses its tag, with the file-and-label ID accepted
-as an alias for marks made before the tag was assigned.  Reused
-labels with retired tags do not get an alias."
-  (let* ((texfile (concat (file-name-base auxfile) ".tex"))
-         (sheet (substring texfile 0 (min 15 (length texfile))))
-         (tags (tex2html-local--tags sheet))
-         (retired (tex2html-local--tags sheet t))
-         (seen (make-hash-table :test 'equal)))
-    (goto-char (point-min))
-    (while (re-search-forward
-            "<div\\(?: id=\"\\([^\"]+\\)\"\\)? class=\"problem\"" nil t)
-      (if-let* ((anchor (match-string 1))
-                (label (xml-substitute-special anchor)))
-          (let* ((fallback (concat texfile "#" label))
-                 (tag (car (rassoc label tags)))
-                 (ids (cond
-                       ((not tag) (vector fallback))
-                       ((rassoc label retired) (vector tag))
-                       (t (vector tag fallback)))))
-            (when (gethash (aref ids 0) seen)
-              (error "Duplicate progress ID %s in %s" (aref ids 0) texfile))
-            (puthash (aref ids 0) t seen)
-            (insert " data-progress-ids=\"" (xml-escape-string (json-encode ids)) "\""))
-        (message "Warning: a problem in %s needs a LaTeX label for progress tracking"
-                 texfile)))
-    (unless (zerop (hash-table-count seen))
-      (goto-char (point-min))
-      (search-forward "</head>")
-      (goto-char (match-beginning 0))
-      ;; Fold remarks before the exercises module groups the page into cards.
-      (insert "<script src=\"leanremark.js\" defer></script>\n"))))
+(defun tex2html-local-add-leanremark (_auxfile)
+  "Load Lean remark folding on sheets with labeled problems."
+  (goto-char (point-min))
+  (when (re-search-forward "<div id=\"[^\"]+\" class=\"problem\"" nil t)
+    (tex2html-insert-head "<script src=\"leanremark.js\" defer></script>\n")))
 
 (defun tex2html-local-add-reference-previews (auxfile)
   "Add reference preview assets and the chapter number for AUXFILE."
@@ -197,8 +119,7 @@ labels with retired tags do not get an alias."
 
 (add-hook 'tex2html-index-postprocess-html-functions #'tex2html-local-index-counts t)
 (add-hook 'tex2html-postprocess-html-functions #'tex2html-local-fix-theorem-numbers)
-(add-hook 'tex2html-postprocess-html-functions #'tex2html-local-add-tags t)
-(add-hook 'tex2html-postprocess-html-functions #'tex2html-local-add-progress t)
+(add-hook 'tex2html-postprocess-html-functions #'tex2html-local-add-leanremark t)
 (add-hook 'tex2html-postprocess-html-functions #'tex2html-local-add-reference-previews t)
 
 (provide 'tex2html-local)
