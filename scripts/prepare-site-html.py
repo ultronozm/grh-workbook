@@ -6,7 +6,6 @@ import hashlib
 import json
 from pathlib import Path
 import re
-import posixpath
 from urllib.parse import urlsplit
 
 
@@ -17,7 +16,7 @@ SCRIPT = re.compile(r"<script\b([^>]*)>(.*?)</script\s*>", re.I | re.S)
 POLICY = re.compile(r'<meta http-equiv="Content-Security-Policy"[^>]*>\n', re.I)
 
 
-def secure(html, endpoint, page):
+def secure(html, endpoint):
     hashes = set()
     mathjax = False
     comments = False
@@ -28,12 +27,7 @@ def secure(html, endpoint, page):
         src = re.search(r'\bsrc\s*=\s*["\']([^"\']+)', attrs, re.I)
         if src:
             url = src[1]
-            if url == "https://giscus.app/client.js":
-                path = posixpath.relpath("comments.js", page.parent.as_posix())
-                attrs = attrs.replace(url, path)
-                comments = True
-                return f"<script{attrs}></script>"
-            if url.split("/")[-1] == "comments.js":
+            if url == "tex-site/comments/comments.js":
                 comments = True
             if url.startswith(CDN + "/npm/mathjax@"):
                 if mathjax:
@@ -83,7 +77,7 @@ def main():
             html = html.replace("<head>", '<head>\n<meta name="color-scheme" content="light dark">', 1)
             if 'href="site-theme.css"' not in html:
                 html = html.replace("</head>", '<link rel="stylesheet" href="site-theme.css">\n</head>', 1)
-        output = secure(html, endpoint, page)
+        output = secure(html, endpoint)
         if output != html:
             page.write_text(output, encoding="utf-8")
 

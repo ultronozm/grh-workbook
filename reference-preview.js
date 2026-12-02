@@ -274,6 +274,22 @@
     return active && (active.link.contains(node) || active.card?.contains(node));
   }
 
+  // The tag list retains its published asset URLs.  Unlike a converted
+  // sheet, this generated page has no tex-site configuration element.
+  if (location.pathname.endsWith("/tags.html")) {
+    const config = document.createElement("script");
+    config.type = "application/json";
+    config.id = "tex-site-config";
+    config.textContent = JSON.stringify({site: {id: "grh-workbook"}, modules: {"reference-previews": {}}});
+    document.head.append(config);
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = "tex-site/reference-previews/reference-preview.css";
+    document.head.append(css);
+    import("./tex-site/reference-previews/reference-preview.js");
+    return;
+  }
+
   document.addEventListener("pointerover", event => {
     if (!hover.matches || event.pointerType === "touch") return;
     if (inside(event.target)) clearTimeout(closeTimer);

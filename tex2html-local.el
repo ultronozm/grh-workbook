@@ -9,7 +9,7 @@
 ;; \ref, \eqref, section and statement numbers, citations and the table
 ;; of contents from the aux files.
 ;;
-;; - Unlabelled theorem-like environments continue their counter within
+;; - Unlabeled theorem-like environments continue their counter within
 ;;   the section (Problem 2.1.3), instead of pandoc's running count.
 ;; - Fold Lean remarks before exercises groups problems into cards.
 
@@ -94,33 +94,15 @@ with \\newtheorem in the note are handled too, and those declared as
   (when (re-search-forward "<div id=\"[^\"]+\" class=\"problem\"" nil t)
     (tex2html-insert-head "<script src=\"leanremark.js\" defer></script>\n")))
 
-(defun tex2html-local-add-reference-previews (auxfile)
-  "Add reference preview assets and the chapter number for AUXFILE."
+(defun tex2html-local-chapter-meta (auxfile)
+  "Keep the chapter metadata used by search and older workbook clients."
   (when-let* ((number (gethash "chap" (tex2html-label-number-hash-table auxfile))))
-    (goto-char (point-min))
-    (search-forward "</head>")
-    (goto-char (match-beginning 0))
-    (insert "<meta name=\"workbook-chapter\" content=\""
-            (xml-escape-string number) "\">\n"
-            "<link rel=\"stylesheet\" href=\"reference-preview.css\">\n"
-            "<script src=\"reference-preview.js\" defer></script>\n")))
+    (tex2html-insert-head "<meta name=\"workbook-chapter\" content=\""
+                          (xml-escape-string number) "\">\n")))
 
-(defun tex2html-local-index-counts ()
-  "Keep chapter counts on the guide's list entries and Overview paragraph."
-  (goto-char (point-min))
-  (while (re-search-forward
-          "\\(<a [^>]*?\\)\\( data-sheet-progress=\"[^\"]*\" data-sheet-problems=\"[^\"]*\"\\)" nil t)
-    (unless (save-excursion
-              (goto-char (match-beginning 0))
-              (skip-chars-backward " \t\r\n")
-              (or (looking-back "<li>" (- (point) 4))
-                  (looking-back "<p>" (- (point) 3))))
-      (replace-match "" t t nil 2))))
-
-(add-hook 'tex2html-index-postprocess-html-functions #'tex2html-local-index-counts t)
 (add-hook 'tex2html-postprocess-html-functions #'tex2html-local-fix-theorem-numbers)
 (add-hook 'tex2html-postprocess-html-functions #'tex2html-local-add-leanremark t)
-(add-hook 'tex2html-postprocess-html-functions #'tex2html-local-add-reference-previews t)
+(add-hook 'tex2html-postprocess-html-functions #'tex2html-local-chapter-meta t)
 
 (provide 'tex2html-local)
 ;;; tex2html-local.el ends here
