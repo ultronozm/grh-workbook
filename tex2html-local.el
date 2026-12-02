@@ -54,7 +54,7 @@ ones continue the count of their counter within the current section, as
 for \\newtheorem{problem}{Problem}[section].  Environments declared
 with \\newtheorem in the note are handled too, and those declared as
 \\newtheorem{ENV}[COUNTER] share COUNTER."
-  (let* ((labels (label-number-hash-table auxfile))
+  (let* ((labels (tex2html-label-number-hash-table auxfile))
          (theorems (tex2html-local--theorems
                     (concat (file-name-sans-extension auxfile) ".tex")))
          (counters (make-hash-table :test 'equal))
@@ -176,7 +176,7 @@ labels with retired tags do not get an alias."
 
 (defun tex2html-local-add-reference-previews (auxfile)
   "Add reference preview assets and the chapter number for AUXFILE."
-  (when-let* ((number (gethash "chap" (label-number-hash-table auxfile))))
+  (when-let* ((number (gethash "chap" (tex2html-label-number-hash-table auxfile))))
     (goto-char (point-min))
     (search-forward "</head>")
     (goto-char (match-beginning 0))
