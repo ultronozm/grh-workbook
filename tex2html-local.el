@@ -112,7 +112,6 @@ with \\newtheorem in the note are handled too, and those declared as
 (add-hook 'tex2html-postprocess-html-functions #'tex2html-local-fix-theorem-numbers)
 (add-hook 'tex2html-postprocess-html-functions #'tex2html-local-add-leanremark t)
 (add-hook 'tex2html-postprocess-html-functions #'tex2html-local-chapter-meta t)
-
 (add-hook 'tex2html-postprocess-html-functions #'tex2html-local-mark-preview-headings t)
 
 (provide 'tex2html-local)
