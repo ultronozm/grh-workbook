@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 3 December 2026. Looking back in Theorem B
+
+Eleven chapters in Part VII add review problems on the Gram blocks, the real Bessel functions, the estimates for the surviving terms, and the local sieve bounds.
+
 ### 3 December 2026. Looking back
 
 The chapters in Parts I and II and nine chapters in Parts VI–IX now end with “Looking back” exercises.  Try them from memory to reconstruct the main argument and see where it uses its hypotheses.
