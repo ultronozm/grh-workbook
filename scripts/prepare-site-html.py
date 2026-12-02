@@ -74,6 +74,11 @@ def main():
     for page in args.pages or sorted(Path(".").rglob("*.html")):
         html = page.read_text(encoding="utf-8")
         output = secure(html, endpoint)
+        if page == Path("index.html"):
+            # Org puts the count opt-in on the paragraph and its Overview link.
+            # Exercises has already emitted the progress attributes here.
+            output = re.sub(r'(<(?:p|a)\b[^<>]*?) class="tex-site-exercises-index-link"',
+                            r'\1', output)
         if page.parent == Path(".") and '<meta name="color-scheme"' not in output:
             output = output.replace("<head>", '<head>\n<meta name="color-scheme" content="light dark">', 1)
             if 'href="site-theme.css"' not in output:
