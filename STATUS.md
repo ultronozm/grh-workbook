@@ -16,7 +16,7 @@ Nine citations of Liu's paper now point to a section or proposition (Chapters on
 
 ### 2 December 2026. Weil's quadratic form; Theorem C
 
-*From zeros to a one-sided bound* ends with a short section on Weil's quadratic form: for two nested intervals the form is computed exactly in terms of the ramp sum, and the one-sided bound \(G(x)\le x^{1/2+o(1)}\) appears as its nonnegativity at one test function for each \(x\) (new Problem 1.4.1).  Theorem C now states the hypothesis it is used with, \(d_T-n=O(d_Tb^{-2})\); the general completion bound stays in the problem before it.  Chapter 38 notes that the admissible filling is supplied for \(x\) sufficiently large.
+*From zeros to a one-sided bound* ends with a short section on Weil's quadratic form: for two nested intervals the form is computed exactly in terms of the ramp sum, and the one-sided bound \(G(x)\le x^{1/2+o(1)}\) appears as its nonnegativity at one test function for each \(x\) (new Problem 1.4.1).  Theorem C now states the hypothesis it is used with, \(d_T-n=O(d_Tb^{-2})\); the general completion bound stays in the problem before it.  Chapter 38 notes that the admissible filling is supplied for \(x\) sufficiently large.  The one-sided criterion for Dirichlet \(L\)-functions (Theorem 1.3.1 and the problem before it) allows a constant: \(R_{d,q_0}(x)\le Cx^{\beta-1}\).
 
 ### 1 December 2026. Asymptotic interfaces between the theorems
 
