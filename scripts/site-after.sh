@@ -14,10 +14,6 @@ step emacs -Q --batch -l "$TEX_SITE_ENGINE/tex2html.el" \
 step python3 scripts/make-tags.py --site .
 # Withdrawn sheets keep their URLs: a short page links to the index.
 step python3 scripts/make-withdrawn.py --site .
-# The whole collection as one PDF, in index order, and book-link.org.
-step python3 scripts/make-book.py --site .
-# Backlinks and search data.
-step python3 scripts/make-reading-tools.py
 
 if [ -n "$failed" ]; then
     echo "Failed:$failed" >&2
