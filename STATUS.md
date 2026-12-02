@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 3 December 2026. Looking back in Part VI and the side series
+
+*The data*, *Spaces, forms and twists*, and the three side-series chapters now end with “Looking back” exercises on the data construction, the definite lift, the sign-only argument, and the lemniscatic determinant.
+
 ### 3 December 2026. Looking back
 
 The chapters in Parts I and II and nine chapters in Parts VI–IX now end with “Looking back” exercises.  Try them from memory to reconstruct the main argument and see where it uses its hypotheses.
