@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 3 December 2026. Looking back in Part VIII
+
+Seven chapters on the short-form estimates now end with Looking back exercises on the local normal form, Hecke transfer and colength, and the valuation and size of the composite lift.
+
 ### 3 December 2026. Looking back
 
 The chapters in Parts I and II and nine chapters in Parts VI–IX now end with “Looking back” exercises.  Try them from memory to reconstruct the main argument and see where it uses its hypotheses.
