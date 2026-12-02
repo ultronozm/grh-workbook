@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 3 December 2026. Looking back in Part III
+
+The chapters on divisibility at inert primes now end with “Looking back” exercises.  They revisit the theta intertwiners, the determinant and derivative bounds, and the arguments that show where the bounds are attained.
+
 ### 3 December 2026. Looking back
 
 The chapters in Parts I and II and nine chapters in Parts VI–IX now end with “Looking back” exercises.  Try them from memory to reconstruct the main argument and see where it uses its hypotheses.
