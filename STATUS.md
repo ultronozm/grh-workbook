@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 2 December 2026. Discussion
+
+Screen readers now announce that Discussion opens GitHub Discussions through giscus.app.  Existing threads still open from the same sheets.
+
 ### 2 December 2026. Reading progress and feedback
 
 Progress, solutions, sync and AI feedback now come from tex-site’s exercises module instead of the workbook’s own code.  Nothing changes for readers: saved progress, solutions and sync codes carry over as they are.  Importing a backup now also restores the backup’s record of entries replaced by sync.

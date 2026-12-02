@@ -8,7 +8,7 @@ Build a sheet with `latexmk -pdf FILE.tex`.  Cross-sheet references use `xr`, so
 
 ## Publishing
 
-The site is built by [tex-site](https://github.com/ultronozm/tex-site), a GitHub Action pinned in `.github/workflows/site.yml`; to upgrade the engine, change the version there.  This repository holds the sheets, the guide, `chapters.tex`, `config.json`, `index.org` (the landing page, which includes the guide), `tex.css`, the browser scripts (`leanremark.js`, `reference-preview.js`, `search.js`, …) and the site's own build steps.  `config.json` names them: `scripts/site-before.sh` numbers the chapters and checks numbers and tags before the build, `scripts/site-after.sh` makes the flowchart, tag pages, withdrawn pages, the one-file PDF and the search data after it, `scripts/prepare-site-html.py` and `scripts/check-undefined.sh` run last, and `tex2html-local.el` adds problem numbering, stable tags and progress IDs to the HTML.
+The publishing workflow in `.github/workflows/site.yml` uses [tex-site](https://github.com/ultronozm/tex-site).  The modules in `config.json` build the book, search index, backlinks and permanent citations, and supply previews, Discussion and exercise tracking.  Workbook-specific build steps handle the flowchart, withdrawn sheets, numbering and browser policy.  See the Site infrastructure section of `CONTRIBUTING.md` for preview and maintenance instructions.
 
 CI compiles the sheets in file-name order and then recompiles each sheet that imports, via `xr`, a sheet compiled after it, so every cross-sheet reference resolves.
 
