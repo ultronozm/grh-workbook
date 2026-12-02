@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 2 December 2026. Forward references, hints and equation numbers
+
+Statements that a chapter used before the chapter giving them are now stated where they are used, with the pointer kept (about 140 places in 47 chapters); definitions come before their first use.  Hints that still referred to explicit constants from before the asymptotic conventions, or no longer led to their problem, are replaced, and hints that carried out the argument are shortened.  Equations are numbered by section, so a reference to an equation of another chapter shows the chapter.  In *The data*, Problem 36.4.5 now concludes \(h_{\mathrm{dir}}\asymp bL\,\#\Phi_b\), and a sentence explains which problems hold exactly at every \(x\).
+
 ### 2 December 2026. Shorter local frame chapters
 
 Five chapters of Part VII are split between short lifts and frame moments, fixed-position gains and shell sums, real charts and real floor bounds, finite coordinates and finite estimates, and the last-fiber Gram matrix and rational blocks.  The workbook index and cross-references follow the new chapter order.
