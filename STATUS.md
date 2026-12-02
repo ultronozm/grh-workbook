@@ -12,7 +12,7 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### 2 December 2026. Reading progress and feedback
 
-The workbook now uses tex-site’s exercises module for progress, solutions, sync and feedback.  It uses the same saved records and sync codes.  Keep the root files `progress.js`, `progress-sync.js`, `feedback.js` and `progress.css` for one release cycle so tabs opened before the change can finish loading the old client.  Remove those four files after that cycle.  The deployed Worker’s source stays in `worker/`.
+Progress, solutions, sync and AI feedback now come from tex-site’s exercises module instead of the workbook’s own code.  Nothing changes for readers: saved progress, solutions and sync codes carry over as they are.  Importing a backup now also restores the backup’s record of entries replaced by sync.
 
 ### 2 December 2026. The existence of data
 
