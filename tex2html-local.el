@@ -2,18 +2,14 @@
 
 ;;; Commentary:
 
-;; Site-specific additions to tex2html.el, loaded by it when present.
-;; They run on `tex2html-postprocess-html-functions', after the generic
-;; steps have resolved \ref, \eqref and section numbers from the aux files.
+;; Site-specific additions to the tex-site converter, loaded through
+;; config.json (build.elisp).  They run on
+;; `tex2html-postprocess-html-functions', after the engine has resolved
+;; \ref, \eqref, section and statement numbers, citations and the table
+;; of contents from the aux files.
 ;;
-;; - Theorem-like environments get their LaTeX numbers (Problem 2.1.3)
-;;   instead of pandoc's running count (Problem 3).
-;; - `thebibliography' entries get their labels and anchors back, and
-;;   \cite renders as [Dav, Ch. 4] linking to them, instead of citeproc's
-;;   "(Dav?, Ch. 4)".
-;; - Accents on expanded macros (\bar\F) and nested aligned blocks
-;;   are repaired for MathJax.
-;; - Table-of-contents entries repeat the numbered heading text.
+;; - Unlabelled theorem-like environments continue their counter within
+;;   the section (Problem 2.1.3), instead of pandoc's running count.
 ;; - Items with a stable tag in tags.tsv (scripts/make-tags.py) show it,
 ;;   small and grey, linking to tag/TAG.html.
 ;; - Problems carry stable IDs for the browser's progress tracker.
@@ -28,7 +24,6 @@
 (defvar tex2html-theorem-names)
 (defvar tex2html-index-export-options)
 (declare-function label-number-hash-table "tex2html")
-(declare-function tex2html-detex "tex2html")
 
 (defun tex2html-local--div-end (beg)
   "Return the end of the element starting at BEG."
@@ -69,7 +64,7 @@ with \\newtheorem in the note are handled too, and those declared as
     (goto-char (point-min))
     (while (re-search-forward
             (concat "<h1\\([^>]*\\)>\\|<div\\(?: id=\"\\([^\"]+\\)\"\\)? class=\"\\("
-                    env-re "\\)\">")
+                    env-re "\\)\"[^>]*>")
             nil t)
       (if (match-beginning 1)
           (let ((attrs (match-string 1)))
@@ -94,146 +89,6 @@ with \\newtheorem in the note are handled too, and those declared as
                  "<strong>\\([^<]*?\\) [0-9.]+</strong>" end t)
             (replace-match (concat "<strong>\\1 " number "</strong>")
                            t nil)))))))
-
-(defun tex2html-local--bibitems (texfile)
-  "Return the \\bibitem entries of TEXFILE as (KEY LABEL BODY) lists.
-BODY is the TeX source of the entry."
-  (when (file-exists-p texfile)
-    (with-temp-buffer
-      (insert-file-contents texfile)
-      (goto-char (point-min))
-      (let ((bib-end (save-excursion
-                       (and (re-search-forward "\\\\end{thebibliography}" nil t)
-                            (match-beginning 0))))
-            (item-re "\\\\bibitem\\(?:\\[\\([^]]*\\)\\]\\)?{\\([^}]+\\)}")
-            items (n 0))
-        (while (and bib-end (re-search-forward item-re bib-end t))
-          (setq n (1+ n))
-          (let* ((key (string-trim (match-string 2)))
-                 (label (or (match-string 1) (number-to-string n)))
-                 (body-beg (match-end 0))
-                 (body-end (save-excursion
-                             (if (re-search-forward item-re bib-end t)
-                                 (match-beginning 0)
-                               bib-end))))
-            (push (list key (tex2html-detex label)
-                        (string-trim (buffer-substring-no-properties
-                                      body-beg body-end)))
-                  items)))
-        (nreverse items)))))
-
-(defun tex2html-local--latex-to-html (tex)
-  "Convert the LaTeX fragment TEX to HTML with pandoc."
-  (with-temp-buffer
-    (insert tex)
-    (if (eq 0 (call-process-region (point-min) (point-max) "pandoc" t '(t nil) nil
-                                   "-f" "latex" "-t" "html" "--wrap=none"
-                                   "--mathjax"))
-        (string-trim (buffer-string))
-      (message "Warning: pandoc failed on bibliography entry: %s" tex)
-      (xml-escape-string (tex2html-detex tex)))))
-
-(defun tex2html-local--entry-html (body)
-  "Return the HTML of a bibliography entry BODY, without paragraph tags."
-  (let ((html (tex2html-local--latex-to-html body)))
-    (if (string-match "\\`<p>\\(\\(?:.\\|\n\\)*\\)</p>\\'" html)
-        (match-string 1 html)
-      html)))
-
-(defun tex2html-local-fix-bibliography (auxfile)
-  "Rebuild the bibliography of AUXFILE's note and render its citations.
-Pandoc drops \\bibitem labels and merges entries not separated by
-blank lines, so the list is rebuilt from the TeX source with anchors
-ref-KEY, and citations become [Label, note] links to them."
-  (let* ((texfile (concat (file-name-sans-extension auxfile) ".tex"))
-         (items (tex2html-local--bibitems texfile)))
-    (when items
-      (goto-char (point-min))
-      (when (re-search-forward "<div class=\"thebibliography\">" nil t)
-        (let ((beg (match-beginning 0))
-              (end (tex2html-local--div-end (match-beginning 0))))
-          (delete-region beg end)
-          (goto-char beg)
-          (insert "<h1 class=\"unnumbered\" id=\"references\">References</h1>\n"
-                  "<div class=\"thebibliography\">\n")
-          (dolist (item items)
-            (insert (format "<p id=\"ref-%s\"><span class=\"bib-label\">[%s]</span> %s</p>\n"
-                            (nth 0 item) (nth 1 item)
-                            (tex2html-local--entry-html (nth 2 item)))))
-          (insert "</div>")))
-      ;; Citations: (<strong>Key?</strong>, note) -> [Label, note].
-      (goto-char (point-min))
-      (while (re-search-forward "<span[[:space:]]+class=\"citation\"[[:space:]]+data-cites=\"[^\"]*\">" nil t)
-        (let* ((beg (match-beginning 0))
-               (content-beg (match-end 0))
-               (end (copy-marker (tex2html-local--div-end beg)))
-               (content-end (- end (length "</span>"))))
-          (goto-char content-beg)
-          (when (and (eq (char-after content-beg) ?\()
-                     (eq (char-before content-end) ?\)))
-            (save-excursion
-              (goto-char (1- content-end))
-              (delete-char 1)
-              (insert "]"))
-            (delete-char 1)
-            (insert "["))
-          (while (re-search-forward "<strong>\\([^<]+\\)\\?</strong>" end t)
-            (let* ((key (match-string 1))
-                   (label (nth 1 (assoc key items))))
-              (when label
-                (replace-match (format "<a href=\"#ref-%s\">%s</a>" key label)
-                               t t))))
-          (goto-char end)
-          (set-marker end nil))))))
-
-(defun tex2html-local-fix-math (_auxfile)
-  "Repair two kinds of math that MathJax rejects.
-Pandoc expands macros in place, so \\bar\\F becomes \\bar\\mathbb{F},
-in which \\bar takes \\mathbb as its argument; brace such arguments.  The
-generic step that turns pandoc's aligned back into align also hits a
-genuine aligned nested in another display environment; restore those."
-  (goto-char (point-min))
-  (while (re-search-forward
-          (concat "\\\\\\(bar\\|hat\\|tilde\\|widetilde\\|widehat\\|overline"
-                  "\\|underline\\|vec\\|dot\\|ddot\\|check\\|breve\\)"
-                  "[ \t]*\\(\\\\\\(?:math[a-z]+\\|operatorname\\|boldsymbol\\)"
-                  "{[^{}]*}\\)")
-          nil t)
-    (replace-match "\\\\\\1{\\2}" t nil))
-  (goto-char (point-min))
-  (while (re-search-forward "\\\\begin{align}" nil t)
-    (unless (save-excursion
-              (goto-char (match-beginning 0))
-              (skip-chars-backward " \t\n")
-              (looking-back "\\\\\\[" (- (point) 2)))
-      (replace-match "\\\\begin{aligned}" t nil)
-      (when (re-search-forward "\\\\end{align}" nil t)
-        (replace-match "\\\\end{aligned}" t nil)))))
-
-(defun tex2html-local-fix-toc (_auxfile)
-  "Make table-of-contents entries repeat their headings' text."
-  (goto-char (point-min))
-  (while (re-search-forward
-          "<a href=\"#\\([^\"]+\\)\"[ \n]+id=\"toc-[^\"]*\">\\(\\(?:.\\|\n\\)*?\\)</a>" nil t)
-    (let* ((id (match-string 1))
-           (text-beg (match-beginning 2))
-           (text-end (match-end 2))
-           (heading
-            (save-excursion
-              (goto-char (point-min))
-              (when (re-search-forward
-                     (format "<h[1-6][^>]* id=\"%s\"[^>]*>\\(\\(?:.\\|\n\\)*?\\)</h[1-6]>"
-                             (regexp-quote id))
-                     nil t)
-                (match-string 1)))))
-      (when heading
-        (let ((text (string-trim
-                     (replace-regexp-in-string
-                      "[ \n]+" " "
-                      (replace-regexp-in-string "<[^>]*>" "" heading)))))
-          (delete-region text-beg text-end)
-          (goto-char text-beg)
-          (insert text))))))
 
 (defun tex2html-local--tags (sheet &optional retired)
   "Return the live tags of SHEET in tags.tsv as (TAG . LABEL) pairs.
@@ -295,7 +150,7 @@ labels with retired tags do not get an alias."
          (seen (make-hash-table :test 'equal)))
     (goto-char (point-min))
     (while (re-search-forward
-            "<div\\(?: id=\"\\([^\"]+\\)\"\\)? class=\"problem\">" nil t)
+            "<div\\(?: id=\"\\([^\"]+\\)\"\\)? class=\"problem\"" nil t)
       (if-let* ((anchor (match-string 1))
                 (label (xml-substitute-special anchor)))
           (let* ((fallback (concat texfile "#" label))
@@ -307,7 +162,8 @@ labels with retired tags do not get an alias."
             (when (gethash (aref ids 0) seen)
               (error "Duplicate progress ID %s in %s" (aref ids 0) texfile))
             (puthash (aref ids 0) t seen)
-            (backward-char)
+            ;; Right after the class, where the index filter and
+            ;; scripts/prepare-site-html.py expect it.
             (insert " data-progress-ids=\"" (xml-escape-string (json-encode ids)) "\""))
         (message "Warning: a problem in %s needs a LaTeX label for progress tracking"
                  texfile)))
@@ -346,7 +202,7 @@ labels with retired tags do not get an alias."
           ;; These values are already JSON-encoded and escaped for HTML.
           (while (re-search-forward
                   (concat "<div id=\"\\([^\"]+\\)\" class=\"problem\""
-                          " data-progress-ids=\"\\([^\"]+\\)\">[[:space:]]*"
+                          " data-progress-ids=\"\\([^\"]+\\)\"[^>]*>[[:space:]]*"
                           "\\(?:<a class=\"stable-tag\"[^>]*>[^<]*</a>[[:space:]]*\\)?"
                           "<p><strong>\\(Problem [^<]+\\)</strong>")
                   nil t)
@@ -370,10 +226,6 @@ labels with retired tags do not get an alias."
                  '(tex2html-local-index-progress)))
 
 (add-hook 'tex2html-postprocess-html-functions #'tex2html-local-fix-theorem-numbers)
-(add-hook 'tex2html-postprocess-html-functions #'tex2html-local-fix-bibliography t)
-(add-hook 'tex2html-postprocess-html-functions #'tex2html-local-fix-math t)
-(add-hook 'tex2html-postprocess-html-functions #'tex2html-local-fix-toc t)
-;; After the table of contents, which copies the headings' text.
 (add-hook 'tex2html-postprocess-html-functions #'tex2html-local-add-tags t)
 (add-hook 'tex2html-postprocess-html-functions #'tex2html-local-add-progress t)
 (add-hook 'tex2html-postprocess-html-functions #'tex2html-local-add-reference-previews t)

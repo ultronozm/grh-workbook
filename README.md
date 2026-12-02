@@ -8,14 +8,11 @@ Build a sheet with `latexmk -pdf FILE.tex`.  Cross-sheet references use `xr`, so
 
 ## Publishing
 
-The workbook is published as a child of the TeX notes site machinery at <https://github.com/ultronozm/tex-site>, configured locally as the `upstream` remote.  Content lives here; reusable publishing machinery lives upstream.  To merge machinery changes: `git fetch upstream && git merge upstream/main`.
-
-- Content and site-specific files: the sheets, the guide, `chapters.tex`, `scripts/`, `config.json`, `index.org` (the landing page, which includes the guide), `tex2html-local.el` (HTML postprocessing for problem numbers, citations and references), and `preview-site.sh`.
-- Upstream-owned machinery (with one local step in `build.yml` that runs `scripts/`): `.github/workflows/build.yml`, `.github/workflows/make-index.yml`, `compile.sh`, `convert.sh`, `make-index.sh`, `tex2html.el` and `tex.css`.
+The site is built by [tex-site](https://github.com/ultronozm/tex-site), a GitHub Action pinned in `.github/workflows/site.yml`; to upgrade the engine, change the version there.  This repository holds the sheets, the guide, `chapters.tex`, `config.json`, `index.org` (the landing page, which includes the guide), `tex.css`, the browser scripts (`progress.js`, `reference-preview.js`, `search.js`, …) and the site's own build steps.  `config.json` names them: `scripts/site-before.sh` numbers the chapters and checks numbers and tags before the build, `scripts/site-after.sh` makes the flowchart, tag pages, withdrawn pages, the one-file PDF and the search data after it, `scripts/prepare-site-html.py` and `scripts/check-undefined.sh` run last, and `tex2html-local.el` adds problem numbering, stable tags and progress IDs to the HTML.
 
 CI compiles the sheets in file-name order and then recompiles each sheet that imports, via `xr`, a sheet compiled after it, so every cross-sheet reference resolves.
 
-`./preview-site.sh` builds what the deploy branch would contain (PDFs, HTML, aux files, `index.html`, `listing.json`) into `_site/`, from `HEAD` plus uncommitted changes to tracked files; serve it with `python3 -m http.server -d _site`.
+`./preview-site.sh [--all] [--port 8000]` builds what the deploy branch would contain into `_site/` with the same engine, from `HEAD` plus uncommitted and new unignored files; it needs a tex-site checkout at the pinned version in `../tex-site` or `$TEX_SITE`.
 
 ## Licence
 

@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 2 December 2026. The site's build
+
+The site is now built with version 1 of [tex-site](https://github.com/ultronozm/tex-site).  The chapters and their numbers are unchanged.  Bibliographies keep their labels and anchors with slightly different markup, the table of contents typesets the mathematics in section titles, and proofs fold with the keyboard as well as the mouse.
+
 ### 2 December 2026. Forward references, hints and equation numbers
 
 Statements that a chapter used before the chapter giving them are now stated where they are used, with the pointer kept (about 140 places in 47 chapters); definitions come before their first use.  Hints that still referred to explicit constants from before the asymptotic conventions, or no longer led to their problem, are replaced, and hints that carried out the argument are shortened.  Equations are numbered by section, so a reference to an equation of another chapter shows the chapter.  In *The data*, Problem 36.4.5 now concludes \(h_{\mathrm{dir}}\asymp bL\,\#\Phi_b\).  Its statements are all about data for \(x\ggg1\); the existence argument checks the one bound it needs before item (7) holds, \(L_-\ge mL\), directly from the definition.
