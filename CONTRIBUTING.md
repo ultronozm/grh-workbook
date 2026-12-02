@@ -65,3 +65,7 @@ Numbers change when chapters or problems are inserted; tags do not.  As in the S
 - A tag retired by mistake may be made live again only for a whole sheet listed, with its reason, in `UNRETIRED` in `scripts/make-tags.py`; `--check --since` then accepts it.  This was used once, for the three sheets withdrawn and restored on 26 November 2026 (Stepanov without multiplicity, S1, S2).
 - A withdrawn sheet: retire all its tags, add a line for it to `scripts/withdrawn.tsv` (the site keeps a short page at its old URL), and remove it from the index.
 - `scripts/make-tags.py --check`, run by `./preview-site.sh` and CI, fails if a tagged label has disappeared without being retired, if a tag or an item is listed twice, or if a committed line was changed or deleted; it warns about untagged items.  A line not yet committed may still be dropped.
+
+## Site infrastructure
+
+The site is built by tex-site (<https://github.com/ultronozm/tex-site>), named in `.github/workflows/site.yml`.  Change it there, not here: anything another site could use (converter fixes, build steps, generic browser features) goes into tex-site on a topic branch.  Try a change on the workbook with `TEX_SITE=PATH-TO-TEX-SITE-CHECKOUT ./preview-site.sh`, which builds exactly as CI does; release it from tex-site, and the workbook picks it up through `@v1`.  What only this workbook needs (`config.json` hooks, `scripts/`, `tex2html-local.el`, `progress.js` and the other browser files) stays in this repository.  Never copy engine code into it.
