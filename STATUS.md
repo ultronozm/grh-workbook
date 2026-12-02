@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 3 December 2026. Looking back in Part IX
+
+Eleven chapters on projection denominators, auxiliary primes, and twists now have “Looking back” exercises.  They cover the step from congruences to clearing operators and the construction of one twist that controls both Selmer lengths and Hecke value ratios.
+
 ### 3 December 2026. Looking back
 
 The chapters in Parts I and II and nine chapters in Parts VI–IX now end with “Looking back” exercises.  Try them from memory to reconstruct the main argument and see where it uses its hypotheses.
