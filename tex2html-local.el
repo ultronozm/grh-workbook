@@ -100,9 +100,20 @@ with \\newtheorem in the note are handled too, and those declared as
     (tex2html-insert-head "<meta name=\"workbook-chapter\" content=\""
                           (xml-escape-string number) "\">\n")))
 
+(defun tex2html-local-mark-preview-headings (_auxfile)
+  "Distinguish navigation headings from numbered workbook sections in previews."
+  (goto-char (point-min))
+  (while (re-search-forward "<h[1-6]\\b[^>]*>" nil t)
+    (unless (looking-at-p "§")
+      (backward-char)
+      (insert " data-workbook-navigation")
+      (forward-char))))
+
 (add-hook 'tex2html-postprocess-html-functions #'tex2html-local-fix-theorem-numbers)
 (add-hook 'tex2html-postprocess-html-functions #'tex2html-local-add-leanremark t)
 (add-hook 'tex2html-postprocess-html-functions #'tex2html-local-chapter-meta t)
+
+(add-hook 'tex2html-postprocess-html-functions #'tex2html-local-mark-preview-headings t)
 
 (provide 'tex2html-local)
 ;;; tex2html-local.el ends here

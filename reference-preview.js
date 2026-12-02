@@ -285,7 +285,7 @@
     const css = document.createElement("link");
     css.rel = "stylesheet";
     css.href = "tex-site/reference-previews/reference-preview.css";
-    document.head.append(css);
+    document.currentScript.before(css);
     import("./tex-site/reference-previews/reference-preview.js");
     return;
   }

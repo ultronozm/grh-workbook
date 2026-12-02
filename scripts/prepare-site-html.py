@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Set the browser policy on deploy HTML."""
+"""Apply the workbook theme and browser policy to deploy HTML."""
 import argparse
 import base64
 import hashlib
@@ -72,12 +72,11 @@ def main():
         endpoint = f"{url.scheme}://{url.netloc}"
     for page in args.pages or sorted(Path(".").rglob("*.html")):
         html = page.read_text(encoding="utf-8")
-        # Standalone workbook pages share the site's light and dark themes.
-        if page.parent == Path(".") and '<meta name="color-scheme"' not in html:
-            html = html.replace("<head>", '<head>\n<meta name="color-scheme" content="light dark">', 1)
-            if 'href="site-theme.css"' not in html:
-                html = html.replace("</head>", '<link rel="stylesheet" href="site-theme.css">\n</head>', 1)
         output = secure(html, endpoint)
+        if page.parent == Path(".") and '<meta name="color-scheme"' not in output:
+            output = output.replace("<head>", '<head>\n<meta name="color-scheme" content="light dark">', 1)
+            if 'href="site-theme.css"' not in output:
+                output = output.replace("</head>", '<link rel="stylesheet" href="site-theme.css">\n</head>', 1)
         if output != html:
             page.write_text(output, encoding="utf-8")
 
