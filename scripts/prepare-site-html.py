@@ -73,7 +73,7 @@ def main():
         endpoint = f"{url.scheme}://{url.netloc}"
     for page in args.pages or sorted(Path(".").rglob("*.html")):
         html = page.read_text(encoding="utf-8")
-        output = secure(html, endpoint)
+        output = html
         if page == Path("index.html"):
             # Org puts the count opt-in on the paragraph and its Overview link.
             # Exercises has already emitted the progress attributes here.
@@ -83,6 +83,7 @@ def main():
             output = output.replace("<head>", '<head>\n<meta name="color-scheme" content="light dark">', 1)
             if 'href="site-theme.css"' not in output:
                 output = output.replace("</head>", '<link rel="stylesheet" href="site-theme.css">\n</head>', 1)
+        output = secure(output, endpoint)
         if output != html:
             page.write_text(output, encoding="utf-8")
 
