@@ -1,4 +1,5 @@
-;;; tex2html-local.el --- GRH workbook HTML postprocessing  -*- lexical-binding: t; -*-
+;;; -*- lexical-binding: t; -*-
+;;; tex2html-local.el --- GRH workbook HTML postprocessing
 
 ;;; Commentary:
 
@@ -22,7 +23,6 @@
 (require 'xml)
 
 (defvar tex2html-theorem-names)
-(defvar tex2html-index-export-options)
 (declare-function tex2html-label-number-hash-table "tex2html")
 
 (defun tex2html-local--div-end (beg)
@@ -162,8 +162,6 @@ labels with retired tags do not get an alias."
             (when (gethash (aref ids 0) seen)
               (error "Duplicate progress ID %s in %s" (aref ids 0) texfile))
             (puthash (aref ids 0) t seen)
-            ;; Right after the class, where the index filter and
-            ;; scripts/prepare-site-html.py expect it.
             (insert " data-progress-ids=\"" (xml-escape-string (json-encode ids)) "\""))
         (message "Warning: a problem in %s needs a LaTeX label for progress tracking"
                  texfile)))
@@ -171,8 +169,8 @@ labels with retired tags do not get an alias."
       (goto-char (point-min))
       (search-forward "</head>")
       (goto-char (match-beginning 0))
-      (insert "<link rel=\"stylesheet\" href=\"progress.css\">\n"
-              "<script src=\"progress.js\" defer></script>\n"))))
+      ;; Fold remarks before the exercises module groups the page into cards.
+      (insert "<script src=\"leanremark.js\" defer></script>\n"))))
 
 (defun tex2html-local-add-reference-previews (auxfile)
   "Add reference preview assets and the chapter number for AUXFILE."
@@ -185,46 +183,19 @@ labels with retired tags do not get an alias."
             "<link rel=\"stylesheet\" href=\"reference-preview.css\">\n"
             "<script src=\"reference-preview.js\" defer></script>\n")))
 
-(defun tex2html-local-index-progress (item _backend _info)
-  "Attach the built sheet's problem IDs and destinations to the first sheet link in Org ITEM."
-  (when (string-match
-         (concat "\\`\\(?:<li>[[:space:]]*\\)?\\(?:<p>[[:space:]]*\\)?"
-                 "<a href=\"\\([0-9]\\{8\\}T[0-9]\\{6\\}--[^/\"<>]+__workbook\\.html\\)\"")
-         item)
-    (let ((page (match-string 1 item))
-          (link-end (match-end 0))
-          ids destinations)
-      (when (and (not (string-prefix-p " data-sheet-progress=" (substring item link-end)))
-                 (file-readable-p page))
-        (with-temp-buffer
-          (insert-file-contents page)
-          (goto-char (point-min))
-          ;; These values are already JSON-encoded and escaped for HTML.
-          (while (re-search-forward
-                  (concat "<div id=\"\\([^\"]+\\)\" class=\"problem\""
-                          " data-progress-ids=\"\\([^\"]+\\)\"[^>]*>[[:space:]]*"
-                          "\\(?:<a class=\"stable-tag\"[^>]*>[^<]*</a>[[:space:]]*\\)?"
-                          "<p><strong>\\(Problem [^<]+\\)</strong>")
-                  nil t)
-            (let ((anchor (match-string 1))
-                  (label (match-string 3)))
-              (push (match-string 2) ids)
-              (push (vector (xml-substitute-special anchor) label) destinations)))))
-      (when ids
-        (concat (substring item 0 link-end)
-                " data-sheet-progress=\"[" (mapconcat #'identity (nreverse ids) ",") "]\""
-                " data-sheet-problems=\""
-                (xml-escape-string (json-encode (vconcat (nreverse destinations))))
-                "\""
-                (substring item link-end))))))
+(defun tex2html-local-index-counts ()
+  "Keep chapter counts on the guide's list entries and Overview paragraph."
+  (goto-char (point-min))
+  (while (re-search-forward
+          "\\(<a [^>]*?\\)\\( data-sheet-progress=\"[^\"]*\" data-sheet-problems=\"[^\"]*\"\\)" nil t)
+    (unless (save-excursion
+              (goto-char (match-beginning 0))
+              (skip-chars-backward " \t\r\n")
+              (or (looking-back "<li>" (- (point) 4))
+                  (looking-back "<p>" (- (point) 3))))
+      (replace-match "" t t nil 2))))
 
-(setq tex2html-index-export-options
-      (plist-put tex2html-index-export-options :filter-item
-                 '(tex2html-local-index-progress)))
-(setq tex2html-index-export-options
-      (plist-put tex2html-index-export-options :filter-paragraph
-                 '(tex2html-local-index-progress)))
-
+(add-hook 'tex2html-index-postprocess-html-functions #'tex2html-local-index-counts t)
 (add-hook 'tex2html-postprocess-html-functions #'tex2html-local-fix-theorem-numbers)
 (add-hook 'tex2html-postprocess-html-functions #'tex2html-local-add-tags t)
 (add-hook 'tex2html-postprocess-html-functions #'tex2html-local-add-progress t)
