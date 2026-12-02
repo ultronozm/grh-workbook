@@ -4,7 +4,7 @@ Short exercise sheets presenting Alpöge's proof of the generalized Riemann hypo
 
 The earlier version of the workbook, which followed the Lean code as first released, is kept under the tag `original-route`.  The site as built from it on 25 November 2026 is kept, frozen, in the directory `original-route/` (static files, not processed by the build; served at `original-route/`).  Its withdrawn sheets are listed in `scripts/withdrawn.tsv`; the site answers their old URLs with a short page that links to the index (`scripts/make-withdrawn.py`).
 
-Build a sheet with `latexmk -pdf FILE.tex`.  Cross-sheet references use `xr`, so build earlier sheets first.  Chapter numbers come from the order of the index, through `chapters.tex`, which `scripts/make-chapters.py` generates; see `CONTRIBUTING.md`.
+Build a sheet with `latexmk -pdf FILE.tex`.  Cross-sheet references use `xr`, so build earlier sheets first.  Chapter numbers come from the order of the index, through `chapters.tex`, which `tex-site chapters update` generates (`./preview-site.sh` runs it); see `CONTRIBUTING.md`.
 
 ## Publishing
 

@@ -4,9 +4,9 @@
 # whose numbers or tags changed to be rebuilt.
 set -eo pipefail
 
-# Chapter numbers come from the order of the index: regenerate
-# chapters.tex and the index labels, then refuse hand-typed numbers.
-python3 scripts/make-chapters.py
+# Chapter numbers come from the order of the index, through chapters.tex
+# (tex-site's chapters module; `tex-site chapters update`).  Refuse
+# hand-typed numbers.
 python3 scripts/check-numbers.py
 
 # Stable tags: fail if a tagged label vanished without being retired, a
@@ -28,10 +28,4 @@ if [ -n "$since" ]; then
                     awk -F'\t' '/^\+[^+#]/ {print $2}' | sort -u); do
         printf '%s\n' $sheets | grep "^$id--" >> "$TEX_SITE_REBUILD" || true
     done
-fi
-
-# If the committed chapters.tex was stale, the numbers changed here:
-# rebuild every sheet that reads it.
-if ! git diff --quiet -- chapters.tex; then
-    grep -lF '{chapters}' $sheets >> "$TEX_SITE_REBUILD" || true
 fi

@@ -3,7 +3,7 @@
 
 Chapter, section, problem and theorem numbers change when a chapter is
 inserted, so prose must get them from \\ref (with xr prefixes for other
-sheets), and the index gets them from scripts/make-chapters.py.  This
+sheets), and the index gets them from tex-site's chapters module.  This
 lint reports prose such as "Chapter 12", "Chapters~\\ref{a-chap} and~13",
 "Problem 3.2.1", "Ch. 7", "\\S4.2", "§4.2", or a bare "3.2.1".
 

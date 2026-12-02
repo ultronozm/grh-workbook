@@ -103,7 +103,7 @@ def read_index():
         lm = LABEL.match(m.group("label"))
         if not lm:
             die(f"index entry {m.group('id')} has no number in its label; "
-                "run scripts/make-chapters.py first")
+                "run tex-site chapters update first")
         side = "side series" in heading.lower()
         pm = re.match(r"^(Part [IVXLC]+)\.\s*(.*)$", heading)
         key, name = (pm.group(1), pm.group(2)) if pm else (heading, "")
