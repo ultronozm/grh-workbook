@@ -27,7 +27,8 @@ def secure(html, endpoint):
         src = re.search(r'\bsrc\s*=\s*["\']([^"\']+)', attrs, re.I)
         if src:
             url = src[1]
-            if url == "tex-site/comments/comments.js":
+            # A carried-forward sheet can still reference the root client.
+            if url in ("comments.js", "tex-site/comments/comments.js"):
                 comments = True
             if url.startswith(CDN + "/npm/mathjax@"):
                 if mathjax:
