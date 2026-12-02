@@ -23,7 +23,7 @@
 
 (defvar tex2html-theorem-names)
 (defvar tex2html-index-export-options)
-(declare-function label-number-hash-table "tex2html")
+(declare-function tex2html-label-number-hash-table "tex2html")
 
 (defun tex2html-local--div-end (beg)
   "Return the end of the element starting at BEG."
