@@ -11,6 +11,7 @@ Each sheet treats one ingredient of the argument, in its simplest setting, in th
 - An earlier result is recalled by its statement, with `\ref`, not by a name alone.  A formula that is given rather than derived gets a problem deriving it or a sentence saying where it comes from.
 - Background results are stated in the text with hypotheses and a reference, not set as problems.
 - All hints are in one *Hints* section at the end of the file.  A hint names the starting point or the tool; it does not carry out the argument.
+- Hints are a `description` list with `\item[\ref{pr:label}]`.  Put nothing between `\begin{description}` and the first `\item` (a `\setlength` there makes the HTML drop every problem number from the hints).
 - There are no solutions.
 
 **Economy and coherence.**
