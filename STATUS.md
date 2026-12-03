@@ -10,6 +10,12 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 3 December 2026. Quadric slices, descent and the Hecke colength
+
+*Quadric slices and floor orbits* gives Fourier bounds on two norm slices and on the orbits of the frame vectors.  The new chapter *Descent along a common entry* uses those orbit measures to factor Haar measure and show how integration in one common entry passes from one floor to the preceding one.  Saved work follows the twelve moved problems, including completion marks, solutions and feedback.
+
+*A Hecke operator is nearly onto* now counts the deep forms at the two ends, then bounds the generators needed in the middle before combining those costs in the colength theorem.
+
 ### 3 December 2026. Cardinalities and residue rings
 
 The Overview and CONTRIBUTING.md now give common notation for finite-set cardinalities, residue rings, and their unit groups.  The sheets use these conventions in their formulas.
