@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 3 December 2026. Geometric mean of the weights
+
+*The places, the weights and the remainder* defines \(\bar\kappa\) as the geometric mean of the weights over the infinite places.  The Overview records the notation, and the formulas for the main prime sum, the level window and the excess of size over divisibility use \(\log\bar\kappa\).  *The data* states Stirling's formula in the form it is used, \(\log(y!)=y\log(y/e)+\tfrac12\log(2\pi y)+O(1/y)\).
+
 ### 3 December 2026. Cardinalities and residue rings
 
 The Overview and CONTRIBUTING.md now give common notation for finite-set cardinalities, residue rings, and their unit groups.  The sheets use these conventions in their formulas.
