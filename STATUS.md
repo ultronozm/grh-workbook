@@ -10,6 +10,18 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 3 December 2026. Chapter splits and saved work
+
+- *Existence of the data* now constructs the scales, sparse places and levels after *The data* defines them.
+- *The open cell and Siegel's formula* gives the class average and the moment bound.  *The sieve over the entries* now contains the Poisson argument, the local forms and the recurrence with its constants.
+- *The kernel of one lift* now gives the gauge bound for one lift.  The preceding chapter compares the stage bound with the gain and accounts for collisions.
+- *Stage lattices and ramified forms* gives the support bounds.  *Cuts and the seesaw tensor* uses them to turn the outer integrals into finite sums and obtain the proportionality for the lower chain.
+- *Hecke transfer at a split place* states the one-step Hecke polynomial identity and composes it along a chain.
+- The collision criterion is now in *Divisibility of the composite lift*.  The compact averaging problem is beside the lattice kernel in *Definite theta lifts and their norms*.
+- *Congruences bounded by lengths* keeps the model and the Fitting algebra.  *The cost of a clearing operator* gives the eigenvalue bound, and the deduction of the projection bound is next to its theorem in *Denominators of projections to lifts*.
+
+Saved work follows moved problems, including completion marks, solutions and feedback.
+
 ### 3 December 2026. Looking back
 
 Almost every chapter now ends with a section “Looking back”: a line naming the chapter's main results, then two or three problems to attempt from memory, perhaps a few days after finishing the chapter.  One asks you to reconstruct the main argument or construction from a few named inputs; the others ask why the chapter proceeds as it does, or what changes when a hypothesis is dropped.  Their hints give only the order of the steps.  These problems are tracked like the others but are not counted in the chapter totals, so completed chapters stay complete.
@@ -38,7 +50,7 @@ Statements that a chapter used before the chapter giving them are now stated whe
 
 Five chapters of Part VII are split between short lifts and frame moments, fixed-position gains and shell sums, real charts and real floor bounds, finite coordinates and finite estimates, and the last-fiber Gram matrix and rational blocks.  The workbook index and cross-references follow the new chapter order.
 
-### 2 December 2026. The local frame estimates (Chapters 46–53)
+### 2 December 2026. The local frame estimates
 
 Eight new chapters prove the local estimates behind the open-cell bound of Theorem B, which were previously stated as inputs: *A frame through one floor*, *Quadric slices and descent*, *Depth and two frames*, *Gains and shells*, *The real place: from a sphere to the Bessel degree*, *Free integral coordinates at the finite places*, *Congruence mass and the saving from a fixer* and *The last fiber and its Gram matrix*.  The first four give the one-floor quotient, a Fourier inequality on coordinate blocks, common-entry descent and the conditional wave and unequal-head estimates; the next two verify their hypotheses at the real and finite places; the last two give the finite bottom mass with the saving from fixers and the terminal density with its Fourier identity.  The open cell, the sieve over the entries, positive type and the bootstrap, good forms, unfolding twice and the Bessel function at a real place now cite these chapters where they stated the local inputs; the open cell gains four problems (the class average, the split density, the mass telescope and the exact mass identity) and constructs the local sieve forms, so that the sieve chapter depends on it and not conversely.  Later chapters are renumbered; no problem labels were removed.
 
@@ -48,7 +60,7 @@ Nine citations of Liu's paper now point to a section or proposition (Chapters on
 
 ### 2 December 2026. Weil's quadratic form; Theorem C
 
-*From zeros to a one-sided bound* ends with a short section on Weil's quadratic form: for two nested intervals the form is computed exactly in terms of the ramp sum, and the one-sided bound \(G(x)\le x^{1/2+o(1)}\) appears as its nonnegativity at one test function for each \(x\) (new Problem 1.4.1).  Theorem C now states the hypothesis it is used with, \(d_T-n=O(d_Tb^{-2})\); the general completion bound stays in the problem before it.  Chapter 38 notes that the admissible filling is supplied for \(x\) sufficiently large.  The one-sided criterion for Dirichlet \(L\)-functions (Theorem 1.3.1 and the problem before it) allows a constant: \(R_{d,q_0}(x)\le Cx^{\beta-1}\).
+*From zeros to a one-sided bound* ends with a short section on Weil's quadratic form: for two nested intervals the form is computed exactly in terms of the ramp sum, and the one-sided bound \(G(x)\le x^{1/2+o(1)}\) appears as its nonnegativity at one test function for each \(x\) (new Problem 1.4.1).  Theorem C now states the hypothesis it is used with, \(d_T-n=O(d_Tb^{-2})\); the general completion bound stays in the problem before it.  *The main inequality* notes that the admissible filling is supplied for \(x\) sufficiently large.  The one-sided criterion for Dirichlet \(L\)-functions (Theorem 1.3.1 and the problem before it) allows a constant: \(R_{d,q_0}(x)\le Cx^{\beta-1}\).
 
 ### 1 December 2026. Asymptotic interfaces between the theorems
 
@@ -140,19 +152,19 @@ The Overview has a short reading route through the deductions: Chapters 1–3, *
 
 ### 30 November 2026. Chain costs, roots of unity and theta derivatives
 
-Chapter 8 and the Overview account for the archimedean comparison cost at the chosen chain length. Chapter 36 gives the primitive \(5040\)-th root used for Weil data, and Chapter 60 adds a theta derivative integrality exercise.
+Chapter 8 and the Overview account for the archimedean comparison cost at the chosen chain length. *The data* gives the primitive \(5040\)-th root used for Weil data, and *The normal form of theta derivatives at a non-split prime* adds an integrality exercise.
 
 ### 30 November 2026. The theta lift
 
-Chapter 37 gives the theta integral used for the lower chain and the single lift, including their test vectors and measure normalizations. A compact-group exercise starts from the lattice kernel of Chapter 23 and computes the dimension factor in passing from scalar coefficients to the matrix on algebraic forms. Chapters 22, 52 and 69 refer to the new subsection.
+*Spaces, forms and twists* gives the theta integral used for the lower chain and the single lift, including their test vectors and measure normalizations. A compact-group exercise starts from the lattice kernel of *Definite theta lifts and their norms* and computes the dimension factor in passing from scalar coefficients to the matrix on algebraic forms. *The Siegel–Weil formula in the smallest case*, *The seesaw identity* and *The norm of one lift* refer to the new subsection.
 
 ### 30 November 2026. Chapters 21–23: payoffs and unimodularity
 
-Chapter 21 now says what its count is for: the factorials \(\prod_{j<n} j!\) in the mass and in Weyl's dimension cancel in \(M_rD_r\), and the exact free-level count of Chapter 48 gives the bound for \(d_T\). Chapter 22 explains why the lift norm leads to the unitary Siegel–Weil formula (pairs \((x,y)\), their Gram matrix \(T\), and the genus coefficient \(R_{n'}(T)/M_{n'}\)), defines split spaces and the Siegel parabolic, and ends with the doubling used in Chapter 69. Chapter 21 also recalls the classification of unimodular lattices of rank at most \(8\), defines odd and even lattices, states the duality and Gram-determinant criteria for unimodularity, and gives a fuller hint for the \(L\)-values. In Chapter 23 the undefined "Schur bases" are replaced by explicit rational bases. No labels changed.
+Chapter 21 now says what its count is for: the factorials \(\prod_{j<n} j!\) in the mass and in Weyl's dimension cancel in \(M_rD_r\), and the exact free-level count in *Good forms and the count of the target* gives the bound for \(d_T\). Chapter 22 explains why the lift norm leads to the unitary Siegel–Weil formula (pairs \((x,y)\), their Gram matrix \(T\), and the genus coefficient \(R_{n'}(T)/M_{n'}\)), defines split spaces and the Siegel parabolic, and ends with the doubling used in *The norm of one lift*. Chapter 21 also recalls the classification of unimodular lattices of rank at most \(8\), defines odd and even lattices, states the duality and Gram-determinant criteria for unimodularity, and gives a fuller hint for the \(L\)-values. In Chapter 23 the undefined "Schur bases" are replaced by explicit rational bases. No labels changed.
 
 ### 30 November 2026. Chapters 2, 3 and 20
 
-In Chapter 3, \([k]\) and the partners are defined only for \(k\) prime to \(q_1\), and the prime sums run over \((n,q_1)=1\); the same convention is used in the sheets that repeat it. The main prime sum is spelled out, the total-remainder problem has three parts (the constant \(c_{q_0}\) cancels between the two cutoffs, \(s_{\mathrm{main}}\) is evaluated, the parts are assembled), and an unspecific citation was dropped. Chapter 20 explains why the CM comparison cannot exclude real zeros (the period absorbs \(L'/L(1,\chi)\)), with a new problem. Chapter 2 notes that for real characters the twist count follows from Jutila's Theorem 2. Chapter 89 is now titled *Stickelberger systems for Hecke values*.
+In Chapter 3, \([k]\) and the partners are defined only for \(k\) prime to \(q_1\), and the prime sums run over \((n,q_1)=1\); the same convention is used in the sheets that repeat it. The main prime sum is spelled out, the total-remainder problem has three parts (the constant \(c_{q_0}\) cancels between the two cutoffs, \(s_{\mathrm{main}}\) is evaluated, the parts are assembled), and an unspecific citation was dropped. Chapter 20 explains why the CM comparison cannot exclude real zeros (the period absorbs \(L'/L(1,\chi)\)), with a new problem. Chapter 2 notes that for real characters the twist count follows from Jutila's Theorem 2. The chapter on Hecke values is now titled *Stickelberger systems for Hecke values*.
 
 ### 30 November 2026. Recalled inputs
 
@@ -164,7 +176,7 @@ In 87 sheets, symbols that were used before their definition, or in a section fa
 
 ### 29 November 2026. Facts stated before the problems that use them
 
-In twelve sheets (Chapters 2, 11, 15, 20, 22, 24, 27, 28, 36, 55, 60, 85), a formula, constant or cited theorem that a problem needs, and that was given only in its hint, is now stated in the text before the problem, with its source. Hints that only repeated the fact were shortened or removed. No labels changed.
+In twelve sheets, including *Hecke operators and theta lifts*, *The data* and what is now *Stage lattices and ramified forms*, a formula, constant or cited theorem that a problem needs, and that was given only in its hint, is now stated in the text before the problem, with its source. Hints that only repeated the fact were shortened or removed. No labels changed.
 
 ### 28 November 2026. Chapter 1: other weights moved to the end
 
@@ -198,7 +210,7 @@ On the site, the button for feedback on a whole sheet is now at the end of the s
 
 ### 27 November 2026. The main inequality in mean form
 
-Two new problems: the remainder as a tail integral (Chapter 1) and the mean form of the main inequality, which shows the saving $1/m$ and the origin of the sixth logarithm (Chapter 3).  The existence theorem of *The data* now states only the three bounds used later, and its scale problem gives the number of decimal digits of $x$.  *The main inequality* compares the inequality with the one in the Lean code as first released, citing H. Nashida's note, and no longer repeats a deduction of Chapter 3.  Chapters 69 and 71 each gain a short explanation suggested by K. Jin's translation.  The Overview states Theorem C for all conjugates and explains the role of the term $H$.
+Two new problems: the remainder as a tail integral (Chapter 1) and the mean form of the main inequality, which shows the saving $1/m$ and the origin of the sixth logarithm (Chapter 3).  The existence theorem of *The data* now states only the three bounds used later, and its scale problem gives the number of decimal digits of $x$.  *The main inequality* compares the inequality with the one in the Lean code as first released, citing H. Nashida's note, and no longer repeats a deduction of Chapter 3.  *The norm of one lift* and *The exchange identity* each gain a short explanation suggested by K. Jin's translation.  The Overview states Theorem C for all conjugates and explains the role of the term $H$.
 
 ### 27 November 2026. Overview
 
