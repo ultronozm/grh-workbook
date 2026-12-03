@@ -10,10 +10,17 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 3 December 2026. Quadric slices, descent and the Hecke colength
+
+*Quadric slices and floor orbits* gives Fourier bounds on two norm slices and on the orbits of the frame vectors.  The new chapter *Descent along a common entry* uses those orbit measures to factor Haar measure and show how integration in one common entry passes from one floor to the preceding one.  Saved work follows the twelve moved problems, including completion marks, solutions and feedback.
+
+*A Hecke operator is nearly onto* now counts the deep forms at the two ends, then bounds the generators needed in the middle before combining those costs in the colength theorem.
+
 ### 3 December 2026. The strip estimate
 
 *Which terms survive* gives the strip derivation, and its Looking back problem asks readers to recover the Gram operator bound from the meeting, link and truncation estimates.  *Size, congruence saving and count* cites the earlier theorem for the strip estimate, as does *Good forms and the count of the target*.
-### 3 December 2026.  The count of forms for growing weight gaps
+
+### 3 December 2026. The count of forms for growing weight gaps
 
 *Masses and the count of forms* now proves the fixed-rank asymptotic for level-one forms.  Three problems evaluate the Weyl character formula at repeated eigenvalues and bound the contribution of non-scalar automorphisms.  The four Gaussian units give the main term when the total weight is divisible by four and force vanishing otherwise.
 
