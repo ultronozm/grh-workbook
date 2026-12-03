@@ -28,9 +28,9 @@ Each sheet treats one ingredient of the argument, in its simplest setting, in th
 
 **Notation.**
 - Conventions (side of actions, matrix entries, normalizations) are fixed once for the whole workbook in [Notation](https://ultronozm.github.io/grh-workbook/20261127T100000--overview__workbook.html#sec:notation) in the Overview; a sheet that departs from one says so in its Prerequisites.
-- No letter has two meanings, and standard letters keep their standard meanings.  Drop subscripts that are constant throughout a sheet, and say so once.
+- No letter has two meanings, and standard letters keep their standard meanings.  Avoid letters that are easily confused with each other or with standard symbols (\(l\) beside \(\ell\); \(o\) beside little-\(o\)).  Drop subscripts that are constant throughout a sheet, and say so once.
 - Introduce notation with "denote" or "write": "We denote by \(\Lambda\) the von Mangoldt function", "write \(u_+\) for \(\max(u,0)\)".  Reserve "let … be" for choices and hypotheses.
-- A sheet that uses asymptotic notation says in its Prerequisites what is *fixed*.  \(A \ll B\) means \(\lvert A\rvert \le c\lvert B\rvert\) with \(c\) fixed, and \(x \ggg 1\) means that \(x\) is large in terms of the fixed quantities.  State \(x \ggg 1\) once per setting (a definition, a section, a theorem), not in every problem.  Once these conventions are set, words like "uniformly" are not needed.
+- A sheet that uses asymptotic notation says in its Prerequisites what is *fixed*.  \(A \ll B\) means \(\lvert A\rvert \le c\lvert B\rvert\) with \(c\) fixed, and \(x \ggg 1\) means that \(x\) is large in terms of the fixed quantities.  State \(x \ggg 1\) once per setting (a definition, a section, a theorem), not in every problem.  Once these conventions are set, words like "uniformly" are not needed.  Since *fixed* has this meaning, do not use it in other senses ("when \(s\) is fixed" becomes "when \(s\) is clear from context").
 
 **Source formatting.**
 - American spelling (fiber, neighbor, labeled).
