@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 3 December 2026. Steps written out
+
+*The cost of a clearing operator* has two new problems: one integral combination of the diagonal operators clears every admissible input, and a small finite-field example shows why the residue field must be large enough.  *A Bessel function at a real place* now derives the volume comparison behind the lower bound for the period.  Short remarks in *Turns and the auxiliary forms* and *Size, congruence saving and count* explain why the two ends of the grid are onto and why the two orbit sums are paired.  These were suggested by M. Simkin's prose exposition, now listed in the Sources.
+
 ### 3 December 2026. Chapter splits and saved work
 
 - *Existence of the data* now constructs the scales, sparse places and levels after *The data* defines them.
