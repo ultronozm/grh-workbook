@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 3 December 2026. Cardinalities and residue rings
+
+The Overview and CONTRIBUTING.md now give common notation for finite-set cardinalities, residue rings, and their unit groups.  The sheets use these conventions in their formulas.
+
 ### 3 December 2026. Notation in *Columns from a sphere*
 
 The window \(l_0(s)\) of the data is now \(N_0(s)\), in *The data* and the chapters that use it, so that it is not confused with the prime \(\ell\); the modulus \(o\) of *Columns from a sphere* is now \(M\).  That chapter also explains more directly why sparsity is needed, and its first problem now states the three-place condition positively.  CONTRIBUTING.md now asks to avoid confusable letters and to reserve *fixed* for its asymptotic sense.
