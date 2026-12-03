@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 3 December 2026. Geometric mean of the weights
+
+*The places, the weights and the remainder* defines \(\bar\kappa\) as the geometric mean of the weights over the infinite places.  The Overview records the notation, and the formulas for the main prime sum, the level window and the excess of size over divisibility use \(\log\bar\kappa\).  *The data* states Stirling's formula in the form it is used, \(\log(y!)=y\log(y/e)+\tfrac12\log(2\pi y)+O(1/y)\).
+
 ### 3 December 2026. Quadric slices, descent and the Hecke colength
 
 *Quadric slices and floor orbits* gives Fourier bounds on two norm slices and on the orbits of the frame vectors.  The new chapter *Descent along a common entry* uses those orbit measures to factor Haar measure and show how integration in one common entry passes from one floor to the preceding one.  Saved work follows the twelve moved problems, including completion marks, solutions and feedback.
