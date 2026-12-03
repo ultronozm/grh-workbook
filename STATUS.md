@@ -10,6 +10,9 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 3 December 2026. The strip estimate
+
+*Which terms survive* gives the strip derivation, and its Looking back problem asks readers to recover the Gram operator bound from the meeting, link and truncation estimates.  *Size, congruence saving and count* cites the earlier theorem for the strip estimate, as does *Good forms and the count of the target*.
 ### 3 December 2026.  The count of forms for growing weight gaps
 
 *Masses and the count of forms* now proves the fixed-rank asymptotic for level-one forms.  Three problems evaluate the Weyl character formula at repeated eigenvalues and bound the contribution of non-scalar automorphisms.  The four Gaussian units give the main term when the total weight is divisible by four and force vanishing otherwise.
