@@ -24,7 +24,7 @@ Progress, solutions, sync and AI feedback now come from tex-site’s exercises m
 
 ### 2 December 2026. The existence of data
 
-In *The data*, the construction in the last section is now three problems: the sparse set of places, the principal level, and the level prime.  A sentence before Theorem 36.6.1 says which problems give which items of the definition.  Problem 36.6.4(i) now reads \(Q\le W^{O(1)}\).  Two remarks that pointed to later chapters are gone.
+In *The data*, the construction in the last section is now three problems: the sparse set of places, the principal level, and the level prime.  A sentence before the existence theorem says which problems give which items of the definition.  Part (i) of the prime-window problem now reads \(Q\le W^{O(1)}\).  Two remarks that pointed to later chapters are gone.
 
 ### 2 December 2026. The site's build
 
@@ -32,7 +32,7 @@ The site is now built with version 1 of [tex-site](https://github.com/ultronozm/
 
 ### 2 December 2026. Forward references, hints and equation numbers
 
-Statements that a chapter used before the chapter giving them are now stated where they are used, with the pointer kept (about 140 places in 47 chapters); definitions come before their first use.  Hints that still referred to explicit constants from before the asymptotic conventions, or no longer led to their problem, are replaced, and hints that carried out the argument are shortened.  Equations are numbered by section, so a reference to an equation of another chapter shows the chapter.  In *The data*, Problem 36.4.5 now concludes \(h_{\mathrm{dir}}\asymp bL\,\#\Phi_b\).  Its statements are all about data for \(x\ggg1\); the existence argument checks the one bound it needs before item (7) holds, \(L_-\ge mL\), directly from the definition.
+Statements that a chapter used before the chapter giving them are now stated where they are used, with the pointer kept (about 140 places in 47 chapters); definitions come before their first use.  Hints that still referred to explicit constants from before the asymptotic conventions, or no longer led to their problem, are replaced, and hints that carried out the argument are shortened.  Equations are numbered by section, so a reference to an equation of another chapter shows the chapter.  In *The data*, the problem estimating the direction amount now concludes \(h_{\mathrm{dir}}\asymp bL\,\#\Phi_b\).  Its statements are all about data for \(x\ggg1\); the existence argument checks the one bound it needs before item (7) holds, \(L_-\ge mL\), directly from the definition.
 
 ### 2 December 2026. Shorter local frame chapters
 
