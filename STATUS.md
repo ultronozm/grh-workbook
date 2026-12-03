@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 3 December 2026. The sparsity window in words
+
+*The data* now defines \(N_0(s)\) as the least power of \(3\) greater than \(27s\) (with \(N_0(0)=81\)), instead of by a formula with \(\lfloor\log_3 s\rfloor\); *Places from a sphere* recalls it the same way.
+
 ### 3 December 2026. Fiber sizes, periods, and head entries
 
 The size of a fiber of reduction modulo \(q_0\) is written \(q_1/q_0\).  *A measure for Hecke values* uses \(\varpi\) for the lemniscate constant, and the link second moment divided by the squared Bessel covolume is written \(\mathcal J(C)\) over a set \(C\) of reductions.  Theorem B uses brackets for head entries, as in \(p[a]\) and \(q[a]\).
