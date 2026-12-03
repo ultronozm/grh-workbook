@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 3 December 2026. Fiber sizes, periods, and head entries
+
+The size of a fiber of reduction modulo \(q_0\) is written \(q_1/q_0\).  *A measure for Hecke values* uses \(\varpi\) for the lemniscate constant, and the link second moment divided by the squared Bessel covolume is written \(\mathcal J(C)\) over a set \(C\) of reductions.  Theorem B uses brackets for head entries, as in \(p[a]\) and \(q[a]\).
+
 ### 3 December 2026. Data notation and sparsity
 
 The near-pair cutoff, the Gaussian growth rate, the sphere modulus, the Frobenius cycle length, the cyclotomic modulus, and the rank in the Frobenius value definition now use symbols distinct from the data.  The real Bessel volume estimate writes \((r+k)^2\) directly.  *Places from a sphere* states the bound \(p\le kt\) in its explanation of sparsity.
