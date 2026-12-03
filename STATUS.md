@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 3 December 2026. The strip estimate
+
+*Which terms survive* gives the strip derivation, and its Looking back problem asks readers to recover the Gram operator bound from the meeting, link and truncation estimates.  *Size, congruence saving and count* cites the earlier theorem for the strip estimate, as does *Good forms and the count of the target*.
+
 ### 3 December 2026. Cardinalities and residue rings
 
 The Overview and CONTRIBUTING.md now give common notation for finite-set cardinalities, residue rings, and their unit groups.  The sheets use these conventions in their formulas.
