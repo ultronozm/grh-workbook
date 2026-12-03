@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 3 December 2026. Data, lifts, and the main inequality
+
+*Existence of the data* records how to impose extra thresholds in the diagonal choice of scales.  *Spaces, forms and twists* adds a reading path and specifies the local frames, lift data, gauge and target Gram determinant.  *The main inequality* uses the same notation as the data and target chapters, and displays the centered identity solved for the first-scale remainder.  The guide now gives the fourth power of \(\log b\) in the main inequality.
+
 ### 3 December 2026. The sparsity window in words
 
 *The data* now defines \(N_0(s)\) as the least power of \(3\) greater than \(27s\) (with \(N_0(0)=81\)), instead of by a formula with \(\lfloor\log_3 s\rfloor\); *Places from a sphere* recalls it the same way.
