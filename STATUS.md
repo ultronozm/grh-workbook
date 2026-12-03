@@ -22,6 +22,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 Saved work follows moved problems, including completion marks, solutions and feedback.
 
+### 3 December 2026. Results stated as theorems
+
+About seventy results that chapters proved across several problems, used from prose, or imported from a problem are now numbered theorems, propositions or lemmas, usually right after the problems that prove them; the problems are unchanged.  Examples: the Riemann hypothesis for curves in *The sign-only proof for curves*, the Jacobi reciprocity and detection bounds in the Gauss sums chapter, the one-step Hecke identity, and the tower vanishing for false lifts.  Later chapters and Looking back now cite these statements.  A few theorem and equation numbers moved.
+
 ### 3 December 2026. Looking back
 
 Almost every chapter now ends with a section “Looking back”: a line naming the chapter's main results, then two or three problems to attempt from memory, perhaps a few days after finishing the chapter.  One asks you to reconstruct the main argument or construction from a few named inputs; the others ask why the chapter proceeds as it does, or what changes when a hypothesis is dropped.  Their hints give only the order of the steps.  These problems are tracked like the others but are not counted in the chapter totals, so completed chapters stay complete.
