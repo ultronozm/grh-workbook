@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 3 December 2026. Data notation and sparsity
+
+The near-pair cutoff, the Gaussian growth rate, the sphere modulus, the Frobenius cycle length, the cyclotomic modulus, and the rank in the Frobenius value definition now use symbols distinct from the data.  The real Bessel volume estimate writes \((r+k)^2\) directly.  *Places from a sphere* states the bound \(p\le kt\) in its explanation of sparsity.
+
 ### 3 December 2026. Two small clarifications
 
 *Definite theta lifts and their norms* no longer ends with a one-sentence Questions section; the open question whether the size bound for the moments is sharp is now a sentence after that bound.  In *The isotropic plane*, the problem counting the terms of the exponential formula now gives the exact count, \(a!/(a_0!\,\alpha_1!\dotsm\alpha_k!)\), for terms grouped by their \(T\)-parts.
