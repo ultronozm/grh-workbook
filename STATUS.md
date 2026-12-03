@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 3 December 2026. Two small clarifications
+
+*Definite theta lifts and their norms* no longer ends with a one-sentence Questions section; the open question whether the size bound for the moments is sharp is now a sentence after that bound.  In *The isotropic plane*, the problem counting the terms of the exponential formula now gives the exact count, \(a!/(a_0!\,\alpha_1!\dotsm\alpha_k!)\), for terms grouped by their \(T\)-parts.
+
 ### 3 December 2026. Geometric mean of the weights
 
 *The places, the weights and the remainder* defines \(\bar\kappa\) as the geometric mean of the weights over the infinite places.  The Overview records the notation, and the formulas for the main prime sum, the level window and the excess of size over divisibility use \(\log\bar\kappa\).  *The data* states Stirling's formula in the form it is used, \(\log(y!)=y\log(y/e)+\tfrac12\log(2\pi y)+O(1/y)\).
