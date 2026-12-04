@@ -126,8 +126,6 @@ class ItemLinks(HTMLParser):
         if links:
             self.seen.add(label)
             data = {"label": "Lean", "links": links}
-            if label.startswith("pr:"):
-                data["afterDone"] = True
             changes[ATTRIBUTE] = json.dumps(data, ensure_ascii=False)
         elif ATTRIBUTE in attributes:
             changes[ATTRIBUTE] = None
