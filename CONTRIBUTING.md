@@ -24,6 +24,7 @@ Each sheet treats one ingredient of the argument, in its simplest setting, in th
 - A standard characterization that later problems need is stated in the text where its object is defined.  For example, "L is unimodular if and only if L → Hom(L, O) is bijective, if and only if det G = 1" belongs where unimodular lattices are defined.
 - A construction says where it lives.  For example, the Young symmetrizer has integer coefficients, so S_λ(Q^n) is defined.
 - No forward references.  A chapter may name the later chapter that proves one of its inputs, but its text must make sense without following the link.
+- Mind antecedents.  Every term used with "the" or "its" (the diagram, the target, its columns) must already be defined in the chapter or recalled with a pointer.  When adding a sentence that comments on a definition, put it after the definition, or name and introduce the object first.  Reread each edited sentence as a reader meeting the term for the first time.
 - Text after a problem appears on the next problem's page in the site's "one at a time" mode.  A comment on a problem goes in the problem or in the text before it.
 
 **Notation.**
