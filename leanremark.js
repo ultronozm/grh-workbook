@@ -28,6 +28,11 @@
   };
   openFor();
   window.addEventListener("hashchange", openFor);
+  // A second click on the same anchor fires no hashchange.
+  document.addEventListener("click", event => {
+    const link = event.target.closest?.('a[href^="#"]');
+    if (link && link.getAttribute("href") === location.hash) setTimeout(openFor);
+  });
   let printState = [];
   window.addEventListener("beforeprint", () => {
     printState = folded.map(d => d.open);
