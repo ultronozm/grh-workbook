@@ -7,6 +7,7 @@
   for (const remark of document.querySelectorAll("div.leanremark")) {
     const details = document.createElement("details");
     details.className = "leanremark";
+    if (remark.id) details.id = remark.id;
     const summary = document.createElement("summary");
     summary.textContent = "In the Lean formalization";
     details.append(summary);
