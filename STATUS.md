@@ -16,7 +16,7 @@ Statements with a corresponding Lean declaration have a Lean link in the stateme
 
 ### 4 December 2026. The parameter and the diagram
 
-*Spaces, forms and twists* defines the Harish--Chandra parameter \(\varsigma_\tau\) of the rank-\(r\) spaces \(Y_0\) and \(W_j\) entry by entry, and states its extension past entry \(r-1\) where the single-lift weight uses it.  The diagram is now described as a Young-type arrangement of columns, with the highest weights read off its rows, and recalls which quantities of the data determine it.  A schematic shows the row blocks of the part used on \(X_j\).  *The data* records the Lean names rows and columns for forms on \(Y_0\) and \(X_0\).
+*Spaces, forms and twists* defines the Harish--Chandra parameter \(\varsigma_\tau\) of the rank-\(r\) spaces \(Y_0\) and \(W_j\) entry by entry, and states its extension past entry \(r-1\) where the single-lift weight uses it.  The diagram is now described as a Young-type arrangement of columns, with the highest weights read off its rows, and recalls which quantities of the data determine it.  A schematic shows the row blocks of the part used on \(X_j\) for \(j\ge1\), and the next problem shows the single row used on \(X_0\).  The shift added to every entry of the weight is now called the determinant exponent.  *The data* records the Lean names rows and columns for forms on \(Y_0\) and \(X_0\).
 
 ### 3 December 2026. Data, lifts, and the main inequality
 
