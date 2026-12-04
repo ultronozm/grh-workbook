@@ -12,7 +12,7 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### 4 December 2026. Per-statement Lean links
 
-Statements with a corresponding Lean declaration have a Lean link in the statement toolbar.  Where the statements differ, “≈” opens the chapter’s Lean remark.  A problem’s Lean link appears once the reader marks it done.
+Statements with a corresponding Lean declaration have a Lean link in the statement toolbar.  Where the statements differ, “≈” opens the chapter’s Lean remark.  A problem’s Lean link appears once the reader marks it done.  Chapters 38–40 clarify antecedents and pronouns.
 
 ### 4 December 2026. The parameter and the diagram
 
