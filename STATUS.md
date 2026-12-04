@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 4 December 2026. The parameter and the diagram
+
+*Spaces, forms and twists* defines the Harish--Chandra parameter \(\varsigma_\tau\) of the rank-\(r\) spaces \(Y_0\) and \(W_j\) entry by entry, and states its extension past entry \(r-1\) where the single-lift weight uses it.  The diagram is now described as a Young-type arrangement of columns, with the highest weights read off its rows.
+
 ### 3 December 2026. Data, lifts, and the main inequality
 
 *Existence of the data* records how to impose extra thresholds in the diagonal choice of scales.  *Spaces, forms and twists* adds a reading path and specifies the local frames, lift data, gauge and target Gram determinant.  *The main inequality* uses the same notation as the data and target chapters, and displays the centered identity solved for the first-scale remainder.  The guide now gives the fourth power of \(\log b\) in the main inequality.
