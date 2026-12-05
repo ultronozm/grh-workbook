@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 5 December 2026. Chapters 6–8 reordered
+
+*Stepanov without multiplicity* now comes directly after *Size against divisibility*, and *A twist for each prime* follows it.  The twist chapter shows two twists at two primes before the general theorem, and ends with the Siegel determinant as an instance of the twisted comparison.  The sections on Bombieri's form of Stepanov's method and on what one determinant gives for the sum over prime powers move to *The chain and the square root*, next to Stepanov's method.  Moved problems keep their labels; their old stable tags are retired in favor of new ones, and saved progress follows them.
+
 ### 5 December 2026. A twisted comparison for the Siegel determinant
 
 *A twist for each prime* and *Stepanov without multiplicity* have been revised for a first reader.  The Siegel determinant is exhibited as an instance of the twisted comparison, and the Bombieri section now explains how the equality of Frobenius values forces vanishing at the points.
