@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 5 December 2026. One seminar plan, read from the top down
+
+The two sample seminar plans are replaced by one nine-session plan that follows how the proof reduces to independent statements: GRH from a one-sided bound, that bound from the main inequality, the main inequality from Theorems A, B and C, each theorem from its inputs, and what is taken on trust.  The *Overview* has a new section listing the inputs of each of the three theorems, and the index page points to the plan.
+
 ### 5 December 2026. The main inequality without Chapter 39
 
 *The main inequality* now opens with the short list of objects from *Spaces, forms and twists* that its argument uses (the finite group, the source and target spaces, lengths, covolume and index), so it can be read before that chapter.  It no longer refers ahead to the normalization of the translates in *Theorem A: short forms*.
