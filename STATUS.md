@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 5 December 2026. The main inequality without Chapter 39
+
+*The main inequality* now opens with the short list of objects from *Spaces, forms and twists* that its argument uses (the finite group, the source and target spaces, lengths, covolume and index), so it can be read before that chapter.  It no longer refers ahead to the normalization of the translates in *Theorem A: short forms*.
+
 ### 4 December 2026. Per-statement Lean links
 
 Statements with a corresponding Lean declaration have a Lean link in the statement toolbar.  Where the statements differ, “≈” opens the chapter’s Lean remark.  A problem’s Lean link appears once the reader marks it done.  Chapters 38–40 clarify antecedents and pronouns.
