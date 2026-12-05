@@ -16,7 +16,7 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### 5 December 2026. Chapters 6–8 reordered
 
-*Stepanov without multiplicity* now comes directly after *Size against divisibility*, and *A twist for each prime* follows it.  The twist chapter shows two twists at two primes before the general theorem, and ends with the Siegel determinant as an instance of the twisted comparison.  The sections on Bombieri's form of Stepanov's method and on what one determinant gives for the sum over prime powers move to *The chain and the square root*, next to Stepanov's method.  Moved problems keep their labels; their old stable tags are retired in favor of new ones, and saved progress follows them.
+*Stepanov without multiplicity* now comes directly after *Size against divisibility*, and *A twist for each prime* follows it.  The twist chapter shows two twists at two primes before the general theorem, and ends with the Siegel determinant as an instance of the twisted comparison.  The sections on Bombieri's form of Stepanov's method and on what one determinant gives for the sum over prime powers move to *The chain and the square root*, next to Stepanov's method.  Moved problems keep their labels; their old stable tags are retired in favor of new ones, and saved progress follows them.  In *Size against divisibility*, the size bound for a minor is now a problem, and the theorem on the minor gets its lead-in.
 
 ### 5 December 2026. A twisted comparison for the Siegel determinant
 
