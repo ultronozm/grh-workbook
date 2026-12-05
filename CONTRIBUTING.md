@@ -18,7 +18,7 @@ Each sheet treats one ingredient of the argument, in its simplest setting, in th
 - Each section opens with the question it answers, and its problems build to one stated result whose use the reader can see.
 - An object, toy model or normal form is defined in one place.  Other sheets recall it by statement with `\ref`.  Before adding a problem, search the other sheets for it.
 - A problem that another problem implies is cut.
-- Prose says what a result is for and adds nothing more.  One lead-in sentence introduces a theorem.  No remark afterward restates it, re-derives a case or points ahead.  A capstone states the answer it computes.
+- Prose says what a result is for and adds nothing more.  One lead-in sentence introduces a theorem and says where it comes from: the problems that prove it (“Problems … give the following.”) or the source it is quoted from.  No remark afterward restates it, re-derives a case or points ahead.  A capstone states the answer it computes.
 - Do not over-cut.  Keep a sentence or a number that sets up a later payoff, such as a size that later cancels or the reason for a method.
 - Every number is used and checkable.  None is given at a parameter outside the problem's hypothesis.
 - A standard characterization that later problems need is stated in the text where its object is defined.  For example, "L is unimodular if and only if L → Hom(L, O) is bijective, if and only if det G = 1" belongs where unimodular lattices are defined.
