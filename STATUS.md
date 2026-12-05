@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 5 December 2026. A twisted comparison for the Siegel determinant
+
+*A twist for each prime* and *Stepanov without multiplicity* have been revised for a first reader.  The Siegel determinant is exhibited as an instance of the twisted comparison, and the Bombieri section now explains how the equality of Frobenius values forces vanishing at the points.
+
 ### 5 December 2026. One seminar plan, read from the top down
 
 The two sample seminar plans are replaced by one nine-session plan that follows how the proof reduces to independent statements: GRH from a one-sided bound, that bound from the main inequality, the main inequality from Theorems A, B and C, each theorem from its inputs, and what is taken on trust.  The *Overview* has a new section listing the inputs of each of the three theorems, and the index page points to the plan.
