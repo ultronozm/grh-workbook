@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 5 December 2026. Every theorem says where it comes from
+
+About seventy-five theorems, propositions and lemmas across the workbook now have a lead-in sentence naming the problems that prove them or the source they are quoted from.  CONTRIBUTING.md now states the rule.
+
 ### 5 December 2026. Spaces, forms and twists: short problems on the definitions
 
 *Spaces, forms and twists* has fifteen new short problems that practice its definitions: rational points and lattice stabilizers in frame coordinates, unitary groups at a split place, the Gram matrix of the graded basis (which is unimodular but not orthonormal), the gap between entries of opposite sign, the action of the finite group on principal forms, good forms as an isotypic projection, the order of the source translation and what makes a form ramified, the additive character and the vacuum, the sign rule along the lower chain, and the class sum and conjugates in the target lattice.  Several replace assertions that the text used to make without proof.  A sentence now says when an adelic frame exists.
