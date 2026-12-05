@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 5 December 2026. Spaces, forms and twists: short problems on the definitions
+
+*Spaces, forms and twists* has fifteen new short problems that practice its definitions: rational points and lattice stabilizers in frame coordinates, unitary groups at a split place, the Gram matrix of the graded basis (which is unimodular but not orthonormal), the gap between entries of opposite sign, the action of the finite group on principal forms, good forms as an isotypic projection, the order of the source translation and what makes a form ramified, the additive character and the vacuum, the sign rule along the lower chain, and the class sum and conjugates in the target lattice.  Several replace assertions that the text used to make without proof.  A sentence now says when an adelic frame exists.
+
 ### 5 December 2026. Chapters 6–8 reordered
 
 *Stepanov without multiplicity* now comes directly after *Size against divisibility*, and *A twist for each prime* follows it.  The twist chapter shows two twists at two primes before the general theorem, and ends with the Siegel determinant as an instance of the twisted comparison.  The sections on Bombieri's form of Stepanov's method and on what one determinant gives for the sum over prime powers move to *The chain and the square root*, next to Stepanov's method.  Moved problems keep their labels; their old stable tags are retired in favor of new ones, and saved progress follows them.
