@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-7EpD5sW+nQGP4VjOZvWDKnPeEQ6rNHhu42JguVpkN6s=' 'sha256-PSHt5rHqD+5LjuiKwq+F7uTzUOYFRWHHhawfRwFeJE8=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-12-02" />
+  <title>Real charts and depth moments</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"labelenumi":"(\\roman{enumi})","C":"{\\mathbb{C}}","Uc":"\\mathcal{U}","vol":"\\operatorname{vol}","dep":"\\operatorname{depth}","tl":["\\nolinkurl{#1}",1],"glsrc":["\\href{https://github.com/lsernau/grh-lean/blob/72fead1/grh/src/#1.lean\\#L#2}{\\tl{#3}}",3],"gfr":["\\glsrc{New/Spanning/Frames/#1}{#2}{#3}",3],"leansrc":["\\href{https://github.com/lsernau/grh-lean/blob/72fead1/grh/src/#1\\#L#2}{#3}",3]}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261202T030300--the-real-place-from-a-sphere-to-the-bessel-degree__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="55">
+<meta name="tex-site:chapter" content="55">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH via exercises"},"modules":{"chapters":{"book":{"output":"grh-via-exercises.pdf","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"feedback":{"providers":["anthropic","openai"],"preamble":"GRH via exercises teaches the proof of the generalized Riemann hypothesis for Dirichlet L-functions following a Lean formalization. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back"},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["Part I.*","Part II.*","Part III.*","Part IV.*","Part V.*"],"assignChapters":["S1","S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listAssets":["reference-preview.css","reference-preview.js"],"stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261202T030300--the-real-place-from-a-sphere-to-the-bessel-degree__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-05 10:56:18
+      <a href="20261202T030300--the-real-place-from-a-sphere-to-the-bessel-degree__workbook.tex" class="my-link">tex</a>
+      <a href="20261202T030300--the-real-place-from-a-sphere-to-the-bessel-degree__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20261202T030300--the-real-place-from-a-sphere-to-the-bessel-degree__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Real charts and depth moments</h1>
+<p class="date">December 2, 2026</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:spheres" id="toc-sec:spheres">§55.1. Spheres and common short vectors</a></li>
+<li><a href="#sec:charts" id="toc-sec:charts">§55.2. Haar measures and bounded charts</a></li>
+<li><a href="#sec:moments" id="toc-sec:moments">§55.3. Moments on sections and position balls</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Use the real Bessel system of Theorem <a href="20261126T051900--unfolding-twice-gram-operators-as-sums-over-rational-points__workbook.html#thm:bessel-system" data-reference-type="ref" data-reference="m1-thm:bessel-system">42.3.1</a> in the rescaled frame of Section <a href="20261126T081500--a-bessel-function-at-a-real-place__workbook.html#sec:period" data-reference-type="ref" data-reference="b1-sec:period">44.3</a>, and the Bessel subgroup and character of Sections <a href="20261126T020210--bessel-poincare-series-and-their-gram-operators__workbook.html#sec:subgroup" data-reference-type="ref" data-reference="bp-sec:subgroup">41.1</a> and <a href="20261126T020210--bessel-poincare-series-and-their-gram-operators__workbook.html#sec:poincare" data-reference-type="ref" data-reference="bp-sec:poincare">41.2</a>. We use the floor and Fourier estimates of Theorems <a href="20261202T030100--a-frame-through-one-floor__workbook.html#thm:one-floor" data-reference-type="ref" data-reference="fa-thm:one-floor">48.1.1</a> and <a href="20261202T030150--quadric-slices-and-descent__workbook.html#thm:orbit-fourier" data-reference-type="ref" data-reference="fa2-thm:orbit-fourier">49.2.1</a>, ordinary polar integration, and the Haar normalizations of Proposition <a href="20261202T030175--descent-along-a-common-entry__workbook.html#prop:tower" data-reference-type="ref" data-reference="fdes-prop:tower">50.1.1</a> and Theorem <a href="20261126T081400--black-box-discrete-series-and-the-comparison-of-traces__workbook.html#thm:degree" data-reference-type="ref" data-reference="bd-thm:degree">43.2</a>. Use the data of Chapter <a href="20261126T030300--the-data__workbook.html#chap" data-reference-type="ref" data-reference="da-chap">37</a>, with <span class="math inline">\(q_0,d\)</span> and the numerical constants in the gauge estimates fixed and growing parameter <span class="math inline">\(x\ggg1\)</span>.</p>
+<p>Which charts and depth moments control the real Bessel vector cut by length?</p>
+<h1 id="sec:spheres">§55.1. Spheres and common short vectors</h1>
+<p>Which powers of a short-vector bound are integrable? For a positive integer <span class="math inline">\(D\)</span> and <span class="math inline">\(\omega_{\rm rad}\in{\mathbb{C}}^D\)</span>, polar integration gives <span class="math inline">\(\operatorname{area}(S^{2D-1})\xi_{\rm rad}^{D-1}\,d\xi_{\rm rad}/2\)</span> in the squared radius <span class="math inline">\(\xi_{\rm rad}=\|\omega_{\rm rad}\|^2\)</span>, with probability in the angle. Use <span class="math inline">\(d\xi_{\rm rad}/2\)</span> for the norm-value measure as in Chapter <a href="20261202T030100--a-frame-through-one-floor__workbook.html#chap" data-reference-type="ref" data-reference="fa-chap">48</a>.</p>
+<p>At squared radius <span class="math inline">\(\xi_{\rm rad}&gt;0\)</span>, write <span class="math inline">\(c\)</span> for the chosen complex coordinate and <span class="math inline">\(dc\)</span> for complex area.</p>
+<div id="pr:sphere" class="problem" data-tex-kind="problem" data-tex-number="55.1.1" data-progress-ids="[&quot;20261202T030300--the-real-place-from-a-sphere-to-the-bessel-degree__workbook.tex#pr:sphere&quot;]">
+<p><strong>Problem 55.1.1</strong>. </p>
+<ol type="i">
+<li><p>For angular probability at <span class="math inline">\(\xi_{\rm rad}=4\)</span> in <span class="math inline">\({\mathbb{C}}^2\)</span>, show that <span class="math inline">\(c\)</span> has law <span class="math inline">\(dc/(4\pi)\)</span> on <span class="math inline">\(|c|&lt;2\)</span>. In particular the disk <span class="math inline">\(|c|\le1\)</span> has probability <span class="math inline">\(1/4\)</span>.</p></li>
+<li><p>For <span class="math inline">\(D\ge2\)</span>, show that the norm-fiber measure projects to the density <span class="math display">\[\frac{2\pi^{D-1}}{(D-2)!}(\xi_{\rm rad}-|c|^2)^{D-2}
+\quad (|c|^2&lt;\xi_{\rm rad})\]</span> relative to <span class="math inline">\(dc\)</span>, and vanishes off the closed disk. The conditional angle in the remaining coordinates has mass one.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:orbit-chart">Problem 55.2.5</a></div><!-- used-in:end -->
+</div>
+<p>Fix an integer <span class="math inline">\(s_0\ge1\)</span> and a squared radius <span class="math inline">\(R_{\rm rad}&gt;0\)</span>. Use Lebesgue measure in both complex dimensions below.</p>
+<div id="pr:polar" class="problem" data-tex-kind="problem" data-tex-number="55.1.2" data-progress-ids="[&quot;20261202T030300--the-real-place-from-a-sphere-to-the-bessel-degree__workbook.tex#pr:polar&quot;]">
+<p><strong>Problem 55.1.2</strong>. </p>
+<ol type="i">
+<li><p>In <span class="math inline">\({\mathbb{C}}^{s_0+1}\)</span> show that the integral of <span class="math inline">\((36/\|\omega_{\rm rad}\|^2)^{s_0}\)</span> on <span class="math inline">\(\|\omega_{\rm rad}\|^2\le R_{\rm rad}\)</span> is <span class="math inline">\(R_{\rm rad}\pi(36\pi)^{s_0}/s_0!\)</span>. At <span class="math inline">\(s_0=1,R_{\rm rad}=4\)</span> it is <span class="math inline">\(144\pi^2\)</span>.</p></li>
+<li><p>Show that the same integral in <span class="math inline">\({\mathbb{C}}^{s_0}\)</span> diverges.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:projection">Problem 55.1.3</a></div><!-- used-in:end -->
+</div>
+<p>Fix an infinite place <span class="math inline">\(\tau\)</span>. Use the rescaled frame of Section <a href="20261126T081500--a-bessel-function-at-a-real-place__workbook.html#sec:period" data-reference-type="ref" data-reference="b1-sec:period">44.3</a> with its tildes suppressed. There are <span class="math inline">\(\varrho\)</span> hyperbolic pairs <span class="math inline">\((v_a,v&#39;_a)\)</span>, <span class="math inline">\(1\le a\le\varrho\)</span>, and one negative unit vector <span class="math inline">\(v_{\varrho+1}=z\)</span> orthogonal to the pairs and to the positive space <span class="math inline">\(X_0\)</span> of dimension <span class="math inline">\(k\)</span>. For <span class="math inline">\(0\le j\le\varrho\)</span>, write <span class="math inline">\(V^{(j)}\)</span> for the orthogonal complement of the first <span class="math inline">\(j\)</span> pairs and <span class="math inline">\(G^{(j)}\)</span> for its isometries extended by the identity on those pairs. Thus <span class="math inline">\(G=G^{(0)}\)</span> and <span class="math inline">\(H=U(X_0)\)</span> is the stabilizer of <span class="math inline">\(z\)</span> in <span class="math inline">\(G^{(\varrho)}\)</span>. The form <span class="math inline">\(h\)</span> is linear in its first slot. Its matrix <span class="math inline">\(J\)</span> in the rescaled basis is a Hermitian involution, with <span class="math inline">\(n=\varrho+1\)</span> negative eigenvalues and <span class="math inline">\(r=k+2\varrho+1\)</span> total. In particular <span class="math inline">\(\|g^{-1}\|=\|g\|\)</span> for <span class="math inline">\(g\in G\)</span> in the Euclidean operator norm. For the data <span class="math inline">\(n\asymp\sqrt{x}\)</span> and <span class="math inline">\(k\sim r\asymp x^5\)</span> (Problem <a href="20261126T030300--the-data__workbook.html#pr:m-big" data-reference-type="ref" data-reference="da-pr:m-big">37.3.3</a>).</p>
+<p>Let <span class="math inline">\(\mathcal{U}\)</span> be the unipotent group of Section <a href="20261126T020210--bessel-poincare-series-and-their-gram-operators__workbook.html#sec:subgroup" data-reference-type="ref" data-reference="bp-sec:subgroup">41.1</a>, <span class="math inline">\(R=\mathcal{U}H\)</span>, and <span class="math inline">\(b\)</span> the base of Definition <a href="20261126T030300--the-data__workbook.html#def:data" data-reference-type="ref" data-reference="da-def:data">37.3.1</a>. Write <span class="math display">\[\ell_R(y)=1+\inf_{s\in R}\|sy\|,\qquad
+\rho_{\tau}=b^{6n+2},\qquad K_{\rm box}=\{y\in G:\|y\|\le\rho_{\tau}\}.\]</span> Let <span class="math inline">\(I_{\tau}\)</span> be the finite nonempty index set of Bessel coordinates. Write <span class="math inline">\(W\colon G\to{\mathbb{C}}^{I_{\tau}}\)</span> for the full vector, with the Hermitian inner product linear in its first slot. Let <span class="math inline">\(W^{\flat}\)</span> be <span class="math inline">\(W\)</span> multiplied by the scalar cutoff in <span class="math inline">\(\ell_R\)</span> equal to one up to <span class="math inline">\(\rho_{\tau}/2\)</span>, linear down to zero at <span class="math inline">\(\rho_{\tau}\)</span>, and zero thereafter. Both vectors are bounded by the common majorant of Theorem <a href="20261126T081500--a-bessel-function-at-a-real-place__workbook.html#thm:period" data-reference-type="ref" data-reference="b1-thm:period">44.3.1</a>. Write <span class="math inline">\(\psi(\zeta)=\exp(\zeta-\bar{\zeta})\)</span> for the scalar character and <span class="math inline">\(\psi_{\mathcal{U}}(u)\)</span> for <span class="math inline">\(\psi\)</span> of the sum of the coefficients of <span class="math inline">\(v_a\)</span> in <span class="math inline">\(uv_{a+1}\)</span>, <span class="math inline">\(1\le a\le\varrho\)</span>. By left <span class="math inline">\(R\)</span>-invariance of <span class="math inline">\(\ell_R\)</span>, the cut has the same equivariance <span class="math inline">\(W^{\flat}(uy)=\psi_{\mathcal{U}}(u)W^{\flat}(y)\)</span> as <span class="math inline">\(W\)</span>. A nonzero value has <span class="math inline">\(\ell_R&lt;\rho_{\tau}\)</span>, so a move by <span class="math inline">\(R\)</span> puts it in <span class="math inline">\(K_{\rm box}\)</span>. Since the box is compact and left <span class="math inline">\(H\)</span>-invariant, <span class="math inline">\(W^{\flat}\)</span> is supported on the closed set <span class="math inline">\(\mathcal{U}K_{\rm box}\)</span>. The length is continuous by submultiplicativity applied to a right translation and its inverse. The cutoff therefore preserves the continuity of <span class="math inline">\(W\)</span> from Problem <a href="20261126T081500--a-bessel-function-at-a-real-place__workbook.html#pr:reproduce" data-reference-type="ref" data-reference="b1-pr:reproduce">44.4.2</a>.</p>
+<p>To compare two frames, use the gauges of Section <a href="20261202T030200--depth-and-two-frames__workbook.html#sec:depth" data-reference-type="ref" data-reference="fb-sec:depth">51.1</a> with <span class="math inline">\(A={\mathbb{C}}\)</span>, <span class="math inline">\(g_*=1\)</span> and <span class="math inline">\(\mathcal{X}=G\)</span>. For a radius <span class="math inline">\(L_{\rm g}\ge\rho_{\tau}\ge8r\)</span> take <span class="math inline">\(R_i=\{c\in{\mathbb{C}}:|c|\le L_{\rm g}^i\}\)</span> for integers <span class="math inline">\(i\ge0\)</span>, and let <span class="math inline">\(\Lambda=L_{\rm g}^2\)</span>. A scalar has size <span class="math inline">\(i\)</span> if it belongs to <span class="math inline">\(R_i\)</span>. For vectors and matrices test size on the coordinates and entries in the rescaled basis. For vectors <span class="math inline">\(u,u&#39;\in V^{(0)}\)</span>, use the close pairs <span class="math display">\[\mathcal{C}=\{(u,u&#39;):\|u\|^2+\|u&#39;\|^2&lt;1\}.\]</span> A sum of at most <span class="math inline">\(r+1\)</span> size-<span class="math inline">\(i\)</span> scalars has size <span class="math inline">\(i+1\)</span>. A close pair has <span class="math inline">\(\|u-u&#39;\|\le\sqrt2\)</span>. The remaining size rules use multiplication and the scalar Haar modulus <span class="math inline">\(\operatorname{mod}_{{\mathbb{C}}}(c)=|c|^2\)</span> for <span class="math inline">\(c\ne0\)</span>. In Definition <a href="20261202T030150--quadric-slices-and-descent__workbook.html#def:slice-sizes" data-reference-type="ref" data-reference="fa2-def:slice-sizes">49.1.2</a>, use <span class="math inline">\(L_{\rm box}=\Lambda\)</span> and <span class="math inline">\(C=4\)</span>, since the adapted basis changes only a positive line and <span class="math inline">\(z\)</span> by a Euclidean-unitary two-by-two matrix. A coordinate disk has area <span class="math inline">\(\pi L_{\rm g}^{2i}\le\Lambda^{i+1}\)</span>. On a solved two-coordinate block Problem <a href="#pr:sphere" data-reference-type="ref" data-reference="pr:sphere">55.1.1</a>(ii) bounds the mass at every norm value by <span class="math inline">\(4\pi^2L_{\rm g}^{2i}\le\Lambda^{2(i+1)}\)</span>.</p>
+<p>To estimate the area of stable products, take the free positive space <span class="math inline">\(X&#39;\)</span> of dimension <span class="math inline">\(s_{\rm free}=k-5\)</span> from Theorem <a href="20261202T030150--quadric-slices-and-descent__workbook.html#thm:slice" data-reference-type="ref" data-reference="fa2-thm:slice">49.1.1</a>. The depth exponent is <span class="math inline">\(s_{\rm dep}=k-3n-6\)</span>, so <span class="math inline">\(s_{\rm free}=s_{\rm dep}+1+3n\)</span>. For <span class="math inline">\(0\le a&lt;\varrho\)</span>, let <span class="math inline">\(E_a\)</span> be the span of <span class="math inline">\(v_1,\dots,v_a\)</span> and <span class="math inline">\(Y^{(a)}=E_a^{\perp}/E_a\)</span>. For frames <span class="math inline">\(g,g&#39;\in G\)</span>, a stable product <span class="math inline">\(c\in\mathfrak{d}_a(g,g&#39;)\)</span> is the pairing with <span class="math inline">\(v_{a+1}\)</span> of a class in <span class="math inline">\(Y^{(a)}\)</span> admitting lifts <span class="math inline">\(\omega,\omega&#39;\in E_a^{\perp}\)</span> with <span class="math inline">\(\omega-\omega&#39;\in E_a\)</span> and <span class="math inline">\((g^{-1}\omega,g&#39;^{-1}\omega&#39;)\in\mathcal{C}\)</span>, as in Section <a href="20261202T030200--depth-and-two-frames__workbook.html#sec:depth" data-reference-type="ref" data-reference="fb-sec:depth">51.1</a>. The depth <span class="math inline">\(\operatorname{depth}_a(g,g&#39;)\)</span> is the reciprocal of the area of <span class="math inline">\(\mathfrak{d}_a(g,g&#39;)\)</span>.</p>
+<p>For each frame <span class="math inline">\(g\)</span>, give a class in <span class="math inline">\(Y^{(a)}\)</span> the minimum of <span class="math inline">\(\|g^{-1}\omega\|\)</span> over its lifts. Let <span class="math inline">\(\mathfrak{D}_a(g,g&#39;)\)</span> be the infimum of the sum of the two squared quotient norms on the affine subspace with <span class="math inline">\(h(\omega,v_{a+1})=1\)</span>. For the short-vector estimates, fix at most <span class="math inline">\(n\)</span> homogeneous complex linear equations on <span class="math inline">\(X&#39;\)</span>.</p>
+<div id="pr:projection" class="problem" data-tex-kind="problem" data-tex-number="55.1.3" data-progress-ids="[&quot;20261202T030300--the-real-place-from-a-sphere-to-the-bessel-degree__workbook.tex#pr:projection&quot;]">
+<p><strong>Problem 55.1.3</strong>. </p>
+<ol type="i">
+<li><p>Show that the infimum is attained and is positive and continuous in the two matrices. Deduce <span class="math display">\[\mathfrak{d}_a(g,g&#39;)=\{c:|c|^2\mathfrak{D}_a(g,g&#39;)&lt;1\},
+\qquad \operatorname{depth}_a(g,g&#39;)=\mathfrak{D}_a(g,g&#39;)/\pi .\]</span></p></li>
+<li><p>Find an isometric inclusion <span class="math inline">\(P\)</span> of an <span class="math inline">\((s_{\rm dep}+1)\)</span>-plane into the common kernel of the equations such that <span class="math inline">\((g^{-1}Pu,g&#39;^{-1}Pu)\in\mathcal{C}\)</span> for <span class="math inline">\(\|u\|\le1/2\)</span>. For a vector with Euclidean orthogonal projection <span class="math inline">\(v\)</span> onto <span class="math inline">\(X&#39;\)</span>, show that its pairings against this half-unit ball have area <span class="math inline">\(\pi\|P^*v\|^2/4\)</span>, where <span class="math inline">\(P^*\)</span> is the Euclidean adjoint. Bound the reciprocal area and the area of <span class="math inline">\(\{c:|c|\|P^*v\|\le2\}\)</span> by <span class="math inline">\(\phi_{\rm dep}(v)=36/\|P^*v\|^2\)</span>, with value <span class="math inline">\(+\infty\)</span> at zero denominator.</p></li>
+<li><p>For the majorant <span class="math inline">\(\phi_{\rm dep}\)</span> of item (ii), take <span class="math inline">\(v\in X&#39;\)</span> and Lebesgue measure <span class="math inline">\(dv\)</span> on <span class="math inline">\(X&#39;\)</span>. Use Problem <a href="#pr:polar" data-reference-type="ref" data-reference="pr:polar">55.1.2</a>(i) to show that <span class="math display">\[\int_{v\text{ of size }i}\phi_{\rm dep}(v)^{s_{\rm dep}}\,dv
+       \le\Lambda^{99n(i+1)} \qquad (i\ge0).\]</span></p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:displacement">Problem 55.2.7</a>, <a href="#pr:inverse">Problem 55.3.1</a>, <a href="#pr:section-moment">Problem 55.3.2</a>, <a href="#pr:position">Problem 55.3.3</a>; <a href="20261202T030350--real-floor-bounds-and-terminal-gram-matrix__workbook.html">Chapter 56</a>: <a href="20261202T030350--real-floor-bounds-and-terminal-gram-matrix__workbook.html#pr:budget">Problem 56.1.1</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:charts">§55.2. Haar measures and bounded charts</h1>
+<p>For <span class="math inline">\(0\le a&lt;\varrho\)</span>, let <span class="math inline">\(d_a=r-2a-2\)</span> be the complex dimension of <span class="math inline">\(V^{(a+1)}\)</span>. Let <span class="math inline">\(\mathcal{N}_a\)</span> be the subgroup of <span class="math inline">\(G^{(a)}\)</span> fixing <span class="math inline">\(v_{a+1}\)</span> and acting trivially on <span class="math inline">\(v_{a+1}^{\perp}/{\mathbb{C}}v_{a+1}\)</span> inside <span class="math inline">\(V^{(a)}\)</span>. Write <span class="math inline">\(n_a(\eta,\beta)\in\mathcal{N}_a\)</span> for the Heisenberg element of Problem <a href="20261202T030100--a-frame-through-one-floor__workbook.html#pr:lift" data-reference-type="ref" data-reference="fa-pr:lift">48.1.4</a>, with <span class="math inline">\(\eta\in V^{(a+1)}\)</span> and <span class="math inline">\(\beta\in\mathrm{i}\mathbb{R}\)</span>. Use coordinate Lebesgue measures <span class="math inline">\(d\eta\)</span> and <span class="math inline">\(d\beta=d(\operatorname{Im}\beta)\)</span>. In Problem <a href="20261202T030100--a-frame-through-one-floor__workbook.html#pr:floor-measure" data-reference-type="ref" data-reference="fa-pr:floor-measure">48.1.6</a> the pivot has density <span class="math inline">\(|c|^{2d_a}\,dc\,d\eta\,d\beta\)</span> at the entry <span class="math inline">\(c\in{\mathbb{C}}^{\times}\)</span>, with ordinary area <span class="math inline">\(dc\)</span>. The inverse moments of Chapter <a href="20261202T030220--one-and-two-frame-moments__workbook.html#chap" data-reference-type="ref" data-reference="fbm-chap">52</a> use the section factor <span class="math inline">\(\mathfrak{m}_a(c)=|c|^{2d_a+1}\)</span>.</p>
+<div id="pr:section-scale" class="problem" data-tex-kind="problem" data-tex-number="55.2.1" data-progress-ids="[&quot;20261202T030300--the-real-place-from-a-sphere-to-the-bessel-degree__workbook.tex#pr:section-scale&quot;]">
+<p><strong>Problem 55.2.1</strong>. Recover <span class="math inline">\(\mathfrak{m}_a(c)\)</span> as the Jacobian of scaling the Heisenberg coordinates <span class="math inline">\((\eta,\beta)\)</span> by <span class="math inline">\(|c|\)</span>.</p>
+</div>
+<p>Use the compact-dual measure <span class="math inline">\(dg\)</span> of Theorem <a href="20261126T081400--black-box-discrete-series-and-the-comparison-of-traces__workbook.html#thm:degree" data-reference-type="ref" data-reference="bd-thm:degree">43.2</a>, and denote by <span class="math inline">\(dy\)</span> its quotient by the unipotent Haar of Section <a href="20261126T081500--a-bessel-function-at-a-real-place__workbook.html#sec:period" data-reference-type="ref" data-reference="b1-sec:period">44.3</a>. Write <span class="math inline">\(V_{\ell}=\prod_{0\le a&lt;\ell}2\pi^{a+1}/a!\)</span> for integers <span class="math inline">\(\ell\ge0\)</span>.</p>
+<p>Two computations of the same square Gram fiber give the ratio between group Haar and the measure built from pivot and unipotent stages. For the latter, use successive disintegration of column Lebesgue measure by the Gram entries, with ordinary measure on the real diagonal and complex upper triangle. The Gram map is a submersion on independent columns. Appending columns gives successive conditional measures on the prescribed Gram fiber, by the block triangular Jacobian in submersion coordinates. Each isometry transports these measures since it preserves both vector Lebesgue measure and the Gram entries. We use this calculation in the column order of the pairs, <span class="math inline">\(z\)</span>, then <span class="math inline">\(X_0\)</span> <span class="citation" data-cites="Liu">[<a href="#ref-Liu">Liu</a>]</span>.</p>
+<p>Let <span class="math inline">\(U(\ell)\)</span> denote the compact unitary group of rank <span class="math inline">\(\ell\)</span> with invariant density given at the identity by Lebesgue measure in the imaginary diagonal and complex upper triangle of a skew-Hermitian matrix. Write <span class="math inline">\(\theta_a\)</span> for the pivot measures of Proposition <a href="20261202T030175--descent-along-a-common-entry__workbook.html#prop:tower" data-reference-type="ref" data-reference="fdes-prop:tower">50.1.1</a> on representatives in <span class="math inline">\(G^{(a)}\)</span>, <span class="math inline">\(0\le a\le\varrho\)</span>. Set <span class="math inline">\(G^{(\varrho+1)}=H\)</span> and let <span class="math inline">\(\theta_{\varrho+1}\)</span> be Haar probability on <span class="math inline">\(H\)</span>. Write <span class="math inline">\(\nu_a=d\eta\,d\beta\)</span> for <span class="math inline">\(0\le a&lt;\varrho\)</span> and <span class="math inline">\(\nu_{\varrho}=\nu_{\varrho+1}=\delta_1\)</span>, the point mass at the identity. Write <span class="math inline">\(\nu_{&lt;a}=\nu_0*\cdots*\nu_{a-1}\)</span> for <span class="math inline">\(0\le a\le\varrho+2\)</span>, including <span class="math inline">\(\nu_{&lt;0}=\delta_1\)</span>, with convolution taken in the displayed order. The starting-point measures are <span class="math inline">\(\mu_0=\delta_1\)</span> and <span class="math inline">\(\mu_{a+1}=\nu_a*\theta_a*\mu_a\)</span> for <span class="math inline">\(0\le a\le\varrho+1\)</span>, including the full group measure <span class="math inline">\(\mu_{\varrho+2}\)</span>. The residual quotient measures are <span class="math inline">\(\mathcal{Q}_a=\theta_{\varrho+1}*\cdots*\theta_a\)</span> for <span class="math inline">\(0\le a\le\varrho+1\)</span>.</p>
+<div id="pr:haar" class="problem" data-tex-kind="problem" data-tex-number="55.2.2" data-progress-ids="[&quot;20261202T030300--the-real-place-from-a-sphere-to-the-bessel-degree__workbook.tex#pr:haar&quot;]">
+<p><strong>Problem 55.2.2</strong>. </p>
+<ol type="i">
+<li><p>Under the tangent identification <span class="math inline">\(X\mapsto JX\)</span> for <span class="math inline">\(X\in T_1G\)</span>, show that the square Gram fiber in rank <span class="math inline">\(r\)</span> has density <span class="math inline">\(2^{-r}\)</span> in the independent skew-Hermitian coordinates.</p></li>
+<li><p>Compute the volume of <span class="math inline">\(U(\ell)\)</span> in skew-Hermitian coordinates as <span class="math inline">\(V_{\ell}\)</span>. By item (i) its Gram-fiber volume is <span class="math inline">\(2^{-\ell}V_{\ell}\)</span>. For <span class="math inline">\(U(1)\)</span> the volumes are <span class="math inline">\(2\pi\)</span> and <span class="math inline">\(\pi\)</span>, respectively.</p></li>
+<li><p>Using Problem <a href="20261202T030100--a-frame-through-one-floor__workbook.html#pr:floor-measure" data-reference-type="ref" data-reference="fa-pr:floor-measure">48.1.6</a> and the measure order of Proposition <a href="20261202T030175--descent-along-a-common-entry__workbook.html#prop:tower" data-reference-type="ref" data-reference="fdes-prop:tower">50.1.1</a>, show that the isotropic pivot column, its dual column and the final negative column each contribute half of their stage measure to the Gram disintegration. Compare with items (i) and (ii), using <span class="math inline">\(2^{-k}V_k\)</span> times compact probability for the remaining columns, to obtain <span class="math inline">\(d\mu_{\varrho+2}=\lambda_{\tau}\,dg\)</span> with <span class="math inline">\(\lambda_{\tau}=V_r/V_k\)</span>.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:quotient-haar">Problem 55.2.3</a>; <a href="20261202T030350--real-floor-bounds-and-terminal-gram-matrix__workbook.html">Chapter 56</a>: <a href="20261202T030350--real-floor-bounds-and-terminal-gram-matrix__workbook.html#pr:bottom">Problem 56.1.5</a>, <a href="20261202T030350--real-floor-bounds-and-terminal-gram-matrix__workbook.html#pr:terminal">Problem 56.2.3</a></div><!-- used-in:end -->
+</div>
+<div id="pr:quotient-haar" class="problem" data-tex-kind="problem" data-tex-number="55.2.3" data-progress-ids="[&quot;20261202T030300--the-real-place-from-a-sphere-to-the-bessel-degree__workbook.tex#pr:quotient-haar&quot;]">
+<p><strong>Problem 55.2.3</strong>. Show that <span class="math inline">\(\nu_{&lt;\varrho}\)</span> equals the free-entry Haar of Section <a href="20261126T081500--a-bessel-function-at-a-real-place__workbook.html#sec:period" data-reference-type="ref" data-reference="b1-sec:period">44.3</a>. Use Problem <a href="#pr:haar" data-reference-type="ref" data-reference="pr:haar">55.2.2</a>(iii) and Proposition <a href="20261202T030175--descent-along-a-common-entry__workbook.html#prop:tower" data-reference-type="ref" data-reference="fdes-prop:tower">50.1.1</a> to deduce that <span class="math inline">\(\mathcal{Q}_0\)</span> induces <span class="math inline">\(\lambda_{\tau}\,dy\)</span> on <span class="math inline">\(\mathcal{U}\backslash G\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261202T030350--real-floor-bounds-and-terminal-gram-matrix__workbook.html">Chapter 56</a>: <a href="20261202T030350--real-floor-bounds-and-terminal-gram-matrix__workbook.html#pr:budget-norm">Problem 56.1.2</a></div><!-- used-in:end -->
+</div>
+<p>To bound the charts for a pair of heads, use <span class="math inline">\(R^{(j)}=\mathcal{U}_{&lt;j}G^{(j)}\)</span> for <span class="math inline">\(0\le j\le\varrho\)</span>, where <span class="math inline">\(G^{(j)}\)</span> fixes the first <span class="math inline">\(j\)</span> pairs and <span class="math inline">\(\mathcal{U}_{&lt;j}=\mathcal{N}_0\cdots\mathcal{N}_{j-1}\)</span> is the older unipotent group, trivial at <span class="math inline">\(j=0\)</span>. At the top use <span class="math inline">\(R^{(\varrho+1)}=\mathcal{U}H\)</span> and <span class="math inline">\(R^{(\varrho+2)}=\mathcal{U}\)</span>. Call a matrix <span class="math inline">\(g\)</span> near at <span class="math inline">\(j\)</span> when it belongs to <span class="math inline">\(R^{(j)}K_{\rm box}\)</span>. A box move for <span class="math inline">\(g\)</span> is a choice of <span class="math inline">\(s\in R^{(j)}\)</span> with <span class="math inline">\(sg\in K_{\rm box}\)</span>. A head <span class="math inline">\(p=(p[0],\ldots,p[j-1])\in({\mathbb{C}}^{\times})^j\)</span> of length <span class="math inline">\(j\)</span> is adapted when each inverse prefix product <span class="math inline">\(D_a(p)^{-1}\)</span>, <span class="math inline">\(0\le a&lt;j\)</span>, has modulus at most <span class="math inline">\(L_{\rm g}\)</span>, where <span class="math inline">\(D_a(p)=p[0]\cdots p[a]\)</span>. Write <span class="math inline">\(w=\mathfrak{w}_j(p)\)</span> for the head Weyl element of Section <a href="20261202T030100--a-frame-through-one-floor__workbook.html#sec:floor" data-reference-type="ref" data-reference="fa-sec:floor">48.1</a>. On the first <span class="math inline">\(a+1\)</span> isotropic columns, <span class="math inline">\(0\le a&lt;j\)</span>, a right factor in <span class="math inline">\(R^{(j)}\)</span> acts by a unitriangular matrix. On the first <span class="math inline">\(j\)</span> dual rows the corresponding action is lower unitriangular, by the row and column operations of Section <a href="20261202T030100--a-frame-through-one-floor__workbook.html#sec:floor" data-reference-type="ref" data-reference="fa-sec:floor">48.1</a>.</p>
+<p>For the two-pair calculation choose <span class="math inline">\(e_+\)</span> from the orthonormal coordinate basis of <span class="math inline">\(X_0\)</span>. For the general calculation, <span class="math inline">\(p\)</span> has length <span class="math inline">\(j\le\varrho\)</span>, <span class="math inline">\(w=\mathfrak{w}_j(p)\)</span> and <span class="math inline">\(s,s&#39;\)</span> belong to <span class="math inline">\(R^{(j)}\)</span>. A subscript <span class="math inline">\(\iota\)</span> denotes a coordinate in the rescaled frame.</p>
+<div id="pr:chart" class="problem" data-tex-kind="problem" data-tex-number="55.2.4" data-progress-ids="[&quot;20261202T030300--the-real-place-from-a-sphere-to-the-bessel-degree__workbook.tex#pr:chart&quot;]">
+<p><strong>Problem 55.2.4</strong>. </p>
+<ol type="i">
+<li><p>For <span class="math inline">\(p=(2+\mathrm{i},1-2\mathrm{i})\)</span> and <span class="math inline">\(s=n_1((1+\mathrm{i})e_+,0)\)</span>, use Problem <a href="20261202T030100--a-frame-through-one-floor__workbook.html#pr:lift" data-reference-type="ref" data-reference="fa-pr:lift">48.1.4</a> to show that the minor of <span class="math inline">\(s\mathfrak{w}_2(p)\)</span> in columns <span class="math inline">\(v_1,v_2\)</span> and rows <span class="math inline">\(v&#39;_1,v&#39;_2\)</span> is <span class="math inline">\(4-3\mathrm{i}\)</span>, and that replacing the last row by the row of <span class="math inline">\(e_+\)</span> gives <span class="math inline">\(7+\mathrm{i}\)</span>.</p></li>
+<li><p>Show that the minor of <span class="math inline">\(sw(s&#39;)^{-1}\)</span> on the first <span class="math inline">\(a+1\)</span> isotropic columns and the rows <span class="math inline">\(v&#39;_1,\dots,v&#39;_a,\iota\)</span> is <span class="math inline">\(D_a(p)(sv&#39;_{a+1})_{\iota}\)</span>, for each <span class="math inline">\(a&lt;j\)</span>. In particular the minor with <span class="math inline">\(\iota=v&#39;_{a+1}\)</span> is <span class="math inline">\(D_a(p)\)</span>.</p></li>
+<li><p>Suppose <span class="math inline">\(g,w^{-1}g\)</span> are near at <span class="math inline">\(j\)</span> and <span class="math inline">\(sg\)</span> is boxed. Use item (ii) to show that <span class="math inline">\(|D_a(p)|\le\rho_{\tau}^{2(a+1)}\)</span>. For an adapted head, bound the coordinates of <span class="math inline">\(sv&#39;_{a+1}\)</span> and the moduli of <span class="math inline">\(p[a],p[a]^{-1}\)</span> by <span class="math inline">\(L_{\rm g}^{2n+2}\)</span>.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:orbit-chart">Problem 55.2.5</a>, <a href="#pr:displacement">Problem 55.2.7</a>, <a href="#pr:section-moment">Problem 55.3.2</a>; Chapter 56: <a href="20261202T030350--real-floor-bounds-and-terminal-gram-matrix__workbook.html#pr:budget">Problem 56.1.1</a></div><!-- used-in:end -->
+</div>
+<p>The replaced-row estimate controls the box moves and hence the input orbit vectors used in the Fourier estimates <span class="citation" data-cites="Liu">[<a href="#ref-Liu">Liu</a>]</span>.</p>
+<p>For a head <span class="math inline">\(p\)</span> of length <span class="math inline">\(j\le\varrho\)</span> use <span class="math inline">\(w=\mathfrak{w}_j(p)\)</span>. Take <span class="math inline">\(u_0\in\mathcal{U}_{&lt;j}\)</span> and <span class="math inline">\(t_0\in G^{(j)}\)</span>. A box move at floor <span class="math inline">\(j\)</span> has the form <span class="math inline">\(u_0t_0\)</span>. The inverse orbit column of <span class="math inline">\(\sigma\in G^{(j)}\)</span> is <span class="math inline">\(\sigma^{-1}v_{j+1}\)</span>, with <span class="math inline">\(v_{\varrho+1}=z\)</span>.</p>
+<div id="pr:orbit-chart" class="problem" data-tex-kind="problem" data-tex-number="55.2.5" data-progress-ids="[&quot;20261202T030300--the-real-place-from-a-sphere-to-the-bessel-degree__workbook.tex#pr:orbit-chart&quot;]">
+<p><strong>Problem 55.2.5</strong>. </p>
+<ol type="i">
+<li><p>Suppose <span class="math inline">\(g,w^{-1}g\)</span> are near at <span class="math inline">\(j\)</span>, <span class="math inline">\(p\)</span> is adapted, and <span class="math inline">\(u_0t_0g\)</span> is boxed. Use Problem <a href="#pr:chart" data-reference-type="ref" data-reference="pr:chart">55.2.4</a> to show that <span class="math inline">\(t_0g,t_0w^{-1}g\)</span> have sizes <span class="math inline">\(60n^2,99n^2\)</span>, respectively.</p></li>
+<li><p>Let <span class="math inline">\(b_0\in G\)</span>. If <span class="math inline">\(\sigma b_0\)</span> is near at <span class="math inline">\(j+1\)</span>, show that <span class="math inline">\(\|t_0\sigma^{-1}v_{j+1}\|\le\|t_0u_0b_0\|\rho_{\tau}\)</span>, including <span class="math inline">\(j=\varrho\)</span>. Taking <span class="math inline">\(u_0=1\)</span>, if <span class="math inline">\(t_0b_0\)</span> has size <span class="math inline">\(i\)</span>, show that the orbit vector has size <span class="math inline">\(i+6\)</span>.</p></li>
+<li><p>Using item (ii) and the block bound of Problem <a href="20261202T030150--quadric-slices-and-descent__workbook.html#pr:fiber-block" data-reference-type="ref" data-reference="fa2-pr:fiber-block">49.1.1</a>(ii) with Problem <a href="#pr:sphere" data-reference-type="ref" data-reference="pr:sphere">55.1.1</a>(ii), bound the <span class="math inline">\(\theta_j\)</span>-mass of the pivots <span class="math inline">\(\sigma\)</span> for which <span class="math inline">\(\sigma b_0\)</span> is near at <span class="math inline">\(j+1\)</span> by <span class="math inline">\(\mathcal{V}=\pi^k\rho_{\tau}^{24k+O(n)}\)</span>, with exponent at least <span class="math inline">\(24k\)</span>, for every <span class="math inline">\(b_0\in G\)</span>.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:center">Problem 55.2.6</a>, <a href="#pr:inverse">Problem 55.3.1</a>, <a href="#pr:cut-ball">Problem 55.3.6</a>; <a href="20261202T030350--real-floor-bounds-and-terminal-gram-matrix__workbook.html">Chapter 56</a>: <a href="20261202T030350--real-floor-bounds-and-terminal-gram-matrix__workbook.html#pr:gram">Problem 56.2.1</a></div><!-- used-in:end -->
+</div>
+<p>For <span class="math inline">\(0\le i&lt;\varrho\)</span> and <span class="math inline">\(j=i+1\)</span>, let <span class="math inline">\(p\)</span> be an adapted head and <span class="math inline">\(g\in G\)</span>. In Definition <a href="20261202T030250--gains-and-shells__workbook.html#def:centered-section" data-reference-type="ref" data-reference="fb2-def:centered-section">53.1.2</a> the section <span class="math inline">\(S\)</span> consists of <span class="math inline">\(u\in\mathcal{N}_i\)</span> for which <span class="math inline">\(ug,\mathfrak{w}_j(p)ug\)</span> are near at <span class="math inline">\(j\)</span>. Let <span class="math inline">\(u_c\in S\)</span> when the section is nonempty, and write <span class="math inline">\(v&#39;=v&#39;_{i+1}\)</span>. The required centered estimate, with <span class="math inline">\(t_c\in G^{(j)}\)</span> and <span class="math inline">\(t_cu_cg\)</span> of size <span class="math inline">\(99n^2\)</span>, is <span class="math display">\[\bar{p}[i](t_cu_cu^{-1}t_c^{-1}-1)v&#39;
+\quad\text{of size }1000n^2\qquad(u\in S).\]</span> For the skew bound, take <span class="math inline">\(c\in{\mathbb{C}}^{\times}\)</span>, an integer <span class="math inline">\(m\ge0\)</span> and a measurable set <span class="math inline">\(S^-\subset\mathrm{i}\mathbb{R}\)</span> of diameter at most <span class="math inline">\(|c|L_{\rm g}^m\)</span>.</p>
+<div id="pr:center" class="problem" data-tex-kind="problem" data-tex-number="55.2.6" data-progress-ids="[&quot;20261202T030300--the-real-place-from-a-sphere-to-the-bessel-degree__workbook.tex#pr:center&quot;]">
+<p><strong>Problem 55.2.6</strong>. </p>
+<ol type="i">
+<li><p>If <span class="math inline">\(S\ne\varnothing\)</span>, apply Problem <a href="#pr:orbit-chart" data-reference-type="ref" data-reference="pr:orbit-chart">55.2.5</a>(i) with first matrix <span class="math inline">\(\mathfrak{w}_j(p)ug\)</span>. Choose <span class="math inline">\(t(u)\in G^{(j)}\)</span> with <span class="math inline">\(t(u)ug\)</span> of size <span class="math inline">\(99n^2\)</span>, and let <span class="math inline">\(t_c=t(u_c)\)</span>. Verify the centered-column bound of Definition <a href="20261202T030250--gains-and-shells__workbook.html#def:centered-section" data-reference-type="ref" data-reference="fb2-def:centered-section">53.1.2</a> using <span class="math display">\[t_cu_cu^{-1}t_c^{-1}v&#39;
+     =(t_cu_cg)(t(u)ug)^{-1}v&#39;.\]</span></p></li>
+<li><p>Show that the skew measure of <span class="math inline">\(S^-\)</span> is at most <span class="math inline">\(|c|\Lambda^{m+2}\)</span>, as required by Definition <a href="20261202T030250--gains-and-shells__workbook.html#def:centered-section" data-reference-type="ref" data-reference="fb2-def:centered-section">53.1.2</a>.</p></li>
+</ol>
+</div>
+<p>For the displacement estimate, let <span class="math inline">\(0\le j\le\varrho\)</span>, let <span class="math inline">\(p,q\)</span> be heads of length <span class="math inline">\(j\)</span>, and let <span class="math inline">\(\gamma\in G\)</span>. A point <span class="math inline">\(g\in G\)</span> is active for these heads at <span class="math inline">\(\gamma\)</span> if <span class="math inline">\(\langle W^{\flat}(g),W^{\flat}(g\gamma)\rangle\ne0\)</span> and <span class="math inline">\(\mathfrak{w}_j(p)^{-1}g,\mathfrak{w}_j(q)^{-1}g\gamma\)</span> are near at <span class="math inline">\(j\)</span>, as in Section <a href="20261202T030200--depth-and-two-frames__workbook.html#sec:depth" data-reference-type="ref" data-reference="fb-sec:depth">51.1</a>. Fix such an active <span class="math inline">\(g\)</span>, so the two plain frames are <span class="math inline">\(g\)</span> and <span class="math inline">\(g\gamma\)</span>.</p>
+<div id="pr:displacement" class="problem" data-tex-kind="problem" data-tex-number="55.2.7" data-progress-ids="[&quot;20261202T030300--the-real-place-from-a-sphere-to-the-bessel-degree__workbook.tex#pr:displacement&quot;]">
+<p><strong>Problem 55.2.7</strong>. </p>
+<ol type="i">
+<li><p>Use the support of <span class="math inline">\(W^{\flat}\)</span> to verify the box-move condition of Definition <a href="20261202T030200--depth-and-two-frames__workbook.html#def:gauge" data-reference-type="ref" data-reference="fb-def:gauge">51.1.1</a> at every active point.</p></li>
+<li><p>At the active point <span class="math inline">\(g\)</span>, assume both heads are adapted. Use Problem <a href="#pr:chart" data-reference-type="ref" data-reference="pr:chart">55.2.4</a>(iii) to show that each below-head dual <span class="math inline">\(v&#39;_{a+1}\)</span>, <span class="math inline">\(0\le a&lt;j\)</span>, has length at most <span class="math inline">\(L_{\rm g}^{2n+4}\)</span> in both inverse frames. Show that each below-head stable disk contains <span class="math inline">\(L_{\rm g}^{-10n}\)</span>.</p></li>
+<li><p>Let <span class="math inline">\(T\ge L_{\rm g}^{11n}\)</span> and let <span class="math inline">\(\mu,\nu\)</span> range over the matrix indices of the rescaled frame. Use item (ii), Problem <a href="#pr:projection" data-reference-type="ref" data-reference="pr:projection">55.1.3</a>(i) and the displacement test of Problem <a href="20261202T030200--depth-and-two-frames__workbook.html#pr:displacement" data-reference-type="ref" data-reference="fb-pr:displacement">51.1.5</a> to show that outside <span class="math display">\[\max_{\mu,\nu}|(\gamma-1)_{\mu\nu}|\le T^{99n},\]</span> an active point for these adapted heads has some <span class="math inline">\(\mathfrak{D}_a(g,g\gamma)\ge T^2\)</span> with <span class="math inline">\(j\le a&lt;\varrho\)</span>, hence <span class="math inline">\(\operatorname{depth}_a(g,g\gamma)\ge T^2/\pi\)</span>.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#thm:real-inputs">Theorem 55.3.1</a>; Chapter 56: <a href="20261202T030350--real-floor-bounds-and-terminal-gram-matrix__workbook.html#pr:budget">Problem 56.1.1</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:moments">§55.3. Moments on sections and position balls</h1>
+<p>How do the depth powers enter the integrals of Chapter <a href="20261202T030220--one-and-two-frame-moments__workbook.html#chap" data-reference-type="ref" data-reference="fbm-chap">52</a>? The inverse moments use powers of the reciprocal area of the stable disk, while the position integral uses powers of its area. In a box of size <span class="math inline">\(i\)</span>, integrating <span class="math inline">\(\phi_{\rm dep}^{s_{\rm dep}}\)</span> from Problem <a href="#pr:projection" data-reference-type="ref" data-reference="pr:projection">55.1.3</a> against vector measure costs <span class="math inline">\(\Lambda^{O(n(i+1))}\)</span>, since there are only <span class="math inline">\(O(n)\)</span> coordinates off <span class="math inline">\(X&#39;\)</span>. The same bound holds on a floor orbit by solving the norm equation in a two-coordinate block off <span class="math inline">\(X&#39;\)</span>, using Problem <a href="20261202T030150--quadric-slices-and-descent__workbook.html#pr:fiber-block" data-reference-type="ref" data-reference="fa2-pr:fiber-block">49.1.1</a>(ii) and the block mass bound above.</p>
+<p>Fix <span class="math inline">\(0\le a&lt;\varrho\)</span> and <span class="math inline">\(\gamma\in G\)</span>. For each inverse moment choose the common short plane at a fixed pair of frames before varying the pivot or the section variable. This makes the projection <span class="math inline">\(P\)</span> in the integrable majorant independent of the variable being integrated. Use the normalized orbit and skew measures of <span class="citation" data-cites="Liu">[<a href="#ref-Liu">Liu</a>]</span> and the two moments of Definition <a href="20261202T030220--one-and-two-frame-moments__workbook.html#def:inverse-moments" data-reference-type="ref" data-reference="fbm-def:inverse-moments">52.1.1</a>.</p>
+<p>Take <span class="math inline">\(g\in G\)</span> and integrate over the pivot <span class="math inline">\(\sigma\in G^{(a)}\)</span> with <span class="math inline">\(\theta_a\)</span>.</p>
+<div id="pr:inverse" class="problem" data-tex-kind="problem" data-tex-number="55.3.1" data-progress-ids="[&quot;20261202T030300--the-real-place-from-a-sphere-to-the-bessel-degree__workbook.tex#pr:inverse&quot;]">
+<p><strong>Problem 55.3.1</strong>. If the near set in the integral is nonempty, choose <span class="math inline">\(\sigma_*\)</span> in it and a box move <span class="math inline">\(t u_0\)</span> for <span class="math inline">\(\sigma_*g\)</span>, with <span class="math inline">\(t\in G^{(a)}\cap R^{(a+1)}\)</span> and <span class="math inline">\(u_0\in\mathcal{U}_{&lt;a}\)</span>. Rebase both frames using <span class="math inline">\(t u_0\sigma_*\)</span>. Use right invariance of the orbit quotient to translate the pivot to <span class="math inline">\(\widetilde{\sigma}=\sigma(t\sigma_*)^{-1}\)</span>, and simultaneous depth invariance for the conjugated older unipotent <span class="math inline">\(\sigma\sigma_*^{-1}u_0^{-1}\sigma_*\sigma^{-1}\)</span>. Apply Problem <a href="#pr:orbit-chart" data-reference-type="ref" data-reference="pr:orbit-chart">55.2.5</a>(ii) to the rebased column and Problems <a href="#pr:projection" data-reference-type="ref" data-reference="pr:projection">55.1.3</a>(ii)–(iii) and <a href="20261202T030150--quadric-slices-and-descent__workbook.html#pr:fiber-block" data-reference-type="ref" data-reference="fa2-pr:fiber-block">49.1.1</a>(ii) to show that <span class="math display">\[\int_{\sigma g\ {\rm near\ at}\ a+1}
+  \operatorname{depth}_a(\sigma g,\sigma g\gamma)^{s_{\rm dep}}\,d\theta_a(\sigma)
+\le\Lambda^{O(n)}.\]</span></p>
+</div>
+<p>For the section moment take <span class="math inline">\(g\in K_{\rm box}\)</span>, an adapted head <span class="math inline">\(p\)</span> of length <span class="math inline">\(a+1\)</span>, and <span class="math inline">\(u\in\mathcal{U}_{&lt;a}\)</span>. For <span class="math inline">\(n_0=n_a(\eta,\beta)\in\mathcal{N}_a\)</span>, write <span class="math display">\[g_{n_0}=\mathfrak{w}_{a+1}(p)n_0u g,\qquad
+\zeta_{n_0}=\bar{p}[a] n_0^{-1}v&#39;_{a+1}.\]</span> Write <span class="math inline">\(\zeta_v\)</span> for the <span class="math inline">\(v_{a+1}\)</span>-coefficient of <span class="math inline">\(\zeta_{n_0}\)</span>.</p>
+<div id="pr:section-moment" class="problem" data-tex-kind="problem" data-tex-number="55.3.2" data-progress-ids="[&quot;20261202T030300--the-real-place-from-a-sphere-to-the-bessel-degree__workbook.tex#pr:section-moment&quot;]">
+<p><strong>Problem 55.3.2</strong>. </p>
+<ol type="i">
+<li><p>Transport the common short vectors of Problem <a href="#pr:projection" data-reference-type="ref" data-reference="pr:projection">55.1.3</a>(ii) by <span class="math inline">\(\mathfrak{w}_{a+1}(p)n_0u\)</span>. Show that the free projection of <span class="math inline">\(\zeta_{n_0}\)</span> represents the pairing on the short plane. Use Problem <a href="#pr:chart" data-reference-type="ref" data-reference="pr:chart">55.2.4</a>(ii) for the inverse Weyl element to bound the column by size <span class="math inline">\(O(n)\)</span> on the near section.</p></li>
+<li><p>Using Problem <a href="20261202T030100--a-frame-through-one-floor__workbook.html#pr:lift" data-reference-type="ref" data-reference="fa-pr:lift">48.1.4</a>, show that the vector pushforward gives the factor <span class="math inline">\(|p[a]|^{-2d_a}\)</span> and that the skew pushforward gives <span class="math inline">\(|p[a]|^{-1}\)</span> in the real coordinate <span class="math inline">\(\operatorname{Im}(p[a]\zeta_v/|p[a]|)=-|p[a]|\operatorname{Im}\beta\)</span>.</p></li>
+<li><p>Use items (i) and (ii) with Problem <a href="#pr:projection" data-reference-type="ref" data-reference="pr:projection">55.1.3</a>(iii) to deduce <span class="math display">\[\int_{g_{n_0}\ {\rm near\ at}\ a+1}
+\operatorname{depth}_a(g_{n_0},g_{n_0}\gamma)^{s_{\rm dep}}\,d\nu_a(n_0)
+\le\mathfrak{m}_a(p[a])^{-1}\Lambda^{O(n^2)}.\]</span></p></li>
+</ol>
+</div>
+<p>To bound the position integral, take a covering gauge <span class="math inline">\(R&#39;\)</span> of radius <span class="math inline">\(L_{\rm g}&#39;\ge\rho_{\tau}\)</span> and loss <span class="math inline">\(\Lambda&#39;=(L_{\rm g}&#39;)^2\)</span>. The position ball <span class="math inline">\(\mathcal{X}_{R&#39;}\)</span> consists of <span class="math inline">\(\gamma\in G\)</span> with <span class="math inline">\(\max_{\mu,\nu}|(\gamma-1)_{\mu\nu}|\le L_{\rm g}&#39;\)</span>. For <span class="math inline">\(0\le a\le\varrho\)</span> and <span class="math inline">\(g,y\in G\)</span>, the weighted mass of Section <a href="20261202T030220--one-and-two-frame-moments__workbook.html#sec:moments" data-reference-type="ref" data-reference="fbm-sec:moments">52.1</a> is <span class="math display">\[M_a(g,y)=\int_{g^{-1}uy\in\mathcal{X}_{R&#39;}}
+            \prod_{0\le i&lt;a}\operatorname{depth}_i(g,uy)^{-s_{\rm dep}}\,d\nu_{&lt;a}(u).\]</span> For <span class="math inline">\(0\le a&lt;\varrho\)</span>, write <span class="math display">\[S_a(g,y)=\{n_0\in\mathcal{N}_a:\exists u\in\mathcal{U}_{&lt;a},\ g^{-1}u n_0y\in\mathcal{X}_{R&#39;}\}.\]</span> We recenter this set as in <span class="citation" data-cites="Liu">[<a href="#ref-Liu">Liu</a>]</span>. A common short vector <span class="math inline">\(v\)</span> at <span class="math inline">\((g,y)\)</span> satisfies <span class="math inline">\((g^{-1}v,y^{-1}v)\in\mathcal{C}\)</span>.</p>
+<p>When <span class="math inline">\(g\)</span> is near at <span class="math inline">\(a+1\)</span>, write a move into <span class="math inline">\(K_{\rm box}\)</span> as <span class="math inline">\(t u_0\)</span>, with <span class="math inline">\(t\in G^{(a)}\cap R^{(a+1)}\)</span> and <span class="math inline">\(u_0\in\mathcal{U}_{&lt;a}\)</span>.</p>
+<div id="pr:position" class="problem" data-tex-kind="problem" data-tex-number="55.3.3" data-progress-ids="[&quot;20261202T030300--the-real-place-from-a-sphere-to-the-bessel-degree__workbook.tex#pr:position&quot;]">
+<p><strong>Problem 55.3.3</strong>. </p>
+<ol type="i">
+<li><p>If <span class="math inline">\(g\)</span> is near at <span class="math inline">\(a+1\)</span> and <span class="math inline">\(n_*,n_0\in S_a(g,y)\)</span>, show that the vector and skew coordinates of <span class="math inline">\(t n_0n_*^{-1}t^{-1}\)</span> have size <span class="math inline">\(O(1)\)</span> in the covering gauge.</p></li>
+<li><p>For boxed <span class="math inline">\(g\)</span>, rebase <span class="math inline">\(y\)</span> by <span class="math inline">\(\mathcal{U}_{&lt;a+1}\)</span> so that <span class="math inline">\(g^{-1}y\in\mathcal{X}_{R&#39;}\)</span> whenever <span class="math inline">\(M_{a+1}(g,y)&gt;0\)</span>. For <span class="math inline">\(n_0=n_a(\eta,\beta)\)</span>, show that <span class="math inline">\(c\in\mathfrak{d}_a(g,n_0y)\)</span> satisfies <span class="math inline">\(|c\,h(v,\eta)|\le1\)</span> against every common short vector <span class="math inline">\(v\in X&#39;\)</span> at <span class="math inline">\((g,y)\)</span>.</p></li>
+<li><p>For boxed <span class="math inline">\(g\)</span>, suppose <span class="math inline">\(B_{\rm pos}\)</span> is a finite uniform upper bound for <span class="math inline">\(M_a(g,\cdot)\)</span>. Use items (i) and (ii) and Problem <a href="#pr:projection" data-reference-type="ref" data-reference="pr:projection">55.1.3</a>(ii)–(iii) in the covering gauge to deduce <span class="math inline">\(M_{a+1}(g,y)\le B_{\rm pos}(\Lambda&#39;)^{C_{\rm pos}n}\)</span>, for a fixed <span class="math inline">\(C_{\rm pos}\)</span> as in Definition <a href="20261202T030220--one-and-two-frame-moments__workbook.html#def:cut" data-reference-type="ref" data-reference="fbm-def:cut">52.1.2</a>.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:cut-ball">Problem 55.3.6</a></div><!-- used-in:end -->
+</div>
+<p>In the cut estimate the older unipotents preserve the correlation modulus. The newest unipotent gives a Fourier transform. Use <span class="math inline">\(\Delta=1\)</span> for the plain kernel, or <span class="math inline">\(\Delta=\Delta_j=\mathfrak{w}_j(q)^{-1}\mathfrak{w}_j(p)\)</span> for heads <span class="math inline">\(p,q\)</span> of length <span class="math inline">\(j\)</span>. For <span class="math inline">\(g,y\in G\)</span> and <span class="math inline">\(0\le \ell\le\varrho+1\)</span>, with <span class="math inline">\(j\le\ell\)</span> in the twisted case, the partial correlation of Section <a href="20261202T030220--one-and-two-frame-moments__workbook.html#sec:moments" data-reference-type="ref" data-reference="fbm-sec:moments">52.1</a> is <span class="math display">\[C_{\ell}^{\Delta}(g,y)=\int
+   \langle W^{\flat}(\sigma g),W^{\flat}(\Delta\sigma y)\rangle\,d\mathcal{Q}_{\ell}(\sigma).\]</span> Set <span class="math inline">\(C_{\varrho+2}^{\Delta}(g,y)=\langle W^{\flat}(g),W^{\flat}(\Delta y)\rangle\)</span>. At floor <span class="math inline">\(\ell=\varrho+1\)</span> write <span class="math inline">\(G^{(\ell)}=H\)</span>. For fixed <span class="math inline">\(g\)</span>, project the compact set <span class="math inline">\((K_{\rm box}g^{-1})\cap R^{(\ell)}\)</span> first to the residual block <span class="math inline">\(G^{(\ell)}\)</span>, then to <span class="math inline">\((\mathcal{U}\cap G^{(\ell)})\backslash G^{(\ell)}\)</span>. A nonzero value of <span class="math inline">\(W^{\flat}(\sigma g)\)</span> gives a boxed <span class="math inline">\(u\sigma g\)</span> for <span class="math inline">\(u\in\mathcal{U}\)</span>, so the image contains every contributing coset. The bounded kernel thus has finite absolute integral. Integration in stages gives absolute convergence for the one-step averages, and parameter integration gives joint measurability.</p>
+<p>Take <span class="math inline">\(0\le a&lt;\varrho\)</span>, with <span class="math inline">\(j\le a\)</span> in the twisted case. A one-sided move of the second argument of <span class="math inline">\(C_{a+1}^{\Delta}\)</span> by <span class="math inline">\(\mathcal{U}_{&lt;a}\)</span> multiplies the integrand by a constant of modulus one. Indeed, this group is normalized by <span class="math inline">\(\Delta\)</span>, and the simple-root coefficients of its conjugate by <span class="math inline">\(\sigma\in G^{(a+1)}\)</span> are unchanged since <span class="math inline">\(\sigma\)</span> fixes the first <span class="math inline">\(a+1\)</span> pairs. For translation by the new unipotent write <span class="math inline">\(n_0=n_a(\eta,\beta)\)</span> and <span class="math inline">\(z_{\sigma}=\sigma^{-1}v_{a+2}\)</span> for <span class="math inline">\(\sigma\in G^{(a+1)}\)</span>. The character in the calculation is <span class="math inline">\(\psi(\zeta)=\exp(\zeta-\bar{\zeta})\)</span>.</p>
+<div id="pr:cut" class="problem" data-tex-kind="problem" data-tex-number="55.3.4" data-progress-ids="[&quot;20261202T030300--the-real-place-from-a-sphere-to-the-bessel-degree__workbook.tex#pr:cut&quot;]">
+<p><strong>Problem 55.3.4</strong>. </p>
+<ol type="i">
+<li><p>Using Problem <a href="20261202T030175--descent-along-a-common-entry__workbook.html#pr:correlation" data-reference-type="ref" data-reference="fdes-pr:correlation">50.1.4</a> and the column formula of Problem <a href="20261202T030100--a-frame-through-one-floor__workbook.html#pr:lift" data-reference-type="ref" data-reference="fa-pr:lift">48.1.4</a>, show for both kernels that <span id="eq:cut-character" class="math display">\[\begin{equation}
+\label{eq:cut-character}\tag{55.3.1}
+C_{a+1}^{\Delta}(g,n_0y)
+=\int \psi\big(h(z_{\sigma},\eta)\big)\,
+C_{a+2}^{\Delta}(\sigma g,\sigma y)\,d\theta_{a+1}(\sigma).
+\end{equation}\]</span></p></li>
+<li><p>Use Proposition <a href="20261202T030175--descent-along-a-common-entry__workbook.html#prop:stabilizer" data-reference-type="ref" data-reference="fdes-prop:stabilizer">50.1.2</a> at floor <span class="math inline">\(a+1\)</span> to show that <span class="math inline">\(C_{a+2}^{\Delta}(\sigma g,\sigma y)\)</span> depends on <span class="math inline">\(\sigma\)</span> only through <span class="math inline">\(z_{\sigma}\)</span>. Thus <a href="#eq:cut-character" data-reference-type="eqref" data-reference="eq:cut-character">(55.3.1)</a> is a transform at unit frequency in <span class="math inline">\(\eta\)</span> and is independent of <span class="math inline">\(\beta\)</span>.</p></li>
+</ol>
+</div>
+<p>To restrict the squared modulus to the position ball, define, for <span class="math inline">\(0\le a\le\varrho+1\)</span> and with <span class="math inline">\(j\le a\)</span> in the twisted case, <span class="math display">\[m_a(g,y)=\nu_{&lt;a}\{u:g^{-1}uy\in\mathcal{X}_{R&#39;}\},\qquad
+T_a(g,y)=\mathbf 1_{\{m_a(g,y)&gt;0\}}|C_{a+1}^{\Delta}(g,y)|^2\]</span> as in Definition <a href="20261202T030220--one-and-two-frame-moments__workbook.html#def:cut" data-reference-type="ref" data-reference="fbm-def:cut">52.1.2</a>.</p>
+<p>Use the plain kernel or the ratio <span class="math inline">\(\Delta_j\)</span> for <span class="math inline">\(j\le a\)</span>, with <span class="math inline">\(g,y\in G\)</span> and <span class="math inline">\(0\le a&lt;\varrho\)</span>, as in Problem <a href="#pr:cut" data-reference-type="ref" data-reference="pr:cut">55.3.4</a>. Let <span class="math inline">\(\mathcal{E}_a(g,y)\)</span> be the set of <span class="math inline">\(n_0\in\mathcal{N}_a\)</span> for which <span class="math inline">\(T_a(g,n_0y)&gt;0\)</span>. First identify the indicator of the next-floor cut.</p>
+<div id="pr:cut-indicator" class="problem" data-tex-kind="problem" data-tex-number="55.3.5" data-progress-ids="[&quot;20261202T030300--the-real-place-from-a-sphere-to-the-bessel-degree__workbook.tex#pr:cut-indicator&quot;]">
+<p><strong>Problem 55.3.5</strong>. Use the product Haar of Section <a href="20261202T030220--one-and-two-frame-moments__workbook.html#sec:moments" data-reference-type="ref" data-reference="fbm-sec:moments">52.1</a> to show <span class="math display">\[m_{a+1}(g,y)=\int m_a(g,n_0y)\,d\nu_a(n_0).\]</span> Show that <span class="math inline">\(m_{a+1}\)</span> is invariant under simultaneous left translation by <span class="math inline">\(G^{(a+1)}\)</span>. Hence, if <span class="math inline">\(\int T_a(g,n_0y)\,d\nu_a(n_0)&gt;0\)</span>, show that for every <span class="math inline">\(\sigma\in G^{(a+1)}\)</span> <span class="math display">\[T_{a+1}(\sigma g,\sigma y)=|C_{a+2}^{\Delta}(\sigma g,\sigma y)|^2 .\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:cut-ball">Problem 55.3.6</a></div><!-- used-in:end -->
+</div>
+<p>When the integral of <span class="math inline">\(T_a(g,n_0y)\)</span> is positive, <span class="math inline">\(g\)</span> is near at <span class="math inline">\(a+1\)</span> by the support of <span class="math inline">\(W^{\flat}\)</span>. Write a box move as <span class="math inline">\(t u_0\)</span>, with <span class="math inline">\(u_0\in\mathcal{U}_{&lt;a}\)</span>, <span class="math inline">\(t=t_1n_1\)</span>, <span class="math inline">\(t_1\in G^{(a+1)}\)</span> and <span class="math inline">\(n_1\in\mathcal{N}_a\)</span>. Thus <span class="math inline">\(t_1n_1u_0g\in K_{\rm box}\)</span>.</p>
+<div id="pr:cut-ball" class="problem" data-tex-kind="problem" data-tex-number="55.3.6" data-progress-ids="[&quot;20261202T030300--the-real-place-from-a-sphere-to-the-bessel-degree__workbook.tex#pr:cut-ball&quot;]">
+<p><strong>Problem 55.3.6</strong>. </p>
+<ol type="i">
+<li><p>Assume <span class="math inline">\(\int T_a(g,n_0y)\,d\nu_a(n_0)&gt;0\)</span> and choose <span class="math inline">\(n_*=n_a(\eta_*,\beta_*)\)</span> in <span class="math inline">\(\mathcal{E}_a(g,y)\)</span>. By Problem <a href="#pr:position" data-reference-type="ref" data-reference="pr:position">55.3.3</a>(i), the change <span class="math inline">\(n_0\mapsto t n_0 n_*^{-1}t^{-1}\)</span> sends <span class="math inline">\(\mathcal{E}_a(g,y)\)</span> into a box of size <span class="math inline">\(O(1)\)</span>. Show that this change preserves Haar and, using Problem <a href="20261202T030100--a-frame-through-one-floor__workbook.html#pr:lift" data-reference-type="ref" data-reference="fa-pr:lift">48.1.4</a>(i), takes the vector coordinate <span class="math inline">\(\eta\)</span> to <span class="math inline">\(t_1(\eta-\eta_*)\)</span>.</p></li>
+<li><p>Under the hypothesis of item (i), on the support of the input of <a href="#eq:cut-character" data-reference-type="eqref" data-reference="eq:cut-character">(55.3.1)</a>, use Problem <a href="#pr:orbit-chart" data-reference-type="ref" data-reference="pr:orbit-chart">55.2.5</a>(ii) with the box move <span class="math inline">\(t_1(n_1u_0)\)</span> to show that <span class="math inline">\(\|t_1\sigma^{-1}v_{a+2}\|\le\rho_{\tau}^2\)</span>.</p></li>
+<li><p>Apply Theorem <a href="20261202T030150--quadric-slices-and-descent__workbook.html#thm:slice" data-reference-type="ref" data-reference="fa2-thm:slice">49.1.1</a> with vector Haar on the output and the recentering and support bounds of items (i) and (ii). The squared Plancherel factor for one free complex coordinate is <span class="math inline">\(\pi^2\)</span> in the normalization of Theorem <a href="20261202T030150--quadric-slices-and-descent__workbook.html#thm:slice" data-reference-type="ref" data-reference="fa2-thm:slice">49.1.1</a>. Use Problem <a href="#pr:cut-indicator" data-reference-type="ref" data-reference="pr:cut-indicator">55.3.5</a> to show that for both kernels and every covering gauge <span class="math display">\[\int T_a(g,n_0y)\,d\nu_a(n_0)
+\le\pi^{2s_{\rm free}}(\Lambda&#39;)^{O(n)}
+      \int T_{a+1}(\sigma g,\sigma y)\,d\theta_{a+1}(\sigma).\]</span></p></li>
+</ol>
+</div>
+<div id="pr:cut-top" class="problem" data-tex-kind="problem" data-tex-number="55.3.7" data-progress-ids="[&quot;20261202T030300--the-real-place-from-a-sphere-to-the-bessel-degree__workbook.tex#pr:cut-top&quot;]">
+<p><strong>Problem 55.3.7</strong>. At the top use the measures preceding Proposition <a href="20261202T030175--descent-along-a-common-entry__workbook.html#prop:tower" data-reference-type="ref" data-reference="fdes-prop:tower">50.1.1</a>: <span class="math inline">\(\theta_{\varrho+1}\)</span> is Haar probability on <span class="math inline">\(H\)</span>, and <span class="math inline">\(\nu_{\varrho}\)</span> is the point mass at <span class="math inline">\(1\)</span>. Verify the stabilizer mass bound of Definition <a href="20261202T030220--one-and-two-frame-moments__workbook.html#def:cut" data-reference-type="ref" data-reference="fbm-def:cut">52.1.2</a> and apply Problem <a href="20261202T030220--one-and-two-frame-moments__workbook.html#pr:top-cut" data-reference-type="ref" data-reference="fbm-pr:top-cut">52.1.4</a> to obtain <span class="math display">\[T_{\varrho}(g,y)\le
+\int T_{\varrho+1}(\sigma g,\sigma y)\,d\theta_{\varrho+1}(\sigma).\]</span> This is the top cut bound used in Proposition <a href="20261202T030220--one-and-two-frame-moments__workbook.html#prop:one-frame" data-reference-type="ref" data-reference="fbm-prop:one-frame">52.1.3</a>.</p>
+</div>
+<p>Problems <a href="#pr:chart" data-reference-type="ref" data-reference="pr:chart">55.2.4</a>–<a href="#pr:cut-top" data-reference-type="ref" data-reference="pr:cut-top">55.3.7</a> verify the following bounds.</p>
+<div id="thm:real-inputs" class="theorem" data-tex-kind="theorem" data-tex-number="55.3.1">
+<p><strong>Theorem 55.3.1</strong> (Real chart, moment, and cut bounds). <em>Use the rescaled real frame at <span class="math inline">\(\tau\)</span>, the cut Bessel vector <span class="math inline">\(W^{\flat}\)</span>, and the testing and covering gauges of this chapter. The orbit and centered-section bounds of Definitions <a href="20261202T030250--gains-and-shells__workbook.html#def:orbit-translate" data-reference-type="ref" data-reference="fb2-def:orbit-translate">53.1.1</a> and <a href="20261202T030250--gains-and-shells__workbook.html#def:centered-section" data-reference-type="ref" data-reference="fb2-def:centered-section">53.1.2</a>, the displacement bound of Problem <a href="#pr:displacement" data-reference-type="ref" data-reference="pr:displacement">55.2.7</a>(iii), and the inverse moments and position-ball and cut bounds of Definitions <a href="20261202T030220--one-and-two-frame-moments__workbook.html#def:inverse-moments" data-reference-type="ref" data-reference="fbm-def:inverse-moments">52.1.1</a> and <a href="20261202T030220--one-and-two-frame-moments__workbook.html#def:cut" data-reference-type="ref" data-reference="fbm-def:cut">52.1.2</a> hold with <span class="math inline">\(g_*=1\)</span> and <span class="math inline">\(c_{\psi}=\pi^2\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261202T030350--real-floor-bounds-and-terminal-gram-matrix__workbook.html">Chapter 56</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="GL">[<a href="#ref-GL">GL</a>]</span>, the common plane and depth estimate are <a href="https://github.com/lsernau/grh-lean/blob/72fead1/grh/src/New/Spanning/Frames/RealPlaceGauge.lean#L951"><code>RealPlaceSizes.exists_orthonormal_mul_eq_zero_and_fixed</code></a> and <a href="https://github.com/lsernau/grh-lean/blob/72fead1/grh/src/New/Spanning/Frames/RealPlaceGauge.lean#L1295"><code>RealPlaceSizes.depth_eq</code></a>. The gauge and Haar comparison are <a href="https://github.com/lsernau/grh-lean/blob/72fead1/grh/src/New/Spanning/Frames/RealPlaceGauge.lean#L1088"><code>RealPlaceSizes.gauge</code></a> and <a href="https://github.com/lsernau/grh-lean/blob/72fead1/grh/src/New/Spanning/Frames/RealPlaceGauge.lean#L558"><code>RealPlaceSizes.haarRatio_ne_zero_and_groupMeasure_eq_smul</code></a>. The Haar declaration gives <span class="math inline">\(0&lt;\lambda_{\tau}\le V_r/V_k\)</span>. Problem <a href="#pr:haar" data-reference-type="ref" data-reference="pr:haar">55.2.2</a> obtains equality by the successive Gram disintegration of <span class="citation" data-cites="Liu">[<a href="#ref-Liu">Liu</a>]</span>.</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<dl>
+<dt><a href="#pr:sphere" data-reference-type="ref" data-reference="pr:sphere">55.1.1</a></dt>
+<dd>
+<p>Fix <span class="math inline">\(c\)</span> and subtract <span class="math inline">\(|c|^2\)</span> from the squared radius in the other coordinates. For (i) normalize the resulting constant density to probability. For (ii) use the sphere area from the Gaussian integral.</p>
+</dd>
+<dt><a href="#pr:polar" data-reference-type="ref" data-reference="pr:polar">55.1.2</a></dt>
+<dd>
+<p>Substitute the squared radius before integrating, and compare the two powers at zero.</p>
+</dd>
+<dt><a href="#pr:projection" data-reference-type="ref" data-reference="pr:projection">55.1.3</a></dt>
+<dd>
+<p>In (i) minimize over the lifts by completing the square and then minimize on the affine subspace. In (ii) kill the two negative projections. In (iii) enclose the coordinate box in a ball and integrate first on the plane.</p>
+</dd>
+<dt><a href="#pr:section-scale" data-reference-type="ref" data-reference="pr:section-scale">55.2.1</a></dt>
+<dd>
+<p>Count the real dimensions of the two coordinates.</p>
+</dd>
+<dt><a href="#pr:haar" data-reference-type="ref" data-reference="pr:haar">55.2.2</a></dt>
+<dd>
+<p>In (i) write the matrix variation as <span class="math inline">\(J(S+T/2)\)</span>, with <span class="math inline">\(S^*=-S\)</span>, <span class="math inline">\(T^*=T\)</span>. In (ii) project to the last column. In (iii) compare the real diagonal Gram coordinate with the half-density in the norm-value measure for each norm fiber.</p>
+</dd>
+<dt><a href="#pr:quotient-haar" data-reference-type="ref" data-reference="pr:quotient-haar">55.2.3</a></dt>
+<dd>
+<p>Read the free rows in the product of successive Heisenberg factors.</p>
+</dd>
+<dt><a href="#pr:chart" data-reference-type="ref" data-reference="pr:chart">55.2.4</a></dt>
+<dd>
+<p>In (ii) remove the right unitriangular factor before expanding the replaced-row minor. In (iii) compare the two boxed matrices.</p>
+</dd>
+<dt><a href="#pr:orbit-chart" data-reference-type="ref" data-reference="pr:orbit-chart">55.2.5</a></dt>
+<dd>
+<p>In (i) recover the isotropic block in Witt block order from the inverse of the dual block. In (ii) compare <span class="math inline">\(t_0u_0b_0\)</span> with the inverse of a boxed pivot and project off the first <span class="math inline">\(j\)</span> pairs. In (iii) rebase at a boxed starting point by the right invariance in Proposition <a href="20261202T030175--descent-along-a-common-entry__workbook.html#prop:tower" data-reference-type="ref" data-reference="fdes-prop:tower">50.1.1</a>.</p>
+</dd>
+<dt><a href="#pr:center" data-reference-type="ref" data-reference="pr:center">55.2.6</a></dt>
+<dd>
+<p>In (i) the residual group fixes <span class="math inline">\(v&#39;\)</span>. In (ii) enclose the skew set in an interval.</p>
+</dd>
+<dt><a href="#pr:displacement" data-reference-type="ref" data-reference="pr:displacement">55.2.7</a></dt>
+<dd>
+<p>In (ii) test the stable disk with the same small multiple of the dual in both frames. In (iii) test with <span class="math inline">\(T^{-1}\)</span> under the shallow-depth hypothesis.</p>
+</dd>
+<dt><a href="#pr:inverse" data-reference-type="ref" data-reference="pr:inverse">55.3.1</a></dt>
+<dd>
+<p>Choose the common short plane before varying the pivot.</p>
+</dd>
+<dt><a href="#pr:section-moment" data-reference-type="ref" data-reference="pr:section-moment">55.3.2</a></dt>
+<dd>
+<p>In (i) impose <span class="math inline">\(h(uv,v&#39;_{i+1})=0\)</span> for <span class="math inline">\(0\le i&lt;a\)</span> on the short plane. In (ii) fix the vector coordinate before reading the imaginary part of the column.</p>
+</dd>
+<dt><a href="#pr:position" data-reference-type="ref" data-reference="pr:position">55.3.3</a></dt>
+<dd>
+<p>In (i) compare two positions after multiplying both by the same boxed first matrix. In (ii) subtract the pairings of the two stable lifts against <span class="math inline">\(v\)</span> and <span class="math inline">\(n_0v\)</span>, respectively. In (iii) choose the short plane before varying the new unipotent and integrate over the older unipotents first.</p>
+</dd>
+<dt><a href="#pr:cut" data-reference-type="ref" data-reference="pr:cut">55.3.4</a></dt>
+<dd>
+<p>Conjugate <span class="math inline">\(n_0\)</span> past <span class="math inline">\(\sigma\)</span> and read the coefficient of <span class="math inline">\(v_{a+1}\)</span> in its action on <span class="math inline">\(v_{a+2}\)</span>.</p>
+</dd>
+<dt><a href="#pr:cut-indicator" data-reference-type="ref" data-reference="pr:cut-indicator">55.3.5</a></dt>
+<dd>
+<p>The residual group preserves the older Haar by conjugation.</p>
+</dd>
+<dt><a href="#pr:cut-ball" data-reference-type="ref" data-reference="pr:cut-ball">55.3.6</a></dt>
+<dd>
+<p>In (iii) absorb the phase from <span class="math inline">\(\eta_*\)</span> into the input.</p>
+</dd>
+<dt><a href="#pr:cut-top" data-reference-type="ref" data-reference="pr:cut-top">55.3.7</a></dt>
+<dd>
+<p>Use Cauchy–Schwarz on the compact average.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-GL">
+<p><span class="bib-label">[GL]</span> L. Sernau, <em>GRH for Dirichlet <span class="math inline">\(L\)</span>-functions, in Lean 4</em>, a shorter rewriting of the Lean proof, text by Claude, <a href="https://github.com/lsernau/grh-lean" class="uri">https://github.com/lsernau/grh-lean</a>, commit <code>72fead1</code>, readable edition <code>grh/</code>.</p>
+</div>
+<div class="bib-entry" id="ref-Liu">
+<p><span class="bib-label">[Liu]</span> B. Liu, <em>On a complete written proof of the Generalized Riemann Hypothesis for Dirichlet <span class="math inline">\(L\)</span>-functions</em>, Hexagon preprint 2611.01218v1, 2026, <a href="https://hexagonmath.org/2611.01218v1" class="uri">https://hexagonmath.org/2611.01218v1</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>
