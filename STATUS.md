@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 7 December 2026. Two problems on the gauge
+
+*Places, weights and framed spaces* has a problem showing that the gauge does not change under integral matrices.  *Source forms, target forms and twists* has one showing that integrality of a source form can be checked at one representative of each class, which later chapters use.
+
 ### 6 December 2026. Spaces, forms and twists split into three sheets
 
 The former chapter *Spaces, forms and twists* is now three sheets.  *Places, weights and framed spaces* (same URL) keeps the chosen places, weights, frames and the gauge.  *Source forms, target forms and twists* has the principal, good, target and source forms and the twists.  *Theta lifts and the target lattice* has the vacuum, the theta lifts, the chain and the target lattice.  Critical pairs moved to *Theorem C*.  Every label is unchanged; saved progress on the fourteen moved problems carries over.  The two new sheets shift later chapter numbers by two.
