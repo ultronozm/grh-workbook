@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 6 December 2026. Spaces, forms and twists: the frames of the spaces \(Y_j\)
+
+In *Spaces, forms and twists*, the ideles used to build the frames of the spaces \(Y_j\) are now defined in the text, not only in the Lean remark.  The frame is described as a choice: an orthonormal basis of the lattice spanned by the graded basis, with fixed reductions at the chosen places.  A quoted theorem (a unimodular Hermitian lattice has an orthonormal basis) and two new problems show that such a frame exists and is determined up to the principal level.  A sentence now says what the remaining conventions of the section are for.
+
 ### 5 December 2026. Every theorem says where it comes from
 
 About seventy-five theorems, propositions and lemmas across the workbook now have a lead-in sentence naming the problems that prove them or the source they are quoted from.  CONTRIBUTING.md now states the rule.
