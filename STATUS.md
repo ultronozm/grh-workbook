@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 6 December 2026. Spaces, forms and twists split into three sheets
+
+The former chapter *Spaces, forms and twists* is now three sheets.  *Places, weights and framed spaces* (same URL) keeps the chosen places, weights, frames and the gauge.  *Source forms, target forms and twists* has the principal, good, target and source forms and the twists.  *Theta lifts and the target lattice* has the vacuum, the theta lifts, the chain and the target lattice.  Critical pairs moved to *Theorem C*.  Every label is unchanged; saved progress on the fourteen moved problems carries over.  The two new sheets shift later chapter numbers by two.
+
 ### 6 December 2026. Linked Lean details
 
 The Lean remark of *Spaces, forms and twists* is now split into short paragraphs, one per section, and each pointer in the text links straight to the relevant paragraph ("Lean details").  CONTRIBUTING.md asks new sheets to do the same.
