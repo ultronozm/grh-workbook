@@ -1,0 +1,227 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[ob-]{20261126T040100--spaces-forms-and-twists__workbook}
+\externaldocument[da-]{20261126T030300--the-data__workbook}
+\externaldocument[bp-]{20261126T020210--bessel-poincare-series-and-their-gram-operators__workbook}
+\externaldocument[sd-]{20261125T000000--slope-method__workbook}
+
+% Chapter number; \ref{chap} gives it.
+\newcounter{chap}
+\input{chapters}\chapnumber{20261126T040110}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+
+\newcommand{\Z}{{\mathbb{Z}}}
+\newcommand{\Q}{{\mathbb{Q}}}
+\newcommand{\C}{{\mathbb{C}}}
+\newcommand{\R}{{\mathbb{R}}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Oc}{\mathcal{O}}
+\newcommand{\rd}{\mathrm{rd}}
+\newcommand{\CS}{\mathrm{CS}}
+\newcommand{\hdir}{h_{\mathrm{dir}}}
+\newcommand{\sfin}{s_{\mathrm{fin}}}
+\newcommand{\smain}{s_{\mathrm{main}}}
+\newcommand{\hmain}{h_{\mathrm{main}}}
+\newcommand{\rem}{\mathrm{rem}}
+\newcommand{\leansrc}[3]{\href{https://github.com/lsernau/grh-lean/blob/72fead1/grh/src/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/lsernau/grh-lean/blob/72fead1/grh/src/#1}{#2}}
+
+\setlength{\emergencystretch}{3em}
+
+\title{Source forms, target forms and twists}
+\author{}
+\date{November 26, 2026}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+From Chapter~\ref{da-chap} we use the data and the level primes.  From Chapter~\ref{ob-chap} we use the chosen places, the group \(\bar{G}\) and its good idempotent \(e_0\) (Section~\ref{ob-sec:chosen}), the weights and the parameter \(\varsigma_{\tau}\) (Section~\ref{ob-sec:weights}), the framed spaces and their standard lattice stabilizers (Section~\ref{ob-sec:spaces}), and the gauge (Definition~\ref{ob-def:gauge}).  From Chapter~\ref{sd-chap} we use the isomorphisms \(\iota\mid\ell\).  We use algebraic modular forms \cite{Gr} and the discrete series of real unitary groups.
+
+We use the asymptotic conventions of Chapter~\ref{da-chap}.
+
+\medskip
+The proof compares forms on the positive definite space \(X_0\) with forms on the signed space \(Y_0\).  It also uses characters to twist the lifts of these forms.  Which forms enter the comparison, and which characters specify the twists?
+
+\section{Principal forms, good forms and the target}\label{sec:forms}
+
+Let \(V\) be \(Y_0\) or one of the \(W_j\) with \(1\le j\le m\).  In \(Y_0\) the signs at the frame indices \(0,\dots,k-2\) are positive and those from \(k-1\) on alternate, starting with \(+\) (Section~\ref{ob-sec:spaces}).  In \(W_j\) the first \(k-1\) signs are positive and the tail has \(j\) plus signs followed by \(m-j\) minus signs.  Recall the gap \(\Delta=2r^8\) and the parameter \(\varsigma_{\tau}\) on these spaces (Section~\ref{ob-sec:weights}).  Recall \(\kappa(\tau)\ge a/x_1>k/2\) (Problem~\ref{da-pr:chain}).
+
+\begin{problem}\label{pr:sign-gap}
+Let \(V\) be \(Y_0\) or \(W_j\) with \(1\le j\le m\), and let \(i<i'\) be indices with opposite signs in \(V\).  Then \(\varsigma_{\tau}(i)-\varsigma_{\tau}(i')\ge\Delta\).
+\end{problem}
+
+For a Harish--Chandra parameter \(\lambda\) on a signed real unitary group, take the roots \(e_i-e_{i'}\) with \(\lambda_i>\lambda_{i'}\) to be positive, where \(e_i\) is the \(i\)-th coordinate vector.  Write \(\rho_{\mathrm{pos}}\) for their half sum and \(\rho_c\) for the half sum of those whose two indices have the same sign.  The lowest \(K\)-type for the maximal compact subgroup on the two sign blocks has highest weight \(\lambda+\rho_{\mathrm{pos}}-2\rho_c\).  At \(\tau\), use the discrete series \(\pi_{\tau}\) of parameter \(\varsigma_{\tau}\) for the numbered signs of \(V\).  Take a unit highest-weight vector \(u_{\tau}\) in its lowest \(K\)-type and write \(c_{\tau}(g)=\langle u_{\tau},\pi_{\tau}(g)u_{\tau}\rangle\), with the inner product linear in its second entry, so \(c_{\tau}(1)=1\).  Write \(d_{\tau}=(\int |c_{\tau}(g)|^2\,dg)^{-1}\) for the formal degree, using the same real Haar measure as for convolution.  For an archimedean group element \(g=(g_{\tau})_{\tau}\), write \(\mathcal{E}(g)=\prod_{\tau\in\Phi}d_{\tau}\overline{c_{\tau}(g_{\tau})}\).
+
+We use the discrete-series kernel result for these parameters.  For the data the gap gives integrability of \(\mathcal{E}\) and finite-dimensionality of the space of principal forms cut out by this kernel (\hyperref[lean:forms]{Lean details}).  A \emph{principal form} on \(V\) is a bounded continuous complex function on \(G_{\varepsilon}\), for the signs \(\varepsilon\) of \(V\), invariant on the left under the rational points and on the right under the \emph{principal level} of integral finite adelic unitary matrices that reduce to the identity at every \(w\in\mathcal{M}\), and unchanged by right convolution with \(\mathcal{E}\).  Write \(H(V)\) for their space, and write \((\rho(g)y)(h)=y(h\tilde{g})\) for the action of \(g\in\bar{G}\) using any \(\tilde{g}\in K^{\circ}(V)\) whose reductions in the finite frames at the chosen places are the components of \(g\) (Problem~\ref{pr:rho-action}).  Also write \(\rho\) for its linear extension to \(\C[\bar{G}]\).  The \emph{good forms} are \(H_g(V):=\rho(e_0)H(V)\).  Write \(T:=H_g(Y_0)\) for the space of \emph{target forms} and \(d_T:=\dim_{\C} T\) for its dimension.
+
+\begin{problem}\label{pr:rho-action}
+Let \(V\) be \(Y_0\) or \(W_j\).  Reduction at the chosen places is a surjective homomorphism \(K^{\circ}(V)\to\bar{G}\) whose kernel is the principal level.  Hence \(\rho(g)y\) does not depend on the choice of \(\tilde{g}\), lies in \(H(V)\), and \(\rho(g)\rho(g')=\rho(gg')\).
+\end{problem}
+
+\begin{definition}\label{def:petersson}
+Give \(H(V)\) the \emph{Petersson inner product} \(\langle y', y\rangle := \int \overline{y'(g)}\,y(g)\,dg\), the integral over \(\Gamma(V)\backslash G_{\varepsilon}\); it is conjugate-linear in the first argument.  Use counting measure on the rational points, finite Haar measure giving \(K^{\circ}(V)\) volume \(1\), and the compact-dual Haar measure at infinity (Section~\ref{bp-sec:poincare}).
+\end{definition}
+
+\begin{problem}\label{pr:good-isotypic}
+\(\rho(e_0)\) is the orthogonal projection, for the Petersson product, of \(H(V)\) onto the sum of its isotypic components for the characters \(\bigotimes_{w\in\mathcal{M}}\Xi_{c_w}\) of \(\bar{G}\), over the good families \((c_w)\).
+\end{problem}
+
+\section{Source forms}\label{sec:source}
+
+The gauge (Definition~\ref{ob-def:gauge}) measures the integrality of a form by the largest absolute value of its translated Weyl coordinates at each finite adelic argument.
+
+The \emph{source forms} \(S\) are the algebraic modular forms on the unitary group of \(X_0\) with values in \(\bigotimes_{\tau\in\Phi} A_{\tau}\), where \(A_{\tau}\) is the Weyl module of the weight on \(X_0\) at \(\tau\) (Problem~\ref{ob-pr:diagram}), so \(A_{\tau}=\C\) for \(\tau\notin\Phi_a\).  A form is evaluated on the finite adelic unitary group, and a rational element acts on the values of the form by the entrywise conjugates of the element's archimedean components.  The level consists of the integral finite adelic unitary matrices reducing to the identity at every \(w\in\mathcal{M}\) and having last row congruent to \((0,\dots,0,1)\) modulo \(\pi_N\).  Write \(D_X:=\dim_{\C} S\).
+
+Since \(N\equiv1\pmod{q_1d}\), \(N\) splits completely in \(E\) (Problem~\ref{da-pr:rd}).  The equality \(\pi_N\bar{\pi}_N=N\) selects one place from each conjugate pair above \(N\), and \(k_w=\mathbb{F}_N\) there.  For each \(w \mid \pi_N\), lift a generator of the residue-field units to a local unit and form the finite idele equal to that unit at \(w\) and \(1\) elsewhere.  Divide it by its conjugate to obtain an integral norm-one idele \(z_w\) whose reduction at \(w\) has order \(N - 1\).  Write \(T_w\) for right translation by the scalar \(z_w\) on \(S\).  Then \(T_w^{N-1}=1\) (Problem~\ref{pr:scaling-order}).  The space of \emph{ramified forms} is
+\[
+  S_{\mathrm{ram}}=\bigcap_{w\mid\pi_N}\ker\!\left(\sum_{\nu=0}^{N-2}T_w^{\nu}\right).
+\]
+
+Write \(S_{\mathrm{ram}}^{\mathrm{int}}\) for the ramified forms whose gauge (Definition~\ref{ob-def:gauge}) is at most \(1\) at every finite adelic argument, for every prime \(\ell\) and every field isomorphism \(\iota\colon\C\to\overline{\Q}_{\ell}\), composed with the inclusion into \(\C_{\ell}\).
+
+\begin{problem}\label{pr:scaling-order}
+Let \(w\mid\pi_N\) and let \(i\) be an integer.  The scalar matrix \(z_w^i\) belongs to the source level if and only if \(N-1\) divides \(i\).  Consequently \(T_w^{N-1}=1\).
+\end{problem}
+
+\begin{problem}\label{pr:ramified-eigen}
+The operators \(T_w\), \(w\mid\pi_N\), commute, and \(S\) is the direct sum of their joint eigenspaces.  \(S_{\mathrm{ram}}\) is the sum of the joint eigenspaces on which no \(T_w\) has eigenvalue \(1\).  For the formal value \(N=3\), it is the space of \(\varphi\in S\) with \(T_w\varphi=-\varphi\) for every \(w\mid\pi_N\).
+\end{problem}
+
+\section{Tame characters and twists}\label{sec:twists}
+
+A character of the norm-one ideles has \emph{weight} \(\lambda\colon\Phi\to\Z\) if its archimedean part is \(u_{\infty}\mapsto\prod_{\tau\in\Phi}u_{\tau}^{\lambda(\tau)}\).
+
+A \emph{tame character} \(\xi\) consists of a continuous unitary character of the norm-one ideles of \(E\), trivial on the norm-one elements of \(E^{\times}\), a finite set \(Q_{\xi}\) of finite places of \(E\), and characters \(\psi_w\) of \(k_w^{\times}\) for all finite places \(w\), such that: \(\xi\) has weight \(0\) and tame part \((\psi_w)\), that is, \(\xi(u) = \prod_w \psi_w(u_w \bmod w)\) for every norm-one idele \(u\) with integral finite part; \(\psi_w = 1\) for \(w \notin Q_{\xi}\); \(\bar{w} \notin Q_{\xi}\) for \(w \in Q_{\xi}\); and \(\mathrm{Nm}\,Q_{\xi} := \prod_{w \in Q_{\xi}} \lvert k_w\rvert\) is prime to \(MN\).  A \emph{twist} \(\vartheta\) is a tame character with \(\psi_w \ne 1\) for every \(w \in Q_{\vartheta}\); it is \emph{\(m\)-fold} if \(\psi_w^n \ne 1\) for every \(w \in Q_{\vartheta}\) and \(1 \le n \le m\).  The trivial twist \(1\) has \(Q = \varnothing\).  For a nonnegative integer \(n\), the power \(\xi^n\) as a tame character has the same set \(Q_{\xi}\) and tame part \((\psi_w^n)\).
+
+\begin{problem}\label{pr:mfold}
+A character \(\psi\) of \(k_w^{\times}\) has \(\psi^n \ne 1\) for \(1 \le n \le m\) if and only if its order exceeds \(m\).  For \(k_w = \mathbb{F}_{13}\), exactly \(8\) of the \(12\) characters have order exceeding \(3\).
+\end{problem}
+
+\section{The characters of the lifts}\label{sec:characters}
+
+The proof uses two characters of the norm-one ideles, trivial on the rational points, \(\mu^{\flat}\), of weight \(-\kappa_0\) with trivial tame part, and \(\chi_M\), of weight \(0\), whose tame part \((\omega_w)\) is trivial off \(\mathcal{M}\) and has order \(q_2\) at each \(w \in \mathcal{M}\).  Write \(\widetilde{\upsilon}\) for the Hecke character of \(E\) fixed in the proof for the splitting of the Weil representation and \(\upsilon\) for its restriction to the norm-one ideles, of weight \(1\) and trivial tame part.  The \emph{character of lift \(j\)} is \(\mu_j^0 := \mu^{\flat}\,(\upsilon^{-\Delta}\chi_M)^j\), of weight \(-\kappa_j\) and tame part \((\omega_w^j)\).
+
+\begin{leanremark}
+\raggedright \begin{sloppypar}
+\setlength{\parskip}{3pt}
+% The HTML converter uses the first label for the whole remark.
+\noindent\phantomsection\label{rem:lean-f}
+In the Lean proof \cite{GL} (\texttt{grh/src/}, with the namespace \texttt{New.} omitted below):
+
+\noindent
+\phantomsection\label{lean:forms}\emph{Principal forms, good forms and the target.}  The principal
+forms, good forms and target forms are
+\leansrc{New/UpperBound/Objects/Rows.lean}{281}{\nolinkurl{Data.principalForms}},
+\leansrc{New/UpperBound/Objects/Rows.lean}{292}{\nolinkurl{Data.goodForms}} and
+\leansrc{New/UpperBound/Objects/Rows.lean}{296}{\nolinkurl{Data.targetForms}}.  The Petersson
+product of Definition~\ref{def:petersson} is
+\leansrc{Lib/Adelic/AutomorphicForms/Basic.lean}{119}{\nolinkurl{Space.petersson}}.  Under the gap
+hypothesis, finite-dimensionality of \(H(V)\) is the instance following
+\leansrc{New/UpperBound/Objects/Rows.lean}{497}{\nolinkurl{Data.isCuspKernel_typeKernel_paramW}},
+with integrability given by the cusp-kernel property and the gaps for \(Y_0\) and \(W_j\) given by
+\leansrc{New/UpperBound/Objects/Rows.lean}{475}{\nolinkurl{Data.hasGap_signsY_paramW}} and
+\leansrc{New/UpperBound/Objects/Rows.lean}{481}{\nolinkurl{Data.hasGap_paramW}}.
+
+\noindent
+\phantomsection\label{lean:source}\emph{Source forms.}  The source forms, ramified source forms and
+integral ramified source forms are
+\leansrc{New/UpperBound/Objects/Columns.lean}{760}{\nolinkurl{Data.SourceForm}},
+\leansrc{New/UpperBound/Size/ShortColumns.lean}{741}{\nolinkurl{Data.ramifiedSourceForms}} and
+\leansrc{New/Reduction/ShortAndEnough.lean}{208}{\nolinkurl{Data.integralRamified}}.
+The operator \(T_w\) is
+\leansrc{New/UpperBound/Size/ShortColumns.lean}{707}{\nolinkurl{Data.centralRep}} at
+\leansrc{New/UpperBound/Size/ShortColumns.lean}{635}{\nolinkurl{Data.scalingGenerator}}.  Its
+defining idele is integral and supported on \(w,\bar{w}\) by
+\leansrc{New/UpperBound/Size/ShortColumns.lean}{638}{\nolinkurl{Data.isScalingAt_scalingGenerator}},
+and the order of its reduction at \(w\) follows from
+\leansrc{New/UpperBound/Size/ShortColumns.lean}{644}{\nolinkurl{Data.valuation_scalingGenerator_pow_sub_one_lt_one_iff}}.
+
+\noindent
+\phantomsection\label{lean:twists}\emph{Tame characters and twists.}  The tame characters, twists
+and \(m\)-fold twists are
+\leansrc{New/Reduction/Data/LevelAndTwists.lean}{260}{\nolinkurl{Data.TameChar}},
+\leansrc{New/Reduction/Data/LevelAndTwists.lean}{281}{\nolinkurl{Data.Twist}} and
+\leansrc{New/Reduction/Data/LevelAndTwists.lean}{372}{\nolinkurl{Data.MFoldTwist}}.
+
+\noindent
+\phantomsection\label{lean:characters}\emph{The characters of the lifts.}  The characters
+\(\mu^{\flat}\), \(\chi_M\), \((\omega_w)\) are
+\leansrc{New/Derivatives/Field/ChosenPlaces.lean}{255}{\nolinkurl{Data.chiZero}},
+\leansrc{New/Derivatives/Field/ChosenPlaces.lean}{259}{\nolinkurl{Data.chiM}},
+\leansrc{New/Derivatives/Field/ChosenPlaces.lean}{156}{\nolinkurl{Data.chiMLocal}}.  The character
+\(\mu_j^0\) is
+\leansrc{New/Reduction/Data/LevelAndTwists.lean}{308}{\nolinkurl{Data.untwistedLiftChar}}.  The
+properties of these characters and of \(\mu_j^0\) stated in Section~\ref{sec:characters} are
+\leansrc{New/Derivatives/Field/ChosenPlaces.lean}{261}{\nolinkurl{Data.chiZero_hasWeight}},
+\leansrc{New/Derivatives/Field/ChosenPlaces.lean}{265}{\nolinkurl{Data.chiM_hasWeight}},
+\leansrc{New/Derivatives/Field/ChosenPlaces.lean}{164}{\nolinkurl{Data.orderOf_chiMLocal}},
+\leansrc{New/Derivatives/Field/ChosenPlaces.lean}{169}{\nolinkurl{Data.chiMLocal_eq_one_of_not_isChosen}}
+and
+\leansrc{New/Reduction/Data/LevelAndTwists.lean}{318}{\nolinkurl{Data.untwistedLiftChar_hasWeight}}.
+The restricted splitting character \(\upsilon\) is
+\leansrc{Lib/Weil/DualPair/Defs.lean}{137}{\nolinkurl{WeilData.upsilonU1}}, of weight \(1\) and
+trivial tame part by
+\leansrc{Lib/ClassField/HeckeCharacter/SplitTameCharacters.lean}{142}{\nolinkurl{WeilData.upsilonU1_hasWeight}}.
+The choice of \(\widetilde{\upsilon}\) is part of
+\leansrc{New/Derivatives/Field/WeilData.lean}{420}{\nolinkurl{Parameters.instWeilDataE}}.
+
+\end{sloppypar}
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+The chapter defines the principal and good forms (Section~\ref{sec:forms}), the ramified source (Section~\ref{sec:source}) and the characters of the lifts (Section~\ref{sec:characters}).  Attempt this problem without consulting the chapter.
+
+\begin{problem}\label{pr:back-source-types}
+\emph{Why this way?}  At step \(j\) of the lower chain, the tame part of the character attached to either space is that of \(\mu_j^0\xi^j\), for \(1\le j\le m\).
+Let \(\xi\) be an \(m\)-fold twist, with twist places \(Q_{\xi}\), and let \(\mathcal{M}\) be the set of chosen places above the principal level \(M\).
+Which two conditions make the tame part nontrivial at every place of \(\mathcal{M}\cup Q_{\xi}\), for every such \(j\)?
+Why can the two sets of places not interfere?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:forms}}
+\begin{description}
+\item[\ref{pr:sign-gap}] The index \(i'\) lies in the tail; compare \(\varsigma_{\tau}(k-2)\) with \(\varsigma_{\tau}(k-1)\).
+\item[\ref{pr:rho-action}] Problem~\ref{ob-pr:split-place}.  Each chosen place \(w\) has \(\bar{w}\ne w\), and \(\bar{w}\) is not chosen (Problem~\ref{ob-pr:group-order}).
+\item[\ref{pr:good-isotypic}] \(\rho\) is unitary, and \(e_c\) acts as the identity in a representation with character \(\Xi_c\) and as zero in every other irreducible representation.
+\end{description}
+
+\subsection*{\S\ref{sec:source}}
+\begin{description}
+\item[\ref{pr:scaling-order}] \(z_w\) is \(1\) away from \(w\) and \(\bar{w}\), and \(\bar{w}\nmid\pi_N\).
+\item[\ref{pr:ramified-eigen}] \(\sum_{\nu=0}^{N-2}\zeta^{\nu}\) is \(N-1\) for \(\zeta=1\) and \(0\) for every other \((N-1)\)-th root of unity \(\zeta\).\end{description}
+
+\subsection*{\S\ref{sec:twists}}
+\begin{description}
+\item[\ref{pr:mfold}] \(\mathbb{F}_{13}^{\times}\) is cyclic of order \(12\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-source-types}] Recall the order of the tame part of \(\chi_M\) and compare it with \(m\).  Then recall the condition on \(\mathrm{Nm}\,Q_{\xi}\).
+\end{description}
+
+{\small
+\begin{thebibliography}{GL}
+\bibitem[Gr]{Gr} B.~H.~Gross, \emph{Algebraic modular forms}, Israel J.\ Math.\ \textbf{113} (1999), 61--93.
+\bibitem[GL]{GL} L.~Sernau, \emph{GRH for Dirichlet \(L\)-functions, in Lean~4}, a shorter rewriting of the Lean proof, text by Claude, \url{https://github.com/lsernau/grh-lean}, commit \texttt{72fead1}, readable edition \texttt{grh/}.
+\end{thebibliography}
+}
+
+\end{document}

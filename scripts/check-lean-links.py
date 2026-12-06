@@ -49,10 +49,11 @@ NON_DECLARATIONS = {
 }
 # The pinned tree imports these declarations from Mathlib or Lean itself.
 EXTERNAL_DECLARATIONS = {
-    "20261126T040100": {
+    "20261126T040120": {
         "LinearMap.normDet", "LinearMap.normDet_sq", "LinearMap.normDet_nonneg",
-        "LinearMap.normDet_sq_eq_det_gram", "extendFrom",
+        "LinearMap.normDet_sq_eq_det_gram",
     },
+    "20261126T040200": {"extendFrom"},
     "20261126T050700": {"false"},
     "20261126T052000": {"none"},
 }
@@ -142,7 +143,8 @@ def literal(text):
     text = re.sub(r"\\(?:nolinkurl|texttt|tl|path)\{([^{}]*)\}", r"\1", text)
     text = re.sub(r"\\us\s+", "_", text)
     for tex, character in ((r"\(\beta\)", "β"), (r"\(\omega\)", "ω"),
-                           (r"\(\Theta\)", "Θ"), (r"\(_0\)", "₀")):
+                           (r"\(\Theta\)", "Θ"), (r"\(\Gamma\)", "Γ"),
+                           (r"\(_0\)", "₀")):
         text = text.replace(tex, character)
     return text.replace(r"\_", "_").strip()
 
