@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 6 December 2026. Linked Lean details
+
+The Lean remark of *Spaces, forms and twists* is now split into short paragraphs, one per section, and each pointer in the text links straight to the relevant paragraph ("Lean details").  CONTRIBUTING.md asks new sheets to do the same.
+
 ### 6 December 2026. Spaces, forms and twists: the frames of the spaces \(Y_j\)
 
 In *Spaces, forms and twists*, the ideles used to build the frames of the spaces \(Y_j\) are now defined in the text, not only in the Lean remark.  The frame is described as a choice: an orthonormal basis of the lattice spanned by the graded basis, with fixed reductions at the chosen places.  A quoted theorem (a unimodular Hermitian lattice has an orthonormal basis) and two new problems show that such a frame exists and is determined up to the principal level.  A sentence now says what the remaining conventions of the section are for.  A further pass spells out what "reduces to the identity" means, adds a problem with explicit orthonormal bases in the two smallest cases, cites Jacobowitz for the local theory behind the quoted theorem, and states the signs of each \(Y_j\) position by position.  The adelic unitary group is now written \(G_{\varepsilon}\), since it depends only on the signs; a space enters through its rational subgroup \(\Gamma(V)\) and its lattice.
