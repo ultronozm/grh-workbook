@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 7 December 2026. Spaces before weights
+
+In *Places, weights and framed spaces*, the section on the spaces now comes before the one on the weights, which refers to them.  The text says that entry \(i\) of the parameter \(\varsigma_{\tau}\) goes with frame index \(i\), and no longer suggests that the weights depend on the later ordering of frame indices.  *Source forms, target forms and twists* recalls this pairing where it is first used.
+
 ### 7 December 2026. Integral unitary matrices with prescribed reductions
 
 *Places, weights and framed spaces* has a problem showing that an integral unitary matrix can have any prescribed reductions at the chosen places; the existence of frames now uses it.
