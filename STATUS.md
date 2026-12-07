@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 7 December 2026. Weyl modules defined before the gauge
+
+*Places, weights and framed spaces* now defines fillings, minor products, standard fillings, Weyl modules and Weyl vectors before the gauge, says that the gauge is evaluated at points of \(G_f\), states the absolute value on \(\C_p\) with the other conventions, and has a problem showing that the choice of standard fillings does not change the gauge.
+
 ### 7 December 2026. Spaces before weights
 
 In *Places, weights and framed spaces*, the section on the spaces now comes before the one on the weights, which refers to them.  The text says that entry \(i\) of the parameter \(\varsigma_{\tau}\) goes with frame index \(i\), and no longer suggests that the weights depend on the later ordering of frame indices.  *Source forms, target forms and twists* recalls this pairing where it is first used.
