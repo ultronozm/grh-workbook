@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 7 December 2026. Integral unitary matrices with prescribed reductions
+
+*Places, weights and framed spaces* has a problem showing that an integral unitary matrix can have any prescribed reductions at the chosen places; the existence of frames now uses it.
+
 ### 7 December 2026. Two problems on the gauge
 
 *Places, weights and framed spaces* has a problem showing that the gauge does not change under integral matrices.  *Source forms, target forms and twists* has one showing that integrality of a source form can be checked at one representative of each class, which later chapters use.
