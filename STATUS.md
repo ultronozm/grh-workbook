@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 8 December 2026. The height of a family as a number
+
+*Size against divisibility* now gives each multiplier \(H\) of a family a cost: an archimedean term plus a sum of nonnegative local terms, with no quantifier over finite sets of primes.  A family has height at most \(c\) if some multiplier costs at most \(c\); this is the Lean `HeightLe`.  The height \(\mathrm{ht}(y)\) is the infimum of the costs.  A new problem relates the two notions, and the product formula, the rational case and the product rule are stated for the number.  *A twist for each prime* recalls heights in this form, and *Theorem C* writes "has height at most" wherever it means the property.
+
 ### 8 December 2026. A first-reader pass on forty sheets
 
 Each cluster of sheets beyond Chapter 8 that the owner had not yet read (CM and theta functions, definite lifts, Theorem B, the seesaw, divisibility, size, Theorem C, sharpness) was read as a first reader would read it, and the writing was revised.
