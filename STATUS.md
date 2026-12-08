@@ -10,6 +10,15 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 8 December 2026. A first-reader pass on forty sheets
+
+Each cluster of sheets beyond Chapter 8 that the owner had not yet read (CM and theta functions, definite lifts, Theorem B, the seesaw, divisibility, size, Theorem C, sharpness) was read as a first reader would read it, and the writing was revised.
+- Opening questions and "why" sentences were added, prerequisites now match use, and notation collisions are resolved.
+- The theta function of one curve is \(\theta_{\Lambda}\) (no more "th"), and the constant in \(D^p\equiv\lambda_pD\) is \(\lambda_p\) everywhere.
+- Rewritten: *The normal form at a non-split prime*, Section 5 of *Pairings on a formal group*, the outline of *The seesaw identity*, Section 1 of *The cost of one lift*, and Section 3 of *Divisibility of the composite lift*.
+- *The cost of one lift* and *Theorem C* now state the single-lift height bound as in the cited Lean declaration.
+- New problems: \(D^p\equiv\lambda_pD\), the Fock model and \(\Theta\), the translation operators, Katz's degrees, and two former exercises in *Divisibility along the chain*.
+
 ### 8 December 2026. The product formula for heights as a problem
 
 *Size against divisibility* follows Theorem~5.3.1 (the product formula for heights) with a problem asking for its proof, hinted from the three height problems before it; the lead-in sentence naming those problems is gone.
