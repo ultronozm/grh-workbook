@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 9 December 2026. Superscript \(c\)
+
+The Galois-representations chapter now defines the superscript \(c\) (transport by complex conjugation) for ideals, automorphic representations and Galois representations, where the notation first appears.  It also says what a regular algebraic representation is (with the rank-one case), and the attachment theorem assumes "\(\pi\) polarized by \(\chi\)" in place of "polarized cuspidal pair".  The weight of a form is now introduced by its highest weight \(\lambda_v\), with the column counts read off from it, and the section on Hecke polynomials opens with what it does instead of a question.
+
 ### 8 December 2026. One definition of the gauge
 
 Five sheets that re-explained the Weyl gauge now recall Chapter 39's definition and cite it: *Divisibility of the composite lift*, *The kernel of one lift*, *Free levels and short bases* (with a dictionary to its notation), *The good part and the ramified forms*, and *Source forms, target forms and twists*.  The December 2 sheets call their family of size sets a *size system*, so that "gauge" has one meaning.
