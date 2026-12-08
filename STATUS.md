@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 8 December 2026. The product formula for heights as a problem
+
+*Size against divisibility* follows Theorem~5.3.1 (the product formula for heights) with a problem asking for its proof, hinted from the three height problems before it; the lead-in sentence naming those problems is gone.
+
 ### 7 December 2026. One parameter for all source and target spaces
 
 *Places, weights and framed spaces* says that \(Y_0\) and every \(W_j\) use the same parameter \(\varsigma_{\tau}\), with only the signs differing, and states the signs of the \(Y_j\) in a paragraph of their own.  *Source forms, target forms and twists* recalls the signs of \(Y_0\) from that rule.
