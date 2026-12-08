@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 8 December 2026. One definition of the gauge
+
+Five sheets that re-explained the Weyl gauge now recall Chapter 39's definition and cite it: *Divisibility of the composite lift*, *The kernel of one lift*, *Free levels and short bases* (with a dictionary to its notation), *The good part and the ramified forms*, and *Source forms, target forms and twists*.  The December 2 sheets call their family of size sets a *size system*, so that "gauge" has one meaning.
+
 ### 8 December 2026. The gauge, for a first reader
 
 *Places, weights and framed spaces*, Section "The gauge", now opens with the idea.  A value is tested through its coordinates in an integral basis after moving it back by the argument, since rational elements need not be integral.  It introduces minor products with the examples \((a,0,\dots,0)\) and \((1,1,0,\dots,0)\), states the gauge in three steps, says why the place \(w_{\eta,\tau}\) is the right one, and gives the rank-one formula and a split-prime example.  New problems: diagonal matrices on coordinates, and rational invariance of the gauge.  The mathematics is unchanged; checked against the Lean.
