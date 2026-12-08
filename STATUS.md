@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 8 December 2026. The gauge, for a first reader
+
+*Places, weights and framed spaces*, Section "The gauge", now opens with the idea.  A value is tested through its coordinates in an integral basis after moving it back by the argument, since rational elements need not be integral.  It introduces minor products with the examples \((a,0,\dots,0)\) and \((1,1,0,\dots,0)\), states the gauge in three steps, says why the place \(w_{\eta,\tau}\) is the right one, and gives the rank-one formula and a split-prime example.  New problems: diagonal matrices on coordinates, and rational invariance of the gauge.  The mathematics is unchanged; checked against the Lean.
+
 ### 8 December 2026. Chapters 40-42 for a first reader; Chapter 8's purpose
 
 - *Source forms, target forms and twists* now opens each section with its question.  It shows the parameter and the signs in a small table, spells out the discrete series type and its lowest \(K\)-type, defines principal and source forms with displays, and corrects the unramifiedness of a twist at a split pair.
