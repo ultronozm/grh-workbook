@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 9 December 2026. Representation theory, recalled where it is used
+
+Chapters 10–99 now say briefly, where they first use them, what Young diagrams and column counts, standard fillings and minor products, Weyl modules and their dual bases, highest weights, discrete series, Harish-Chandra parameters and lowest \(K\)-types, Schur matrices and hook numbers are.  Ch 45 gets a vocabulary paragraph before the discrete-series theorem and an explicit formula for \(\lambda-\rho\); Ch 80 recalls input and output fillings and spells out the proof of the Schur-entries proposition; Ch 83 now cites that proposition (its old pointer named a nonexistent item (III)).  No statements changed.  Each addition was checked line by line against the sheets and the Lean proof.
+
 ### 9 December 2026. Superscript \(c\)
 
 The Galois-representations chapter now defines the superscript \(c\) (transport by complex conjugation) for ideals, automorphic representations and Galois representations, where the notation first appears.  It also says what a regular algebraic representation is (with the rank-one case), and the attachment theorem assumes "\(\pi\) polarized by \(\chi\)" in place of "polarized cuspidal pair".  The weight of a form is now introduced by its highest weight \(\lambda_v\), with the column counts read off from it, and the section on Hecke polynomials opens with what it does instead of a question.
