@@ -13,6 +13,7 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 ### 9 December 2026. Multipliers of finite cost are algebraic
 
 Chapter 5 has a new Problem (`pr:multiplier-algebraic`): a transcendental \(H\) has unbounded conjugates \(\sigma H\), so a multiplier of finite cost is algebraic, and its archimedean cost is the largest log absolute value of its conjugates.
+  An unnumbered subsection at the end of Section 5.3, "An aside on the height of an algebraic number", adds Problem `pr:height-algebraic`: \(\hgt(z)=-\tfrac1d\log\lvert N(z)\rvert\) for every nonzero algebraic \(z\) (Dirichlet's unit theorem; not used in the proof).
 
 ### 9 December 2026. Representation theory, recalled where it is used
 
