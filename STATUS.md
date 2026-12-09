@@ -13,6 +13,7 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 ### 9 December 2026. Banks's exposition linked
 
 The guide's sources now list W. D. Banks, *The Alpöge–Claude proof of the Riemann hypothesis* (arXiv:2612.09198).
+Ideas taken from it: the Overview now opens Section *Three theorems* with the Euclidean lattice model (covolume, Hadamard, \(\varrho\le0\)), and *What is taken on trust* ends with what the formal proof certifies (`Statements.lean`, `Main.lean`, the axiom check).  *Galois, Fourier and averaging* gets a lead-in to `pr:thick-avg` (long cutoff first, then the partners in \(\Phi_b\)); *The chain and the square root* names the third quadratic cost, the compression of one lift.  Two stale pointers to parts of `pr:PNT` in the Overview now point to `pr:PNT` and `pr:diagonal`.
 
 ### 9 December 2026. The covolume as a number
 
