@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 9 December 2026. Multipliers of finite cost are algebraic
+
+Chapter 5 has a new Problem (`pr:multiplier-algebraic`): a transcendental \(H\) has unbounded conjugates \(\sigma H\), so a multiplier of finite cost is algebraic, and its archimedean cost is the largest log absolute value of its conjugates.
+
 ### 9 December 2026. Representation theory, recalled where it is used
 
 Chapters 10–99 now say briefly, where they first use them, what Young diagrams and column counts, standard fillings and minor products, Weyl modules and their dual bases, highest weights, discrete series, Harish-Chandra parameters and lowest \(K\)-types, Schur matrices and hook numbers are.  Ch 45 gets a vocabulary paragraph before the discrete-series theorem and an explicit formula for \(\lambda-\rho\); Ch 80 recalls input and output fillings and spells out the proof of the Schur-entries proposition; Ch 83 now cites that proposition (its old pointer named a nonexistent item (III)).  No statements changed.  Each addition was checked line by line against the sheets and the Lean proof.
