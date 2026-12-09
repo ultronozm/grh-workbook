@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 9 December 2026. Banks's exposition linked
+
+The guide's sources now list W. D. Banks, *The Alpöge–Claude proof of the Riemann hypothesis* (arXiv:2612.09198).
+
 ### 9 December 2026. The covolume as a number
 
 Section 5.4 now names the covolume of a family (the supremum over \(\sigma\) of the log of the Gram determinant), so Problems `pr:lattice-change` and `pr:fock-datum` say "covolume \(-2\log N\)" instead of "covolume at most \(c\) if and only if \(c\ge-2\log N\)".  Later chapters keep "covolume at most \(c\)".
