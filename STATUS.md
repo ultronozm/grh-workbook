@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 10 December 2026. The places of the gauge
+
+Chapter 39 (*Spaces, forms and twists*) has a new Problem 39.4.2, after the definition of the gauge, which says which places \(w_{\eta,\tau}\) the definition selects: those above one place of \(K\), each \([E_w:K_{\mathfrak{p}}]\) times.  So all places above \(p\) when \(p\) is inert or ramified in \(K\), and exactly half, none conjugate to another, when it splits.  The example after it now cites it for the distinctness of the places and their conjugates.
+
 ### 9 December 2026. Banks's exposition linked
 
 The guide's sources now list W. D. Banks, *The Alpöge–Claude proof of the Riemann hypothesis* (arXiv:2612.09198).
