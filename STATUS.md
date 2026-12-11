@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 11 December 2026. The set of m-fold twists
+
+The set of \(m\)-fold twists is now written \(\mathrm{Tw}_m\).  Chapter 40 introduces it after the definition of \(m\)-fold twists, and Chapters 89 and 95 use it in place of \(\mathrm{Tw}\), which could be read as the set of all twists.  Chapter 7 keeps \(\mathrm{Tw}\) for the abstract set of twists of a twisted lattice.
+
 ### 10 December 2026. The places of the gauge
 
 Chapter 39 (*Spaces, forms and twists*) has a new Problem 39.4.2, after the definition of the gauge, which says which places \(w_{\eta,\tau}\) the definition selects: those above one place of \(K\), each \([E_w:K_{\mathfrak{p}}]\) times.  So all places above \(p\) when \(p\) is inert or ramified in \(K\), and exactly half, none conjugate to another, when it splits.  The example after it now cites it for the distinctness of the places and their conjugates.
