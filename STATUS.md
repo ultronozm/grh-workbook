@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 11 December 2026. The main inequality as problems
+
+In *Theorem C and the main inequality*, the text before Problems 42.1.1–42.1.5 no longer proves the main inequality itself; it states the plan, and the problems carry the argument.
+
 ### 11 December 2026. One determinant bound for inert primes
 
 *Size against divisibility* proves the jet minor bound over any quadratic field by comparing the divisibility of the norm with its size.  It no longer repeats the bound through index and covolume.  *Stepanov without multiplicity* applies the bound to its weighted monomials.  *A twist for each prime* drops the duplicate Siegel argument and gives its toys lattices whose pairings force the exclusions at \(p\) and \(r\).
