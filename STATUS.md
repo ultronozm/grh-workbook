@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 11 December 2026. A revised seminar plan
+
+The nine-session plan on the flowchart page now gives each session one idea.  The fourth session explains why the chain has about \(\sqrt{x}\) lifts, and the last two sessions, which used to survey the inputs, now cover where the main amount comes from in Theorem C and how one twist is chosen for all powers.  Math in the plan now renders.
+
 ### 11 December 2026. Citations out of the hints
 
 The text before each affected problem now gives the cited inputs and related references where they are needed.  The hints point to the facts and tools without citations.
