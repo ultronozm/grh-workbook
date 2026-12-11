@@ -14,6 +14,10 @@ CI compiles the sheets in file-name order and then recompiles each sheet that im
 
 `./preview-site.sh [--all] [--port 8000]` builds what the deploy branch would contain into `_site/` with the same engine, from `HEAD` plus uncommitted and new unignored files; it needs a tex-site checkout at the pinned version in `../tex-site` or `$TEX_SITE`.
 
+## Emacs
+
+`emacs/grh-workbook.el` works through the workbook from a checkout.  `M-x grh-workbook` lists the sheets in reading order.  In a TeX file of your own solutions, `grh-workbook-solutions-mode` inserts problem statements, jumps to the source of any labeled item, and sends solutions or questions to an agent-shell session in the checkout that referees them.  See the file's Commentary for setup.
+
 ## License
 
-The sheets and the index are licensed under the Creative Commons Attribution 4.0 International license (`LICENSE`).
+The sheets and the index are licensed under the Creative Commons Attribution 4.0 International license (`LICENSE`).  `emacs/grh-workbook.el` is licensed under the GNU General Public License, version 3 or later.
