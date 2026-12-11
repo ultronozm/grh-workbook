@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 11 December 2026. One determinant bound for inert primes
+
+*Size against divisibility* proves the jet minor bound over any quadratic field by comparing the divisibility of the norm with its size.  *Stepanov without multiplicity* applies the bound to its weighted monomials.  *A twist for each prime* drops the duplicate Siegel argument and gives its toys lattices whose pairings force the exclusions at \(p\) and \(r\).
+
 ### 11 December 2026. The set of m-fold twists
 
 The set of \(m\)-fold twists is now written \(\mathrm{Tw}_m\).  Chapter 40 introduces it after the definition of \(m\)-fold twists, and Chapters 89 and 95 use it in place of \(\mathrm{Tw}\), which could be read as the set of all twists.  Chapter 7 keeps \(\mathrm{Tw}\) for the abstract set of twists of a twisted lattice.
