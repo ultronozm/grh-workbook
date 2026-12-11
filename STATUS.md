@@ -10,6 +10,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ## What changed
 
+### 11 December 2026. Citations out of the hints
+
+The text before each affected problem now gives the cited inputs and related references where they are needed.  The hints point to the facts and tools without citations.
+
 ### 11 December 2026. The main inequality as problems
 
 In *Theorem C and the main inequality*, the text before Problems 42.1.1–42.1.5 no longer proves the main inequality itself; it states the plan, and the problems carry the argument.
