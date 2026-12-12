@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-PSHt5rHqD+5LjuiKwq+F7uTzUOYFRWHHhawfRwFeJE8=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-i4r6IamrdlbkIf2Wera53m1UyHBMLiV/QeaHxoNeNns='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-11-26" />
+  <title>The local loss and the sparse places</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"Z":"\\mathbb{Z}","Q":"\\mathbb{Q}","C":"\\mathbb{C}","Oc":"\\mathcal{O}","val":"\\operatorname{val}","rk":"\\operatorname{rk}","loc":"\\mathrm{loc}","defect":"\\mathrm{defect}","crys":"\\mathrm{crys}","Int":"\\mathrm{Int}","cl":"\\mathrm{cl}","HT":"\\mathrm{HT}","Gl":"G_{\\Q_{\\ell}}","half":"(\\Delta/2)","leansrc":["\\href{https://github.com/lsernau/grh-lean/blob/72fead1/grh/src/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/lsernau/grh-lean/blob/72fead1/grh/src/#1}{#2}",2]}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261126T051800--the-local-loss-and-the-sparse-places__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="105">
+<meta name="tex-site:chapter" content="105">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH via exercises"},"modules":{"chapters":{"book":{"output":"grh-via-exercises.pdf","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"feedback":{"providers":["anthropic","openai"],"preamble":"GRH via exercises teaches the proof of the generalized Riemann hypothesis for Dirichlet L-functions following a Lean formalization. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back"},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["Part I.*","Part II.*","Part III.*","Part IV.*","Part V.*"],"assignChapters":["S1","S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listAssets":["reference-preview.css","reference-preview.js"],"stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261126T051800--the-local-loss-and-the-sparse-places__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-11 21:42:09
+      <a href="20261126T051800--the-local-loss-and-the-sparse-places__workbook.tex" class="my-link">tex</a>
+      <a href="20261126T051800--the-local-loss-and-the-sparse-places__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20261126T051800--the-local-loss-and-the-sparse-places__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>The local loss and the sparse places</h1>
+<p class="date">November 26, 2026</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:loss" id="toc-sec:loss">§105.1. The loss at one place</a></li>
+<li><a href="#sec:one-prime" id="toc-sec:one-prime">§105.2. The crystalline loss of one prime</a></li>
+<li><a href="#sec:letters" id="toc-sec:letters">§105.3. Thick letters</a></li>
+<li><a href="#sec:sum" id="toc-sec:sum">§105.4. The sum over the primes</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§105.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secloss" id="toc-secloss">§105.1</a></li>
+<li><a href="#secone-prime" id="toc-secone-prime">§105.2</a></li>
+<li><a href="#secletters" id="toc-secletters">§105.3</a></li>
+<li><a href="#secsum" id="toc-secsum">§105.4</a></li>
+<li><a href="#secback" id="toc-secback">§105.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Local fields: decomposition groups, the degree <span class="math inline">\([E_v : \mathbb{Q}_{\ell}] = e_vf_v\)</span> <span class="citation" data-cites="SLF">[<a href="#ref-SLF">SLF</a>, Ch. II, §2, Cor. 1 to Prop. 3]</span>, and Frobenius elements <span class="citation" data-cites="SLF">[<a href="#ref-SLF">SLF</a>, Ch. IV]</span>; Legendre’s formula <span class="math inline">\(\operatorname{val}_{\ell}(n!) = \sum_{i \ge 1}\lfloor n/\ell^i\rfloor\)</span>. From Chapter <a href="20261126T030300--the-data__workbook.html#chap" data-reference-type="ref" data-reference="da-chap">37</a>: Definition <a href="20261126T030300--the-data__workbook.html#def:data" data-reference-type="ref" data-reference="da-def:data">37.3.1</a> (the sparse set <span class="math inline">\(\Phi_b\)</span>), Section <a href="20261126T030300--the-data__workbook.html#sec:field" data-reference-type="ref" data-reference="da-sec:field">37.2</a> (<span class="math inline">\(N_0(s)\)</span>), Problems <a href="20261126T030300--the-data__workbook.html#pr:class" data-reference-type="ref" data-reference="da-pr:class">37.1.1</a>, <a href="20261126T030300--the-data__workbook.html#pr:split" data-reference-type="ref" data-reference="da-pr:split">37.1.2</a>, <a href="20261126T030300--the-data__workbook.html#pr:l0" data-reference-type="ref" data-reference="da-pr:l0">37.2.1</a> and <a href="20261126T030300--the-data__workbook.html#pr:M" data-reference-type="ref" data-reference="da-pr:M">37.3.2</a>, and the budget <span class="math inline">\(B\)</span> of Definition <a href="20261126T030300--the-data__workbook.html#def:budget" data-reference-type="ref" data-reference="da-def:budget">37.4.1</a>; the construction of <span class="math inline">\(\Phi_b\)</span> in Chapter <a href="20261125T005500--columns-from-a-sphere__workbook.html#chap" data-reference-type="ref" data-reference="sp-chap">4</a>. Theorem <a href="20261125T014700--pseudocharacters-and-the-length-bound__workbook.html#thm:graph" data-reference-type="ref" data-reference="pc-thm:graph">32.4.1</a>. From Chapter <a href="20261126T030900--denominators-of-projections-to-lifts__workbook.html#chap" data-reference-type="ref" data-reference="dp-chap">103</a>: coefficient rings <span class="math inline">\(\mathcal{O}\)</span> and normalized lengths (Section <a href="20261126T030900--denominators-of-projections-to-lifts__workbook.html#sec:statement" data-reference-type="ref" data-reference="dp-sec:statement">103.1</a>), Definitions <a href="20261126T030900--denominators-of-projections-to-lifts__workbook.html#def:jumps" data-reference-type="ref" data-reference="dp-def:jumps">103.1.6</a>, <a href="20261126T030900--denominators-of-projections-to-lifts__workbook.html#def:main-summand-like" data-reference-type="ref" data-reference="dp-def:main-summand-like">103.1.7</a> and <a href="20261126T030900--denominators-of-projections-to-lifts__workbook.html#def:clearing-bound" data-reference-type="ref" data-reference="dp-def:clearing-bound">103.1.2</a>. Chapter <a href="20261126T080800--black-box-crystalline-lattices-and-the-condition-above-l__workbook.html#chap" data-reference-type="ref" data-reference="bk-chap">35</a> defines crystalline cocycles and gives their rank (Theorem <a href="20261126T080800--black-box-crystalline-lattices-and-the-condition-above-l__workbook.html#thm:rank" data-reference-type="ref" data-reference="bk-thm:rank">35.1.1</a>) and finite index bound (Problem <a href="20261126T080800--black-box-crystalline-lattices-and-the-condition-above-l__workbook.html#pr:crystalline-index" data-reference-type="ref" data-reference="bk-pr:crystalline-index">35.2.2</a>). We use the asymptotic conventions of the Prerequisites of Chapter <a href="20261126T030300--the-data__workbook.html#chap" data-reference-type="ref" data-reference="da-chap">37</a>.</p>
+<p>The clearing bound <span class="math inline">\(\mathrm{cl}_{\ell}\)</span> of Definition <a href="20261126T030900--denominators-of-projections-to-lifts__workbook.html#def:clearing-bound" data-reference-type="ref" data-reference="dp-def:clearing-bound">103.1.2</a> allows <span class="math inline">\(r&#39;\mathrm{loc}_{\ell}\)</span> for imposing crystalline relations on torsion cocycles of a main summand of rank <span class="math inline">\(r&#39;\)</span>. We use the local estimate at each place above <span class="math inline">\(\ell\)</span> to bound the cost over the places, then sum <span class="math inline">\(\mathrm{loc}_{\ell}\log\ell\)</span> over the primes. For a positive integer <span class="math inline">\(n\)</span>, write <span class="math inline">\(\operatorname{val}_{\ell}(n)\)</span> for the exponent of <span class="math inline">\(\ell\)</span> in <span class="math inline">\(n\)</span>.</p>
+<h1 id="sec:loss">§105.1. The loss at one place</h1>
+<p>We use the notation of Chapter <a href="20261126T030300--the-data__workbook.html#chap" data-reference-type="ref" data-reference="da-chap">37</a>. We use the field <span class="math inline">\(E\)</span> with <span class="math inline">\(f\)</span> infinite places, the scales, <span class="math inline">\(m\)</span>, <span class="math inline">\(r\)</span>, <span class="math inline">\(k = r + 1 - m\)</span>, <span class="math inline">\(t = 5r\)</span>, <span class="math inline">\(M = p_0p_1\)</span>, the gap <span class="math inline">\(\Delta = 2r^8\)</span>, so <span class="math inline">\(\Delta/2 = r^8\)</span>.</p>
+<div id="def:loss" class="definition" data-tex-kind="definition" data-tex-number="105.1.1" data-item-links="{&quot;label&quot;: &quot;Lean&quot;, &quot;links&quot;: [{&quot;text&quot;: &quot;Selmer.localDefectBound&quot;, &quot;href&quot;: &quot;https://github.com/lsernau/grh-lean/blob/72fead1/grh/src/New/Congruences/FirstOrder/TraceRelations.lean#L99&quot;}, {&quot;text&quot;: &quot;Selmer.crystallineLoss&quot;, &quot;href&quot;: &quot;https://github.com/lsernau/grh-lean/blob/72fead1/grh/src/New/Congruences/LocalLoss/Basic.lean#L118&quot;}, {&quot;text&quot;: &quot;Selmer.defectBound&quot;, &quot;href&quot;: &quot;https://github.com/lsernau/grh-lean/blob/72fead1/grh/src/New/Congruences/LocalLoss/Basic.lean#L125&quot;}]}">
+<p><strong>Definition 105.1.1</strong>. Recall from Definition <a href="20261126T030900--denominators-of-projections-to-lifts__workbook.html#def:clearing-bound" data-reference-type="ref" data-reference="dp-def:clearing-bound">103.1.2</a> that <span class="math inline">\(\mathrm{Int}_b\)</span> is the product of the integers <span class="math inline">\(i\)</span> with <span class="math inline">\(\max(0,b-30(\Delta/2)^3)&lt;i\le b+30(\Delta/2)^3\)</span>, that <span class="math inline">\(D_b=M^b(2b)!\,\mathrm{Int}_b^{(\Delta/2)^3}\)</span>, and that <span class="math inline">\(\mathrm{defect}_{\ell}=10^6(m/k)\operatorname{val}_{\ell}(D_b)\)</span> and <span class="math inline">\(\mathrm{loc}_{\ell}=4f\,\mathrm{defect}_{\ell}\)</span>. For each prime <span class="math inline">\(\ell\)</span>, write <span class="math inline">\(\mathrm{crys}_{\ell}:=\operatorname{val}_{\ell}(D_b/M^b)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:crys">Problem 105.2.1</a>; Chapter 103: <a href="20261126T030900--denominators-of-projections-to-lifts__workbook.html#def:clearing-bound">Definition 103.1.2</a>; <a href="20261126T060450--the-cost-of-a-clearing-operator__workbook.html">Chapter 107</a></div><!-- used-in:end -->
+</div>
+<p>Fix a prime <span class="math inline">\(\ell\)</span>, an isomorphism <span class="math inline">\(\iota\colon \mathbb{C}\simeq \overline{\mathbb{Q}}_{\ell}\)</span>, and <span class="math inline">\(G_{\mathbb{Q}_{\ell}}:= \mathrm{Gal}(\overline{\mathbb{Q}}_{\ell}/\mathbb{Q}_{\ell})\)</span>. For a place <span class="math inline">\(v \mid \ell\)</span> of <span class="math inline">\(E\)</span> choose an embedding <span class="math inline">\(\jmath\colon E \to \overline{\mathbb{Q}}_{\ell}\)</span> inducing <span class="math inline">\(v\)</span>, and let <span class="math inline">\(\Gamma_v \subseteq G_{\mathbb{Q}_{\ell}}\)</span> be the subgroup fixing <span class="math inline">\(\jmath(E)\)</span>, the Galois group of the completion <span class="math inline">\(E_v\)</span>; thus <span class="math inline">\([G_{\mathbb{Q}_{\ell}}: \Gamma_v] = [E_v : \mathbb{Q}_{\ell}]\)</span>. In the proof of the denominators theorem, the congruence cocycles obey the cocycle rule and the linear relations among the families <span class="math inline">\((U_x(g)-1)_x\)</span> of Chapter <a href="20261125T014700--pseudocharacters-and-the-length-bound__workbook.html#chap" data-reference-type="ref" data-reference="pc-chap">32</a>. Theorem <a href="20261125T014700--pseudocharacters-and-the-length-bound__workbook.html#thm:graph" data-reference-type="ref" data-reference="pc-thm:graph">32.4.1</a> realizes such a cocycle with torsion coefficients as the second projection of an integral cocycle on a graph lattice. Above <span class="math inline">\(\ell\)</span> the proof realizes the restricted cocycle as the second projection of a crystalline cocycle on a graph lattice in the chosen class. For a lattice with continuous action of <span class="math inline">\(\Gamma_v\)</span>, write <span class="math inline">\(Z_f(\cdot)\)</span> for its integral cocycles that become coboundaries over the crystalline period ring <span class="math inline">\(B_{\max}\)</span> (Section <a href="20261126T080800--black-box-crystalline-lattices-and-the-condition-above-l__workbook.html#sec:cocycles" data-reference-type="ref" data-reference="bk-sec:cocycles">35.1</a>).</p>
+<div id="def:dual-defect" class="definition" data-tex-kind="definition" data-tex-number="105.1.2" data-item-links="{&quot;label&quot;: &quot;Lean&quot;, &quot;links&quot;: [{&quot;text&quot;: &quot;Lift.cupOrthogonal&quot;, &quot;href&quot;: &quot;https://github.com/lsernau/grh-lean/blob/72fead1/grh/src/Lib/ClassField/LocalDuality/CrystallineDuality.lean#L186&quot;}, {&quot;text&quot;: &quot;Lift.dualDefect&quot;, &quot;href&quot;: &quot;https://github.com/lsernau/grh-lean/blob/72fead1/grh/src/Lib/ClassField/LocalDuality/CrystallineDuality.lean#L198&quot;}]}">
+<p><strong>Definition 105.1.2</strong>. Let <span class="math inline">\(\mathcal{O}\)</span> be a coefficient ring, <span class="math inline">\(\mathcal{C}\)</span> a class of <span class="math inline">\(\mathcal{O}\)</span>-lattices with continuous <span class="math inline">\(\Gamma_v\)</span>-action, and <span class="math inline">\(L&#39;\)</span> such a lattice. In this sheet let <span class="math inline">\(\mathcal{C}^{\perp}(L&#39;)\)</span> be the <span class="math inline">\(\mathcal{O}\)</span>-module of maps <span class="math inline">\(c\colon \Gamma_v \to L&#39;\)</span> such that for every <span class="math inline">\(\tilde{L} \in \mathcal{C}\)</span>, every <span class="math inline">\(n \ge 0\)</span>, every pairing <span class="math inline">\(\langle\,,\rangle\colon \tilde{L} \times L&#39; \to \mathbb{Z}/\ell^n(1)\)</span> obtained from an <span class="math inline">\(\mathcal{O}\)</span>-linear form <span class="math inline">\(\psi\colon \tilde{L} \otimes_{\mathcal{O}} L&#39; \to \mathcal{O}(1)\)</span> whose coboundary <span class="math inline">\(g \mapsto g\psi - \psi\)</span> is <span class="math inline">\(\ell^n\)</span> times an integral crystalline cocycle, followed by a <span class="math inline">\(\mathbb{Z}_{\ell}\)</span>-linear map <span class="math inline">\(\mathcal{O}\to \mathbb{Z}_{\ell}\)</span> and reduction modulo <span class="math inline">\(\ell^n\)</span>, and every <span class="math inline">\(y \in Z_f(\tilde{L})\)</span>, the cochain <span class="math inline">\((g, h) \mapsto \langle y(g), g\,c(h)\rangle\)</span>, with values in the roots of unity of <span class="math inline">\(\overline{\mathbb{Q}}_{\ell}\)</span>, is the coboundary of a locally constant cochain <span class="math inline">\(\Gamma_v \to \overline{\mathbb{Q}}_{\ell}^{\times}\)</span>. Define the <em>dual defect</em> of <span class="math inline">\(L&#39;\)</span> for <span class="math inline">\(\mathcal{C}\)</span> as the length of <span class="math inline">\(Z_f(L&#39;)/(Z_f(L&#39;) \cap \mathcal{C}^{\perp}(L&#39;))\)</span>. For an <span class="math inline">\(\mathcal{O}\)</span>-lattice <span class="math inline">\(L\)</span>, let <span class="math inline">\(L^{\vee}(1):=\operatorname{Hom}_{\mathcal{O}}(L,\mathcal{O}(1))\)</span> with the induced <span class="math inline">\(\Gamma_v\)</span>-action. The <em>dual defect at <span class="math inline">\(v\)</span></em> of <span class="math inline">\(L\)</span> is the dual defect of <span class="math inline">\(L^{\vee}(1)\)</span> for <span class="math inline">\(\mathcal{C}\)</span>, in normalized length.</p>
+</div>
+<p>The defect on the Tate dual (Definition <a href="#def:dual-defect" data-reference-type="ref" data-reference="def:dual-defect">105.1.2</a>) bounds the cost of imposing the crystalline relations of the target row on the torsion cocycles. Identify the <span class="math inline">\(\mathcal{O}\)</span>-linear Tate dual with the <span class="math inline">\(\mathbb{Z}_{\ell}\)</span>-linear Tate dual by tracing against a generator of the inverse different. Let <span class="math inline">\(L\)</span> be potentially crystalline and let <span class="math inline">\(\mathcal{S}\)</span> be an <span class="math inline">\(\mathcal{O}\)</span>-module of cocycles modulo <span class="math inline">\(\ell^n\)</span> orthogonal to the reduction of <span class="math inline">\(Z_f(L^{\vee}(1))\cap\mathcal{C}^{\perp}(L^{\vee}(1))\)</span>. Problem <a href="20261126T080800--black-box-crystalline-lattices-and-the-condition-above-l__workbook.html#pr:crystalline-index" data-reference-type="ref" data-reference="bk-pr:crystalline-index">35.2.2</a> bounds the normalized length of <span class="math inline">\(\mathcal{S}\)</span> modulo its intersection with the crystalline reduction by the dual defect of <span class="math inline">\(L\)</span>. The input below bounds that defect using the integral crystalline frame of Section <a href="20261126T080800--black-box-crystalline-lattices-and-the-condition-above-l__workbook.html#sec:kisin" data-reference-type="ref" data-reference="bk-sec:kisin">35.4</a>.</p>
+<p>Fix <span class="math inline">\(v,\jmath\)</span> as above and a family <span class="math inline">\(\mathrm{HT}\)</span> admissible for <span class="math inline">\((r&#39;,t&#39;)\)</span> in the sense of Definition <a href="20261126T030900--denominators-of-projections-to-lifts__workbook.html#def:jumps" data-reference-type="ref" data-reference="dp-def:jumps">103.1.6</a>. For all sufficiently large coefficient rings <span class="math inline">\(\mathcal{O}\)</span>, take any local <span class="math inline">\(\mathcal{O}\)</span>-lattices with a main row <span class="math inline">\(L_0\)</span> of rank <span class="math inline">\(r&#39;\)</span> and rows <span class="math inline">\(L^{(e)}\)</span> indexed by <span class="math inline">\(0\le e&lt;t&#39;\)</span>. For every <span class="math inline">\(g\in G_{\mathbb{Q}_{\ell}}\)</span>, the jump multisets at the coefficient embedding <span class="math inline">\(z\mapsto g(z)\)</span> are <span class="math inline">\(\mathrm{HT}_{\iota^{-1}g^{-1}\jmath}\)</span> for <span class="math inline">\(L_0\)</span> and <span class="math inline">\(\{e\}\)</span> for <span class="math inline">\(L^{(e)}\)</span>. In the application <span class="math inline">\(L_0\)</span> is the restriction of a lattice of a main-summand-like representation and <span class="math inline">\(L^{(e)}=\mathcal{O}(-e)\)</span>.</p>
+<p>Choose a filter <span class="math inline">\(F\)</span> on <span class="math inline">\(\Gamma_v\)</span>, a predicate <span class="math inline">\(K_s\)</span> on <span class="math inline">\(\mathcal{O}[X]\)</span> for each <span class="math inline">\(s\in\Gamma_v\)</span>, and a finite set <span class="math inline">\(U_{\gamma}\subset\mathbb{Z}\)</span> for each coefficient embedding <span class="math inline">\(\gamma\colon\mathcal{O}\to\mathbb{C}_{\ell}\)</span> over <span class="math inline">\(\mathbb{Z}_{\ell}\)</span>. With <span class="math inline">\(B_{\max}\)</span> Colmez’s crystalline period ring (Section <a href="20261126T080800--black-box-crystalline-lattices-and-the-condition-above-l__workbook.html#sec:cocycles" data-reference-type="ref" data-reference="bk-sec:cocycles">35.1</a>), let <span class="math inline">\(\mathcal{C}\)</span> consist of the lattices <span class="math inline">\(Y\)</span> whose periods fixed by almost all elements for the supremum of <span class="math inline">\(F\)</span> and the neighborhood filter of <span class="math inline">\(1\)</span> span <span class="math inline">\(B_{\max}\otimes_{\mathbb{Z}_{\ell}}Y\)</span> over <span class="math inline">\(B_{\max}\)</span>, whose jumps at <span class="math inline">\(\gamma\)</span> lie in <span class="math inline">\(U_{\gamma}\)</span>, and with the following property. For each inertia element <span class="math inline">\(s\)</span>, let <span class="math inline">\(T_s\)</span> be the <span class="math inline">\(B_{\max}\)</span>-linear endomorphism of <span class="math inline">\(B_{\max}\otimes_{\mathbb{Z}_{\ell}}Y\)</span> agreeing with the diagonal action of <span class="math inline">\(s\)</span> on the periods fixed by some neighborhood of <span class="math inline">\(1\)</span> in <span class="math inline">\(\Gamma_v\)</span>. Require <span class="math inline">\(P(T_s)=0\)</span> for every <span class="math inline">\(P\in\mathcal{O}[X]\)</span> satisfying <span class="math inline">\(K_s\)</span>, with coefficients acting through <span class="math inline">\(Y\)</span>. Require each <span class="math inline">\(u\in U_{\gamma}\)</span> to occur as a jump of some row at <span class="math inline">\(\gamma\)</span>.</p>
+<p>In the crystalline case take <span class="math inline">\(F=\top\)</span> and every <span class="math inline">\(K_s\)</span> empty. In the tame case require <span class="math inline">\(\ell\in\{p_0,p_1\}\)</span>. Write <span class="math inline">\(A=\operatorname{lcm}_{1\le j\le r}(\ell^j-1)\)</span>. For each inertia element <span class="math inline">\(s\)</span>, require that <span class="math inline">\(K_s\)</span> hold for <span class="math inline">\(X^A-1\)</span> and for some monic <span class="math inline">\(P_s\in\mathbb{Z}_{\ell}[X]\)</span> of degree at most <span class="math inline">\((r+t)r\)</span>, viewed over <span class="math inline">\(\mathcal{O}\)</span>. Write <span class="math inline">\(t_L=1\)</span> for the main row and <span class="math inline">\(t_L=t\)</span> for a row indexed by <span class="math inline">\(e\)</span>. We use the following estimate from the proof; the next section describes its cases. Under either set of hypotheses, every indexed row <span class="math inline">\(L\)</span> belonging to <span class="math inline">\(\mathcal{C}\)</span> has normalized dual defect at <span class="math inline">\(v\)</span> at most <span id="eq:dual-defect" class="math display">\[\begin{equation}
+\label{eq:dual-defect}\tag{105.1.1}
+  [G_{\mathbb{Q}_{\ell}}: \Gamma_v]\,\operatorname{rk}_{\mathcal{O}}(L)\,\mathrm{defect}_{\ell} / t_L .
+\end{equation}\]</span></p>
+<p>The factorization of <span class="math inline">\(\ell\)</span> in the ring of integers of <span class="math inline">\(E\)</span> gives another way to sum the local degrees <span class="citation" data-cites="SLF">[<a href="#ref-SLF">SLF</a>, Ch. I, §4, Prop. 10]</span>.</p>
+<div id="pr:local-degrees" class="problem" data-tex-kind="problem" data-tex-number="105.1.1" data-progress-ids="[&quot;20261126T051800--the-local-loss-and-the-sparse-places__workbook.tex#pr:local-degrees&quot;]">
+<p><strong>Problem 105.1.1</strong>. <span class="math inline">\(\sum_{v \mid \ell} [G_{\mathbb{Q}_{\ell}}: \Gamma_v] = [E : \mathbb{Q}] = 2f\)</span>. In <span class="math inline">\(\mathbb{Q}(i)\)</span> (a model, with <span class="math inline">\(1\)</span> in place of <span class="math inline">\(f\)</span>) the pairs <span class="math inline">\((e_v, f_v)\)</span> are <span class="math inline">\((1, 2)\)</span> above <span class="math inline">\(3\)</span> and <span class="math inline">\((1, 1), (1, 1)\)</span> above <span class="math inline">\(5\)</span>; the sum is <span class="math inline">\(2\)</span> both times.</p>
+</div>
+<div id="pr:row-total" class="problem" data-tex-kind="problem" data-tex-number="105.1.2" data-progress-ids="[&quot;20261126T051800--the-local-loss-and-the-sparse-places__workbook.tex#pr:row-total&quot;]">
+<p><strong>Problem 105.1.2</strong>. Let <span class="math inline">\(r&#39;,t&#39;\)</span> be integers with <span class="math inline">\(r&#39;\ge1\)</span> and <span class="math inline">\(0\le t&#39;\le t\)</span>. The bounds <a href="#eq:dual-defect" data-reference-type="eqref" data-reference="eq:dual-defect">(105.1.1)</a> for the main row and the <span class="math inline">\(t&#39;\)</span> character rows, summed over the rows and the places <span class="math inline">\(v \mid \ell\)</span>, total at most <span class="math inline">\(4fr&#39;\,\mathrm{defect}_{\ell} = r&#39;\mathrm{loc}_{\ell}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261126T060450--the-cost-of-a-clearing-operator__workbook.html">Chapter 107</a>; <a href="20261126T060500--auxiliary-primes-even-classes-at-no-cost__workbook.html">Chapter 108</a></div><!-- used-in:end -->
+</div>
+<p>For the comparison of crystalline colengths and dual defects, see <span class="citation" data-cites="GL">[<a href="#ref-GL">GL</a>]</span>. Problem <a href="#pr:row-total" data-reference-type="ref" data-reference="pr:row-total">105.1.2</a> bounds the sum of the numerical estimates for those defects. The resulting allowance <span class="math inline">\(r&#39;\mathrm{loc}_{\ell}\)</span> is the local term in the inequality <span class="math inline">\(\mathrm{sel} + 2t&#39;\,\mathrm{ram} + r&#39;\mathrm{loc}_{\ell} + \varepsilon_{\ell} + n_{\ell} \le r&#39;\mathrm{cl}_{\ell}\)</span> of Problem <a href="20261126T030900--denominators-of-projections-to-lifts__workbook.html#pr:budget" data-reference-type="ref" data-reference="dp-pr:budget">103.1.3</a>.</p>
+<h1 id="sec:one-prime">§105.2. The crystalline loss of one prime</h1>
+<p>The local estimates use both the factorial and interval contributions to <span class="math inline">\(\mathrm{crys}_{\ell}\)</span>.</p>
+<div id="pr:crys" class="problem" data-tex-kind="problem" data-tex-number="105.2.1" data-progress-ids="[&quot;20261126T051800--the-local-loss-and-the-sparse-places__workbook.tex#pr:crys&quot;]">
+<p><strong>Problem 105.2.1</strong>. <span class="math inline">\(\lfloor 2b/\ell\rfloor \le \mathrm{crys}_{\ell}\)</span>, so <span class="math inline">\(2b &lt; \ell(\mathrm{crys}_{\ell} + 1)\)</span>. If <span class="math inline">\(\ell\)</span> divides an integer of the interval of Definition <a href="#def:loss" data-reference-type="ref" data-reference="def:loss">105.1.1</a>, then <span class="math inline">\(\mathrm{crys}_{\ell} \ge (\Delta/2)^3\)</span>.</p>
+</div>
+<p>The bound <a href="#eq:dual-defect" data-reference-type="eqref" data-reference="eq:dual-defect">(105.1.1)</a> is proved by cases, which we only describe. If the class is tame (so <span class="math inline">\(\ell \in \{p_0, p_1\}\)</span>), the cost is paid by the term <span class="math inline">\(b\,\operatorname{val}_{\ell}(M)\)</span>, as <span class="math inline">\(\operatorname{val}_{\ell}(M) \ge 1\)</span>.</p>
+<p>In the crystalline case write <span class="math inline">\(H=\Delta/2\)</span>, <span class="math inline">\(u=\mathrm{crys}_{\ell}\)</span>, <span class="math inline">\(G=\lfloor a/x_1\rfloor\)</span>, and <span class="math inline">\(K_0=\lfloor2u/(kt)\rfloor\)</span>. For the index <span class="math inline">\(0\le j\le m\)</span> of the main weights, recall <span class="math inline">\(\kappa_j(\tau)=\kappa(\tau)+(j+\tfrac12)\Delta\)</span> (Section <a href="20261126T040100--spaces-forms-and-twists__workbook.html#sec:weights" data-reference-type="ref" data-reference="ob-sec:weights">39.3</a>) and put <span class="math inline">\(\delta=j\Delta+H-2t\)</span>. The <em>low window</em>, the interval of jumps centered at <span class="math inline">\(0\)</span>, has radius <span class="math inline">\(H^2+1\)</span>. The two sides have <em>far windows</em> of opposite signs and width <span class="math inline">\(4t\)</span>, with unsigned start <span class="math inline">\(b+\delta\)</span> at <em>thick</em> embeddings (those whose place is in <span class="math inline">\(\Phi_b\)</span>) and <span class="math inline">\(G+\delta\)</span> elsewhere.</p>
+<p>For <span class="math inline">\(\ell\le kt\)</span>, the chart estimate uses sparsity, widens the low window to radius <span class="math inline">\(2G\)</span>, and gives the annihilating power <span class="math inline">\(\ell^{10^4 K_0(\lfloor\log_{\ell} H^3\rfloor+1)}\)</span>. For <span class="math inline">\(\ell&gt;kt\)</span> and <span class="math inline">\(u\ge H^3\)</span>, the power <span class="math inline">\(\ell^{10^4 K_0m}\)</span> suffices. In both cases Theorem <a href="20261126T080800--black-box-crystalline-lattices-and-the-condition-above-l__workbook.html#thm:rank" data-reference-type="ref" data-reference="bk-thm:rank">35.1.1</a> bounds the number of generators of the quotient.</p>
+<p>We use the following local window estimate. Let <span class="math inline">\(\ell\ge5\)</span>, let the completion <span class="math inline">\(E_v\)</span> be unramified, and use an unramified Kummer chart of residue degree <span class="math inline">\(f_v\)</span> for <span class="math inline">\(\Gamma_v\)</span>. Choose <span class="math inline">\(\xi\in\mathcal{O}\)</span> with <span class="math inline">\(\xi^{\ell^{f_v}-1}=1\)</span>. The letters <span class="math inline">\(i\)</span> are the elements of <span class="math inline">\(\mathbb{F}_{\ell^{f_v}}^{\times}\)</span>. A coefficient embedding <span class="math inline">\(\gamma\colon\mathcal{O}\to\mathbb{C}_{\ell}\)</span> lies above <span class="math inline">\(i\)</span> if <span class="math inline">\(\gamma(\xi)\)</span> is the Teichmüller root of <span class="math inline">\(i\)</span>. Take integers <span class="math inline">\(\lambda,\lambda_1\ge0\)</span> and <span class="math inline">\(\lambda_0\ge1\)</span>. For every letter <span class="math inline">\(i\)</span> choose a nonnegative integer <span class="math inline">\(\mathrm{fs}_i\)</span> and a sign <span class="math inline">\(\mathrm{sg}_i=\pm1\)</span>, with <span class="math inline">\(\mathrm{fs}_i+\lambda_1+\lambda_0\le(\ell-3)\lambda\)</span> and <span class="math inline">\(6(\lambda+\lambda_0+\lambda_1)&lt;\mathrm{fs}_i\)</span>. Require that <span class="math inline">\(\ell\)</span> divide no nonzero integer within distance <span class="math inline">\(6(\lambda+\lambda_0+\lambda_1)\)</span> of <span class="math inline">\(0\)</span>, <span class="math inline">\(\mathrm{fs}_i\)</span> or <span class="math inline">\(-\mathrm{fs}_i\)</span>, for every <span class="math inline">\(i\)</span>.</p>
+<p>Let <span class="math inline">\(\mathcal{C}\)</span> be the class of crystalline lattices with jumps in given finite sets <span class="math inline">\(\mathcal{J}_{\gamma}\)</span>, and let <span class="math inline">\(L&#39;\)</span> be crystalline with jumps in finite sets <span class="math inline">\(\mathcal{J}&#39;_{\gamma}\)</span>. At each embedding <span class="math inline">\(\gamma\)</span> above <span class="math inline">\(i\)</span>, require <span class="math inline">\(\mathcal{J}_{\gamma}\subseteq[-\lambda_0,\lambda_0]\cup-\mathrm{sg}_i[\mathrm{fs}_i,\mathrm{fs}_i+\lambda_1]\)</span> and <span class="math inline">\(\mathcal{J}&#39;_{\gamma}\subseteq[-\lambda_0,\lambda_0]\cup\mathrm{sg}_i[\mathrm{fs}_i,\mathrm{fs}_i+\lambda_1]\)</span>. The dual defect of <span class="math inline">\(L&#39;\)</span> for <span class="math inline">\(\mathcal{C}\)</span> vanishes if at every <span class="math inline">\(\gamma\)</span> both sets avoid <span class="math inline">\([-\lambda,0)\)</span>, or if at every <span class="math inline">\(\gamma\)</span> the set <span class="math inline">\(\mathcal{J}&#39;_{\gamma}\)</span> lies in <span class="math inline">\([-\lambda_0,0]\)</span>. For every integer <span class="math inline">\(n_{\mathrm{low}}\ge0\)</span>, if at most <span class="math inline">\(n_{\mathrm{low}}\)</span> jumps of <span class="math inline">\(L&#39;\)</span>, counted with multiplicity, lie in <span class="math inline">\([-\lambda_0,\lambda_0]\)</span> at each embedding, the normalized defect is at most <span class="math inline">\(11 f_v\bigl(n_{\mathrm{low}}(\lambda+1)+\operatorname{rk}_{\mathcal{O}}(L&#39;)(\lambda_1+1)\bigr)\)</span>.</p>
+<p>For <span class="math inline">\(\ell&gt;kt\)</span> and <span class="math inline">\(u&lt;H^3\)</span>, take <span class="math inline">\(\lambda=2(u+1)\)</span>, <span class="math inline">\(\lambda_0=H^2+1\)</span> and <span class="math inline">\(\lambda_1=4t\)</span> for the windows described above. For sufficiently large <span class="math inline">\(x\)</span>, <span class="math inline">\(\ell&gt;kt\)</span> gives <span class="math inline">\(\ell\nmid q_1d\)</span>, since the prime factors of <span class="math inline">\(q_1d\)</span> are fixed. The field <span class="math inline">\(E\subseteq\mathbb{Q}(\zeta_{q_1d})\)</span> is then unramified at <span class="math inline">\(\ell\)</span>, and <span class="math inline">\(\ell\ge13\)</span> since every prime below <span class="math inline">\(13\)</span> divides <span class="math inline">\(q_0\)</span>. In the copy of <span class="math inline">\(E_v\)</span> induced by <span class="math inline">\(\jmath\)</span>, choose a primitive <span class="math inline">\((\ell^{f_v}-1)\)</span>-th root <span class="math inline">\(\xi\)</span>, which belongs to every sufficiently large <span class="math inline">\(\mathcal{O}\)</span>. It generates <span class="math inline">\(E_v/\mathbb{Q}_{\ell}\)</span>, so the image of <span class="math inline">\(\xi\)</span> under a coefficient embedding <span class="math inline">\(g|_{\mathcal{O}}\)</span> determines <span class="math inline">\(g|_{E_v}\)</span>. Since <span class="math inline">\(E_v/\mathbb{Q}_{\ell}\)</span> is Galois, it also determines <span class="math inline">\(g^{-1}|_{E_v}\)</span> and thus <span class="math inline">\(\iota^{-1}g^{-1}\jmath\)</span> with its thickness and CM sign. Thus the two window choices of start and sign depend only on the chart letter.</p>
+<p>We have <span class="math inline">\(b+\delta+\lambda_0+\lambda_1&lt;2b&lt;\ell(u+1)\le(\ell-3)\lambda\)</span>, and <span class="math inline">\(6(\lambda+\lambda_0+\lambda_1)&lt;G+\delta\)</span> since <span class="math inline">\(H^3=o(G)\)</span> by Problem <a href="20261126T030300--the-data__workbook.html#pr:chain" data-reference-type="ref" data-reference="da-pr:chain">37.3.1</a>. These give the height and separation inequalities at both starts. Since <span class="math inline">\(0\le\delta&lt;\lambda_0\)</span> and <span class="math inline">\(u+1\le H^3\)</span>, the scales give <span class="math inline">\(\delta+6(\lambda+\lambda_0+\lambda_1)&lt;30H^3\)</span>. The whole neighborhood of <span class="math inline">\(b+\delta\)</span> is therefore in the interval defining <span class="math inline">\(\mathrm{Int}_b\)</span>, which contains no multiple of <span class="math inline">\(\ell\)</span> by Problem <a href="#pr:crys" data-reference-type="ref" data-reference="pr:crys">105.2.1</a>. The exclusions at zero and around the small starts follow from <span class="math inline">\(G+\delta+6(\lambda+\lambda_0+\lambda_1)&lt;\ell\)</span>, since <span class="math inline">\(2b&lt;\ell(u+1)\)</span> and <span class="math inline">\(GH^3+H^6=o(b)\)</span> by Problem <a href="20261126T030300--the-data__workbook.html#pr:chain" data-reference-type="ref" data-reference="da-pr:chain">37.3.1</a> (<span class="math inline">\(xH^3=o(x_1)\)</span>). The negative starts follow by symmetry.</p>
+<div id="pr:far-start" class="problem" data-tex-kind="problem" data-tex-number="105.2.2" data-progress-ids="[&quot;20261126T051800--the-local-loss-and-the-sparse-places__workbook.tex#pr:far-start&quot;]">
+<p><strong>Problem 105.2.2</strong>. For <span class="math inline">\(\ell=101\)</span>, <span class="math inline">\(\lambda=\lambda_0=\lambda_1=1\)</span>, and <span class="math inline">\(\mathrm{fs}_i=42\)</span> for every chart letter <span class="math inline">\(i\)</span>, the height, separation and divisibility hypotheses of the local window estimate hold.</p>
+</div>
+<h1 id="sec:letters">§105.3. Thick letters</h1>
+<p>For <span class="math inline">\(\ell\le kt\)</span>, the estimate uses the spacing of the places of weight <span class="math inline">\(b\)</span>, together with either an unramified chart with <span class="math inline">\(\ell\ge7\)</span> or a constant chart sign and a bound on the ramification index. With <span class="math inline">\(\iota\colon\mathbb{C}\simeq\overline{\mathbb{Q}}_{\ell}\)</span> and <span class="math inline">\(G_{\mathbb{Q}_{\ell}}= \mathrm{Gal}(\overline{\mathbb{Q}}_{\ell}/\mathbb{Q}_{\ell})\)</span>, fix <span class="math inline">\(\jmath\colon E \to \overline{\mathbb{Q}}_{\ell}\)</span>. For <span class="math inline">\(g \in G_{\mathbb{Q}_{\ell}}\)</span> let <span class="math inline">\(\sigma_g := \iota^{-1}\circ g^{-1}\circ \jmath\)</span>, a complex embedding of <span class="math inline">\(E\)</span>, with place <span class="math inline">\([\sigma_g] \in \Phi\)</span>. For a complex embedding <span class="math inline">\(\sigma\)</span> its sign <span class="math inline">\(s_{\sigma} = \pm 1\)</span> for the CM type (as in Definition <a href="20261126T030900--denominators-of-projections-to-lifts__workbook.html#def:jumps" data-reference-type="ref" data-reference="dp-def:jumps">103.1.6</a>) is given by <span class="math inline">\(\sigma(\sqrt{-d}) = s_{\sigma}\sqrt{-d}\)</span>, with <span class="math inline">\(K \subset \mathbb{C}\)</span> as in Chapter <a href="20261126T030300--the-data__workbook.html#chap" data-reference-type="ref" data-reference="da-chap">37</a>; if <span class="math inline">\(\zeta \in \mathbb{C}\)</span> is the image of <span class="math inline">\(\zeta_{q_1}\)</span> under the fixed embedding <span class="math inline">\(E \to \mathbb{C}\)</span> over <span class="math inline">\(K\)</span>, the class of <span class="math inline">\([\sigma]\)</span> in <span class="math inline">\((\mathbb{Z}/q_1)^{\times}\)</span> is the <span class="math inline">\(u\)</span> with <span class="math inline">\(\sigma(\zeta_{q_1}) = \zeta^{s_{\sigma} u}\)</span>.</p>
+<div id="def:thick" class="definition" data-tex-kind="definition" data-tex-number="105.3.1">
+<p><strong>Definition 105.3.1</strong>. Call <span class="math inline">\(\sigma_g\)</span> <em>thick</em> if its place lies in <span class="math inline">\(\Phi_b\)</span>. For all sufficiently large <span class="math inline">\(\mathcal{O}\)</span>, the proof chooses a chart and a primitive <span class="math inline">\((\ell^{f_v}-1)\)</span>-th root <span class="math inline">\(\xi\in\mathcal{O}\)</span>. A chart letter <span class="math inline">\(i\)</span> is <em>thick</em> if its Teichmüller root equals <span class="math inline">\(g(\xi)\)</span> for some <span class="math inline">\(g\in G_{\mathbb{Q}_{\ell}}\)</span> with <span class="math inline">\(\sigma_g\)</span> thick.</p>
+</div>
+<div id="pr:cycle" class="problem" data-tex-kind="problem" data-tex-number="105.3.1" data-progress-ids="[&quot;20261126T051800--the-local-loss-and-the-sparse-places__workbook.tex#pr:cycle&quot;]">
+<p><strong>Problem 105.3.1</strong>. Let <span class="math inline">\(\zeta_{\jmath} := \jmath(\zeta_{q_1})\)</span>, nonnegative integers <span class="math inline">\(h,n\)</span>, and <span class="math inline">\(g, g&#39; \in G_{\mathbb{Q}_{\ell}}\)</span> with <span class="math inline">\((g&#39;g^{-1})(\zeta_{\jmath}^{\ell^h}) = \zeta_{\jmath}^{\ell^{h+n}}\)</span>. For every <span class="math inline">\(q&#39; \mid q_1\)</span> coprime to <span class="math inline">\(\ell^h\)</span>, the class of <span class="math inline">\([\sigma_g]/[\sigma_{g&#39;}]\)</span> modulo <span class="math inline">\(q&#39;\)</span> is <span class="math inline">\(s_{\sigma_g}s_{\sigma_{g&#39;}}\,\ell^n\)</span>. For <span class="math inline">\(\ell = 2\)</span> and <span class="math inline">\(31\)</span> in place of <span class="math inline">\(q&#39;\)</span>, the powers of <span class="math inline">\(\ell\)</span> form the cycle <span class="math inline">\(1, 2, 4, 8, 16\)</span>, which does not contain <span class="math inline">\(-1\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:toy-window">Problem 105.3.3</a></div><!-- used-in:end -->
+</div>
+<p>A lift <span class="math inline">\(\mathrm{Fr}_{\ell} \in G_{\mathbb{Q}_{\ell}}\)</span> of the Frobenius of the residue field raises every root of unity of order prime to <span class="math inline">\(\ell\)</span> to its <span class="math inline">\(\ell\)</span>-th power. So the embeddings <span class="math inline">\(\sigma_{\mathrm{Fr}_{\ell}^ng}\)</span>, <span class="math inline">\(n \in \mathbb{Z}\)</span>, form a cycle along which the classes of the places move by <span class="math inline">\(\pm\ell^{-1}\)</span> modulo the prime-to-<span class="math inline">\(\ell\)</span> part of <span class="math inline">\(q_1\)</span>. The sparse condition of Definition <a href="20261126T030300--the-data__workbook.html#def:data" data-reference-type="ref" data-reference="da-def:data">37.3.1</a>(3) excludes triples in <span class="math inline">\(\Phi_b\)</span>, possibly repeated, with ratios to the first place congruent to <span class="math inline">\(\pm\ell^i,\pm\ell^j\)</span> modulo the prime-to-<span class="math inline">\(\ell\)</span> part of <span class="math inline">\(q_1\)</span>, for <span class="math inline">\(0&lt;i&lt;j&lt;N_0(s)\)</span>.</p>
+<div id="pr:sparse-window" class="problem" data-tex-kind="problem" data-tex-number="105.3.2" data-progress-ids="[&quot;20261126T051800--the-local-loss-and-the-sparse-places__workbook.tex#pr:sparse-window&quot;]">
+<p><strong>Problem 105.3.2</strong>. Let <span class="math inline">\(\ell \le kt\)</span>, let <span class="math inline">\(\ell^h\)</span> be the largest power of <span class="math inline">\(\ell\)</span> dividing <span class="math inline">\(q_1\)</span>, and let <span class="math inline">\(i,j\)</span> be integers with <span class="math inline">\(1 \le i, j \le \lfloor \log_{\ell} (\Delta/2)^3\rfloor\)</span>. Then <span class="math inline">\(\lfloor\log_{\ell}(\Delta/2)^3\rfloor \le 12s\)</span>, so <span class="math inline">\(i + j &lt; N_0(s)\)</span>. If <span class="math inline">\(g_0, g_1, g_2 \in G_{\mathbb{Q}_{\ell}}\)</span>, <span class="math inline">\(g_2g_0^{-1}\)</span> raises <span class="math inline">\(\zeta_{\jmath}^{\ell^h}\)</span> to the power <span class="math inline">\(\ell^{i+j}\)</span>, <span class="math inline">\(g_2g_1^{-1}\)</span> raises it to the power <span class="math inline">\(\ell^j\)</span>, and <span class="math inline">\(\sigma_{g_0}\)</span>, <span class="math inline">\(\sigma_{g_2}\)</span> are thick, then <span class="math inline">\(\sigma_{g_1}\)</span> is not thick.</p>
+</div>
+<p>For the chosen chart of Definition <a href="#def:thick" data-reference-type="ref" data-reference="def:thick">105.3.1</a>, the prime-to-<span class="math inline">\(\ell\)</span> part <span class="math inline">\(\zeta_{\jmath}^{\ell^h}\)</span> belongs to <span class="math inline">\(\langle\xi\rangle\)</span>, since it lies in <span class="math inline">\(E_v\)</span> and its order divides <span class="math inline">\(\ell^{f_v}-1\)</span>. The Frobenius power relations on the thick letters therefore impose the same powers on <span class="math inline">\(\zeta_{\jmath}^{\ell^h}\)</span> in Problem <a href="#pr:sparse-window" data-reference-type="ref" data-reference="pr:sparse-window">105.3.2</a>. Consequently, for <span class="math inline">\(\ell\le kt\)</span> and <span class="math inline">\(1\le i,j\le\lfloor\log_{\ell} H^3\rfloor\)</span>, the letters <span class="math inline">\(i_0,i_0^{\ell^i},i_0^{\ell^{i+j}}\)</span> cannot all be thick. This is the spacing used in the small-prime chart estimate.</p>
+<div id="pr:toy-window" class="problem" data-tex-kind="problem" data-tex-number="105.3.3" data-progress-ids="[&quot;20261126T051800--the-local-loss-and-the-sparse-places__workbook.tex#pr:toy-window&quot;]">
+<p><strong>Problem 105.3.3</strong>. In the cycle of Problem <a href="#pr:cycle" data-reference-type="ref" data-reference="pr:cycle">105.3.1</a>, call a subset allowed if it contains no three elements <span class="math inline">\(\sigma,\tau,\rho\)</span>, possibly repeated, with <span class="math inline">\(\tau/\sigma\equiv\pm2^i\)</span> and <span class="math inline">\(\rho/\sigma\equiv\pm2^j\)</span> modulo <span class="math inline">\(31\)</span> for <span class="math inline">\(0&lt;i&lt;j&lt;5\)</span>. The set <span class="math inline">\(\{1,2\}\)</span> is allowed, <span class="math inline">\(\{1,2,8\}\)</span> is forbidden, and every allowed subset has at most two elements. With <span class="math inline">\(N_0(s)\ge81\)</span> in place of <span class="math inline">\(5\)</span>, the empty set is the only allowed subset of this cycle.</p>
+</div>
+<p>For <span class="math inline">\(\ell\nmid q_1d\)</span>, use the choice of <span class="math inline">\(\xi\)</span> in <span class="math inline">\(E_v\)</span> from Section <a href="#sec:one-prime" data-reference-type="ref" data-reference="sec:one-prime">105.2</a> so that <span class="math inline">\(g(\xi)\)</span> determines <span class="math inline">\(\sigma_g\)</span> and hence its sign. For <span class="math inline">\(\ell\mid q_1d\)</span> the thick embeddings have one sign, so the proof can use a constant sign on the chart. The next problems treat the two cases of <span class="math inline">\(\ell\mid q_1d\)</span>.</p>
+<div id="pr:sign-q1" class="problem" data-tex-kind="problem" data-tex-number="105.3.4" data-progress-ids="[&quot;20261126T051800--the-local-loss-and-the-sparse-places__workbook.tex#pr:sign-q1&quot;]">
+<p><strong>Problem 105.3.4</strong>. If <span class="math inline">\(\ell \mid q_1\)</span>, then <span class="math inline">\(s_{\sigma_g} = s_{\sigma_{g&#39;}}\)</span> for all <span class="math inline">\(g, g&#39; \in G_{\mathbb{Q}_{\ell}}\)</span>; in particular two thick embeddings have the same sign.</p>
+</div>
+<div id="pr:sign-d" class="problem" data-tex-kind="problem" data-tex-number="105.3.5" data-progress-ids="[&quot;20261126T051800--the-local-loss-and-the-sparse-places__workbook.tex#pr:sign-d&quot;]">
+<p><strong>Problem 105.3.5</strong>. <span class="math inline">\(d^2 \equiv 1\)</span> and <span class="math inline">\(d \not\equiv \pm1 \pmod{q_0}\)</span>, so <span class="math inline">\(d^n \not\equiv -1 \pmod{q_0}\)</span> for every <span class="math inline">\(n \ge 0\)</span>. Hence two thick embeddings over <span class="math inline">\(\ell = d\)</span> have the same sign. For <span class="math inline">\(q_0 = 18480\)</span> and <span class="math inline">\(d = 9239\)</span>, <span class="math inline">\(d^2 \bmod q_0 = 1\)</span>.</p>
+</div>
+<h1 id="sec:sum">§105.4. The sum over the primes</h1>
+<p>How much of the denominator budget <span class="math inline">\(B\)</span> do the local losses use? Take <span class="math inline">\(x\ggg1\)</span> and write <span class="math inline">\(L=\log b\)</span>. Use <span class="math inline">\(\log M\asymp L\)</span> (Problem <a href="20261126T030300--the-data__workbook.html#pr:M" data-reference-type="ref" data-reference="da-pr:M">37.3.2</a>) and <span class="math inline">\(B=fxbL^3/(mk)\)</span> (Definition <a href="20261126T030300--the-data__workbook.html#def:budget" data-reference-type="ref" data-reference="da-def:budget">37.4.1</a>). Since <span class="math inline">\(r\asymp x^5\)</span> (Problem <a href="20261126T030300--the-data__workbook.html#pr:m-big" data-reference-type="ref" data-reference="da-pr:m-big">37.3.3</a>), <span class="math inline">\((\Delta/2)^6=r^{48}=o(b)\)</span> by Problem <a href="20261126T030300--the-data__workbook.html#pr:chain" data-reference-type="ref" data-reference="da-pr:chain">37.3.1</a>.</p>
+<div id="pr:log-loss" class="problem" data-tex-kind="problem" data-tex-number="105.4.1" data-progress-ids="[&quot;20261126T051800--the-local-loss-and-the-sparse-places__workbook.tex#pr:log-loss&quot;]">
+<p><strong>Problem 105.4.1</strong>. Show that <span class="math inline">\(\log D_b=O(bL)\)</span>. Deduce that for every finite set <span class="math inline">\(P_0\)</span> of primes, <span class="math display">\[\sum_{\ell\in P_0}\mathrm{loc}_{\ell}\log\ell\ll f(m/k)bL .\]</span></p>
+</div>
+<div id="pr:vs-budget" class="problem" data-tex-kind="problem" data-tex-number="105.4.2" data-progress-ids="[&quot;20261126T051800--the-local-loss-and-the-sparse-places__workbook.tex#pr:vs-budget&quot;]">
+<p><strong>Problem 105.4.2</strong>. Show that <span class="math inline">\(f(m/k)bL\asymp B/L^2\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:log-loss" data-reference-type="ref" data-reference="pr:log-loss">105.4.1</a> and <a href="#pr:vs-budget" data-reference-type="ref" data-reference="pr:vs-budget">105.4.2</a> give the bound for the sum of local losses.</p>
+<div id="thm:local-loss" class="theorem" data-tex-kind="theorem" data-tex-number="105.4.1" data-item-links="{&quot;label&quot;: &quot;Lean&quot;, &quot;links&quot;: [{&quot;text&quot;: &quot;Selmer.sum_localDefectBound_mul_log_le&quot;, &quot;href&quot;: &quot;https://github.com/lsernau/grh-lean/blob/72fead1/grh/src/New/Congruences/FitTwistsExist.lean#L137&quot;, &quot;mark&quot;: &quot;≈&quot;, &quot;markHref&quot;: &quot;#lean-remark&quot;, &quot;markLabel&quot;: &quot;How the Lean statement differs&quot;}]}">
+<p><strong>Theorem 105.4.1</strong>. <em>For every finite set <span class="math inline">\(P_0\)</span> of primes, <span class="math display">\[\sum_{\ell \in P_0}\mathrm{loc}_{\ell}\log\ell
+  \ll B/L^2.\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261126T030900--denominators-of-projections-to-lifts__workbook.html">Chapter 103</a>: <a href="20261126T030900--denominators-of-projections-to-lifts__workbook.html#pr:back-clearing-budget">Problem 103.2.1</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark" id="lean-remark">
+<p><em>In the Lean formalization 1</em>. In the Lean proof <span class="citation" data-cites="GL">[<a href="#ref-GL">GL</a>]</span>, the quantities in Definition <a href="#def:loss" data-reference-type="ref" data-reference="def:loss">105.1.1</a> are expressed using <a href="https://github.com/lsernau/grh-lean/blob/72fead1/grh/src/New/Congruences/LocalLoss/Basic.lean#L118"><code>New.Selmer.crystallineLoss</code></a>, <a href="https://github.com/lsernau/grh-lean/blob/72fead1/grh/src/New/Congruences/LocalLoss/Basic.lean#L125"><code>New.Selmer.defectBound</code></a> and <a href="https://github.com/lsernau/grh-lean/blob/72fead1/grh/src/New/Congruences/FirstOrder/TraceRelations.lean#L99"><code>New.Selmer.localDefectBound</code></a>. Definition <a href="#def:dual-defect" data-reference-type="ref" data-reference="def:dual-defect">105.1.2</a> uses <a href="https://github.com/lsernau/grh-lean/blob/72fead1/grh/src/Lib/ClassField/LocalDuality/CrystallineDuality.lean#L198"><code>New.Lift.dualDefect</code></a>. The bound <a href="#eq:dual-defect" data-reference-type="eqref" data-reference="eq:dual-defect">(105.1.1)</a> is <a href="https://github.com/lsernau/grh-lean/blob/72fead1/grh/src/New/Congruences/LocalLoss/CrystallineDefect.lean#L647"><code>New.Selmer.summand_defect_le_at_place</code></a> in <a href="https://github.com/lsernau/grh-lean/blob/72fead1/grh/src/New/Congruences/LocalLoss/CrystallineDefect.lean"><code>CrystallineDefect.lean</code></a>. The estimate before Problem <a href="#pr:far-start" data-reference-type="ref" data-reference="pr:far-start">105.2.2</a> is the completion-group case of <a href="https://github.com/lsernau/grh-lean/blob/72fead1/grh/src/New/Congruences/Lifting/CupOrthogonalityBounds.lean#L351"><code>New.Lift.KummerChart.dualDefect_eq_zero_and_dualDefect_le</code></a>. The passage from thick embeddings to chart letters uses <a href="https://github.com/lsernau/grh-lean/blob/72fead1/grh/src/New/Congruences/LocalLoss/CrystallineDefect.lean#L217"><code>New.Selmer.eventually_exists_lettersReadThick</code></a>. The Lean bound in <a href="https://github.com/lsernau/grh-lean/blob/72fead1/grh/src/New/Congruences/FitTwistsExist.lean#L137"><code>New.Selmer.sum_localDefectBound_mul_log_le</code></a> has constant <span class="math inline">\(4\cdot10^6e^{180}\)</span>.</p>
+<p>The symmetry of the starts uses <a href="https://github.com/lsernau/grh-lean/blob/72fead1/grh/src/New/Congruences/LocalLoss/CrystallineCocycles.lean#L458"><code>CrystallineSizes.noMultipleNear</code></a> in <a href="https://github.com/lsernau/grh-lean/blob/72fead1/grh/src/New/Congruences/LocalLoss/CrystallineCocycles.lean"><code>CrystallineCocycles.lean</code></a>, and the local window estimate is in <a href="https://github.com/lsernau/grh-lean/blob/72fead1/grh/src/New/Congruences/Lifting/CupOrthogonalityBounds.lean"><code>CupOrthogonalityBounds.lean</code></a>, lines 346–367. The powers from the sparse-window argument use <a href="https://github.com/lsernau/grh-lean/blob/72fead1/grh/src/New/Congruences/LocalLoss/CrystallineDefect.lean#L174"><code>notMem_bPlaces_of_coefficientEmbedding_eq_pow</code></a> in <a href="https://github.com/lsernau/grh-lean/blob/72fead1/grh/src/New/Congruences/LocalLoss/CrystallineDefect.lean"><code>CrystallineDefect.lean</code></a>.</p>
+</div>
+<h1 id="sec:back">§105.5. Looking back</h1>
+<p>The chapter’s result is Theorem <a href="#thm:local-loss" data-reference-type="ref" data-reference="thm:local-loss">105.4.1</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-primes" class="problem" data-tex-kind="problem" data-tex-number="105.5.1" data-progress-ids="[&quot;20261126T051800--the-local-loss-and-the-sparse-places__workbook.tex#pr:back-primes&quot;]" data-progress-review="">
+<p><strong>Problem 105.5.1</strong>. <em>Reconstruct.</em> Write <span class="math inline">\(D_b=M^b(2b)!\,\mathrm{Int}_b^{(\Delta/2)^3}\)</span>. Explain which part of the local estimate each factor supplies in the tame and crystalline cases. Then show that <span class="math inline">\(\sum_{\ell\in P_0}\mathrm{loc}_{\ell}\log\ell\ll B/L^2\)</span> for every finite set <span class="math inline">\(P_0\)</span> of primes. You may look up the definitions of <span class="math inline">\(\mathrm{Int}_b\)</span>, <span class="math inline">\(\mathrm{loc}_{\ell}\)</span> and <span class="math inline">\(B\)</span>.</p>
+</div>
+<div id="pr:back-interval" class="problem" data-tex-kind="problem" data-tex-number="105.5.2" data-progress-ids="[&quot;20261126T051800--the-local-loss-and-the-sparse-places__workbook.tex#pr:back-interval&quot;]" data-progress-review="">
+<p><strong>Problem 105.5.2</strong>. <em>Vary it.</em> Omit <span class="math inline">\(\mathrm{Int}_b^{(\Delta/2)^3}\)</span> from <span class="math inline">\(D_b\)</span> and suppose <span class="math inline">\(b+1=\ell\)</span> is prime, with <span class="math inline">\(\ell&gt;kt\)</span> and <span class="math inline">\(H=\Delta/2&gt;1\)</span>. Show that <span class="math inline">\(\operatorname{val}_{\ell}((2b)!)=1&lt;H^3\)</span>, although <span class="math inline">\(\ell\)</span> lies in the interval defining <span class="math inline">\(\mathrm{Int}_b\)</span>. In the case <span class="math inline">\(u&lt;H^3\)</span>, which divisibility condition on the neighborhood of the thick start <span class="math inline">\(b+\delta\)</span> would now fail?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secloss">§<a href="#sec:loss" data-reference-type="ref" data-reference="sec:loss">105.1</a></h2>
+<dl>
+<dt><a href="#pr:local-degrees" data-reference-type="ref" data-reference="pr:local-degrees">105.1.1</a></dt>
+<dd>
+<p>Count embeddings <span class="math inline">\(E\hookrightarrow\overline{\mathbb{Q}}_{\ell}\)</span> according to the place they induce. In the model, factor <span class="math inline">\(X^2+1\)</span> modulo <span class="math inline">\(3\)</span> and modulo <span class="math inline">\(5\)</span>.</p>
+</dd>
+<dt><a href="#pr:row-total" data-reference-type="ref" data-reference="pr:row-total">105.1.2</a></dt>
+<dd>
+<p>Sum first over the places, by Problem <a href="#pr:local-degrees" data-reference-type="ref" data-reference="pr:local-degrees">105.1.1</a>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secone-prime">§<a href="#sec:one-prime" data-reference-type="ref" data-reference="sec:one-prime">105.2</a></h2>
+<dl>
+<dt><a href="#pr:crys" data-reference-type="ref" data-reference="pr:crys">105.2.1</a></dt>
+<dd>
+<p>Legendre’s formula for <span class="math inline">\((2b)!\)</span>; the integer divides <span class="math inline">\(\mathrm{Int}_b\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secletters">§<a href="#sec:letters" data-reference-type="ref" data-reference="sec:letters">105.3</a></h2>
+<dl>
+<dt><a href="#pr:cycle" data-reference-type="ref" data-reference="pr:cycle">105.3.1</a></dt>
+<dd>
+<p>Write <span class="math inline">\(g(y) = y^{u_g}\)</span> on roots of unity of order <span class="math inline">\(q_1\)</span> in <span class="math inline">\(\overline{\mathbb{Q}}_{\ell}\)</span>, for <span class="math inline">\(g \in G_{\mathbb{Q}_{\ell}}\)</span>, and compare <span class="math inline">\(\sigma_g(\zeta_{q_1})\)</span> with <span class="math inline">\(\sigma_{g&#39;}(\zeta_{q_1})\)</span>.</p>
+</dd>
+<dt><a href="#pr:sparse-window" data-reference-type="ref" data-reference="pr:sparse-window">105.3.2</a></dt>
+<dd>
+<p>Use <span class="math inline">\(r^2=o(2^s)\)</span> from Problems <a href="20261126T030300--the-data__workbook.html#pr:m-big" data-reference-type="ref" data-reference="da-pr:m-big">37.3.3</a> and <a href="20261126T030300--the-data__workbook.html#pr:T" data-reference-type="ref" data-reference="da-pr:T">37.3.4</a>, then apply Problem <a href="20261126T030300--the-data__workbook.html#pr:l0" data-reference-type="ref" data-reference="da-pr:l0">37.2.1</a>. Use Problem <a href="#pr:cycle" data-reference-type="ref" data-reference="pr:cycle">105.3.1</a> with <span class="math inline">\(q&#39;=q_1/\ell^h\)</span>.</p>
+</dd>
+<dt><a href="#pr:toy-window" data-reference-type="ref" data-reference="pr:toy-window">105.3.3</a></dt>
+<dd>
+<p>For three letters, read their exponents relative to one of them. For the last assertion, <span class="math inline">\(\sigma, \tau, \rho\)</span> need not be distinct.</p>
+</dd>
+<dt><a href="#pr:sign-q1" data-reference-type="ref" data-reference="pr:sign-q1">105.3.4</a></dt>
+<dd>
+<p>Consider <span class="math inline">\(\theta_K = (1 + \sqrt{-d})/2\)</span> and Problem <a href="20261126T030300--the-data__workbook.html#pr:split" data-reference-type="ref" data-reference="da-pr:split">37.1.2</a>.</p>
+</dd>
+<dt><a href="#pr:sign-d" data-reference-type="ref" data-reference="pr:sign-d">105.3.5</a></dt>
+<dd>
+<p><span class="math inline">\(d + 1\)</span> is an odd multiple of <span class="math inline">\(q_0/2\)</span>. For the second assertion, <span class="math inline">\(d \nmid q_1\)</span>, and every element of <span class="math inline">\(G_{\mathbb{Q}_d}\)</span> raises the roots of unity of order <span class="math inline">\(q_1\)</span> to a power <span class="math inline">\(d^n\)</span>; use Problem <a href="#pr:cycle" data-reference-type="ref" data-reference="pr:cycle">105.3.1</a> with <span class="math inline">\(q&#39; = q_0\)</span> and the class of <span class="math inline">\(\Phi_b\)</span> modulo <span class="math inline">\(q_0\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secsum">§<a href="#sec:sum" data-reference-type="ref" data-reference="sec:sum">105.4</a></h2>
+<dl>
+<dt><a href="#pr:log-loss" data-reference-type="ref" data-reference="pr:log-loss">105.4.1</a></dt>
+<dd>
+<p>Count the factors in <span class="math inline">\(\mathrm{Int}_b\)</span> and use <span class="math inline">\((\Delta/2)^6=o(b)\)</span>. Then factor <span class="math inline">\(D_b\)</span> over the primes.</p>
+</dd>
+<dt><a href="#pr:vs-budget" data-reference-type="ref" data-reference="pr:vs-budget">105.4.2</a></dt>
+<dd>
+<p>Compare <span class="math inline">\(m^2\)</span> and <span class="math inline">\(x\)</span> by Problem <a href="20261126T030300--the-data__workbook.html#pr:m-big" data-reference-type="ref" data-reference="da-pr:m-big">37.3.3</a>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">105.5</a></h2>
+<dl>
+<dt><a href="#pr:back-primes" data-reference-type="ref" data-reference="pr:back-primes">105.5.1</a></dt>
+<dd>
+<p>Track the level, the factorial valuation and the exclusion of multiples near the thick start. Sum the valuations by taking a logarithm, estimate the interval product by its length, and compare with the budget.</p>
+</dd>
+<dt><a href="#pr:back-interval" data-reference-type="ref" data-reference="pr:back-interval">105.5.2</a></dt>
+<dd>
+<p>Count the multiples of <span class="math inline">\(\ell\)</span> in the factorial. Compare the distance from <span class="math inline">\(b+1\)</span> to <span class="math inline">\(b+\delta\)</span> with the radius required in the window estimate.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ADT">
+<p><span class="bib-label">[ADT]</span> J. S. Milne, <em>Arithmetic Duality Theorems</em>, 2nd ed., BookSurge, 2006.</p>
+</div>
+<div class="bib-entry" id="ref-BK">
+<p><span class="bib-label">[BK]</span> S. Bloch and K. Kato, <em><span class="math inline">\(L\)</span>-functions and Tamagawa numbers of motives</em>, in: The Grothendieck Festschrift I, Progr. Math. 86, Birkhäuser, 1990, 333–400.</p>
+</div>
+<div class="bib-entry" id="ref-BMS">
+<p><span class="bib-label">[BMS]</span> B. Bhatt, M. Morrow and P. Scholze, <em>Integral <span class="math inline">\(p\)</span>-adic Hodge theory</em>, Publ. Math. IHÉS <strong>128</strong> (2018), 219–397.</p>
+</div>
+<div class="bib-entry" id="ref-GL">
+<p><span class="bib-label">[GL]</span> L. Sernau, <em>GRH for Dirichlet <span class="math inline">\(L\)</span>-functions, in Lean 4</em>, a shorter rewriting of the Lean proof, text by Claude, <a href="https://github.com/lsernau/grh-lean" class="uri">https://github.com/lsernau/grh-lean</a>, commit <code>72fead1</code>, readable edition <code>grh/</code>.</p>
+</div>
+<div class="bib-entry" id="ref-Ki">
+<p><span class="bib-label">[Ki]</span> M. Kisin, <em>Crystalline representations and <span class="math inline">\(F\)</span>-crystals</em>, in: Algebraic Geometry and Number Theory, Progr. Math. 253, Birkhäuser, 2006, 459–496.</p>
+</div>
+<div class="bib-entry" id="ref-SGC">
+<p><span class="bib-label">[SGC]</span> J.-P. Serre, <em>Galois Cohomology</em>, Springer, 1997.</p>
+</div>
+<div class="bib-entry" id="ref-SLF">
+<p><span class="bib-label">[SLF]</span> J.-P. Serre, <em>Local Fields</em>, Grad. Texts in Math. 67, Springer, 1979.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>
