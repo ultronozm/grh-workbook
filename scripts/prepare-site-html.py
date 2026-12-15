@@ -79,10 +79,10 @@ def main():
             if chapter:
                 goal = ("grh" if chapter[1].startswith("GRH ") or chapter[1] == "Overview"
                         else "artin" if chapter[1].startswith("ART ") else "erh")
-                home = '<a href="." class="my-link">home</a>'
-                contents = f'<a href="{goal}.html" class="my-link">contents</a>'
-                if contents not in html:
-                    output = output.replace(home, home + "\n      " + contents, 1)
+                # "home" leads to the sheet's goal page, as on the separate sites.
+                output = output.replace(f'\n      <a href="{goal}.html" class="my-link">contents</a>', "", 1)
+                output = output.replace('<a href="." class="my-link">home</a>',
+                                        f'<a href="{goal}.html" class="my-link">home</a>', 1)
         if page.name in {"grh.html", "erh.html", "artin.html", "all.html"} and page.parent == Path("."):
             # Org puts the count opt-in on the paragraph and its Overview link.
             # Exercises has already emitted the progress attributes here.
