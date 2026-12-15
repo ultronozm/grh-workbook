@@ -1,18 +1,22 @@
-# GRH via exercises
+# GRH and more via exercises
 
-Short exercise sheets presenting Alpöge's proof of the generalized Riemann hypothesis for Dirichlet $L$-functions, following the rewritten Lean proof (<https://github.com/lsernau/grh-lean>, commit `72fead1`, on which the Lean community's repository is now based), in the style of Onishchik–Vinberg.  Parts I–V treat one ingredient per sheet in its simplest setting; Part VI states the ingredients in the generality of the proof and deduces the theorem.  Start with the index `20261125T012000--grh-workbook__guide.org`, which gives the reading order and the sources.
+The [landing page](index.org) leads to two guides and a joint [catalogue](all.org).
 
-The earlier version of the workbook, which followed the Lean code as first released, is kept under the tag `original-route`.  The site as built from it on 25 November 2026 is kept, frozen, in the directory `original-route/` (static files, not processed by the build; served at `original-route/`).  Its withdrawn sheets are listed in `scripts/withdrawn.tsv`; the site answers their old URLs with a short page that links to the index (`scripts/make-withdrawn.py`).
+[GRH via exercises](grh.org) presents Alpöge's proof of the generalized Riemann hypothesis for Dirichlet $L$-functions, following the rewritten Lean proof (<https://github.com/lsernau/grh-lean>, commit `72fead1`, on which the Lean community's repository is now based), in the style of Onishchik–Vinberg.  Parts I–V treat one ingredient per sheet in its simplest setting; Part VI states the ingredients in the generality of the proof and deduces the theorem.  The [map](https://ultronozm.github.io/grh-workbook/flowchart.html) includes a seminar plan.
 
-Build a sheet with `latexmk -pdf FILE.tex`.  Cross-sheet references use `xr`, so build earlier sheets first.  Chapter numbers come from the order of the index, through `chapters.tex`, which `tex-site chapters update` generates (`./preview-site.sh` runs it); see `CONTRIBUTING.md`.
+[ERH via exercises](erh.org) presents OpenAI’s proof of the extended Riemann hypothesis for Dedekind zeta functions ([openai/math](https://github.com/openai/math/tree/0a7d702)).  Its [map](https://ultronozm.github.io/grh-workbook/erh-flowchart.html) includes the warm-ups and the Parts on tensor geometry and computation.
+
+The earlier version of the workbook, which followed the Lean code as first released, is kept under the tag `original-route`.  The site as built from it on 25 November 2026 is kept, frozen, in the directory `original-route/` (static files, not processed by the build; served at `original-route/`).  Its withdrawn sheets are listed in `scripts/withdrawn.tsv`; the site answers their old URLs with a short page that links to the GRH guide (`scripts/make-withdrawn.py`).
+
+Build a sheet with `latexmk -pdf FILE.tex`.  Cross-sheet references use `xr`, so build earlier sheets first.  Chapter numbers come from the area prefixes and the order of the catalogue, through `chapters.tex`, which `tex-site chapters update` generates (`./preview-site.sh` runs it); see `CONTRIBUTING.md`.
 
 ## Publishing
 
-The publishing workflow in `.github/workflows/site.yml` uses [tex-site](https://github.com/ultronozm/tex-site).  The modules in `config.json` build the book, search index, backlinks and permanent citations, and supply previews, Discussion and exercise tracking.  Workbook-specific build steps handle the flowchart, withdrawn sheets, numbering and browser policy.  See the Site infrastructure section of `CONTRIBUTING.md` for preview and maintenance instructions.
+The publishing workflow in `.github/workflows/site.yml` uses [tex-site](https://github.com/ultronozm/tex-site).  The modules in `config.json` build the search index, backlinks and permanent citations, and supply previews, Discussion and exercise tracking.  Workbook-specific build steps handle the GRH book, both maps, withdrawn sheets, numbering and browser policy.  See the Site infrastructure section of `CONTRIBUTING.md` for preview and maintenance instructions.
 
 CI compiles the sheets in file-name order and then recompiles each sheet that imports, via `xr`, a sheet compiled after it, so every cross-sheet reference resolves.
 
-`./preview-site.sh [--all] [--port 8000]` builds what the deploy branch would contain into `_site/` with the same engine, from `HEAD` plus uncommitted and new unignored files; it needs a tex-site checkout at the pinned version in `../tex-site` or `$TEX_SITE`.
+`./preview-site.sh [--all] [--port 8000]` builds what the deploy branch would contain into `_site/` with the same engine, from `HEAD` plus uncommitted and new unignored files; for this prototype, set `TEX_SITE` to a checkout of tex-site’s `merged-site` branch.  Include new sheets in the Git index before updating chapters.
 
 ## Emacs
 

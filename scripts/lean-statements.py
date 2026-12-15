@@ -199,7 +199,9 @@ def main():
     modes.add_parser("check")
     modes.add_parser("inject").add_argument("directory", type=Path)
     args = parser.parse_args()
-    sheets = {path.name.split("--", 1)[0]: path for path in sorted(ROOT.glob("*__workbook.tex"))}
+    guide = (ROOT / "20261125T012000--grh-workbook__guide.org").read_text(encoding="utf-8")
+    sheets = {stem[:15]: ROOT / (stem + ".tex") for stem in
+              re.findall(r"^[- ]*\[\[file:([^/\]]+__workbook)\.html\]", guide, re.M)}
     try:
         rows = list(read_rows())
         if args.mode == "check":

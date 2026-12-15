@@ -184,8 +184,8 @@ test("two Chrome profiles sync marks, solutions and settings through the Worker"
   await a.go(index, panel);
   assert.equal(await a.evaluate(`document.querySelector('${syncPanel}').hidden`), true);
   assert.deepEqual(traffic, []);
-  const sheet = await a.evaluate(`[...document.querySelectorAll("a[data-sheet-progress]")]
-    .find(link => /^\\d+\\./.test(link.textContent.trim())).pathname`);
+  await a.go("/grh.html", "a[data-sheet-progress]");
+  const sheet = await a.evaluate('document.querySelector("li a[data-sheet-progress]").pathname');
   const mark = ".progress-toggle";
   const solution = "A writes a private solution.";
   const solutionInput = ".problem-solution textarea";

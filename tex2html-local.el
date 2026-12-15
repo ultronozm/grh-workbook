@@ -1,5 +1,5 @@
 ;;; -*- lexical-binding: t; -*-
-;;; tex2html-local.el --- GRH workbook HTML postprocessing
+;;; tex2html-local.el --- Merged workbook HTML postprocessing
 
 ;;; Commentary:
 
@@ -75,6 +75,8 @@ with \\newtheorem in the note are handled too, and those declared as
                (env (gethash (match-string 3) theorems (match-string 3)))
                (end (tex2html-local--div-end (match-beginning 0)))
                (number (and label (gethash label labels))))
+          ;; The engine has already printed labeled numbers, including
+          ;; any area prefix.  Use them only to advance our counter.
           (if number
               (when (string-match "\\([0-9]+\\)\\'" number)
                 (puthash env (string-to-number (match-string 1 number))
@@ -82,11 +84,11 @@ with \\newtheorem in the note are handled too, and those declared as
             (let ((n (1+ (gethash env counters 0))))
               (puthash env n counters)
               (setq number (if prefix (format "%s.%d" prefix n)
-                             (number-to-string n)))))
-          (when (re-search-forward
-                 "<strong>\\([^<]*?\\) [0-9.]+</strong>" end t)
-            (replace-match (concat "<strong>\\1 " number "</strong>")
-                           t nil)))))))
+                             (number-to-string n))))
+            (when (re-search-forward
+                   "<strong>\\([^<]*?\\) [0-9.]+</strong>" end t)
+              (replace-match (concat "<strong>\\1 " number "</strong>")
+                             t nil))))))))
 
 (defun tex2html-local-add-leanremark (_auxfile)
   "Load Lean remark folding on sheets with labeled problems."
@@ -98,13 +100,21 @@ with \\newtheorem in the note are handled too, and those declared as
   "Keep the chapter metadata used by search and older workbook clients."
   (when-let* ((number (gethash "chap" (tex2html-label-number-hash-table auxfile))))
     (tex2html-insert-head "<meta name=\"workbook-chapter\" content=\""
-                          (xml-escape-string number) "\">\n")))
+                          (xml-escape-string number) "\">\n")
+    ;; Chapters supplies the area labels with spaces.  Keep W1 etc.
+    ;; visible on the named warm-ups as well.
+    (goto-char (point-min))
+    (when (and (string-match-p (rx bos "W" (+ digit) eos) number)
+               (search-forward "<h1 class=\"title\">" nil t))
+      (insert number ". "))))
 
 (defun tex2html-local-mark-preview-headings (_auxfile)
   "Distinguish navigation headings from numbered workbook sections in previews."
   (goto-char (point-min))
   (while (re-search-forward "<h[1-6]\\b[^>]*>" nil t)
-    (unless (looking-at-p "§")
+    ;; The chapters hook matches the title's exact opening tag.
+    (unless (or (equal (match-string 0) "<h1 class=\"title\">")
+                (looking-at-p "§"))
       (backward-char)
       (insert " data-workbook-navigation")
       (forward-char))))

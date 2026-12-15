@@ -27,18 +27,16 @@ import glob
 import re
 import sys
 
-GUIDE = "20261125T012000--grh-workbook__guide.org"
-
 KEYWORD = (r"(?:Chapters?|Ch\.|Sheets?|Sections?|Sec\.|\\S\\S|\\S|§§|§"
            r"|Problems?|Pr\.|Theorems?|Thm\.|Hints?|Exercises?"
            r"|Lemmas?|Propositions?|Corollar(?:y|ies)|Remarks?)")
-NUMBER = r"[A-Z]?\d+[A-Z]?(?:\.\d+)*"
+NUMBER = r"(?:[A-Z]{2,}[~\s]+)?[A-Z]*\d+[A-Z]?(?:\.\d+)*"
 REF = r"\\(?:ref|eqref)\{[^}]*\}"
 SEP = r"(?:\s*(?:,|--|–|-)\s*|\s+(?:and|or|to)[~\s]+|\s*,\s*and\s+)~?"
 # A keyword followed by a list of numbers and \refs.
 LIST = re.compile(
     rf"(?<![A-Za-z]){KEYWORD}[~\s]*(?:(?:{REF}|{NUMBER})(?:{SEP}(?:{REF}|{NUMBER}))*)")
-BARE_TRIPLE = re.compile(r"(?<![\w.])\d+\.\d+\.\d+(?![\w.])")
+BARE_TRIPLE = re.compile(r"(?<![\w.])(?:[A-Z]{2,}[~\s]+)?[A-Z]*\d+\.\d+\.\d+(?!\w|\.\d)")
 HAS_BARE = re.compile(rf"(?:^|[~\s,–-]|\\S|§){NUMBER}(?![\w}}])")
 REASON = r"(?:\s*\([^)]*\))?"
 ESCAPE_TEX = re.compile(rf"%\s*check-numbers:\s*ok{REASON}(?::\s*(.*))?$")
@@ -142,7 +140,7 @@ def check_org(path):
 
 
 def main():
-    files = sys.argv[1:] or sorted(glob.glob("*__workbook.tex")) + [GUIDE]
+    files = sys.argv[1:] or sorted(glob.glob("*__workbook.tex")) + sorted(glob.glob("*.org"))
     problems = []
     for f in files:
         problems += check_org(f) if f.endswith(".org") else check_tex(f)

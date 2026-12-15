@@ -3,7 +3,7 @@
 
 For each line STEM <TAB> TITLE of scripts/withdrawn.tsv, write
 DIR/STEM.html, a short page saying that the sheet was withdrawn and
-linking to the index, and remove DIR/STEM.pdf and DIR/STEM.aux, which a
+linking to the GRH guide, and remove DIR/STEM.pdf and DIR/STEM.aux, which a
 build may have carried forward from an earlier deploy.
 
 Usage, from the repository root:  scripts/make-withdrawn.py --site DIR
@@ -29,7 +29,7 @@ PAGE = """<!DOCTYPE html>
 <h1 class="title">{title}</h1>
 <p>This sheet was withdrawn on 26 November 2026, when the workbook was
 rebuilt around the rewritten Lean proof.  The present sheets are listed in
-the <a href="index.html">index</a>.</p>
+the <a href="grh.html">GRH guide</a>.</p>
 <p>See <a href="original-route/{stem}.html">the sheet as it stood on 25 November 2026</a>,
 in a snapshot of the earlier collection that is not maintained.  Its sources are kept in the
 repository under the tag <a href="{repo}/tree/original-route"><code>original-route</code></a>.</p>

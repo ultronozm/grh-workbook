@@ -9,26 +9,33 @@ import sys
 from collections import Counter
 from functools import lru_cache
 
-REVISION = "72fead1"
 ROOT = Path(__file__).resolve().parents[1]
+MATHLIB_DOCS = "https://leanprover-community.github.io/mathlib4_docs/"
+# Modules verified in the Mathlib revision in lean/lake-manifest.json.
+MATHLIB_MODULES = {
+    "Matrix.det_vandermonde_ne_zero_iff": "Mathlib/LinearAlgebra/Vandermonde",
+}
 IDENT = r"(?:[^\W\d][\w'!?₀-₉]*|«[^»\n]+»)"
 NAME = rf"{IDENT}(?:\.{IDENT})*"
 REMARK = re.compile(r"\\begin\{leanremark\}(.*?)\\end\{leanremark\}", re.S)
 TEX_COMMAND = re.compile(r"\\([A-Za-z]+|[^\n])")
 LEAN_TOKEN = re.compile(r'/\-|-\/|--[^\n]*|"(?:(?:\\.)|[^"\\])*"')
-DECLARATION = re.compile(
-    rf"^([ \t]*)(?:@\[[^\n]*?\][ \t]*)*(?:(?:private|protected|noncomputable|"
-    rf"unsafe|partial|local|scoped)[ \t]+)*(theorem|lemma|def|abbrev|structure|"
+MODIFIERS = (r"(?:@\[[^\n]*?\][ \t]*|(?:public|private|protected|noncomputable|"
+             r"unsafe|partial|local|scoped|meta|nonrec)[ \t]+)*")
+LEAN_COMMAND = re.compile(
+    rf"^([ \t]*){MODIFIERS}(?:(namespace|section|end)\b(?:[ \t]+({NAME}))?|"
+    rf"(theorem|lemma|def|abbrev|structure|"
     rf"class|inductive|instance|opaque|axiom)\b[ \t\n]+"
-    rf"(?:\(priority[ \t]*:=[^\n]*?\)[ \t\n]+)?({NAME})(?=[ \t\n(:{{\[⦃]|$)", re.M
+    rf"(?:\(priority[ \t]*:=[^\n]*?\)[ \t\n]+)?({NAME})(?=[ \t\n(:{{\[⦃]|$))", re.M
 )
-MEMBER = re.compile(rf"^([ \t]+)(?:@\[[^\n]*?\][ \t]*)*(\|[ \t]*)?"
+MEMBER = re.compile(rf"^([ \t]+){MODIFIERS}(\|[ \t]*)?(?:\[[ \t]*)?"
                     rf"({IDENT})(?=[ \t]*(?:[:({{\[]|$))", re.M)
 TOP_LEVEL = re.compile(r"^[^\s]", re.M)
 BRACE_TOKEN = re.compile(r"\\(?:[A-Za-z]+|.)|[{}]")
 LINK_DEFINITION = re.compile(
     r"\\(?:newcommand|renewcommand|providecommand)\*?\s*\{\\(?:leansrc|leanfile)\}"
 )
+
 
 # These occurrences refer to namespaces or to bindings within a proof.
 NON_DECLARATIONS = {
@@ -85,31 +92,44 @@ def lean_code(text):
 
 
 def declarations(source):
-    """Yield the last name component and its keyword, field or constructor line."""
+    """Yield qualified names and their keyword, field or constructor lines."""
     code = lean_code(source)
-    for match in DECLARATION.finditer(code):
-        indentation, kind, name = match.groups()
+    scopes = []
+    for match in LEAN_COMMAND.finditer(code):
+        indentation, scope, label, kind, name = match.groups()
+        if scope:
+            if scope == "end":
+                if scopes:
+                    scopes.pop()
+            else:
+                # Sections nest like namespaces but don't qualify names.
+                scopes.append(label if scope == "namespace" else None)
+            continue
         if kind == "instance" and name == "where":
             continue
-        yield name.rsplit(".", 1)[-1], code.count("\n", 0, match.start(2)) + 1
+        if name.startswith("_root_."):
+            name = name.removeprefix("_root_.")
+        else:
+            name = ".".join(filter(None, [*scopes, name]))
+        yield name, code.count("\n", 0, match.start(4)) + 1
         if kind not in {"structure", "class", "inductive"}:
             continue
         next_command = TOP_LEVEL.search(code, match.end())
         end = next_command.start() if next_command else len(code)
         header = re.search(r"\bwhere\b", code[match.end():end])
-        if header is None:
+        if header is None and kind != "inductive":
             continue
-        start = match.end() + header.end()
+        start = match.end() + (header.end() if header else 0)
         members = [member for member in MEMBER.finditer(code, start, end)
                    if len(member[1]) > len(indentation)]
         if members:
             margin = min(len(member[1]) for member in members)
             for member in members:
                 if len(member[1]) == margin and (kind != "inductive" or member[2]):
-                    yield member[3], code.count("\n", 0, member.start(3)) + 1
+                    yield f"{name}.{member[3]}", code.count("\n", 0, member.start(3)) + 1
         constructor = re.search(rf"\s*({IDENT})\s*::", code[start:end])
         if constructor:
-            yield constructor[1], code.count("\n", 0, start + constructor.start(1)) + 1
+            yield f"{name}.{constructor[1]}", code.count("\n", 0, start + constructor.start(1)) + 1
 
 
 def without_comments(text):
@@ -149,12 +169,12 @@ def literal(text):
     return text.replace(r"\_", "_").strip()
 
 
-def check_sheet(path, read_source):
+def check_sheet(path, read_source, erh):
+    sheet_id = path.name[:15]
+    warnings = []
     source = without_comments(path.read_text(encoding="utf-8"))
     source = LINK_DEFINITION.sub(lambda match: blank(match[0]), source)
-    sheet_id = path.name.split("--", 1)[0]
     errors = []
-    warnings = []
 
     def diagnostic(offset, message):
         line = source.count("\n", 0, offset) + 1
@@ -173,11 +193,19 @@ def check_sheet(path, read_source):
         except ValueError as exc:
             errors.append(diagnostic(match.start(), f"\\{command}: {exc}"))
             continue
-        link_spans.append((match.start(), end))
-        if command == "href":
-            continue
         target = args[0]
         shown = literal(args[-1]).removeprefix(".")
+        if erh and command == "href" and not target.startswith(MATHLIB_DOCS):
+            continue
+        link_spans.append((match.start(), end))
+        if command == "href":
+            if not erh:
+                continue
+            module = MATHLIB_MODULES.get(shown)
+            if not module or target != rf"{MATHLIB_DOCS}{module}.html\#{shown}":
+                errors.append(diagnostic(match.start(), f"invalid Mathlib link for {shown}"))
+            counts["mathlib"] += 1
+            continue
         try:
             lines, names = read_source(target)
         except ValueError as exc:
@@ -189,7 +217,9 @@ def check_sheet(path, read_source):
         line = int(args[1]) if re.fullmatch(r"[1-9][0-9]*", args[1]) else 0
         if not 1 <= line <= lines:
             errors.append(diagnostic(match.start(), f"{target}:{args[1]}: invalid line number"))
-        elif not re.fullmatch(NAME, shown) or shown.rsplit(".", 1)[-1] not in names.get(line, ()):
+        elif not re.fullmatch(NAME, shown) or not any(
+                (name == shown or name.endswith("." + shown)) if erh else
+                name.rsplit(".", 1)[-1] == shown.rsplit(".", 1)[-1] for name in names.get(line, ())):
             errors.append(diagnostic(match.start(), f"{target}:{line} does not declare {shown}"))
 
     for remark in REMARK.finditer(source):
@@ -213,8 +243,11 @@ def check_sheet(path, read_source):
     return counts, errors, warnings
 
 
-def main():
-    clone = Path(os.environ.get("GRH_LEAN", "~/work/repos/rh-ref/grh-lean")).expanduser()
+def check_goal(sheets, erh):
+    goal, revision, directory, default = (
+        ("ERH", "0a7d702", "lean", "~/work/repos/openai/math") if erh else
+        ("GRH", "72fead1", "grh/src", "~/work/repos/rh-ref/grh-lean"))
+    clone = Path(os.environ.get(goal + "_LEAN", default)).expanduser()
     if not clone.is_dir() or not (clone / ".git").exists():
         print(f"check-lean-links: warning: Lean clone missing at {clone}", file=sys.stderr)
         return 0
@@ -224,11 +257,11 @@ def main():
         if not re.fullmatch(r"(?:[\w'-]+/)*[\w'-]+\.lean", path):
             raise ValueError(f"invalid Lean source path {path!r}")
         result = subprocess.run(
-            ["git", "-C", str(clone), "show", f"{REVISION}:grh/src/{path}"],
+            ["git", "-C", str(clone), "show", f"{revision}:{directory}/{path}"],
             capture_output=True, text=True, encoding="utf-8",
         )
         if result.returncode:
-            raise ValueError(f"cannot read {REVISION}:grh/src/{path} from {clone}")
+            raise ValueError(f"cannot read {revision}:{directory}/{path} from {clone}")
         names = {}
         for name, line in declarations(result.stdout):
             names.setdefault(line, set()).add(name)
@@ -237,17 +270,26 @@ def main():
     totals = Counter()
     errors = []
     warnings = []
-    sheets = sorted(ROOT.glob("*__workbook.tex"))
     for path in sheets:
-        counts, problems, external = check_sheet(path, read_source)
+        counts, problems, external = check_sheet(path, read_source, erh)
+        warnings.extend(external)
         totals.update(counts)
         errors.extend(problems)
-        warnings.extend(external)
     for problem in errors + warnings:
         print(problem, file=sys.stderr)
-    print(f"check-lean-links: {totals['leansrc']} declaration links and "
-          f"{totals['leanfile']} file links in {len(sheets)} sheets; {len(errors)} error(s)")
+    mathlib = totals["mathlib"]
+    print(f"check-lean-links ({goal}): {totals['leansrc']} declaration links, "
+          f"{totals['leanfile']} file links and {mathlib} Mathlib link{'s' if mathlib != 1 else ''} "
+          f"in {len(sheets)} sheets; {len(errors)} error(s)")
     return int(bool(errors))
+
+
+def main():
+    sheets = sorted(ROOT.glob("*__workbook.tex"))
+    erh = (ROOT / "20261214T000000--erh-workbook__guide.org").read_text(encoding="utf-8")
+    ids = set(re.findall(r"^- \[\[file:(\d{8}T\d{6})--", erh, re.M))
+    return (check_goal([p for p in sheets if p.name[:15] not in ids], False)
+            | check_goal([p for p in sheets if p.name[:15] in ids], True))
 
 
 if __name__ == "__main__":

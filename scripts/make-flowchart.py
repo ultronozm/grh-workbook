@@ -43,18 +43,10 @@ import re
 import sys
 from collections import defaultdict
 
-from workbook_index import GUIDE, overview_sheet
+from workbook_index import reference_targets, references, sheet_text
+from workbook_index import GUIDE, LABEL, LINK, chart_settings, overview_sheet, sheet_progress
 
 PLANS = "scripts/seminar-plans.json"
-
-LINK = re.compile(
-    r"^\s*- \[\[file:(?P<id>\d{8}T\d{6})--(?P<slug>[^\]]*?)__workbook\.html\]"
-    r"\[(?P<label>[^\]]*)\]\]")
-LABEL = re.compile(r"^(?P<num>[A-Z]*\d+)\.\s+(?P<title>.*)$")
-EXTDOC = re.compile(
-    r"^[ \t]*\\externaldocument\[(?P<pre>[^\]]*)\]\{(?P<id>\d{8}T\d{6})--", re.M)
-REF = re.compile(r"\\(?:eq|auto|c|C)?ref\{(?P<pre>[A-Za-z0-9]+-)")
-
 
 def die(msg):
     sys.exit(f"make-flowchart: {msg}")
@@ -82,7 +74,7 @@ class Sheet:
 
 def read_index():
     """Return the sheets in index order and the Parts as (key, name, ids).
-    Side-series sheets, if any, are left out of the chart."""
+    Include the side series below the main columns."""
     with open(GUIDE, encoding="utf-8") as f:
         guide = f.read()
     sheets, parts = [], []
@@ -105,10 +97,12 @@ def read_index():
             die(f"index entry {m.group('id')} has no number in its label; "
                 "run tex-site chapters update first")
         side = "side series" in heading.lower()
-        pm = re.match(r"^(Part [IVXLC]+)\.\s*(.*)$", heading)
+        pm = re.match(r"^GRH (Part [IVXLC]+)\.\s*(.*)$", heading)
         key, name = (pm.group(1), pm.group(2)) if pm else (heading, "")
         s = Sheet(m.group("id"), m.group("slug"), lm.group("num"),
                   lm.group("title").strip(), key, name, side)
+        if any(other.id == s.id for other in sheets):
+            die(f"duplicate sheet {s.id}")
         sheets.append(s)
         if not parts or parts[-1][0] != key:
             parts.append((key, name, []))
@@ -122,11 +116,6 @@ def paragraph(src, name):
                   r"(?:\n[ \t]*\n|\\section|\\begin\{thebibliography\})",
                   src, re.S)
     return m.group(1) if m else ""
-
-
-def prefixes(text):
-    text = re.sub(r"(?<!\\)%.*", "", text)
-    return {m.group("pre") for m in REF.finditer(text)}
 
 
 # ---------------------------------------------------------------- graph
@@ -143,23 +132,13 @@ def read_cites(sheets):
     by_id = {s.id: s for s in sheets}
     cites = {}
     for s in sheets:
-        with open(s.tex, encoding="utf-8") as f:
-            src = f.read()
-        pre = {m.group("pre"): m.group("id") for m in EXTDOC.finditer(src)}
+        src = sheet_text(s.tex)
+        targets = reference_targets(s.tex, src)
         para = paragraph(src, "Prerequisites")
         if not para:
             warn(f"{s.tex} has no Prerequisites paragraph")
-        out = set()
-        for p in prefixes(para):
-            t = pre.get(p)
-            if t is None:
-                warn(f"{s.tex}: Prerequisites cites prefix {p} without "
-                     "\\externaldocument")
-            elif t not in by_id:
-                warn(f"{s.tex}: Prerequisites cites {t}, which is not in the index")
-            elif t != s.id:
-                out.add(t)
-        cites[s.id] = out
+        cites[s.id] = {targets[key] for key in references(para)
+                       if targets[key] in by_id} - {s.id}
     return cites
 
 
@@ -288,17 +267,18 @@ def build_graph(sheets, parts):
 
 FS = 11.5            # node font size
 LH = 13.5            # line height
-CHAR = 0.53 * FS     # average character width (sans-serif), a bit generous
+CHAR = 0.63 * FS     # leave room for the bold area code and sheet number
 WIDTH = 1200
 MARGIN = 6
 LANE = 6             # spacing of parallel edges
 PAD = 7              # cluster padding
 INDENT = 16          # indentation per level of a tree
 TRUNK = 10           # room left of the top boxes of a proof column
-TITLE_H = 2 * 12.5 + 10
+TITLE_LINES = 3
+TITLE_H = TITLE_LINES * 12.5 + 10
 
 
-def wrap(text, width_px, max_lines=4):
+def wrap(text, width_px, max_lines=None):
     per = max(8, int(width_px / CHAR))
     words, lines, cur = text.split(), [], ""
     for w in words:
@@ -309,7 +289,7 @@ def wrap(text, width_px, max_lines=4):
             cur = f"{cur} {w}".strip()
     if cur:
         lines.append(cur)
-    if len(lines) > max_lines:
+    if max_lines is not None and len(lines) > max_lines:
         lines = lines[:max_lines]
         lines[-1] = lines[-1].rstrip(",;:") + "…"
     return lines
@@ -331,7 +311,7 @@ def assign_lanes(intervals):
 
 
 def label(s):
-    return f"{s.num}  {s.plain}"
+    return f"{s.num} {s.plain}"
 
 
 def layout(sheets, g):
@@ -711,16 +691,6 @@ def svg_path(pts, r=4):
     return " ".join(d)
 
 
-def sheet_progress(page):
-    try:
-        source = Path(page).read_text(encoding="utf-8")
-    except FileNotFoundError:
-        return ""
-    # Same escaped lists of problem IDs (including aliases) as on the index.
-    ids = re.findall(r' data-progress-ids="([^"]+)"', source)
-    return f' data-flowchart-progress="[{",".join(ids)}]"' if ids else ""
-
-
 def render_svg(sheets, L):
     by_id = {s.id: s for s in sheets}
     sink, tops, proof_ids = L["sink"], L["tops"], L["proof_ids"]
@@ -743,7 +713,7 @@ def render_svg(sheets, L):
     titles = []
     for name, x, y, w, h, upper in L["clusters"]:
         cls = "cl top" if upper else "cl"
-        tl = wrap(name, w - 2 * PAD, 2)
+        tl = wrap(name, w - 2 * PAD, TITLE_LINES)
         texts = "".join(f'<tspan x="{x + PAD:.1f}" dy="{0 if j == 0 else 12.5}">{esc(t)}</tspan>'
                         for j, t in enumerate(tl))
         out.append(f'<g class="{cls}"><rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" '
@@ -777,9 +747,11 @@ def render_svg(sheets, L):
         spans = []
         for j, t in enumerate(ls):
             dy = 0 if j == 0 else lh
-            if j == 0 and t.startswith(f"{s.num}  "):
+            if j == 0 and t == s.num:
+                body = f'<tspan class="num">{esc(s.num)}</tspan>'
+            elif j == 0 and t.startswith(f"{s.num} "):
                 body = (f'<tspan class="num">{esc(s.num)}</tspan>'
-                        f'<tspan> {esc(t[len(s.num) + 2:])}</tspan>')
+                        f'<tspan> {esc(t[len(s.num) + 1:])}</tspan>')
             else:
                 body = esc(t)
             spans.append(f'<tspan x="{tx:.1f}" dy="{dy}">{body}</tspan>')
@@ -843,12 +815,13 @@ def org_link(s, text):
 
 def compress(nums):
     """Runs of three or more consecutive main-sequence numbers -> 'a–b'."""
+    numbers = [n.removeprefix("GRH ") for n, link in nums]
     out, k = [], 0
     while k < len(nums):
         j = k
-        while (j + 1 < len(nums) and nums[j][0].isdigit()
-               and nums[j + 1][0].isdigit()
-               and int(nums[j + 1][0]) == int(nums[j][0]) + 1):
+        while (j + 1 < len(nums) and numbers[j].isdigit()
+               and numbers[j + 1].isdigit()
+               and int(numbers[j + 1]) == int(numbers[j]) + 1):
             j += 1
         if j - k >= 2:
             out.append(f"{nums[k][1]}–{nums[j][1]}")
@@ -918,17 +891,14 @@ def render_page(sheets, parts, svg, g):
         intro += ("  The optional side sheets appear in dashed boxes below"
                   " the main columns.")
     overview = overview_sheet(Path(GUIDE).read_text(encoding="utf-8"))
-    nav = "Back to the [[file:index.html][index]]."
+    nav = "Back to the [[file:grh.html][GRH contents]]."
     if overview:
         ident, slug = overview
         nav = (f"[[file:{ident}--{slug}__workbook.html][Overview]] · "
-               "[[file:index.html][Index]]")
+               "[[file:grh.html][GRH contents]]")
     # The chart shows completion and participates in sync.  Its controls
     # live on the index, which tex-site exports separately.
-    config = json.loads(Path("config.json").read_text(encoding="utf-8"))
-    chart_config = {"site": {"id": config["site"]["id"]}, "modules": {"exercises": {
-        "indexPanel": False, "sync": config["modules"]["exercises"]["sync"]}}}
-    settings = json.dumps(chart_config).replace("<", r"\u003c")
+    settings = chart_settings()
     out = ["# Generated by scripts/make-flowchart.py from the index, the sheets",
            f"# and {PLANS}; do not edit.",
            "#+TITLE: How the chapters fit together",
@@ -968,11 +938,13 @@ def render_page(sheets, parts, svg, g):
            "- An arrow is left out when a path of other arrows already leads"
            " from the one chapter to the other.",
            ]
-    out += ["", "* A seminar plan", ""]
+    out += ["", "* A seminar plan", ":PROPERTIES:", ":CUSTOM_ID: org960c1d4", ":END:", ""]
     if data.get("intro"):
         out += [render_text(data["intro"], by_id, pos, checks), ""]
     for p in data["plans"]:
         out.append(f"** {p['title']}")
+        if p is data["plans"][0]:
+            out.extend([":PROPERTIES:", ":CUSTOM_ID: orge38c29c", ":END:"])
         out.append("")
         if p.get("intro"):
             out += [render_text(p["intro"], by_id, pos, checks), ""]

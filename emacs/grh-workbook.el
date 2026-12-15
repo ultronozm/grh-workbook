@@ -43,7 +43,7 @@
 ;;
 ;; Solutions are written in a TeX file of your own, in blocks
 ;;
-;;   \begin{solution}[5.3.9 pr:height-rational] ... \end{solution}
+;;   \begin{solution}[GRH 5.3.9 pr:height-rational] ... \end{solution}
 ;;
 ;; tagged by the problem's number and label.  Labels repeat across
 ;; sheets; the number picks among sheets sharing one.  In that file,
@@ -138,7 +138,9 @@ dollar signs."
 
 ;;;; The index of sheets
 
-(defconst grh-workbook--guide "20261125T012000--grh-workbook__guide.org")
+(defconst grh-workbook--guides
+  '("20261125T012000--grh-workbook__guide.org"
+    "20261214T000000--erh-workbook__guide.org"))
 
 (defconst grh-workbook--heading-regexp
   (rx bol "* " (group (+ nonl)) eol))
@@ -206,7 +208,10 @@ dollar signs."
 (defun grh-workbook--read-index ()
   "Return the guide's groups as (HEADING NOTE SHEET...) lists."
   (with-temp-buffer
-    (insert-file-contents (grh-workbook--file grh-workbook--guide))
+    (dolist (guide grh-workbook--guides)
+      (insert-file-contents (grh-workbook--file guide))
+      (goto-char (point-max)))
+    (goto-char (point-min))
     (let ((case-fold-search nil) groups)
       (let ((end (save-excursion
                    (if (re-search-forward grh-workbook--heading-regexp nil t)
@@ -219,7 +224,12 @@ dollar signs."
       (goto-char (point-min))
       (while (re-search-forward grh-workbook--heading-regexp nil t)
         (let* ((heading (match-string-no-properties 1))
-               (start (progn (forward-line 1) (point)))
+               (start (progn
+                        (forward-line 1)
+                        (when (looking-at-p "^:PROPERTIES:")
+                          (re-search-forward "^:END:$")
+                          (forward-line 1))
+                        (point)))
                (end (save-excursion
                       (if (re-search-forward grh-workbook--heading-regexp nil t)
                           (match-beginning 0)
@@ -487,12 +497,6 @@ UNIT names the positions in the error message when there is none."
 (defvar grh-workbook--index-cache nil
   "Cons of a cache key and the value of `grh-workbook--index'.")
 
-(defun grh-workbook--number< (m n)
-  "Compare item numbers M and N, either of which may be nil."
-  (cond ((and m n) (condition-case nil (version< m n)
-                     (error (string< m n))))
-        (t (and m t))))
-
 (defun grh-workbook--scan-sheet (sheet chapter)
   "Scan SHEET (a base name) in chapter CHAPTER, as LaTeX would number it.
 Insert the sheet into the current buffer.  Return its labeled
@@ -504,6 +508,7 @@ and :statement (the body, or the title of a section)."
         (reset (make-hash-table :test #'equal))   ; counter -> per section?
         (value (make-hash-table :test #'equal))   ; counter -> value
         (chapter-prefixed nil)
+        (prefix (if (equal chapter "Overview") "Overview " (concat chapter ".")))
         (section 0)
         (file (concat sheet ".tex"))
         items)
@@ -541,7 +546,7 @@ and :statement (the body, or the title of a section)."
                 (forward-sexp)
                 (when (looking-at "[ \t]*\\\\label{\\([^}]+\\)}")
                   (push (list :label (match-string-no-properties 1)
-                              :number (format "%s.%d" chapter section)
+                              :number (format "%s%d" prefix section)
                               :file file
                               :kind "section"
                               :statement (buffer-substring-no-properties
@@ -551,7 +556,7 @@ and :statement (the body, or the title of a section)."
                  (name (gethash env counter))
                  (n (puthash name (1+ (gethash name value 0)) value))
                  (number (cond ((gethash name reset)
-                                (format "%s.%d.%d" chapter section n))
+                                (format "%s%d.%d" prefix section n))
                                ((member name chapter-prefixed)
                                 (format "%s.%d" chapter n))
                                (t (number-to-string n))))
@@ -559,7 +564,9 @@ and :statement (the body, or the title of a section)."
                         (search-forward (format "\\end{%s}" env) nil t)))
                  (label
                   (save-excursion
-                    (when (looking-at "\\[[^]\n]*\\]")
+                    (when (looking-at (rx "[" (* (or (not (any "[]"))
+                                                       (seq "[" (* (not (any "]"))) "]")))
+                                             "]"))
                       (goto-char (match-end 0)))
                     (when (if (member env '("equation" "multline"))
                               (re-search-forward "\\\\label{\\([^}]+\\)}" end t)
@@ -589,10 +596,12 @@ numbers come from chapters.tex."
                    (insert-file-contents chapters)
                    (let (sheets)
                      (while (re-search-forward
-                             "chapters@set{\\([^}]+__workbook\\)}{\\([0-9]+\\)}"
+                             "chapters@set{\\([^}]+__workbook\\)}{\\([^}]+\\)}"
                              nil t)
                        (push (cons (match-string 1) (match-string 2)) sheets))
-                     (nreverse sheets))))
+                     ;; The Overview has its own section numbers.
+                     (cons '("20261127T100000--overview__workbook" . "Overview")
+                           (nreverse sheets)))))
          (key (mapcar (lambda (f)
                         (file-attribute-modification-time (file-attributes f)))
                       (cons chapters
@@ -608,9 +617,6 @@ numbers come from chapters.tex."
         (dolist (item items)
           (puthash (cons (plist-get item :file) (plist-get item :label))
                    (plist-get item :number) numbers))
-        (setq items (sort items (lambda (a b)
-                                  (grh-workbook--number< (plist-get a :number)
-                                                         (plist-get b :number)))))
         (setq grh-workbook--index-cache (cons key (cons items numbers)))))
     (cdr grh-workbook--index-cache)))
 
@@ -654,29 +660,38 @@ prefixes.  Unknown targets become their labels."
          (if eq (format "(%s)" shown) shown)))
      text t t)))
 
+(defun grh-workbook--qualify-number (number)
+  "Recognize GRH solution blocks written before the merger."
+  (if (and number (string-match-p (rx bos (optional "S") digit) number))
+      (concat "GRH " number)
+    number))
+
 (defun grh-workbook--find (label &optional number)
   "Return the problem with LABEL, using NUMBER to choose among several.
 Ask when NUMBER does not settle it."
   (let ((matches (seq-filter (lambda (p) (equal (plist-get p :label) label))
                              (grh-workbook--problems))))
+    (setq number (grh-workbook--qualify-number number))
     (cond ((null matches) (user-error "No workbook problem labeled %s" label))
           ((null (cdr matches)) (car matches))
           ((seq-find (lambda (p) (equal (plist-get p :number) number)) matches))
           (t (grh-workbook-read-problem matches (format "Which %s? " label))))))
 
 (defun grh-workbook--tag (problem)
-  "Return the solution-block tag of PROBLEM, such as \"5.3.9 pr:foo\"."
+  "Return the solution-block tag of PROBLEM, such as \"GRH 5.3.9 pr:foo\"."
   (string-join (delq nil (list (plist-get problem :number)
                                (plist-get problem :label)))
                " "))
 
 (defun grh-workbook--clipboard-item (items)
   "Return the one of ITEMS suggested by the clipboard, or nil.
-Accepts a number such as 5.3.9, or a site URL ending in #LABEL."
+Accepts a number such as GRH 5.3.9, or a site URL ending in #LABEL."
   (require 'url-util)
   (when-let* ((text (ignore-errors (current-kill 0 t)))
               (text (string-trim (url-unhex-string text))))
-    (cond ((string-match-p "\\`[0-9]+\\(?:\\.[0-9]+\\)+\\'" text)
+    (cond ((string-match-p (rx bos (optional (+ upper) " ") (* upper)
+                              (+ digit) (+ "." (+ digit)) eos) text)
+           (setq text (grh-workbook--qualify-number text))
            (seq-find (lambda (p) (equal (plist-get p :number) text)) items))
           ((string-match "/\\([^/#]+__workbook\\)\\.html#\\([^ \t\n#]+\\)\\'"
                          text)
@@ -742,7 +757,7 @@ Return nil if point is not in such a block."
       (end-of-line)
       (when (re-search-backward
              (concat "\\\\begin{\\(problem\\|solution\\)}"
-                     "\\[\\(?:\\([0-9.]+\\) +\\)?\\(pr:[^]]+\\)\\]")
+                     "\\[\\(?:\\(\\(?:[A-Z]+ \\)?[A-Z]*[0-9.]+\\) +\\)?\\(pr:[^]]+\\)\\]")
              nil t)
         (let ((env (match-string-no-properties 1))
               (number (match-string-no-properties 2))
@@ -902,7 +917,7 @@ See `grh-workbook-grader-config' and `grh-workbook-grader-setup-hook'."
     (let ((pos (point)))
       (end-of-line)
       (when (re-search-backward
-             "\\\\begin{solution}\\[\\(?:\\([0-9.]+\\) +\\)?\\(pr:[^]]+\\)\\]"
+             "\\\\begin{solution}\\[\\(?:\\(\\(?:[A-Z]+ \\)?[A-Z]*[0-9.]+\\) +\\)?\\(pr:[^]]+\\)\\]"
              nil t)
         (let ((number (match-string-no-properties 1))
               (label (match-string-no-properties 2))

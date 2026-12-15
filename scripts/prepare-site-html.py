@@ -67,14 +67,14 @@ def main():
     parser.add_argument("pages", nargs="*", type=Path)
     args = parser.parse_args()
     config = json.loads(Path("config.json").read_text(encoding="utf-8"))
-    endpoint = config["modules"]["exercises"]["sync"]["endpoint"]
+    endpoint = config["modules"]["exercises"].get("sync", {}).get("endpoint")
     if endpoint:
         url = urlsplit(endpoint)
         endpoint = f"{url.scheme}://{url.netloc}"
     for page in args.pages or sorted(Path(".").rglob("*.html")):
         html = page.read_text(encoding="utf-8")
         output = html
-        if page == Path("index.html"):
+        if page.name in {"grh.html", "erh.html", "all.html"} and page.parent == Path("."):
             # Org puts the count opt-in on the paragraph and its Overview link.
             # Exercises has already emitted the progress attributes here.
             output = re.sub(r'(<(?:p|a)\b[^<>]*?) class="tex-site-exercises-index-link"',
