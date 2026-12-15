@@ -286,7 +286,9 @@ def check_goal(sheets, erh):
 
 def main():
     sheets = sorted(ROOT.glob("*__workbook.tex"))
-    erh = (ROOT / "20261214T000000--erh-workbook__guide.org").read_text(encoding="utf-8")
+    # Sheets citing OpenAI's Lean repository (ERH and abc goals) are checked against it.
+    erh = "".join((ROOT / name).read_text(encoding="utf-8") for name in
+                  ("20261214T000000--erh-workbook__guide.org", "20270101T000000--abc-workbook__guide.org"))
     ids = set(re.findall(r"^- \[\[file:(\d{8}T\d{6})--", erh, re.M))
     return (check_goal([p for p in sheets if p.name[:15] not in ids], False)
             | check_goal([p for p in sheets if p.name[:15] in ids], True))

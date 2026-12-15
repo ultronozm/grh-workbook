@@ -1,5 +1,9 @@
 # GRH and more via exercises
 
+## 16 December 2026.  Artin Part II and abc Part I
+
+ART 6–9 prove Theorem I from four statements deferred to later Parts.  A new goal, abc, following OpenAI's proof: ABC 1–3 deduce abc from a bound on separated lists of exceptional triples and state the two results from which it follows.
+
 ## 16 December 2026.  Leaner page headers
 
 The landing page now carries the site-wide text and links; the goal pages keep what is proved and one line of links (Map, PDF, Sources); a sheet's link up reads "contents".  The privacy statement has its own page, and the maps are titled GRH map and ERH map.
