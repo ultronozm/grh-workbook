@@ -26,8 +26,8 @@ CI compiles the sheets in file-name order and then recompiles each sheet that im
 
 ## Emacs
 
-Work through the workbook from a checkout with `tex-site-workbook.el`, from the `emacs/` directory of [tex-site](https://github.com/ultronozm/tex-site); see its [workbook guide](https://github.com/ultronozm/tex-site/blob/main/docs/workbook.md#work-through-a-workbook-in-emacs).  `M-x tex-site-workbook` lists the sheets in reading order.  In a TeX file of your own solutions, `tex-site-workbook-solutions-mode` inserts problem statements, jumps to the source of any labeled item, and sends solutions or questions to an agent-shell session in the checkout that referees them.  `emacs/grh-workbook.el` keeps the older setup and command names working.
+Work through the workbook from a checkout with `tex-site-workbook.el`, from the `emacs/` directory of [tex-site](https://github.com/ultronozm/tex-site); see its [workbook guide](https://github.com/ultronozm/tex-site/blob/main/docs/workbook.md#work-through-a-workbook-in-emacs).  `M-x tex-site-workbook` lists the sheets in reading order.  In a TeX file of your own solutions, `tex-site-workbook-solutions-mode` inserts problem statements, jumps to the source of any labeled item, and sends solutions or questions to an agent-shell session in the checkout that referees them.
 
 ## License
 
-The sheets and the index are licensed under the Creative Commons Attribution 4.0 International license (`LICENSE`).  `emacs/grh-workbook.el` is licensed under the GNU General Public License, version 3 or later.
+The sheets and the index are licensed under the Creative Commons Attribution 4.0 International license (`LICENSE`).
