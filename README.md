@@ -26,7 +26,7 @@ CI compiles the sheets in file-name order and then recompiles each sheet that im
 
 ## Emacs
 
-`emacs/grh-workbook.el` works through the workbook from a checkout.  `M-x grh-workbook` lists the sheets in reading order.  In a TeX file of your own solutions, `grh-workbook-solutions-mode` inserts problem statements, jumps to the source of any labeled item, and sends solutions or questions to an agent-shell session in the checkout that referees them.  See the file's Commentary for setup.
+Work through the workbook from a checkout with `tex-site-workbook.el`, from the `emacs/` directory of [tex-site](https://github.com/ultronozm/tex-site); see its [workbook guide](https://github.com/ultronozm/tex-site/blob/main/docs/workbook.md#work-through-a-workbook-in-emacs).  `M-x tex-site-workbook` lists the sheets in reading order.  In a TeX file of your own solutions, `tex-site-workbook-solutions-mode` inserts problem statements, jumps to the source of any labeled item, and sends solutions or questions to an agent-shell session in the checkout that referees them.  `emacs/grh-workbook.el` keeps the older setup and command names working.
 
 ## License
 
