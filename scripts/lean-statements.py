@@ -166,7 +166,7 @@ def inject(directory, sheets, rows):
             "href": f"{LEAN_BLOB}/grh/src/{quote(row['file'])}#L{row['line']}",
         }
         if row["match"] == "close":
-            link.update(mark="≈", markHref=f"#{REMARK_ID}", markLabel="How the Lean statement differs")
+            link.update(mark="≈", markHref=f"#{REMARK_ID}", markLabel="Related Lean statement; see the chapter's Lean remark")
             close_sheets.add(row["sheet"])
         by_sheet[row["sheet"]][row["label"]].append(link)
 

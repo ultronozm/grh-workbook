@@ -33,6 +33,12 @@
     const link = event.target.closest?.('a[href^="#"]');
     if (link && link.getAttribute("href") === location.hash) setTimeout(openFor);
   });
+  // The exercises client labels the "≈" beside a Lean link for screen
+  // readers; show the same label as a tooltip.
+  document.addEventListener("pointerover", event => {
+    const mark = event.target.closest?.("a.item-link-mark[aria-label]");
+    if (mark && !mark.title) mark.title = mark.getAttribute("aria-label");
+  });
   let printState = [];
   window.addEventListener("beforeprint", () => {
     printState = folded.map(d => d.open);

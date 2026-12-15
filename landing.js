@@ -20,8 +20,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function followAnchor() {
         if (location.hash === "#search") search?.querySelector("input").focus();
+        // The sync panel's Privacy link and old bookmarks lead to the privacy page.
+        if (/^#(?:outline-container-|text-)?privacy$/.test(location.hash)) {
+            location.replace("privacy.html" + location.search);
+            return;
+        }
         // Keep bookmarks to the former GRH index, including Org's containers.
-        if (/^#(?:outline-container-|text-)?(?:org[0-9a-f]{7}|sources|privacy)$/.test(location.hash)) {
+        if (/^#(?:outline-container-|text-)?(?:org[0-9a-f]{7}|sources)$/.test(location.hash)) {
             location.replace("grh.html" + location.search + location.hash);
         }
     }

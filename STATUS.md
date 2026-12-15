@@ -1,5 +1,9 @@
 # GRH and more via exercises
 
+## 16 December 2026.  Leaner page headers
+
+The landing page now carries the site-wide text and links; the goal pages keep what is proved and one line of links (Map, PDF, Sources); a sheet's link up reads "contents".  The privacy statement has its own page, and the maps are titled GRH map and ERH map.
+
 ## 16 December 2026.  Artin's holomorphy conjecture, Part I
 
 ART 1–5 deduce Artin's conjecture and Dedekind's conjecture from ERH and one sharp prime bound (Theorem I), following the Lean proof of Alpöge et al.; Theorem I itself is in preparation.

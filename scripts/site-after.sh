@@ -10,7 +10,7 @@ step() { echo "== $*"; "$@" || failed="$failed [$*]"; }
 # A fixed hash seed keeps the layout (edge routing) stable between builds.
 step env PYTHONHASHSEED=0 python3 scripts/make-flowchart.py
 step emacs -Q --batch -l "$TEX_SITE_ENGINE/tex2html.el" \
-     --eval '(progn (setq org-html-validation-link nil) (find-file "flowchart.org") (org-html-export-to-html))'
+     --eval '(progn (setq org-html-validation-link nil org-html-postamble nil) (find-file "flowchart.org") (org-html-export-to-html))'
 step env PYTHONHASHSEED=0 python3 scripts/make-erh-flowchart.py
 step emacs -Q --batch -l "$TEX_SITE_ENGINE/tex2html.el" \
      --eval '(progn (setq org-html-validation-link nil org-html-postamble nil) (find-file "erh-flowchart.org") (org-html-export-to-html))'
