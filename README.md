@@ -16,7 +16,7 @@ The publishing workflow in `.github/workflows/site.yml` uses [tex-site](https://
 
 CI compiles the sheets in file-name order and then recompiles each sheet that imports, via `xr`, a sheet compiled after it, so every cross-sheet reference resolves.
 
-`./preview-site.sh [--all] [--port 8000]` builds what the deploy branch would contain into `_site/` with the same engine, from `HEAD` plus uncommitted and new unignored files; for this prototype, set `TEX_SITE` to a checkout of tex-site’s `merged-site` branch.  Include new sheets in the Git index before updating chapters.
+`./preview-site.sh [--all] [--port 8000]` builds what the deploy branch would contain into `_site/` with the same engine, from `HEAD` plus uncommitted and new unignored files.  Include new sheets in the Git index before updating chapters.
 
 ## Emacs
 

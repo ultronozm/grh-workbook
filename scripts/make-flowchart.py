@@ -850,7 +850,7 @@ def render_text(text, by_id, pos, checks):
         tail = m.group(2) or ""
         if tail:
             checks.append((s, s.num + tail))
-        return s.num + tail
+        return s.num.removeprefix("GRH ") + tail
 
     text = re.sub(r"<([^>]*)>", many, text)
     def full(m):

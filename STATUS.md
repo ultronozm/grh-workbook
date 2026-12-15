@@ -1,8 +1,10 @@
 # GRH and more via exercises
 
-## 15 December 2026.  Local prototype of the joint site
+## 16 December 2026.  GRH and ERH on one site
 
-One landing page leads to the GRH and ERH guides, their maps and a catalogue of 258 sheets.  Sheet numbers now carry area codes.  The two tag registries retain their original bindings, and the merged workbook imports earlier ERH progress in the same browser.  The entries below use the numbering and links of their respective editions.
+GRH and ERH via exercises merged into one site, GRH and more via exercises: a landing page, goal pages, area labels (GRH, W, ERH, TEN, CMP), one tag registry; reader progress from the ERH site is imported automatically.
+
+The entries below use the numbering and links of their respective editions.
 
 ## GRH history
 

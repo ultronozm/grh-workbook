@@ -74,6 +74,14 @@ def main():
     for page in args.pages or sorted(Path(".").rglob("*.html")):
         html = page.read_text(encoding="utf-8")
         output = html
+        if page.parent == Path(".") and page.name.endswith("__workbook.html"):
+            chapter = re.search(r'<meta name="tex-site:chapter" content="([^"]+)"', html)
+            if chapter:
+                goal = "grh" if chapter[1].startswith("GRH ") or chapter[1] == "Overview" else "erh"
+                home = '<a href="." class="my-link">home</a>'
+                contents = f'<a href="{goal}.html" class="my-link">contents</a>'
+                if contents not in html:
+                    output = output.replace(home, home + "\n      " + contents, 1)
         if page.name in {"grh.html", "erh.html", "all.html"} and page.parent == Path("."):
             # Org puts the count opt-in on the paragraph and its Overview link.
             # Exercises has already emitted the progress attributes here.
