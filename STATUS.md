@@ -74,6 +74,7 @@ Five sheets that re-explained the Weyl gauge now recall Chapter 39's definition 
 
 #### 8 December 2026. Chapters 40-42 for a first reader; Chapter 8's purpose
 
+- 16 December 2026: Artin's holomorphy conjecture, Part I (ART 1–5): Artin's conjecture and Dedekind's conjecture from ERH and one sharp prime bound, following the Lean proof of Alpöge et al.; the bound itself is in preparation.
 - *Source forms, target forms and twists* now opens each section with its question.  It shows the parameter and the signs in a small table, spells out the discrete series type and its lowest \(K\)-type, defines principal and source forms with displays, and corrects the unramifiedness of a twist at a split pair.
 - *Theta lifts and the target lattice* starts from the Gaussian-sum model of a definite lift.  It makes the vacuum, the theta functional and the integral vacuum explicit, and adds problems on the interlacing of the weights and the level of a single lift.
 - *Theorem C and the main inequality* names its four inputs with their sources and defines the Gram determinant at \(\sigma\).  The deduction is one display, followed by a problem asking for the proof of the GRH theorem.
