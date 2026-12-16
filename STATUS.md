@@ -30,6 +30,14 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### 16 December 2026. abc, Parts II and III
+
+Seven new sheets (ABC 4–10) prove the auxiliary polynomial (Proposition V) and deduce the bound on separated lists (Theorem L) from it and the finite obstruction (Theorem O).  With Part I, the abc conjecture now follows on the site from Theorem O, whose proof is in preparation.  Fixes from independent solver passes on ABC 1–3 and ART 6–9.
+
+#### 16 December 2026. One site for several proofs
+
+The site is now "GRH and more via exercises": a landing page with one row per goal (GRH, ERH, Artin holomorphy, abc), the former ERH workbook moved in (old addresses redirect, reader progress is imported), and sheets labeled by area (GRH, ERH, TEN, CMP, ART, ABC).  New: Artin holomorphy, Parts I–II (ART 1–9), and abc, Part I (ABC 1–3).
+
 #### 11 December 2026. A revised seminar plan
 
 The nine-session plan on the flowchart page now gives each session one idea.  The fourth session explains why the chain has about \(\sqrt{x}\) lifts, and the last two sessions, which used to survey the inputs, now cover where the main amount comes from in Theorem C and how one twist is chosen for all powers.  Math in the plan now renders.
