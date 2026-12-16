@@ -1,0 +1,694 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[ab3-]{20270101T030000--the-proof-from-two-statements__workbook}
+\externaldocument[ab12-]{20270101T120000--central-translations-and-normal-forms__workbook}
+\externaldocument[ab13-]{20270101T130000--packets-of-jets__workbook}
+\externaldocument[ab14-]{20270101T140000--transports-between-lists-of-masks__workbook}
+\externaldocument[ab15-]{20270101T150000--one-list-of-inputs-for-all-labels__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20270101T110000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\OK}{\mathcal{O}_K}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\nrm}[1]{\lVert #1\rVert}
+\newcommand{\ii}{\sqrt{-1}}
+\newcommand{\Cdim}{C_{\mathrm{dim}}}
+\newcommand{\Cmask}{C_{\mathrm{mask}}}
+\newcommand{\Hmin}{H_{\min}}
+\newcommand{\bPhi}{\boldsymbol{\Phi}}
+\newcommand{\bomega}{\boldsymbol{\omega}}
+\newcommand{\Dec}{\mathcal{D}}
+\newcommand{\Good}{\mathcal{G}}
+\newcommand{\Mm}{\mathcal{M}}
+\setlength{\emergencystretch}{2em}
+
+\title{Transport data}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+From Chapter~\ref{ab3-chap}: the absolute values
+\(\lvert\cdot\rvert_v\), the weights \(n_v\) and the norms
+\(\nrm{S}_v\) (maximum over the entries), totally imaginary fields,
+unramified places of degree one and reductions
+(Section~\ref{ab3-sec:obstruction}), Fact~\ref{ab3-fact:gauss},
+Definition~\ref{ab3-def:certificate}, Theorem~\ref{ab3-thm:O},
+Theorem~\ref{ab3-thm:L-constants}, Example~\ref{ab3-eg:constants},
+and Problems~\ref{ab3-pr:many-labels} and~\ref{ab3-pr:integer}.
+Tensor products of finite-dimensional vector spaces and of linear maps
+\cite[Ch.~XVI, \S\S1--2]{La}.  For a
+linear map \(A\), \(\rk A\) is its rank, and for a subspace \(X'\) of a
+finite-dimensional space \(X\), \(\codim X':=\dim X-\dim X'\).
+
+\paragraph{Plan of ABC Parts~IV--VII.}
+Parts~IV--VII prove Theorem~\ref{ab3-thm:O}.  Part~IV deduces it from
+two propositions about one set of data over \(\Q\) and over \(\F_p\),
+the transport data of Definition~\ref{def:transport} \cite[\S8]{abc}.
+\begin{itemize}
+\item[A.] (Proposition~\ref{prop:A}.)  Data as in
+  Theorem~\ref{ab3-thm:O} give transport data: for each point and each
+  of \(n\) channels a matrix over \(\Q\), chosen before \(p\), and at
+  infinitely many primes \(p\) a space \(V\) over \(\F_p\) with linear
+  maps, among them decoders.
+\item[I.] (Proposition~\ref{prop:I}.)  Transport data whose heights
+  \(h_i\) are large compared with the logarithms of their dimensions
+  do not exist.
+\end{itemize}
+This chapter defines transport data (Section~\ref{sec:data}), shows
+how the decoders act on them (Section~\ref{sec:interact}), states the
+two propositions and deduces Theorem~\ref{ab3-thm:O} from them
+(Section~\ref{sec:proof}).  Chapters~\ref{ab12-chap}
+and~\ref{ab13-chap} construct the space \(V\), and
+Chapter~\ref{ab14-chap} gives the rules for the matrices over \(\Q\).
+Chapter~\ref{ab15-chap} proves Proposition~\ref{prop:A} from three
+statements that Part~IV does not prove:
+\begin{itemize}
+\item Lemma~\ref{ab15-lem:S} (sign matrices) and
+  Lemma~\ref{ab15-lem:D} (certificates give decoders), proved in ABC
+  Part~V (in preparation);
+\item Lemma~\ref{ab14-lem:X} (the matrices over \(\Q\) exist), proved
+  in ABC Part~VI (in preparation).
+\end{itemize}
+ABC Part~VII (in preparation) proves Proposition~\ref{prop:I}, by
+comparing the values of a geometric tensor functional
+(Definition~\ref{gt-def:gtf}) on tensors built from the probes and the
+transports, over \(K\) and over \(\F_p\).
+
+\section{The data}\label{sec:data}
+
+A certificate in Theorem~\ref{ab3-thm:O}(iii) is a matrix of
+polynomials of degree \(C_*TP\), which grows with \(p\), while the
+probes are chosen before \(p\).  This section defines data in which the
+certificates are replaced by linear maps between finite-dimensional
+spaces over \(\F_p\), together with matrices over \(\Q\) chosen before
+\(p\) \cite[Definition~8.1]{abc}.  As in Theorem~\ref{ab3-thm:O}(ii),
+and unlike \cite[Definition~8.1]{abc}, the last inequality of
+condition (d) of Definition~\ref{def:char-zero} uses the first probe
+alone at the infinite places.
+
+\begin{definition}\label{def:parameters}
+  A \emph{parameter list} is a tuple
+  \((b_0,\beta,\lambda,\zeta,\Cdim,\Cmask)\) of an integer \(b_0\ge2\)
+  and reals \(0<\beta,\lambda,\zeta\le1\) and \(\Cdim,\Cmask\ge1\).
+  For a parameter list, a real \(B\ge1\) and an integer \(n\ge1\) we
+  write \cite[(8.1)]{abc}
+  \[
+    J:=1000,\qquad \kappa:=\frac{10J}{\beta},\qquad
+    N:=\lceil e^{JnB}\rceil,
+  \]
+  \[
+    m_*:=\lceil e^{100nB}\rceil,\qquad
+    \Lambda:=1+\frac{64m_*}{\zeta}.
+  \]
+\end{definition}
+
+The integer \(m_*\) enters only through \(\Lambda\), which Part~VII uses
+through Problem~\ref{pr:separation}.
+
+\begin{example}\label{eg:parameters}
+  For \(n=B=1\): \(N=\lceil e^{1000}\rceil\approx1.97\cdot10^{434}\),
+  \(m_*=\lceil e^{100}\rceil\approx2.69\cdot10^{43}\),
+  \(\Lambda\approx1.72\cdot10^{45}/\zeta\) and \(\kappa=10^4/\beta\).
+\end{example}
+
+\begin{definition}\label{def:height}
+  For a matrix \(R\) over \(\Q\) and a place \(v_0\) of \(\Q\) write
+  \(\nrm{R}_{v_0}\) for the maximum of \(\lvert x\rvert_{v_0}\) over the
+  entries \(x\) of \(R\).  The \emph{height} of \(R\) is
+  \(h(R):=\sum_{v_0}\log^+\nrm{R}_{v_0}\), where \(v_0\) runs over the
+  places of \(\Q\) and \(\log^+t:=\max(0,\log t)\); only finitely many
+  terms are nonzero.
+\end{definition}
+
+\begin{definition}\label{def:char-zero}
+  Let a parameter list, \(B\) and \(n\) be given, with \(N\) and
+  \(\Lambda\) as in Definition~\ref{def:parameters}.  A
+  \emph{characteristic-zero part} consists of
+  \begin{itemize}
+  \item a totally imaginary number field \(K\) and integers
+    \(r,d,D\ge1\);
+  \item matrices \(S_{i,\ell}\in\Mat_{r\times d}(\OK)\) for
+    \(1\le i\le N\) and \(1\le\ell\le b_0\), the \emph{probes};
+  \item reals \(h_1,\dots,h_N>0\);
+  \item finite sets \(\Mm^-,\Mm^+\), the \emph{alphabets}, and maps
+    \(\mu^{\pm}\colon\{1,\dots,D\}\to\Mm^{\pm}\), the \emph{mask maps};
+  \item matrices \(R_{ij}\in\GL_D(\Q)\) for \(1\le i\le N\) and
+    \(1\le j\le n\), the \emph{transports};
+  \end{itemize}
+  such that the following conditions hold for all \(i\) and \(j\).
+  \begin{enumerate}
+  \item[(a)] Each \(S_{i,\ell}\) has rank \(d\), and the sets of indices
+    of the nonzero rows of \(S_{i,1},\dots,S_{i,b_0}\) are pairwise
+    disjoint.
+  \item[(b)] All elements of \(\Mm^-\) have the same number of
+    preimages under \(\mu^-\), and all elements of \(\Mm^+\) have the
+    same number of preimages under \(\mu^+\).
+  \item[(c)] \(\log(r/d)\le n\), \(\log\lvert\Mm^-\rvert\le B\) and
+    \(\log\lvert\Mm^+\rvert\le\Cmask B\).
+  \item[(d)] \(h_{i+1}\ge\Lambda h_i\) for \(i<N\), and
+    \[
+      \max_{\ell}\log\nrm{S_{i,\ell}}_v\le3h_i\quad(v\mid\infty),\qquad
+      \sum_{j=1}^nh(R_{ij})\le\tfrac14\zeta h_i,
+    \]
+    \[
+      \sum_{v\nmid\infty}n_v\min_{\ell}\log\nrm{S_{i,\ell}}_v
+      +\sum_{v\mid\infty}n_v\log\nrm{S_{i,1}}_v\le-\zeta h_i .
+    \]
+  \end{enumerate}
+\end{definition}
+
+The indices \(i\) are the \emph{labels} and the indices \(j\) the
+\emph{channels}.
+
+\begin{example}\label{eg:char-zero}
+  Let \(b_0=2\), and take \(K:=\Q(\ii)\), \(r:=2\), \(d:=D:=1\),
+  \(\Mm^-=\Mm^+:=\{1\}\), \(R_{ij}:=(1)\), a real \(h_1\ge1\),
+  \(h_i:=\Lambda^{i-1}h_1\),
+  \(S_{i,1}:=(1,0)^{\mathsf{T}}\) and
+  \(S_{i,2}:=(0,2^{m_i})^{\mathsf{T}}\) with
+  \(m_i:=\lfloor3h_i/\log2\rfloor\).  With \(h_i=TH_i\) these are the
+  probes of Problem~\ref{ab3-pr:many-labels}.  As there, only the place
+  above \(2\) contributes to the saving, which is
+  \(-m_i\log2\le-\zeta h_i\); so these data form a characteristic-zero
+  part for every parameter list with \(b_0=2\), every \(B\) and every
+  \(n\).
+\end{example}
+
+\begin{problem}\label{pr:height}
+  Let \(K\) be a number field and \(R\) a matrix over \(\Q\).  Show
+  that \(\sum_vn_v\log^+\nrm{R}_v=h(R)\), where \(v\) runs over the
+  places of \(K\).  Check that
+  \(R=\left(\begin{smallmatrix}1/2&3\\0&2\end{smallmatrix}\right)\) has
+  \(h(R)=\log6\).
+\end{problem}
+
+\begin{problem}\label{pr:separation}
+  For a characteristic-zero part and \(1\le i_*\le N\), show that
+  \[
+    \sum_{i<i_*}h_i\le\frac{h_{i_*}}{\Lambda-1}
+    =\frac{\zeta h_{i_*}}{64m_*}.
+  \]
+\end{problem}
+
+For the residue part we use block matrices.  For \(\F_p\)-spaces \(X\)
+and \(Y\), a linear map \(A\colon\F_p^D\otimes X\to\F_p^D\otimes Y\) has
+\emph{blocks} \(A[\alpha',\alpha]\colon X\to Y\)
+(\(1\le\alpha,\alpha'\le D\)), defined by
+\(A(e_{\alpha}\otimes u)=\sum_{\alpha'}e_{\alpha'}\otimes A[\alpha',\alpha]u\),
+where \(e_1,\dots,e_D\) is the standard basis of \(\F_p^D\).  For
+instance \((R\otimes I_X)[\alpha',\alpha]=R_{\alpha'\alpha}I_X\) for
+\(R\in\Mat_D(\F_p)\).
+
+\begin{definition}\label{def:discrepancy}
+  Let a characteristic-zero part be given, and let \(p\) be a prime.  Let
+  \(V\) be a finite-dimensional \(\F_p\)-space, \(b\ge1\) an integer and
+  \(\pi\colon V\to\F_p^b\) a linear map.  A \emph{section} of \(\pi\) is a
+  linear map \(\Phi\colon\F_p^b\to V\) with \(\pi\Phi=I_b\).  Given
+  sections \(\Phi^-_{\xi}\) for \(\xi\in\Mm^-\) and
+  \(\Phi^+_{ij,\omega}\) for \(1\le i\le N\), \(1\le j\le n\) and
+  \(\omega\in\Mm^+\), and matrices \(\bar{R}_{ij}\in\GL_D(\F_p)\), write
+  \(\bPhi^-\colon\F_p^D\otimes\F_p^b\to\F_p^D\otimes V\) for the map with
+  blocks \(\bPhi^-[\alpha,\alpha]:=\Phi^-_{\mu^-(\alpha)}\) and
+  \(\bPhi^-[\alpha',\alpha]:=0\) for \(\alpha'\ne\alpha\), and
+  \(\bPhi^+_{ij}\) for the map with blocks
+  \(\bPhi^+_{ij}[\alpha',\alpha']:=\Phi^+_{ij,\mu^+(\alpha')}\) and \(0\)
+  off the diagonal.
+  The \emph{discrepancy} is \cite[(8.4)]{abc}
+  \[
+    \Delta_{ij}:=(\bar{R}_{ij}\otimes I_V)\bPhi^-
+    -\bPhi^+_{ij}(\bar{R}_{ij}\otimes I_b)\colon
+    \F_p^D\otimes\F_p^b\to\F_p^D\otimes V .
+  \]
+  For \(\bomega=(\omega_1,\dots,\omega_n)\in(\Mm^+)^n\) write
+  \(\Good_{i,\bomega}\subseteq V^{\otimes n}\) for the span of the
+  tensors \(v_1\otimes\dots\otimes v_n\) for which at most \(\beta n\)
+  channels \(j\) have \(v_j\notin\im\Phi^+_{ij,\omega_j}\).
+\end{definition}
+
+\begin{definition}\label{def:residue}
+  Let a characteristic-zero part and a prime \(p\) be given.  A
+  \emph{residue part at \(p\)} consists of
+  \begin{itemize}
+  \item an unramified place of \(K\) of degree one above \(p\), such
+    that the entries of every \(R_{ij}\) have denominators prime to
+    \(p\), every reduction \(\bar{R}_{ij}\) modulo \(p\) lies in
+    \(\GL_D(\F_p)\), and every reduction \(\bar{S}_{i,\ell}\) has rank
+    \(d\);
+  \item a finite-dimensional \(\F_p\)-space \(V\), an integer \(b\ge1\)
+    and a linear map \(\pi\colon V\to\F_p^b\);
+  \item sections \(\Phi^-_{\xi}\) (\(\xi\in\Mm^-\)) and
+    \(\Phi^+_{ij,\omega}\) (\(1\le i\le N\), \(1\le j\le n\),
+    \(\omega\in\Mm^+\)) of \(\pi\);
+  \item for all \(i,j\), linear maps
+    \(\Delta'_{ij},\Delta''_{ij}\colon\F_p^D\otimes\F_p^b\to\F_p^D\otimes
+    V\) with \(\Delta_{ij}=\Delta'_{ij}+\Delta''_{ij}\), where
+    \(\Delta_{ij}\) is the discrepancy of
+    Definition~\ref{def:discrepancy}, formed with the reductions
+    \(\bar{R}_{ij}\);
+  \item for every \(i_*\in\{1,\dots,N\}\), the \emph{target}, and every
+    \(\bomega\in(\Mm^+)^n\), a linear map
+    \(\Dec_{\bomega}\colon V^{\otimes n}\otimes\F_p^r\to
+    (\F_p^b)^{\otimes n}\otimes\F_p^d\), the \emph{decoder} for the
+    target \(i_*\) (the notation does not show \(i_*\));
+  \end{itemize}
+  such that the following conditions hold.
+  \begin{enumerate}
+  \item[(a)] \(\dim V\le\Cdim b\).
+  \item[(b)] For every channel \(j\),
+    \(\codim\bigcap_{i=1}^N\ker\Delta'_{ij}\le e^{-\lambda B}Db\), and
+    \(\rk\Delta''_{ij}\le e^{-\kappa B}Db\) for every label \(i\)
+    \cite[(8.5)]{abc}.
+  \item[(c)] For every target \(i_*\), every \(\bomega\), all \(i,\ell\)
+    and every \(w\in\F_p^d\) \cite[(8.6)]{abc},
+    \[
+      \Dec_{\bomega}\bigl(v\otimes(\bar{S}_{i,1}-\bar{S}_{i,\ell})w\bigr)=0
+      \quad(v\in\Good_{i,\bomega}),
+    \]
+    \[
+      \Dec_{\bomega}(v\otimes\bar{S}_{i_*,1}w)=\pi^{\otimes n}(v)\otimes w
+      \quad(v\in\Good_{i_*,\bomega}).
+    \]
+  \end{enumerate}
+\end{definition}
+
+The simplest choice of \(V\) is \(\F_p^b\); the decoders are then
+certificates of degree \(0\), which in general do not exist.
+Chapter~\ref{ab13-chap} takes for \(V\) a space of linear functionals
+on polynomials, so that Part~V can build the decoders from certificates
+of positive degree.
+
+\begin{problem}\label{pr:degree-zero}
+  Let a characteristic-zero part, a prime \(p\) and a place as in the
+  first item of Definition~\ref{def:residue} be given, let \(b\ge1\),
+  and take \(V:=\F_p^b\), \(\pi:=I_b\) and all sections equal to
+  \(I_b\).  Show that \(\Delta_{ij}=0\) for all \(i,j\), and that for a
+  target \(i_*\) linear maps \(\Dec_{\bomega}\) satisfying (c) exist if
+  and only if there is \(\Gamma\in\Mat_{d\times r}(\F_p)\) with
+  \(\Gamma\bar{S}_{i,1}=\Gamma\bar{S}_{i,\ell}\) for all \(i,\ell\) and
+  \(\Gamma\bar{S}_{i_*,1}=I_d\), that is, a certificate for the target
+  \(i_*\) of degree \(0\) and of every radius, at any points \(z_i\)
+  (Definition~\ref{ab3-def:certificate}).  In Example~\ref{eg:char-zero}, show that there is no such
+  \(\Gamma\) when \(p\equiv1\pmod4\) and \(p>2^{m_2-m_1}\).
+\end{problem}
+
+\begin{definition}\label{def:transport}
+  Let a parameter list, \(B\) and \(n\) be given.  \emph{Transport
+    data} consist of a characteristic-zero part, an integer
+  \(e_0\ge0\), an infinite set \(\mathcal{P}\) of primes and, for each
+  \(p\in\mathcal{P}\), a residue part at \(p\) with
+  \(\dim V\le p^{e_0}\).
+\end{definition}
+
+\section{How the data interact}\label{sec:interact}
+
+ABC Part~VII (in preparation) applies the decoders to tensor
+products, over the channels, of vectors
+\((\bar{R}_{ij}\otimes I_V)\bPhi^-(z)\) with
+\(z\in\F_p^D\otimes\F_p^b\), and expands each factor as in
+Problem~\ref{pr:expansion}.  For which terms of the expansion does
+condition (c) of Definition~\ref{def:residue} give the value of the
+decoder, and why do the two bounds of condition (b) have different
+exponents \(\lambda\) and \(\kappa\)?  Problem~\ref{pr:decoded}
+answers the first question and Problem~\ref{pr:exponents} the second.
+Throughout this section a characteristic-zero part and a residue part
+at \(p\) are fixed.
+
+\begin{problem}\label{pr:blocks}
+  Show that the block \([\alpha',\alpha]\) of \(\Delta_{ij}\) is
+  \((\bar{R}_{ij})_{\alpha'\alpha}\bigl(\Phi^-_{\mu^-(\alpha)}-\Phi^+_{ij,\mu^+(\alpha')}\bigr)\),
+  and that \((I_D\otimes\pi)\Delta_{ij}=0\).
+\end{problem}
+
+Fix a label \(i\), a target \(i_*\), an index \(\ell\), rows
+\(\alpha'_1,\dots,\alpha'_n\) and columns \(\alpha_1,\dots,\alpha_n\)
+in \(\{1,\dots,D\}\), and write
+\(\bomega:=(\mu^+(\alpha'_1),\dots,\mu^+(\alpha'_n))\).  For each
+channel \(j\) write
+\[
+  A_j:=(\bar{R}_{ij})_{\alpha'_j\alpha_j}\Phi^-_{\mu^-(\alpha_j)},\qquad
+  B_j:=(\bar{R}_{ij})_{\alpha'_j\alpha_j}\Phi^+_{ij,\omega_j},\qquad
+  \Delta_j:=A_j-B_j,
+\]
+the blocks \([\alpha'_j,\alpha_j]\) of \((\bar{R}_{ij}\otimes I_V)\bPhi^-\), of
+\(\bPhi^+_{ij}(\bar{R}_{ij}\otimes I_b)\) and of \(\Delta_{ij}\), and
+\(A:=A_1\otimes\dots\otimes A_n\colon(\F_p^b)^{\otimes n}\to
+V^{\otimes n}\).  Part~VII applies \(\Dec_{\bomega}\) to the vectors
+\(A(u)\otimes Sw\), with \(u\in(\F_p^b)^{\otimes n}\),
+\(w\in\F_p^d\), and \(S=\bar{S}_{i,1}-\bar{S}_{i,\ell}\) or, for
+\(i=i_*\), \(S=\bar{S}_{i_*,1}\).
+
+\begin{problem}\label{pr:expansion}
+  For \(I\subseteq\{1,\dots,n\}\) write
+  \(A_I:=C_1\otimes\dots\otimes C_n\) with \(C_j:=\Delta_j\) for
+  \(j\in I\) and \(C_j:=B_j\) for \(j\notin I\).  Show that
+  \(A=\sum_IA_I\), and that the image of \(A_I\) lies in
+  \(\Good_{i,\bomega}\) when \(\lvert I\rvert\le\beta n\).
+\end{problem}
+
+\begin{problem}\label{pr:decoded}
+  Let \(\lvert I\rvert\le\beta n\).  Show that
+  \(\Dec_{\bomega}\bigl(A_I(u)\otimes(\bar{S}_{i,1}-\bar{S}_{i,\ell})w\bigr)=0\),
+  and that for \(i=i_*\)
+  \[
+    \Dec_{\bomega}\bigl(A_I(u)\otimes\bar{S}_{i_*,1}w\bigr)=
+    \begin{cases}
+      \prod_j(\bar{R}_{i_*j})_{\alpha'_j\alpha_j}\,u\otimes w,&I=\varnothing,\\
+      0,&I\ne\varnothing .
+    \end{cases}
+  \]
+  Deduce that if every \(\Delta_{i_*j}\) vanishes, then
+  \(\Dec_{\bomega}(A(u)\otimes\bar{S}_{i_*,1}w)
+  =\prod_j(\bar{R}_{i_*j})_{\alpha'_j\alpha_j}\,u\otimes w\)
+  \cite[\S8.1]{abc}.
+\end{problem}
+
+The terms \(A_I\) with \(\lvert I\rvert>\beta n\) are not decoded
+exactly.  For these \cite[\S8.1]{abc} writes
+\(\Delta_{ij}=\Delta'_{ij}+\Delta''_{ij}\) and expands again.  A
+product of \(n\) maps, of which \(u\) are of the form \(\Delta'_{ij}\)
+and \(v\) of the form \(\Delta''_{ij}\), with \(u+v>\beta n\), has a
+domain of dimension \((Db)^n\).  Condition (b) and
+Problem~\ref{pr:common-kernel} bound the rank of these products for
+all labels \(i\) together by \((Db)^ne^{-\lambda Bu}\); adding the
+ranks over the labels gives \((Db)^nNe^{-\kappa Bv}\).
+Problem~\ref{pr:exponents} shows that one of the two bounds is small.
+
+\begin{problem}\label{pr:common-kernel}
+  Let \(E_1,\dots,E_N\colon X\to Y\) be linear maps of
+  finite-dimensional spaces.  Show that the map
+  \(z\mapsto(E_iz)_{i=1}^N\) from \(X\) to \(Y^N\) has rank
+  \(\codim\bigcap_i\ker E_i\), which is at most \(\sum_i\rk E_i\).  For
+  \(X=Y=\F_p^6\), \(N=3\) and \(E_i\) the projection onto the
+  coordinates \(2i-1\) and \(2i\), check that each \(E_i\) has rank
+  \(2=\frac13\dim X\) and the map \(z\mapsto(E_iz)_{i=1}^3\) has rank
+  \(6\).
+\end{problem}
+
+\begin{problem}\label{pr:exponents}
+  Show that \(\kappa\beta=10J\) and \(N\le2e^{JnB}\).  Let \(u,v\ge0\)
+  be integers with \(u+v>\beta n\).  Show that \(u\ge\beta n/2\) or
+  \(v>\beta n/2\), that \(Ne^{-\kappa Bv}\le2e^{-4JnB}\) in the second
+  case, and that in either case
+  \[
+    e^{-\lambda Bu}\min\{1,Ne^{-\kappa Bv}\}\le e^{-\beta\lambda nB/2}.
+  \]
+\end{problem}
+
+\section{The two propositions}\label{sec:proof}
+
+Theorem~\ref{ab3-thm:O} chooses \(k\), and then \(N\), \(\Hmin\) and
+\(\Lambda\) from \(F\) and \(A_0\), before the field and the probes.  In
+which order are the constants of the two propositions chosen, and which
+of them may depend on the field and on the sizes of the matrices?
+Problem~\ref{pr:order} answers: none depends on the field, the points
+or the probes.
+
+The following is \cite[Proposition~8.2]{abc}.  ABC Part~VII (in
+preparation) proves it, for the transport data of
+Definition~\ref{def:transport}.
+
+\begin{proposition}[I, incompatibility]\label{prop:I}
+  Let \((b_0,\beta,\lambda,\zeta,\Cdim,\Cmask)\) be a parameter list.
+  There is a real \(B_0\ge1\) such that for every real \(B\ge B_0\) and
+  every integer \(n\ge1\) there is a real \(h_0\) for which no transport
+  data with this parameter list, \(B\) and \(n\) satisfy
+  \(h_1\ge h_0(1+\log(rD))\).
+\end{proposition}
+
+Proposition~\ref{prop:A} attaches to the point \(z_i\) the \(n\)
+integers \((\mathcal{A}z_i)_j\), for a matrix
+\(\mathcal{A}\in\Mat_{n\times f}(\Z)\) with entries \(\pm1\)
+(Definition~\ref{ab15-def:sign}).  Lemma~\ref{ab15-lem:S} provides
+\(\mathcal{A}\) when \(Q\ge\max(2,f)\) is a power of two and
+\(Q^2\mid n\); this is the reason for the conditions on \(Q\) and
+\(n\) below.  The
+following is \cite[Proposition~8.3]{abc} with the constants of
+\cite[(8.7), (8.8) and (8.10)]{abc}.  Chapter~\ref{ab15-chap} proves it
+and gives \(k_A(B)\) explicitly \cite[(8.9)]{abc}.
+
+\begin{proposition}[A, assembly]\label{prop:A}
+  Let \(s,b_0,T_0,C_*,\rho,\zeta\) be as in Theorem~\ref{ab3-thm:O}.
+  Define
+  \[
+    \gamma:=\min\Bigl\{1,\frac{10^{-4}}{4C_*}\Bigr\},\qquad
+    a:=\tfrac14\min\{1,\rho\gamma\},\qquad
+    \beta:=\frac{a}{4s^2},
+  \]
+  \[
+    \Cdim:=\Bigl(\frac{8s^2}{a}\Bigr)^{\binom{s+2}{3}},\qquad
+    \lambda:=\frac{1}{128s\binom{s+2}{3}},
+  \]
+  let \(\kappa=10^4/\beta\) as in Definition~\ref{def:parameters} and
+  \(r_0:=1+1/(8s)\), and let \(\Cmask\) be the least power \(r_0^{j}\),
+  with \(j\ge0\) an integer, such that \(r_0^j\lambda\ge\kappa+1\).
+  There is a real \(B_A\ge1\) such that for every real \(B\ge B_A\) there
+  is a real \(k_A(B)\) with the following property.  Let
+  \(k\ge k_A(B)\) be an integer, \(F\in\Z_{\ge1}\), \(A_0\ge1\) real,
+  \(Q\) a power of two with \(Q\ge\max(2,F)\), and \(n\ge\log A_0\) a
+  positive multiple of \(Q^2\); let \(N\) and \(\Lambda\) be as in
+  Definition~\ref{def:parameters}, and
+  \[
+    \Hmin:=k\max\Bigl\{1,\log F,L_+,\frac{\kappa B+\log2}{10s-3}\Bigr\},
+    \qquad L_+:=\frac{\Cmask B}{2\binom{s+2}{3}} .
+  \]
+  Suppose that a totally imaginary number field \(K\), an integer
+  \(1\le f\le F\), reals \(H_1,\dots,H_N\), points
+  \(z_1,\dots,z_N\in\Z^f\), reals \(c_0\), \(T_1\) and, for every
+  multiple \(T\ge T_1\) of \(T_0\), probes \(S_{i,\ell}\) satisfy
+  conditions (i)--(iii) of Theorem~\ref{ab3-thm:O} for these \(k\),
+  \(N\), \(\Hmin\) and \(\Lambda\).  Then
+  for every real \(h'\) there are transport data with the parameter list
+  \((b_0,\beta,\lambda,\zeta,\Cdim,\Cmask)\), \(B\) and \(n\), whose
+  field is \(K\), whose probes are those for some multiple \(T\ge T_1\)
+  of \(T_0\), with \(h_i=TH_i\), and with \(h_1\ge h'(1+\log(rD))\).
+\end{proposition}
+
+\begin{example}\label{eg:constants}
+  For \(s=2\) and \(C_*=\rho=1\): \(\binom{s+2}{3}=4\),
+  \(\gamma=1/40000\), \(a=1/160000\), \(\beta=1/2560000\),
+  \(\Cdim=5120000^4\approx6.87\cdot10^{26}\), \(\lambda=1/1024\),
+  \(\kappa=2.56\cdot10^{10}\), and \(\Cmask=(17/16)^{510}\approx
+  2.68\cdot10^{13}\), so that \(L_+\approx3.35\cdot10^{12}B\).
+\end{example}
+
+\begin{problem}\label{pr:channels}
+  Let \(F\in\Z_{\ge1}\) and \(A_0\ge1\), let \(Q\) be the least power
+  of two with \(Q\ge\max(2,F)\), and let \(n\) be the least positive
+  multiple of \(Q^2\) with \(n\ge\log A_0\).  Show that
+  \(n\le4\max(2,F)^2+\log A_0\), and that probes with \(r/d\le A_0\)
+  satisfy \(\log(r/d)\le n\).  For \(F=1\) and \(A_0=2\), check that
+  \(Q=2\) and \(n=4\).
+\end{problem}
+
+\begin{problem}\label{pr:order}
+  Let \(s,b_0,T_0,C_*,\rho,\zeta\) be as in Theorem~\ref{ab3-thm:O}.
+  Take \(B_A\) and the constants \(\beta\), \(\lambda\), \(\Cdim\),
+  \(\Cmask\) of Proposition~\ref{prop:A}, \(B_0\) as in
+  Proposition~\ref{prop:I} for the parameter list formed by \(b_0\),
+  \(\zeta\) and these four constants, \(B:=\max(B_A,B_0)\) and
+  \(k_0:=\max(1,k_A(B))\).  For an integer \(k\ge k_0\) and
+  \(F\in\Z_{\ge1}\), \(A_0\ge1\), take \(Q\) and \(n\) as in
+  Problem~\ref{pr:channels}, \(N\) and \(\Lambda\) as in
+  Definition~\ref{def:parameters}, and \(\Hmin\) as in
+  Proposition~\ref{prop:A}.  Show that \(N\ge2\), \(\Hmin>0\) and
+  \(\Lambda>1\), and that these three numbers depend only on
+  \(s,b_0,T_0,C_*,\rho,\zeta,k,F,A_0\).
+\end{problem}
+
+\begin{problem}\label{pr:proof}
+  With the choices of Problem~\ref{pr:order}, let \(h_0\) be given by
+  Proposition~\ref{prop:I} for \(B\) and \(n\).  Suppose that data
+  \(K\), \(f\), \(H_i\), \(z_i\), \(c_0\), \(T_1\) and probes as in
+  Theorem~\ref{ab3-thm:O} satisfy (i)--(iii) for these \(k\), \(N\),
+  \(\Hmin\) and \(\Lambda\).  Show that
+  Proposition~\ref{prop:A} with \(h':=h_0\) gives transport data that
+  Proposition~\ref{prop:I} excludes.
+\end{problem}
+
+Problems~\ref{pr:order} and~\ref{pr:proof} deduce
+Theorem~\ref{ab3-thm:O} from
+Propositions~\ref{prop:A} and~\ref{prop:I} \cite[end of \S12.2]{abc}.
+The number \(N\) that this proof supplies is \(\lceil e^{1000nB}\rceil\).
+
+\begin{problem}\label{pr:size-of-B}
+  Let \(b_0=2\), \(F=1\) and \(A_0=2\), so that
+  Problem~\ref{pr:channels} gives \(n=4\).  Using
+  Problem~\ref{ab3-pr:many-labels}, show that every
+  \(B\ge\max(B_A,B_0)\) satisfies \(e^{4000B}>C_*/\rho-1\).  Check
+  that for \(s=2^{2{,}000{,}000{,}000}\), \(C_*=s+4\) and
+  \(\rho=\delta/(400s)\) with \(\delta=1/2000\), the values that
+  Theorem~\ref{ab3-thm:L-constants} and Example~\ref{ab3-eg:constants}
+  take for \(\eta=1/2\) (there with \(b_0=3\)), this gives
+  \(B>6.93\cdot10^5\).
+\end{problem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ABC/Cost/Data.lean}{48}{\nolinkurl{Cost.Data}}
+  is the characteristic-zero part;
+  \leansrc{OAI/NumberTheory/ABC/Cost/Data.lean}{91}{\nolinkurl{Data.Residue}}
+  is the residue part at one prime, with the splitting
+  \leansrc{OAI/NumberTheory/ABC/Cost/TailSplit.lean}{32}{\nolinkurl{HasSplit}}
+  (a rank bound for the \(\Delta'_{ij}\) stacked over \(i\), equivalent
+  to (b) by Problem~\ref{pr:common-kernel}) and the decoders
+  \leansrc{OAI/NumberTheory/ABC/Decoder/Decode.lean}{27}{\nolinkurl{HasDecode}};
+  \leansrc{OAI/NumberTheory/ABC/Cost/Data.lean}{119}{\nolinkurl{Data.Decodable}}
+  asks for an exponent \(e\) and residue parts with
+  \(\dim V\le p^e\) at arbitrarily large \(p\), and
+  \leansrc{OAI/NumberTheory/ABC/Cost/Data.lean}{123}{\nolinkurl{Data.Tall}}
+  for \(h_0(1+\log r+\log d+\log D)\le h_i\) at every label.
+  Proposition~\ref{prop:I} is
+  \leansrc{OAI/NumberTheory/ABC/Cost/Data.lean}{129}{\nolinkurl{NoTransport}},
+  proved as
+  \leansrc{OAI/NumberTheory/ABC/Cost/Main.lean}{34}{\nolinkurl{no_transport}};
+  Proposition~\ref{prop:A} is
+  \leansrc{OAI/NumberTheory/ABC/Assembly/Spec.lean}{19}{\nolinkurl{Assembly.Spec}},
+  proved as
+  \leansrc{OAI/NumberTheory/ABC/Assembly/Reduction.lean}{25}{\nolinkurl{assembly}}.
+  The deduction of Problems~\ref{pr:order} and~\ref{pr:proof} is
+  \leansrc{OAI/NumberTheory/ABC/Assembly/Assemble.lean}{142}{\nolinkurl{obstruct}}.
+  The module documentation of
+  \leanfile{OAI/NumberTheory/ABC/Cost/Data.lean}{\nolinkurl{Cost/Data.lean}}
+  lists the departures: any number field; transports with integer
+  entries of absolute value at most \(\exp(\zeta h_i/(4n))\) and nonzero
+  determinant, in place of the height bound (field
+  \leansrc{OAI/NumberTheory/ABC/Cost/Data.lean}{74}{\nolinkurl{small}});
+  any ring map \(\OK\to\F_p\); the rank of the reduced probes derived
+  rather than assumed.  The saving
+  \leansrc{OAI/NumberTheory/ABC/Probes.lean}{68}{\nolinkurl{LooseProbeData.Saves}}
+  allows any probe at every place, the infinite places included, as
+  \cite[Definition~8.1]{abc} does.  The constants are powers of one
+  \leansrc{OAI/NumberTheory/ABC/Scale.lean}{20}{\nolinkurl{Scale}}
+  \(S\ge10^{10}\): \(B=S^{200}\), \(\beta=S^{-10}\), \(\lambda=S^{-5}\),
+  \(\kappa=S^{11}\) (at least \(10^4/\beta\)) and \(\Cmask=S^{20}\); the
+  dimension bound (a) is replaced by \(\dim V\le e^{S^5}b\).
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Definitions~\ref{def:char-zero}, \ref{def:residue}
+and~\ref{def:transport} and Propositions~\ref{prop:I}
+and~\ref{prop:A}.  Attempt these problems without consulting the
+chapter.
+
+\begin{problem}\label{pr:back-transport-constants}
+  \emph{Reconstruct.}  Outline the proof of Theorem~\ref{ab3-thm:O}
+  from Propositions~\ref{prop:A} and~\ref{prop:I}.  In which order are
+  \(B\), \(k\), \(Q\), \(n\), \(N\), \(\Lambda\), \(\Hmin\), the field,
+  the probes, \(T\) and \(p\) chosen, and which of these choices does
+  each proposition constrain?  You may look up the statements of
+  Propositions~\ref{prop:A} and~\ref{prop:I}.
+\end{problem}
+
+\begin{problem}\label{pr:back-stacked-labels}
+  \emph{Why this way?}  Suppose that condition (b) of
+  Definition~\ref{def:residue} asked only
+  \(\rk\Delta'_{ij}\le e^{-\lambda B}Db\) for each \(i\) and \(j\).
+  For a product of \(n\) maps of which \(u\) are of the form
+  \(\Delta'_{ij}\), adding the ranks over the \(N\) labels then gives
+  the bound \((Db)^nNe^{-\lambda Bu}\); show that it exceeds \((Db)^n\)
+  for every \(u\le n\).  Show also that if \(\kappa\) were replaced by
+  a real \(\kappa'\) with \(\kappa'\beta<2J\), then for
+  \(v:=\lfloor\beta n/2\rfloor+1\) the bound \(Ne^{-\kappa'Bv}\) would
+  tend to infinity with \(n\).
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:data}}
+\begin{description}
+\item[\ref{pr:height}] For \(x\in\Q\) and \(v\) above \(v_0\),
+  \(\lvert x\rvert_v=\lvert x\rvert_{v_0}\); then sum the weights over
+  the places above \(v_0\), as in Problem~\ref{ab3-pr:integer}.
+\item[\ref{pr:separation}] Bound \(h_i\) by
+  \(\Lambda^{i-i_*}h_{i_*}\) and sum a geometric series.
+\item[\ref{pr:degree-zero}] For the equivalence, extend \(\Gamma\) by
+  the identity on \((\F_p^b)^{\otimes n}\); conversely, restrict a
+  decoder to \(v_0\otimes\F_p^r\) for one nonzero \(v_0\) and compose
+  with a linear form equal to \(1\) at \(v_0\).  In the example, the
+  conditions at the labels \(1\) and \(2\) give two linear equations
+  for the two entries of \(\Gamma\).
+\end{description}
+
+\subsection*{\S\ref{sec:interact}}
+\begin{description}
+\item[\ref{pr:blocks}] Compute the blocks of the two products, using
+  that \(\bPhi^-\) and \(\bPhi^+_{ij}\) are block diagonal; then apply
+  \(\pi\) to both sections.
+\item[\ref{pr:expansion}] Expand by multilinearity; \(B_j\) has image
+  in \(\im\Phi^+_{ij,\omega_j}\).
+\item[\ref{pr:decoded}] Condition (c) of Definition~\ref{def:residue}
+  and Problem~\ref{pr:expansion}; for the target, \(\pi\Delta_j=0\) by
+  Problem~\ref{pr:blocks}.
+\item[\ref{pr:common-kernel}] The kernel of the map
+  \(z\mapsto(E_iz)_i\) is
+  \(\bigcap_i\ker E_i\), and
+  \(\codim(X'\cap X'')\le\codim X'+\codim X''\).
+\item[\ref{pr:exponents}] \(\lceil t\rceil\le2t\) for \(t\ge1\).  In
+  the second case compare \(4JnB-\log2\) with \(\beta\lambda nB/2\).
+\end{description}
+
+\subsection*{\S\ref{sec:proof}}
+\begin{description}
+\item[\ref{pr:channels}] The least power of two at least \(m\) is less
+  than \(2m\); the least positive multiple of \(Q^2\) at least
+  \(\log A_0\) is less than \(Q^2+\log A_0\) or equal to \(Q^2\).
+\item[\ref{pr:order}] Read each choice off the statements in the order
+  given.
+\item[\ref{pr:proof}] Check the hypotheses of
+  Proposition~\ref{prop:A} one by one; its transport data have the
+  parameter list, \(B\) and \(n\) for which \(h_0\) was chosen.
+\item[\ref{pr:size-of-B}] Problem~\ref{ab3-pr:many-labels} applies to
+  every \(N\) for which the conclusion of Theorem~\ref{ab3-thm:O} holds;
+  bound \(\lceil e^{4000B}\rceil\) by \(e^{4000B}+1\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-transport-constants}] Start from the constants of
+  Theorem~\ref{ab3-thm:O}; let the two propositions fix \(B\), then
+  \(k\); let \(F\) and \(A_0\) fix the channels and then \(N\),
+  \(\Lambda\) and \(\Hmin\); only then take the data, and let
+  Proposition~\ref{prop:A} choose \(T\) and the primes.
+\item[\ref{pr:back-stacked-labels}] Compare \(\log N\ge JnB\) with
+  \(\lambda Bn\); for the second part use
+  \(v\le\beta n/2+1\).
+\end{description}
+
+\begin{thebibliography}{OL}
+\bibitem[abc]{abc} OpenAI, \emph{The abc conjecture}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[La]{La} S.~Lang, \emph{Algebra}, rev.\ 3rd ed., Grad.\ Texts in Math.\ 211, Springer, 2002.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [abc], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}
