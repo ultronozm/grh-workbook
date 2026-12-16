@@ -1,0 +1,548 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[ab2-]{20270101T020000--witt-vectors-and-jets__workbook}
+\externaldocument[ab3-]{20270101T030000--the-proof-from-two-statements__workbook}
+\externaldocument[ab5-]{20270101T050000--energy-and-the-translation-of-a-power__workbook}
+\externaldocument[ab6-]{20270101T060000--counting-the-conditions__workbook}
+\externaldocument[ab7-]{20270101T070000--a-zero-estimate-in-the-base-slots__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20270101T040000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Fpb}{\overline{\mathbb{F}}_p}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\ind}{\operatorname{ind}}
+\setlength{\emergencystretch}{2em}
+
+\title{The auxiliary polynomial from three lemmas}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+From Chapter~\ref{ab3-chap}: coordinate systems
+(Definition~\ref{ab3-def:system}), the \(e\)th power substitution
+(Definition~\ref{ab3-def:power}), Problem~\ref{ab3-pr:power} and
+Proposition~\ref{ab3-prop:V}.  From Chapter~\ref{ab2-chap}: scalar
+polynomials and their weighted degree (Definition~\ref{ab2-def:scalar}),
+ring polynomials and composites (Definition~\ref{ab2-def:ring-poly}),
+translates and the index (Definition~\ref{ab2-def:jet}), the invariant
+derivative and Problem~\ref{ab2-pr:derivative},
+Proposition~\ref{ab2-prop:units}, Problems~\ref{ab2-pr:homogeneous}
+and~\ref{ab2-pr:length-two}, and Theorem~\ref{ab2-thm:degree}.
+
+\section{The plan}\label{sec:plan}
+
+ABC Part~II proves Proposition~\ref{ab3-prop:V}, with ``sufficiently
+large'' meaning \(\delta\log s\ge12+8n_0\) (Theorem~\ref{thm:V}).  This
+chapter deduces it from four statements, which later chapters prove.
+Lemma~\ref{lem:C} (Chapter~\ref{ab6-chap}) gives a nonzero polynomial
+\(\varphi_0\) that satisfies, in every system of a given set
+\(\mathcal{S}\), conditions slightly stronger than (i), and than (ii)
+with \(Z'=1\) and \(\Delta=0\).  Lemma~\ref{lem:T}
+(Chapter~\ref{ab5-chap}) bounds the loss of divisibility by \(G_0\) when
+the power \(G^e\) is translated by an increment of weight \(r\).
+Lemma~\ref{lem:Z} (Chapter~\ref{ab7-chap}) bounds the number of bases
+of the points at which a polynomial in one Witt variable has high index.
+Proposition~\ref{prop:E} (Chapter~\ref{ab5-chap}) says that composition
+with ring polynomials does not raise a second weight on the slots, the
+energy.
+
+Proposition~\ref{ab3-prop:V} asks for one polynomial that is nonzero at
+a prescribed point and satisfies (i) and (ii) in each system of
+\(\mathcal{S}\).  Lemma~\ref{lem:C} gives the conditions in all systems
+at once, but its polynomial may vanish at the point.  How is a
+polynomial nonzero at the point obtained without losing much of the
+conditions?  Section~\ref{sec:nonzero} takes a derivative of
+\(\varphi_0\) of small weight, which Lemma~\ref{lem:Z} makes nonzero
+at all but a number of the points bounded independently of \(p\), and
+Section~\ref{sec:cost} bounds its cost by Lemma~\ref{lem:T}.
+
+Throughout, \(p\) is a prime, \(s\ge1\) an integer, \(P:=p^{s-1}\) and
+\(W:=W_s(\Fpb)\); polynomials have coefficients in \(\Fpb\).  We fix
+\(0<\delta<1/100\) and integers \(n_0\ge1\) and \(T_0\ge s^6\), and write
+\(D_0:=T_0P\) and \(\rho:=\delta/(400s)\).  As in
+Section~\ref{ab3-sec:aux}, \(X_1,X_2\) are the two Witt variables of
+\(W^2\), and slot \(j\) of a coordinate \(X\) is written \(X_j\) only for
+\(j=0\).  If \(\psi\) is a polynomial in the slots of \(m\) Witt variables and
+\(F_1,\dots,F_m\) are Witt vectors whose slots are polynomials,
+\(\psi(F_1,\dots,F_m)\) is obtained by substituting slot \(j\) of
+\(F_i\) for slot \(j\) of the \(i\)th variable; if the \(F_i\) are ring
+polynomials evaluated at Witt variables, it is the composite of
+Definition~\ref{ab2-def:ring-poly}.
+
+\begin{definition}\label{def:power-order}
+  Let \(G\) be a Witt variable.  For a polynomial \(\chi\) in finitely
+  many indeterminates, among them the base \(G_0\), the
+  \emph{\(G_0\)-order} \(\ord_{G_0}\chi\) is the largest integer
+  \(m\ge0\) such that \(G_0^m\) divides \(\chi\), and
+  \(\ord_{G_0}0:=+\infty\).  Let \(\psi\) be a polynomial in the slots
+  of Witt variables \(X,Y\), let \(e\ge1\) be an integer and
+  \(r\ge0\) real, and let \(Z'\) and \(\Delta\) be Witt variables, such
+  that \(G,Z',\Delta,Y\) are independent.  The \emph{power
+    order} of \(\psi\) is
+  \[
+    \ord_e(\psi):=\ord_{G_0}\psi(G^e,Y).
+  \]
+  Write \(\psi(G^eZ'+\Delta,Y)\) as a polynomial in the slots
+  of \(\Delta\) whose coefficients are polynomials in the slots of
+  \(G,Z',Y\).  Then the \emph{power order through weight \(r\)},
+  \(\ord_e(\psi;r)\), is the least \(G_0\)-order of the coefficients of
+  its monomials of weight at most \(r\).
+\end{definition}
+
+The polynomial \(\psi(G^eZ'+\Delta,Y)\) is the \(e\)th power substitution
+of Definition~\ref{ab3-def:power}.  Orders are integers or \(+\infty\),
+so an order is at least a real number \(x\) if and only if it is at least
+\(\lceil x\rceil\).  In this notation Proposition~\ref{ab3-prop:V} asks,
+for each point \(t\) that remains in the list \(\mathcal{Z}\) after the
+removal of at most \(Z_{\mathrm{bad}}\) points, and each positive
+multiple \(T\) of \(T_0\), with \(D:=TP\), for a scalar polynomial
+\(\varphi_*\) on \(W^2\) of weighted degree at most \(D\) with
+\(\varphi_*(t)\ne0\) such that, for every system of \(\mathcal{S}\), the
+polynomial \(\psi_*\) obtained by writing \(\varphi_*\) in the system
+satisfies:
+\begin{enumerate}
+\item[(i)] every monomial of \(\psi_*\) has \(X\)-degree at least
+  \((1/2-\delta)D\);
+\item[(ii)] \(\ord_e(\psi_*;\rho D)\ge((e-1)/2-2\delta e)D\) for every
+  integer \(e\ge1\).
+\end{enumerate}
+
+\begin{problem}\label{pr:order-example}
+  Let \(p=3\), \(s=2\), and let \(\psi\) be the slot of weight \(3\) of
+  \(X\), as a polynomial in the slots of \(X\) and \(Y\).  Show that
+  \(\ord_2(\psi)=3\), that \(\psi(G^2Z'+\Delta,Y)\) is
+  \[
+    G_0^6Z'_1+2G_0^4Z_0'^{\,2}\Delta_0+2G_0^3G_1Z_0'^{\,3}
+    +2G_0^2Z'_0\Delta_0^2+\Delta_1,
+  \]
+  and that \(\ord_2(\psi;r)=3,3,2,0\) for \(r=0,1,2,3\).
+\end{problem}
+
+\begin{problem}\label{pr:products}
+  Let \(\psi,\psi'\) be polynomials in the slots of \(X,Y\)
+  and \(e\ge1\).  Show that
+  \(\ord_e(\psi\psi')=\ord_e(\psi)+\ord_e(\psi')\).  Show that if every
+  monomial of \(\psi\) and of \(\psi'\) has \(X\)-degree at least \(a\)
+  and \(a'\), respectively, then every monomial of \(\psi\psi'\) has
+  \(X\)-degree at least \(a+a'\).
+\end{problem}
+
+The following is \cite[Lemma~3.2]{abc} with the first paragraph of the
+proof of \cite[Proposition~3.1]{abc}, with \(\varphi_0\) homogeneous and
+the size of \(s\) explicit.  Chapter~\ref{ab6-chap} proves it.  That
+proof uses only \(\delta\log s\ge5\sqrt{n_0}\), and
+Problem~\ref{pr:constants} below only \(\delta\log s\ge20\); the
+hypothesis \(\delta\log s\ge12+8n_0\) implies both.
+
+\begin{lemma}[C, count]\label{lem:C}
+  Let \(s\ge2\) with \(\delta\log s\ge12+8n_0\), and let \(\mathcal{S}\)
+  be a set of at most \(n_0\) coordinate systems.  There is a nonzero
+  scalar polynomial \(\varphi_0\) on \(W^2\), each of whose monomials has
+  weight \(D_0\), such that \(\varphi_0\) written in each system of
+  \(\mathcal{S}\), a polynomial \(\psi_0\) in the slots of \(X\) and
+  \(Y\), satisfies:
+  \begin{enumerate}
+  \item[(a)] every monomial of \(\psi_0\) has \(X\)-degree at least
+    \((1/2-\delta/4)D_0\);
+  \item[(b)] \(\ord_e(\psi_0)\ge((e-1)/2-\delta e)D_0\) for every integer
+    \(e\ge1\).
+  \end{enumerate}
+\end{lemma}
+
+The following is \cite[Lemma~3.3]{abc}, applied to each weight at most
+\(r\).  Chapter~\ref{ab5-chap} proves it.
+
+\begin{lemma}[T, translation of a power]\label{lem:T}
+  Let \(e\ge1\) be an integer with \(p\nmid e\), and let \(\psi\) be a
+  polynomial in the slots of \(X,Y\).  Then for every real
+  \(r\ge0\)
+  \[
+    \ord_e(\psi;r)\ge\ord_e(\psi)-(e+s-1)r .
+  \]
+\end{lemma}
+
+The following is \cite[Lemma~3.4]{abc} for one Witt variable, with its
+recursion \cite[(3.3)]{abc} and with \(\kappa,\tau\) for its \(A\),
+\(\delta\).  Chapter~\ref{ab7-chap} proves it.
+
+\begin{lemma}[Z, zero estimate]\label{lem:Z}
+  Let \(\kappa,\tau>0\) be reals.  Write \(\kappa_s:=\kappa\),
+  \(\tau_s:=\tau\) and, for \(s\ge j\ge2\),
+  \[
+    \kappa_{j-1}:=\lceil4/\tau_j\rceil\,(1+\lfloor\kappa_j\rfloor)\,\kappa_j,
+    \qquad\tau_{j-1}:=1 .
+  \]
+  There is a real number \(p_1=p_1(s,\kappa,\tau)\) such that for every
+  prime \(p>p_1\) and every nonzero scalar polynomial \(g\) on \(W^1\)
+  of weighted degree at most \(\kappa P\), the points \(z\in W\) with
+  \(\ind_zg\ge\tau P\) have at most \(\lfloor\kappa_1/\tau_1\rfloor\)
+  distinct bases.
+\end{lemma}
+
+The \emph{energy} of slot \(j\) of a Witt variable is \(jp^j\)
+(Definition~\ref{ab5-def:energy}); the
+energy of a monomial in the slots of Witt variables is the sum of the
+energies of its factors, with multiplicity; and a polynomial has
+\emph{energy at most \(L\)} if every monomial with nonzero coefficient in
+it has energy at most \(L\).  The following is the energy assertion of
+\cite[Lemma~2.2]{abc}.  Chapter~\ref{ab5-chap} proves it.
+
+\begin{proposition}[E, energy under substitution]\label{prop:E}
+  Let \(A\) be a ring in which \(p=0\), let \(g\) be a scalar polynomial
+  on \(W^{f'}\) over \(A\) of energy at most \(L\), and let
+  \(U=(U_1,\dots,U_{f'})\) be ring polynomials in \(f\) Witt variables
+  over \(A\).  Then \(g\circ U\) has energy at most \(L\).
+\end{proposition}
+
+Since \(p^j\le jp^j\le(s-1)p^j\) for \(1\le j<s\), a polynomial of
+weighted degree at most \(D\) has energy at most \((s-1)D\), and a
+monomial of energy at most \(L\) has weight at most \(L\) in the slots of
+index at least \(1\).
+
+\section{A derivative that does not vanish at the point}\label{sec:nonzero}
+
+Let \(s\ge2\) with \(\delta\log s\ge12+8n_0\), let \(\mathcal{S}\) be a
+set of at most \(n_0\) coordinate systems, and let \(\varphi_0\) be as in
+Lemma~\ref{lem:C}.  Let \(\mathcal{Z}\) be a finite list of points
+\((x_1,x_2)\in W^2\) with \(x_2\) a unit and the bases of the quotients
+\(x_1/x_2\) pairwise distinct, as in Proposition~\ref{ab3-prop:V}
+(which writes \((x,y)\) for the points; here \(y\) is a unit chosen
+below).
+Write \(Z_{\mathrm{bad}}:=\lfloor\kappa_1/\tau_1\rfloor\) for
+\(\kappa:=T_0\) and \(\tau:=\rho T_0\) in Lemma~\ref{lem:Z}, and suppose
+\(p>p_1(s,T_0,\rho T_0)\).  The polynomial \(\varphi_0\) may vanish at
+the points of \(\mathcal{Z}\).  Is there, for all but at most
+\(Z_{\mathrm{bad}}\) points \((x_1,x_2)\) of \(\mathcal{Z}\), an
+invariant derivative \(\partial\) of \(\varphi_0\) of weight less than
+\(\rho D_0\) and a unit \(\lambda\) with
+\((\partial\varphi_0)(\lambda x_1,\lambda x_2)\ne0\)?
+Problems~\ref{pr:unit}--\ref{pr:derivative} answer yes.  The scaling by
+\(\lambda\), which depends on the point, moves every point to one with
+the same second coordinate, so that
+Lemma~\ref{lem:Z}, which concerns one Witt variable, applies.
+
+For a scalar polynomial \(\varphi\) on \(W^2\) and \(y\in W\), write
+\(\varphi(\cdot,y)\) for the scalar polynomial on \(W^1\), in the slots
+of \(X_1\), obtained by substituting the slots of \(y\) for those of
+\(X_2\).  A polynomial over an infinite field in indeterminates
+\(t_1,\ldots,t_n\) that vanishes at every point with \(t_1\ne0\) is
+zero: its product with \(t_1\) vanishes everywhere, and a polynomial
+vanishing everywhere is zero, by induction on \(n\).
+
+\begin{problem}\label{pr:unit}
+  Show that there is a unit \(y\in W\) such that
+  \(\varphi_0(\cdot,y)\ne0\).
+\end{problem}
+
+Fix such a \(y\).  For a point \((x_1,x_2)\) of
+\(\mathcal{Z}\) write \(\lambda:=y\,x_2^{-1}\), a unit that depends on
+the point.
+
+\begin{problem}\label{pr:remove}
+  Show that the bases of the \(\lambda x_1\), for \((x_1,x_2)\) in
+  \(\mathcal{Z}\), are pairwise distinct.  Deduce that at most
+  \(Z_{\mathrm{bad}}\) points of \(\mathcal{Z}\) satisfy
+  \(\ind_{\lambda x_1}\varphi_0(\cdot,y)\ge\rho D_0\).
+\end{problem}
+
+Remove these points from \(\mathcal{Z}\).  For a monomial
+\(\Delta^{\alpha}\) in the slots of a Witt variable \(\Delta\), write
+\(\partial_1^{[\alpha]}\varphi_0\) for the coefficient of
+\(\Delta^{\alpha}\) in \(\varphi_0(X_1+\Delta,X_2)\); it is the invariant
+derivative of \(\varphi_0\) for the monomial \(\Delta^{\alpha}\) in the
+slots of the increment of \(X_1\).
+
+\begin{problem}\label{pr:derivative}
+  Let \((x_1,x_2)\) be a remaining point.  Show that there is a monomial
+  \(\Delta^{\alpha}\) of weight \(r<\rho D_0\) with
+  \((\partial_1^{[\alpha]}\varphi_0)(\lambda x_1,y)\ne0\).  Show that
+  \(\varphi_1:=(\partial_1^{[\alpha]}\varphi_0)(\lambda X_1,\lambda X_2)\)
+  satisfies \(\varphi_1(x_1,x_2)\ne0\) and
+  \(\deg\varphi_1\le D_0-r\).
+\end{problem}
+
+\section{What the derivative costs}\label{sec:cost}
+
+Fix a remaining point \((x_1,x_2)\), with \(\lambda\), \(\alpha\), \(r\)
+and \(\varphi_1\) as in Problem~\ref{pr:derivative}, and a system
+\(\gamma\in\mathcal{S}\) with coordinates \(X,Y\).  Write \(\psi_0\) and
+\(\psi_1\) for \(\varphi_0\) and \(\varphi_1\) written in \(\gamma\).
+Lemma~\ref{lem:C} bounds the \(X\)-degrees of the monomials of
+\(\psi_0\) and its power orders from below.  By how much can these bounds
+drop for \(\psi_1\)?  Problems~\ref{pr:formula}--\ref{pr:order-loss}
+answer: by at most \(r\) for the \(X\)-degrees, and by at most
+\((e+s-1)r\) for \(\ord_e\) when \(p\nmid e\).
+
+\begin{problem}\label{pr:formula}
+  Let \((\gamma_{11},\gamma_{21})^{\mathsf{T}}\) be the first column of
+  \(\gamma\).  Show that \(\psi_1\) is the coefficient of
+  \(\Delta^{\alpha}\) in
+  \(\psi_0(\lambda X+\gamma_{11}\Delta,\,\lambda Y+\gamma_{21}\Delta)\).
+\end{problem}
+
+\begin{problem}\label{pr:x-loss}
+  Show that every monomial of \(\psi_1\) has \(X\)-degree at least
+  \((1/2-\delta/4)D_0-r\).
+\end{problem}
+
+\begin{problem}\label{pr:order-loss}
+  Let \(e\ge1\) with \(p\nmid e\).  Show that
+  \(\ord_e(\psi_1)\ge\ord_e(\psi_0)-(e+s-1)r\), and hence
+  \(\ord_e(\psi_1)\ge((e-1)/2-\delta e)D_0-(e+s-1)r\).
+\end{problem}
+
+\section{Powers, and the exponents divisible by \texorpdfstring{\(p\)}{p}}\label{sec:powers}
+
+Let \(T\) be a positive multiple of \(T_0\) and \(D:=TP\).  Condition
+(ii) is asked through weight \(\rho D\) and for every \(e\ge1\),
+including the multiples of \(p\).  Keep \((x_1,x_2)\) and \(\gamma\) as in
+Section~\ref{sec:cost}, and write
+\(\varphi_*:=\varphi_1^{T/T_0}\) and \(\psi_*\) for \(\varphi_*\) written
+in \(\gamma\).  Does \(\varphi_*\) satisfy (i) and (ii)?
+Problems~\ref{pr:powers}--\ref{pr:divisible} answer yes when
+\(p>2s/\delta\).  The points removed in Problem~\ref{pr:remove} were
+chosen before \(T\).
+
+\begin{problem}\label{pr:powers}
+  Show that \(\deg\varphi_*\le D\), \(\varphi_*(x_1,x_2)\ne0\), every
+  monomial of \(\psi_*\) has \(X\)-degree at least \((1/2-\delta)D\),
+  and \(\ord_e(\psi_*;\rho D)\ge((e-1)/2-2\delta e)D\) for every integer
+  \(e\ge1\) with \(p\nmid e\).
+\end{problem}
+
+For \(p\mid e\), Lemma~\ref{lem:T} does not apply, and the proof uses
+(i) together with energy instead.
+
+\begin{problem}\label{pr:g-weight}
+  Let \(\mu\) be a monomial in the slots of \(X\) and \(Y\) of
+  \(X\)-degree \(u\), and let \(e\ge1\).  Show that each monomial with
+  nonzero coefficient in \(\mu(G^eZ'+\Delta,Y)\) has weight \(e(u-w)\) in
+  the slots of \(G\), where \(w\) is its weight in the slots of
+  \(\Delta\).  Check this in
+  Problem~\ref{pr:order-example}, where \(u=3\): the five monomials have
+  weights \(0,1,0,2,3\) in the slots of \(\Delta\) and \(6,4,6,2,0\) in
+  those of \(G\).
+\end{problem}
+
+\begin{problem}\label{pr:divisible}
+  Suppose \(p>2s/\delta\) and \(p\mid e\).  Show that
+  \(e(\delta-\rho)\ge s-\frac32\), and deduce that
+  \(\ord_e(\psi_*;\rho D)\ge((e-1)/2-2\delta e)D\).
+\end{problem}
+
+For \(\tau=\rho T_0\) the recursion of Lemma~\ref{lem:Z}, which
+defines \(Z_{\mathrm{bad}}\), has a simple form.
+
+\begin{problem}\label{pr:constants}
+  Show that \(s>e^{2000}\) and \(\rho T_0\ge4\).  Deduce that for
+  \(\kappa:=T_0\) and \(\tau:=\rho T_0\) the numbers of
+  Lemma~\ref{lem:Z} satisfy \(\kappa_{s-1}=T_0(T_0+1)\),
+  \(\kappa_{j-1}=4\kappa_j(\kappa_j+1)\) for \(s-1\ge j\ge2\) and
+  \(\tau_1=1\), so that \(Z_{\mathrm{bad}}=\kappa_1\), and that
+  \(8\kappa_1\le(8T_0)^{2^{s-1}}\).
+\end{problem}
+
+Problems~\ref{pr:products}--\ref{pr:constants} give the following.  It
+contains the last sentence of Proposition~\ref{ab3-prop:V}: for
+\(n_0\le3\) and \(s\ge2^{\lceil10^6/\delta\rceil}\),
+\(\delta\log s\ge10^6\log2>36\ge12+8n_0\).
+
+\begin{theorem}[V with explicit constants]\label{thm:V}
+  Let \(s\ge2\) with \(\delta\log s\ge12+8n_0\), and let \(\kappa_1\)
+  and \(p_1\) be as in Lemma~\ref{lem:Z} for \(\kappa:=T_0\) and
+  \(\tau:=\rho T_0\).  Then \(Z_{\mathrm{bad}}\) (defined in
+  Section~\ref{sec:nonzero}) and the integer \(p_0\) below satisfy
+  \[
+    Z_{\mathrm{bad}}=\kappa_1\le(8T_0)^{2^{s-1}}/8,\qquad
+    p_0:=\max\bigl(\lceil p_1(s,T_0,\rho T_0)\rceil,\lceil2s/\delta\rceil\bigr),
+  \]
+  and have the property stated in Proposition~\ref{ab3-prop:V}.
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL}, Proposition~\ref{ab3-prop:V} is
+  \leansrc{OAI/NumberTheory/ABC/Vanishing/Statement.lean}{64}{\nolinkurl{Vanishing.TargetLemma}}.
+  Its polynomial satisfies
+  \leansrc{OAI/NumberTheory/ABC/Vanishing/Statement.lean}{53}{\nolinkurl{Vanishing.TargetGood}},
+  which asks for
+  \leansrc{OAI/NumberTheory/ABC/Vanishing/Statement.lean}{48}{\nolinkurl{Vanishing.DirGood}}
+  in each system, and the number of excluded bases is bounded by
+  \leansrc{OAI/NumberTheory/ABC/Vanishing/Statement.lean}{59}{\nolinkurl{Vanishing.zBad}}.
+  The theorem
+  \leansrc{OAI/NumberTheory/ABC/Vanishing/Target.lean}{61}{\nolinkurl{Vanishing.target_of_aux_bad}}
+  proves it from
+  \leansrc{OAI/NumberTheory/ABC/Count/Statement.lean}{57}{\nolinkurl{Count.AuxBound}}
+  and
+  \leansrc{OAI/NumberTheory/ABC/Zero/Statement.lean}{43}{\nolinkurl{Zero.BadBound}}.
+  \leansrc{OAI/NumberTheory/ABC/Count/Statement.lean}{57}{\nolinkurl{AuxBound}},
+  whose hypothesis \(12+8n_0\le\delta\log s\) Lemma~\ref{lem:C} copies,
+  is Lemma~\ref{lem:C}, with (a) and (b) as
+  \leansrc{OAI/NumberTheory/ABC/Count/Statement.lean}{52}{\nolinkurl{Count.Strong}},
+  over any field of characteristic \(p\) and for arbitrary matrices.
+  \leansrc{OAI/NumberTheory/ABC/Zero/Statement.lean}{43}{\nolinkurl{BadBound}} is Lemma~\ref{lem:Z} for \(\tau=1\) and an integer
+  \(\kappa\), with the bound \((8\kappa)^{2^s}\).  Lemma~\ref{lem:T} is
+  a case of
+  \leansrc{OAI/NumberTheory/ABC/Vanishing/Stability.lean}{227}{\nolinkurl{Vanishing.Stability.translation}},
+  used through
+  \leansrc{OAI/NumberTheory/ABC/Vanishing/Statement.lean}{31}{\nolinkurl{Vanishing.StabilityLemma}},
+  which takes \(1\le e<p\) and \(es\) in place of \(e+s-1\).  The
+  polynomial \(\varphi_1\) is
+  \leansrc{OAI/NumberTheory/ABC/Vanishing/Extract.lean}{149}{\nolinkurl{Vanishing.scaledDiff}},
+  the coefficient of \(\Delta^{\alpha}\) in
+  \(\varphi_0(vX_1+\Delta,vX_2)\) for a unit \(v\) in place of
+  \(\lambda\); the losses of
+  Problems~\ref{pr:x-loss} and~\ref{pr:order-loss} are
+  \leansrc{OAI/NumberTheory/ABC/Vanishing/Bounds.lean}{193}{\nolinkurl{Vanishing.loss_pull_scaledDiff}},
+  recorded by
+  \leansrc{OAI/NumberTheory/ABC/Vanishing/Bounds.lean}{137}{\nolinkurl{Vanishing.WithLoss}},
+  and the powers of Problem~\ref{pr:powers} are
+  \leansrc{OAI/NumberTheory/ABC/Vanishing/Target.lean}{47}{\nolinkurl{Vanishing.DirGood.pow}}.
+
+  The module documentation of
+  \leanfile{OAI/NumberTheory/ABC/Vanishing/Target.lean}{\nolinkurl{Target.lean}}
+  lists the departures.  \leansrc{OAI/NumberTheory/ABC/Vanishing/Statement.lean}{48}{\nolinkurl{DirGood}} asks only for
+  \(\ord_e(\psi_*)\ge((e-1)/2-\frac32\delta e)D\) with \(1\le e<p\), and
+  \leansrc{OAI/NumberTheory/ABC/Vanishing/Statement.lean}{31}{\nolinkurl{StabilityLemma}} then gives the orders through a weight in
+  \(\Delta\); so neither the case \(p\mid e\) nor
+  Proposition~\ref{prop:E} occurs.  The index threshold of the zero
+  estimate is \(P\) instead of \(\rho D_0\), paid for by the hypothesis
+  \(2s\le\delta T_0\).  No unit \(y\) is chosen:
+  \leansrc{OAI/NumberTheory/ABC/Vanishing/Extract.lean}{106}{\nolinkurl{Vanishing.exists_slice}}
+  takes a coefficient of \(\varphi_0\) after scaling by a formal Witt
+  variable, whose restriction to the points \((t,1)\) is nonzero; the
+  zero estimate is applied to this restriction, and \(v:=x_2^{-1}\).
+  Instead of removing points from a list, \leansrc{OAI/NumberTheory/ABC/Vanishing/Statement.lean}{64}{\nolinkurl{TargetLemma}}
+  excludes a set of at most \leansrc{OAI/NumberTheory/ABC/Vanishing/Statement.lean}{59}{\nolinkurl{zBad}}~\(=(8T_0)^{2^s}\) values of
+  the base of \(x_1/x_2\).
+  It works over any perfect field of characteristic \(p\).
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Lemmas~\ref{lem:C}, \ref{lem:T} and~\ref{lem:Z},
+Proposition~\ref{prop:E} and Theorem~\ref{thm:V}.  Attempt these
+problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-target}
+  \emph{Reconstruct.}  Outline the proof of
+  Proposition~\ref{ab3-prop:V} from a nonzero polynomial with strong
+  vanishing in all systems (Lemma~\ref{lem:C}), the bound for the loss of
+  divisibility under translation of a power (Lemma~\ref{lem:T}) and the
+  zero estimate (Lemma~\ref{lem:Z}).  In what order are \(\varphi_0\),
+  the unit \(y\), the removed points, \(\alpha\), \(\varphi_1\), \(T\)
+  and \(\varphi_*\) chosen?  Where is energy needed, and why must the
+  weight of the derivative be a small multiple of \(D_0\)?  You may look
+  up the statements of the three lemmas.
+\end{problem}
+
+\begin{problem}\label{pr:back-index-threshold}
+  \emph{Vary it.}  In Problem~\ref{pr:remove}, remove instead the points
+  with \(\ind_{\lambda x_1}\varphi_0(\cdot,y)\ge P\), so that the
+  derivative has weight \(r<P\).  Which inequality between \(\rho\) and
+  \(T_0\) lets the rest of the proof run unchanged?  How do the losses
+  in (i) and (ii) and the constant \(Z_{\mathrm{bad}}\) change?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:plan}}
+\begin{description}
+\item[\ref{pr:order-example}] Problem~\ref{ab3-pr:power}, with
+  \(Z'=1\) for \(\ord_2(\psi)\); then add \(\Delta\) with
+  Problem~\ref{ab2-pr:length-two}, and sort the terms by their monomial
+  in \(\Delta\).
+\item[\ref{pr:products}] Evaluation at \((G^e,Y)\) is a
+  ring map, and \(G_0\) is a prime element of the polynomial ring.
+\end{description}
+
+\subsection*{\S\ref{sec:nonzero}}
+\begin{description}
+\item[\ref{pr:unit}] Apply the statement before the problem to a
+  nonzero coefficient of \(\varphi_0\), as a polynomial in the slots of
+  \(X_1\), with \(t_1:=X_{2,0}\); then Proposition~\ref{ab2-prop:units}.
+\item[\ref{pr:remove}] The base is a ring map \(W\to\Fpb\).  Apply
+  Lemma~\ref{lem:Z} to \(\varphi_0(\cdot,y)\), of weighted degree at most
+  \(D_0\).
+\item[\ref{pr:derivative}] Substituting the slots of \(y\) for those of
+  \(X_2\) commutes with taking the coefficient of \(\Delta^{\alpha}\);
+  \(\lambda x_2=y\); Problem~\ref{ab2-pr:derivative} and
+  Theorem~\ref{ab2-thm:degree}.
+\end{description}
+
+\subsection*{\S\ref{sec:cost}}
+\begin{description}
+\item[\ref{pr:formula}] With \(U:=\gamma^{-1}(X,Y)^{\mathsf{T}}\),
+  \(\psi_1\) is the coefficient of \(\Delta^{\alpha}\) in
+  \(\varphi_0(\lambda U_1+\Delta,\lambda U_2)\), and
+  \(\varphi_0(F,F')=\psi_0(\gamma(F,F')^{\mathsf{T}})\) for Witt vectors
+  \(F,F'\).
+\item[\ref{pr:x-loss}] Slot \(j\) of \(\lambda X+\gamma_{11}\Delta\) is
+  homogeneous of weight \(p^j\) in the slots of \(X\) and \(\Delta\)
+  together, and slot \(j\) of \(\lambda Y+\gamma_{21}\Delta\) involves no
+  slot of \(X\) (Problem~\ref{ab2-pr:homogeneous}).
+\item[\ref{pr:order-loss}] Apply Lemma~\ref{lem:T} to \(\psi_0\) with an
+  increment \(\Delta'\), and substitute \(\lambda\) for \(Z'\),
+  \(\gamma_{11}\Delta\) for \(\Delta'\) and \(\lambda Y+\gamma_{21}\Delta\)
+  for \(Y\); a monomial of weight \(w\) in the slots of \(\Delta'\) becomes
+  a polynomial of weight \(w\) in those of \(\Delta\).
+\end{description}
+
+\subsection*{\S\ref{sec:powers}}
+\begin{description}
+\item[\ref{pr:powers}] Writing in \(\gamma\) is a ring map, so
+  \(\psi_*=\psi_1^{T/T_0}\); use Problems~\ref{pr:products},
+  \ref{pr:x-loss} and~\ref{pr:order-loss}, \((T/T_0)r<\rho D\), then
+  Lemma~\ref{lem:T} through weight \(\rho D\), with
+  \(e+s-1\le es\).
+\item[\ref{pr:g-weight}] Slot \(j\) of \(G^eZ'\) is homogeneous of
+  weight \(ep^j\) in the slots of \(G\), and slot \(j\) of a sum is
+  homogeneous of weight \(p^j\) in the slots of the two summands.
+\item[\ref{pr:divisible}] Problem~\ref{pr:g-weight} with (i) bounds the
+  weight in the slots of \(G\) from below; Proposition~\ref{prop:E},
+  applied to \(\psi_*\) of weighted degree at most \(D\), bounds the
+  weight in the slots \(G_j\) with \(j\ge1\) from above.
+\item[\ref{pr:constants}] \(1/100>\delta\ge20/\log s\) and
+  \(T_0\ge s^6\).  For the bound, show
+  \(8\kappa_j\le(8T_0)^{2^{s-j}}\) for \(s-1\ge j\ge1\) by descending
+  induction on \(j\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-target}] Lemma~\ref{lem:C} fixes the vanishing
+  before the point is seen; a scaling makes the second coordinate the
+  same at all points; the derivative costs \(r\) and \((e+s-1)r\); then
+  take powers, and treat \(p\mid e\) separately.
+\item[\ref{pr:back-index-threshold}] Compare \(P\) with \(\rho D_0\), and
+  the first step of the recursion of Lemma~\ref{lem:Z} for
+  \(\tau=1\) and for \(\tau=\rho T_0\).
+\end{description}
+
+\begin{thebibliography}{OL}
+\bibitem[abc]{abc} OpenAI, \emph{The abc conjecture}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [abc], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}
