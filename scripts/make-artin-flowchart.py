@@ -5,7 +5,9 @@ Uses the drawing helpers of scripts/make-erh-flowchart.py.
 
 The upper band is the chain of statements.  Each step is one Part: arrows
 point from the statements the Part assumes to those it proves.  Statements
-proved in later Parts are dashed, and each box links to its statement.
+proved in later Parts are dashed, and each box links to its statement.  Part V
+proves statements of two rows from statements of several rows: its arrows run
+along a bus below the last row but one, reached through the side margins.
 
 The lower band has the sheets of the guide, one column per Part (Part IV in
 two).  A reference to an earlier sheet is a use; a reference to a later one
@@ -44,7 +46,8 @@ STATEMENTS = {
     "W": ("prop:W", ""), "S": ("thm:S", ""), "C": ("thm:C", ""),
     "B": ("thm:B", ""), "G": ("prop:G", ""), "J": ("prop:J", ""),
     "T": ("thm:T", ""), "L": ("thm:L", ""), "Q": ("thm:Q", ""),
-    "F": ("prop:F", ""), "U": ("prop:U", ""),
+    "F12": ("prop:F", " (F1, F2)"), "F3": ("prop:F", " (F3)"),
+    "U": ("prop:U", ""), "X": ("prop:X", ""),
     "Y(A)": ("prop:Y", "(A)"), "Y(B)": ("prop:Y", "(B)"),
     "U+": ("prop:U-plus", ""), "N": ("prop:N", ""), "V": ("thm:V", ""),
     "M": ("thm:M", ""), "Z": ("thm:Z", ""), "lift-top": ("lem:lift-top", ""),
@@ -54,15 +57,21 @@ SINK_SUB = "Theorems A and D"
 # Each step: the Part, the statements it assumes, the statements it proves.
 STEPS = (
     ("I", ("ERH", "I"), (SINK,)),
-    ("II", ("W", "S", "C", "B", "G", "J"), ("I",)),
-    ("III", ("T", "L", "Q", "F", "U"), ("B",)),
+    ("II", ("S", "W", "C", "B", "G", "J"), ("I",)),
+    ("III", ("T", "L", "Q", "F12", "U"), ("B",)),
     ("IV", ("Y(A)", "Y(B)", "U+", "N", "V", "M", "Z", "lift-top"), ("L", "Q")),
+    ("V", ("S", "Y(A)", "Y(B)", "X", "F3"), ("U", "F12", "U+", "N", "lift-top")),
 )
-ROWS = ((SINK,), *(inputs for _, inputs, _ in STEPS))
+# The rows of boxes: each step's inputs not already placed.
+ROWS = ((SINK,), *(tuple(i for i in inputs
+                         if i not in {j for _, earlier, _ in STEPS[:k] for j in earlier})
+                   for k, (_, inputs, _) in enumerate(STEPS)))
 PROVED = {s for _, _, proves in STEPS for s in proves}
+# Steps whose inputs and targets are spread over several rows (see wrap_paths).
+WRAPPED = {"V"}
 
 # Parts sharing a column, top to bottom; a Part may be split in columns.
-COLUMNS = (("I", "II"), ("III",), ("IV",))
+COLUMNS = (("I", "II"), ("III",), ("IV",), ("V",))
 SPLIT = {"IV": 2}
 
 
@@ -117,6 +126,7 @@ def reduce_uses(sheets, uses):
 
 ROW_GAP = 46
 STATEMENT_GAP = 16
+TRUNK = 14          # the rows keep this much more than MARGIN free on each side
 
 
 def chain_layout(found):
@@ -128,7 +138,7 @@ def chain_layout(found):
         if row == (SINK,):
             w = WIDTH * .40
         else:
-            w = min(190, (WIDTH - 2 * MARGIN - (n - 1) * STATEMENT_GAP) / n)
+            w = min(190, (WIDTH - 2 * (MARGIN + TRUNK) - (n - 1) * STATEMENT_GAP) / n)
         for key in row:
             if key == "ERH":
                 text, sub = "ERH", "ERH sheets"
@@ -141,9 +151,14 @@ def chain_layout(found):
         for key in row:
             box[key] = x, y, w, h
             x += w + STATEMENT_GAP
-        y += h + ROW_GAP
+        # Room for the wrapped lines that enter this row from below.
+        wrapped = {t for part, _, proves in STEPS if part in WRAPPED for t in proves}
+        y += h + ROW_GAP + (14 if row != ROWS[-2] and wrapped & set(row) else 0)
     paths, captions = {}, {}
     for part, inputs, proves in STEPS:
+        if part in WRAPPED:
+            wrap_paths(part, inputs, proves, box, paths, captions)
+            continue
         bottom = max(box[t][1] + box[t][3] for t in proves)
         bus = (bottom + min(box[i][1] for i in inputs)) / 2
         for t in proves:
@@ -154,6 +169,56 @@ def chain_layout(found):
                 ix += iw / 2
                 paths[i, t] = [(ix, iy), (ix, bus), (tx, bus), (tx, bottom)]
     return box, lines, paths, captions, y - ROW_GAP
+
+
+def wrap_paths(part, inputs, proves, box, paths, captions):
+    """Paths of a step whose new inputs form the last row.
+
+    The bus runs below the row above the last, between the side trunks.  An
+    input of the last row or of the row above it joins the bus from its top
+    or bottom; a higher input leaves from its left side, which must face the
+    left margin, down the left trunk.  A target in the row above the bus is
+    entered from below; a higher one through the right trunk and a line just
+    below its row, which must have no arrows of other steps to its right."""
+    rows = sorted({y for _, y, _, _ in box.values()})
+    last = rows[-1]
+    above = max(y + h for _, y, _, h in box.values() if y < last)
+    bus = (above + last) / 2
+    left, right = (MARGIN + TRUNK) / 2, WIDTH - (MARGIN + TRUNK) / 2
+
+    def centre(k):
+        x, y, w, h = box[k]
+        return x + w / 2
+
+    def lowest(y):
+        """No row lies between the row at height y and the last row."""
+        return not any(y < yy < last for _, yy, _, _ in box.values())
+
+    def source(i):
+        x, y, w, h = box[i]
+        if y == last:
+            return [(centre(i), y), (centre(i), bus)]
+        if lowest(y):
+            return [(centre(i), y + h), (centre(i), bus)]
+        assert not any(yy == y and xx < x for xx, yy, _, _ in box.values()), i
+        return [(x, y + h / 2), (left, y + h / 2), (left, bus)]
+
+    def target(t):
+        x, y, w, h = box[t]
+        if lowest(y):
+            return [(centre(t), bus), (centre(t), y + h)]
+        low = y + h + 12
+        return [(right, bus), (right, low), (centre(t), low), (centre(t), y + h)]
+
+    for i in inputs:
+        for t in proves:
+            pts = source(i) + target(t)
+            clean = [pts[0]]
+            for q in pts[1:]:
+                if q != clean[-1]:
+                    clean.append(q)
+            paths[i, t] = clean
+    captions[part] = (left + 6, bus + 15)
 
 
 def sheet_layout(sheets, titles, edges, top):
