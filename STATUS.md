@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### 17 December 2026. abc, Parts IV and V
+
+Part IV (ABC 11–15) reduces the finite obstruction (Theorem O) to an assembly of transport data and an incompatibility, and proves the assembly from three lemmas.  Part V (ABC 16–21) proves two of them: sign matrices with the moments of independent signs, and decoders from certificates, through a polarization lemma for polynomials in Witt coordinates.  Theorem O(ii) now asks for the saving at the infinite places only.
+
 #### 16 December 2026. abc, Parts II and III
 
 Seven new sheets (ABC 4–10) prove the auxiliary polynomial (Proposition V) and deduce the bound on separated lists (Theorem L) from it and the finite obstruction (Theorem O).  With Part I, the abc conjecture now follows on the site from Theorem O, whose proof is in preparation.  Fixes from independent solver passes on ABC 1–3 and ART 6–9.
