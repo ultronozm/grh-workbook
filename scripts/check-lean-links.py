@@ -39,6 +39,16 @@ LINK_DEFINITION = re.compile(
 
 # These occurrences refer to namespaces or to bindings within a proof.
 NON_DECLARATIONS = {
+    "20270103T030000": {"hundred", "w242273", "box", "w265918", "w780036", "w598983",
+                        "w752587", "w254038", "node", "w321302", "goodReduction",
+                        "cover", "house", "short", "v602443"},
+    "20270103T040000": {"box"},
+    "20270103T050000": {"hx0"},
+    "20270103T080000": {"len", "off", "link"},
+    "20270103T090000": {"link", "key"},
+    "20270103T140000": {"size", "sup", "w775305", "w341588", "drop", "sub", "strip", "Indep"},
+    "20270103T150000": {"w336998", "w305471", "Y", "w682678", "w050415"},
+    "20270103T180000": {"strip"},
     "20261231T225000": {"w390990", "w767447"},
     "20261231T230000": {"w851296"},
     "20270102T070000": {"convex"},

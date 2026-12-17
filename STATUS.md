@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### 18 December 2026. Artin holomorphy, Part VI; the Artin sheets end
+
+Part VI (ART 52–68) proves Proposition J, Theorems T and V, part B of Proposition Y, clause (F3) of Proposition F and clauses (X4), (X5), (X8) of Proposition X, from two estimates for heights (Proposition Est) and conditions on the witness: heights, sites, a renaming of the sites, and the witness's own places.  The Artin sheets stop here.  They reduce Theorem I to Theorems S, M, Z and C, Propositions W, G and Est, and the conditions on the witness, which the Lean formalization proves; the Map shows where each enters, and the lists of deferred statements on the sheets are replaced by pointers to it.  One posted problem, the list of deferred statements at the end of ART 51, is retired.
+
 #### 18 December 2026. Artin holomorphy, Part V; an Artin map
 
 Part V (ART 39–51) proves the systems used at the scale primes: Propositions U⁺, N and U, clauses (F1) and (F2) of Proposition F, and the lemma lifting a label to the top modulus, from Theorem S, Proposition Y and one new deferred statement about the witness at the scale primes (Proposition X).  The Artin goal page has a map of the chain of the proof, and the opening sheets of each Part state what the Part proves and from what.
