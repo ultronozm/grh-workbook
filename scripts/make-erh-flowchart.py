@@ -8,6 +8,9 @@ Each sheet's \externaldocument prefixes resolve references throughout the
 sheet. Reduce the graph inside each Part and summarize links between Parts
 at their heads. The plan supplies additional links and unpublished Parts.
 
+The upper band draws the chain of statements from S1--S4 and the inputs
+of Parts VII--XVI to ERH, one step per Part.
+
 Run from the workbook root.  The after hook exports erh-flowchart.org to HTML.
 """
 import argparse
@@ -513,18 +516,187 @@ STYLE = """
 """
 
 
-def render_svg(sheets, titles, sink, order, edges, labels):
+# ---------------------------------------------------------------- statements
+#
+# The upper band draws the chain of statements: arrows point from the
+# statements a Part assumes to those it proves, joined by one bus per step.
+# The Artin map draws its chain with the same helpers.
+
+CHAIN_STYLE = """
+.fc .sub { fill: var(--muted, #52606d); }
+.fc .chain .label { font-weight: 600; }
+"""
+
+
+def statement_id(key):
+    return "st-" + re.sub(r"[^A-Za-z0-9]+", "-", key)
+
+
+def bus_paths(part, inputs, proves, box, paths, captions):
+    """Arrows from the tops of the inputs to a bus halfway between the
+    targets and the highest input, then up into the targets."""
+    bottom = max(box[t][1] + box[t][3] for t in proves)
+    bus = (bottom + min(box[i][1] for i in inputs)) / 2
+    for t in proves:
+        tx = box[t][0] + box[t][2] / 2
+        captions.setdefault(part, (tx + 6, (bus + bottom) / 2 + 4))
+        for i in inputs:
+            ix, iy, iw, _ = box[i]
+            ix += iw / 2
+            paths[i, t] = [(ix, iy), (ix, bus), (tx, bus), (tx, bottom)]
+
+
+def render_chain(box, lines, paths, captions, sid, node, caption=lambda p: f"Part {p}"):
+    """The statements, their arrows and the captions of the steps.
+
+    node(key) gives the class, link, tooltip and last line of a box, and
+    whether its text is bold."""
+    out = ['<g class="chain">']
+    for (i, t), pts in paths.items():
+        out.append(f'<path class="e main" data-u="{sid[i]}" data-v="{sid[t]}" '
+                   f'd="{svg_path(pts)}" marker-end="url(#ah-main)">'
+                   f'<title>{escape(i)} \u2192 {escape(t)}</title></path>')
+    for part, (x, y) in captions.items():
+        out.append(f'<text class="label" x="{x:.1f}" y="{y:.1f}">{escape(caption(part))}</text>')
+    for key, (x, y, w, h) in box.items():
+        cls, href, tip, sub, bold = node(key)
+        out.append(f'<a class="{cls}" data-id="{sid[key]}" href="{escape(href)}">'
+                   f'<title>{escape(tip)}</title>'
+                   f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="{h}" rx="5"/>')
+        text = lines[key]
+        ty = y + (h - (len(text) + 1) * LH) / 2 + 12.5
+        for j, t in enumerate(text):
+            cls = ' class="num"' if bold else ""
+            out.append(f'<text x="{x + w / 2:.1f}" y="{ty + j * LH:.1f}" '
+                       f'text-anchor="middle"{cls}>{escape(t)}</text>')
+        out.append(f'<text class="sub" x="{x + w / 2:.1f}" y="{ty + len(text) * LH:.1f}" '
+                   f'text-anchor="middle">{escape(sub)}</text>')
+        out.append('</a>')
+    out.append('</g>')
+    return out
+
+
+# The statements of the ERH chain: home sheet, label there, text of the box.
+# S1--S4 are those of ERH 7 (The proof from four statements), each at the
+# sheet whose Part proves it; the others are the inputs from Parts VII--XVI
+# that the openings of Parts III--VI and the plans of Parts VII and VIII
+# name.
+STATEMENTS = {
+    "ERH": ("20261215T060000", "thm:ERH", "The extended Riemann hypothesis"),
+    "S1": ("20261216T010000", "thm:S1", "S1, prime excess"),
+    "S2": ("20261215T010000", "thm:S2", "S2, digit primes"),
+    "S3": ("20261217T020000", "thm:arithmetic", "S3, arithmetic bound"),
+    "S4": ("20261219T020000", "thm:S4", "S4, construction"),
+    "Reduction": ("20261220T010000", "lem:reduction", "Reduction at a finite place"),
+    "Adelic comparison": ("20261222T010000", "thm:adelic", "Adelic comparison"),
+    "Finite reads": ("20261220T060000", "thm:read", "Finite reads"),
+    "Modular plane": ("20261223T010000", "thm:rational", "Modular spectral plane"),
+    "Short approximation": ("20261226T010000", "thm:short", "Short approximation"),
+    "Geodesic extension": ("20261221T050000", "thm:extension", "Geodesic extension"),
+    "CAT(0)": ("20261221T060000", "thm:cat", "Geodesic spectral spaces are CAT(0)"),
+    "Width": ("20261221T030000", "thm:flat", "Width on a flat region"),
+}
+# Each step: the Parts, the statements they assume, the statement they prove.
+# Statements without a step are proved from classical facts: S1 in Part II,
+# S2 in Part I, the inputs from Parts VII and VIII there, and the short
+# approximation in Parts XI--XVI.
+STEPS = (
+    ("Part I", ("S1", "S2", "S3", "S4"), ("ERH",)),
+    ("Parts III, IV", ("Reduction", "Adelic comparison"), ("S3",)),
+    ("Parts V, VI", ("Finite reads", "Geodesic extension", "CAT(0)", "Width"), ("S4",)),
+    ("Part IX", ("Modular plane", "Geodesic extension", "CAT(0)", "Width"),
+     ("Adelic comparison",)),
+    ("Part X", ("Short approximation", "Geodesic extension", "CAT(0)"), ("Modular plane",)),
+)
+# Rows of statements, top to bottom, at columns of a grid of seven (None:
+# centered).  The inputs from Part VIII sit in the last row, below every
+# statement they serve, and rise through columns free in the rows above.
+ROWS = (
+    (("ERH", None),),
+    (("S1", .5), ("S2", 1.5), ("S3", 2.5), ("S4", 4.5)),
+    (("Reduction", 1), ("Adelic comparison", 2), ("Finite reads", 3)),
+    (("Modular plane", 2),),
+    (("Short approximation", 2), ("Geodesic extension", 4), ("CAT(0)", 5), ("Width", 6)),
+)
+COLUMNS = 7
+STATEMENT_GAP = 16
+ROW_GAP = 46
+
+
+def find_statements(sheets):
+    """The home sheet of each statement, checking its label there."""
+    found = {}
+    for key, (home, label, text) in STATEMENTS.items():
+        src = sheet_text(sheets[home].stem + ".tex")
+        if not re.search(r"\\label\{" + re.escape(label) + r"\}", src):
+            raise ValueError(f"{key}: no {label} in {sheets[home].num}")
+        found[key] = home, text, label
+    return found
+
+
+def chain_layout(found):
+    """Place the rows on the grid; check that no arrow crosses a box."""
+    w = (WIDTH - 2 * MARGIN - (COLUMNS - 1) * STATEMENT_GAP) / COLUMNS
+    box, lines = {}, {}
+    y = MARGIN
+    for row in ROWS:
+        width = {key: WIDTH * .40 if c is None else w for key, c in row}
+        for key, _ in row:
+            lines[key] = wrap(found[key][1], width[key] - 2 * PAD)
+        h = max(len(lines[key]) + 1 for key, _ in row) * LH + 15
+        for key, c in row:
+            x = WIDTH / 2 if c is None else MARGIN + w / 2 + c * (w + STATEMENT_GAP)
+            box[key] = x - width[key] / 2, y, width[key], h
+        y += h + ROW_GAP
+    paths, captions = {}, {}
+    for step in STEPS:
+        bus_paths(*step, box, paths, captions)
+    for (i, t), pts in paths.items():
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            for key, (x, yb, bw, bh) in box.items():
+                if key not in (i, t) and (min(x0, x1) < x + bw and x < max(x0, x1)
+                                          and min(y0, y1) < yb + bh and yb < max(y0, y1)):
+                    raise ValueError(f"arrow {i} -> {t} crosses {key}")
+    return box, lines, paths, captions, y - ROW_GAP
+
+
+def render_band(sheets, found):
+    """The chain of statements, its height and the top of the band below."""
+    sid = {key: statement_id(key) for key in STATEMENTS}
+    box, lines, paths, captions, bottom = chain_layout(found)
+
+    def node(key):
+        home, text, label = found[key]
+        s = sheets[home]
+        cls = ("n sink" if key == "ERH" else "n" if s.part in PROOF_PARTS
+               else "n input")
+        return (cls, f"{s.stem}.html#{label}", f"{text}, {s.num} (Part {s.part})",
+                s.num, key != "ERH")
+
+    out = [f'<rect class="band" x="1" y="1" width="{WIDTH - 2}" '
+           f'height="{bottom + MARGIN - 18:.1f}" rx="10"/>']
+    out += render_chain(box, lines, paths, captions, sid, node, caption=str)
+    return out, bottom + MARGIN
+
+
+def render_svg(sheets, titles, sink, order, edges, labels, found):
     box, lines, clusters, paths, captions, split, foundation, height = layout(
         sheets, titles, sink, order, edges, labels)
+    band, top = render_band(sheets, found)
+    # The sheets keep their own coordinates, below the chain.
+    shift = top - 1
+    total = height + shift
     out = [f'<svg class="fc" xmlns="http://www.w3.org/2000/svg" '
-           f'viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" '
-           'aria-label="How the chapters depend on each other">',
-           '<title>How the chapters depend on each other</title>', '<defs>']
+           f'viewBox="0 0 {WIDTH} {total:.0f}" width="{WIDTH}" height="{total:.0f}" '
+           'aria-label="The chain of statements and the sheets">',
+           '<title>The chain of statements and the sheets</title>', '<defs>']
     for k in ("tree", "inc", "dep", "main"):
         out.append(f'<marker id="ah-{k}" viewBox="0 0 10 10" refX="9" refY="5" '
                    'markerWidth="7" markerHeight="7" orient="auto">'
                    '<path d="M0,1 L10,5 L0,9 z"/></marker>')
-    out.append(f'</defs><style>{STYLE}</style>')
+    out.append(f'</defs><style>{STYLE}{CHAIN_STYLE}</style>')
+    out += band
+    out.append(f'<g transform="translate(0 {shift:.1f})">')
     out.append(f'<rect class="band" x="1" y="1" width="{WIDTH - 2}" height="{split}" rx="10"/>')
     out.append(f'<rect class="band" x="1" y="{foundation}" width="{WIDTH - 2}" '
                f'height="{height - foundation - 18}" rx="10"/>')
@@ -570,6 +742,7 @@ def render_svg(sheets, titles, sink, order, edges, labels):
                 body = f'<tspan class="note">{body}</tspan>'
             out.append(f'<text x="{tx}" y="{ty + j * LH}"{anchor}>{body}</text>')
         out.append(f'</{tag}>')
+    out.append('</g>')
     out.append(f'<script>//<![CDATA[{SCRIPT}//]]></script>')
     out.append('</svg>')
     return "\n".join(out)
@@ -587,9 +760,12 @@ def render_page(svg, pending):
 #+BEGIN_EXPORT html
 <figure class="fc-fig erh-map" tabindex="0">
 {svg}
-<figcaption>Arrows point from an input to its use. Arrows between Part heads summarize
-links between Parts.{" Dashed boxes mark Parts in preparation." if pending else ""} Hover over a chapter
-or focus it to highlight its arrows.</figcaption>
+<figcaption>In the upper band, arrows point from the statements that a Part
+assumes to the statement it proves, and each box links to its statement; grey
+boxes are statements of Parts VII–XVI.  In the lower band, arrows point from an
+input to its use, and arrows between Part heads summarize links between
+Parts.{"  Dashed boxes mark Parts in preparation." if pending else ""}  Hover over a box or focus it to
+highlight its arrows.</figcaption>
 </figure>
 #+END_EXPORT
 """
@@ -600,8 +776,9 @@ def main():
     parser.add_argument("--outdir", type=Path, default=Path("."))
     args = parser.parse_args()
     sheets, titles = read_erh_index()
+    found = find_statements(sheets)
     graph = build_graph(sheets, titles)
-    svg = render_svg(sheets, titles, *graph)
+    svg = render_svg(sheets, titles, *graph, found)
     (args.outdir / "erh-flowchart.svg").write_text(svg + "\n", encoding="utf-8")
     (args.outdir / "erh-flowchart.org").write_text(render_page(svg, any(not s.stem for s in sheets.values())), encoding="utf-8")
 

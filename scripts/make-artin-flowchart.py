@@ -158,16 +158,8 @@ def chain_layout(found):
     for part, inputs, proves in STEPS:
         if part in WRAPPED:
             wrap_paths(part, inputs, proves, box, paths, captions)
-            continue
-        bottom = max(box[t][1] + box[t][3] for t in proves)
-        bus = (bottom + min(box[i][1] for i in inputs)) / 2
-        for t in proves:
-            tx = box[t][0] + box[t][2] / 2
-            captions.setdefault(part, (tx + 6, (bus + bottom) / 2 + 4))
-            for i in inputs:
-                ix, iy, iw, _ = box[i]
-                ix += iw / 2
-                paths[i, t] = [(ix, iy), (ix, bus), (tx, bus), (tx, bottom)]
+        else:
+            ERH.bus_paths(part, inputs, proves, box, paths, captions)
     return box, lines, paths, captions, y - ROW_GAP
 
 
@@ -377,14 +369,11 @@ def sheet_layout(sheets, titles, edges, top):
 
 # ---------------------------------------------------------------- SVG
 
-STYLE = ERH.STYLE + """
-.fc .sub { fill: var(--muted, #52606d); }
-.fc .chain .label { font-weight: 600; }
-"""
+STYLE = ERH.STYLE + ERH.CHAIN_STYLE
 
 
 def statement_ids():
-    return {key: "st-" + re.sub(r"[^A-Za-z0-9]+", "-", key) for key in STATEMENTS}
+    return {key: ERH.statement_id(key) for key in STATEMENTS}
 
 
 def render_svg(sheets, titles, found, edges):
@@ -409,38 +398,21 @@ def render_svg(sheets, titles, found, edges):
                f'height="{bottom - top + MARGIN - 18:.1f}" rx="10"/>')
 
     # The chain of statements.
-    out.append('<g class="chain">')
-    for (i, t), pts in cpaths.items():
-        out.append(f'<path class="e main" data-u="{sid[i]}" data-v="{sid[t]}" '
-                   f'd="{svg_path(pts)}" marker-end="url(#ah-main)">'
-                   f'<title>{escape(i)} \u2192 {escape(t)}</title></path>')
-    for part, (x, y) in captions.items():
-        out.append(f'<text class="label" x="{x:.1f}" y="{y:.1f}">Part {part}</text>')
-    for key, (x, y, w, h) in cbox.items():
-        if key == "ERH":
-            cls, href, tip = "n input", "erh.html", "ERH: the ERH sheets"
-        else:
-            home, name, label = found[key]
-            stem = sheets[home].stem
-            cls = ("n sink" if key == SINK else "n" if key in PROVED else "n pending")
-            href = f"{stem}.html#{label}"
-            tip = f"{SINK_SUB if key == SINK else name}, {sheets[home].num}"
-        out.append(f'<a class="{cls}" data-id="{sid[key]}" href="{escape(href)}">'
-                   f'<title>{escape(tip)}</title>'
-                   f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="{h}" rx="5"/>')
-        text, sub = clines[key]
+    def node(key):
+        sub = clines[key][1]
         sub = sheets[sub].num if sub in sheets else sub
+        if key == "ERH":
+            return "n input", "erh.html", "ERH: the ERH sheets", sub, True
+        home, name, label = found[key]
+        cls = ("n sink" if key == SINK else "n" if key in PROVED else "n pending")
+        href = f"{sheets[home].stem}.html#{label}"
+        tip = f"{SINK_SUB if key == SINK else name}, {sheets[home].num}"
         if key == SINK:
             sub = f"{SINK_SUB}, {sub}"
-        ty = y + (h - (len(text) + 1) * LH) / 2 + 12.5
-        for j, t in enumerate(text):
-            cls = ' class="num"' if key != SINK else ""
-            out.append(f'<text x="{x + w / 2:.1f}" y="{ty + j * LH:.1f}" '
-                       f'text-anchor="middle"{cls}>{escape(t)}</text>')
-        out.append(f'<text class="sub" x="{x + w / 2:.1f}" y="{ty + len(text) * LH:.1f}" '
-                   f'text-anchor="middle">{escape(sub)}</text>')
-        out.append('</a>')
-    out.append('</g>')
+        return cls, href, tip, sub, key != SINK
+
+    text = {key: lines for key, (lines, _) in clines.items()}
+    out += ERH.render_chain(cbox, text, cpaths, captions, sid, node)
 
     # The sheets.
     headings = []
