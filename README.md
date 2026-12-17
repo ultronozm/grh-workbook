@@ -1,12 +1,16 @@
 # GRH and more via exercises
 
-The [landing page](index.org) leads to three goal pages, one per proof, and a joint [catalogue](all.org).
+**Site: <https://ultronozm.github.io/grh-workbook/>**
+
+The site presents recent proofs as series of exercise sheets.  Its landing page (source: [index.org](index.org)) leads to four goal pages, one per proof, and a joint [catalogue](all.org) of all sheets.
 
 [GRH via exercises](grh.org) presents Alpöge's proof of the generalized Riemann hypothesis for Dirichlet $L$-functions, following the rewritten Lean proof (<https://github.com/lsernau/grh-lean>, commit `72fead1`, on which the Lean community's repository is now based), in the style of Onishchik–Vinberg.  Parts I–V treat one ingredient per sheet in its simplest setting; Part VI states the ingredients in the generality of the proof and deduces the theorem.  The [map](https://ultronozm.github.io/grh-workbook/flowchart.html) includes a seminar plan.
 
 [ERH via exercises](erh.org) presents OpenAI’s proof of the extended Riemann hypothesis for Dedekind zeta functions ([openai/math](https://github.com/openai/math/tree/0a7d702)).  Its [map](https://ultronozm.github.io/grh-workbook/erh-flowchart.html) includes the warm-ups and the Parts on tensor geometry and computation.
 
-[Artin's holomorphy conjecture via exercises](artin.org) deduces Artin's holomorphy conjecture from ERH and one bound for sums over primes, following the Lean proof of Alpöge and an anonymous collaborator.
+[Artin's holomorphy conjecture via exercises](artin.org) deduces Artin's holomorphy conjecture from ERH and one bound for sums over primes, following the Lean proof of Alpöge and an anonymous collaborator.  Parts II–IV prove that bound from statements whose proofs are in preparation.
+
+[abc via exercises](abc.org) presents OpenAI's proof of the abc conjecture ([openai/math](https://github.com/openai/math/tree/0a7d702)), complete in seven Parts, from the tensor-geometry sheets of the ERH area.
 
 The earlier version of the workbook, which followed the Lean code as first released, is kept under the tag `original-route`.  The site as built from it on 25 November 2026 is kept, frozen, in the directory `original-route/` (static files, not processed by the build; served at `original-route/`).  Its withdrawn sheets are listed in `scripts/withdrawn.tsv`; the site answers their old URLs with a short page that links to the GRH guide (`scripts/make-withdrawn.py`).
 

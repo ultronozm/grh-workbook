@@ -20,7 +20,7 @@ def overview_sheet(guide):
 
 
 ERH_GUIDE = "20261214T000000--erh-workbook__guide.org"
-PART = re.compile(r"^\* ERH Part ([IVXLC]+)\.\s*(.*)$")
+ARTIN_GUIDE = "20261231T000000--artin-workbook__guide.org"
 LINK = re.compile(
     r"^\s*- \[\[file:(?P<id>\d{8}T\d{6})--(?P<slug>[^\]]*?)__workbook\.html\]"
     r"\[(?P<label>[^\]]*)\]\]")
@@ -37,12 +37,23 @@ class Sheet:
 
 
 def read_erh_index():
-    """Return sheets by ID and Part titles, including headings still empty."""
+    return read_goal_index(ERH_GUIDE, "ERH")
+
+
+def read_artin_index():
+    return read_goal_index(ARTIN_GUIDE, "Artin")
+
+
+def read_goal_index(guide, goal):
+    """Return sheets by ID and Part titles, including headings still empty.
+
+    The guide's Part headings read "* GOAL Part N. Title"."""
+    part_heading = re.compile(rf"^\* {re.escape(goal)} Part ([IVXLC]+)\.\s*(.*)$")
     sheets, titles = {}, {}
     part = None
-    for line in Path(ERH_GUIDE).read_text(encoding="utf-8").splitlines():
+    for line in Path(guide).read_text(encoding="utf-8").splitlines():
         if line.startswith("* "):
-            heading = PART.match(line)
+            heading = part_heading.match(line)
             part = None
             if heading:
                 part, title = heading.groups()
@@ -56,7 +67,7 @@ def read_erh_index():
         ident = match["id"]
         label = LABEL.match(match["label"])
         if not label:
-            raise ValueError(f"{ERH_GUIDE}: unnumbered sheet {ident}, run tex-site chapters update")
+            raise ValueError(f"{guide}: unnumbered sheet {ident}, run tex-site chapters update")
         title = re.sub(r"\$([^$]*)\$", r"\1", label["title"])
         if ident in sheets:
             raise ValueError(f"duplicate sheet {ident}")
@@ -108,7 +119,9 @@ def reference_targets(path, source):
             targets[key] = stem[:15]
 
     add("", Path(path).stem, source)
-    for prefix, stem in re.findall(r"\\externaldocument\[([^]]*)\]\{([^}]+)\}", source):
+    # The same document loaded twice with the same prefix adds nothing.
+    documents = re.findall(r"\\externaldocument\[([^]]*)\]\{([^}]+)\}", source)
+    for prefix, stem in dict.fromkeys(documents):
         add(prefix, stem, sheet_text(stem + ".tex"))
     missing = set(references(source)) - targets.keys()
     if missing:
