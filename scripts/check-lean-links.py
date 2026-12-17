@@ -39,6 +39,8 @@ LINK_DEFINITION = re.compile(
 
 # These occurrences refer to namespaces or to bindings within a proof.
 NON_DECLARATIONS = {
+    "20270102T070000": {"convex"},
+    "20270102T090000": {"tailTensor"},
     "20261231T201000": {"R", "res", "w167406", "w399316", "w683382"},
     "20261231T202000": {"Z", "w920300.w379801"},
     "20261231T203000": {"approx", "eqv", "fix", "w252960", "w390990", "w668408", "w733139", "zero"},
