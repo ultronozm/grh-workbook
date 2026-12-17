@@ -1,0 +1,462 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[ml-]{20261220T020000--moving-all-the-legs-together__workbook}
+\externaldocument[ab11-]{20270101T110000--transport-data__workbook}
+\externaldocument[ab27-]{20270102T030000--four-points-and-a-stack__workbook}
+\externaldocument[ab28-]{20270102T040000--one-test-among-many-positions__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20270102T070000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\Cmask}{C_{\mathrm{mask}}}
+\newcommand{\Mm}{\mathcal{M}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cJ}{\mathcal{J}}
+\newcommand{\bal}{\boldsymbol{\alpha}}
+\newcommand{\bxi}{\boldsymbol{\xi}}
+\newcommand{\bomega}{\boldsymbol{\omega}}
+\newcommand{\bchi}{\boldsymbol{\chi}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\pA}{\mathsf{A}}
+\newcommand{\pL}{\mathsf{L}}
+\newcommand{\pM}{\mathsf{M}}
+\newcommand{\pT}{\mathsf{T}}
+\newcommand{\sA}{s_{\mathsf{A}}}
+\setlength{\emergencystretch}{2em}
+
+\title{Uniform bounds for stacks}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+From Chapter~\ref{ab27-chap}: the notation of
+Definition~\ref{ab27-def:notation}; the points
+\(\pA,\pL,\pM,\pT,\pL_y,\pM_y\) and the numbers \(u,g,t,\sA,w,\epsilon\)
+(Definition~\ref{ab27-def:points}); the arrays \(W_i\), the products
+\(W_i\otimes S\) and the probe matrices at a label
+(Definition~\ref{ab27-def:W}), with Example~\ref{ab27-eg:W}; stacks at
+\(\pM\), their tags and blocks, and the stacks \(U_j\)
+(Definition~\ref{ab27-def:stack}); the reference value \(\Pi\)
+(Definition~\ref{ab27-def:reference}); the inequality
+\((\lvert\pA\pL\rvert-1)+\Cmask(\lvert\pM\pT\rvert-g)\le5\epsilon\) of
+Proposition~\ref{ab27-prop:geometry}(ii); and
+Problems~\ref{ab27-pr:W-wires}, \ref{ab27-pr:W-example},
+\ref{ab27-pr:monotone} and~\ref{ab27-pr:toy-stack}.  From Chapter~\ref{ab11-chap}: conditions
+(a)--(c) of Definition~\ref{ab11-def:char-zero}.  From
+Chapter~\ref{ts-chap}: local maps, restrictions and isomorphisms
+(Definition~\ref{ts-def:restriction}), products
+(Definition~\ref{ts-def:tensor-product}), shared labels
+\(\GHZ_S(B)\) (Definition~\ref{ts-def:directsum}), and presentations,
+legs and placements (Definition~\ref{ts-def:placed}).  From
+Chapter~\ref{gt-chap}: geometric tensor functionals \(p\) and their
+conditions (G1)--(G6) (Definition~\ref{gt-def:gtf});
+\(p(\GHZ_S(B))=W(S)\log\lvert B\rvert\)
+(Problem~\ref{gt-pr:ghz-value}); the folding bound
+(Problem~\ref{gt-pr:folding}); and
+\(p(\iota_*M)=\lvert x-y\rvert\log\rk M\) for a nonzero matrix \(M\)
+with rows at \(x\) and columns at \(y\ne x\)
+(Theorem~\ref{gt-thm:two-points}).  The movement bound
+(Problem~\ref{gt-pr:movement}) and Theorem~\ref{ml-thm:joint} are
+recalled where they are used.  For a convex function
+\(f\colon\R\to\R\) and \(y_0\in\R\), the slope
+\((f(y)-f(y_0))/(y-y_0)\) is a nondecreasing function of
+\(y\in\R\setminus\{y_0\}\).
+
+\medskip
+
+Chapters~\ref{ab27-chap} and~\ref{ab28-chap} bound the value of the
+stacks \(U_{i_*-1}\) and \(C_{i_*}\) from both sides by the reference
+value
+\[
+  \Pi=\lvert\pA\pL\rvert\,n\log\lvert\Mm^-\rvert+un\log D
+  +\lvert\pM\pT\rvert\,n\log\lvert\Mm^+\rvert+\lvert\pM\pT\rvert\log d .
+\]
+The following is Lemma~\ref{ab27-lem:B} \cite[Lemma~11.1]{abc}.  This
+chapter proves it.
+
+\begin{lemma}[B, bounds for stacks]\label{lem:B}
+  Let \(U\) be a stack at \(\pM\) in which every block is \(0\) or
+  \(W_i\otimes S\) with \(S\) a probe matrix at the label \(i\) of its
+  tag \((i,\ell)\), and at least one block is not \(0\).  Then
+  \[
+    \Pi-5\epsilon nB\le\cH(U)\le\Pi+\lvert\pM\pT\rvert\,n .
+  \]
+\end{lemma}
+
+\section{One map for all blocks}\label{sec:upper}
+
+Problem~\ref{ab28-pr:proof} compares \(90\epsilon nB\) with a sum in
+which the upper bound of Lemma~\ref{lem:B} for
+\(\cH(U_{i_*-1})\) enters through the term
+\(\lvert\pM\pT\rvert\,n\).  The stack \(U_j\) has \(j(b_0-1)\) blocks
+that are not \(0\) (Problem~\ref{ab27-pr:monotone}), and \(j\) can be
+\(N\ge e^{1000nB}\).  The folding
+bound on \(\{\pA,\pL,\pM,\pT\}\), with \(\cH(W_i\otimes S)\le\Pi\) from
+Problem~\ref{ab27-pr:W-wires}, gives only
+\(\cH(U_j)\le\Pi+w\log(j(b_0-1))\), and \(w\log N\ge1000nB\) is far
+larger than \(90\epsilon nB\).  Is there an upper bound for
+\(\cH(U_j)\) that exceeds \(\Pi\) by an amount independent of \(j\)
+and \(B\)?  Problem~\ref{pr:upper} answers: yes,
+\(\lvert\pM\pT\rvert\log(r/d)\).
+
+In this section \(U\) is a stack as in Lemma~\ref{lem:B}.  For a tag
+\(\tau\) we write \(i(\tau)\) for its first coordinate, and
+\(S_{\tau}\) for the probe matrix \(S\) if the block with tag \(\tau\)
+is \(W_{i(\tau)}\otimes S\), and \(S_{\tau}:=0\) if that block is
+\(0\).  Thus the block with tag \(\tau\) is
+\(W_{i(\tau)}\otimes S_{\tau}\) in either case.
+
+\begin{problem}\label{pr:one-map}
+  Show that \(U\) is the restriction of
+  \begin{gather*}
+    \GHZ_{\{\pA,\pL\}}((\Mm^-)^n)\otimes
+    \GHZ_{\{\pL,\pM\}}(\{1,\dots,D\}^n)\\
+    \otimes\GHZ_{\{\pM,\pT\}}((\Mm^+)^n)\otimes
+    \GHZ_{\{\pM,\pT\}}(\{1,\dots,r\})
+  \end{gather*}
+  by the identity at \(\pA\) and \(\pT\), the map
+  \(e_{\bxi}\otimes e_{\bal}\mapsto\one[\bxi=\mu^-(\bal)]\,e_{\bal}\) at
+  \(\pL\), and the map
+  \[
+    e_{\bal}\otimes e_{\bomega}\otimes e_{\varrho}\mapsto
+    \sum_{\tau,\bal',\nu}\one[\bomega=\mu^+(\bal')]
+    \prod_{j=1}^n(R_{i(\tau)j})_{\alpha'_j\alpha_j}\,
+    (S_{\tau})_{\varrho\nu}\;e_{\tau}\otimes e_{\bal'}\otimes e_{\nu}
+  \]
+  at \(\pM\).
+\end{problem}
+
+\begin{problem}\label{pr:upper}
+  Deduce that
+  \[
+    \cH(U)\le\Pi+\lvert\pM\pT\rvert\log(r/d)
+    \le\Pi+\lvert\pM\pT\rvert\,n .
+  \]
+\end{problem}
+
+The upper bound of Lemma~\ref{lem:B} is
+Problem~\ref{pr:upper}.  For the lower bound one block suffices.
+
+\begin{problem}\label{pr:difference-rank}
+  Show that every probe matrix \(S\) at a label \(i\) has rank \(d\),
+  and that, placed with its columns at \(\pM\) and its rows at \(\pT\),
+  it has value \(\lvert\pM\pT\rvert\log d\).  In
+  Example~\ref{ab11-eg:char-zero}, check that
+  \(S_{i,1}-S_{i,2}=(1,-2^{m_i})^{\mathsf{T}}\) has rank \(1=d\).
+\end{problem}
+
+\begin{problem}\label{pr:project}
+  Suppose that the block of \(U\) with tag \(\tau\) is
+  \(W_i\otimes S\ne0\).  Show that
+  \(\cH(U)\ge\cH(W_i)+\lvert\pM\pT\rvert\log d\).
+\end{problem}
+
+\begin{problem}\label{pr:toy-upper}
+  Show that in Problem~\ref{ab27-pr:toy-stack} the upper bound
+  \(\Pi+\lvert\pM\pT\rvert\log(r/d)\) of Problem~\ref{pr:upper} equals
+  \(\cH(U_j)\) for every \(j\ge2\).
+\end{problem}
+
+\section{Equality on a line}\label{sec:line}
+
+By Problem~\ref{pr:project}, a lower bound for \(\cH(W_i)\) gives one
+for \(\cH(U)\).  For a label \(i\) and a real \(y\), write \(W_i[y]\)
+for the placed array with the legs, indices and entries of \(W_i\),
+with the leg \(\bal\) at \(\pL_y\) and the leg \(\bal'\) at \(\pM_y\);
+thus \(W_i[t]=W_i\).  Write
+\begin{gather*}
+  f_i(y):=\cH(W_i[y]),\\
+  \phi(y):=\sqrt{1+y^2}\,n\log\lvert\Mm^-\rvert+un\log D
+  +\sqrt{g^2+y^2}\,n\log\lvert\Mm^+\rvert .
+\end{gather*}
+By Problem~\ref{ab27-pr:W-wires}, \(f_i(y)\le\phi(y)\) for every real
+\(y\), and \(\phi(t)=\Pi-\lvert\pM\pT\rvert\log d\).  Is
+\(f_i(0)=\phi(0)\), that is, is the bound an equality when \(\pL\) and
+\(\pM\) are moved onto the segment \(\pA\pT\)?  The following
+proposition answers: yes.  Problems~\ref{pr:fibres}--\ref{pr:line}
+prove it.
+
+\begin{proposition}\label{prop:line}
+  For every label \(i\),
+  \(f_i(0)=\phi(0)=n\log\lvert\Mm^-\rvert+un\log D
+  +gn\log\lvert\Mm^+\rvert\).
+\end{proposition}
+
+By condition (b) of Definition~\ref{ab11-def:char-zero}, every element
+of \(\Mm^-\) has \(D/\lvert\Mm^-\rvert\) preimages under \(\mu^-\).
+Let \(\eta^-\colon\{1,\dots,D\}\to\{1,\dots,D/\lvert\Mm^-\rvert\}\) be
+a map such that \(\alpha\mapsto(\mu^-(\alpha),\eta^-(\alpha))\) is a
+bijection from \(\{1,\dots,D\}\) to
+\(\Mm^-\times\{1,\dots,D/\lvert\Mm^-\rvert\}\), and choose \(\eta^+\)
+likewise for \(\mu^+\).  For \(\bal\in\{1,\dots,D\}^n\) write
+\(\eta^{\pm}(\bal):=(\eta^{\pm}(\alpha_1),\dots,\eta^{\pm}(\alpha_n))\).
+Let \(W_i^{\flat}\) be the restriction of \(W_i\) by the identity at
+\(\pA\) and \(\pT\), the map \(e_{\bal}\mapsto e_{\eta^-(\bal)}\) at
+\(\pL\) and the map \(e_{\bal'}\mapsto e_{\eta^+(\bal')}\) at \(\pM\).
+Its legs are \(\bxi\) at \(\pA\), \(\bchi\) at \(\pL\), \(\bchi'\) at
+\(\pM\) and \(\bomega\) at \(\pT\), indexed by \((\Mm^-)^n\),
+\(\{1,\dots,D/\lvert\Mm^-\rvert\}^n\),
+\(\{1,\dots,D/\lvert\Mm^+\rvert\}^n\) and \((\Mm^+)^n\).
+
+\begin{problem}\label{pr:fibres}
+  Show that
+  \((W_i^{\flat})_{\bxi,\bchi,\bchi',\bomega}
+  =\prod_{j=1}^n(R_{ij})_{\alpha'_j\alpha_j}\), where \(\bal\) is the
+  unique index with \(\mu^-(\bal)=\bxi\) and \(\eta^-(\bal)=\bchi\),
+  and \(\bal'\) the unique index with \(\mu^+(\bal')=\bomega\) and
+  \(\eta^+(\bal')=\bchi'\).
+\end{problem}
+
+Recall the movement bound (Problem~\ref{gt-pr:movement}): for a
+geometric tensor functional \(p\), a finite set \(I\), a nonzero
+\(I\)-tensor \(T\) with support \(I\) and leg dimensions \(r_a\)
+(\(a\in I\)), and placements \(x,y\colon I\to\R^2\),
+\(\lvert p(x_*T)-p(y_*T)\rvert\le\sum_{a\in I}\lvert x(a)-y(a)\rvert
+\log r_a\).
+
+\begin{problem}\label{pr:recover-matrix}
+  Write \(W_i^{\flat}[0]\) for \(W_i^{\flat}\) with the leg \(\bchi\) at
+  \(\pL_0\) and the leg \(\bchi'\) at \(\pM_0\).  Show that
+  \(\cH(W_i^{\flat}[0])\le f_i(0)\).  Move the leg \(\bchi\) to
+  \(\pA\) and the leg \(\bchi'\) to \(\pT\), and show that the result
+  is isomorphic to the matrix \(\bigotimes_{j=1}^nR_{ij}\), with rows
+  at \(\pT\) and columns at \(\pA\), of rank \(D^n\).  Deduce that
+  \[
+    \sA\,n\log D\le f_i(0)+n\log\frac{D}{\lvert\Mm^-\rvert}
+    +gn\log\frac{D}{\lvert\Mm^+\rvert}.
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:line}
+  Deduce Proposition~\ref{prop:line} from Problem~\ref{pr:recover-matrix}
+  and the bound \(f_i(0)\le\phi(0)\).
+\end{problem}
+
+\section{Convexity in the height}\label{sec:height}
+
+The points \(\pL\) and \(\pM\) are at height \(t\), where \(\phi\)
+exceeds \(\phi(0)\) by at most \(5\epsilon nB\)
+(Problem~\ref{pr:drop}).  The lower bound of Lemma~\ref{lem:B}
+therefore follows from Problems~\ref{pr:project} and~\ref{pr:drop}
+and Proposition~\ref{prop:line} once \(f_i(t)\ge f_i(0)\).  Can
+\(f_i(t)\) be smaller than \(f_i(0)\)?  Problem~\ref{pr:tangent}
+answers: no, because \(f_i\) is convex, \(f_i\le\phi\),
+\(f_i(0)=\phi(0)\) and \(\phi'(0)=0\).
+
+Recall Theorem~\ref{ml-thm:joint}: for a geometric tensor functional
+\(p\) over a field \(k\), a finite set \(I\) and a nonzero
+\(I\)-tensor \(T\) over \(k\) with support \(I\), the function
+\(x\mapsto p(x_*T)\) is convex on \((\R^2)^I\).
+
+\begin{problem}\label{pr:convex}
+  Show that \(f_i\) is a convex function on \(\R\).
+\end{problem}
+
+\begin{problem}\label{pr:tangent}
+  Let \(f,\phi_0\colon\R\to\R\), with \(f\) convex, \(f\le\phi_0\),
+  \(f(0)=\phi_0(0)\), and \(\phi_0\) differentiable at \(0\) with
+  \(\phi_0'(0)=0\).  Show that \(f(y)\ge f(0)\) for every real \(y\).
+  Deduce that \(f_i(y)\ge f_i(0)\).
+\end{problem}
+
+\begin{problem}\label{pr:drop}
+  Show that
+  \[
+    \phi(t)-\phi(0)\le\bigl((\lvert\pA\pL\rvert-1)
+    +\Cmask(\lvert\pM\pT\rvert-g)\bigr)nB\le5\epsilon nB .
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:B}
+  Let \(U\) be as in Lemma~\ref{lem:B}, and let \(i\) be the label of
+  a tag whose block is not \(0\).  Show that
+  \[
+    \cH(U)\ge f_i(t)+\lvert\pM\pT\rvert\log d
+    \ge\phi(0)+\lvert\pM\pT\rvert\log d\ge\Pi-5\epsilon nB .
+  \]
+\end{problem}
+
+Problems~\ref{pr:upper} and~\ref{pr:B} prove Lemma~\ref{lem:B}.
+
+\begin{problem}\label{pr:example-ghz}
+  In Example~\ref{ab27-eg:W}, write \(f\) for \(f_i\).  Show that
+  \[
+    f(y)=\tfrac12\Bigl(\sqrt{1+y^2}+u+\sqrt{(1+u)^2+y^2}\Bigr)\log2,
+    \qquad
+    \phi(y)=\bigl(\sqrt{1+y^2}+u\bigr)\log2,
+  \]
+  and that \(f(y)<\phi(y)\) for \(y\ne0\).  Check that
+  \(f(0)=\phi(0)=(1+u)\log2\approx0.70008\),
+  \(f(\tfrac12)\approx0.78153\), \(\phi(\tfrac12)\approx0.78189\),
+  \(f(\pm1)\approx0.98618\) and \(\phi(\pm1)\approx0.98719\).
+\end{problem}
+
+\begin{leanremark}
+  In \cite{OL}, Lemma~\ref{lem:B} is
+  \leansrc{OAI/NumberTheory/ABC/Cost/StackBoundSpec.lean}{96}{\nolinkurl{StackBound.Spec}},
+  stated with the wire bound
+  \leansrc{OAI/NumberTheory/ABC/Cost/StackBoundSpec.lean}{42}{\nolinkurl{fee}},
+  the reference value
+  \leansrc{OAI/NumberTheory/ABC/Cost/StackBoundSpec.lean}{49}{\nolinkurl{benchmark}},
+  and the hypotheses
+  \leansrc{OAI/NumberTheory/ABC/Cost/StackBoundSpec.lean}{53}{\nolinkurl{Copied}}
+  (an entry vanishes unless its index at \(\pA\) is the mask of its
+  index at \(\pL\)),
+  \leansrc{OAI/NumberTheory/ABC/Cost/StackBoundSpec.lean}{57}{\nolinkurl{Balanced}}
+  (condition (b)),
+  \leansrc{OAI/NumberTheory/ABC/Cost/StackBoundSpec.lean}{71}{\nolinkurl{Block}}
+  (a block \(W_i\otimes S\) whose transport and probe have left
+  inverses, with balanced masks) and
+  \leansrc{OAI/NumberTheory/ABC/Cost/StackBoundSpec.lean}{84}{\nolinkurl{Mirror}}
+  (points at the heights \(t\) and \(-t\), and their midpoints on the
+  segment \(\pA\pT\)).  It is proved as
+  \leansrc{OAI/NumberTheory/ABC/Cost/StackBoundProof.lean}{224}{\nolinkurl{stackBound}},
+  from
+  \leansrc{OAI/NumberTheory/ABC/Cost/StackBoundProof.lean}{40}{\nolinkurl{upper}}
+  (Problems~\ref{pr:one-map} and~\ref{pr:upper}),
+  \leansrc{OAI/NumberTheory/ABC/Cost/StackBoundProof.lean}{90}{\nolinkurl{extract}}
+  (Problem~\ref{pr:project}),
+  \leansrc{OAI/NumberTheory/ABC/Cost/StackBoundProof.lean}{117}{\nolinkurl{retrieve}}
+  (Problems~\ref{pr:fibres} and~\ref{pr:recover-matrix}, with wires of
+  sizes \((D/\lvert\Mm^{\pm}\rvert)^n\) in place of the movement bound),
+  \leansrc{OAI/NumberTheory/ABC/Cost/StackBoundProof.lean}{181}{\nolinkurl{flat}}
+  (Proposition~\ref{prop:line}) and
+  \leansrc{OAI/NumberTheory/ABC/Cost/StackBoundProof.lean}{208}{\nolinkurl{convex}}.
+  The form used for the stacks \(U_j\) and \(C_i\) is
+  \leansrc{OAI/NumberTheory/ABC/Cost/StackBoundInterface.lean}{31}{\nolinkurl{BoundSpec}},
+  with
+  \leansrc{OAI/NumberTheory/ABC/Cost/StackBoundInterface.lean}{22}{\nolinkurl{InRange}},
+  proved as
+  \leansrc{OAI/NumberTheory/ABC/Cost/StackBoundApply.lean}{176}{\nolinkurl{boundSpec}}.
+  The Lean proof differs in three ways.  First,
+  \nolinkurl{convex} is the midpoint inequality for the heights \(t\)
+  and \(-t\), in place of Problem~\ref{pr:tangent}; this doubles the
+  loss in the lower bound (module documentation of
+  \leanfile{OAI/NumberTheory/ABC/Cost/StackBoundSpec.lean}{\nolinkurl{StackBoundSpec.lean}}).
+  Second, its reference value has \(\lvert\pM\pT\rvert\log r\) where
+  \(\Pi\) has \(\lvert\pM\pT\rvert\log d\), so that its upper bound is
+  the first inequality of Problem~\ref{pr:upper}.
+  Third, it derives the rank of the probes from the decoders, by
+  \leansrc{OAI/NumberTheory/ABC/Cost/DataBasic.lean}{60}{\nolinkurl{left_inv_first}}
+  and
+  \leansrc{OAI/NumberTheory/ABC/Cost/DataBasic.lean}{70}{\nolinkurl{left_inv_diff}},
+  the latter through
+  \leansrc{OAI/NumberTheory/ABC/Cost/ProbeRank.lean}{65}{\nolinkurl{leftInverse_sub}}
+  (the argument of Problem~\ref{pr:difference-rank}), whereas condition
+  (a) of Definition~\ref{ab11-def:char-zero} assumes it.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Lemma~\ref{lem:B} and Proposition~\ref{prop:line}.  Attempt
+these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-stack}
+  \emph{Reconstruct.}  Prove that
+  \(\cH(U_j)\le\Pi+\lvert\pM\pT\rvert\,n\) for every \(j\), then
+  outline the proof of the lower bound of Lemma~\ref{lem:B}: the
+  placement at which the bound of Problem~\ref{ab27-pr:W-wires} for
+  \(\cH(W_i)\) is an equality, and the property of \(\cH\) that
+  carries this equality to height \(t\).
+\end{problem}
+
+\begin{problem}\label{pr:back-fibres}
+  \emph{Why this way?}  Where does Problem~\ref{pr:recover-matrix} use
+  that the fibers of \(\mu^{\pm}\) have equal sizes, and where that
+  \(R_{ij}\) is invertible?  Let \(n=1\), \(D=4\) and
+  \(\Mm^-=\{1,2\}\), with fibers of \(\mu^-\) of sizes \(1\) and \(3\),
+  and keep the other hypotheses.  Show that the argument then gives
+  only \(f_i(0)\ge\phi(0)-\log(3/2)\).
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:upper}}
+\begin{description}
+\item[\ref{pr:one-map}] Evaluate the image at a basis tensor: each
+  wire forces equal indices at its two ends.  Compare the entries with
+  Definition~\ref{ab27-def:stack}.
+\item[\ref{pr:upper}] (G5), then (G3) and the values of the four
+  wires; for the second inequality, condition (c).
+\item[\ref{pr:difference-rank}] For \(S_{i,1}-S_{i,\ell}\), look at the
+  rows where \(S_{i,1}\) is not zero, using condition (a).  A matrix
+  with \(d\) columns has rank at most \(d\).
+\item[\ref{pr:project}] A local map at \(\pM\) that keeps the tag
+  \(\tau\) and kills the others; then (G5), (G3) and
+  Problem~\ref{pr:difference-rank}.
+\item[\ref{pr:toy-upper}] There \(r=2\), \(d=1\) and \(\Pi=0\).
+\end{description}
+
+\subsection*{\S\ref{sec:line}}
+\begin{description}
+\item[\ref{pr:fibres}] In the sum over \(\bal\) with
+  \(\eta^-(\bal)=\bchi\), only one term has \(\mu^-(\bal)=\bxi\).
+\item[\ref{pr:recover-matrix}] Restriction commutes with placement.
+  Apply the movement bound to the legs \(\bchi\) and \(\bchi'\),
+  which move by \(\lvert\pL_0\pA\rvert=1\) and
+  \(\lvert\pM_0\pT\rvert=g\); the rank of a Kronecker product is the
+  product of the ranks.
+\item[\ref{pr:line}] \(\sA=1+u+g\).
+\end{description}
+
+\subsection*{\S\ref{sec:height}}
+\begin{description}
+\item[\ref{pr:convex}] The placement of the four legs of \(W_i[y]\) is
+  an affine function of \(y\), and \(W_i\ne0\).
+\item[\ref{pr:tangent}] Compare the slopes of the chords of \(f\) and
+  of \(\phi_0\) from \(0\) to \(y>0\) and from \(-a<0\) to \(0\), and
+  let \(y\) and \(a\) tend to \(0\).
+\item[\ref{pr:drop}] \(\lvert\pA\pL\rvert=\sqrt{1+t^2}\),
+  \(\lvert\pM\pT\rvert=\sqrt{g^2+t^2}\); condition (c).
+\item[\ref{pr:B}] Problem~\ref{pr:project}, then
+  Problems~\ref{pr:convex}, \ref{pr:tangent} and
+  Proposition~\ref{prop:line}, then Problem~\ref{pr:drop}.
+\item[\ref{pr:example-ghz}] Problem~\ref{ab27-pr:W-example} holds at
+  every height; the width of a triangle is half its perimeter.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-stack}] One wire of size \(r\) on \(\pM\pT\) and one
+  map at \(\pM\) for all blocks.  For the lower bound, project to one
+  block, recover the transport between \(\pA\) and \(\pT\) at height
+  \(0\), and compare slopes.
+\item[\ref{pr:back-fibres}] Count the indices that the leg at \(\pL\)
+  needs so that, together with \(\mu^-(\alpha)\), it determines
+  \(\alpha\).
+\end{description}
+
+\begin{thebibliography}{OL}
+\bibitem[abc]{abc} OpenAI, \emph{The abc conjecture}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [abc], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}

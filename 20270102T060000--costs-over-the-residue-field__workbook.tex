@@ -1,0 +1,530 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[ab3-]{20270101T030000--the-proof-from-two-statements__workbook}
+\externaldocument[ab11-]{20270101T110000--transport-data__workbook}
+\externaldocument[ab27-]{20270102T030000--four-points-and-a-stack__workbook}
+\externaldocument[ab28-]{20270102T040000--one-test-among-many-positions__workbook}
+\externaldocument[ab33-]{20270102T090000--the-decoding-errors__workbook}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[rf-]{20261220T010000--reduction-at-a-finite-place__workbook}
+\externaldocument[ml-]{20261220T020000--moving-all-the-legs-together__workbook}
+\externaldocument[cl-]{20261220T030000--copying-a-common-label__workbook}
+\externaldocument[f1-]{20261222T010000--one-functional-for-all-number-fields__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20270102T060000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\OK}{\mathcal{O}_K}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\nrm}[1]{\lVert #1\rVert}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\rh}{r_{\mathrm{h}}}
+\newcommand{\rv}{r_{\mathrm{v}}}
+\setlength{\emergencystretch}{2em}
+
+\title{Costs over the residue field}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Unramified places of degree one and the reduction
+\(\OK\to\F_p\) (Section~\ref{ab3-sec:obstruction}).  From
+Chapter~\ref{ab27-chap}: the functional \(\cH\), the norms
+\(\nrm{X}_v\), the weights \(n_v\) and \(\cA_K(X)\)
+(Definition~\ref{ab27-def:notation}).  From Chapter~\ref{ab28-chap}:
+Definitions~\ref{ab28-def:dominated} and~\ref{ab28-def:cost},
+Example~\ref{ab28-eg:cost} and Proposition~\ref{ab28-prop:R}, which
+this chapter proves.  From Chapter~\ref{rf-chap}: Fact~\ref{rf-fact:local},
+arrays, reductions and lifts (Definition~\ref{rf-def:array}), tensor
+functionals at \((v,\theta)\) (Definition~\ref{rf-def:local}, which writes
+\(\beta\) for \(\theta\)), Problems~\ref{rf-pr:collapse},
+\ref{rf-pr:shared} and~\ref{rf-pr:folding}, Theorem~\ref{rf-thm:adelic}
+and Problem~\ref{rf-pr:integral}; for Section~\ref{sec:back} also
+Example~\ref{rf-eg:slopes}, Definition~\ref{rf-def:residue} and
+Lemma~\ref{rf-lem:reduction}.  Formats and ordinary sums
+(Section~\ref{f1-sec:target}); Problems~\ref{ts-pr:wire-move},
+\ref{ts-pr:width-perimeter}, \ref{gt-pr:scale-entries}
+and~\ref{gt-pr:one-point};
+Theorem~\ref{ml-thm:joint}; flattenings (the text before
+Example~\ref{cl-eg:cut}).  A matrix of rank \(q\ge1\) over a field is
+\(A'\left(\begin{smallmatrix}I_q&0\\0&0\end{smallmatrix}\right)A''\) with
+\(A',A''\) invertible.  For a finite place \(v\), the ring \(R_v\) is a
+discrete valuation ring with maximal ideal \(\mathfrak{m}_v\)
+\cite[Ch.~I, \S11]{Ne}.
+
+Throughout, \(K\subset\overline{\Q}\) is a number field, \(v\) is a
+finite place of \(K\) above a prime \(p\) that is unramified of degree
+one, \(\theta>0\), and \(\cP\) is a tensor functional over \(K\) at
+\((v,\theta)\).  We identify \(k_v\) with \(\F_p\) by the isomorphism
+\(\OK/\mathfrak{p}_v\to k_v\) of Fact~\ref{rf-fact:local} and the ring
+isomorphism \(\OK/\mathfrak{p}_v\to\F_p\); on arrays over \(\OK\) the
+reduction of Definition~\ref{rf-def:array} is then the reduction of
+Section~\ref{ab3-sec:obstruction}, applied to each entry.  Recall that
+\(\cP\) is \emph{dominated by \(\cH\)} if
+\(\cP(X)\le\cH(X)+\theta\log\nrm{X}_v\) for every nonzero placed array
+\(X\) over \(K\), and that for \(c\in\R\) a placed array \(\bar{X}\) over
+\(\F_p\) \emph{costs at most \(c\)} if \(\bar{X}=0\) or some lift \(L\) of
+\(\bar{X}\) has \(\cP(L)\le c\).
+
+Chapter~\ref{ab28-chap} proves Proposition~\ref{ab11-prop:I} by bounding
+the costs of arrays over \(\F_p\) built from a decoder, and it returns to
+\(K\) only once, for one array \(\Phi\) chosen before \(p\).  The
+following is Proposition~\ref{ab28-prop:R}, which replaces
+\cite[Proposition~9.4]{abc}.  The rest of this chapter proves it.
+
+\begin{proposition}[R, costs]\label{prop:R}
+  Let \(v\) be an unramified place of \(K\) of degree one above \(p\),
+  let \(\theta>0\), and let \(\cP\) be a tensor functional over \(K\) at
+  \((v,\theta)\).  Costs are taken with respect to \(\cP\).
+  \begin{itemize}
+  \item[(R1)] If \(\cP\) is dominated by \(\cH\) and \(X\) is a placed
+    array over \(K\) integral at \(v\) with \(\bar{X}\ne0\), then
+    \(\bar{X}\) costs at most \(\cH(X)\).
+  \item[(R2)] If \(\bar{X},\bar{X}'\) cost at most \(c,c'\), then
+    \(\bar{X}\otimes\bar{X}'\) costs at most \(c+c'\).
+  \item[(R3)] If \(\bar{X}\) costs at most \(c\), so does every
+    restriction of \(\bar{X}\) over \(\F_p\).
+  \item[(R4)] If \(\bar{X}_1,\dots,\bar{X}_q\) (\(q\ge1\)) have one
+    format and each costs at most \(c\), and \(\Sigma\subset\R^2\) is a
+    finite nonempty set containing their supports, then
+    \(\sum_j\bar{X}_j\) costs at most \(c+W(\Sigma)\log q\).
+  \item[(R5)] For a finite nonempty \(\Sigma\subset\R^2\) and an integer
+    \(q\ge1\), \(\GHZ_{\Sigma}(q)\) over \(\F_p\) costs at most
+    \(W(\Sigma)\log q\).
+  \item[(R6)] (Recovery.)  Let \(\Phi\ne0\) be a placed array over \(K\),
+    \(\Sigma\subset\R^2\) a finite set containing its support, \(e_1\ge1\)
+    an integer and \(\theta\ge W(\Sigma)e_1\).  For all but finitely many
+    unramified places \(v\) of \(K\) of degree one, \(\Phi\) is integral
+    at \(v\), \(\bar{\Phi}\ne0\), and there is a tensor functional
+    \(\cP\) over \(K\) at \((v,\theta)\), dominated by \(\cH\), with the
+    following property.  Let \(z,z'\in\Sigma\) and let \(q\ge1\) be an
+    integer such that \(\Phi\) has at most \(p^{e_1}/q^2\) entries, \(p\)
+    the prime below \(v\).  If \(\bar{\Phi}\otimes\GHZ_{\{z,z'\}}(q)\)
+    costs at most \(c\) with respect to \(\cP\), then
+    \[
+      \cH(\Phi)+\lvert z-z'\rvert\log q\le c+W(\Sigma)\log2+1 .
+    \]
+  \end{itemize}
+\end{proposition}
+
+\section{Rules (R1)--(R5)}\label{sec:rules}
+
+Chapter~\ref{ab28-chap} builds the output of a decoder over \(\F_p\)
+from products, restrictions, ordinary sums and wires.  Is each of
+these operations the reduction of the same operation applied to lifts,
+so that the rules (R2)--(R5) hold without error terms?
+
+For a placed array \(T\) over \(R_v\) and local matrices \(A_z\) over
+\(R_v\), the reduction of \((\bigotimes_zA_z)T\) is
+\((\bigotimes_z\bar{A}_z)\bar{T}\), and reduction commutes with products
+and direct sums (Section~\ref{rf-sec:residue}).
+
+\begin{problem}\label{pr:lift-maps}
+  Show that every placed array over \(\F_p\), and every matrix over
+  \(\F_p\), has a lift with entries in \(\OK\).  Show that reduction
+  commutes with ordinary sums of arrays over \(R_v\) of one format.
+\end{problem}
+
+\begin{problem}\label{pr:R1}
+  Let \(\cP\) be dominated by \(\cH\), and let \(X\) be a placed array
+  over \(K\) integral at \(v\) with \(\bar{X}\ne0\).  Show that
+  \(\nrm{X}_v=1\), and deduce (R1).
+\end{problem}
+
+\begin{problem}\label{pr:R23}
+  Prove (R2) and (R3).  In (R3) the restriction of \(\bar{X}\) may be
+  \(0\).
+\end{problem}
+
+\begin{problem}\label{pr:R45}
+  Prove (R4), using Problem~\ref{rf-pr:folding} for the nonzero
+  summands, and (R5), using Problem~\ref{rf-pr:shared}.
+\end{problem}
+
+Problem~\ref{ts-pr:wire-move} gives, for a placed array with a leg of
+\(q\) indices at \(z\) and a point \(z'\), a local map at \(z\) that
+takes the product of the array with \(\GHZ_{\{z,z'\}}(q)\) to the array
+with this leg moved to \(z'\), up to isomorphism.
+
+\begin{problem}\label{pr:move}
+  Let \(\bar{X}\) cost at most \(c\), and let \(\bar{X}'\) be obtained from
+  \(\bar{X}\) by moving one leg with \(q\) indices from \(z\) to \(z'\).
+  Show that \(\bar{X}'\) costs at most \(c+\lvert z-z'\rvert\log q\).
+\end{problem}
+
+\begin{problem}\label{pr:matrix}
+  Let \(\bar{A}\) be a matrix over \(\F_p\) of rank \(q\ge1\), placed with
+  its rows at \(z\) and its columns at \(z'\).  Show that \(\bar{A}\) and
+  \(\GHZ_{\{z,z'\}}(q)\) are restrictions of each other over \(\F_p\),
+  and deduce that \(\bar{A}\) costs at most \(\lvert z-z'\rvert\log q\).
+  For the matrix of ones in Example~\ref{ab28-eg:cost} this is the
+  bound \(0\) found there, although its lift \(X\) there has rank
+  \(2\) over \(K\).
+\end{problem}
+
+\section{Two lifts of one array}\label{sec:lifts}
+
+A cost is a bound for the value of some lift.  The rectangle estimate of
+Section~\ref{sec:rectangle} and the recovery (R6) need a bound for a
+prescribed lift.  How large must \(\theta\) be for all lifts of one
+nonzero array with at most \(p^{e_1}\) entries to have values within
+\(W(\Sigma)\log2\) of each other?
+
+In this section \(\bar{X}\ne0\) is a placed array over \(\F_p\) with at
+most \(p^{e_1}\) entries, for a real \(e_1>0\), and \(\Sigma\subset\R^2\) is
+a finite nonempty set containing its support.
+
+\begin{problem}\label{pr:unit}
+  Show that a placed array over \(K\) with exactly one nonzero entry
+  \(x\) has value \(\theta\log\lvert x\rvert_v\).  Deduce that every
+  lift \(L\) of \(\bar{X}\) has \(\cP(L)\ge0\).
+\end{problem}
+
+\begin{problem}\label{pr:difference}
+  Let \(L,L'\) be lifts of \(\bar{X}\).  Show that every entry of
+  \(L-L'\) lies in \(pR_v\), and deduce
+  \(\cP(L-L')\le(W(\Sigma)e_1-\theta)\log p\).
+\end{problem}
+
+\begin{problem}\label{pr:lifts}
+  Let \(\theta\ge W(\Sigma)e_1\).  Show that any two lifts \(L,L'\) of
+  \(\bar{X}\) satisfy \(\lvert\cP(L)-\cP(L')\rvert\le W(\Sigma)\log2\).  For
+  the lifts \(X\) and \(X'\) in Example~\ref{ab28-eg:cost}, check that
+  the hypotheses hold with \(\Sigma=\{(0,0),(1,0)\}\), \(e_1=1\) and
+  \(\theta\ge1\), and compare the bound with
+  \(\lvert\cP(X)-\cP(X')\rvert=\log(1+p^{-\theta})\).
+\end{problem}
+
+Problems~\ref{pr:unit}--\ref{pr:lifts} give the following
+\cite[proof of Proposition~9.4]{abc}.
+
+\begin{proposition}[Two lifts]\label{prop:lifts}
+  Let \(\bar{X}\ne0\) be a placed array over \(\F_p\) with at most
+  \(p^{e_1}\) entries, \(\Sigma\subset\R^2\) a finite nonempty set containing its
+  support, and \(\theta\ge W(\Sigma)e_1\).  Then every lift \(L\) of
+  \(\bar{X}\) has \(\cP(L)\ge0\), and any two lifts satisfy
+  \(\lvert\cP(L)-\cP(L')\rvert\le W(\Sigma)\log2\).  In particular, if
+  \(\bar{X}\) costs at most \(c\), every lift has
+  \(\cP(L)\le c+W(\Sigma)\log2\).
+\end{proposition}
+
+\section{Two ranks on a rectangle}\label{sec:rectangle}
+
+Chapter~\ref{ab33-chap} bounds the cost of an array over \(\F_p\) with
+legs at the corners of the rectangle \([0,u]\times[0,t]\), where the
+lengths \(u\) and \(t\) of Definition~\ref{ab27-def:points} satisfy
+\(t<u/10^{6}\); its flattening between the left and the
+right corners has small rank, and its flattening between the bottom and
+the top corners has large rank.  Which combination of the two ranks
+bounds its cost?
+
+In this section \(u',t'>0\), and \(\bar{X}\ne0\) is a placed array over
+\(\F_p\) whose legs lie at the corners of \([0,u']\times[0,t']\), with
+at most \(p^{e_1}\) entries for a real \(e_1>0\).  Write \(\rh\) for
+the rank of its flattening with the legs at \((0,0),(0,t')\) as rows
+and those at \((u',0),(u',t')\) as columns, and \(\rv\) for the rank of
+its flattening with the legs at \((0,t'),(u',t')\) as rows and those at
+\((0,0),(u',0)\) as columns.  For an array \(Y\) with legs at these
+corners, write \(Y^{\mathrm{h}}\) for the same array with each leg at
+\((x,y)\) moved to \((2x,0)\), and \(Y^{\mathrm{v}}\) for the same array
+with each leg at \((x,y)\) moved to \((0,2y)\).
+
+\begin{problem}\label{pr:two-placements}
+  Show that \(\bar{X}^{\mathrm{h}}\) is a matrix of rank \(\rh\) with rows
+  at \((0,0)\) and columns at \((2u',0)\), after regrouping the legs at
+  each point, and that it costs at most \(2u'\log\rh\).  Show that
+  \(\bar{X}^{\mathrm{v}}\) costs at most \(2t'\log\rv\).
+\end{problem}
+
+\begin{problem}\label{pr:rectangle}
+  Let \(\theta\ge2\max(u',t')e_1\), and let \(L\) be a lift of
+  \(\bar{X}\).  Show that
+  \(\cP(L^{\mathrm{h}})\le2u'\log\rh+2u'\log2\) and
+  \(\cP(L^{\mathrm{v}})\le2t'\log\rv+2t'\log2\).  Each leg of \(L\) is at
+  the midpoint of its positions in \(L^{\mathrm{h}}\) and
+  \(L^{\mathrm{v}}\); deduce from Theorem~\ref{ml-thm:joint} that
+  \(\cP(L)\le u'\log\rh+t'\log\rv+(u'+t')\log2\).
+\end{problem}
+
+Problems~\ref{pr:two-placements} and~\ref{pr:rectangle} give the
+following \cite[Corollary~10.3, (10.4)]{abc}, with an explicit constant.
+
+\begin{proposition}[Rectangle]\label{prop:rectangle}
+  Let \(u',t'>0\), \(e_1>0\), and let \(\bar{X}\ne0\) be a placed array
+  over \(\F_p\) with legs at the corners of \([0,u']\times[0,t']\) and at
+  most \(p^{e_1}\) entries.  Let \(\theta\ge2\max(u',t')e_1\).  Then
+  \(\bar{X}\) costs at most \(u'\log\rh+t'\log\rv+(u'+t')\log2\).
+\end{proposition}
+
+\begin{problem}\label{pr:rectangle-examples}
+  Let \(u',t'>0\), and place one leg with two indices at each corner of
+  \([0,u']\times[0,t']\).
+  \begin{enumerate}
+  \item[(a)] For
+    \(\GHZ_{\{(0,0),(0,t')\}}(2)\otimes\GHZ_{\{(u',0),(u',t')\}}(2)\),
+    show that \((\rh,\rv)=(1,4)\), and that (R2) and (R5) bound its cost
+    by \(2t'\log2=t'\log\rv\).
+  \item[(b)] For \(\GHZ\) of size \(2\) on the four corners, show that
+    \((\rh,\rv)=(2,2)\), and that (R5) bounds its cost by
+    \((u'+t')\log2=u'\log\rh+t'\log\rv\).
+  \end{enumerate}
+  In both cases the bound of Proposition~\ref{prop:rectangle} exceeds
+  these bounds by \((u'+t')\log2\).
+\end{problem}
+
+\section{One array chosen before \(p\)}\label{sec:select}
+
+Rule (R1) bounds costs by values of \(\cH\).  Chapter~\ref{ab28-chap}
+needs a bound in the other direction for one array \(\Phi\) over \(K\),
+chosen before \(p\).  At which places \(v\), and for which functional
+\(\cP\), does a bound for the cost of
+\(\bar{\Phi}\otimes\GHZ_{\{z,z'\}}(q)\) bound \(\cH(\Phi)\) from above?
+
+In this section \(v\) runs over all finite places of \(K\).  For a
+nonzero placed array \(T\) over \(K\) write
+\(g_v(T):=\cH(T)-\sup_{\cP}\cP(T)\), where \(\cP\) runs over the tensor
+functionals at \((v,\theta)\) dominated by \(\cH\); the supremum is
+\(B_v(T)\) of Theorem~\ref{rf-thm:adelic} with \(F=K\) and
+\(\beta=\theta\).
+
+\begin{problem}\label{pr:select}
+  Let \(T\ne0\) be a placed array over \(\OK\).  Show that
+  \(0\le g_v(T)<\infty\) for every \(v\), and that
+  \(n_v\ge1/[K:\Q]\).  Deduce from Problem~\ref{rf-pr:integral} that at
+  most \(2\theta\cA_K(T)[K:\Q]\) finite places have \(g_v(T)>1/2\), and
+  that at every other finite place some \(\cP\) at \((v,\theta)\)
+  dominated by \(\cH\) has \(\cP(T)\ge\cH(T)-1\).
+\end{problem}
+
+Problem~\ref{pr:select} gives the following.
+
+\begin{proposition}[Selection]\label{prop:select}
+  Let \(T\ne0\) be a placed array over \(\OK\) and \(\theta>0\).  For all
+  finite places \(v\) of \(K\) outside a set of at most
+  \(2\theta\cA_K(T)[K:\Q]\) places there is a tensor functional \(\cP\)
+  at \((v,\theta)\) dominated by \(\cH\) with \(\cP(T)\ge\cH(T)-1\).
+\end{proposition}
+
+\begin{example}\label{eg:select}
+  Take \(K=\Q\), a prime \(p_0\), an integer \(a\ge1\) and the scalar
+  \(T:=p_0^a\).  Then \(\cH(T)=0\) (Problem~\ref{gt-pr:one-point}), and
+  every \(\cP\) at \((v,\theta)\) has
+  \(\cP(T)=\theta\log\lvert p_0^a\rvert_v\)
+  (Problem~\ref{rf-pr:collapse}), which is \(-\theta a\log p_0\) at the
+  place \(p_0\) and \(0\) at the other primes.  So
+  \(g_{p_0}(T)=\theta a\log p_0\), and \(g_v(T)=0\) for \(v\ne p_0\).
+  The places with \(g_v(T)>1/2\) in Problem~\ref{pr:select} are
+  \(p_0\) if \(\theta a\log p_0>1/2\), and none otherwise; in the first
+  case the bound
+  \(2\theta\cA_{\Q}(T)=2\theta a\log p_0\) exceeds \(1\).  The conclusion
+  \(\cP(T)\ge\cH(T)-1\) fails at \(p_0\) exactly when
+  \(\theta a\log p_0>1\).
+\end{example}
+
+\begin{problem}\label{pr:recovery}
+  Prove (R6).  Choose an integer \(q_0\ge1\) such that \(q_0\Phi\) is
+  over \(\OK\), and exclude the places above the primes dividing
+  \(q_0\), the places where the reduction of \(q_0\Phi\) is \(0\), and
+  the places excluded by Proposition~\ref{prop:select} for
+  \(T:=q_0\Phi\); show that these are finitely many.  At every other
+  unramified place \(v\) of degree one, show that \(\Phi\) is integral
+  at \(v\) with \(\bar{\Phi}\ne0\), take \(\cP\) from
+  Proposition~\ref{prop:select}, and show that
+  \(L:=\Phi\otimes\GHZ_{\{z,z'\}}(q)\) is a lift of
+  \(\bar{\Phi}\otimes\GHZ_{\{z,z'\}}(q)\) with at most \(p^{e_1}\)
+  entries and support in \(\Sigma\), that
+  \(\cP(L)=\cP(\Phi)+\lvert z-z'\rvert\log q\), and that
+  \(\cP(\Phi)=\cP(q_0\Phi)\ge\cH(\Phi)-1\)
+  (Problem~\ref{gt-pr:scale-entries}).  Conclude with
+  Proposition~\ref{prop:lifts}.
+\end{problem}
+
+Problems~\ref{pr:R1}, \ref{pr:R23}, \ref{pr:R45} and~\ref{pr:recovery}
+give Proposition~\ref{prop:R}.
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ABC/Cost/UpperDefs.lean}{33}{\nolinkurl{UpperPrice}}
+  has a predicate \nolinkurl{Cheap L T c}, ``costs at most \(c\)'', with
+  (R2)--(R5) among its fields, and
+  \leansrc{OAI/NumberTheory/ABC/Cost/UpperLift.lean}{85}{\nolinkurl{upperPrice}}
+  defines it as ``some lift over \(\OK\) has value at most \(c\)'' for a
+  functional \(\cP\) that is at most \(\cH\) on integral arrays; the
+  module documentation of
+  \leanfile{OAI/NumberTheory/ABC/Cost/UpperLift.lean}{\nolinkurl{UpperLift.lean}}
+  names the two steps where lifts are compared.
+  \leansrc{OAI/NumberTheory/ABC/Cost/UpperLift.lean}{134}{\nolinkurl{val_nonneg}},
+  \leansrc{OAI/NumberTheory/ABC/Cost/UpperLift.lean}{141}{\nolinkurl{val_sub_nonpos}}
+  and
+  \leansrc{OAI/NumberTheory/ABC/Cost/UpperLift.lean}{160}{\nolinkurl{val_lift_le}}
+  are Problems~\ref{pr:unit}, \ref{pr:difference} and~\ref{pr:lifts}.
+  The rules
+  \leansrc{OAI/NumberTheory/ABC/Cost/UpperBasic.lean}{26}{\nolinkurl{Cheap.mono}},
+  \leansrc{OAI/NumberTheory/ABC/Cost/UpperBasic.lean}{29}{\nolinkurl{Cheap.res}},
+  \leansrc{OAI/NumberTheory/ABC/Cost/UpperBasic.lean}{32}{\nolinkurl{Cheap.tmul}},
+  \leansrc{OAI/NumberTheory/ABC/Cost/UpperBasic.lean}{74}{\nolinkurl{Cheap.add}},
+  \leansrc{OAI/NumberTheory/ABC/Cost/UpperBasic.lean}{83}{\nolinkurl{Cheap.sub}}
+  and
+  \leansrc{OAI/NumberTheory/ABC/Cost/UpperBasic.lean}{90}{\nolinkurl{Cheap.of_kernel}}
+  are forms of (R2)--(R4) used later, and
+  \leansrc{OAI/NumberTheory/ABC/Cost/UpperMatrix.lean}{41}{\nolinkurl{UpperPrice.matrix}}
+  and
+  \leansrc{OAI/NumberTheory/ABC/Cost/UpperMatrix.lean}{53}{\nolinkurl{UpperPrice.matrix_of_rank_le}}
+  are Problem~\ref{pr:matrix}.
+  \leansrc{OAI/NumberTheory/ABC/Cost/UpperDefs.lean}{59}{\nolinkurl{HasMid}},
+  proved in
+  \leansrc{OAI/NumberTheory/ABC/Cost/UpperLift.lean}{179}{\nolinkurl{hasMid}},
+  bounds the cost at the midpoint of two placements; its proof keeps the
+  lift that is cheap at the first placement and compares lifts only at
+  the second, so its constant is half of that in
+  Problem~\ref{pr:rectangle}.
+  \leansrc{OAI/NumberTheory/ABC/Cost/TailRectangle.lean}{125}{\nolinkurl{cheap_rectangle}}
+  is a form of Proposition~\ref{prop:rectangle} for the rectangle of
+  width \(1\) used in \cite{OL}, combined with Problem~\ref{pr:move} for
+  the legs at the two bottom corners, moved outward to two further
+  points.
+  \leansrc{OAI/NumberTheory/ABC/Cost/UpperRecovery.lean}{48}{\nolinkurl{eventually_close}}
+  is Proposition~\ref{prop:select} with ``all but finitely many places'',
+  proved by contradiction;
+  \leansrc{OAI/NumberTheory/ABC/Cost/UpperLift.lean}{207}{\nolinkurl{exists_recovers}},
+  \leansrc{OAI/NumberTheory/ABC/Cost/UpperRecovery.lean}{108}{\nolinkurl{eventually_recovers}}
+  and
+  \leansrc{OAI/NumberTheory/ABC/Cost/UpperRecovery.lean}{138}{\nolinkurl{recovery_of_productFormulaAt}}
+  are Problem~\ref{pr:recovery}.  There \(\theta\) is \([K:\Q]\) times
+  the larger of \(1\) and the product of the width bound with the
+  exponent of the size bound, which covers ramified places, and any ring
+  map from \(\OK\) onto a field is allowed.
+  \cite[Proposition~9.4]{abc} defines functions \(H_p\) and asserts the
+  rules up to \(o(1)\) for a fixed finite number of operations; here and
+  in \cite{OL} a cost is a bound, and lifts are compared at two steps
+  only, Proposition~\ref{prop:rectangle} and (R6).
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Propositions~\ref{prop:R}, \ref{prop:lifts},
+\ref{prop:rectangle} and~\ref{prop:select}.  Attempt these problems
+without consulting the chapter.
+
+\begin{problem}\label{pr:back-rules}
+  \emph{Reconstruct.}  Prove Proposition~\ref{prop:rectangle}.  Say at
+  which two steps two lifts of one array are compared, and why none of
+  the rules (R2)--(R5) needs such a comparison.  You may assume joint
+  convexity (Theorem~\ref{ml-thm:joint}) and folding
+  (Problem~\ref{rf-pr:folding}).
+\end{problem}
+
+\begin{problem}\label{pr:back-derivative}
+  \emph{Why this way?}  For \(\cP\) dominated by \(\cH\),
+  Definition~\ref{rf-def:residue} and Lemma~\ref{rf-lem:reduction} give
+  a geometric tensor functional \(J_v\) over \(\F_p\), the right
+  derivative at \(0\) of the value of a lift with its legs scaled, with
+  \(J_v(\bar{Z})\le\cH(Z)\) for \(Z\) over \(R_v\); so (R1)--(R5) hold
+  with ``\(J_v(\bar{X})\le c\)'' in place of ``\(\bar{X}\) costs at most
+  \(c\)''.  In Example~\ref{rf-eg:slopes} (the place \(2\), \(\theta=1\)),
+  the lifts \(M,M'\) of one matrix over \(\F_2\) have values
+  \(\log(3/2)\) and \(0\) and the same derivative \(0\), while
+  \(\cH(M)=\log2\).  Which inequality would \(J_v\) need for (R6), and
+  what does Lemma~\ref{rf-lem:reduction} give instead?  Which two
+  choices make (R6) hold for costs?  Where does the proof of
+  Proposition~\ref{prop:lifts} use that \(v\) is unramified?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:rules}}
+\begin{description}
+\item[\ref{pr:lift-maps}] The map \(\OK\to\OK/\mathfrak{p}_v\) is onto.
+\item[\ref{pr:R1}] An entry with nonzero reduction is a unit of
+  \(R_v\).  The array \(X\) is a lift of \(\bar{X}\).
+\item[\ref{pr:R23}] Lift the local matrices entry by entry; the image
+  of a lift is a lift of the image.
+\item[\ref{pr:R45}] Lift each nonzero summand; the sum of the lifts is
+  a lift of the sum.  The wire over \(\Z\) is a lift of the wire.
+\item[\ref{pr:move}] (R2), (R5) and (R3), in this order.
+\item[\ref{pr:matrix}] The rank normal form, over \(\F_p\); then (R5)
+  and (R3).
+\end{description}
+
+\subsection*{\S\ref{sec:lifts}}
+\begin{description}
+\item[\ref{pr:unit}] Basis vectors and coordinate functions are local
+  maps over \(R_v\) in both directions between the array and the
+  scalar \(x\).  Project a lift onto an entry with nonzero reduction.
+\item[\ref{pr:difference}] Since \(p\notin\mathfrak{p}_v^2\), \(p\)
+  generates \(\mathfrak{m}_v\).  Write \(L-L'\) as a sum of arrays with
+  one nonzero entry each, and fold.
+\item[\ref{pr:lifts}] Fold \(L=L'+(L-L')\) on \(\Sigma\); then exchange the
+  lifts.  In the example, \(p\ge5\).
+\end{description}
+
+\subsection*{\S\ref{sec:rectangle}}
+\begin{description}
+\item[\ref{pr:two-placements}] Problem~\ref{pr:matrix} at two points;
+  the rank of a flattening does not depend on the positions.
+\item[\ref{pr:rectangle}] Proposition~\ref{prop:lifts} for the sets
+  \(\{(0,0),(2u',0)\}\) and \(\{(0,0),(0,2t')\}\).
+\item[\ref{pr:rectangle-examples}] In (a), the rows of the second
+  flattening are the pairs of indices at the two top corners.  The
+  width of the four corners is half the perimeter.
+\end{description}
+
+\subsection*{\S\ref{sec:select}}
+\begin{description}
+\item[\ref{pr:select}] The functional of Theorem~\ref{rf-thm:adelic}
+  bounds the supremum from below, and domination with
+  \(\nrm{T}_v\le1\) bounds it from above.  Count the places with
+  \(g_v(T)>1/2\) in the weighted sum.
+\item[\ref{pr:recovery}] A nonzero entry of \(q_0\Phi\) lies in only
+  finitely many prime ideals.  The integer \(q_0\) is a unit at \(v\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-rules}] Collapse the height, then the width, doubling
+  the remaining length; each corner is the midpoint.  One lift serves
+  both placements, and each rule applies its operation to the lift it
+  is given.
+\item[\ref{pr:back-derivative}] A lower bound for the value at the given
+  placement in terms of \(\cH(\Phi)\).  The size of the parameter, and
+  the choice of the place.
+\end{description}
+
+\begin{thebibliography}{OL}
+\bibitem[abc]{abc} OpenAI, \emph{The abc conjecture}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[Ne]{Ne} J.~Neukirch, \emph{Algebraic Number Theory}, Grundlehren Math. Wiss. 322, Springer, 1999.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [abc], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+
+\end{document}
