@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### 18 December 2026. Artin holomorphy, Part V; an Artin map
+
+Part V (ART 39–51) proves the systems used at the scale primes: Propositions U⁺, N and U, clauses (F1) and (F2) of Proposition F, and the lemma lifting a label to the top modulus, from Theorem S, Proposition Y and one new deferred statement about the witness at the scale primes (Proposition X).  The Artin goal page has a map of the chain of the proof, and the opening sheets of each Part state what the Part proves and from what.
+
 #### 17 December 2026. abc, complete
 
 Parts VI and VII (ABC 22–34) prove the last two inputs: rational transport between lists of masks (Lemma X) and the incompatibility of transport data with the saving (Proposition I).  With them every statement on the way to the abc conjecture is proved on the sheets, from the tensor-geometry sheets of the ERH area and standard background.
