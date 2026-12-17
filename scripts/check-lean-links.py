@@ -39,6 +39,8 @@ LINK_DEFINITION = re.compile(
 
 # These occurrences refer to namespaces or to bindings within a proof.
 NON_DECLARATIONS = {
+    "20270101T190000": {"one", "homog", "intertwines", "kill"},
+    "20270101T200000": {"one", "homog", "intertwines", "kill"},
     "20261231T140000": {"v463997", "mean", "w001140", "w418987"},
     "20261231T150000": {"ht", "box"},
     "20261231T160000": {"w908345", "w229224", "w066321"},
