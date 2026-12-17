@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### 17 December 2026. Artin holomorphy, Part IV
+
+Nineteen sheets (ART 20–38) prove the two tests at the places that Part III deferred: Theorem L (the test at a residue map) and Theorem Q (the test at the auxiliary prime).  The test spaces are complete CAT(0) spaces and the tests are Busemann functions; label points are entropy filtrations.  Eight statements about the witness, the shift of a label and independent copies are deferred to later Parts.
+
 #### 17 December 2026. abc, Parts IV and V
 
 Part IV (ABC 11–15) reduces the finite obstruction (Theorem O) to an assembly of transport data and an incompatibility, and proves the assembly from three lemmas.  Part V (ABC 16–21) proves two of them: sign matrices with the moments of independent signs, and decoders from certificates, through a polarization lemma for polynomials in Witt coordinates.  Theorem O(ii) now asks for the saving at the infinite places only.
