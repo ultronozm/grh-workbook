@@ -5,12 +5,13 @@ Uses the drawing helpers of scripts/make-erh-flowchart.py.
 
 The upper band is the chain of statements.  Each step is one Part: arrows
 point from the statements the Part assumes to those it proves.  Statements
-proved in later Parts are dashed, and each box links to its statement.  Part V
-proves statements of two rows from statements of several rows: its arrows run
-along a bus below the last row but one, reached through the side margins.
+the sheets do not prove are dashed, and each box links to its statement.
+Parts V and VI prove statements of several rows from statements of several
+rows: the arrows of each run along a bus above its own row, reached through
+the side margins.
 
-The lower band has the sheets of the guide, one column per Part (Part IV in
-two).  A reference to an earlier sheet is a use; a reference to a later one
+The lower band has the sheets of the guide, in columns (Parts I-III in one,
+Part IV in two).  A reference to an earlier sheet is a use; a reference to a later one
 is a pointer ahead and is dropped, as are arrows implied by other arrows.
 
 Run from the workbook root.  The after hook exports artin-flowchart.org to
@@ -47,12 +48,16 @@ STATEMENTS = {
     "B": ("thm:B", ""), "G": ("prop:G", ""), "J": ("prop:J", ""),
     "T": ("thm:T", ""), "L": ("thm:L", ""), "Q": ("thm:Q", ""),
     "F12": ("prop:F", " (F1, F2)"), "F3": ("prop:F", " (F3)"),
-    "U": ("prop:U", ""), "X": ("prop:X", ""),
+    "U": ("prop:U", ""),
+    "X458": ("prop:X", " (X4, X5, X8)"), "X-model": ("prop:X", " (X1–X3, X6, X7)"),
+    "Est": ("prop:Est", ""), "model": ("def:heights", ""),
     "Y(A)": ("prop:Y", "(A)"), "Y(B)": ("prop:Y", "(B)"),
     "U+": ("prop:U-plus", ""), "N": ("prop:N", ""), "V": ("thm:V", ""),
     "M": ("thm:M", ""), "Z": ("thm:Z", ""), "lift-top": ("lem:lift-top", ""),
 }
 SINK_TEXT = "Artin's holomorphy conjecture and Dedekind's conjecture"
+# Boxes named otherwise than by their statement.
+NAMES = {"model": "Heights, sites, a renaming and own places"}
 SINK_SUB = "Theorems A and D"
 # Each step: the Part, the statements it assumes, the statements it proves.
 STEPS = (
@@ -60,7 +65,8 @@ STEPS = (
     ("II", ("S", "W", "C", "B", "G", "J"), ("I",)),
     ("III", ("T", "L", "Q", "F12", "U"), ("B",)),
     ("IV", ("Y(A)", "Y(B)", "U+", "N", "V", "M", "Z", "lift-top"), ("L", "Q")),
-    ("V", ("S", "Y(A)", "Y(B)", "X", "F3"), ("U", "F12", "U+", "N", "lift-top")),
+    ("V", ("S", "Y(A)", "Y(B)", "X458", "X-model", "F3"), ("U", "F12", "U+", "N", "lift-top")),
+    ("VI", ("Y(A)", "U+", "N", "X-model", "Est", "model"), ("J", "T", "Y(B)", "V", "X458", "F3")),
 )
 # The rows of boxes: each step's inputs not already placed.
 ROWS = ((SINK,), *(tuple(i for i in inputs
@@ -68,10 +74,10 @@ ROWS = ((SINK,), *(tuple(i for i in inputs
                    for k, (_, inputs, _) in enumerate(STEPS)))
 PROVED = {s for _, _, proves in STEPS for s in proves}
 # Steps whose inputs and targets are spread over several rows (see wrap_paths).
-WRAPPED = {"V"}
+WRAPPED = ("V", "VI")
 
 # Parts sharing a column, top to bottom; a Part may be split in columns.
-COLUMNS = (("I", "II"), ("III",), ("IV",), ("V",))
+COLUMNS = (("I", "II", "III"), ("IV",), ("V",), ("VI",))
 SPLIT = {"IV": 2}
 
 
@@ -92,11 +98,12 @@ def find_statements(sheets):
         homes = []
         for i, s in sheets.items():
             for kind, name in pattern.findall(sheet_text(s.stem + ".tex")):
-                if "recalled" not in name:
+                # A statement's home names it; a sheet proving it again does not.
+                if "recalled" not in name and (name or key in NAMES):
                     homes.append((i, statement_name(kind, name) + suffix))
         if len(homes) != 1:
             raise ValueError(f"{label}: stated in {len(homes)} sheets")
-        found[key] = homes[0][0], homes[0][1], label
+        found[key] = homes[0][0], NAMES.get(key, homes[0][1]), label
     return found
 
 
@@ -129,11 +136,28 @@ STATEMENT_GAP = 16
 TRUNK = 14          # the rows keep this much more than MARGIN free on each side
 
 
+def wrapped_rows():
+    """For each wrapped step, the index in ROWS of its own new inputs."""
+    return {part: k + 1 for k, (part, _, _) in enumerate(STEPS) if part in WRAPPED}
+
+
+def lane_steps(r):
+    """The wrapped steps with lines just below row r: those with a target or
+    an input in the row that is neither the step's own row nor the row above."""
+    own = wrapped_rows()
+    return [part for part, inputs, proves in STEPS
+            if part in WRAPPED and r < own[part] - 1 and set(ROWS[r]) & set(inputs + proves)]
+
+
+def lanes_below(r):
+    return len(lane_steps(r))
+
+
 def chain_layout(found):
     """Center each row of statements; one bus per step to its targets."""
     box, lines = {}, {}
     y = MARGIN
-    for row in ROWS:
+    for r, row in enumerate(ROWS):
         n = len(row)
         if row == (SINK,):
             w = WIDTH * .40
@@ -151,55 +175,63 @@ def chain_layout(found):
         for key in row:
             box[key] = x, y, w, h
             x += w + STATEMENT_GAP
-        # Room for the wrapped lines that enter this row from below.
-        wrapped = {t for part, _, proves in STEPS if part in WRAPPED for t in proves}
-        y += h + ROW_GAP + (14 if row != ROWS[-2] and wrapped & set(row) else 0)
+        # Room for the lines of wrapped steps that run below this row.
+        y += h + ROW_GAP + 14 * lanes_below(r)
     paths, captions = {}, {}
+    own = wrapped_rows()
     for part, inputs, proves in STEPS:
         if part in WRAPPED:
-            wrap_paths(part, inputs, proves, box, paths, captions)
+            wrap_paths(part, inputs, proves, box, paths, captions,
+                       own[part], WRAPPED.index(part))
         else:
             ERH.bus_paths(part, inputs, proves, box, paths, captions)
     return box, lines, paths, captions, y - ROW_GAP
 
 
-def wrap_paths(part, inputs, proves, box, paths, captions):
-    """Paths of a step whose new inputs form the last row.
+def wrap_paths(part, inputs, proves, box, paths, captions, own_row, k):
+    """Paths of a step whose inputs and targets lie in several rows.
 
-    The bus runs below the row above the last, between the side trunks.  An
-    input of the last row or of the row above it joins the bus from its top
-    or bottom; a higher input leaves from its left side, which must face the
-    left margin, down the left trunk.  A target in the row above the bus is
-    entered from below; a higher one through the right trunk and a line just
-    below its row, which must have no arrows of other steps to its right."""
-    rows = sorted({y for _, y, _, _ in box.values()})
-    last = rows[-1]
+    The bus runs below the row above the step's own row (the row of its new
+    inputs), between side trunks; the k-th wrapped step has its trunks k
+    steps further out.  An input of the own row or of the row above joins
+    the bus from its top or bottom; a higher input leaves from its bottom,
+    runs along a line just below its row to the left trunk, and down.  A
+    target in the row above the bus is entered from below; a higher one
+    through the right trunk and a line just below its row."""
+    tops = sorted({y for _, y, _, _ in box.values()})
+    last = box[ROWS[own_row][0]][1]
     above = max(y + h for _, y, _, h in box.values() if y < last)
     bus = (above + last) / 2
-    left, right = (MARGIN + TRUNK) / 2, WIDTH - (MARGIN + TRUNK) / 2
+    out = (MARGIN + TRUNK) / 2 - 9 * k
+    left, right = out, WIDTH - out
 
-    def centre(k):
-        x, y, w, h = box[k]
+    def centre(key):
+        x, y, w, h = box[key]
         return x + w / 2
 
-    def lowest(y):
-        """No row lies between the row at height y and the last row."""
-        return not any(y < yy < last for _, yy, _, _ in box.values())
+    def adjacent(y):
+        """The row at height y is the own row or the row above it."""
+        return y == last or not any(y < yy < last for yy in tops)
+
+    def slot(key):
+        """The place of this step among those with lines below key's row."""
+        r = next(r for r, row in enumerate(ROWS) if key in row)
+        return lane_steps(r).index(part)
 
     def source(i):
         x, y, w, h = box[i]
         if y == last:
             return [(centre(i), y), (centre(i), bus)]
-        if lowest(y):
+        if adjacent(y):
             return [(centre(i), y + h), (centre(i), bus)]
-        assert not any(yy == y and xx < x for xx, yy, _, _ in box.values()), i
-        return [(x, y + h / 2), (left, y + h / 2), (left, bus)]
+        low = y + h + 6 + 14 * slot(i)
+        return [(centre(i), y + h), (centre(i), low), (left, low), (left, bus)]
 
     def target(t):
         x, y, w, h = box[t]
-        if lowest(y):
+        if adjacent(y):
             return [(centre(t), bus), (centre(t), y + h)]
-        low = y + h + 12
+        low = y + h + 12 + 14 * slot(t)
         return [(right, bus), (right, low), (centre(t), low), (centre(t), y + h)]
 
     for i in inputs:
@@ -461,8 +493,8 @@ def render_page(svg):
 <figure class="fc-fig erh-map artin-map" tabindex="0">
 {svg}
 <figcaption>In the upper band, arrows point from the statements that a Part
-assumes to the statements it proves; dashed boxes are statements proved in
-later Parts, in preparation.  In the lower band, arrows point from a sheet to
+assumes to the statements it proves; dashed boxes are statements that the
+sheets do not prove (the Lean formalization proves them).  In the lower band, arrows point from a sheet to
 a later sheet that cites it, omitting those implied by other arrows.  Hover
 over a box or focus it to highlight its arrows.</figcaption>
 </figure>
