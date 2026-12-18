@@ -768,7 +768,8 @@ def render_page(svg, pending):
 {svg}
 <figcaption>In the upper band, arrows point from the statements that a Part
 assumes to the statement it proves, and each box links to its statement; grey
-boxes are statements of Parts VIII–XVII.  In the lower band, arrows point from an
+boxes are statements of Parts VIII–XVII.  The statement of Part V is not used
+in the proof of ERH; it shows the method of S3 in its simplest case.  In the lower band, arrows point from an
 input to its use, and arrows between Part heads summarize links between
 Parts.{"  Dashed boxes mark Parts in preparation." if pending else ""}  Hover over a box or focus it to
 highlight its arrows.</figcaption>
