@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### 18 December 2026. ERH, a new Part V: the line Re s = 1
+
+A new Part V (ERH 34–37), read after Part IV, proves that the Riemann zeta function has no zero on the line Re s = 1 by the method of the arithmetic bound in its smallest case: one bit, tag bound one, the activation inequality, and an irrational rotation where the arithmetic bound uses the prime number theorem.  The only input about the distribution of primes is Mertens's estimate.  The later Parts are renumbered: the former Parts V–XVI are now Parts VI–XVII.  The ERH map shows the new result beside S3.
+
 #### 18 December 2026. Artin holomorphy, Part VI; the Artin sheets end
 
 Part VI (ART 52–68) proves Proposition J, Theorems T and V, part B of Proposition Y, clause (F3) of Proposition F and clauses (X4), (X5), (X8) of Proposition X, from two estimates for heights (Proposition Est) and conditions on the witness: heights, sites, a renaming of the sites, and the witness's own places.  The Artin sheets stop here.  They reduce Theorem I to Theorems S, M, Z and C, Propositions W, G and Est, and the conditions on the witness, which the Lean formalization proves; the Map shows where each enters, and the lists of deferred statements on the sheets are replaced by pointers to it.  One posted problem, the list of deferred statements at the end of ART 51, is retired.
