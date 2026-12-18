@@ -9,7 +9,7 @@ sheet. Reduce the graph inside each Part and summarize links between Parts
 at their heads. The plan supplies additional links and unpublished Parts.
 
 The upper band draws the chain of statements from S1--S4 and the inputs
-of Parts VII--XVI to ERH, one step per Part.
+of Parts VIII--XVII to ERH, one step per Part.
 
 Run from the workbook root.  The after hook exports erh-flowchart.org to HTML.
 """
@@ -578,8 +578,8 @@ def render_chain(box, lines, paths, captions, sid, node, caption=lambda p: f"Par
 
 # The statements of the ERH chain: home sheet, label there, text of the box.
 # S1--S4 are those of ERH 7 (The proof from four statements), each at the
-# sheet whose Part proves it; the others are the inputs from Parts VII--XVI
-# that the openings of Parts III--VI and the plans of Parts VII and VIII
+# sheet whose Part proves it; the others are the inputs from Parts VIII--XVII
+# that the openings of Parts III, IV, VI and VII and the plans of Parts VIII and IX
 # name.
 STATEMENTS = {
     "ERH": ("20261215T060000", "thm:ERH", "The extended Riemann hypothesis"),
@@ -598,18 +598,18 @@ STATEMENTS = {
 }
 # Each step: the Parts, the statements they assume, the statement they prove.
 # Statements without a step are proved from classical facts: S1 in Part II,
-# S2 in Part I, the inputs from Parts VII and VIII there, and the short
-# approximation in Parts XI--XVI.
+# S2 in Part I, the inputs from Parts VIII and IX there, and the short
+# approximation in Parts XII--XVII.
 STEPS = (
     ("Part I", ("S1", "S2", "S3", "S4"), ("ERH",)),
     ("Parts III, IV", ("Reduction", "Adelic comparison"), ("S3",)),
-    ("Parts V, VI", ("Finite reads", "Geodesic extension", "CAT(0)", "Width"), ("S4",)),
-    ("Part IX", ("Modular plane", "Geodesic extension", "CAT(0)", "Width"),
+    ("Parts VI, VII", ("Finite reads", "Geodesic extension", "CAT(0)", "Width"), ("S4",)),
+    ("Part X", ("Modular plane", "Geodesic extension", "CAT(0)", "Width"),
      ("Adelic comparison",)),
-    ("Part X", ("Short approximation", "Geodesic extension", "CAT(0)"), ("Modular plane",)),
+    ("Part XI", ("Short approximation", "Geodesic extension", "CAT(0)"), ("Modular plane",)),
 )
 # Rows of statements, top to bottom, at columns of a grid of seven (None:
-# centered).  The inputs from Part VIII sit in the last row, below every
+# centered).  The inputs from Part IX sit in the last row, below every
 # statement they serve, and rise through columns free in the rows above.
 ROWS = (
     (("ERH", None),),
@@ -762,7 +762,7 @@ def render_page(svg, pending):
 {svg}
 <figcaption>In the upper band, arrows point from the statements that a Part
 assumes to the statement it proves, and each box links to its statement; grey
-boxes are statements of Parts VII–XVI.  In the lower band, arrows point from an
+boxes are statements of Parts VIII–XVII.  In the lower band, arrows point from an
 input to its use, and arrows between Part heads summarize links between
 Parts.{"  Dashed boxes mark Parts in preparation." if pending else ""}  Hover over a box or focus it to
 highlight its arrows.</figcaption>
