@@ -26,11 +26,11 @@ from workbook_index import Sheet, chart_settings, read_erh_index, sheet_progress
 
 
 PLAN = Path("scripts/flowchart-parts.json")
-PROOF = (("II", "Warm-up"), ("I",), ("III", "IV"), ("V", "VI"))
-INPUTS = ("X", "IX", "VII", "VIII")
-# Stack the two branches feeding XII, with their common input XI on the
+PROOF = (("II", "Warm-up"), ("I",), ("III", "IV", "V"), ("VI", "VII"))
+INPUTS = ("XI", "X", "VIII", "IX")
+# Stack the two branches feeding XIII, with their common input XII on the
 # right.  The plan and index determine which Parts are present.
-FOUNDATION = (("XII",), ("XIII", "XVI"), ("XIV", "XV"), ("XI",))
+FOUNDATION = (("XIII",), ("XIV", "XVII"), ("XV", "XVI"), ("XII",))
 PROOF_PARTS = {p for parts in PROOF for p in parts}
 
 
@@ -532,14 +532,15 @@ def statement_id(key):
     return "st-" + re.sub(r"[^A-Za-z0-9]+", "-", key)
 
 
-def bus_paths(part, inputs, proves, box, paths, captions):
+def bus_paths(part, inputs, proves, box, paths, captions, offset=0, lift=0):
     """Arrows from the tops of the inputs to a bus halfway between the
-    targets and the highest input, then up into the targets."""
+    targets and the highest input (moved down by offset), then up into the
+    targets.  The caption is raised by lift."""
     bottom = max(box[t][1] + box[t][3] for t in proves)
-    bus = (bottom + min(box[i][1] for i in inputs)) / 2
+    bus = (bottom + min(box[i][1] for i in inputs)) / 2 + offset
     for t in proves:
         tx = box[t][0] + box[t][2] / 2
-        captions.setdefault(part, (tx + 6, (bus + bottom) / 2 + 4))
+        captions.setdefault(part, (tx + 6, (bus + bottom) / 2 + 4 - lift))
         for i in inputs:
             ix, iy, iw, _ = box[i]
             ix += iw / 2
@@ -595,14 +596,19 @@ STATEMENTS = {
     "Geodesic extension": ("20261221T050000", "thm:extension", "Geodesic extension"),
     "CAT(0)": ("20261221T060000", "thm:cat", "Geodesic spectral spaces are CAT(0)"),
     "Width": ("20261221T030000", "thm:flat", "Width on a flat region"),
+    "Line": ("20261224T040000", "thm:line", "No zero of zeta on Re s = 1"),
 }
-# Each step: the Parts, the statements they assume, the statement they prove.
+# Each step: the Parts, the statements they assume, the statement they prove,
+# and optionally how far below the halfway line its bus runs (above, if
+# negative) and how far its caption is raised.  Part V proves
+# a side result, not an input of ERH, with the inputs of S3.
 # Statements without a step are proved from classical facts: S1 in Part II,
 # S2 in Part I, the inputs from Parts VIII and IX there, and the short
 # approximation in Parts XII--XVII.
 STEPS = (
     ("Part I", ("S1", "S2", "S3", "S4"), ("ERH",)),
-    ("Parts III, IV", ("Reduction", "Adelic comparison"), ("S3",)),
+    ("Parts III, IV", ("Reduction", "Adelic comparison"), ("S3",), 0, 6),
+    ("Part V", ("Reduction", "Adelic comparison"), ("Line",), -8),
     ("Parts VI, VII", ("Finite reads", "Geodesic extension", "CAT(0)", "Width"), ("S4",)),
     ("Part X", ("Modular plane", "Geodesic extension", "CAT(0)", "Width"),
      ("Adelic comparison",)),
@@ -613,7 +619,7 @@ STEPS = (
 # statement they serve, and rise through columns free in the rows above.
 ROWS = (
     (("ERH", None),),
-    (("S1", .5), ("S2", 1.5), ("S3", 2.5), ("S4", 4.5)),
+    (("S1", .5), ("S2", 1.5), ("S3", 2.5), ("Line", 3.5), ("S4", 5)),
     (("Reduction", 1), ("Adelic comparison", 2), ("Finite reads", 3)),
     (("Modular plane", 2),),
     (("Short approximation", 2), ("Geodesic extension", 4), ("CAT(0)", 5), ("Width", 6)),
@@ -650,7 +656,7 @@ def chain_layout(found):
         y += h + ROW_GAP
     paths, captions = {}, {}
     for step in STEPS:
-        bus_paths(*step, box, paths, captions)
+        bus_paths(*step[:3], box, paths, captions, *step[3:])
     for (i, t), pts in paths.items():
         for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
             for key, (x, yb, bw, bh) in box.items():
