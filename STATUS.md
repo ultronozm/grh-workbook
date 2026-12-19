@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### 19 December 2026. Artin, Part II: the Castelnuovo–Severi inequality
+
+Part II (ART 7–24) proves the Castelnuovo–Severi inequality for primes from one theorem that the sheets do not prove: the existence of a filtration cone, a space of filtrations with heights and local pairings subject to laws K1–K24 and to a few cited statements, which the Map lists.  Its two halves are an index inequality, from the product formula and the action of Frobenius on digit points, and an upper bound for the height of a stack of windows with exact constant one, from the capacity of four quadrant discs, a chain of tents and the entropy of a tree.
+
 #### 19 December 2026. Artin, rebuilt on Sernau's rewriting
 
 The Artin sheets are rebuilt around one inequality, the Castelnuovo–Severi inequality for primes, following L. Sernau's rewriting in Lean of the proofs of Alpöge et al.  Part I (ART 1–6) states the inequality and proves from it the extended Riemann hypothesis for Dedekind zeta functions, Artin's holomorphy conjecture, Dedekind's conjecture and Brauer's question, citing theorems of Hecke, Artin and Brauer.  Part II, which deduces the inequality from the laws of a cone of filtrations, is in preparation.  The earlier sheets (ART 2–68 of December 2026) are withdrawn; their addresses answer, and a frozen snapshot is kept.  Their tags are retired.  The goal pages of ERH and Artin now compare the two proofs of the extended Riemann hypothesis on this site.
