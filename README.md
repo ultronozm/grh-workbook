@@ -8,7 +8,7 @@ The site presents recent proofs as series of exercise sheets.  Its landing page 
 
 [ERH via exercises](erh.org) presents OpenAI’s proof of the extended Riemann hypothesis for Dedekind zeta functions ([openai/math](https://github.com/openai/math/tree/0a7d702)).  Its [map](https://ultronozm.github.io/grh-workbook/erh-flowchart.html) includes the warm-ups and the Parts on tensor geometry and computation.
 
-[Artin's holomorphy conjecture via exercises](artin.org) deduces Artin's holomorphy conjecture from ERH and one bound for sums over primes, following the Lean proof of Alpöge and an anonymous collaborator.  Parts II–VI reduce that bound to statements that the sheets take from the Lean formalization; the sheets stop there.
+[Artin's holomorphy conjecture via exercises](artin.org) proves Artin's holomorphy conjecture, Dedekind's conjecture and the extended Riemann hypothesis from one inequality for sums over primes, the Castelnuovo–Severi inequality for primes, following L. Sernau's rewriting in Lean ([abc-lean](https://github.com/lsernau/abc-lean), commit `6b1a33c`) of the proofs of Alpöge et al.  The earlier Artin sheets, which followed the release itself, are kept under the tag `artin-original-route` and in the frozen directory `artin-original-route/`.
 
 [abc via exercises](abc.org) presents OpenAI's proof of the abc conjecture ([openai/math](https://github.com/openai/math/tree/0a7d702)), complete in seven Parts, from the tensor-geometry sheets of the ERH area.
 

@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### 19 December 2026. Artin, rebuilt on Sernau's rewriting
+
+The Artin sheets are rebuilt around one inequality, the Castelnuovo–Severi inequality for primes, following L. Sernau's rewriting in Lean of the proofs of Alpöge et al.  Part I (ART 1–6) states the inequality and proves from it the extended Riemann hypothesis for Dedekind zeta functions, Artin's holomorphy conjecture, Dedekind's conjecture and Brauer's question, citing theorems of Hecke, Artin and Brauer.  Part II, which deduces the inequality from the laws of a cone of filtrations, is in preparation.  The earlier sheets (ART 2–68 of December 2026) are withdrawn; their addresses answer, and a frozen snapshot is kept.  Their tags are retired.  The goal pages of ERH and Artin now compare the two proofs of the extended Riemann hypothesis on this site.
+
 #### 18 December 2026. ERH, a new Part V: the line Re s = 1
 
 A new Part V (ERH 34–37), read after Part IV, proves that the Riemann zeta function has no zero on the line Re s = 1 by the method of the arithmetic bound in its smallest case: one bit, tag bound one, the activation inequality, and an irrational rotation where the arithmetic bound uses the prime number theorem.  The only input about the distribution of primes is Mertens's estimate.  The later Parts are renumbered: the former Parts V–XVI are now Parts VI–XVII.  The ERH map shows the new result beside S3.

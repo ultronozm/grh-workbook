@@ -131,6 +131,13 @@ These rules supplement the common standards above.  Use the following sources an
 - `STATUS.md` records what changed, newest first.
 - Never draw on unpublished material.
 
+## Additional rules for the Artin area
+
+**Sources.**
+- The source is L. Sernau's rewriting in Lean of the proofs of Alpöge et al., `lsernau/abc-lean` at commit `6b1a33c` (Apache 2.0), cited as `[AL]`.  Each sheet's remark "In the Lean formalization" names declarations there with `\leansrc{PATH}{LINE}{NAME}` (paths relative to `src/`); `scripts/check-lean-links.py` checks them against a clone (`ART_LEAN`, default `~/work/repos/rh-ref/sernau-abc-lean`).
+- Sernau and the release are credited once, on the goal page `artin.org`.  There is no paper.
+- The earlier Artin sheets (ART 2–68 of December 2026, following the release itself) are withdrawn: their sources are under the tag `artin-original-route`, the site as built on 18 December 2026 is frozen in `artin-original-route/`, and `scripts/withdrawn.tsv` (area `artin`) answers their old URLs.
+
 ## Site infrastructure
 
 The site is built by [tex-site](https://github.com/ultronozm/tex-site), named in `.github/workflows/site.yml`.  Converter fixes, build steps and browser features that another site could use belong in tex-site.  Preview a checkout with `TEX_SITE=PATH-TO-TEX-SITE-CHECKOUT ./preview-site.sh --all`.  The workflow picks up tex-site releases through `@v1`.
