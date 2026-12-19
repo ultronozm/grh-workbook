@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-XI6IpOPAVhUp8fwJmtfppoTC+th+etnn6u9lBLxehYo=' 'sha256-Z5bsf4c0Q0e8nizc23/TudO69xytcgdON+NO/BXAYdw=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>ART 68. Averaging copies</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"Z":"\\mathbb{Z}","R":"\\mathbb{R}","E":"\\mathbb{E}","W":"\\mathcal{W}","Fc":"\\mathcal{F}","Fb":"\\overline{\\mathcal{F}}","Pc":"\\mathcal{P}","Rc":"\\mathcal{R}","Nc":"\\mathcal{N}","sZ":"\\mathsf{Z}","dist":"\\operatorname{dist}","red":"\\operatorname{red}","mean":"\\operatorname{mean}","Rg":"\\operatorname{Rg}","Exc":"\\operatorname{Exc}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20270103T180000--averaging-copies__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<meta name="workbook-chapter" content="ART 68">
+<meta name="tex-site:chapter" content="ART 68">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Warm-up","Artin Part *","ABC Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="../site-theme.css">
+</head>
+<body><p style="border:1px solid #c99;padding:.5em;margin:1em 0"><strong>Snapshot.</strong> The Artin sheets as they stood on 18 December 2026, before they were rebuilt around L. Sernau's rewriting of the Lean proof.  Not maintained.  The present sheets: <a href="../artin.html">Artin guide</a>.</p>
+    <div class="my-links-container">
+2026-12-17 21:51:58
+      <a href="../20270103T180000--averaging-copies__workbook.tex" class="my-link">tex</a>
+      <a href="20270103T180000--averaging-copies__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20270103T180000--averaging-copies__workbook.tex" class="my-link">history</a>
+
+      <a href="../artin.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">ART 68. Averaging copies <a class="stable-tag" href="../tag/E8G3.html" title="Stable tag: cite as Tag E8G3">Tag E8G3</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:copies" id="toc-sec:copies">§68.1. Copies at jointly uniform labels</a></li>
+<li><a href="#sec:pairings" id="toc-sec:pairings">§68.2. Pairings of reduced partial sums</a></li>
+<li><a href="#sec:average" id="toc-sec:average">§68.3. The average</a></li>
+<li><a href="#sec:V7" id="toc-sec:V7">§68.4. Clause (V7)</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§68.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#seccopies" id="toc-seccopies">§68.1</a></li>
+<li><a href="#secpairings" id="toc-secpairings">§68.2</a></li>
+<li><a href="#secaverage" id="toc-secaverage">§68.3</a></li>
+<li><a href="#secv7" id="toc-secv7">§68.4</a></li>
+<li><a href="#secback" id="toc-secback">§68.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>From Chapter <a href="20261231T070000--systems-and-joint-bounds__workbook.html#chap" data-reference-type="ref" data-reference="ah7-chap">ART 7</a>: labels, uniform and jointly uniform labels, the group <span class="math inline">\(\mathcal{P}\)</span> and <span class="math inline">\(gZ\)</span> (Definition <a href="20261231T070000--systems-and-joint-bounds__workbook.html#def:labels" data-reference-type="ref" data-reference="ah7-def:labels">7.2.1</a>) with Problem <a href="20261231T070000--systems-and-joint-bounds__workbook.html#pr:uniform" data-reference-type="ref" data-reference="ah7-pr:uniform">7.2.1</a>; the pairing, centered points and finite sums <span class="math inline">\(\boxplus\)</span> (Definition <a href="20261231T070000--systems-and-joint-bounds__workbook.html#def:app" data-reference-type="ref" data-reference="ah7-def:app">7.2.3</a>); Example <a href="20261231T070000--systems-and-joint-bounds__workbook.html#eg:linear" data-reference-type="ref" data-reference="ah7-eg:linear">7.2.1</a>. From Chapter <a href="20261231T120000--from-prime-powers-to-residue-maps-and-bins__workbook.html#chap" data-reference-type="ref" data-reference="ah12-chap">ART 12</a>: the set <span class="math inline">\(\Sigma\)</span> and the grid of <span class="math inline">\(\lambda\in\Sigma\)</span> (Definition <a href="20261231T120000--from-prime-powers-to-residue-maps-and-bins__workbook.html#def:grid-lambda" data-reference-type="ref" data-reference="ah12-def:grid-lambda">12.4.1</a>). From Chapter <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#chap" data-reference-type="ref" data-reference="ah14-chap">ART 14</a>: the mean, <span class="math inline">\(\lVert y\rVert\)</span>, (C1)–(C3), (Q1), (Q2) and spaces with dilations (Definition <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#def:witness-plus" data-reference-type="ref" data-reference="ah14-def:witness-plus">14.1.1</a>); Problem <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#pr:linear-plus" data-reference-type="ref" data-reference="ah14-pr:linear-plus">14.1.1</a>; the coordinates <span class="math inline">\(\omega_{(r,s)}\)</span> and the functions <span class="math inline">\(\varepsilon\)</span>, <span class="math inline">\(\varepsilon&#39;\)</span> of Example <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#eg:linear-datum" data-reference-type="ref" data-reference="ah14-eg:linear-datum">14.2.1</a>. From Chapter <a href="20261231T160000--the-configuration__workbook.html#chap" data-reference-type="ref" data-reference="ah16-chap">ART 16</a>: <span class="math inline">\(\mathsf{Z}\)</span>, <span class="math inline">\(U&#39;=\mathsf{Z}^{k_1}\)</span> and <span class="math inline">\(\varsigma&#39;\)</span> (Proposition <a href="20261231T160000--the-configuration__workbook.html#prop:U" data-reference-type="ref" data-reference="ah16-prop:U">16.2.1</a>). From Chapter <a href="20261231T200000--midpoints-and-label-points__workbook.html#chap" data-reference-type="ref" data-reference="ah20-chap">ART 20</a>: points fixed by a label (Section <a href="20261231T200000--midpoints-and-label-points__workbook.html#sec:conditions" data-reference-type="ref" data-reference="ah20-sec:conditions">20.1</a>); (C6), (M2) and (M3) (Definition <a href="20261231T200000--midpoints-and-label-points__workbook.html#def:witness-continued" data-reference-type="ref" data-reference="ah20-def:witness-continued">20.1.1</a>); (M1) (Lemma <a href="20261231T200000--midpoints-and-label-points__workbook.html#lem:M1" data-reference-type="ref" data-reference="ah20-lem:M1">20.2.1</a>); Problems <a href="20261231T200000--midpoints-and-label-points__workbook.html#pr:M3" data-reference-type="ref" data-reference="ah20-pr:M3">20.2.2</a> and <a href="20261231T200000--midpoints-and-label-points__workbook.html#pr:fixed" data-reference-type="ref" data-reference="ah20-pr:fixed">20.4.1</a>; Lemma <a href="20261231T200000--midpoints-and-label-points__workbook.html#lem:regroup" data-reference-type="ref" data-reference="ah20-lem:regroup">20.4.4</a>; the convention “for all sufficiently large <span class="math inline">\(k_1\)</span>”. From Chapter <a href="20261231T201000--reducing-a-filtration-at-a-residue-map__workbook.html#chap" data-reference-type="ref" data-reference="ah21-chap">ART 21</a>: place data with reduction and (<span class="math inline">\(\rho1\)</span>) (Definition <a href="20261231T201000--reducing-a-filtration-at-a-residue-map__workbook.html#def:reduction" data-reference-type="ref" data-reference="ah21-def:reduction">21.1.2</a>); Proposition <a href="20261231T201000--reducing-a-filtration-at-a-residue-map__workbook.html#prop:Y" data-reference-type="ref" data-reference="ah21-prop:Y">21.1.1</a>(B); the excess after reduction <span class="math inline">\(\operatorname{Exc}\)</span> (Definition <a href="20261231T201000--reducing-a-filtration-at-a-residue-map__workbook.html#def:excess" data-reference-type="ref" data-reference="ah21-def:excess">21.2.1</a>) and (R2) of Proposition <a href="20261231T201000--reducing-a-filtration-at-a-residue-map__workbook.html#prop:sandwich" data-reference-type="ref" data-reference="ah21-prop:sandwich">21.2.1</a>. From Chapter <a href="20261231T203000--one-family-of-systems__workbook.html#chap" data-reference-type="ref" data-reference="ah23-chap">ART 23</a>: admissible pairs (Definition <a href="20261231T203000--one-family-of-systems__workbook.html#def:admissible" data-reference-type="ref" data-reference="ah23-def:admissible">23.1.1</a>), the family <span class="math inline">\(\mathcal{R}\)</span> (Proposition <a href="20261231T203000--one-family-of-systems__workbook.html#prop:U-plus" data-reference-type="ref" data-reference="ah23-prop:U-plus">23.2.1</a>) and Problem <a href="20261231T203000--one-family-of-systems__workbook.html#pr:R-properties" data-reference-type="ref" data-reference="ah23-pr:R-properties">23.2.2</a>. From Chapter <a href="20261231T204000--independent-copies-at-a-place__workbook.html#chap" data-reference-type="ref" data-reference="ah24-chap">ART 25</a>: mixed sums (Definition <a href="20261231T204000--independent-copies-at-a-place__workbook.html#def:mixed" data-reference-type="ref" data-reference="ah24-def:mixed">25.1.1</a>), Example <a href="20261231T204000--independent-copies-at-a-place__workbook.html#eg:mixed" data-reference-type="ref" data-reference="ah24-eg:mixed">25.1.1</a> and Problem <a href="20261231T204000--independent-copies-at-a-place__workbook.html#pr:mixed-norm" data-reference-type="ref" data-reference="ah24-pr:mixed-norm">25.1.2</a>; points of <span class="math inline">\(\overline{\mathcal{F}}_{\lambda}\)</span> fixed by a label; Theorem <a href="20261231T204000--independent-copies-at-a-place__workbook.html#thm:V" data-reference-type="ref" data-reference="ah24-thm:V">25.1.1</a>, with <span class="math inline">\(\gamma=c_VW(w)\varsigma&#39;U&#39;^{4}\)</span>; Problem <a href="20261231T204000--independent-copies-at-a-place__workbook.html#pr:gamma" data-reference-type="ref" data-reference="ah24-pr:gamma">25.1.3</a>. From Chapter <a href="20270103T010000--heights-of-rational-points__workbook.html#chap" data-reference-type="ref" data-reference="ah52-chap">ART 52</a>: ranges <span class="math inline">\(\operatorname{Rg}(r)\)</span> (Definition <a href="20270103T010000--heights-of-rational-points__workbook.html#def:heights" data-reference-type="ref" data-reference="ah52-def:heights">52.1.1</a>); separated sets (Definition <a href="20270103T010000--heights-of-rational-points__workbook.html#def:separated" data-reference-type="ref" data-reference="ah52-def:separated">52.4.1</a>), Problem <a href="20270103T010000--heights-of-rational-points__workbook.html#pr:disjoint-labels" data-reference-type="ref" data-reference="ah52-pr:disjoint-labels">52.4.1</a> and Lemma <a href="20270103T010000--heights-of-rational-points__workbook.html#lem:separated" data-reference-type="ref" data-reference="ah52-lem:separated">52.4.1</a>. From Chapter <a href="20270103T140000--the-walk-for-a-finite-family-of-pairs__workbook.html#chap" data-reference-type="ref" data-reference="ah65-chap">ART 65</a>: clause (Ind6) of Theorem <a href="20270103T140000--the-walk-for-a-finite-family-of-pairs__workbook.html#thm:walk" data-reference-type="ref" data-reference="ah65-thm:walk">65.1.1</a>. From Chapter <a href="20270103T170000--independent-copies-in-the-setting__workbook.html#chap" data-reference-type="ref" data-reference="ah67-chap">ART 67</a>: the place data of Definition <a href="20270103T170000--independent-copies-in-the-setting__workbook.html#def:place-data" data-reference-type="ref" data-reference="ah67-def:place-data">67.2.1</a>, Lemmas <a href="20270103T170000--independent-copies-in-the-setting__workbook.html#lem:net" data-reference-type="ref" data-reference="ah67-lem:net">67.1.1</a> and <a href="20270103T170000--independent-copies-in-the-setting__workbook.html#lem:mixed-range" data-reference-type="ref" data-reference="ah67-lem:mixed-range">67.4.1</a>, Problems <a href="20270103T170000--independent-copies-in-the-setting__workbook.html#pr:gamma-V" data-reference-type="ref" data-reference="ah67-pr:gamma-V">67.2.2</a>, <a href="20270103T170000--independent-copies-in-the-setting__workbook.html#pr:V-separated" data-reference-type="ref" data-reference="ah67-pr:V-separated">67.3.1</a> and <a href="20270103T170000--independent-copies-in-the-setting__workbook.html#pr:mixed-range" data-reference-type="ref" data-reference="ah67-pr:mixed-range">67.4.5</a>, and Theorem <a href="20270103T170000--independent-copies-in-the-setting__workbook.html#thm:V" data-reference-type="ref" data-reference="ah67-thm:V">67.4.2</a>. Throughout, <span class="math inline">\(w_0\in\mathcal{W}\)</span>, <span class="math inline">\(0&lt;\beta_0\le1/10\)</span>, <span class="math inline">\(a\ge0\)</span>, an integer <span class="math inline">\(k_1\ge3\)</span>, <span class="math inline">\(k_3:=5k_1+1\)</span>, <span class="math inline">\(c\ge c_U\)</span> and <span class="math inline">\(B\in\mathbb{R}\)</span> are given, a setting for <span class="math inline">\((w_0,\beta_0,a,c,B,x)\)</span> with <span class="math inline">\(x\)</span> sufficiently large for Theorem <a href="20261231T204000--independent-copies-at-a-place__workbook.html#thm:V" data-reference-type="ref" data-reference="ah24-thm:V">25.1.1</a> and Lemma <a href="20270103T170000--independent-copies-in-the-setting__workbook.html#lem:mixed-range" data-reference-type="ref" data-reference="ah67-lem:mixed-range">67.4.1</a> is given, and <span class="math inline">\(w\)</span> is its witness. As in Chapter <a href="20270103T170000--independent-copies-in-the-setting__workbook.html#chap" data-reference-type="ref" data-reference="ah67-chap">ART 67</a>, the family <span class="math inline">\(\mathcal{R}\)</span> is fixed and the place data at the residue maps are those of Definition <a href="20270103T170000--independent-copies-in-the-setting__workbook.html#def:place-data" data-reference-type="ref" data-reference="ah67-def:place-data">67.2.1</a>. As in Chapter <a href="20270103T170000--independent-copies-in-the-setting__workbook.html#chap" data-reference-type="ref" data-reference="ah67-chap">ART 67</a>, admissible pairs at <span class="math inline">\(\lambda\in\Sigma\)</span> lie on the grid of <span class="math inline">\(\lambda\)</span>. We fix <span class="math inline">\(\lambda\in\Sigma\)</span> and write <span class="math inline">\(\operatorname{red}\)</span> for <span class="math inline">\(\operatorname{red}_{\lambda}\)</span>, <span class="math inline">\(\overline{\mathcal{F}}\)</span> for <span class="math inline">\(\overline{\mathcal{F}}_{\lambda}\)</span> and <span class="math inline">\(\operatorname{Rg}(r)\)</span> for <span class="math inline">\(\operatorname{Rg}_w(r)\)</span>. Since <span class="math inline">\(\mathsf{Z}\ge x^{120}\)</span>, we have <span class="math inline">\(\mathsf{Z}\ge100\)</span>.</p>
+<p>Chapter <a href="20270103T170000--independent-copies-in-the-setting__workbook.html#chap" data-reference-type="ref" data-reference="ah67-chap">ART 67</a> fixed the place data of Chapter <a href="20261231T150000--three-rational-points__workbook.html#chap" data-reference-type="ref" data-reference="ah15-chap">ART 15</a> and proved clauses (V1)–(V6) of Theorem <a href="20261231T204000--independent-copies-at-a-place__workbook.html#thm:V" data-reference-type="ref" data-reference="ah24-thm:V">25.1.1</a>. This chapter proves the remaining clause (V7) of Theorem <a href="20261231T204000--independent-copies-at-a-place__workbook.html#thm:V" data-reference-type="ref" data-reference="ah24-thm:V">25.1.1</a>, recalled at the start of Chapter <a href="20270103T170000--independent-copies-in-the-setting__workbook.html#chap" data-reference-type="ref" data-reference="ah67-chap">ART 67</a>.</p>
+<p>Clause (V6) bounds <span class="math inline">\(\langle\operatorname{red}(y\boxplus z),\operatorname{red}z&#39;\rangle-\langle\operatorname{red}z,\operatorname{red}z&#39;\rangle\)</span> when the second point is the reduction of a mixed sum <span class="math inline">\(z&#39;\)</span>, and Lemma <a href="#lem:near-V6" data-reference-type="ref" data-reference="lem:near-V6">68.2.1</a> below extends this bound from mixed sums <span class="math inline">\(z&#39;\)</span> to points near a point of range <span class="math inline">\(U&#39;\)</span>. In (V7) the point <span class="math inline">\(v\)</span> is any point of <span class="math inline">\(\overline{\mathcal{F}}\)</span> fixed by <span class="math inline">\(T&#39;\)</span>, and Lemma <a href="#lem:average" data-reference-type="ref" data-reference="lem:average">68.3.1</a> below bounds <span class="math inline">\(\langle\operatorname{red}(y\boxplus z),v\rangle-\langle\operatorname{red}z,v\rangle\)</span> by replacing <span class="math inline">\(y\)</span> with an average of copies of <span class="math inline">\(y\)</span> at labels jointly uniform with <span class="math inline">\(T&#39;\)</span>.</p>
+<h1 id="sec:copies">§68.1. Copies at jointly uniform labels <a class="stable-tag" href="../tag/E8G4.html" title="Stable tag: cite as Tag E8G4">Tag E8G4</a></h1>
+<p>If <span class="math inline">\(y_0,\dots,y_{n-1}\)</span> are copies of <span class="math inline">\(y\)</span> at labels that, together with <span class="math inline">\(T&#39;\)</span>, are jointly uniform, how far is <span class="math inline">\(\frac1n(y_0\boxplus\dots\boxplus y_{n-1}\boxplus nz)\)</span> from <span class="math inline">\(z\)</span>? Lemma <a href="#lem:copies" data-reference-type="ref" data-reference="lem:copies">68.1.1</a> answers: <span class="math inline">\(\lVert y\rVert/\sqrt{n}\)</span>. Problem <a href="#pr:average" data-reference-type="ref" data-reference="pr:average">68.3.4</a> uses this distance to compare the pairings of <span class="math inline">\(v\)</span> with the reductions of this point and of <span class="math inline">\(z\)</span>. In this section <span class="math inline">\((\Theta,N)\)</span>, <span class="math inline">\(X\)</span>, <span class="math inline">\(y\)</span> and <span class="math inline">\(T&#39;\)</span> are as in clause (V7) of Theorem <a href="20261231T204000--independent-copies-at-a-place__workbook.html#thm:V" data-reference-type="ref" data-reference="ah24-thm:V">25.1.1</a>, <span class="math inline">\(z\in\mathcal{F}_w\)</span> is centered and fixed by <span class="math inline">\(T&#39;\)</span>, <span class="math inline">\(v\in\overline{\mathcal{F}}\)</span> is fixed by <span class="math inline">\(T&#39;\)</span>, and <span class="math inline">\(n\ge1\)</span> is an integer.</p>
+<div id="lem:copies" class="lemma" data-tex-kind="lemma" data-tex-number="68.1.1"><a class="stable-tag" href="../tag/E8G5.html" title="Stable tag: cite as Tag E8G5">Tag E8G5</a>
+<p><strong>Lemma 68.1.1</strong>. <em>There are <span class="math inline">\(\sigma_0,\dots,\sigma_{n-1}\in\mathcal{P}\)</span> with <span class="math inline">\(\sigma_jT&#39;=T&#39;\)</span>, <span class="math inline">\(\sigma_jz=z\)</span> and <span class="math inline">\(\sigma_jv=v\)</span> such that the labels <span class="math inline">\(X_j:=\sigma_jX\)</span> <span class="math inline">\((0\le j&lt;n)\)</span> and <span class="math inline">\(T&#39;\)</span> are jointly uniform. For such <span class="math inline">\(\sigma_j\)</span>, put <span class="math display">\[y_j:=\mathcal{R}(\Theta)(N,X_j),\qquad
+    y_{&lt;i}:={\mathop{\boxplus}}_{0\le l&lt;i}y_l,\qquad
+    s_i:=y_{&lt;i}\boxplus iz,\qquad
+    a_j:=y_j\boxplus z\]</span> and <span class="math inline">\(T&#39;_j:=(X_0,\dots,X_{j-1},T&#39;)\)</span> for <span class="math inline">\(0\le j&lt;n\)</span> and <span class="math inline">\(0\le i\le n\)</span>, the sum <span class="math inline">\(y_{&lt;i}\)</span> taken in the order of the indices; so <span class="math inline">\(y_{&lt;0}=0\)</span> and <span class="math inline">\(s_0=0\)</span>. Then for <span class="math inline">\(0\le j&lt;n\)</span> and <span class="math inline">\(t\ge0\)</span>:</em></p>
+<ol>
+<li><p><em>(i) <span class="math inline">\(y_j=\sigma_jy\)</span>; <span class="math inline">\(X_j\)</span> and <span class="math inline">\(T&#39;_j\)</span> are jointly uniform; <span class="math inline">\(y_{&lt;j}\boxplus tz\)</span> is centered, of mean zero and fixed by <span class="math inline">\(T&#39;_j\)</span>, with <span class="math inline">\(\lVert y_{&lt;j}\boxplus tz\rVert^{2}=j\lVert y\rVert^{2}+t^{2}\lVert z\rVert^{2}\)</span>; and <span class="math inline">\(y_{&lt;j+1}\boxplus tz=y_j\boxplus(y_{&lt;j}\boxplus tz)\)</span>;</em></p></li>
+<li><p><em>(ii) <span class="math inline">\(s_{j+1}=s_j\boxplus a_j\)</span> and <span class="math inline">\(\langle s_j,a_j\rangle=j\lVert z\rVert^{2}\)</span>;</em></p></li>
+<li><p><em>(iii) <span class="math inline">\(\operatorname{dist}(s_n,nz)^{2}=n\lVert y\rVert^{2}\)</span> and <span class="math inline">\(\operatorname{dist}(\frac1ns_n,z)=\lVert y\rVert/\sqrt{n}\)</span>.</em></p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:copies">Problem 68.1.1</a>, <a href="#pr:copies-sum">Problem 68.1.2</a>, <a href="#pr:average-dist">Problem 68.1.3</a></div><!-- used-in:end -->
+</div>
+<div id="pr:copies" class="problem" data-tex-kind="problem" data-tex-number="68.1.1" data-progress-ids="[&quot;E8G6&quot;,&quot;20270103T180000--averaging-copies__workbook.tex#pr:copies&quot;]"><a class="stable-tag" href="../tag/E8G6.html" title="Stable tag: cite as Tag E8G6">Tag E8G6</a>
+<p><strong>Problem 68.1.1</strong>. Prove the first sentence of Lemma <a href="#lem:copies" data-reference-type="ref" data-reference="lem:copies">68.1.1</a>, and the first two statements of (i).</p>
+</div>
+<div id="pr:copies-sum" class="problem" data-tex-kind="problem" data-tex-number="68.1.2" data-progress-ids="[&quot;E8G7&quot;,&quot;20270103T180000--averaging-copies__workbook.tex#pr:copies-sum&quot;]"><a class="stable-tag" href="../tag/E8G7.html" title="Stable tag: cite as Tag E8G7">Tag E8G7</a>
+<p><strong>Problem 68.1.2</strong>. Prove the rest of Lemma <a href="#lem:copies" data-reference-type="ref" data-reference="lem:copies">68.1.1</a>(i), and (ii).</p>
+</div>
+<div id="pr:average-dist" class="problem" data-tex-kind="problem" data-tex-number="68.1.3" data-progress-ids="[&quot;E8G8&quot;,&quot;20270103T180000--averaging-copies__workbook.tex#pr:average-dist&quot;]"><a class="stable-tag" href="../tag/E8G8.html" title="Stable tag: cite as Tag E8G8">Tag E8G8</a>
+<p><strong>Problem 68.1.3</strong>. Prove Lemma <a href="#lem:copies" data-reference-type="ref" data-reference="lem:copies">68.1.1</a>(iii).</p>
+</div>
+<h1 id="sec:pairings">§68.2. Pairings of reduced partial sums <a class="stable-tag" href="../tag/E8G9.html" title="Stable tag: cite as Tag E8G9">Tag E8G9</a></h1>
+<p>By (R2) and Lemma <a href="#lem:copies" data-reference-type="ref" data-reference="lem:copies">68.1.1</a>(ii), the square of the distance between <span class="math inline">\(\operatorname{red}s_{j+1}=\operatorname{red}(s_j\boxplus a_j)\)</span> and <span class="math inline">\(\operatorname{red}s_j\boxplus\operatorname{red}a_j\)</span> is at most <span class="math inline">\(2\operatorname{Exc}(s_j,a_j)=2(\langle\operatorname{red}s_j,\operatorname{red}a_j\rangle-j\lVert z\rVert^{2})\)</span>. How large is <span class="math inline">\(\langle\operatorname{red}s_j,\operatorname{red}a_j\rangle\)</span>? Lemma <a href="#lem:pairing" data-reference-type="ref" data-reference="lem:pairing">68.2.2</a> below answers: at most <span class="math inline">\(j(\lVert z\rVert^{2}+2\gamma&#39;)\)</span>, with <span class="math inline">\(\gamma&#39;\)</span> defined next. In this section and the next, <span class="math inline">\(\kappa\ge0\)</span> and <span class="math inline">\(n\ge1\)</span> are integers, the data are as in Section <a href="#sec:copies" data-reference-type="ref" data-reference="sec:copies">68.1</a> with <span class="math inline">\(z\)</span> a mixed sum of size <span class="math inline">\(\kappa\)</span>, and the <span class="math inline">\(\sigma_j\)</span> and the points of Lemma <a href="#lem:copies" data-reference-type="ref" data-reference="lem:copies">68.1.1</a> are fixed. We assume that <span class="math inline">\(k_1\ge\max(12,2\kappa+3)\)</span>, so that Lemma <a href="20270103T170000--independent-copies-in-the-setting__workbook.html#lem:mixed-range" data-reference-type="ref" data-reference="ah67-lem:mixed-range">67.4.1</a> holds for <span class="math inline">\(\kappa\)</span>, and that <span id="eq:n-norm" class="math display">\[\begin{equation}
+\label{eq:n-norm}\tag{68.2.1}
+  n\bigl(2\mathsf{Z}+2\mathsf{Z}^{2\kappa+1}\bigr)\le U&#39;,
+\end{equation}\]</span> <span id="eq:n-range" class="math display">\[\begin{equation}
+\label{eq:n-range}\tag{68.2.2}
+  n+2\mathsf{Z}^{\kappa}\le\sqrt{U&#39;} ,
+\end{equation}\]</span> and we write <span class="math inline">\(\gamma&#39;:=\gamma+3U&#39;^{-1}\)</span>. Since <span class="math inline">\(y\)</span> is a mixed sum of size <span class="math inline">\(0\)</span> (Example <a href="20261231T204000--independent-copies-at-a-place__workbook.html#eg:mixed" data-reference-type="ref" data-reference="ah24-eg:mixed">25.1.1</a>), Problem <a href="20261231T204000--independent-copies-at-a-place__workbook.html#pr:mixed-norm" data-reference-type="ref" data-reference="ah24-pr:mixed-norm">25.1.2</a> gives <span class="math inline">\(\lVert y\rVert\le2\mathsf{Z}\)</span> and <span class="math inline">\(\lVert z\rVert\le2\mathsf{Z}^{2\kappa+1}\)</span>, and <span class="math inline">\(z\)</span> is centered and has mean zero.</p>
+<p>Problem <a href="#pr:strip-average" data-reference-type="ref" data-reference="pr:strip-average">68.2.4</a> below needs a bound of the form of (V6) for pairings with the reduction of <span class="math inline">\(\frac1js_j\)</span>, which need not be a mixed sum: Definition <a href="20261231T204000--independent-copies-at-a-place__workbook.html#def:mixed" data-reference-type="ref" data-reference="ah24-def:mixed">25.1.1</a> asks all its admissible pairs to be at one capacity, and those of <span class="math inline">\(z\)</span> need not be at the capacity of <span class="math inline">\((\Theta,N)\)</span>. The bound holds for points near a point of small range (Lemma <a href="#lem:near-V6" data-reference-type="ref" data-reference="lem:near-V6">68.2.1</a> below); <span class="math inline">\(\frac1js_j\)</span> is such a point, and so is <span class="math inline">\(z\)</span>, so the lemma serves for Problem <a href="#pr:strip-many" data-reference-type="ref" data-reference="pr:strip-many">68.2.2</a> too. As in Chapter <a href="20270103T170000--independent-copies-in-the-setting__workbook.html#chap" data-reference-type="ref" data-reference="ah67-chap">ART 67</a>, <span class="math inline">\(\mathcal{N}(r,o)\)</span> is the set of points of <span class="math inline">\(\mathcal{F}_w\)</span> within <span class="math inline">\(o\)</span> of a point of <span class="math inline">\(\operatorname{Rg}(r)\)</span>, for <span class="math inline">\(r\in\mathbb{R}\)</span> and <span class="math inline">\(o\ge0\)</span>.</p>
+<p>Chapter <a href="20270103T170000--independent-copies-in-the-setting__workbook.html#chap" data-reference-type="ref" data-reference="ah67-chap">ART 67</a> deduces (V6) from Lemma <a href="20270103T170000--independent-copies-in-the-setting__workbook.html#lem:mixed-range" data-reference-type="ref" data-reference="ah67-lem:mixed-range">67.4.1</a> and clause (Ind6) of Theorem <a href="20270103T140000--the-walk-for-a-finite-family-of-pairs__workbook.html#thm:walk" data-reference-type="ref" data-reference="ah65-thm:walk">65.1.1</a> for the walk <span class="math inline">\(s_{\lambda}\)</span> of Definition <a href="20270103T170000--independent-copies-in-the-setting__workbook.html#def:place-data" data-reference-type="ref" data-reference="ah67-def:place-data">67.2.1</a>, whose numbers <span class="math inline">\(\rho\)</span> and <span class="math inline">\(\gamma\)</span> are <span class="math inline">\(U&#39;\)</span> and the <span class="math inline">\(\gamma\)</span> of Theorem <a href="20261231T204000--independent-copies-at-a-place__workbook.html#thm:V" data-reference-type="ref" data-reference="ah24-thm:V">25.1.1</a> (Problem <a href="20270103T170000--independent-copies-in-the-setting__workbook.html#pr:gamma-V" data-reference-type="ref" data-reference="ah67-pr:gamma-V">67.2.2</a>). For an admissible pair <span class="math inline">\((\Theta,N)\)</span> on the grid of <span class="math inline">\(\lambda\)</span> and a uniform label <span class="math inline">\(X\)</span> in <span class="math inline">\((\mathbb{Z}/N)^{d}\)</span>, the pair <span class="math inline">\((\mathcal{R}(\Theta)(N,X),\mathcal{R}(\Theta)(N,X))\)</span> lies in the set <span class="math inline">\(\mathcal{G}\)</span> of that theorem (Lemma <a href="20270103T170000--independent-copies-in-the-setting__workbook.html#lem:net" data-reference-type="ref" data-reference="ah67-lem:net">67.1.1</a> and Problem <a href="20270103T170000--independent-copies-in-the-setting__workbook.html#pr:V-separated" data-reference-type="ref" data-reference="ah67-pr:V-separated">67.3.1</a>, with <span class="math inline">\(\Theta&#39;=\Theta\)</span>). So (Ind6) with <span class="math inline">\(o&#39;:=U&#39;^{-2}\)</span> gives: if <span class="math inline">\(z_1,z_2\in\mathcal{F}_w\)</span> have mean zero and norm at most <span class="math inline">\(U&#39;\)</span>, <span class="math inline">\(z_2\in\mathcal{N}(U&#39;,U&#39;^{-2})\)</span>, and <span class="math inline">\(\{\mathcal{R}(\Theta)(N,X)\}\)</span> and <span class="math inline">\(\{z_1,z_2\}\)</span> are separated, then <span id="eq:ind6" class="math display">\[\begin{equation}
+\label{eq:ind6}\tag{68.2.3}
+  \bigl\langle\operatorname{red}\bigl(\mathcal{R}(\Theta)(N,X)\boxplus z_1\bigr),\operatorname{red}z_2\bigr\rangle
+  \le\langle\operatorname{red}z_1,\operatorname{red}z_2\rangle+\gamma+3U&#39;\cdot U&#39;^{-2}.
+\end{equation}\]</span></p>
+<div id="lem:near-V6" class="lemma" data-tex-kind="lemma" data-tex-number="68.2.1"><a class="stable-tag" href="../tag/E8GA.html" title="Stable tag: cite as Tag E8GA">Tag E8GA</a>
+<p><strong>Lemma 68.2.1</strong>. <em>Let <span class="math inline">\((\Theta,N)\)</span> be an admissible pair on the grid of <span class="math inline">\(\lambda\)</span>, <span class="math inline">\(X\)</span> a uniform label in <span class="math inline">\((\mathbb{Z}/N)^{d}\)</span>, <span class="math inline">\(T&#39;&#39;\)</span> a label such that <span class="math inline">\(X\)</span> and <span class="math inline">\(T&#39;&#39;\)</span> are jointly uniform, and <span class="math inline">\(z_1,z_2\in\mathcal{F}_w\)</span> fixed by <span class="math inline">\(T&#39;&#39;\)</span>, of mean zero and norm at most <span class="math inline">\(U&#39;\)</span>, with <span class="math inline">\(z_2\in\mathcal{N}(U&#39;,U&#39;^{-2})\)</span>. Then <span class="math display">\[\bigl\langle\operatorname{red}\bigl(\mathcal{R}(\Theta)(N,X)\boxplus z_1\bigr),\operatorname{red}z_2\bigr\rangle
+    \le\langle\operatorname{red}z_1,\operatorname{red}z_2\rangle+\gamma&#39;.\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:near-V6">Problem 68.2.1</a>, <a href="#pr:back-copies-outline">Problem 68.5.1</a></div><!-- used-in:end -->
+</div>
+<div id="pr:near-V6" class="problem" data-tex-kind="problem" data-tex-number="68.2.1" data-progress-ids="[&quot;E8GB&quot;,&quot;20270103T180000--averaging-copies__workbook.tex#pr:near-V6&quot;]"><a class="stable-tag" href="../tag/E8GB.html" title="Stable tag: cite as Tag E8GB">Tag E8GB</a>
+<p><strong>Problem 68.2.1</strong>. Prove Lemma <a href="#lem:near-V6" data-reference-type="ref" data-reference="lem:near-V6">68.2.1</a>.</p>
+</div>
+<div id="pr:strip-many" class="problem" data-tex-kind="problem" data-tex-number="68.2.2" data-progress-ids="[&quot;E8GC&quot;,&quot;20270103T180000--averaging-copies__workbook.tex#pr:strip-many&quot;]"><a class="stable-tag" href="../tag/E8GC.html" title="Stable tag: cite as Tag E8GC">Tag E8GC</a>
+<p><strong>Problem 68.2.2</strong>. Let <span class="math inline">\(0\le t\le n\)</span>. Show by induction on <span class="math inline">\(j\)</span> that <span class="math display">\[\langle\operatorname{red}(y_{&lt;j}\boxplus tz),\operatorname{red}z\rangle\le t\lVert z\rVert^{2}+j\gamma&#39;
+    \qquad(0\le j\le n).\]</span></p>
+</div>
+<div id="pr:near-average" class="problem" data-tex-kind="problem" data-tex-number="68.2.3" data-progress-ids="[&quot;E8GD&quot;,&quot;20270103T180000--averaging-copies__workbook.tex#pr:near-average&quot;]"><a class="stable-tag" href="../tag/E8GD.html" title="Stable tag: cite as Tag E8GD">Tag E8GD</a>
+<p><strong>Problem 68.2.3</strong>. Let <span class="math inline">\(1\le j&lt;n\)</span>. Show that <span class="math inline">\(\frac1js_j=\bigl(\boxplus_{0\le l&lt;j}\frac1jy_l\bigr)\boxplus z\)</span>, and, by Problem <a href="20270103T170000--independent-copies-in-the-setting__workbook.html#pr:mixed-range" data-reference-type="ref" data-reference="ah67-pr:mixed-range">67.4.5</a>(i) and Lemma <a href="20270103T170000--independent-copies-in-the-setting__workbook.html#lem:mixed-range" data-reference-type="ref" data-reference="ah67-lem:mixed-range">67.4.1</a>(i), (iii), that <span class="math inline">\(\frac1js_j\in\mathcal{N}\bigl((j+2\mathsf{Z}^{\kappa})\sqrt{U&#39;},(j+2\mathsf{Z}^{\kappa})U&#39;^{-3}\bigr)\subseteq\mathcal{N}(U&#39;,U&#39;^{-2})\)</span>.</p>
+</div>
+<div id="pr:strip-average" class="problem" data-tex-kind="problem" data-tex-number="68.2.4" data-progress-ids="[&quot;E8GE&quot;,&quot;20270103T180000--averaging-copies__workbook.tex#pr:strip-average&quot;]"><a class="stable-tag" href="../tag/E8GE.html" title="Stable tag: cite as Tag E8GE">Tag E8GE</a>
+<p><strong>Problem 68.2.4</strong>. Let <span class="math inline">\(1\le j&lt;n\)</span>. Show that <span class="math inline">\(\langle\operatorname{red}a_j,\operatorname{red}\frac1js_j\rangle\le\langle\operatorname{red}z,\operatorname{red}\frac1js_j\rangle+\gamma&#39;\)</span>, and deduce that <span class="math inline">\(\langle\operatorname{red}a_j,\operatorname{red}s_j\rangle\le j(\lVert z\rVert^{2}+2\gamma&#39;)\)</span>.</p>
+</div>
+<p>Problem <a href="#pr:strip-average" data-reference-type="ref" data-reference="pr:strip-average">68.2.4</a>, and <span class="math inline">\(s_0=0\)</span> for <span class="math inline">\(j=0\)</span>, give the following.</p>
+<div id="lem:pairing" class="lemma" data-tex-kind="lemma" data-tex-number="68.2.2"><a class="stable-tag" href="../tag/E8GF.html" title="Stable tag: cite as Tag E8GF">Tag E8GF</a>
+<p><strong>Lemma 68.2.2</strong>. <em>For <span class="math inline">\(0\le j&lt;n\)</span>, <span class="math inline">\(\langle\operatorname{red}s_j,\operatorname{red}a_j\rangle\le j(\lVert z\rVert^{2}+2\gamma&#39;)\)</span>.</em></p>
+</div>
+<h1 id="sec:average">§68.3. The average <a class="stable-tag" href="../tag/E8GG.html" title="Stable tag: cite as Tag E8GG">Tag E8GG</a></h1>
+<p>How far does <span class="math inline">\(\langle v,\operatorname{red}s_j\rangle\)</span> fall below <span class="math inline">\(j\langle v,\operatorname{red}(y\boxplus z)\rangle\)</span>, and what does this give for <span class="math inline">\(\langle\operatorname{red}(y\boxplus z),v\rangle\)</span>? The data and hypotheses are those of Section <a href="#sec:pairings" data-reference-type="ref" data-reference="sec:pairings">68.2</a>.</p>
+<div id="pr:red-split" class="problem" data-tex-kind="problem" data-tex-number="68.3.1" data-progress-ids="[&quot;E8GH&quot;,&quot;20270103T180000--averaging-copies__workbook.tex#pr:red-split&quot;]"><a class="stable-tag" href="../tag/E8GH.html" title="Stable tag: cite as Tag E8GH">Tag E8GH</a>
+<p><strong>Problem 68.3.1</strong>. Let <span class="math inline">\(0\le j&lt;n\)</span> and <span class="math inline">\(q:=\frac1{j+1}\)</span>. Show that <span class="math inline">\(qs_{j+1}=qs_j\boxplus qa_j\)</span> and <span class="math display">\[\operatorname{dist}\bigl(\operatorname{red}(qs_{j+1}),\operatorname{red}(qs_j)\boxplus\operatorname{red}(qa_j)\bigr)^{2}
+    \le\frac{4j}{(j+1)^{2}}\,\gamma&#39;\le\gamma&#39;.\]</span></p>
+</div>
+<div id="pr:pair-v" class="problem" data-tex-kind="problem" data-tex-number="68.3.2" data-progress-ids="[&quot;E8GJ&quot;,&quot;20270103T180000--averaging-copies__workbook.tex#pr:pair-v&quot;]"><a class="stable-tag" href="../tag/E8GJ.html" title="Stable tag: cite as Tag E8GJ">Tag E8GJ</a>
+<p><strong>Problem 68.3.2</strong>. Let <span class="math inline">\(0\le j&lt;n\)</span>. Show that <span class="math inline">\(\lvert\langle v,u\rangle-\langle v,u&#39;\rangle\rvert\le\lVert v\rVert\operatorname{dist}(u,u&#39;)\)</span> for <span class="math inline">\(u,u&#39;\in\overline{\mathcal{F}}\)</span>, and that <span class="math display">\[\langle v,\operatorname{red}s_{j+1}\rangle\ge\langle v,\operatorname{red}s_j\rangle
+    +\langle v,\operatorname{red}a_j\rangle-(j+1)\lVert v\rVert\sqrt{\gamma&#39;} .\]</span></p>
+</div>
+<div id="pr:symmetry" class="problem" data-tex-kind="problem" data-tex-number="68.3.3" data-progress-ids="[&quot;E8GK&quot;,&quot;20270103T180000--averaging-copies__workbook.tex#pr:symmetry&quot;]"><a class="stable-tag" href="../tag/E8GK.html" title="Stable tag: cite as Tag E8GK">Tag E8GK</a>
+<p><strong>Problem 68.3.3</strong>. Show that <span class="math inline">\(\langle v,\operatorname{red}a_j\rangle=\langle v,\operatorname{red}(y\boxplus z)\rangle\)</span> for <span class="math inline">\(0\le j&lt;n\)</span>.</p>
+</div>
+<div id="pr:average" class="problem" data-tex-kind="problem" data-tex-number="68.3.4" data-progress-ids="[&quot;E8GL&quot;,&quot;20270103T180000--averaging-copies__workbook.tex#pr:average&quot;]"><a class="stable-tag" href="../tag/E8GL.html" title="Stable tag: cite as Tag E8GL">Tag E8GL</a>
+<p><strong>Problem 68.3.4</strong>. Show that <span class="math inline">\(\langle v,\operatorname{red}s_n\rangle\ge n\langle v,\operatorname{red}(y\boxplus z)\rangle-n^{2}\lVert v\rVert\sqrt{\gamma&#39;}\)</span> and that <span class="math inline">\(\langle v,\operatorname{red}s_n\rangle\le n\langle v,\operatorname{red}z\rangle+n\lVert v\rVert\lVert y\rVert/\sqrt{n}\)</span>. Deduce Lemma <a href="#lem:average" data-reference-type="ref" data-reference="lem:average">68.3.1</a>.</p>
+</div>
+<div id="lem:average" class="lemma" data-tex-kind="lemma" data-tex-number="68.3.1"><a class="stable-tag" href="../tag/E8GM.html" title="Stable tag: cite as Tag E8GM">Tag E8GM</a>
+<p><strong>Lemma 68.3.1</strong>. <em>Let <span class="math inline">\(\kappa\ge0\)</span> and <span class="math inline">\(n\ge1\)</span> be integers. Suppose that <span class="math inline">\(k_1\ge\max(12,2\kappa+3)\)</span> and that <span class="math inline">\(n\)</span> satisfies <a href="#eq:n-norm" data-reference-type="eqref" data-reference="eq:n-norm">(68.2.1)</a> and <a href="#eq:n-range" data-reference-type="eqref" data-reference="eq:n-range">(68.2.2)</a>. Let <span class="math inline">\((\Theta,N)\)</span> be an admissible pair on the grid of <span class="math inline">\(\lambda\)</span>, <span class="math inline">\(X\)</span> a uniform label in <span class="math inline">\((\mathbb{Z}/N)^{d}\)</span>, <span class="math inline">\(y:=\mathcal{R}(\Theta)(N,X)\)</span>, <span class="math inline">\(T&#39;\)</span> a label such that <span class="math inline">\(X\)</span> and <span class="math inline">\(T&#39;\)</span> are jointly uniform, <span class="math inline">\(z\)</span> a mixed sum of size <span class="math inline">\(\kappa\)</span> fixed by <span class="math inline">\(T&#39;\)</span>, and <span class="math inline">\(v\in\overline{\mathcal{F}}\)</span> fixed by <span class="math inline">\(T&#39;\)</span>. Then <span class="math display">\[\langle\operatorname{red}(y\boxplus z),v\rangle\le\langle\operatorname{red}z,v\rangle
+    +\lVert v\rVert\Bigl(\frac{\lVert y\rVert}{\sqrt{n}}+n\sqrt{\gamma&#39;}\Bigr).\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:average">Problem 68.3.4</a>, <a href="#pr:back-copies-outline">Problem 68.5.1</a>, <a href="#pr:back-single-copy">Problem 68.5.2</a>, <a href="#pr:back-reduced-point">Problem 68.5.3</a></div><!-- used-in:end -->
+</div>
+<p>The term <span class="math inline">\(\lVert v\rVert\lVert y\rVert/\sqrt{n}\)</span> comes from the upper bound of Problem <a href="#pr:average" data-reference-type="ref" data-reference="pr:average">68.3.4</a>, which bounds a change of the pairing with <span class="math inline">\(v\)</span> by <span class="math inline">\(\lVert v\rVert\)</span> times a distance. In the space of Example <a href="20261231T070000--systems-and-joint-bounds__workbook.html#eg:linear" data-reference-type="ref" data-reference="ah7-eg:linear">7.2.1</a>, with <span class="math inline">\(\operatorname{red}\)</span> the identity, that bound is not attained.</p>
+<div id="pr:V7-linear" class="problem" data-tex-kind="problem" data-tex-number="68.3.5" data-progress-ids="[&quot;E8GN&quot;,&quot;20270103T180000--averaging-copies__workbook.tex#pr:V7-linear&quot;]"><a class="stable-tag" href="../tag/E8GN.html" title="Stable tag: cite as Tag E8GN">Tag E8GN</a>
+<p><strong>Problem 68.3.5</strong>. In Example <a href="20261231T070000--systems-and-joint-bounds__workbook.html#eg:linear" data-reference-type="ref" data-reference="ah7-eg:linear">7.2.1</a>, with the structure of Problem <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#pr:linear-plus" data-reference-type="ref" data-reference="ah14-pr:linear-plus">14.1.1</a>, let <span class="math inline">\(n\ge1\)</span>, put <span class="math inline">\(\varepsilon_0:=\varepsilon\)</span> and <span class="math inline">\(\varepsilon_l:=2\omega_{(0,l+1)}-1\)</span> for <span class="math inline">\(1\le l&lt;n\)</span>, and <span class="math display">\[s_n:=\varepsilon_0+\dots+\varepsilon_{n-1}+n\varepsilon&#39;,\qquad
+    v:=1+\varepsilon&#39; .\]</span> Show that <span class="math inline">\(\varepsilon_l\)</span> is the image of <span class="math inline">\(\varepsilon\)</span> under the element of <span class="math inline">\(\mathcal{P}\)</span> that exchanges the coordinates at <span class="math inline">\((0,0)\)</span> and <span class="math inline">\((0,l+1)\)</span>, that <span class="math inline">\(\operatorname{dist}(\frac1ns_n,\varepsilon&#39;)=1/\sqrt{n}\)</span>, and that <span class="math inline">\(\langle v,\frac1ns_n\rangle=\langle v,\varepsilon&#39;\rangle
+  =\langle v,\varepsilon+\varepsilon&#39;\rangle=1\)</span>. For <span class="math inline">\(n=8\)</span> check that <span class="math inline">\(\lVert v\rVert\operatorname{dist}(\frac1ns_n,\varepsilon&#39;)=\frac12\)</span>.</p>
+</div>
+<h1 id="sec:V7">§68.4. Clause (V7) <a class="stable-tag" href="../tag/E8GP.html" title="Stable tag: cite as Tag E8GP">Tag E8GP</a></h1>
+<p>Which <span class="math inline">\(n\)</span> makes the bound of Lemma <a href="#lem:average" data-reference-type="ref" data-reference="lem:average">68.3.1</a> at most <span class="math inline">\(\lVert v\rVert\mathsf{Z}^{-k}\)</span>, and how large must <span class="math inline">\(k_1\)</span> be? The first term asks for <span class="math inline">\(n\)</span> large, the second for <span class="math inline">\(\gamma&#39;\)</span> small compared with <span class="math inline">\(n^{-2}\)</span>.</p>
+<div id="pr:V7" class="problem" data-tex-kind="problem" data-tex-number="68.4.1" data-progress-ids="[&quot;E8GQ&quot;,&quot;20270103T180000--averaging-copies__workbook.tex#pr:V7&quot;]"><a class="stable-tag" href="../tag/E8GQ.html" title="Stable tag: cite as Tag E8GQ">Tag E8GQ</a>
+<p><strong>Problem 68.4.1</strong>. Let <span class="math inline">\(k\ge0\)</span> be an integer and <span class="math inline">\(n:=\lceil16\mathsf{Z}^{2k+2}\rceil\)</span>. Show that <span class="math inline">\(n\le17\mathsf{Z}^{2k+2}\)</span>, that <span class="math inline">\(\gamma&#39;\le4U&#39;^{-1}\)</span>, and that <span class="math inline">\(\lVert y\rVert/\sqrt{n}+n\sqrt{\gamma&#39;}\le\mathsf{Z}^{-k}\)</span> if <span class="math inline">\(k_1\ge6k+6\)</span>. For <span class="math inline">\(\mathsf{Z}=100\)</span> and <span class="math inline">\(k=1\)</span> check that <span class="math inline">\(n=1.6\cdot10^{9}\)</span>, that <span class="math inline">\(2\mathsf{Z}/\sqrt{n}=0.005\)</span>, and that <span class="math inline">\(n\sqrt{\gamma&#39;}\le0.005\)</span> if and only if <span class="math inline">\(\gamma&#39;\le9.765625\cdot10^{-24}\)</span>.</p>
+</div>
+<div id="pr:V7-norms" class="problem" data-tex-kind="problem" data-tex-number="68.4.2" data-progress-ids="[&quot;E8GR&quot;,&quot;20270103T180000--averaging-copies__workbook.tex#pr:V7-norms&quot;]"><a class="stable-tag" href="../tag/E8GR.html" title="Stable tag: cite as Tag E8GR">Tag E8GR</a>
+<p><strong>Problem 68.4.2</strong>. Let <span class="math inline">\(\kappa,k\ge0\)</span> be integers, <span class="math inline">\(n:=\lceil16\mathsf{Z}^{2k+2}\rceil\)</span>, and <span class="math inline">\(k_1\ge6k+2\kappa+6\)</span>. Show that <span class="math inline">\(n\)</span> satisfies <a href="#eq:n-norm" data-reference-type="eqref" data-reference="eq:n-norm">(68.2.1)</a> and <a href="#eq:n-range" data-reference-type="eqref" data-reference="eq:n-range">(68.2.2)</a>.</p>
+</div>
+<p>Lemma <a href="#lem:average" data-reference-type="ref" data-reference="lem:average">68.3.1</a> and Problems <a href="#pr:V7" data-reference-type="ref" data-reference="pr:V7">68.4.1</a> and <a href="#pr:V7-norms" data-reference-type="ref" data-reference="pr:V7-norms">68.4.2</a> give the following.</p>
+<div id="thm:V7" class="theorem" data-tex-kind="theorem" data-tex-number="68.4.1"><a class="stable-tag" href="../tag/E8GS.html" title="Stable tag: cite as Tag E8GS">Tag E8GS</a>
+<p><strong>Theorem 68.4.1</strong>. <em>Let <span class="math inline">\(\kappa,k\ge0\)</span> be integers. If <span class="math inline">\(k_1\ge\max(6k+2\kappa+6,12)\)</span>, then (V7) holds for <span class="math inline">\(\kappa\)</span> and <span class="math inline">\(k\)</span>. So Theorem <a href="20261231T204000--independent-copies-at-a-place__workbook.html#thm:V" data-reference-type="ref" data-reference="ah24-thm:V">25.1.1</a> holds: clauses (V1)–(V6) by Theorem <a href="20270103T170000--independent-copies-in-the-setting__workbook.html#thm:V" data-reference-type="ref" data-reference="ah67-thm:V">67.4.2</a>, clause (V7) by the first sentence.</em></p>
+</div>
+<div id="lean:V7" class="leanremark" data-tex-kind="leanremark" data-tex-number="68.4">
+<p><em>In the Lean formalization 1</em>. In <code>project-zeros/src/P</code> <span class="citation" data-cites="AAC Dev">[<a href="#ref-AAC">AAC</a>; <a href="#ref-Dev">Dev</a>]</span>, clause (V7) is <code>M91504.lean:55 w339574 (sqrt_eq_zero_lem)</code>, proved at <code>M80649.lean:171</code>. There <span class="math inline">\(z\)</span> is assumed to have mean zero, norm at most <span class="math inline">\(\mathsf{Z}^{\kappa}\)</span>, and to lie within <span class="math inline">\(U&#39;^{-2}\)</span> of a point of range <span class="math inline">\(\mathsf{Z}^{\kappa}\sqrt{U&#39;}\)</span>, in place of being a mixed sum; the proof takes <span class="math inline">\(k_1\)</span> at least <span class="math inline">\(10k+2\kappa+20\)</span> and at least the integers of <code>M31659.lean:16 w170708</code>, the form of Lemma <a href="20270103T170000--independent-copies-in-the-setting__workbook.html#lem:mixed-range" data-reference-type="ref" data-reference="ah67-lem:mixed-range">67.4.1</a>(i) used there, and of <code>M69489.lean:74 w776504</code>, which gives <span class="math inline">\(\lVert y\rVert\le\mathsf{Z}\)</span>. The averaging for labels is <code>M69626.lean:20 w248824 (artin_galois_prop_lem_876)</code>, which moves <span class="math inline">\(X\)</span> and <span class="math inline">\(T&#39;\)</span> onto disjoint sets of sites by <code>M12605.lean:207 w380137.w731748</code> and applies the averaging at disjoint sites, <code>M37888.lean:39 w245020 (artin_galois_prop_of_disjoint_lem_4)</code>. The copies are <code>M75220.lean:53 w153885 (CoreArithmeticNs822)</code>, constructed at <code>:61 w945056 (disjoint_exists_lem_62)</code>, with the partial sums <span class="math inline">\(y_{&lt;i}\)</span>, <span class="math inline">\(s_i\)</span> and <span class="math inline">\(a_j\)</span> at lines 82–86; Lemma <a href="#lem:copies" data-reference-type="ref" data-reference="lem:copies">68.1.1</a>(ii) is <code>:137 w526655 (artin_galois_eq_lem_5620)</code> and <code>:146 w089377 (artin_galois_eq_lem_1082)</code>, Problem <a href="#pr:average-dist" data-reference-type="ref" data-reference="pr:average-dist">68.1.3</a> is <code>:165 w984346 (artin_galois_eq_lem_10428)</code>, and <span class="math inline">\(a_j=\sigma_j(y\boxplus z)\)</span> is <code>:174 w085926 (artin_galois_eq_lem_1032)</code>. The inequality (R2) is used in the form <code>M37888.lean:25 w224839 (artin_galois_le_lem_826)</code>. Both bounds for pairings, Problems <a href="#pr:strip-many" data-reference-type="ref" data-reference="pr:strip-many">68.2.2</a> and <a href="#pr:strip-average" data-reference-type="ref" data-reference="pr:strip-average">68.2.4</a>, come, as here, from the field <code>strip</code> of <code>M97387.lean:101</code>, which is (Ind6); the Lean’s bound is <span class="math inline">\(\lVert y\rVert/\sqrt{n}+4n\sqrt{n\gamma&#39;&#39;}\)</span> for its own <span class="math inline">\(\gamma&#39;&#39;\)</span>.</p>
+</div>
+<p>With this chapter the sheets end. Theorem <a href="20261231T080000--the-price-of-a-prescription-from-above-and-from-below__workbook.html#thm:B" data-reference-type="ref" data-reference="ah8-thm:B">8.4.1</a> now rests on Theorems <a href="20261231T080000--the-price-of-a-prescription-from-above-and-from-below__workbook.html#thm:S" data-reference-type="ref" data-reference="ah8-thm:S">8.2.1</a>, <a href="20261231T205000--shifting-a-label-by-a-multiple-of-p__workbook.html#thm:M" data-reference-type="ref" data-reference="ah25-thm:M">26.2.1</a> and <a href="20261231T210000--locality-modulo-a-power-of-p__workbook.html#thm:Z" data-reference-type="ref" data-reference="ah26-thm:Z">28.1.1</a>, on Proposition <a href="20270103T030000--two-estimates-for-heights__workbook.html#prop:Est" data-reference-type="ref" data-reference="ah54-prop:Est">54.1.1</a>, and on the conditions on the witness stated in Chapters <a href="20261231T070000--systems-and-joint-bounds__workbook.html#chap" data-reference-type="ref" data-reference="ah7-chap">ART 7</a>, <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#chap" data-reference-type="ref" data-reference="ah14-chap">ART 14</a>, <a href="20261231T200000--midpoints-and-label-points__workbook.html#chap" data-reference-type="ref" data-reference="ah20-chap">ART 20</a>, <a href="20261231T223000--the-witness-at-the-scale-primes__workbook.html#chap" data-reference-type="ref" data-reference="ah39-chap">ART 39</a>, <a href="20270103T010000--heights-of-rational-points__workbook.html#chap" data-reference-type="ref" data-reference="ah52-chap">ART 52</a> and <a href="20270103T020000--the-witnesss-own-places__workbook.html#chap" data-reference-type="ref" data-reference="ah53-chap">ART 53</a>; Theorem <a href="20261231T020000--a-quadratic-form-in-the-primes__workbook.html#thm:I" data-reference-type="ref" data-reference="ah2-thm:I">2.3.1</a> rests in addition on Proposition <a href="20261231T070000--systems-and-joint-bounds__workbook.html#prop:W" data-reference-type="ref" data-reference="ah7-prop:W">7.2.1</a>, Theorem <a href="20261231T080000--the-price-of-a-prescription-from-above-and-from-below__workbook.html#thm:C" data-reference-type="ref" data-reference="ah8-thm:C">8.3.1</a> and Proposition <a href="20261231T080000--the-price-of-a-prescription-from-above-and-from-below__workbook.html#prop:G" data-reference-type="ref" data-reference="ah8-prop:G">8.1.1</a>. The Map shows where each enters.</p>
+<h1 id="sec:back">§68.5. Looking back <a class="stable-tag" href="../tag/E8GT.html" title="Stable tag: cite as Tag E8GT">Tag E8GT</a></h1>
+<p>Recall Lemmas <a href="#lem:copies" data-reference-type="ref" data-reference="lem:copies">68.1.1</a>, <a href="#lem:pairing" data-reference-type="ref" data-reference="lem:pairing">68.2.2</a> and <a href="#lem:average" data-reference-type="ref" data-reference="lem:average">68.3.1</a> and Theorem <a href="#thm:V7" data-reference-type="ref" data-reference="thm:V7">68.4.1</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-copies-outline" class="problem" data-tex-kind="problem" data-tex-number="68.5.1" data-progress-ids="[&quot;E8GU&quot;,&quot;20270103T180000--averaging-copies__workbook.tex#pr:back-copies-outline&quot;]" data-progress-review=""><a class="stable-tag" href="../tag/E8GU.html" title="Stable tag: cite as Tag E8GU">Tag E8GU</a>
+<p><strong>Problem 68.5.1</strong>. <em>Reconstruct.</em> Outline the proof of Lemma <a href="#lem:average" data-reference-type="ref" data-reference="lem:average">68.3.1</a>: the copies of <span class="math inline">\(y\)</span> and their partial sums, what Lemma <a href="#lem:near-V6" data-reference-type="ref" data-reference="lem:near-V6">68.2.1</a>, the form of (V6) for points near a point of small range, gives for these sums, where (R2) enters, and where the two terms <span class="math inline">\(\lVert y\rVert/\sqrt{n}\)</span> and <span class="math inline">\(n\sqrt{\gamma&#39;}\)</span> come from.</p>
+</div>
+<div id="pr:back-single-copy" class="problem" data-tex-kind="problem" data-tex-number="68.5.2" data-progress-ids="[&quot;E8GV&quot;,&quot;20270103T180000--averaging-copies__workbook.tex#pr:back-single-copy&quot;]" data-progress-review=""><a class="stable-tag" href="../tag/E8GV.html" title="Stable tag: cite as Tag E8GV">Tag E8GV</a>
+<p><strong>Problem 68.5.2</strong>. <em>Why this way?</em> What does Lemma <a href="#lem:average" data-reference-type="ref" data-reference="lem:average">68.3.1</a> give for <span class="math inline">\(n=1\)</span>? Compare it with the bound <span class="math inline">\(\langle\operatorname{red}(y\boxplus z),v\rangle-\langle\operatorname{red}z,v\rangle\le\lVert v\rVert\lVert y\rVert\)</span> that (<span class="math inline">\(\rho1\)</span>) and (M3) give directly.</p>
+</div>
+<div id="pr:back-reduced-point" class="problem" data-tex-kind="problem" data-tex-number="68.5.3" data-progress-ids="[&quot;E8GW&quot;,&quot;20270103T180000--averaging-copies__workbook.tex#pr:back-reduced-point&quot;]" data-progress-review=""><a class="stable-tag" href="../tag/E8GW.html" title="Stable tag: cite as Tag E8GW">Tag E8GW</a>
+<p><strong>Problem 68.5.3</strong>. <em>Vary it.</em> Let <span class="math inline">\(v:=\operatorname{red}z&#39;\)</span> for a mixed sum <span class="math inline">\(z&#39;\)</span> of size <span class="math inline">\(\kappa\)</span> fixed by <span class="math inline">\(T&#39;\)</span>. At <span class="math inline">\(k_1=6k+2\kappa+6\)</span>, which of the errors of (V6) and of (V7) is smaller? Which property of <span class="math inline">\(v\)</span>, besides its norm, does the proof of Lemma <a href="#lem:average" data-reference-type="ref" data-reference="lem:average">68.3.1</a> use?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="seccopies">§<a href="#sec:copies" data-reference-type="ref" data-reference="sec:copies">68.1</a></h2>
+<dl>
+<dt><a href="#pr:copies" data-reference-type="ref" data-reference="pr:copies">68.1.1</a></dt>
+<dd>
+<p>Move <span class="math inline">\(X\)</span> and <span class="math inline">\(T&#39;\)</span> onto disjoint sets of at most one site by Problem <a href="20270103T010000--heights-of-rational-points__workbook.html#pr:disjoint-labels" data-reference-type="ref" data-reference="ah52-pr:disjoint-labels">52.4.1</a>; then exchange the site of <span class="math inline">\(gX\)</span> with <span class="math inline">\(n-1\)</span> other sites of its row. Labels that depend only on the coordinates at pairwise disjoint sets of sites and are each uniform are jointly uniform.</p>
+</dd>
+<dt><a href="#pr:copies-sum" data-reference-type="ref" data-reference="pr:copies-sum">68.1.2</a></dt>
+<dd>
+<p>Lemma <a href="20261231T200000--midpoints-and-label-points__workbook.html#lem:regroup" data-reference-type="ref" data-reference="ah20-lem:regroup">20.4.4</a> for the labels <span class="math inline">\(X_0,\dots,X_j,T&#39;\)</span>, with zeros added to the families as needed, and (M1). The point <span class="math inline">\(tz\)</span> is centered by (Q2).</p>
+</dd>
+<dt><a href="#pr:average-dist" data-reference-type="ref" data-reference="pr:average-dist">68.1.3</a></dt>
+<dd>
+<p>The distance clause of Lemma <a href="20261231T200000--midpoints-and-label-points__workbook.html#lem:regroup" data-reference-type="ref" data-reference="ah20-lem:regroup">20.4.4</a>, with <span class="math inline">\(\lVert y_l\rVert=\lVert y\rVert\)</span> by (C6) and (M1); then (C1).</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secpairings">§<a href="#sec:pairings" data-reference-type="ref" data-reference="sec:pairings">68.2</a></h2>
+<dl>
+<dt><a href="#pr:strip-many" data-reference-type="ref" data-reference="pr:strip-many">68.2.2</a></dt>
+<dd>
+<p>For <span class="math inline">\(j=0\)</span>, (<span class="math inline">\(\rho1\)</span>) and (Q2) in <span class="math inline">\(\overline{\mathcal{F}}\)</span>. For the step, Lemma <a href="#lem:near-V6" data-reference-type="ref" data-reference="lem:near-V6">68.2.1</a> with <span class="math inline">\(X_j\)</span> and <span class="math inline">\(T&#39;_j\)</span> in place of <span class="math inline">\(X\)</span> and <span class="math inline">\(T&#39;&#39;\)</span>, <span class="math inline">\(z_1:=y_{&lt;j}\boxplus tz\)</span> and <span class="math inline">\(z_2:=z\)</span>, which lies in <span class="math inline">\(\mathcal{N}(U&#39;,U&#39;^{-2})\)</span> by Lemma <a href="20270103T170000--independent-copies-in-the-setting__workbook.html#lem:mixed-range" data-reference-type="ref" data-reference="ah67-lem:mixed-range">67.4.1</a>(iii); the norm by <a href="#eq:n-norm" data-reference-type="eqref" data-reference="eq:n-norm">(68.2.1)</a>.</p>
+</dd>
+<dt><a href="#pr:near-V6" data-reference-type="ref" data-reference="pr:near-V6">68.2.1</a></dt>
+<dd>
+<p>Lemma <a href="20270103T010000--heights-of-rational-points__workbook.html#lem:separated" data-reference-type="ref" data-reference="ah52-lem:separated">52.4.1</a> gives the separation needed for <a href="#eq:ind6" data-reference-type="eqref" data-reference="eq:ind6">(68.2.3)</a>.</p>
+</dd>
+<dt><a href="#pr:near-average" data-reference-type="ref" data-reference="pr:near-average">68.2.3</a></dt>
+<dd>
+<p>The identities of Lemma <a href="20261231T200000--midpoints-and-label-points__workbook.html#lem:regroup" data-reference-type="ref" data-reference="ah20-lem:regroup">20.4.4</a>; then <a href="#eq:n-range" data-reference-type="eqref" data-reference="eq:n-range">(68.2.2)</a>.</p>
+</dd>
+<dt><a href="#pr:strip-average" data-reference-type="ref" data-reference="pr:strip-average">68.2.4</a></dt>
+<dd>
+<p>Lemma <a href="#lem:near-V6" data-reference-type="ref" data-reference="lem:near-V6">68.2.1</a> with <span class="math inline">\(X_j\)</span> and <span class="math inline">\(T&#39;_j\)</span> in place of <span class="math inline">\(X\)</span> and <span class="math inline">\(T&#39;&#39;\)</span>, <span class="math inline">\(z_1:=z\)</span> and <span class="math inline">\(z_2:=\frac1js_j\)</span>; the norm by Lemma <a href="#lem:copies" data-reference-type="ref" data-reference="lem:copies">68.1.1</a>(i). Then multiply by <span class="math inline">\(j\)</span>, and use Problem <a href="#pr:strip-many" data-reference-type="ref" data-reference="pr:strip-many">68.2.2</a> with <span class="math inline">\(t=j\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secaverage">§<a href="#sec:average" data-reference-type="ref" data-reference="sec:average">68.3</a></h2>
+<dl>
+<dt><a href="#pr:red-split" data-reference-type="ref" data-reference="pr:red-split">68.3.1</a></dt>
+<dd>
+<p>(M1); (R2) and (<span class="math inline">\(\rho1\)</span>); then Lemma <a href="#lem:pairing" data-reference-type="ref" data-reference="lem:pairing">68.2.2</a> and Lemma <a href="#lem:copies" data-reference-type="ref" data-reference="lem:copies">68.1.1</a>(ii).</p>
+</dd>
+<dt><a href="#pr:pair-v" data-reference-type="ref" data-reference="pr:pair-v">68.3.2</a></dt>
+<dd>
+<p>The argument of Problem <a href="20261231T200000--midpoints-and-label-points__workbook.html#pr:M3" data-reference-type="ref" data-reference="ah20-pr:M3">20.2.2</a> in <span class="math inline">\(\overline{\mathcal{F}}\)</span>; then (M2) in <span class="math inline">\(\overline{\mathcal{F}}\)</span> at the points <span class="math inline">\(\operatorname{red}(qs_j)\)</span>, <span class="math inline">\(\operatorname{red}(qa_j)\)</span>, and multiply by <span class="math inline">\(j+1\)</span>.</p>
+</dd>
+<dt><a href="#pr:symmetry" data-reference-type="ref" data-reference="pr:symmetry">68.3.3</a></dt>
+<dd>
+<p><span class="math inline">\(a_j=\sigma_j(y\boxplus z)\)</span> by (M1); the action on <span class="math inline">\(\overline{\mathcal{F}}\)</span> is by isometries and fixes <span class="math inline">\(0\)</span>.</p>
+</dd>
+<dt><a href="#pr:average" data-reference-type="ref" data-reference="pr:average">68.3.4</a></dt>
+<dd>
+<p>Sum Problem <a href="#pr:pair-v" data-reference-type="ref" data-reference="pr:pair-v">68.3.2</a> over <span class="math inline">\(1\le j&lt;n\)</span>, with <span class="math inline">\(s_1=a_0\)</span> and Problem <a href="#pr:symmetry" data-reference-type="ref" data-reference="pr:symmetry">68.3.3</a>. For the upper bound, (<span class="math inline">\(\rho1\)</span>) and Lemma <a href="#lem:copies" data-reference-type="ref" data-reference="lem:copies">68.1.1</a>(iii).</p>
+</dd>
+<dt><a href="#pr:V7-linear" data-reference-type="ref" data-reference="pr:V7-linear">68.3.5</a></dt>
+<dd>
+<p>Here <span class="math inline">\(\langle y,z\rangle=\mathbb{E}(yz)\)</span>, and <span class="math inline">\(\varepsilon_0,\dots,\varepsilon_{n-1},\varepsilon&#39;\)</span> are orthonormal of mean zero.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secv7">§<a href="#sec:V7" data-reference-type="ref" data-reference="sec:V7">68.4</a></h2>
+<dl>
+<dt><a href="#pr:V7" data-reference-type="ref" data-reference="pr:V7">68.4.1</a></dt>
+<dd>
+<p>Problem <a href="20261231T204000--independent-copies-at-a-place__workbook.html#pr:gamma" data-reference-type="ref" data-reference="ah24-pr:gamma">25.1.3</a>; <span class="math inline">\(\mathsf{Z}\ge100\)</span>.</p>
+</dd>
+<dt><a href="#pr:V7-norms" data-reference-type="ref" data-reference="pr:V7-norms">68.4.2</a></dt>
+<dd>
+<p><span class="math inline">\(2\mathsf{Z}+2\mathsf{Z}^{2\kappa+1}\le4\mathsf{Z}^{2\kappa+1}\)</span> and <span class="math inline">\(68\le\mathsf{Z}\)</span>; for <a href="#eq:n-range" data-reference-type="eqref" data-reference="eq:n-range">(68.2.2)</a>, compare <span class="math inline">\(17\mathsf{Z}^{2k+2}\)</span> and <span class="math inline">\(2\mathsf{Z}^{\kappa}\)</span> with <span class="math inline">\(\mathsf{Z}^{3k+\kappa+3}\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">68.5</a></h2>
+<dl>
+<dt><a href="#pr:back-copies-outline" data-reference-type="ref" data-reference="pr:back-copies-outline">68.5.1</a></dt>
+<dd>
+<p>Copies at jointly uniform labels; an upper bound for the pairing of a reduced partial sum with the next summand; the defect of <span class="math inline">\(\operatorname{red}\)</span> on the average; a distance for the last step.</p>
+</dd>
+<dt><a href="#pr:back-single-copy" data-reference-type="ref" data-reference="pr:back-single-copy">68.5.2</a></dt>
+<dd>
+<p>At <span class="math inline">\(n=1\)</span> the sum <span class="math inline">\(s_1\)</span> is <span class="math inline">\(y\boxplus z\)</span> itself.</p>
+</dd>
+<dt><a href="#pr:back-reduced-point" data-reference-type="ref" data-reference="pr:back-reduced-point">68.5.3</a></dt>
+<dd>
+<p>Problem <a href="20261231T204000--independent-copies-at-a-place__workbook.html#pr:gamma" data-reference-type="ref" data-reference="ah24-pr:gamma">25.1.3</a> for (V6); for the property, the step at which <span class="math inline">\(\sigma_j\)</span> acts on <span class="math inline">\(v\)</span>.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-AAC">
+<p><span class="bib-label">[AAC]</span> L. Alpöge et al., <em>project-zeros</em>, Lean formalization, 12 December 2026, <a href="https://math.mit.edu/~drew/alpoge-anon-claude/" class="uri">https://math.mit.edu/~drew/alpoge-anon-claude/</a>.</p>
+</div>
+<div class="bib-entry" id="ref-Dev">
+<p><span class="bib-label">[Dev]</span> M. Devine, <em>project-zeros</em>, deobfuscated edition of the formalization, <a href="https://github.com/MichaelDevine/Alpoge-Anonymous-Claude" class="uri">https://github.com/MichaelDevine/Alpoge-Anonymous-Claude</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

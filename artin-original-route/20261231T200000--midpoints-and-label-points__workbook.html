@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-Z5bsf4c0Q0e8nizc23/TudO69xytcgdON+NO/BXAYdw=' 'sha256-ZElEAE3JYQE0zdPoD+VC2DG5uiImcr8CJK/KAAb6XN0=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>ART 20. Midpoints and label points</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"Z":"\\mathbb{Z}","R":"\\mathbb{R}","W":"\\mathcal{W}","Fc":"\\mathcal{F}","Pc":"\\mathcal{P}","Bc":"\\mathcal{B}","Kc":"\\mathcal{K}","Oc":"\\mathcal{O}","E":"\\mathbb{E}","sZ":"\\mathsf{Z}","dist":"\\operatorname{dist}","mean":"\\operatorname{mean}","vol":"\\operatorname{vol}","tb":"\\mathsf{b}","mpt":"\\mathfrak{m}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261231T200000--midpoints-and-label-points__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<meta name="workbook-chapter" content="ART 20">
+<meta name="tex-site:chapter" content="ART 20">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Warm-up","Artin Part *","ABC Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="../site-theme.css">
+</head>
+<body><p style="border:1px solid #c99;padding:.5em;margin:1em 0"><strong>Snapshot.</strong> The Artin sheets as they stood on 18 December 2026, before they were rebuilt around L. Sernau's rewriting of the Lean proof.  Not maintained.  The present sheets: <a href="../artin.html">Artin guide</a>.</p>
+    <div class="my-links-container">
+2026-12-17 21:25:30
+      <a href="../20261231T200000--midpoints-and-label-points__workbook.tex" class="my-link">tex</a>
+      <a href="20261231T200000--midpoints-and-label-points__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20261231T200000--midpoints-and-label-points__workbook.tex" class="my-link">history</a>
+
+      <a href="../artin.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">ART 20. Midpoints and label points <a class="stable-tag" href="../tag/E6Z6.html" title="Stable tag: cite as Tag E6Z6">Tag E6Z6</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:conditions" id="toc-sec:conditions">§20.1. The additional conditions</a></li>
+<li><a href="#sec:midpoints" id="toc-sec:midpoints">§20.2. Twice a midpoint</a></li>
+<li><a href="#sec:b4" id="toc-sec:b4">§20.3. Distances from the image of a point</a></li>
+<li><a href="#sec:labels" id="toc-sec:labels">§20.4. Computing with label points</a></li>
+<li><a href="#sec:configuration" id="toc-sec:configuration">§20.5. The label points of the configuration</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§20.6. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secconditions" id="toc-secconditions">§20.1</a></li>
+<li><a href="#secmidpoints" id="toc-secmidpoints">§20.2</a></li>
+<li><a href="#secb4" id="toc-secb4">§20.3</a></li>
+<li><a href="#seclabels" id="toc-seclabels">§20.4</a></li>
+<li><a href="#secconfiguration" id="toc-secconfiguration">§20.5</a></li>
+<li><a href="#secback" id="toc-secback">§20.6</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<p>This Part, Chapters <a href="#chap" data-reference-type="ref" data-reference="chap">ART 20</a>–<a href="20261231T222000--reading-the-digits-at-the-auxiliary-prime__workbook.html#chap" data-reference-type="ref" data-reference="ah34-chap">ART 38</a>, proves Theorems <a href="20261231T170000--the-test-at-a-residue-map__workbook.html#thm:L" data-reference-type="ref" data-reference="ah17-thm:L">17.1.1</a> and <a href="20261231T180000--the-test-at-the-auxiliary-prime__workbook.html#thm:Q" data-reference-type="ref" data-reference="ah18-thm:Q">18.1.1</a>, two of the five statements from which Part III, Chapters <a href="20261231T100000--the-price-of-information-place-by-place__workbook.html#chap" data-reference-type="ref" data-reference="ah10-chap">ART 10</a>–<a href="20261231T190000--the-charge-to-the-height__workbook.html#chap" data-reference-type="ref" data-reference="ah19-chap">ART 19</a>, proves Theorem <a href="20261231T080000--the-price-of-a-prescription-from-above-and-from-below__workbook.html#thm:B" data-reference-type="ref" data-reference="ah8-thm:B">8.4.1</a>. It proves them as stated, from eight statements listed below. Part V, Chapters <a href="20261231T223000--the-witness-at-the-scale-primes__workbook.html#chap" data-reference-type="ref" data-reference="ah39-chap">ART 39</a>–<a href="20261231T235500--lifting-a-label-to-the-top-modulus__workbook.html#chap" data-reference-type="ref" data-reference="ah51-chap">ART 51</a>, proves three of them, Propositions U<span class="math inline">\(^{+}\)</span> and N and Lemma <a href="20261231T210000--locality-modulo-a-power-of-p__workbook.html#lem:lift-top" data-reference-type="ref" data-reference="ah26-lem:lift-top">28.2.1</a>, from Theorem <a href="20261231T080000--the-price-of-a-prescription-from-above-and-from-below__workbook.html#thm:S" data-reference-type="ref" data-reference="ah8-thm:S">8.2.1</a>, Proposition <a href="20261231T223000--the-witness-at-the-scale-primes__workbook.html#prop:X" data-reference-type="ref" data-reference="ah39-prop:X">39.2.1</a> and parts A and B of Proposition Y, which are two of the eight. Part VI, Chapters <a href="20270103T010000--heights-of-rational-points__workbook.html#chap" data-reference-type="ref" data-reference="ah52-chap">ART 52</a>–<a href="20270103T180000--averaging-copies__workbook.html#chap" data-reference-type="ref" data-reference="ah68-chap">ART 68</a>, proves Theorem V and part B of Proposition Y. The sheets do not prove part A of Proposition Y or Theorems M and Z; see <a href="https://ultronozm.github.io/grh-workbook/artin-flowchart.html">the Map</a>.</p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>From Chapter <a href="20261231T070000--systems-and-joint-bounds__workbook.html#chap" data-reference-type="ref" data-reference="ah7-chap">ART 7</a>: labels, the group <span class="math inline">\(\mathcal{P}\)</span> and jointly uniform labels (Definition <a href="20261231T070000--systems-and-joint-bounds__workbook.html#def:labels" data-reference-type="ref" data-reference="ah7-def:labels">7.2.1</a> and Problem <a href="20261231T070000--systems-and-joint-bounds__workbook.html#pr:uniform" data-reference-type="ref" data-reference="ah7-pr:uniform">7.2.1</a>), witness structures (Definition <a href="20261231T070000--systems-and-joint-bounds__workbook.html#def:witness" data-reference-type="ref" data-reference="ah7-def:witness">7.2.2</a>), the pairing, centered points and <span class="math inline">\(\boxplus\)</span> over finite ordered sets (Definition <a href="20261231T070000--systems-and-joint-bounds__workbook.html#def:app" data-reference-type="ref" data-reference="ah7-def:app">7.2.3</a>), Example <a href="20261231T070000--systems-and-joint-bounds__workbook.html#eg:linear" data-reference-type="ref" data-reference="ah7-eg:linear">7.2.1</a> and systems (Definition <a href="20261231T070000--systems-and-joint-bounds__workbook.html#def:system" data-reference-type="ref" data-reference="ah7-def:system">7.3.2</a>). From Chapter <a href="20261231T120000--from-prime-powers-to-residue-maps-and-bins__workbook.html#chap" data-reference-type="ref" data-reference="ah12-chap">ART 12</a>: residue maps, the set <span class="math inline">\(\Sigma\)</span> and the grid of <span class="math inline">\(\lambda\in\Sigma\)</span>, with <span class="math inline">\(\beta=a_0/q_0^{3}\)</span> (Definitions <a href="20261231T120000--from-prime-powers-to-residue-maps-and-bins__workbook.html#def:residue-map" data-reference-type="ref" data-reference="ah12-def:residue-map">12.1.1</a> and <a href="20261231T120000--from-prime-powers-to-residue-maps-and-bins__workbook.html#def:grid-lambda" data-reference-type="ref" data-reference="ah12-def:grid-lambda">12.4.1</a>). From Chapter <a href="20261231T130000--counting-a-product-along-a-frobenius-chain__workbook.html#chap" data-reference-type="ref" data-reference="ah13-chap">ART 13</a>: positions and terminal positions (Definition <a href="20261231T130000--counting-a-product-along-a-frobenius-chain__workbook.html#def:chain" data-reference-type="ref" data-reference="ah13-def:chain">13.1.1</a>). From Chapter <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#chap" data-reference-type="ref" data-reference="ah14-chap">ART 14</a>: witness structures with dilations, label points <span class="math inline">\([Z]\)</span>, spaces with dilations, <span class="math inline">\(y^{\circ}\)</span> and <span class="math inline">\(\lVert y\rVert\)</span> (Definition <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#def:witness-plus" data-reference-type="ref" data-reference="ah14-def:witness-plus">14.1.1</a>); place data and their test functionals (Definition <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#def:place" data-reference-type="ref" data-reference="ah14-def:place">14.2.1</a>); Problems <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#pr:limit-exists" data-reference-type="ref" data-reference="ah14-pr:limit-exists">14.2.1</a> and <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#pr:own-ray" data-reference-type="ref" data-reference="ah14-pr:own-ray">14.3.6</a>; Proposition <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#prop:busemann" data-reference-type="ref" data-reference="ah14-prop:busemann">14.3.1</a>; and the fold (Problems <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#pr:fold-datum" data-reference-type="ref" data-reference="ah14-pr:fold-datum">14.4.1</a> and <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#pr:fold" data-reference-type="ref" data-reference="ah14-pr:fold">14.4.2</a>). From Chapter <a href="20261231T150000--three-rational-points__workbook.html#chap" data-reference-type="ref" data-reference="ah15-chap">ART 15</a>: the place data <span class="math inline">\((X_{\lambda},\ast,\operatorname{vol}_{\lambda},e_{\lambda})\)</span> with test functionals <span class="math inline">\(\mathsf{b}_{\lambda}\)</span> <span class="math inline">\((\lambda\in\Sigma)\)</span>. From Chapter <a href="20261231T160000--the-configuration__workbook.html#chap" data-reference-type="ref" data-reference="ah16-chap">ART 16</a>: Proposition <a href="20261231T160000--the-configuration__workbook.html#prop:U" data-reference-type="ref" data-reference="ah16-prop:U">16.2.1</a>, with <span class="math inline">\(k_1\)</span> and <span class="math inline">\(\mathsf{Z}\)</span>; the configuration (Definition <a href="20261231T160000--the-configuration__workbook.html#def:configuration" data-reference-type="ref" data-reference="ah16-def:configuration">16.3.1</a>); and Problems <a href="20261231T160000--the-configuration__workbook.html#pr:diff-uniform" data-reference-type="ref" data-reference="ah16-pr:diff-uniform">16.3.1</a> and <a href="20261231T160000--the-configuration__workbook.html#pr:entropy" data-reference-type="ref" data-reference="ah16-pr:entropy">16.3.2</a>. Theorems <a href="20261231T170000--the-test-at-a-residue-map__workbook.html#thm:L" data-reference-type="ref" data-reference="ah17-thm:L">17.1.1</a> and <a href="20261231T180000--the-test-at-the-auxiliary-prime__workbook.html#thm:Q" data-reference-type="ref" data-reference="ah18-thm:Q">18.1.1</a>. Entropy of random variables with finitely many values <span class="citation" data-cites="CT">[<a href="#ref-CT">CT</a>, Sections 2.1–2.2]</span>.</p>
+<p>Chapters <a href="20261231T170000--the-test-at-a-residue-map__workbook.html#chap" data-reference-type="ref" data-reference="ah17-chap">ART 17</a> and <a href="20261231T180000--the-test-at-the-auxiliary-prime__workbook.html#chap" data-reference-type="ref" data-reference="ah18-chap">ART 18</a> stated Theorems <a href="20261231T170000--the-test-at-a-residue-map__workbook.html#thm:L" data-reference-type="ref" data-reference="ah17-thm:L">17.1.1</a> and <a href="20261231T180000--the-test-at-the-auxiliary-prime__workbook.html#thm:Q" data-reference-type="ref" data-reference="ah18-thm:Q">18.1.1</a>, bounds for the test functionals <span class="math inline">\(\mathsf{b}_{\lambda}\)</span> at the test points <span class="math inline">\(\xi_{\lambda}\)</span> of the configuration. The eight statements are the following.</p>
+<ul>
+<li><p>part A of Proposition Y: <span class="math inline">\(\mathcal{W}\)</span> has midpoints and label points (Definition <a href="#def:witness-continued" data-reference-type="ref" data-reference="def:witness-continued">20.1.1</a> below);</p></li>
+<li><p>part B of Proposition Y, stated in Chapter <a href="20261231T201000--reducing-a-filtration-at-a-residue-map__workbook.html#chap" data-reference-type="ref" data-reference="ah21-chap">ART 21</a>: at each <span class="math inline">\(\lambda\in\Sigma\)</span>, a map from <span class="math inline">\(\mathcal{F}_w\)</span> to a second space with dilations through which <span class="math inline">\(\mathsf{b}_{\lambda}\)</span> is bounded from above;</p></li>
+<li><p>Proposition U<span class="math inline">\(^{+}\)</span>, stated in Chapter <a href="20261231T203000--one-family-of-systems__workbook.html#chap" data-reference-type="ref" data-reference="ah23-chap">ART 23</a>: one family of systems at the scale <span class="math inline">\(\mathrm{sc}&#39;\)</span> of Proposition <a href="20261231T160000--the-configuration__workbook.html#prop:U" data-reference-type="ref" data-reference="ah16-prop:U">16.2.1</a>, for all admissible pairs on the grid of each <span class="math inline">\(\lambda\in\Sigma\)</span>, of which the maps <span class="math inline">\(R_k\)</span> of Proposition <a href="20261231T160000--the-configuration__workbook.html#prop:U" data-reference-type="ref" data-reference="ah16-prop:U">16.2.1</a> are values;</p></li>
+<li><p>Proposition N, stated in Chapter <a href="20261231T203500--norms-pairings-and-changes-of-label__workbook.html#chap" data-reference-type="ref" data-reference="ah23b-chap">ART 24</a>: bounds for the norms, pairings and changes of label of the values of this family;</p></li>
+<li><p>Theorem V, stated in Chapter <a href="20261231T204000--independent-copies-at-a-place__workbook.html#chap" data-reference-type="ref" data-reference="ah24-chap">ART 25</a>: bounds for <span class="math inline">\(\mathsf{b}_{\lambda}\)</span> at sums of systems evaluated at independent labels;</p></li>
+<li><p>Theorem M, the shift lemma, stated in Chapter <a href="20261231T205000--shifting-a-label-by-a-multiple-of-p__workbook.html#chap" data-reference-type="ref" data-reference="ah25-chap">ART 26</a>: a bound for how far <span class="math inline">\(e_{\lambda}\)</span> moves a sum of systems when the label of one summand is shifted by <span class="math inline">\(\varrho\)</span> times the label of another, where <span class="math inline">\(\varrho\in\mathcal{O}_K\)</span> and <span class="math inline">\(\lambda(\tau(\varrho))=0\)</span> for a color <span class="math inline">\(\tau\)</span>;</p></li>
+<li><p>Theorem Z, stated in Chapter <a href="20261231T210000--locality-modulo-a-power-of-p__workbook.html#chap" data-reference-type="ref" data-reference="ah26-chap">ART 28</a>: a bound for the pairing, after the map of part B, of sums of systems for two bin depths <span class="math inline">\(\phi,\phi&#39;\)</span> such that no position where <span class="math inline">\(\phi\ne0\)</span> has the same terminal (Definition <a href="20261231T130000--counting-a-product-along-a-frobenius-chain__workbook.html#def:chain" data-reference-type="ref" data-reference="ah13-def:chain">13.1.1</a>) as a position where <span class="math inline">\(\phi&#39;\ne0\)</span>;</p></li>
+<li><p>Lemma <a href="20261231T210000--locality-modulo-a-power-of-p__workbook.html#lem:lift-top" data-reference-type="ref" data-reference="ah26-lem:lift-top">28.2.1</a>, stated in Chapter <a href="20261231T210000--locality-modulo-a-power-of-p__workbook.html#chap" data-reference-type="ref" data-reference="ah26-chap">ART 28</a>: a system of a family that is local in the standard form changes little, after the map of part B, when its label is lifted to the largest modulus.</p></li>
+</ul>
+<p>Part V proves U<span class="math inline">\(^{+}\)</span>, N and Lemma <a href="20261231T210000--locality-modulo-a-power-of-p__workbook.html#lem:lift-top" data-reference-type="ref" data-reference="ah26-lem:lift-top">28.2.1</a> from Theorem <a href="20261231T080000--the-price-of-a-prescription-from-above-and-from-below__workbook.html#thm:S" data-reference-type="ref" data-reference="ah8-thm:S">8.2.1</a>, which Part IV does not use otherwise.</p>
+<p>The chapters of Part IV do the following.</p>
+<ul>
+<li><p>This chapter and Chapters <a href="20261231T201000--reducing-a-filtration-at-a-residue-map__workbook.html#chap" data-reference-type="ref" data-reference="ah21-chap">ART 21</a> and <a href="20261231T202000--when-the-test-is-additive__workbook.html#chap" data-reference-type="ref" data-reference="ah22-chap">ART 22</a>: computing with <span class="math inline">\(\boxplus\)</span> and with label points; reduction and barycenters; additivity of the test functional up to the excess after reduction.</p></li>
+<li><p>Chapters <a href="20261231T203000--one-family-of-systems__workbook.html#chap" data-reference-type="ref" data-reference="ah23-chap">ART 23</a> and <a href="20261231T203500--norms-pairings-and-changes-of-label__workbook.html#chap" data-reference-type="ref" data-reference="ah23b-chap">ART 24</a>: Propositions U<span class="math inline">\(^{+}\)</span> and N, and their consequences.</p></li>
+<li><p>Chapter <a href="20261231T204000--independent-copies-at-a-place__workbook.html#chap" data-reference-type="ref" data-reference="ah24-chap">ART 25</a>: Theorem V, locality modulo a power of <span class="math inline">\(p\)</span>, and sums of systems at jointly uniform labels.</p></li>
+<li><p>Chapters <a href="20261231T205000--shifting-a-label-by-a-multiple-of-p__workbook.html#chap" data-reference-type="ref" data-reference="ah25-chap">ART 26</a> and <a href="20261231T205500--locality-for-a-bin-depth-built-in-increments__workbook.html#chap" data-reference-type="ref" data-reference="ah25b-chap">ART 27</a>: Theorem M, and locality for a bin depth built one position at a time.</p></li>
+<li><p>Chapters <a href="20261231T210000--locality-modulo-a-power-of-p__workbook.html#chap" data-reference-type="ref" data-reference="ah26-chap">ART 28</a> and <a href="20261231T210500--additivity-over-chains-and-the-local-upper-bound__workbook.html#chap" data-reference-type="ref" data-reference="ah26b-chap">ART 29</a>: Theorem Z; locality for prescriptions dominated by a bin depth; additivity over chains; the local upper bound.</p></li>
+<li><p>Chapters <a href="20261231T211000--a-tower-of-labels__workbook.html#chap" data-reference-type="ref" data-reference="ah27-chap">ART 30</a>, <a href="20261231T212000--reading-digits-against-a-label-staircase__workbook.html#chap" data-reference-type="ref" data-reference="ah28-chap">ART 31</a> and <a href="20261231T212500--from-the-tied-labels-to-the-digits-of-a-label__workbook.html#chap" data-reference-type="ref" data-reference="ah28b-chap">ART 32</a>: a lower bound for the test value of a system at a sum of label points of the residues of its label (Theorem <a href="20261231T212000--reading-digits-against-a-label-staircase__workbook.html#thm:DR" data-reference-type="ref" data-reference="ah28-thm:DR">31.1.1</a>).</p></li>
+<li><p>Chapters <a href="20261231T213000--exchanging-a-staircase-for-a-system-one-shifted-copy__workbook.html#chap" data-reference-type="ref" data-reference="ah29-chap">ART 33</a> and <a href="20261231T214000--averaging-the-copies__workbook.html#chap" data-reference-type="ref" data-reference="ah30-chap">ART 34</a>: that sum is exchanged for <span class="math inline">\(\alpha_{\lambda}\)</span> times a system (Theorem <a href="20261231T214000--averaging-the-copies__workbook.html#thm:Ex" data-reference-type="ref" data-reference="ah30-thm:Ex">34.0.1</a>).</p></li>
+<li><p>Chapters <a href="20261231T215000--slopes-from-a-chain__workbook.html#chap" data-reference-type="ref" data-reference="ah31-chap">ART 35</a> and <a href="20261231T220000--one-test-point-for-a-block__workbook.html#chap" data-reference-type="ref" data-reference="ah32-chap">ART 36</a>: inequality (L1) of Theorem <a href="20261231T170000--the-test-at-a-residue-map__workbook.html#thm:L" data-reference-type="ref" data-reference="ah17-thm:L">17.1.1</a>; Chapter <a href="20261231T221000--the-upper-test-and-the-sizes__workbook.html#chap" data-reference-type="ref" data-reference="ah33-chap">ART 37</a>: (L2)–(L4); Chapter <a href="20261231T222000--reading-the-digits-at-the-auxiliary-prime__workbook.html#chap" data-reference-type="ref" data-reference="ah34-chap">ART 38</a>: Theorem <a href="20261231T180000--the-test-at-the-auxiliary-prime__workbook.html#thm:Q" data-reference-type="ref" data-reference="ah18-thm:Q">18.1.1</a>.</p></li>
+</ul>
+<p>From the next chapter on, <span class="math inline">\(\lambda\)</span> is a residue map in <span class="math inline">\(\Sigma\)</span> over the prime <span class="math inline">\(p\)</span>, and <span class="math inline">\(\varepsilon_k:=\beta\mathsf{Z}^{-k}\)</span> for integers <span class="math inline">\(k\ge0\)</span>. A statement about the grid of <span class="math inline">\(\lambda\)</span> holds <em>for all sufficiently large <span class="math inline">\(k_1\)</span></em> if there is an integer <span class="math inline">\(c\)</span>, depending only on <span class="math inline">\(w_0\)</span>, <span class="math inline">\(\beta_0\)</span>, <span class="math inline">\(a\)</span> and the integers displayed in the statement, such that the statement holds whenever the integer <span class="math inline">\(k_1\)</span> of Proposition <a href="20261231T160000--the-configuration__workbook.html#prop:U" data-reference-type="ref" data-reference="ah16-prop:U">16.2.1</a> is at least <span class="math inline">\(c\)</span>. Part IV uses finitely many such statements, and Part V proves clauses (U2) and (U3) of Proposition <a href="20261231T160000--the-configuration__workbook.html#prop:U" data-reference-type="ref" data-reference="ah16-prop:U">16.2.1</a> for every integer <span class="math inline">\(k_1\ge3\)</span>, so <span class="math inline">\(k_1\)</span> can be taken at least each of their integers <span class="math inline">\(c\)</span>.</p>
+<p>This chapter states part A of Proposition Y and derives the rules for computing with <span class="math inline">\(\boxplus\)</span> and with label points that the later chapters use.</p>
+<h1 id="sec:conditions">§20.1. The additional conditions <a class="stable-tag" href="../tag/E6Z7.html" title="Stable tag: cite as Tag E6Z7">Tag E6Z7</a></h1>
+<p>This section states the conditions on the spaces <span class="math inline">\(\mathcal{F}_w\)</span> and on their label points that Part IV adds to Definition <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#def:witness-plus" data-reference-type="ref" data-reference="ah14-def:witness-plus">14.1.1</a>.</p>
+<p>Let <span class="math inline">\(Z\)</span> be a label in a finite nonempty set <span class="math inline">\(\Gamma\)</span>. Its <em>entropy</em> is <span class="math inline">\(H(Z):=-\sum_{c\in\Gamma}\Pr(Z=c)\log\Pr(Z=c)\)</span>, with <span class="math inline">\(0\log0:=0\)</span>; so <span class="math inline">\(H(Z)=\log\lvert\Gamma\rvert\)</span> if <span class="math inline">\(Z\)</span> is uniform. For a label <span class="math inline">\(Z&#39;\)</span> in <span class="math inline">\(\Gamma&#39;\)</span> we write <span class="math inline">\((Z,Z&#39;)\)</span> for the label <span class="math inline">\(\omega\mapsto(Z(\omega),Z&#39;(\omega))\)</span> in <span class="math inline">\(\Gamma\times\Gamma&#39;\)</span>. The labels <span class="math inline">\(Z\)</span> and <span class="math inline">\(Z&#39;\)</span> are <em>independent</em> if <span class="math inline">\(\Pr(Z=c,Z&#39;=c&#39;)=\Pr(Z=c)\Pr(Z&#39;=c&#39;)\)</span> for all <span class="math inline">\(c\in\Gamma\)</span> and <span class="math inline">\(c&#39;\in\Gamma&#39;\)</span>; two jointly uniform labels are independent. The label <span class="math inline">\(Z&#39;\)</span> is a <em>function of</em> <span class="math inline">\(Z\)</span> if <span class="math inline">\(Z&#39;=f\circ Z\)</span> for a map <span class="math inline">\(f\colon\Gamma\to\Gamma&#39;\)</span>. A point <span class="math inline">\(y\in\mathcal{F}_w\)</span> is <em>fixed by</em> <span class="math inline">\(Z\)</span> if <span class="math inline">\(gy=y\)</span> for every <span class="math inline">\(g\in\mathcal{P}\)</span> with <span class="math inline">\(gZ=Z\)</span>.</p>
+<div id="def:witness-continued" class="definition" data-tex-kind="definition" data-tex-number="20.1.1"><a class="stable-tag" href="../tag/E6Z8.html" title="Stable tag: cite as Tag E6Z8">Tag E6Z8</a>
+<p><strong>Definition 20.1.1</strong>. A witness structure with dilations (Definition <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#def:witness-plus" data-reference-type="ref" data-reference="ah14-def:witness-plus">14.1.1</a>) has <em>midpoints and label points</em> if it has, for each <span class="math inline">\(w\in\mathcal{W}\)</span>, the datum</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(xi)</span> for each prime <span class="math inline">\(p\ge7\)</span>, a map <span class="math inline">\(\boxplus\colon\mathcal{F}_{w,p}\times\mathcal{F}_{w,p}\to\mathcal{F}_{w,p}\)</span> and a point <span class="math inline">\(0\in\mathcal{F}_{w,p}\)</span>,</p></li>
+</ol>
+<p>such that the following conditions hold for all <span class="math inline">\(w\in\mathcal{W}\)</span>, <span class="math inline">\(v,y,z,y&#39;,z&#39;\in\mathcal{F}_w\)</span>, <span class="math inline">\(s\ge0\)</span>, <span class="math inline">\(g\in\mathcal{P}\)</span> and all labels <span class="math inline">\(Z\)</span>, <span class="math inline">\(Z&#39;\)</span> in finite nonempty sets:</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(C6)</span> <span class="math inline">\(g\)</span> is an isometry of <span class="math inline">\(\mathcal{F}_w\)</span>, and <span class="math inline">\(g(sy)=s(gy)\)</span>;</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(C7)</span> <span class="math inline">\(y\boxplus z\)</span> is centered if <span class="math inline">\(y\)</span> and <span class="math inline">\(z\)</span> are centered;</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(M2)</span> <span class="math inline">\(\langle v,y\rangle+\langle v,z\rangle\le\langle v,y\boxplus z\rangle\)</span>;</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(M3)</span> <span class="math inline">\(\langle y,z\rangle-\langle y&#39;,z\rangle-\langle y,z&#39;\rangle+\langle y&#39;,z&#39;\rangle
+    \le\operatorname{dist}(y,y&#39;)\operatorname{dist}(z,z&#39;)\)</span>;</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(<span class="math inline">\(\Lambda1\)</span>)</span> <span class="math inline">\([Z]\)</span> is centered;</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(<span class="math inline">\(\Lambda2\)</span>)</span> <span class="math inline">\(\langle[Z],[Z&#39;]\rangle=H(Z&#39;)\)</span> if <span class="math inline">\(Z&#39;\)</span> is a function of <span class="math inline">\(Z\)</span>;</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(<span class="math inline">\(\Lambda3\)</span>)</span> <span class="math inline">\([(Z,Z&#39;)]=[Z]\boxplus[Z&#39;]\)</span> if <span class="math inline">\(Z\)</span> and <span class="math inline">\(Z&#39;\)</span> are independent;</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(<span class="math inline">\(\Lambda5\)</span>)</span> if <span class="math inline">\(T\)</span> and <span class="math inline">\(T&#39;\)</span> are jointly uniform labels, <span class="math inline">\(x,x&#39;\in\mathcal{F}_w\)</span> are centered and fixed by <span class="math inline">\(T\)</span>, and <span class="math inline">\(u,u&#39;\in\mathcal{F}_w\)</span> are centered and fixed by <span class="math inline">\(T&#39;\)</span>, then <span class="math display">\[(x\boxplus u)\boxplus(x&#39;\boxplus u&#39;)=(x\boxplus x&#39;)\boxplus(u\boxplus u&#39;),
+      \qquad
+      \langle x\boxplus u,x&#39;\boxplus u&#39;\rangle=\langle x,x&#39;\rangle+\langle u,u&#39;\rangle .\]</span></p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261231T201000--reducing-a-filtration-at-a-residue-map__workbook.html">Chapter ART 21</a>: <a href="20261231T201000--reducing-a-filtration-at-a-residue-map__workbook.html#def:reduction">Definition 21.1.2</a>, <a href="20261231T201000--reducing-a-filtration-at-a-residue-map__workbook.html#prop:Y">Proposition 21.1.1</a>; <a href="20261231T202000--when-the-test-is-additive__workbook.html">Chapter ART 22</a>; <a href="20261231T203000--one-family-of-systems__workbook.html">Chapter ART 23</a>; <a href="20261231T203500--norms-pairings-and-changes-of-label__workbook.html">Chapter ART 24</a> <details><summary>and 34 more</summary><div><a href="20261231T204000--independent-copies-at-a-place__workbook.html">Chapter ART 25</a>; <a href="20261231T205500--locality-for-a-bin-depth-built-in-increments__workbook.html">Chapter ART 27</a>; <a href="20261231T210000--locality-modulo-a-power-of-p__workbook.html">Chapter ART 28</a>; <a href="20261231T210500--additivity-over-chains-and-the-local-upper-bound__workbook.html">Chapter ART 29</a>; <a href="20261231T211000--a-tower-of-labels__workbook.html">Chapter ART 30</a>; <a href="20261231T212000--reading-digits-against-a-label-staircase__workbook.html">Chapter ART 31</a>; <a href="20261231T212500--from-the-tied-labels-to-the-digits-of-a-label__workbook.html">Chapter ART 32</a>; <a href="20261231T213000--exchanging-a-staircase-for-a-system-one-shifted-copy__workbook.html">Chapter ART 33</a>; <a href="20261231T214000--averaging-the-copies__workbook.html">Chapter ART 34</a>; <a href="20261231T220000--one-test-point-for-a-block__workbook.html">Chapter ART 36</a>; <a href="20261231T221000--the-upper-test-and-the-sizes__workbook.html">Chapter ART 37</a>; <a href="20261231T222000--reading-the-digits-at-the-auxiliary-prime__workbook.html">Chapter ART 38</a>; <a href="20261231T223000--the-witness-at-the-scale-primes__workbook.html">Chapter ART 39</a>: <a href="20261231T223000--the-witness-at-the-scale-primes__workbook.html#pr:back-action">Problem 39.5.2</a>; <a href="20261231T224000--one-good-prime__workbook.html">Chapter ART 40</a>; <a href="20261231T225500--one-family-for-all-prescriptions__workbook.html">Chapter ART 42</a>; <a href="20261231T230000--norms-and-pairings-of-the-family__workbook.html">Chapter ART 43</a>; <a href="20261231T231000--changing-the-label__workbook.html">Chapter ART 44</a>; <a href="20261231T232000--disjoint-prescriptions-at-one-prime__workbook.html">Chapter ART 45</a>; <a href="20261231T234000--rational-points-near-the-pieces__workbook.html">Chapter ART 48</a>; <a href="20261231T234500--combining-rational-points__workbook.html">Chapter ART 49</a>; <a href="20261231T235000--cancelling-an-independent-lift__workbook.html">Chapter ART 50</a>; <a href="20270103T010000--heights-of-rational-points__workbook.html">Chapter ART 52</a>: <a href="20270103T010000--heights-of-rational-points__workbook.html#def:heights">Definition 52.1.1</a>; <a href="20270103T020000--the-witnesss-own-places__workbook.html">Chapter ART 53</a>; <a href="20270103T030000--two-estimates-for-heights__workbook.html">Chapter ART 54</a>; <a href="20270103T050000--sums-of-approximants__workbook.html">Chapter ART 56</a>; <a href="20270103T060000--joint-bounds-of-unions__workbook.html">Chapter ART 57</a>; <a href="20270103T080000--the-place-datum-at-the-end-of-a-walk__workbook.html">Chapter ART 59</a>; <a href="20270103T120000--label-points-at-the-end-of-a-walk__workbook.html">Chapter ART 63</a>; <a href="20270103T140000--the-walk-for-a-finite-family-of-pairs__workbook.html">Chapter ART 65</a>; <a href="20270103T150000--independence-at-a-stationary-base-point__workbook.html">Chapter ART 66</a>; <a href="20270103T170000--independent-copies-in-the-setting__workbook.html">Chapter ART 67</a>; <a href="20270103T180000--averaging-copies__workbook.html">Chapter ART 68</a></div></details></div><!-- used-in:end -->
+</div>
+<p>By Problem <a href="#pr:cn" data-reference-type="ref" data-reference="pr:cn">20.2.1</a> below, (M2) is equivalent to an inequality for the point <span class="math inline">\(\frac12(y\boxplus z)\)</span>, the CN inequality of Bruhat and Tits <span class="citation" data-cites="BH">[<a href="#ref-BH">BH</a>, Chapter II.1]</span>.</p>
+<p>The data (xi) belong to the construction of <span class="math inline">\(\mathcal{W}\)</span>, which the sheets do not carry out; that <span class="math inline">\(\mathcal{W}\)</span> has midpoints and label points is part A of Proposition Y. From here on <span class="math inline">\(\mathcal{W}\)</span> has midpoints and label points. Datum (xi) defines finite sums <span class="math inline">\(\boxplus\)</span> in <span class="math inline">\(\mathcal{F}_{w,p}\)</span> as in Definition <a href="20261231T070000--systems-and-joint-bounds__workbook.html#def:app" data-reference-type="ref" data-reference="ah7-def:app">7.2.3</a>; Chapter <a href="20261231T203000--one-family-of-systems__workbook.html#chap" data-reference-type="ref" data-reference="ah23-chap">ART 23</a> uses them to state a condition on systems, and no condition is imposed on (xi). The identities (M1) of Lemma <a href="#lem:M1" data-reference-type="ref" data-reference="lem:M1">20.2.1</a> follow from (M2), with (C1), (C6), (Q1) and (Q2), and statements (<span class="math inline">\(\Lambda0\)</span>) and (<span class="math inline">\(\Lambda4\)</span>) of Proposition <a href="#prop:labels" data-reference-type="ref" data-reference="prop:labels">20.4.2</a> follow from (C4), (<span class="math inline">\(\Lambda2\)</span>) and Fano’s inequality. By (<span class="math inline">\(\Lambda2\)</span>) for <span class="math inline">\(Z&#39;=Z\)</span>, <span class="math inline">\(\lVert[Z]\rVert^{2}=H(Z)\)</span>; this extends the last clause of (C4).</p>
+<div id="eg:digits" class="example" data-tex-kind="example" data-tex-number="20.1.1">
+<p><strong>Example 20.1.1</strong>. Let <span class="math inline">\(p\)</span> be a prime, <span class="math inline">\(r\ge1\)</span> and <span class="math inline">\(X\)</span> a uniform label in <span class="math inline">\((\mathbb{Z}/p^{r})^{d}\)</span>. For <span class="math inline">\(1\le j\le r\)</span>, the reduction <span class="math inline">\(X\bmod p^{j}\)</span> is a uniform label in <span class="math inline">\((\mathbb{Z}/p^{j})^{d}\)</span> and a function of <span class="math inline">\(X\)</span>, and <span class="math inline">\(H(X\bmod p^{j})=jd\log p\)</span>. For <span class="math inline">\(p=5\)</span>, <span class="math inline">\(d=2\)</span> and <span class="math inline">\(j=2\)</span> this is <span class="math inline">\(4\log5=6.44\)</span>.</p>
+</div>
+<div id="eg:digit-model" class="example" data-tex-kind="example" data-tex-number="20.1.2">
+<p><strong>Example 20.1.2</strong> (the digit model). Let <span class="math inline">\(p\)</span>, <span class="math inline">\(r\)</span>, <span class="math inline">\(d\)</span> and <span class="math inline">\(X\)</span> be as in Example <a href="#eg:digits" data-reference-type="ref" data-reference="eg:digits">20.1.1</a>. For <span class="math inline">\(0\le l&lt;r\)</span> the <em><span class="math inline">\(l\)</span>-th digit</em> of <span class="math inline">\(X\)</span> is the label <span class="math inline">\(D_l\)</span> in <span class="math inline">\((\mathbb{Z}/p)^{d}\)</span> such that <span class="math inline">\(\widetilde{X}=\sum_{l&lt;r}p^{l}\widetilde{D}_l\)</span> coordinatewise, where a tilde denotes the lift to <span class="math inline">\(\{0,\dots,p^{r}-1\}\)</span>, or to <span class="math inline">\(\{0,\dots,p-1\}\)</span> for <span class="math inline">\(D_l\)</span>. The labels <span class="math inline">\(D_0,\dots,D_{r-1}\)</span> are jointly uniform, and <span class="math inline">\(X\bmod p^{j}\)</span> and <span class="math inline">\((D_0,\dots,D_{j-1})\)</span> are functions of each other. For <span class="math inline">\(A\subseteq\{0,\dots,r-1\}\)</span> put <span class="math inline">\(D_A:=(D_l)_{l\in A}\)</span> and <span class="math inline">\(v_A:=\sqrt{d\log p}\,\sum_{l\in A}e_l\in\mathbb{R}^{r}\)</span>, where <span class="math inline">\(e_0,\dots,e_{r-1}\)</span> is the standard basis. In <span class="math inline">\(\mathbb{R}^{r}\)</span>, with the dot product as pairing and <span class="math inline">\(+\)</span> as <span class="math inline">\(\boxplus\)</span>, the vectors <span class="math inline">\(v_A\)</span> satisfy (<span class="math inline">\(\Lambda2\)</span>) and (<span class="math inline">\(\Lambda3\)</span>) for the labels <span class="math inline">\(D_A\)</span> in place of <span class="math inline">\([D_A]\)</span>: the label <span class="math inline">\(D_{A&#39;}\)</span> is a function of <span class="math inline">\(D_A\)</span> exactly when <span class="math inline">\(A&#39;\subseteq A\)</span>, and then <span class="math inline">\(v_A\cdot v_{A&#39;}=\lvert A&#39;\rvert d\log p=H(D_{A&#39;})\)</span>; the labels <span class="math inline">\(D_A\)</span> and <span class="math inline">\(D_{A&#39;}\)</span> are independent exactly when <span class="math inline">\(A\cap A&#39;=\emptyset\)</span>, and then <span class="math inline">\((D_A,D_{A&#39;})\)</span> and <span class="math inline">\(D_{A\cup A&#39;}\)</span> are functions of each other and <span class="math inline">\(v_{A\cup A&#39;}=v_A+v_{A&#39;}\)</span>. To the label <span class="math inline">\(X\bmod p^{j}\)</span>, a function of <span class="math inline">\(D_{\{0,\dots,j-1\}}\)</span> and conversely, belongs the vector <span class="math inline">\(v_{\{0,\dots,j-1\}}=\sqrt{d\log p}\,(e_0+\dots+e_{j-1})\)</span>.</p>
+</div>
+<div id="pr:linear-mid" class="problem" data-tex-kind="problem" data-tex-number="20.1.1" data-progress-ids="[&quot;E6Z9&quot;,&quot;20261231T200000--midpoints-and-label-points__workbook.tex#pr:linear-mid&quot;]"><a class="stable-tag" href="../tag/E6Z9.html" title="Stable tag: cite as Tag E6Z9">Tag E6Z9</a>
+<p><strong>Problem 20.1.1</strong>. Show that the space <span class="math inline">\(\mathcal{F}\)</span> of Example <a href="20261231T070000--systems-and-joint-bounds__workbook.html#eg:linear" data-reference-type="ref" data-reference="ah7-eg:linear">7.2.1</a>, with the dilations of Problem <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#pr:linear-plus" data-reference-type="ref" data-reference="ah14-pr:linear-plus">14.1.1</a>, satisfies (C6), (C7) and (M3), and satisfies (M2) with equality.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261231T202000--when-the-test-is-additive__workbook.html">Chapter ART 22</a></div><!-- used-in:end -->
+</div>
+<p>Problem <a href="#pr:xor" data-reference-type="ref" data-reference="pr:xor">20.4.5</a> shows that this space carries no label points satisfying (<span class="math inline">\(\Lambda2\)</span>) and (<span class="math inline">\(\Lambda3\)</span>); its argument shows also that the digit model of Example <a href="#eg:digit-model" data-reference-type="ref" data-reference="eg:digit-model">20.1.2</a> cannot be extended to all labels.</p>
+<h1 id="sec:midpoints">§20.2. Twice a midpoint <a class="stable-tag" href="../tag/E6ZA.html" title="Stable tag: cite as Tag E6ZA">Tag E6ZA</a></h1>
+<p>The later chapters compute with finite sums <span class="math inline">\(\boxplus_{i}y_{i}\)</span> in <span class="math inline">\(\mathcal{F}_w\)</span> as with sums in a vector space: they reorder them, take multiples of one point together, and let dilations and elements of <span class="math inline">\(\mathcal{P}\)</span> act termwise. Which of these rules hold, given that (M2) is only an inequality? In this section <span class="math inline">\(w\in\mathcal{W}\)</span>, and <span class="math inline">\(v,y,z,y&#39;,z&#39;\in\mathcal{F}_w\)</span>.</p>
+<div id="pr:cn" class="problem" data-tex-kind="problem" data-tex-number="20.2.1" data-progress-ids="[&quot;E6ZB&quot;,&quot;20261231T200000--midpoints-and-label-points__workbook.tex#pr:cn&quot;]"><a class="stable-tag" href="../tag/E6ZB.html" title="Stable tag: cite as Tag E6ZB">Tag E6ZB</a>
+<p><strong>Problem 20.2.1</strong>. Put <span class="math inline">\(\mathfrak{m}:=\frac12(y\boxplus z)\)</span>. Show that (M2) for <span class="math inline">\(v,y,z\)</span> is equivalent to <span class="math display">\[\operatorname{dist}(v,\mathfrak{m})^{2}\le\tfrac12\operatorname{dist}(v,y)^{2}+\tfrac12\operatorname{dist}(v,z)^{2}
+    -\tfrac14\operatorname{dist}(y,z)^{2},\]</span> and deduce that <span class="math inline">\(\operatorname{dist}(y,\mathfrak{m})=\operatorname{dist}(z,\mathfrak{m})=\frac12\operatorname{dist}(y,z)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261231T202000--when-the-test-is-additive__workbook.html">Chapter ART 22</a>; <a href="20261231T223000--the-witness-at-the-scale-primes__workbook.html">Chapter ART 39</a>; <a href="20270103T010000--heights-of-rational-points__workbook.html">Chapter ART 52</a></div><!-- used-in:end -->
+</div>
+<div id="pr:M3" class="problem" data-tex-kind="problem" data-tex-number="20.2.2" data-progress-ids="[&quot;E6ZC&quot;,&quot;20261231T200000--midpoints-and-label-points__workbook.tex#pr:M3&quot;]"><a class="stable-tag" href="../tag/E6ZC.html" title="Stable tag: cite as Tag E6ZC">Tag E6ZC</a>
+<p><strong>Problem 20.2.2</strong>. Show that (M3) for <span class="math inline">\(y,z,y&#39;,z&#39;\)</span> is the quadrilateral inequality (P3) of Definition <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#def:place" data-reference-type="ref" data-reference="ah14-def:place">14.2.1</a> for the points <span class="math inline">\(\xi:=y\)</span>, <span class="math inline">\(\xi&#39;:=y&#39;\)</span>, <span class="math inline">\(\zeta:=z\)</span>, <span class="math inline">\(\zeta&#39;:=z&#39;\)</span> of the metric space <span class="math inline">\(\mathcal{F}_w\)</span>. Deduce that <span class="math inline">\(\lvert\langle y,z\rangle-\langle y&#39;,z\rangle\rvert\le\operatorname{dist}(y,y&#39;)\lVert z\rVert\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261231T202000--when-the-test-is-additive__workbook.html">Chapter ART 22</a>; <a href="20261231T204000--independent-copies-at-a-place__workbook.html">Chapter ART 25</a>; <a href="20261231T214000--averaging-the-copies__workbook.html">Chapter ART 34</a>; <a href="20261231T235000--cancelling-an-independent-lift__workbook.html">Chapter ART 50</a>; <a href="20270103T010000--heights-of-rational-points__workbook.html">Chapter ART 52</a>; <a href="20270103T180000--averaging-copies__workbook.html">Chapter ART 68</a></div><!-- used-in:end -->
+</div>
+<p>How is <span class="math inline">\(y\boxplus z\)</span> recognized among the points of <span class="math inline">\(\mathcal{F}_w\)</span>?</p>
+<div id="pr:unique" class="problem" data-tex-kind="problem" data-tex-number="20.2.3" data-progress-ids="[&quot;E6ZD&quot;,&quot;20261231T200000--midpoints-and-label-points__workbook.tex#pr:unique&quot;]"><a class="stable-tag" href="../tag/E6ZD.html" title="Stable tag: cite as Tag E6ZD">Tag E6ZD</a>
+<p><strong>Problem 20.2.3</strong>. Suppose that <span class="math inline">\(\lVert v\rVert\le\lVert y\boxplus z\rVert\)</span> and <span class="math inline">\(\lVert y\boxplus z\rVert^{2}\le\langle v,y\rangle+\langle v,z\rangle\)</span>. Show that <span class="math inline">\(v=y\boxplus z\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261231T223000--the-witness-at-the-scale-primes__workbook.html">Chapter ART 39</a></div><!-- used-in:end -->
+</div>
+<div id="pr:add-multiples" class="problem" data-tex-kind="problem" data-tex-number="20.2.4" data-progress-ids="[&quot;E6ZE&quot;,&quot;20261231T200000--midpoints-and-label-points__workbook.tex#pr:add-multiples&quot;]"><a class="stable-tag" href="../tag/E6ZE.html" title="Stable tag: cite as Tag E6ZE">Tag E6ZE</a>
+<p><strong>Problem 20.2.4</strong>. Let <span class="math inline">\(a,b,s\ge0\)</span> and <span class="math inline">\(g\in\mathcal{P}\)</span>.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> Show that <span class="math inline">\(y\boxplus z=z\boxplus y\)</span> and <span class="math inline">\(y\boxplus0=y\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> Show that <span class="math inline">\(ay\boxplus by=(a+b)y\)</span> and <span class="math inline">\(s(y\boxplus z)=sy\boxplus sz\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iii)</span> Show that <span class="math inline">\(g0=0\)</span> and <span class="math inline">\(g(y\boxplus z)=gy\boxplus gz\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iv)</span> Show that <span class="math inline">\(\langle y,y\boxplus z\rangle=\lVert y\rVert^{2}+\langle y,z\rangle\)</span>.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261231T205500--locality-for-a-bin-depth-built-in-increments__workbook.html">Chapter ART 27</a>; <a href="20261231T223000--the-witness-at-the-scale-primes__workbook.html">Chapter ART 39</a></div><!-- used-in:end -->
+</div>
+<p>Problems <a href="#pr:unique" data-reference-type="ref" data-reference="pr:unique">20.2.3</a> and <a href="#pr:add-multiples" data-reference-type="ref" data-reference="pr:add-multiples">20.2.4</a> give the following.</p>
+<div id="lem:M1" class="lemma" data-tex-kind="lemma" data-tex-number="20.2.1"><a class="stable-tag" href="../tag/E6ZF.html" title="Stable tag: cite as Tag E6ZF">Tag E6ZF</a>
+<p><strong>Lemma 20.2.1</strong>. <em>Let <span class="math inline">\(w\in\mathcal{W}\)</span>, <span class="math inline">\(v,y,z\in\mathcal{F}_w\)</span>, <span class="math inline">\(a,b\ge0\)</span> and <span class="math inline">\(g\in\mathcal{P}\)</span>.</em></p>
+<ol>
+<li><p><em>(M1) <span class="math inline">\(y\boxplus z=z\boxplus y\)</span>, <span class="math inline">\(y\boxplus0=y\)</span>, <span class="math inline">\(ay\boxplus by=(a+b)y\)</span>, <span class="math inline">\(a(y\boxplus z)=ay\boxplus az\)</span>, <span class="math inline">\(g(y\boxplus z)=gy\boxplus gz\)</span>, <span class="math inline">\(g0=0\)</span> and <span class="math inline">\(\langle y,y\boxplus z\rangle=\lVert y\rVert^{2}+\langle y,z\rangle\)</span>.</em></p></li>
+</ol>
+<p><em>If <span class="math inline">\(\lVert v\rVert\le\lVert y\boxplus z\rVert\)</span> and <span class="math inline">\(\lVert y\boxplus z\rVert^{2}\le\langle v,y\rangle+\langle v,z\rangle\)</span>, then <span class="math inline">\(v=y\boxplus z\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261231T201000--reducing-a-filtration-at-a-residue-map__workbook.html">Chapter ART 21</a>; <a href="20261231T202000--when-the-test-is-additive__workbook.html">Chapter ART 22</a>; <a href="20261231T203000--one-family-of-systems__workbook.html">Chapter ART 23</a>; <a href="20261231T204000--independent-copies-at-a-place__workbook.html">Chapter ART 25</a>; <a href="20261231T205000--shifting-a-label-by-a-multiple-of-p__workbook.html">Chapter ART 26</a>; <a href="20261231T205500--locality-for-a-bin-depth-built-in-increments__workbook.html">Chapter ART 27</a> <details><summary>and 28 more</summary><div><a href="20261231T210500--additivity-over-chains-and-the-local-upper-bound__workbook.html">Chapter ART 29</a>; <a href="20261231T211000--a-tower-of-labels__workbook.html">Chapter ART 30</a>; <a href="20261231T212000--reading-digits-against-a-label-staircase__workbook.html">Chapter ART 31</a>; <a href="20261231T213000--exchanging-a-staircase-for-a-system-one-shifted-copy__workbook.html">Chapter ART 33</a>; <a href="20261231T214000--averaging-the-copies__workbook.html">Chapter ART 34</a>; <a href="20261231T215000--slopes-from-a-chain__workbook.html">Chapter ART 35</a>; <a href="20261231T220000--one-test-point-for-a-block__workbook.html">Chapter ART 36</a>; <a href="20261231T221000--the-upper-test-and-the-sizes__workbook.html">Chapter ART 37</a>; <a href="20261231T222000--reading-the-digits-at-the-auxiliary-prime__workbook.html">Chapter ART 38</a>; <a href="20261231T223000--the-witness-at-the-scale-primes__workbook.html">Chapter ART 39</a>: <a href="20261231T223000--the-witness-at-the-scale-primes__workbook.html#pr:residue-M1">Problem 39.2.1</a>; <a href="20261231T224000--one-good-prime__workbook.html">Chapter ART 40</a>; <a href="20261231T225500--one-family-for-all-prescriptions__workbook.html">Chapter ART 42</a>; <a href="20261231T231000--changing-the-label__workbook.html">Chapter ART 44</a>; <a href="20261231T232000--disjoint-prescriptions-at-one-prime__workbook.html">Chapter ART 45</a>; <a href="20261231T233000--every-scale-system-is-near-the-family__workbook.html">Chapter ART 47</a>; <a href="20261231T234500--combining-rational-points__workbook.html">Chapter ART 49</a>; <a href="20261231T235000--cancelling-an-independent-lift__workbook.html">Chapter ART 50</a>; <a href="20270103T010000--heights-of-rational-points__workbook.html">Chapter ART 52</a>; <a href="20270103T040000--two-rational-points-at-the-scale-primes__workbook.html">Chapter ART 55</a>; <a href="20270103T060000--joint-bounds-of-unions__workbook.html">Chapter ART 57</a>; <a href="20270103T090000--adding-heights-at-all-places__workbook.html">Chapter ART 60</a>; <a href="20270103T100000--a-floor-for-the-adjusted-height__workbook.html">Chapter ART 61</a>; <a href="20270103T110000--the-excess-at-a-base-point__workbook.html">Chapter ART 62</a>; <a href="20270103T120000--label-points-at-the-end-of-a-walk__workbook.html">Chapter ART 63</a>; <a href="20270103T150000--independence-at-a-stationary-base-point__workbook.html">Chapter ART 66</a>; <a href="20270103T170000--independent-copies-in-the-setting__workbook.html">Chapter ART 67</a>; <a href="20270103T180000--averaging-copies__workbook.html">Chapter ART 68</a></div></details></div><!-- used-in:end -->
+</div>
+<h1 id="sec:b4">§20.3. Distances from the image of a point <a class="stable-tag" href="../tag/E6ZG.html" title="Stable tag: cite as Tag E6ZG">Tag E6ZG</a></h1>
+<p>Proposition <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#prop:busemann" data-reference-type="ref" data-reference="ah14-prop:busemann">14.3.1</a> bounds the test functional <span class="math inline">\(\mathsf{b}(y,\xi)\)</span> by distances. Does a large value of <span class="math inline">\(\mathsf{b}(y,\xi)\)</span> force <span class="math inline">\(\xi\)</span> to be close to <span class="math inline">\(e(y)\)</span>? In this section <span class="math inline">\((X,\ast,\operatorname{vol},e)\)</span> is a place datum for a space with dilations <span class="math inline">\(\mathcal{F}\)</span>, with test functional <span class="math inline">\(\mathsf{b}\)</span>, and <span class="math inline">\(y,z\in\mathcal{F}\)</span>, <span class="math inline">\(\xi\in X\)</span>.</p>
+<div id="pr:b4" class="problem" data-tex-kind="problem" data-tex-number="20.3.1" data-progress-ids="[&quot;E6ZH&quot;,&quot;20261231T200000--midpoints-and-label-points__workbook.tex#pr:b4&quot;]"><a class="stable-tag" href="../tag/E6ZH.html" title="Stable tag: cite as Tag E6ZH">Tag E6ZH</a>
+<p><strong>Problem 20.3.1</strong>. Show that <span class="math inline">\(\operatorname{dist}(\xi,e(y))^{2}\le\operatorname{dist}(\xi,\ast)^{2}+\lVert y^{\circ}\rVert^{2}-2\mathsf{b}(y,\xi)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:b4-fold">Problem 20.3.3</a></div><!-- used-in:end -->
+</div>
+<p>For <span class="math inline">\(y\)</span> and <span class="math inline">\(z\)</span> of mean zero the differences <span class="math inline">\(\mathsf{b}(y,e(z))-\langle y,z\rangle\)</span> and <span class="math inline">\(\mathsf{b}(z,e(y))-\langle y,z\rangle\)</span> are nonnegative by (b3). They bound how much <span class="math inline">\(e\)</span> shortens the distance from <span class="math inline">\(y\)</span> to <span class="math inline">\(z\)</span>.</p>
+<div id="pr:excess" class="problem" data-tex-kind="problem" data-tex-number="20.3.2" data-progress-ids="[&quot;E6ZJ&quot;,&quot;20261231T200000--midpoints-and-label-points__workbook.tex#pr:excess&quot;]"><a class="stable-tag" href="../tag/E6ZJ.html" title="Stable tag: cite as Tag E6ZJ">Tag E6ZJ</a>
+<p><strong>Problem 20.3.2</strong>. Let <span class="math inline">\(y\)</span> and <span class="math inline">\(z\)</span> have mean zero. Show that <span class="math display">\[\operatorname{dist}(y,z)^{2}-2\bigl(\mathsf{b}(y,e(z))-\langle y,z\rangle\bigr)
+    -2\bigl(\mathsf{b}(z,e(y))-\langle y,z\rangle\bigr)\le\operatorname{dist}(e(y),e(z))^{2}.\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:b4-fold">Problem 20.3.3</a></div><!-- used-in:end -->
+</div>
+<div id="pr:b4-fold" class="problem" data-tex-kind="problem" data-tex-number="20.3.3" data-progress-ids="[&quot;E6ZK&quot;,&quot;20261231T200000--midpoints-and-label-points__workbook.tex#pr:b4-fold&quot;]"><a class="stable-tag" href="../tag/E6ZK.html" title="Stable tag: cite as Tag E6ZK">Tag E6ZK</a>
+<p><strong>Problem 20.3.3</strong>. In the fold along <span class="math inline">\(u\)</span>, show that the inequality of Problem <a href="#pr:b4" data-reference-type="ref" data-reference="pr:b4">20.3.1</a> is an equality for all <span class="math inline">\(y\)</span> and <span class="math inline">\(\xi\)</span>. For <span class="math inline">\(u=\varepsilon\)</span> and <span class="math inline">\(y=\varepsilon&#39;+\varepsilon\)</span>, check that the inequality of Problem <a href="#pr:excess" data-reference-type="ref" data-reference="pr:excess">20.3.2</a> is the equality <span class="math inline">\(1=1\)</span> for <span class="math inline">\(z=\varepsilon&#39;\)</span>, and reads <span class="math inline">\(-4\le0\)</span> for <span class="math inline">\(z=\varepsilon&#39;-\varepsilon\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:b4" data-reference-type="ref" data-reference="pr:b4">20.3.1</a> and <a href="#pr:excess" data-reference-type="ref" data-reference="pr:excess">20.3.2</a> give the following.</p>
+<div id="prop:b4" class="proposition" data-tex-kind="proposition" data-tex-number="20.3.1"><a class="stable-tag" href="../tag/E6ZL.html" title="Stable tag: cite as Tag E6ZL">Tag E6ZL</a>
+<p><strong>Proposition 20.3.1</strong>. <em>Let <span class="math inline">\((X,\ast,\operatorname{vol},e)\)</span> be a place datum for a space with dilations <span class="math inline">\(\mathcal{F}\)</span>, with test functional <span class="math inline">\(\mathsf{b}\)</span>. For all <span class="math inline">\(y,z\in\mathcal{F}\)</span> and <span class="math inline">\(\xi\in X\)</span>:</em></p>
+<ol>
+<li><p><em>(b4) <span class="math inline">\(\operatorname{dist}(\xi,e(y))^{2}\le\operatorname{dist}(\xi,\ast)^{2}+\lVert y^{\circ}\rVert^{2}-2\mathsf{b}(y,\xi)\)</span>;</em></p></li>
+<li><p><em>(b5) if <span class="math inline">\(y\)</span> and <span class="math inline">\(z\)</span> have mean zero, then <span class="math inline">\(\operatorname{dist}(y,z)^{2}-2\bigl(\mathsf{b}(y,e(z))+\mathsf{b}(z,e(y))-2\langle y,z\rangle\bigr)
+    \le\operatorname{dist}(e(y),e(z))^{2}\)</span>.</em></p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261231T202000--when-the-test-is-additive__workbook.html">Chapter ART 22</a>; <a href="20261231T213000--exchanging-a-staircase-for-a-system-one-shifted-copy__workbook.html">Chapter ART 33</a>; <a href="20270103T070000--moving-the-base-point-of-a-place__workbook.html">Chapter ART 58</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:labels">§20.4. Computing with label points <a class="stable-tag" href="../tag/E6ZM.html" title="Stable tag: cite as Tag E6ZM">Tag E6ZM</a></h1>
+<p>Theorems <a href="20261231T170000--the-test-at-a-residue-map__workbook.html#thm:L" data-reference-type="ref" data-reference="ah17-thm:L">17.1.1</a> and <a href="20261231T180000--the-test-at-the-auxiliary-prime__workbook.html#thm:Q" data-reference-type="ref" data-reference="ah18-thm:Q">18.1.1</a> evaluate <span class="math inline">\(\mathsf{b}_{\lambda}\)</span> at points <span class="math inline">\(e_{\lambda}(u)\)</span> where <span class="math inline">\(u\)</span> contains a dilate of a label point: <span class="math inline">\(\rho_{\lambda}z\)</span> in Theorem <a href="20261231T170000--the-test-at-a-residue-map__workbook.html#thm:L" data-reference-type="ref" data-reference="ah17-thm:L">17.1.1</a> and <span class="math inline">\(t\Phi\)</span> in Theorem <a href="20261231T180000--the-test-at-the-auxiliary-prime__workbook.html#thm:Q" data-reference-type="ref" data-reference="ah18-thm:Q">18.1.1</a>. If a label <span class="math inline">\(Z\)</span> is replaced by <span class="math inline">\((Z,Z&#39;)\)</span> with <span class="math inline">\(Z&#39;\)</span> independent of <span class="math inline">\(Z\)</span>, how does <span class="math inline">\([Z]\)</span> change, and what is the pairing of <span class="math inline">\([Z]\)</span> with a centered point fixed by a label <span class="math inline">\(T\)</span> such that <span class="math inline">\(Z\)</span> and <span class="math inline">\(T\)</span> are jointly uniform? In this section <span class="math inline">\(w\in\mathcal{W}\)</span>, and <span class="math inline">\(Z\)</span>, <span class="math inline">\(Z&#39;\)</span>, <span class="math inline">\(Z&#39;&#39;\)</span> are labels in finite nonempty sets.</p>
+<div id="pr:fixed" class="problem" data-tex-kind="problem" data-tex-number="20.4.1" data-progress-ids="[&quot;E6ZN&quot;,&quot;20261231T200000--midpoints-and-label-points__workbook.tex#pr:fixed&quot;]"><a class="stable-tag" href="../tag/E6ZN.html" title="Stable tag: cite as Tag E6ZN">Tag E6ZN</a>
+<p><strong>Problem 20.4.1</strong>. </p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> Show that <span class="math inline">\([Z]\)</span> is fixed by <span class="math inline">\(Z\)</span> and has mean zero, and that <span class="math inline">\([Z]=0\)</span> if <span class="math inline">\(Z\)</span> is constant.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> Let <span class="math inline">\(Z\)</span> be a function of <span class="math inline">\(Z&#39;&#39;\)</span>. Show that every point fixed by <span class="math inline">\(Z\)</span> is fixed by <span class="math inline">\(Z&#39;&#39;\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iii)</span> Show that the points of <span class="math inline">\(\mathcal{F}_w\)</span> fixed by <span class="math inline">\(Z\)</span> form a set that contains <span class="math inline">\(0\)</span> and is closed under <span class="math inline">\(\boxplus\)</span> and under dilations.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261231T203000--one-family-of-systems__workbook.html">Chapter ART 23</a>; <a href="20261231T203500--norms-pairings-and-changes-of-label__workbook.html">Chapter ART 24</a>; <a href="20261231T204000--independent-copies-at-a-place__workbook.html">Chapter ART 25</a>; <a href="20261231T210500--additivity-over-chains-and-the-local-upper-bound__workbook.html">Chapter ART 29</a>; <a href="20261231T211000--a-tower-of-labels__workbook.html">Chapter ART 30</a>; <a href="20261231T212000--reading-digits-against-a-label-staircase__workbook.html">Chapter ART 31</a> <details><summary>and 6 more</summary><div><a href="20261231T213000--exchanging-a-staircase-for-a-system-one-shifted-copy__workbook.html">Chapter ART 33</a>; <a href="20261231T214000--averaging-the-copies__workbook.html">Chapter ART 34</a>; <a href="20261231T220000--one-test-point-for-a-block__workbook.html">Chapter ART 36</a>; <a href="20261231T221000--the-upper-test-and-the-sizes__workbook.html">Chapter ART 37</a>; <a href="20261231T235000--cancelling-an-independent-lift__workbook.html">Chapter ART 50</a>; <a href="20270103T180000--averaging-copies__workbook.html">Chapter ART 68</a></div></details></div><!-- used-in:end -->
+</div>
+<div id="pr:conjugate" class="problem" data-tex-kind="problem" data-tex-number="20.4.2" data-progress-ids="[&quot;E6ZP&quot;,&quot;20261231T200000--midpoints-and-label-points__workbook.tex#pr:conjugate&quot;]"><a class="stable-tag" href="../tag/E6ZP.html" title="Stable tag: cite as Tag E6ZP">Tag E6ZP</a>
+<p><strong>Problem 20.4.2</strong>. Let <span class="math inline">\(X\)</span> and <span class="math inline">\(X&#39;\)</span> be uniform labels in one finite set <span class="math inline">\(\Gamma\)</span>. Show that there is <span class="math inline">\(g\in\mathcal{P}\)</span> with <span class="math inline">\(gX=X&#39;\)</span>, and that then <span class="math inline">\(g[X]=[X&#39;]\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270103T010000--heights-of-rational-points__workbook.html">Chapter ART 52</a>; <a href="20270103T170000--independent-copies-in-the-setting__workbook.html">Chapter ART 67</a></div><!-- used-in:end -->
+</div>
+<div id="pr:entropy-function" class="problem" data-tex-kind="problem" data-tex-number="20.4.3" data-progress-ids="[&quot;E6ZQ&quot;,&quot;20261231T200000--midpoints-and-label-points__workbook.tex#pr:entropy-function&quot;]"><a class="stable-tag" href="../tag/E6ZQ.html" title="Stable tag: cite as Tag E6ZQ">Tag E6ZQ</a>
+<p><strong>Problem 20.4.3</strong>. Let <span class="math inline">\(Z&#39;\)</span> be a function of <span class="math inline">\(Z\)</span>. Show that <span class="math inline">\(\operatorname{dist}([Z],[Z&#39;])^{2}=H(Z)-H(Z&#39;)\)</span>, so that <span class="math inline">\(H(Z&#39;)\le H(Z)\)</span>, and that <span class="math inline">\([Z]=[Z&#39;]\)</span> if moreover <span class="math inline">\(Z\)</span> is a function of <span class="math inline">\(Z&#39;\)</span>. For a uniform label <span class="math inline">\(X\)</span> in <span class="math inline">\((\mathbb{Z}/p^{3})^{d}\)</span>, check that <span class="math inline">\(\langle[X\bmod p],[X\bmod p^{2}]\rangle=d\log p\)</span> and <span class="math inline">\(\operatorname{dist}([X],[X\bmod p])^{2}=2d\log p\)</span>.</p>
+</div>
+<div id="pr:pair-split" class="problem" data-tex-kind="problem" data-tex-number="20.4.4" data-progress-ids="[&quot;E6ZR&quot;,&quot;20261231T200000--midpoints-and-label-points__workbook.tex#pr:pair-split&quot;]"><a class="stable-tag" href="../tag/E6ZR.html" title="Stable tag: cite as Tag E6ZR">Tag E6ZR</a>
+<p><strong>Problem 20.4.4</strong>. </p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> Let <span class="math inline">\(Z\)</span> and <span class="math inline">\(Z&#39;\)</span> be independent. Show that <span class="math inline">\(H((Z,Z&#39;))=H(Z)+H(Z&#39;)\)</span> and <span class="math inline">\(\langle[Z],[Z&#39;]\rangle=0\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> Let <span class="math inline">\(Y\)</span> be a uniform label in <span class="math inline">\(\mathbb{Z}/175\)</span>. Show that <span class="math inline">\([Y]=[Y\bmod25]\boxplus[Y\bmod7]\)</span>, and check that both sides have squared norm <span class="math inline">\(\log175=5.16\)</span>.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-pair">Problem 20.6.3</a></div><!-- used-in:end -->
+</div>
+<p>Must (M2) be strict for some points?</p>
+<div id="pr:xor" class="problem" data-tex-kind="problem" data-tex-number="20.4.5" data-progress-ids="[&quot;E6ZS&quot;,&quot;20261231T200000--midpoints-and-label-points__workbook.tex#pr:xor&quot;]"><a class="stable-tag" href="../tag/E6ZS.html" title="Stable tag: cite as Tag E6ZS">Tag E6ZS</a>
+<p><strong>Problem 20.4.5</strong>. Let <span class="math inline">\(Z\)</span> and <span class="math inline">\(Z&#39;\)</span> be the coordinates at the sites <span class="math inline">\((0,0)\)</span> and <span class="math inline">\((0,1)\)</span>, and <span class="math inline">\(Z&#39;&#39;:=Z+Z&#39;\bmod2\)</span>. Show that <span class="math inline">\(\langle[Z&#39;&#39;],[Z]\rangle=\langle[Z&#39;&#39;],[Z&#39;]\rangle=0\)</span> and <span class="math inline">\(\langle[Z&#39;&#39;],[Z]\boxplus[Z&#39;]\rangle=\log2\)</span>. Deduce that no map <span class="math inline">\(Z\mapsto[Z]\)</span> from labels to the space <span class="math inline">\(\mathcal{F}\)</span> of Example <a href="20261231T070000--systems-and-joint-bounds__workbook.html#eg:linear" data-reference-type="ref" data-reference="ah7-eg:linear">7.2.1</a> satisfies (<span class="math inline">\(\Lambda2\)</span>) and (<span class="math inline">\(\Lambda3\)</span>).</p>
+</div>
+<p>How far apart are the label points of two labels that agree with large probability? For a label <span class="math inline">\(Z\)</span> and a label <span class="math inline">\(Z&#39;\)</span> in the same finite set, <span class="math inline">\(\Pr(Z\ne Z&#39;)\)</span> is the probability of the event <span class="math inline">\(\{\omega:Z(\omega)\ne Z&#39;(\omega)\}\)</span> (Definition <a href="20261231T070000--systems-and-joint-bounds__workbook.html#def:labels" data-reference-type="ref" data-reference="ah7-def:labels">7.2.1</a>). We use the following classical fact, Fano’s inequality, together with the identity <span class="math inline">\(H(Z\mid Z&#39;)=H((Z,Z&#39;))-H(Z&#39;)\)</span> for the conditional entropy <span class="citation" data-cites="CT">[<a href="#ref-CT">CT</a>, Theorems 2.2.1 and 2.10.1]</span>.</p>
+<div id="fact:fano" class="fact" data-tex-kind="fact" data-tex-number="20.4.1">
+<p><strong>Fact 20.4.1</strong>. <em>Let <span class="math inline">\(Z\)</span> and <span class="math inline">\(Z&#39;\)</span> be labels in a finite set <span class="math inline">\(\Gamma\)</span>, and <span class="math inline">\(\pi:=\Pr(Z\ne Z&#39;)\)</span>. Then <span class="math inline">\(H((Z,Z&#39;))-H(Z&#39;)\le-\pi\log\pi-(1-\pi)\log(1-\pi)+\pi\log\lvert\Gamma\rvert\)</span>.</em></p>
+</div>
+<div id="pr:near-labels" class="problem" data-tex-kind="problem" data-tex-number="20.4.6" data-progress-ids="[&quot;E6ZT&quot;,&quot;20261231T200000--midpoints-and-label-points__workbook.tex#pr:near-labels&quot;]"><a class="stable-tag" href="../tag/E6ZT.html" title="Stable tag: cite as Tag E6ZT">Tag E6ZT</a>
+<p><strong>Problem 20.4.6</strong>. Let <span class="math inline">\(Z\)</span> and <span class="math inline">\(Z&#39;\)</span> be labels in a finite set <span class="math inline">\(\Gamma\)</span>, and let <span class="math inline">\(\Pr(Z\ne Z&#39;)\le\tau\le\frac12\)</span> and <span class="math inline">\(\log\lvert\Gamma\rvert\le T_0\)</span>. Show that <span class="math display">\[\begin{align*}
+    \operatorname{dist}([Z],[Z&#39;])&amp;\le\sqrt{H((Z,Z&#39;))-H(Z)}+\sqrt{H((Z,Z&#39;))-H(Z&#39;)}\\
+                   &amp;\le2\bigl(-\tau\log\tau-(1-\tau)\log(1-\tau)+\tau T_0\bigr)^{1/2}.
+\end{align*}\]</span></p>
+</div>
+<p>Problems <a href="#pr:conjugate" data-reference-type="ref" data-reference="pr:conjugate">20.4.2</a>–<a href="#pr:pair-split" data-reference-type="ref" data-reference="pr:pair-split">20.4.4</a> and <a href="#pr:near-labels" data-reference-type="ref" data-reference="pr:near-labels">20.4.6</a> give the following.</p>
+<div id="prop:labels" class="proposition" data-tex-kind="proposition" data-tex-number="20.4.2"><a class="stable-tag" href="../tag/E6ZU.html" title="Stable tag: cite as Tag E6ZU">Tag E6ZU</a>
+<p><strong>Proposition 20.4.2</strong>. <em>Let <span class="math inline">\(w\in\mathcal{W}\)</span>, and let <span class="math inline">\(Z\)</span>, <span class="math inline">\(Z&#39;\)</span> be labels in finite nonempty sets.</em></p>
+<ol>
+<li><p><em>(<span class="math inline">\(\Lambda0\)</span>) If <span class="math inline">\(X\)</span> and <span class="math inline">\(X&#39;\)</span> are uniform labels in one finite set, then <span class="math inline">\(gX=X&#39;\)</span> and <span class="math inline">\(g[X]=[X&#39;]\)</span> for some <span class="math inline">\(g\in\mathcal{P}\)</span>.</em></p></li>
+<li><p><em>(i) <span class="math inline">\(\lVert[Z]\rVert^{2}=H(Z)\)</span>. If <span class="math inline">\(Z&#39;\)</span> is a function of <span class="math inline">\(Z\)</span>, then <span class="math inline">\(\operatorname{dist}([Z],[Z&#39;])^{2}=H(Z)-H(Z&#39;)\)</span>; if moreover <span class="math inline">\(Z\)</span> is a function of <span class="math inline">\(Z&#39;\)</span>, then <span class="math inline">\([Z]=[Z&#39;]\)</span>.</em></p></li>
+<li><p><em>(ii) If <span class="math inline">\(Z\)</span> and <span class="math inline">\(Z&#39;\)</span> are independent, then <span class="math inline">\(\langle[Z],[Z&#39;]\rangle=0\)</span>.</em></p></li>
+<li><p><em>(<span class="math inline">\(\Lambda4\)</span>) If <span class="math inline">\(Z\)</span> and <span class="math inline">\(Z&#39;\)</span> take values in one finite set <span class="math inline">\(\Gamma\)</span>, <span class="math inline">\(\Pr(Z\ne Z&#39;)\le\tau\le\frac12\)</span> and <span class="math inline">\(\log\lvert\Gamma\rvert\le T_0\)</span>, then <span class="math display">\[\operatorname{dist}([Z],[Z&#39;])\le2\bigl(-\tau\log\tau-(1-\tau)\log(1-\tau)+\tau T_0\bigr)^{1/2}.\]</span></em></p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261231T202000--when-the-test-is-additive__workbook.html">Chapter ART 22</a>; <a href="20261231T203500--norms-pairings-and-changes-of-label__workbook.html">Chapter ART 24</a>; <a href="20261231T204000--independent-copies-at-a-place__workbook.html">Chapter ART 25</a>; <a href="20261231T205500--locality-for-a-bin-depth-built-in-increments__workbook.html">Chapter ART 27</a>; <a href="20261231T210500--additivity-over-chains-and-the-local-upper-bound__workbook.html">Chapter ART 29</a>; <a href="20261231T212000--reading-digits-against-a-label-staircase__workbook.html">Chapter ART 31</a> <details><summary>and 11 more</summary><div><a href="20261231T212500--from-the-tied-labels-to-the-digits-of-a-label__workbook.html">Chapter ART 32</a>; <a href="20261231T213000--exchanging-a-staircase-for-a-system-one-shifted-copy__workbook.html">Chapter ART 33</a>; <a href="20261231T214000--averaging-the-copies__workbook.html">Chapter ART 34</a>; <a href="20261231T215000--slopes-from-a-chain__workbook.html">Chapter ART 35</a>; <a href="20261231T222000--reading-the-digits-at-the-auxiliary-prime__workbook.html">Chapter ART 38</a>; <a href="20261231T223000--the-witness-at-the-scale-primes__workbook.html">Chapter ART 39</a>: <a href="20261231T223000--the-witness-at-the-scale-primes__workbook.html#pr:red-pairing">Problem 39.2.2</a>; <a href="20261231T230000--norms-and-pairings-of-the-family__workbook.html">Chapter ART 43</a>; <a href="20261231T232000--disjoint-prescriptions-at-one-prime__workbook.html">Chapter ART 45</a>; <a href="20261231T232500--disjoint-prescriptions-at-jointly-uniform-labels__workbook.html">Chapter ART 46</a>; <a href="20261231T235000--cancelling-an-independent-lift__workbook.html">Chapter ART 50</a></div></details></div><!-- used-in:end -->
+</div>
+<div id="pr:orthogonal" class="problem" data-tex-kind="problem" data-tex-number="20.4.7" data-progress-ids="[&quot;E6ZV&quot;,&quot;20261231T200000--midpoints-and-label-points__workbook.tex#pr:orthogonal&quot;]"><a class="stable-tag" href="../tag/E6ZV.html" title="Stable tag: cite as Tag E6ZV">Tag E6ZV</a>
+<p><strong>Problem 20.4.7</strong>. Let <span class="math inline">\(T\)</span>, <span class="math inline">\(T&#39;\)</span>, <span class="math inline">\(x\)</span>, <span class="math inline">\(x&#39;\)</span>, <span class="math inline">\(u\)</span>, <span class="math inline">\(u&#39;\)</span> be as in (<span class="math inline">\(\Lambda5\)</span>). Show that <span class="math inline">\(\langle x,u\rangle=0\)</span> and <span class="math display">\[\operatorname{dist}(x\boxplus u,x&#39;\boxplus u&#39;)^{2}=\operatorname{dist}(x,x&#39;)^{2}+\operatorname{dist}(u,u&#39;)^{2}.\]</span></p>
+</div>
+<p>Problem <a href="#pr:orthogonal" data-reference-type="ref" data-reference="pr:orthogonal">20.4.7</a> gives the following.</p>
+<div id="lem:independent" class="lemma" data-tex-kind="lemma" data-tex-number="20.4.3"><a class="stable-tag" href="../tag/E6ZW.html" title="Stable tag: cite as Tag E6ZW">Tag E6ZW</a>
+<p><strong>Lemma 20.4.3</strong>. <em>Let <span class="math inline">\(w\in\mathcal{W}\)</span>, let <span class="math inline">\(T\)</span> and <span class="math inline">\(T&#39;\)</span> be jointly uniform labels, let <span class="math inline">\(x,x&#39;\in\mathcal{F}_w\)</span> be centered and fixed by <span class="math inline">\(T\)</span>, and let <span class="math inline">\(u,u&#39;\in\mathcal{F}_w\)</span> be centered and fixed by <span class="math inline">\(T&#39;\)</span>. Then <span class="math inline">\(\langle x,u\rangle=0\)</span> and <span class="math inline">\(\operatorname{dist}(x\boxplus u,x&#39;\boxplus u&#39;)^{2}=\operatorname{dist}(x,x&#39;)^{2}+\operatorname{dist}(u,u&#39;)^{2}\)</span>; in particular <span class="math inline">\(\lVert x\boxplus u\rVert^{2}=\lVert x\rVert^{2}+\lVert u\rVert^{2}\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261231T201000--reducing-a-filtration-at-a-residue-map__workbook.html">Chapter ART 21</a>; <a href="20261231T203500--norms-pairings-and-changes-of-label__workbook.html">Chapter ART 24</a>; <a href="20261231T204000--independent-copies-at-a-place__workbook.html">Chapter ART 25</a>; <a href="20261231T205500--locality-for-a-bin-depth-built-in-increments__workbook.html">Chapter ART 27</a>; <a href="20261231T210500--additivity-over-chains-and-the-local-upper-bound__workbook.html">Chapter ART 29</a>: <a href="20261231T210500--additivity-over-chains-and-the-local-upper-bound__workbook.html#pr:back-extreme">Problem 29.3.3</a> <details><summary>and 7 more</summary><div><a href="20261231T212000--reading-digits-against-a-label-staircase__workbook.html">Chapter ART 31</a>; <a href="20261231T212500--from-the-tied-labels-to-the-digits-of-a-label__workbook.html">Chapter ART 32</a>; <a href="20261231T213000--exchanging-a-staircase-for-a-system-one-shifted-copy__workbook.html">Chapter ART 33</a>; <a href="20261231T214000--averaging-the-copies__workbook.html">Chapter ART 34</a>; <a href="20261231T220000--one-test-point-for-a-block__workbook.html">Chapter ART 36</a>; <a href="20261231T221000--the-upper-test-and-the-sizes__workbook.html">Chapter ART 37</a>; <a href="20261231T235000--cancelling-an-independent-lift__workbook.html">Chapter ART 50</a></div></details></div><!-- used-in:end -->
+</div>
+<p>The same rules hold for finitely many jointly uniform labels.</p>
+<div id="pr:regroup" class="problem" data-tex-kind="problem" data-tex-number="20.4.8" data-progress-ids="[&quot;E6ZX&quot;,&quot;20261231T200000--midpoints-and-label-points__workbook.tex#pr:regroup&quot;]"><a class="stable-tag" href="../tag/E6ZX.html" title="Stable tag: cite as Tag E6ZX">Tag E6ZX</a>
+<p><strong>Problem 20.4.8</strong>. Let <span class="math inline">\(n\ge1\)</span>, let <span class="math inline">\(T_1,\dots,T_n\)</span> be jointly uniform labels, and for <span class="math inline">\(1\le i\le n\)</span> let <span class="math inline">\(x_i,x&#39;_i\in\mathcal{F}_w\)</span> be centered and fixed by <span class="math inline">\(T_i\)</span>. Show by induction on <span class="math inline">\(n\)</span> that <span class="math inline">\(\boxplus_ix_i\)</span> is centered and fixed by <span class="math inline">\((T_1,\dots,T_n)\)</span>, and that the identities of Lemma <a href="#lem:regroup" data-reference-type="ref" data-reference="lem:regroup">20.4.4</a> below hold. Then show that <span class="math inline">\(x_i\boxplus(x_{i+1}\boxplus v)=x_{i+1}\boxplus(x_i\boxplus v)\)</span> for <span class="math inline">\(i&lt;n\)</span> and every <span class="math inline">\(v\in\mathcal{F}_w\)</span> centered and fixed by <span class="math inline">\((T_{i+2},\dots,T_n)\)</span>, and deduce that <span class="math inline">\(\boxplus_ix_i\)</span> does not depend on the order of the summands.</p>
+</div>
+<p>Problem <a href="#pr:regroup" data-reference-type="ref" data-reference="pr:regroup">20.4.8</a> gives the following.</p>
+<div id="lem:regroup" class="lemma" data-tex-kind="lemma" data-tex-number="20.4.4"><a class="stable-tag" href="../tag/E6ZY.html" title="Stable tag: cite as Tag E6ZY">Tag E6ZY</a>
+<p><strong>Lemma 20.4.4</strong>. <em>Let <span class="math inline">\(w\in\mathcal{W}\)</span>, let <span class="math inline">\(T_1,\dots,T_n\)</span> be jointly uniform labels, and for <span class="math inline">\(1\le i\le n\)</span> let <span class="math inline">\(x_i,x&#39;_i\in\mathcal{F}_w\)</span> be centered and fixed by <span class="math inline">\(T_i\)</span>. Then <span class="math inline">\(\boxplus_ix_i\)</span> is centered and fixed by <span class="math inline">\((T_1,\dots,T_n)\)</span>, it does not depend on the order of the summands, and for <span class="math inline">\(s\ge0\)</span> <span class="math display">\[\begin{gather*}
+    \Bigl({\mathop{\boxplus}}_ix_i\Bigr)\boxplus\Bigl({\mathop{\boxplus}}_ix&#39;_i\Bigr)
+    ={\mathop{\boxplus}}_i(x_i\boxplus x&#39;_i),\qquad
+    s{\mathop{\boxplus}}_ix_i={\mathop{\boxplus}}_isx_i,\\
+    \Bigl\langle{\mathop{\boxplus}}_ix_i,{\mathop{\boxplus}}_ix&#39;_i\Bigr\rangle
+    =\sum_i\langle x_i,x&#39;_i\rangle,\qquad
+    \operatorname{dist}\Bigl({\mathop{\boxplus}}_ix_i,{\mathop{\boxplus}}_ix&#39;_i\Bigr)^{2}
+    =\sum_i\operatorname{dist}(x_i,x&#39;_i)^{2}.
+\end{gather*}\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:regroup">Problem 20.4.8</a>; <a href="20261231T203500--norms-pairings-and-changes-of-label__workbook.html">Chapter ART 24</a>; <a href="20261231T212000--reading-digits-against-a-label-staircase__workbook.html">Chapter ART 31</a>: <a href="20261231T212000--reading-digits-against-a-label-staircase__workbook.html#pr:regroup">Problem 31.3.1</a>; <a href="20261231T212500--from-the-tied-labels-to-the-digits-of-a-label__workbook.html">Chapter ART 32</a>; <a href="20261231T213000--exchanging-a-staircase-for-a-system-one-shifted-copy__workbook.html">Chapter ART 33</a> <details><summary>and 6 more</summary><div><a href="20261231T214000--averaging-the-copies__workbook.html">Chapter ART 34</a>; <a href="20261231T220000--one-test-point-for-a-block__workbook.html">Chapter ART 36</a>; <a href="20261231T234000--rational-points-near-the-pieces__workbook.html">Chapter ART 48</a>; <a href="20261231T234500--combining-rational-points__workbook.html">Chapter ART 49</a>; <a href="20270103T060000--joint-bounds-of-unions__workbook.html">Chapter ART 57</a>; <a href="20270103T180000--averaging-copies__workbook.html">Chapter ART 68</a></div></details></div><!-- used-in:end -->
+</div>
+<p>With (<span class="math inline">\(\Lambda1\)</span>), (<span class="math inline">\(\Lambda3\)</span>), (Q2) and Proposition <a href="#prop:labels" data-reference-type="ref" data-reference="prop:labels">20.4.2</a>(i), Lemma <a href="#lem:regroup" data-reference-type="ref" data-reference="lem:regroup">20.4.4</a> shows that <span class="math inline">\(\boxplus\)</span>-sums of nonnegative multiples of the label points <span class="math inline">\([D_A]\)</span> of Example <a href="#eg:digit-model" data-reference-type="ref" data-reference="eg:digit-model">20.1.2</a> have the norms and pairings of the corresponding sums of the vectors <span class="math inline">\(v_A\)</span>. The next problem is a computation of this kind, as are the numerical examples with label points in the later chapters of this Part.</p>
+<div id="pr:staircase-norm" class="problem" data-tex-kind="problem" data-tex-number="20.4.9" data-progress-ids="[&quot;E6ZZ&quot;,&quot;20261231T200000--midpoints-and-label-points__workbook.tex#pr:staircase-norm&quot;]"><a class="stable-tag" href="../tag/E6ZZ.html" title="Stable tag: cite as Tag E6ZZ">Tag E6ZZ</a>
+<p><strong>Problem 20.4.9</strong>. Let <span class="math inline">\(X\)</span> be a uniform label in <span class="math inline">\((\mathbb{Z}/p^{2})^{d}\)</span> and <span class="math inline">\(\sigma_0\ge\sigma_1\ge0\)</span>. Show that <span class="math display">\[\bigl\lVert(\sigma_0-\sigma_1)[X\bmod p]\boxplus\sigma_1[X]\bigr\rVert^{2}
+    =d\log p\,(\sigma_0^{2}+\sigma_1^{2}),\]</span> and check the value <span class="math inline">\(26\log5=41.85\)</span> for <span class="math inline">\(d=2\)</span>, <span class="math inline">\(p=5\)</span>, <span class="math inline">\(\sigma_0=3\)</span>, <span class="math inline">\(\sigma_1=2\)</span>.</p>
+</div>
+<h1 id="sec:configuration">§20.5. The label points of the configuration <a class="stable-tag" href="../tag/E722.html" title="Stable tag: cite as Tag E722">Tag E722</a></h1>
+<p>Inequality (L3) of Theorem <a href="20261231T170000--the-test-at-a-residue-map__workbook.html#thm:L" data-reference-type="ref" data-reference="ah17-thm:L">17.1.1</a> bounds <span class="math inline">\(\mathsf{b}_{\lambda}(z,\xi_{\lambda})\)</span> from below by <span class="math inline">\(\rho_{\lambda}H_0\)</span>, and the third inequality of Theorem <a href="20261231T180000--the-test-at-the-auxiliary-prime__workbook.html#thm:Q" data-reference-type="ref" data-reference="ah18-thm:Q">18.1.1</a> bounds <span class="math inline">\(\langle y\boxplus z,\Phi\rangle\)</span> from above by <span class="math inline">\(H_0\)</span> plus an error. Which pairings of <span class="math inline">\(z\)</span> and <span class="math inline">\(\Phi\)</span> with the other points of the configuration do the rules of Section <a href="#sec:labels" data-reference-type="ref" data-reference="sec:labels">20.4</a> determine? In this section the labels <span class="math inline">\(X_k\)</span> <span class="math inline">\((k\in\mathcal{K})\)</span>, <span class="math inline">\(Y_b\)</span> <span class="math inline">\((b\in\mathcal{B})\)</span> and the points <span class="math inline">\(y,z,\Phi\)</span> are those of Definition <a href="20261231T160000--the-configuration__workbook.html#def:configuration" data-reference-type="ref" data-reference="ah16-def:configuration">16.3.1</a>.</p>
+<div id="pr:z-Phi" class="problem" data-tex-kind="problem" data-tex-number="20.5.1" data-progress-ids="[&quot;E723&quot;,&quot;20261231T200000--midpoints-and-label-points__workbook.tex#pr:z-Phi&quot;]"><a class="stable-tag" href="../tag/E723.html" title="Stable tag: cite as Tag E723">Tag E723</a>
+<p><strong>Problem 20.5.1</strong>. Show that <span class="math inline">\(\langle z,\Phi\rangle=H_0\)</span> and <span class="math inline">\(\Phi=\bigl[(Y_b\bmod Q^{r&#39;})_{b\in\mathcal{B}}\bigr]\boxplus z\)</span>, with <span class="math inline">\(\bigl\langle[(Y_b\bmod Q^{r&#39;})_{b\in\mathcal{B}}],z\bigr\rangle=0\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261231T222000--reading-the-digits-at-the-auxiliary-prime__workbook.html">Chapter ART 38</a></div><!-- used-in:end -->
+</div>
+<div id="pr:system-label" class="problem" data-tex-kind="problem" data-tex-number="20.5.2" data-progress-ids="[&quot;E724&quot;,&quot;20261231T200000--midpoints-and-label-points__workbook.tex#pr:system-label&quot;]"><a class="stable-tag" href="../tag/E724.html" title="Stable tag: cite as Tag E724">Tag E724</a>
+<p><strong>Problem 20.5.2</strong>. Let <span class="math inline">\(Z\)</span> be a label such that the labels <span class="math inline">\(Y_b\)</span> <span class="math inline">\((b\in\mathcal{B})\)</span> and <span class="math inline">\(Z\)</span> are jointly uniform, and for <span class="math inline">\(b\in\mathcal{B}\)</span> let <span class="math inline">\(x_b\in\mathcal{F}_w\)</span> be centered and fixed by <span class="math inline">\(Y_b\)</span>. Show that <span class="math inline">\(\boxplus_{b\in\mathcal{B}}x_b\)</span> is centered and fixed by the label <span class="math inline">\((Y_b)_{b\in\mathcal{B}}\)</span>, and that <span class="math display">\[\Bigl\langle\Bigl({\mathop{\boxplus}}_{b\in\mathcal{B}}x_b\Bigr)\boxplus s[Z],\,[Z]\Bigr\rangle=sH(Z)
+    \qquad(s\ge0).\]</span> Deduce that <span class="math inline">\(\langle u_{\lambda},z\rangle=\rho_{\lambda}H_0\)</span> for the points <span class="math inline">\(u_{\lambda}\)</span> <span class="math inline">\((\lambda\in\Sigma_&gt;)\)</span> of Theorem <a href="20261231T170000--the-test-at-a-residue-map__workbook.html#thm:L" data-reference-type="ref" data-reference="ah17-thm:L">17.1.1</a>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261231T220000--one-test-point-for-a-block__workbook.html">Chapter ART 36</a>; <a href="20261231T221000--the-upper-test-and-the-sizes__workbook.html">Chapter ART 37</a>: <a href="20261231T221000--the-upper-test-and-the-sizes__workbook.html#pr:L3">Problem 37.1.2</a>; <a href="20261231T222000--reading-the-digits-at-the-auxiliary-prime__workbook.html">Chapter ART 38</a></div><!-- used-in:end -->
+</div>
+<p>The difference labels <span class="math inline">\(X^{-}_k\)</span> and the labels <span class="math inline">\(Y_b\)</span> determine the labels <span class="math inline">\(X_k\)</span>, but reduction modulo a divisor of <span class="math inline">\(q&#39;\)</span> commutes with the subtraction <span class="math inline">\(X^{-}_k=X_k-\widetilde{Y}_{\pi(k)}\bmod q\)</span> only outside a small event.</p>
+<div id="pr:wrap" class="problem" data-tex-kind="problem" data-tex-number="20.5.3" data-progress-ids="[&quot;E725&quot;,&quot;20261231T200000--midpoints-and-label-points__workbook.tex#pr:wrap&quot;]"><a class="stable-tag" href="../tag/E725.html" title="Stable tag: cite as Tag E725">Tag E725</a>
+<p><strong>Problem 20.5.3</strong>. Let <span class="math inline">\(q\ge q&#39;\ge1\)</span> and <span class="math inline">\(M\ge2\)</span> be integers with <span class="math inline">\(M\nmid q\)</span>, let <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> be jointly uniform labels in <span class="math inline">\(\mathbb{Z}/q\)</span> and <span class="math inline">\(\mathbb{Z}/q&#39;\)</span>, and put <span class="math inline">\(X^{-}:=X-\widetilde{Y}\bmod q\)</span>, where a tilde denotes the lift to <span class="math inline">\(\{0,\dots,q-1\}\)</span>, or to <span class="math inline">\(\{0,\dots,q&#39;-1\}\)</span> for <span class="math inline">\(Y\)</span>. Show that the labels <span class="math inline">\(Z:=\widetilde{X}\bmod M\)</span> and <span class="math inline">\(Z&#39;:=\widetilde{X}^{-}+\widetilde{Y}\bmod M\)</span> in <span class="math inline">\(\mathbb{Z}/M\)</span> differ exactly when <span class="math inline">\(\widetilde{X}&lt;\widetilde{Y}\)</span>, with probability <span class="math inline">\((q&#39;-1)/(2q)\)</span>. For <span class="math inline">\(q=10007\)</span>, <span class="math inline">\(q&#39;=175\)</span> and <span class="math inline">\(M=25\)</span>, check that this probability is <span class="math inline">\(87/10007\)</span> and deduce from (<span class="math inline">\(\Lambda4\)</span>) that <span class="math inline">\(\operatorname{dist}([Z],[Z&#39;])\le0.56\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261231T203500--norms-pairings-and-changes-of-label__workbook.html">Chapter ART 24</a>; <a href="20261231T204000--independent-copies-at-a-place__workbook.html">Chapter ART 25</a>; <a href="20261231T220000--one-test-point-for-a-block__workbook.html">Chapter ART 36</a>; <a href="20261231T222000--reading-the-digits-at-the-auxiliary-prime__workbook.html">Chapter ART 38</a>: <a href="20261231T222000--reading-the-digits-at-the-auxiliary-prime__workbook.html#pr:Q-near">Problem 38.2.2</a></div><!-- used-in:end -->
+</div>
+<div id="lean:mid" class="leanremark" data-tex-kind="leanremark" data-tex-number="20.5">
+<p><em>In the Lean formalization 1</em>. In <code>project-zeros/src/P</code> <span class="citation" data-cites="AAC Dev">[<a href="#ref-AAC">AAC</a>; <a href="#ref-Dev">Dev</a>]</span>, <span class="math inline">\(y\boxplus z\)</span> is twice the midpoint, <code>M70436.lean:23 box</code>, in a complete space with the midpoint inequality of Problem <a href="#pr:cn" data-reference-type="ref" data-reference="pr:cn">20.2.1</a>, <code>M44698.lean:13 v767560 (CoreArithmeticNs176)</code> (a complete CAT(0) space). There (M2), (M3) and (M1) are theorems: <code>M10674.lean:49 w828581 (convex_measure_le_lem_3684)</code>, <code>:55 w097848 (convex_measure_le_lem_486)</code>, <code>:59 w661912</code>, <code>:60 w360789</code>, <code>:62 w658576</code> and <code>:63 w224828 (convex_measure_mem_lem_142)</code>. Problem <a href="#pr:unique" data-reference-type="ref" data-reference="pr:unique">20.2.3</a> is <code>M19347.lean:60 w966426 (convex_measure_eq_lem_7478)</code>. The group <span class="math inline">\(\mathcal{P}\)</span> is the renaming group <code>M85227.lean:41 w354531</code>; it acts by isometries that fix <span class="math inline">\(0\)</span> and commute with dilations and <span class="math inline">\(\boxplus\)</span>, <code>M35644.lean:56--63</code>, and centered points are closed under <span class="math inline">\(\boxplus\)</span>, <code>M35108.lean:69 w797064</code>. Datum (xi) is the <span class="math inline">\(\boxplus\)</span> of the target spaces, used through the finite sums <code>M28661.lean:42 w381257</code> in the condition <code>M30483.lean:65 w937997 (ArtinGaloisNs2986)</code>.</p>
+<p><span id="lean:b4" data-label="lean:b4"></span> Inequality (b4) is the second conjunct of <code>M18843.lean:182 w429547 (convex_measure_eq_zero_lem_526)</code>, proved there from the midpoint inequality in <span class="math inline">\(X\)</span>; the difference <span class="math inline">\(\mathsf{b}(y,e(z))-\langle y,z\rangle\)</span> is <code>M27767.lean:14 w316019 (defect)</code>, and (b5) is <code>:67 v959090 (core_arithmetic_prop_of_tendsto_lem_2)</code>.</p>
+<p><span id="lean:labels" data-label="lean:labels"></span> The label point <code>M79179.lean:24 w851296</code> is the entropy filtration of <span class="math inline">\(Z\)</span>, of squared radius <span class="math inline">\(H(Z)\)</span>: the image of the partition of <span class="math inline">\(\Omega\)</span> into the fibers of <span class="math inline">\(Z\)</span>; the law of <span class="math inline">\([Z]\)</span> is a centered Gaussian of variance <span class="math inline">\(H(Z)\)</span>, <code>M68071.lean:68 w720462</code>. Entropy, independence, “function of” and “fixed by” are <code>M27058.lean:39 H</code>, <code>:30 Indep</code>, <code>:38 w704569</code> and <code>M28661.lean:186 v050344</code>. (<span class="math inline">\(\Lambda1\)</span>) is <code>M62551.lean:27 w386961</code>; (<span class="math inline">\(\Lambda2\)</span>) is <code>M68071.lean:52 w040912 (convex_measure_eq_lem_470)</code>; (<span class="math inline">\(\Lambda3\)</span>) and Proposition <a href="#prop:labels" data-reference-type="ref" data-reference="prop:labels">20.4.2</a>(ii) are <code>:90 w878789 (convex_measure_eq_zero_lem_1022)</code>; Problem <a href="#pr:fixed" data-reference-type="ref" data-reference="pr:fixed">20.4.1</a> and Proposition <a href="#prop:labels" data-reference-type="ref" data-reference="prop:labels">20.4.2</a>(i) are <code>:39</code>–<code>:58</code> and <code>:79 w705701</code>; the first inequality of Problem <a href="#pr:near-labels" data-reference-type="ref" data-reference="pr:near-labels">20.4.6</a> is <code>:84 w626059</code>. (<span class="math inline">\(\Lambda0\)</span>) is <code>M26091.lean:25 w369767.conj</code>; (<span class="math inline">\(\Lambda4\)</span>) is <code>M52545.lean:18 w545772 (convex_measure_le_of_log_card_lem_4)</code>, where Fact <a href="#fact:fano" data-reference-type="ref" data-reference="fact:fano">20.4.1</a> is proved as <code>M67268.lean:74 w956931</code>. (<span class="math inline">\(\Lambda5\)</span>) is <code>M07352.lean:20 w297391 (convex_measure_prop_lem_528)</code>. Lemma <a href="#lem:regroup" data-reference-type="ref" data-reference="lem:regroup">20.4.4</a> is <code>M62551.lean:224 w890687</code> (centered sums, distances, pairings and regrouping) with <code>M02951.lean:21 w222469</code> (the order of the summands), <code>:32 w862793</code> (pairings) and <code>:45 w527373</code> (distances).</p>
+</div>
+<h1 id="sec:back">§20.6. Looking back <a class="stable-tag" href="../tag/E726.html" title="Stable tag: cite as Tag E726">Tag E726</a></h1>
+<p>Recall Definition <a href="#def:witness-continued" data-reference-type="ref" data-reference="def:witness-continued">20.1.1</a>, Lemma <a href="#lem:M1" data-reference-type="ref" data-reference="lem:M1">20.2.1</a>, Proposition <a href="#prop:b4" data-reference-type="ref" data-reference="prop:b4">20.3.1</a>, Proposition <a href="#prop:labels" data-reference-type="ref" data-reference="prop:labels">20.4.2</a> and Lemmas <a href="#lem:independent" data-reference-type="ref" data-reference="lem:independent">20.4.3</a> and <a href="#lem:regroup" data-reference-type="ref" data-reference="lem:regroup">20.4.4</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-b4" class="problem" data-tex-kind="problem" data-tex-number="20.6.1" data-progress-ids="[&quot;E727&quot;,&quot;20261231T200000--midpoints-and-label-points__workbook.tex#pr:back-b4&quot;]" data-progress-review=""><a class="stable-tag" href="../tag/E727.html" title="Stable tag: cite as Tag E727">Tag E727</a>
+<p><strong>Problem 20.6.1</strong>. <em>Reconstruct.</em> Prove (b4): for a place datum <span class="math inline">\((X,\ast,\operatorname{vol},e)\)</span> for a space with dilations <span class="math inline">\(\mathcal{F}\)</span>, with test functional <span class="math inline">\(\mathsf{b}\)</span>, <span class="math inline">\(\operatorname{dist}(\xi,e(y))^{2}\le\operatorname{dist}(\xi,\ast)^{2}+\lVert y^{\circ}\rVert^{2}-2\mathsf{b}(y,\xi)\)</span>. You may look up condition (P3) and Problem <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#pr:limit-exists" data-reference-type="ref" data-reference="ah14-pr:limit-exists">14.2.1</a>.</p>
+</div>
+<div id="pr:back-centered" class="problem" data-tex-kind="problem" data-tex-number="20.6.2" data-progress-ids="[&quot;E728&quot;,&quot;20261231T200000--midpoints-and-label-points__workbook.tex#pr:back-centered&quot;]" data-progress-review=""><a class="stable-tag" href="../tag/E728.html" title="Stable tag: cite as Tag E728">Tag E728</a>
+<p><strong>Problem 20.6.2</strong>. <em>Why this way?</em> Suppose that the conclusion of (<span class="math inline">\(\Lambda5\)</span>) held for all points fixed by <span class="math inline">\(T\)</span> and by <span class="math inline">\(T&#39;\)</span>, centered or not. Show that every point of <span class="math inline">\(\mathcal{F}_w\)</span> fixed by <span class="math inline">\(\mathcal{P}\)</span> would be <span class="math inline">\(0\)</span>. Which points of the space of Example <a href="20261231T070000--systems-and-joint-bounds__workbook.html#eg:linear" data-reference-type="ref" data-reference="ah7-eg:linear">7.2.1</a> are fixed by <span class="math inline">\(\mathcal{P}\)</span>?</p>
+</div>
+<div id="pr:back-pair" class="problem" data-tex-kind="problem" data-tex-number="20.6.3" data-progress-ids="[&quot;E729&quot;,&quot;20261231T200000--midpoints-and-label-points__workbook.tex#pr:back-pair&quot;]" data-progress-review=""><a class="stable-tag" href="../tag/E729.html" title="Stable tag: cite as Tag E729">Tag E729</a>
+<p><strong>Problem 20.6.3</strong>. <em>Vary it.</em> Let <span class="math inline">\(Z\)</span> be a nonconstant label, and take <span class="math inline">\(Z&#39;=Z\)</span> in (<span class="math inline">\(\Lambda3\)</span>). Show that <span class="math inline">\([(Z,Z)]=[Z]\)</span> and <span class="math inline">\([Z]\boxplus[Z]=2[Z]\)</span>, so that the two sides of (<span class="math inline">\(\Lambda3\)</span>) have squared norms <span class="math inline">\(H(Z)\)</span> and <span class="math inline">\(4H(Z)\)</span>. Which identity for entropies, used in Problem <a href="#pr:pair-split" data-reference-type="ref" data-reference="pr:pair-split">20.4.4</a>, fails for <span class="math inline">\(Z&#39;=Z\)</span>?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secconditions">§<a href="#sec:conditions" data-reference-type="ref" data-reference="sec:conditions">20.1</a></h2>
+<dl>
+<dt><a href="#pr:linear-mid" data-reference-type="ref" data-reference="pr:linear-mid">20.1.1</a></dt>
+<dd>
+<p>There <span class="math inline">\(y\boxplus z=y+z\)</span> and <span class="math inline">\(\langle y,z\rangle=\mathbb{E}(yz)\)</span>; for (M3), the Cauchy–Schwarz inequality.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secmidpoints">§<a href="#sec:midpoints" data-reference-type="ref" data-reference="sec:midpoints">20.2</a></h2>
+<dl>
+<dt><a href="#pr:cn" data-reference-type="ref" data-reference="pr:cn">20.2.1</a></dt>
+<dd>
+<p>Expand each squared distance by the definition of the pairing, and use (Q1), (Q2) and (C1) for <span class="math inline">\(\lVert\mathfrak{m}\rVert\)</span> and <span class="math inline">\(\langle v,\mathfrak{m}\rangle\)</span>. Then take <span class="math inline">\(v=y\)</span> and <span class="math inline">\(v=z\)</span>, and use the triangle inequality.</p>
+</dd>
+<dt><a href="#pr:M3" data-reference-type="ref" data-reference="pr:M3">20.2.2</a></dt>
+<dd>
+<p>Expand the four squared distances of (P3) by the definition of the pairing; the squared norms cancel. Then take <span class="math inline">\(z&#39;=0\)</span>.</p>
+</dd>
+<dt><a href="#pr:unique" data-reference-type="ref" data-reference="pr:unique">20.2.3</a></dt>
+<dd>
+<p>Bound <span class="math inline">\(\langle v,y\boxplus z\rangle\)</span> from below by (M2), and expand <span class="math inline">\(\operatorname{dist}(v,y\boxplus z)^{2}\)</span>.</p>
+</dd>
+<dt><a href="#pr:add-multiples" data-reference-type="ref" data-reference="pr:add-multiples">20.2.4</a></dt>
+<dd>
+<p>Apply Problem <a href="#pr:unique" data-reference-type="ref" data-reference="pr:unique">20.2.3</a> with <span class="math inline">\(v=z\boxplus y\)</span>, <span class="math inline">\(y\)</span>, <span class="math inline">\((a+b)y\)</span>, <span class="math inline">\(s(y\boxplus z)\)</span>, <span class="math inline">\(g(y\boxplus z)\)</span>; the bound <span class="math inline">\(\langle y\boxplus z,y\rangle+\langle y\boxplus z,z\rangle\ge\lVert y\boxplus z\rVert^{2}\)</span> follows from (M2) and (Q1). For <span class="math inline">\(g0\)</span> use <span class="math inline">\(0=0\cdot0\)</span>. For (iv), (M2) for <span class="math inline">\(v=y\)</span>, for <span class="math inline">\(v=z\)</span> and for <span class="math inline">\(v=y\boxplus z\)</span>, and (Q1).</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secb4">§<a href="#sec:b4" data-reference-type="ref" data-reference="sec:b4">20.3</a></h2>
+<dl>
+<dt><a href="#pr:b4" data-reference-type="ref" data-reference="pr:b4">20.3.1</a></dt>
+<dd>
+<p>Put <span class="math inline">\(r:=\lVert y^{\circ}\rVert\)</span> and <span class="math inline">\(\gamma(s):=e(sy)\)</span>; apply (P3) to the points <span class="math inline">\(\xi\)</span>, <span class="math inline">\(\gamma(s)\)</span>, <span class="math inline">\(\ast\)</span>, <span class="math inline">\(\gamma(1)\)</span>, and let <span class="math inline">\(s\to\infty\)</span> with Problem <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#pr:limit-exists" data-reference-type="ref" data-reference="ah14-pr:limit-exists">14.2.1</a>.</p>
+</dd>
+<dt><a href="#pr:excess" data-reference-type="ref" data-reference="pr:excess">20.3.2</a></dt>
+<dd>
+<p>The fourth inequality of (b2) at <span class="math inline">\(e(y)\)</span> and <span class="math inline">\(e(z)\)</span>, with Problem <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#pr:own-ray" data-reference-type="ref" data-reference="ah14-pr:own-ray">14.3.6</a>; then <span class="math inline">\(2ab\le a^{2}+b^{2}\)</span>.</p>
+</dd>
+<dt><a href="#pr:b4-fold" data-reference-type="ref" data-reference="pr:b4-fold">20.3.3</a></dt>
+<dd>
+<p><span class="math inline">\(\lVert e_u(y)\rVert=\lVert y^{\circ}\rVert\)</span> and <span class="math inline">\(\mathsf{b}_u(y,\xi)=\mathbb{E}(e_u(y)\xi)\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="seclabels">§<a href="#sec:labels" data-reference-type="ref" data-reference="sec:labels">20.4</a></h2>
+<dl>
+<dt><a href="#pr:fixed" data-reference-type="ref" data-reference="pr:fixed">20.4.1</a></dt>
+<dd>
+<p>(C4), (C3), (<span class="math inline">\(\Lambda1\)</span>) and (<span class="math inline">\(\Lambda2\)</span>) for (i); for (iii), (C6) and Lemma <a href="#lem:M1" data-reference-type="ref" data-reference="lem:M1">20.2.1</a>.</p>
+</dd>
+<dt><a href="#pr:conjugate" data-reference-type="ref" data-reference="pr:conjugate">20.4.2</a></dt>
+<dd>
+<p>Match the fibers of <span class="math inline">\(X\)</span> and <span class="math inline">\(X&#39;\)</span> in <span class="math inline">\(\prod_{(r,s)\in S}\{0,\dots,r+1\}\)</span> for a suitable finite set <span class="math inline">\(S\)</span> of sites.</p>
+</dd>
+<dt><a href="#pr:entropy-function" data-reference-type="ref" data-reference="pr:entropy-function">20.4.3</a></dt>
+<dd>
+<p>Expand the squared distance with (<span class="math inline">\(\Lambda2\)</span>), applied also with <span class="math inline">\(Z&#39;=Z\)</span>.</p>
+</dd>
+<dt><a href="#pr:pair-split" data-reference-type="ref" data-reference="pr:pair-split">20.4.4</a></dt>
+<dd>
+<p>(<span class="math inline">\(\Lambda2\)</span>) with <span class="math inline">\(Z&#39;=Z\)</span>, (<span class="math inline">\(\Lambda3\)</span>) and (Q1). For (ii), the Chinese remainder theorem and Problem <a href="#pr:entropy-function" data-reference-type="ref" data-reference="pr:entropy-function">20.4.3</a>.</p>
+</dd>
+<dt><a href="#pr:xor" data-reference-type="ref" data-reference="pr:xor">20.4.5</a></dt>
+<dd>
+<p><span class="math inline">\(Z&#39;&#39;\)</span> is independent of <span class="math inline">\(Z\)</span> and of <span class="math inline">\(Z&#39;\)</span>, and a function of <span class="math inline">\((Z,Z&#39;)\)</span>. In Example <a href="20261231T070000--systems-and-joint-bounds__workbook.html#eg:linear" data-reference-type="ref" data-reference="ah7-eg:linear">7.2.1</a> the pairing is bilinear.</p>
+</dd>
+<dt><a href="#pr:near-labels" data-reference-type="ref" data-reference="pr:near-labels">20.4.6</a></dt>
+<dd>
+<p>The triangle inequality through <span class="math inline">\([(Z,Z&#39;)]\)</span>, Problem <a href="#pr:entropy-function" data-reference-type="ref" data-reference="pr:entropy-function">20.4.3</a> and Fact <a href="#fact:fano" data-reference-type="ref" data-reference="fact:fano">20.4.1</a>; the function <span class="math inline">\(\pi\mapsto-\pi\log\pi-(1-\pi)\log(1-\pi)\)</span> increases on <span class="math inline">\([0,\frac12]\)</span>.</p>
+</dd>
+<dt><a href="#pr:orthogonal" data-reference-type="ref" data-reference="pr:orthogonal">20.4.7</a></dt>
+<dd>
+<p>Take <span class="math inline">\(x&#39;=u=0\)</span> in (<span class="math inline">\(\Lambda5\)</span>), with (M1); then expand the squared distance with (Q1).</p>
+</dd>
+<dt><a href="#pr:regroup" data-reference-type="ref" data-reference="pr:regroup">20.4.8</a></dt>
+<dd>
+<p>For <span class="math inline">\(n\ge2\)</span> put <span class="math inline">\(T:=T_1\)</span> and <span class="math inline">\(T&#39;:=(T_2,\dots,T_n)\)</span>; the sums over <span class="math inline">\(i\ge2\)</span> are centered by (C7) and fixed by <span class="math inline">\(T&#39;\)</span> by Problem <a href="#pr:fixed" data-reference-type="ref" data-reference="pr:fixed">20.4.1</a>. Then (<span class="math inline">\(\Lambda5\)</span>), Lemma <a href="#lem:independent" data-reference-type="ref" data-reference="lem:independent">20.4.3</a> and (M1). For the order, (<span class="math inline">\(\Lambda5\)</span>) with <span class="math inline">\(T:=(T_i,T_{i+1})\)</span>, <span class="math inline">\(T&#39;:=(T_{i+2},\dots,T_n)\)</span>, <span class="math inline">\(x:=x_i\)</span>, <span class="math inline">\(x&#39;:=x_{i+1}\)</span>, <span class="math inline">\(u:=0\)</span>, <span class="math inline">\(u&#39;:=v\)</span>, and <span class="math inline">\(x_i\boxplus x_{i+1}=x_{i+1}\boxplus x_i\)</span>.</p>
+</dd>
+<dt><a href="#pr:staircase-norm" data-reference-type="ref" data-reference="pr:staircase-norm">20.4.9</a></dt>
+<dd>
+<p>Write <span class="math inline">\([X]=[D_0]\boxplus[D_1]\)</span> with the digits of Example <a href="#eg:digit-model" data-reference-type="ref" data-reference="eg:digit-model">20.1.2</a>, by (<span class="math inline">\(\Lambda3\)</span>) and Proposition <a href="#prop:labels" data-reference-type="ref" data-reference="prop:labels">20.4.2</a>(i); then Lemma <a href="#lem:regroup" data-reference-type="ref" data-reference="lem:regroup">20.4.4</a> with <span class="math inline">\(T_1:=D_0\)</span>, <span class="math inline">\(T_2:=D_1\)</span>, and (M1).</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secconfiguration">§<a href="#sec:configuration" data-reference-type="ref" data-reference="sec:configuration">20.5</a></h2>
+<dl>
+<dt><a href="#pr:z-Phi" data-reference-type="ref" data-reference="pr:z-Phi">20.5.1</a></dt>
+<dd>
+<p>Problem <a href="20261231T160000--the-configuration__workbook.html#pr:entropy" data-reference-type="ref" data-reference="ah16-pr:entropy">16.3.2</a>, (<span class="math inline">\(\Lambda2\)</span>), (<span class="math inline">\(\Lambda3\)</span>) and Proposition <a href="#prop:labels" data-reference-type="ref" data-reference="prop:labels">20.4.2</a>(ii).</p>
+</dd>
+<dt><a href="#pr:system-label" data-reference-type="ref" data-reference="pr:system-label">20.5.2</a></dt>
+<dd>
+<p>Problem <a href="#pr:fixed" data-reference-type="ref" data-reference="pr:fixed">20.4.1</a>, (C7), and (<span class="math inline">\(\Lambda5\)</span>) with <span class="math inline">\(T=(Y_b)_b\)</span>, <span class="math inline">\(T&#39;=Z\)</span>, <span class="math inline">\(x&#39;=0\)</span>. For <span class="math inline">\(u_{\lambda}\)</span>: conditions 1 and 2 of a system, and Problem <a href="20261231T160000--the-configuration__workbook.html#pr:diff-uniform" data-reference-type="ref" data-reference="ah16-pr:diff-uniform">16.3.1</a>.</p>
+</dd>
+<dt><a href="#pr:wrap" data-reference-type="ref" data-reference="pr:wrap">20.5.3</a></dt>
+<dd>
+<p>Compare <span class="math inline">\(\widetilde{X}^{-}+\widetilde{Y}\)</span> with <span class="math inline">\(\widetilde{X}\)</span> and with <span class="math inline">\(\widetilde{X}+q\)</span>; then count the pairs <span class="math inline">\((\widetilde{X},\widetilde{Y})\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">20.6</a></h2>
+<dl>
+<dt><a href="#pr:back-b4" data-reference-type="ref" data-reference="pr:back-b4">20.6.1</a></dt>
+<dd>
+<p>One instance of (P3) along the ray <span class="math inline">\(s\mapsto e(sy)\)</span>, then the limit defining <span class="math inline">\(\mathsf{b}\)</span>.</p>
+</dd>
+<dt><a href="#pr:back-centered" data-reference-type="ref" data-reference="pr:back-centered">20.6.2</a></dt>
+<dd>
+<p>Take all four points equal to a point <span class="math inline">\(c\)</span> fixed by <span class="math inline">\(\mathcal{P}\)</span>, and constant labels <span class="math inline">\(T\)</span>, <span class="math inline">\(T&#39;\)</span>; compare <span class="math inline">\(\lVert c\boxplus c\rVert^{2}\)</span> computed by (M1) and by the conclusion.</p>
+</dd>
+<dt><a href="#pr:back-pair" data-reference-type="ref" data-reference="pr:back-pair">20.6.3</a></dt>
+<dd>
+<p>Proposition <a href="#prop:labels" data-reference-type="ref" data-reference="prop:labels">20.4.2</a>(i) and (M1).</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-AAC">
+<p><span class="bib-label">[AAC]</span> L. Alpöge et al., <em>project-zeros</em>, Lean formalization, 12 December 2026, <a href="https://math.mit.edu/~drew/alpoge-anon-claude/" class="uri">https://math.mit.edu/~drew/alpoge-anon-claude/</a>.</p>
+</div>
+<div class="bib-entry" id="ref-BH">
+<p><span class="bib-label">[BH]</span> M. R. Bridson and A. Haefliger, <em>Metric Spaces of Non-Positive Curvature</em>, Grundlehren der mathematischen Wissenschaften 319, Springer, 1999.</p>
+</div>
+<div class="bib-entry" id="ref-CT">
+<p><span class="bib-label">[CT]</span> T. M. Cover and J. A. Thomas, <em>Elements of Information Theory</em>, 2nd ed., Wiley, 2006.</p>
+</div>
+<div class="bib-entry" id="ref-Dev">
+<p><span class="bib-label">[Dev]</span> M. Devine, <em>project-zeros</em>, deobfuscated edition of the formalization, <a href="https://github.com/MichaelDevine/Alpoge-Anonymous-Claude" class="uri">https://github.com/MichaelDevine/Alpoge-Anonymous-Claude</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

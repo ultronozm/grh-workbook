@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-AZWo7IYZ2uV3GSds/rH5fHt7hZPImKHDwqegVofc0uw=' 'sha256-Z5bsf4c0Q0e8nizc23/TudO69xytcgdON+NO/BXAYdw=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>ART 34. Averaging the copies</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"Z":"\\mathbb{Z}","R":"\\mathbb{R}","Fc":"\\mathcal{F}","Fb":"\\overline{\\mathcal{F}}","Pc":"\\mathcal{P}","Rc":"\\mathcal{R}","uall":"u_{\\mathrm{all}}","Nc":"N_{\\mathrm{c}}","Xz":"X_{\\lambda}^{0}","bs":"\\mathbf{s}","sZ":"\\mathsf{Z}","sM":"\\mathsf{M}","sY":"\\mathsf{Y}","Sc":"\\mathsf{S}_{\\mathrm{c}}","pry":"\\mathsf{y}","prs":"\\mathsf{s}","prc":"\\mathsf{c}","prv":"\\mathsf{v}","pa":"\\mathsf{a}","one":"\\mathbf{1}","vc":"v_{\\mathrm{c}}","rc":"\\varrho_{\\mathrm{c}}","dist":"\\operatorname{dist}","tb":"\\mathsf{b}","vol":"\\operatorname{vol}","red":"\\operatorname{red}","Exc":"\\operatorname{Exc}","tp":"\\mathrm{top}","Up":"\\Upsilon","hh":"\\varsigma'U'^{2}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261231T214000--averaging-the-copies__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<meta name="workbook-chapter" content="ART 34">
+<meta name="tex-site:chapter" content="ART 34">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Warm-up","Artin Part *","ABC Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="../site-theme.css">
+</head>
+<body><p style="border:1px solid #c99;padding:.5em;margin:1em 0"><strong>Snapshot.</strong> The Artin sheets as they stood on 18 December 2026, before they were rebuilt around L. Sernau's rewriting of the Lean proof.  Not maintained.  The present sheets: <a href="../artin.html">Artin guide</a>.</p>
+    <div class="my-links-container">
+2026-12-17 09:38:21
+      <a href="../20261231T214000--averaging-the-copies__workbook.tex" class="my-link">tex</a>
+      <a href="20261231T214000--averaging-the-copies__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20261231T214000--averaging-the-copies__workbook.tex" class="my-link">history</a>
+
+      <a href="../artin.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">ART 34. Averaging the copies <a class="stable-tag" href="../tag/E7BA.html" title="Stable tag: cite as Tag E7BA">Tag E7BA</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:labels" id="toc-sec:labels">§34.1. Labels for the copies</a></li>
+<li><a href="#sec:copies" id="toc-sec:copies">§34.2. The copies after reduction</a></li>
+<li><a href="#sec:barycenter" id="toc-sec:barycenter">§34.3. The barycenter</a></li>
+<li><a href="#sec:remove" id="toc-sec:remove">§34.4. Removing the copies of <span class="math inline">\(y_0\)</span></a></li>
+<li><a href="#sec:back" id="toc-sec:back">§34.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#seclabels" id="toc-seclabels">§34.1</a></li>
+<li><a href="#seccopies" id="toc-seccopies">§34.2</a></li>
+<li><a href="#secbarycenter" id="toc-secbarycenter">§34.3</a></li>
+<li><a href="#secremove" id="toc-secremove">§34.4</a></li>
+<li><a href="#secback" id="toc-secback">§34.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>From Chapter <a href="20261231T070000--systems-and-joint-bounds__workbook.html#chap" data-reference-type="ref" data-reference="ah7-chap">ART 7</a>: labels, uniform and jointly uniform labels, the group <span class="math inline">\(\mathcal{P}\)</span> (Definition <a href="20261231T070000--systems-and-joint-bounds__workbook.html#def:labels" data-reference-type="ref" data-reference="ah7-def:labels">7.2.1</a>), the lifts <span class="math inline">\(\widetilde{X}\)</span> and <span class="math inline">\(V_1(X)\)</span> of a label, and <span class="math inline">\(\boxplus\)</span> over a finite totally ordered set (Definition <a href="20261231T070000--systems-and-joint-bounds__workbook.html#def:app" data-reference-type="ref" data-reference="ah7-def:app">7.2.3</a>). From Chapter <a href="20261231T120000--from-prime-powers-to-residue-maps-and-bins__workbook.html#chap" data-reference-type="ref" data-reference="ah12-chap">ART 12</a>: the grid <span class="math inline">\((\beta,N_1,m_1,K_1)\)</span> of <span class="math inline">\(\lambda\in\Sigma\)</span>, its bins and the numbers <span class="math inline">\(\mu_j\)</span> (Definitions <a href="20261231T120000--from-prime-powers-to-residue-maps-and-bins__workbook.html#def:bins" data-reference-type="ref" data-reference="ah12-def:bins">12.2.1</a> and <a href="20261231T120000--from-prime-powers-to-residue-maps-and-bins__workbook.html#def:grid-lambda" data-reference-type="ref" data-reference="ah12-def:grid-lambda">12.4.1</a>). From Chapter <a href="20261231T130000--counting-a-product-along-a-frobenius-chain__workbook.html#chap" data-reference-type="ref" data-reference="ah13-chap">ART 13</a>: positions, terminal positions, chains and chain depths (Definition <a href="20261231T130000--counting-a-product-along-a-frobenius-chain__workbook.html#def:chain" data-reference-type="ref" data-reference="ah13-def:chain">13.1.1</a>). From Chapter <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#chap" data-reference-type="ref" data-reference="ah14-chap">ART 14</a>: (C1), (C2), (Q1), (Q2) (Definition <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#def:witness-plus" data-reference-type="ref" data-reference="ah14-def:witness-plus">14.1.1</a>); place data and (P1) (Definition <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#def:place" data-reference-type="ref" data-reference="ah14-def:place">14.2.1</a>); (b1)–(b3) (Proposition <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#prop:busemann" data-reference-type="ref" data-reference="ah14-prop:busemann">14.3.1</a>). From Chapter <a href="20261231T160000--the-configuration__workbook.html#chap" data-reference-type="ref" data-reference="ah16-chap">ART 16</a>: the scale <span class="math inline">\(\mathrm{sc}&#39;=(\omega,\lceil\mathsf{Z}\rceil,U&#39;,\varsigma&#39;,\theta&#39;,M&#39;,Y_0,Y)\)</span> of Proposition <a href="20261231T160000--the-configuration__workbook.html#prop:U" data-reference-type="ref" data-reference="ah16-prop:U">16.2.1</a>. From Chapter <a href="20261231T200000--midpoints-and-label-points__workbook.html#chap" data-reference-type="ref" data-reference="ah20-chap">ART 20</a>: points fixed by a label, (C7), (M2), (M3) and (<span class="math inline">\(\Lambda5\)</span>) (Definition <a href="20261231T200000--midpoints-and-label-points__workbook.html#def:witness-continued" data-reference-type="ref" data-reference="ah20-def:witness-continued">20.1.1</a>); (M1) (Lemma <a href="20261231T200000--midpoints-and-label-points__workbook.html#lem:M1" data-reference-type="ref" data-reference="ah20-lem:M1">20.2.1</a>); Problems <a href="20261231T200000--midpoints-and-label-points__workbook.html#pr:fixed" data-reference-type="ref" data-reference="ah20-pr:fixed">20.4.1</a> and <a href="20261231T200000--midpoints-and-label-points__workbook.html#pr:M3" data-reference-type="ref" data-reference="ah20-pr:M3">20.2.2</a>; (<span class="math inline">\(\Lambda0\)</span>) of Proposition <a href="20261231T200000--midpoints-and-label-points__workbook.html#prop:labels" data-reference-type="ref" data-reference="ah20-prop:labels">20.4.2</a>; Lemmas <a href="20261231T200000--midpoints-and-label-points__workbook.html#lem:independent" data-reference-type="ref" data-reference="ah20-lem:independent">20.4.3</a> and <a href="20261231T200000--midpoints-and-label-points__workbook.html#lem:regroup" data-reference-type="ref" data-reference="ah20-lem:regroup">20.4.4</a>; the convention “for all sufficiently large <span class="math inline">\(k_1\)</span>” and <span class="math inline">\(\varepsilon_k=\beta\mathsf{Z}^{-k}\)</span>. From Chapter <a href="20261231T201000--reducing-a-filtration-at-a-residue-map__workbook.html#chap" data-reference-type="ref" data-reference="ah21-chap">ART 21</a>: place data with reduction and (<span class="math inline">\(\rho1\)</span>) (Definition <a href="20261231T201000--reducing-a-filtration-at-a-residue-map__workbook.html#def:reduction" data-reference-type="ref" data-reference="ah21-def:reduction">21.1.2</a>); the reduction <span class="math inline">\(\operatorname{red}_{\lambda}\colon\mathcal{F}_w\to\overline{\mathcal{F}}_{\lambda}\)</span> (Proposition <a href="20261231T201000--reducing-a-filtration-at-a-residue-map__workbook.html#prop:Y" data-reference-type="ref" data-reference="ah21-prop:Y">21.1.1</a>); the excess after reduction <span class="math inline">\(\operatorname{Exc}\)</span> (Definition <a href="20261231T201000--reducing-a-filtration-at-a-residue-map__workbook.html#def:excess" data-reference-type="ref" data-reference="ah21-def:excess">21.2.1</a>); (R1)–(R3) of Proposition <a href="20261231T201000--reducing-a-filtration-at-a-residue-map__workbook.html#prop:sandwich" data-reference-type="ref" data-reference="ah21-prop:sandwich">21.2.1</a>; barycenters (Lemma <a href="20261231T201000--reducing-a-filtration-at-a-residue-map__workbook.html#lem:barycenters" data-reference-type="ref" data-reference="ah21-lem:barycenters">21.4.1</a>). From Chapter <a href="20261231T202000--when-the-test-is-additive__workbook.html#chap" data-reference-type="ref" data-reference="ah22-chap">ART 22</a>: (A0<span class="math inline">\(_1\)</span>) of Proposition <a href="20261231T202000--when-the-test-is-additive__workbook.html#prop:A0" data-reference-type="ref" data-reference="ah22-prop:A0">22.3.1</a>, with Problem <a href="20261231T202000--when-the-test-is-additive__workbook.html#pr:beta-setting" data-reference-type="ref" data-reference="ah22-pr:beta-setting">22.3.4</a>; the cone lemma, Lemma <a href="20261231T202000--when-the-test-is-additive__workbook.html#lem:pairings" data-reference-type="ref" data-reference="ah22-lem:pairings">22.4.1</a>(ii). From Chapter <a href="20261231T203000--one-family-of-systems__workbook.html#chap" data-reference-type="ref" data-reference="ah23-chap">ART 23</a>: admissible pairs (Definition <a href="20261231T203000--one-family-of-systems__workbook.html#def:admissible" data-reference-type="ref" data-reference="ah23-def:admissible">23.1.1</a>); the prescriptions <span class="math inline">\(a^{\phi}\)</span> of bin depths, the masses <span class="math inline">\(\lvert\Theta\rvert_1\)</span> and the pairings <span class="math inline">\(\langle\Theta,\Theta&#39;\rangle_1\)</span>; the family <span class="math inline">\(\mathcal{R}\)</span> (Proposition <a href="20261231T203000--one-family-of-systems__workbook.html#prop:U-plus" data-reference-type="ref" data-reference="ah23-prop:U-plus">23.2.1</a>) and Problem <a href="20261231T203000--one-family-of-systems__workbook.html#pr:R-properties" data-reference-type="ref" data-reference="ah23-pr:R-properties">23.2.2</a>. From Chapter <a href="20261231T203500--norms-pairings-and-changes-of-label__workbook.html#chap" data-reference-type="ref" data-reference="ah23b-chap">ART 24</a>: (N1)–(N3) of Proposition <a href="20261231T203500--norms-pairings-and-changes-of-label__workbook.html#prop:N" data-reference-type="ref" data-reference="ah23b-prop:N">24.1.1</a>; Problem <a href="20261231T203500--norms-pairings-and-changes-of-label__workbook.html#pr:independent-labels" data-reference-type="ref" data-reference="ah23b-pr:independent-labels">24.1.3</a>; Lemma <a href="20261231T203500--norms-pairings-and-changes-of-label__workbook.html#lem:systems" data-reference-type="ref" data-reference="ah23b-lem:systems">24.2.1</a>(i). From Chapter <a href="20261231T204000--independent-copies-at-a-place__workbook.html#chap" data-reference-type="ref" data-reference="ah24-chap">ART 25</a>: Theorem <a href="20261231T204000--independent-copies-at-a-place__workbook.html#thm:V" data-reference-type="ref" data-reference="ah24-thm:V">25.1.1</a> and Problem <a href="20261231T204000--independent-copies-at-a-place__workbook.html#pr:gamma" data-reference-type="ref" data-reference="ah24-pr:gamma">25.1.3</a>; mixed sums (Definition <a href="20261231T204000--independent-copies-at-a-place__workbook.html#def:mixed" data-reference-type="ref" data-reference="ah24-def:mixed">25.1.1</a>); <span class="math inline">\(\Upsilon\)</span>, <span class="math inline">\(\mathrm{top}\)</span>, <span class="math inline">\((m&#39;,r)\)</span>-admissible moduli, <span class="math inline">\(X\bmod p^{r}\)</span> and locality (Definition <a href="20261231T204000--independent-copies-at-a-place__workbook.html#def:local" data-reference-type="ref" data-reference="ah24-def:local">25.2.1</a>); Lemma <a href="20261231T204000--independent-copies-at-a-place__workbook.html#lem:lift" data-reference-type="ref" data-reference="ah24-lem:lift">25.2.1</a>; (I3) and (I4) of Proposition <a href="20261231T204000--independent-copies-at-a-place__workbook.html#prop:independent" data-reference-type="ref" data-reference="ah24-prop:independent">25.3.1</a>; and Problem <a href="20261231T204000--independent-copies-at-a-place__workbook.html#pr:proxy" data-reference-type="ref" data-reference="ah24-pr:proxy">25.3.8</a>. From Chapter <a href="20261231T205000--shifting-a-label-by-a-multiple-of-p__workbook.html#chap" data-reference-type="ref" data-reference="ah25-chap">ART 26</a>: Lemma <a href="20261231T205000--shifting-a-label-by-a-multiple-of-p__workbook.html#lem:sizes" data-reference-type="ref" data-reference="ah25-lem:sizes">26.1.1</a>. From Chapter <a href="20261231T210000--locality-modulo-a-power-of-p__workbook.html#chap" data-reference-type="ref" data-reference="ah26-chap">ART 28</a>: sheared residues (Section <a href="20261231T210000--locality-modulo-a-power-of-p__workbook.html#sec:Z" data-reference-type="ref" data-reference="ah26-sec:Z">28.1</a>); (Loc) of Theorem <a href="20261231T210000--locality-modulo-a-power-of-p__workbook.html#thm:loc" data-reference-type="ref" data-reference="ah26-thm:loc">28.2.3</a>; Corollary <a href="20261231T210000--locality-modulo-a-power-of-p__workbook.html#cor:Z-dominated" data-reference-type="ref" data-reference="ah26-cor:Z-dominated">28.2.4</a>. From Chapter <a href="20261231T210500--additivity-over-chains-and-the-local-upper-bound__workbook.html#chap" data-reference-type="ref" data-reference="ah26b-chap">ART 29</a>: the local upper bound, Lemma <a href="20261231T210500--additivity-over-chains-and-the-local-upper-bound__workbook.html#lem:local-upper" data-reference-type="ref" data-reference="ah26b-lem:local-upper">29.2.1</a>. From Chapter <a href="20261231T213000--exchanging-a-staircase-for-a-system-one-shifted-copy__workbook.html#chap" data-reference-type="ref" data-reference="ah29-chap">ART 33</a>: data for the exchange (Definition <a href="20261231T213000--exchanging-a-staircase-for-a-system-one-shifted-copy__workbook.html#def:Ex-data" data-reference-type="ref" data-reference="ah29-def:Ex-data">33.1.1</a>) and configurations of copies (Definition <a href="20261231T213000--exchanging-a-staircase-for-a-system-one-shifted-copy__workbook.html#def:copies" data-reference-type="ref" data-reference="ah29-def:copies">33.3.1</a>), with Problems <a href="20261231T213000--exchanging-a-staircase-for-a-system-one-shifted-copy__workbook.html#pr:terminal" data-reference-type="ref" data-reference="ah29-pr:terminal">33.1.1</a> and <a href="20261231T213000--exchanging-a-staircase-for-a-system-one-shifted-copy__workbook.html#pr:configuration" data-reference-type="ref" data-reference="ah29-pr:configuration">33.3.1</a>, Lemma <a href="20261231T213000--exchanging-a-staircase-for-a-system-one-shifted-copy__workbook.html#lem:all-terminals" data-reference-type="ref" data-reference="ah29-lem:all-terminals">33.2.1</a> and Corollary <a href="20261231T213000--exchanging-a-staircase-for-a-system-one-shifted-copy__workbook.html#cor:average" data-reference-type="ref" data-reference="ah29-cor:average">33.4.1</a>.</p>
+<p>Throughout, <span class="math inline">\(x\)</span> is sufficiently large, a setting is given, and <span class="math inline">\(\lambda\in\Sigma\)</span> is a residue map over the prime <span class="math inline">\(p\)</span>, with its grid <span class="math inline">\((\beta,N_1,m_1,K_1)\)</span> and the number <span class="math inline">\(\mathsf{Z}\)</span>. We write <span class="math inline">\(\mathsf{b}\)</span>, <span class="math inline">\(e\)</span>, <span class="math inline">\(\operatorname{vol}\)</span> and <span class="math inline">\(\operatorname{red}\)</span> for <span class="math inline">\(\mathsf{b}_{\lambda}\)</span>, <span class="math inline">\(e_{\lambda}\)</span>, <span class="math inline">\(\operatorname{vol}_{\lambda}\)</span> and <span class="math inline">\(\operatorname{red}_{\lambda}\)</span>, and <span class="math inline">\(\alpha:=\alpha_{\lambda}=\beta\mathsf{Z}\)</span>; <span class="math inline">\(\gamma\)</span> is the number of Theorem <a href="20261231T204000--independent-copies-at-a-place__workbook.html#thm:V" data-reference-type="ref" data-reference="ah24-thm:V">25.1.1</a>; and <span class="math inline">\(X_{\lambda}^{0}:=\{\xi\in X_{\lambda}:\operatorname{vol}(\xi)=0\}\)</span>. We use <span class="math inline">\(\mathsf{Z}\ge100\)</span> (Problem <a href="20261231T202000--when-the-test-is-additive__workbook.html#pr:beta-setting" data-reference-type="ref" data-reference="ah22-pr:beta-setting">22.3.4</a>), the relations <span class="math inline">\(dK_1\le\mathsf{Z}^{2}\)</span> and <span class="math inline">\(32d\le\theta&#39;\Upsilon\)</span> of Lemma <a href="20261231T205000--shifting-a-label-by-a-multiple-of-p__workbook.html#lem:sizes" data-reference-type="ref" data-reference="ah25-lem:sizes">26.1.1</a>, and that for every integer <span class="math inline">\(j\)</span>, for all sufficiently large <span class="math inline">\(k_1\)</span>, <span class="math inline">\(\mathsf{Z}^{j}\le U&#39;\)</span>, <span class="math inline">\(\varsigma&#39;U&#39;^{2}\le\mathsf{Z}^{-j}\)</span>, <span class="math inline">\(\gamma\le\mathsf{Z}^{-j}\)</span> and <span class="math inline">\(\beta\ge\mathsf{Z}^{j}\)</span> (Problems <a href="20261231T204000--independent-copies-at-a-place__workbook.html#pr:gamma" data-reference-type="ref" data-reference="ah24-pr:gamma">25.1.3</a> and <a href="20261231T202000--when-the-test-is-additive__workbook.html#pr:beta-setting" data-reference-type="ref" data-reference="ah22-pr:beta-setting">22.3.4</a>).</p>
+<p>Data for the exchange, configurations of <span class="math inline">\(\mathsf{M}\)</span> copies and their notation are those of Definitions <a href="20261231T213000--exchanging-a-staircase-for-a-system-one-shifted-copy__workbook.html#def:Ex-data" data-reference-type="ref" data-reference="ah29-def:Ex-data">33.1.1</a> and <a href="20261231T213000--exchanging-a-staircase-for-a-system-one-shifted-copy__workbook.html#def:copies" data-reference-type="ref" data-reference="ah29-def:copies">33.3.1</a>. The following theorem is the target of Chapter <a href="20261231T213000--exchanging-a-staircase-for-a-system-one-shifted-copy__workbook.html#chap" data-reference-type="ref" data-reference="ah29-chap">ART 33</a> and of this chapter.</p>
+<div id="thm:Ex" class="theorem" data-tex-kind="theorem" data-tex-number="34.0.1"><a class="stable-tag" href="../tag/E7BB.html" title="Stable tag: cite as Tag E7BB">Tag E7BB</a>
+<p><strong>Theorem 34.0.1</strong> (Ex). <em>For every integer <span class="math inline">\(k\ge0\)</span>, for all sufficiently large <span class="math inline">\(k_1\)</span>, all data for the exchange satisfy <span class="math display">\[\mathsf{b}\bigl(y_0,e(\Lambda_{\vartheta}(X))\bigr)
+    -N_1^{-1/2}\lVert y_0\rVert\,\lVert\Lambda_{\vartheta}(X)\rVert
+    -\varepsilon_k\le\mathsf{b}\bigl(y_0,e(\alpha\mathcal{R}(\mathsf{v}_V)(q,X))\bigr).\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-many">Problem 34.5.2</a>; <a href="20261231T200000--midpoints-and-label-points__workbook.html">Chapter ART 20</a>; <a href="20261231T213000--exchanging-a-staircase-for-a-system-one-shifted-copy__workbook.html">Chapter ART 33</a>; <a href="20261231T215000--slopes-from-a-chain__workbook.html">Chapter ART 35</a>: <a href="20261231T215000--slopes-from-a-chain__workbook.html#pr:back-index">Problem 35.5.1</a>, <a href="20261231T215000--slopes-from-a-chain__workbook.html#pr:back-terminals">Problem 35.5.2</a></div><!-- used-in:end -->
+</div>
+<p>Chapter <a href="20261231T213000--exchanging-a-staircase-for-a-system-one-shifted-copy__workbook.html#chap" data-reference-type="ref" data-reference="ah29-chap">ART 33</a> reduced Theorem <a href="#thm:Ex" data-reference-type="ref" data-reference="thm:Ex">34.0.1</a> to the test of a point <span class="math inline">\(\mathsf{Y}\)</span> at a barycenter <span class="math inline">\(\bar{\xi}\)</span> of <span class="math inline">\(\mathsf{M}\)</span> test points <span class="math inline">\(\xi_j\)</span>, which differ only in a copy <span class="math inline">\(c_j\)</span> of the system of <span class="math inline">\(\mathsf{c}\)</span>. This chapter shows that the copies are nearly orthogonal after reduction, so that <span class="math inline">\(\bar{\xi}\)</span> is close to <span class="math inline">\(e(\alpha u_{V})\)</span>, the test point without them; and that the summand <span class="math inline">\(C_{\mathsf{y}}\)</span> of <span class="math inline">\(\mathsf{Y}\)</span> can then be removed.</p>
+<p>We use two results of Chapter <a href="20261231T213000--exchanging-a-staircase-for-a-system-one-shifted-copy__workbook.html#chap" data-reference-type="ref" data-reference="ah29-chap">ART 33</a>: for all integers <span class="math inline">\(\kappa,k\ge0\)</span>, for all sufficiently large <span class="math inline">\(k_1\)</span>, all data for the exchange and every configuration of <span class="math inline">\(\mathsf{M}\le\mathsf{Z}^{\kappa}\)</span> copies satisfy <span id="eq:step23"></span><span id="eq:step1" class="math display">\[\begin{gather}
+  \mathsf{b}\bigl(y_0,e(\Lambda_{\vartheta}(X))\bigr)
+  -N_1^{-1/2}\lVert y_0\rVert\,\lVert\Lambda_{\vartheta}(X)\rVert
+  -\lVert y_0\rVert\varepsilon_k\le\mathsf{b}\bigl(y_0,e(u_{\mathrm{all}})\bigr),\label{eq:step1}\tag{34.0.1}\\
+  \mathsf{b}\bigl(y_0,e(u_{\mathrm{all}})\bigr)+\alpha\lVert C_{\mathsf{y}}\rVert^{2}-\varepsilon_k
+  \le\mathsf{b}(\mathsf{Y},\bar{\xi}),\qquad
+  \operatorname{dist}(\bar{\xi},\ast)\le\alpha\mathsf{Z}^{\kappa+2}\label{eq:step23}\tag{34.0.2}
+\end{gather}\]</span> (Lemma <a href="20261231T213000--exchanging-a-staircase-for-a-system-one-shifted-copy__workbook.html#lem:all-terminals" data-reference-type="ref" data-reference="ah29-lem:all-terminals">33.2.1</a> and Corollary <a href="20261231T213000--exchanging-a-staircase-for-a-system-one-shifted-copy__workbook.html#cor:average" data-reference-type="ref" data-reference="ah29-cor:average">33.4.1</a>).</p>
+<p>We write <span class="math inline">\(\phi:=f\mathbf{1}_{(\tau,i)}+r\mathbf{1}_V\)</span>, so that <span class="math inline">\(\mathsf{s}=a^{\phi}\)</span>, and <span class="math inline">\(\phi&#39;\)</span> for the bin depth equal to <span class="math inline">\(r\)</span> at every terminal position other than <span class="math inline">\(V\)</span> and to <span class="math inline">\(0\)</span> elsewhere. The values <span class="math inline">\(\vartheta_l/\alpha\)</span> lie in <span class="math inline">\([0,1]\)</span>, so <span class="math inline">\(\mathsf{c}\le a^{\phi&#39;}\)</span>. By (M1), <span class="math inline">\(\bar{c}=C_{(1/\mathsf{M},\dots,1/\mathsf{M})}\)</span>. Points of <span class="math inline">\(\mathcal{F}_w\)</span> obtained from values of <span class="math inline">\(\mathcal{R}\)</span> at uniform labels by dilations and <span class="math inline">\(\boxplus\)</span> are centered of mean zero, by Problem <a href="20261231T203000--one-family-of-systems__workbook.html#pr:R-properties" data-reference-type="ref" data-reference="ah23-pr:R-properties">23.2.2</a>, (C3), (C7) and (Q2); if <span class="math inline">\(\mathsf{M}\le\mathsf{Z}^{\kappa}\)</span>, the points <span class="math inline">\(y_0\)</span>, <span class="math inline">\(C_{\mathsf{y}}\)</span>, <span class="math inline">\(\mathsf{Y}\)</span>, <span class="math inline">\(\mathsf{S}_{\mathrm{c}}\)</span>, <span class="math inline">\(u_{V}\)</span>, <span class="math inline">\(C_{\mathbf{s}}\)</span>, <span class="math inline">\(u_{V}\boxplus c_j\)</span> and <span class="math inline">\(u_{V}\boxplus\bar{c}\)</span> have norm at most <span class="math inline">\(\mathsf{Z}^{\kappa+2}\)</span>, by (C1), (C2) and Lemma <a href="20261231T203500--norms-pairings-and-changes-of-label__workbook.html#lem:systems" data-reference-type="ref" data-reference="ah23b-lem:systems">24.2.1</a>(i).</p>
+<h1 id="sec:labels">§34.1. Labels for the copies <a class="stable-tag" href="../tag/E7BC.html" title="Stable tag: cite as Tag E7BC">Tag E7BC</a></h1>
+<p>The copies <span class="math inline">\(c_j\)</span> sit at the labels <span class="math inline">\(X^{(j)}\)</span>, which share <span class="math inline">\(X\)</span>; so neither (I3) and (I4) of Proposition <a href="20261231T204000--independent-copies-at-a-place__workbook.html#prop:independent" data-reference-type="ref" data-reference="ah24-prop:independent">25.3.1</a> nor Corollary <a href="20261231T210000--locality-modulo-a-power-of-p__workbook.html#cor:Z-dominated" data-reference-type="ref" data-reference="ah26-cor:Z-dominated">28.2.4</a> applies to them directly. Are there labels with the residues of the <span class="math inline">\(X^{(j)}\)</span> modulo <span class="math inline">\(p^{2r}\)</span>, outside a small event, that are jointly uniform with the other labels of the configuration, or with each other? Residues of a uniform label need not be uniform (Example <a href="20261231T204000--independent-copies-at-a-place__workbook.html#eg:residue" data-reference-type="ref" data-reference="ah24-eg:residue">25.2.1</a>), so they are first replaced by uniform labels.</p>
+<p>Write <span class="math inline">\(X_0:=X\)</span>, a label in <span class="math inline">\((\mathbb{Z}/q)^{d}\)</span>; the labels <span class="math inline">\(X_1,\dots,X_{\mathsf{M}}\)</span> are in <span class="math inline">\((\mathbb{Z}/N_{\mathrm{c}})^{d}\)</span>. Lemma <a href="20261231T204000--independent-copies-at-a-place__workbook.html#lem:lift" data-reference-type="ref" data-reference="ah24-lem:lift">25.2.1</a>(iii) replaces a residue modulo <span class="math inline">\(p^{2r}\)</span> of one label by a uniform label, jointly uniform with any given label that is jointly uniform with the first.</p>
+<div id="pr:proxy" class="problem" data-tex-kind="problem" data-tex-number="34.1.1" data-progress-ids="[&quot;E7BD&quot;,&quot;20261231T214000--averaging-the-copies__workbook.tex#pr:proxy&quot;]"><a class="stable-tag" href="../tag/E7BD.html" title="Stable tag: cite as Tag E7BD">Tag E7BD</a>
+<p><strong>Problem 34.1.1</strong>. </p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> Show that there are labels <span class="math inline">\(U_0,\dots,U_{\mathsf{M}}\)</span> and <span class="math inline">\(E_0,\dots,E_{\mathsf{M}}\)</span> in <span class="math inline">\((\mathbb{Z}/p^{2r})^{d}\)</span> such that <span class="math inline">\(X_0,\dots,X_{\mathsf{M}},U_0,\dots,U_{\mathsf{M}}\)</span> are jointly uniform, <span class="math inline">\(E_0,\dots,E_{\mathsf{M}}\)</span> are jointly uniform, <span class="math inline">\(E_i\)</span> is a function of <span class="math inline">\((X_i,U_i)\)</span>, and <span class="math inline">\(\Pr(E_i\ne X_i\bmod p^{2r})\le d/\Upsilon^{2}\)</span> <span class="math inline">\((0\le i\le\mathsf{M})\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> Let <span class="math inline">\(1\le j\le\mathsf{M}\)</span> and <span class="math inline">\(\widehat{E}_j:=(X\bmod p^{2r})+E_j\)</span>. Show that <span class="math inline">\(\widehat{E}_j\)</span> and the label <span class="math inline">\((X,(X_i)_{i\ne j})\)</span> are jointly uniform, and that <span class="math inline">\(\Pr(\widehat{E}_j\ne X^{(j)}\bmod p^{2r})\le d/\Upsilon^{2}+d/(2\Upsilon)
+    \le\theta&#39;/32\)</span>.</p></li>
+</ol>
+</div>
+<div id="pr:sheared-labels" class="problem" data-tex-kind="problem" data-tex-number="34.1.2" data-progress-ids="[&quot;E7BE&quot;,&quot;20261231T214000--averaging-the-copies__workbook.tex#pr:sheared-labels&quot;]"><a class="stable-tag" href="../tag/E7BE.html" title="Stable tag: cite as Tag E7BE">Tag E7BE</a>
+<p><strong>Problem 34.1.2</strong>. </p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> Show that there are jointly uniform labels <span class="math inline">\(Z_0,\dots,Z_{\mathsf{M}}\)</span> in <span class="math inline">\((\mathbb{Z}/\mathrm{top})^{d}\)</span> with <span class="math inline">\(Z_i\bmod p^{2r}=E_i\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> Put <span class="math inline">\(W_0:=Z_0\)</span> and <span class="math inline">\(W_j:=Z_0+Z_j\)</span> <span class="math inline">\((1\le j\le\mathsf{M})\)</span>. Show that <span class="math inline">\(W_0,\dots,W_{\mathsf{M}}\)</span> are jointly uniform, that <span class="math inline">\(\Pr\bigl(W_i\bmod p^{2r}\ne(X\bmod p^{2r})^{\mathrm{sh}}_i\bigr)
+    \le\theta&#39;/16\)</span> for the sheared residues of <span class="math inline">\((X_i)_{0\le i\le\mathsf{M}}\)</span> with distinguished index <span class="math inline">\(0\)</span>, and that <span class="math inline">\(\Pr(W_j\bmod p^{2r}\ne X^{(j)}\bmod p^{2r})\le\theta&#39;/16\)</span> for <span class="math inline">\(j\ge1\)</span>.</p></li>
+</ol>
+</div>
+<p>Problems <a href="#pr:proxy" data-reference-type="ref" data-reference="pr:proxy">34.1.1</a> and <a href="#pr:sheared-labels" data-reference-type="ref" data-reference="pr:sheared-labels">34.1.2</a> give the following.</p>
+<div id="lem:labels" class="lemma" data-tex-kind="lemma" data-tex-number="34.1.1"><a class="stable-tag" href="../tag/E7BF.html" title="Stable tag: cite as Tag E7BF">Tag E7BF</a>
+<p><strong>Lemma 34.1.1</strong>. <em>For all sufficiently large <span class="math inline">\(k_1\)</span>, every configuration has labels <span class="math inline">\(\widehat{E}_j\)</span> in <span class="math inline">\((\mathbb{Z}/p^{2r})^{d}\)</span> <span class="math inline">\((1\le j\le\mathsf{M})\)</span> and <span class="math inline">\(W_0,\dots,W_{\mathsf{M}}\)</span> in <span class="math inline">\((\mathbb{Z}/\mathrm{top})^{d}\)</span> such that</em></p>
+<ol>
+<li><p><em>(i) <span class="math inline">\(\widehat{E}_j\)</span> and <span class="math inline">\((X,(X_i)_{i\ne j})\)</span> are jointly uniform, and <span class="math inline">\(\Pr(\widehat{E}_j\ne X^{(j)}\bmod p^{2r})\le\theta&#39;/32\)</span>;</em></p></li>
+<li><p><em>(ii) <span class="math inline">\(W_0,\dots,W_{\mathsf{M}}\)</span> are jointly uniform, <span class="math inline">\(\Pr\bigl(W_i\bmod p^{2r}\ne(X\bmod p^{2r})^{\mathrm{sh}}_i\bigr)
+    \le\theta&#39;/16\)</span> for <span class="math inline">\(0\le i\le\mathsf{M}\)</span>, and <span class="math inline">\(\Pr(W_j\bmod p^{2r}\ne X^{(j)}\bmod p^{2r})\le\theta&#39;/16\)</span> for <span class="math inline">\(1\le j\le\mathsf{M}\)</span>.</em></p></li>
+</ol>
+</div>
+<h1 id="sec:copies">§34.2. The copies after reduction <a class="stable-tag" href="../tag/E7BG.html" title="Stable tag: cite as Tag E7BG">Tag E7BG</a></h1>
+<p>Before reduction, two copies have pairing at least <span class="math inline">\(-\varsigma&#39;U&#39;^{2}\)</span> by (N3). How small is their pairing after reduction, how far is <span class="math inline">\(\operatorname{red}\)</span> from additive on the sums <span class="math inline">\(C_{\mathbf{s}}\)</span>, and is <span class="math inline">\(\operatorname{red}u_{V}\)</span> nearly orthogonal to them? In this section <span class="math inline">\(\kappa,k\ge0\)</span> are integers, <span class="math inline">\(\mathsf{M}\le\mathsf{Z}^{\kappa}\)</span>, <span class="math inline">\(1\le j\le\mathsf{M}\)</span>, and <span class="math inline">\(\widehat{E}_j\)</span> and <span class="math inline">\(W_0,\dots,W_{\mathsf{M}}\)</span> are as in Lemma <a href="#lem:labels" data-reference-type="ref" data-reference="lem:labels">34.1.1</a>.</p>
+<div id="pr:copies-orthogonal" class="problem" data-tex-kind="problem" data-tex-number="34.2.1" data-progress-ids="[&quot;E7BH&quot;,&quot;20261231T214000--averaging-the-copies__workbook.tex#pr:copies-orthogonal&quot;]"><a class="stable-tag" href="../tag/E7BH.html" title="Stable tag: cite as Tag E7BH">Tag E7BH</a>
+<p><strong>Problem 34.2.1</strong>. Let <span class="math inline">\(\mathbf{s}\in[0,1]^{\mathsf{M}}\)</span> with <span class="math inline">\(s_j=0\)</span>. Show that <span class="math inline">\(C_{\mathbf{s}}\)</span> is a mixed sum of size <span class="math inline">\(\kappa\)</span> fixed by <span class="math inline">\((X,(X_i)_{i\ne j})\)</span>, and that for all sufficiently large <span class="math inline">\(k_1\)</span> <span class="math display">\[\langle\operatorname{red}c_j,\operatorname{red}C_{\mathbf{s}}\rangle\le\mathsf{Z}^{-k},\qquad
+    \langle c_j,C_{\mathbf{s}}\rangle\ge-\mathsf{Z}^{-k}.\]</span></p>
+</div>
+<div id="pr:copy-norms" class="problem" data-tex-kind="problem" data-tex-number="34.2.2" data-progress-ids="[&quot;E7BJ&quot;,&quot;20261231T214000--averaging-the-copies__workbook.tex#pr:copy-norms&quot;]"><a class="stable-tag" href="../tag/E7BJ.html" title="Stable tag: cite as Tag E7BJ">Tag E7BJ</a>
+<p><strong>Problem 34.2.2</strong>. </p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> Show that <span class="math inline">\(\lVert c_i\rVert=v_{\mathrm{c}}\)</span> for <span class="math inline">\(1\le i\le\mathsf{M}\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> Let <span class="math inline">\(\mathbf{s},\mathbf{s}&#39;\in[0,1]^{\mathsf{M}}\)</span>. Show that for all sufficiently large <span class="math inline">\(k_1\)</span> <span class="math display">\[\lVert C_{\mathbf{s}}\rVert^{2}\le\Bigl(\sum_is_i^{2}\Bigr)v_{\mathrm{c}}^{2}+\mathsf{Z}^{-k},
+      \qquad
+      \langle C_{\mathbf{s}},C_{\mathbf{s}&#39;}\rangle\ge\Bigl(\sum_is_is&#39;_i\Bigr)v_{\mathrm{c}}^{2}-\mathsf{Z}^{-k}.\]</span></p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iii)</span> Deduce that <span class="math inline">\(\operatorname{dist}(c_j,\bar{c})^{2}\le\varrho_{\mathrm{c}}+\mathsf{Z}^{-k}\)</span> and <span class="math inline">\(\lVert\bar{c}\rVert^{2}\le v_{\mathrm{c}}^{2}/\mathsf{M}+\mathsf{Z}^{-k}\)</span>.</p></li>
+</ol>
+</div>
+<div id="pr:copy-reduced" class="problem" data-tex-kind="problem" data-tex-number="34.2.3" data-progress-ids="[&quot;E7BK&quot;,&quot;20261231T214000--averaging-the-copies__workbook.tex#pr:copy-reduced&quot;]"><a class="stable-tag" href="../tag/E7BK.html" title="Stable tag: cite as Tag E7BK">Tag E7BK</a>
+<p><strong>Problem 34.2.3</strong>. Let <span class="math inline">\(C&#39;\)</span> be <span class="math inline">\(C_{\mathbf{s}}\)</span> for <span class="math inline">\(s_j=0\)</span> and <span class="math inline">\(s_i=1\)</span> <span class="math inline">\((i\ne j)\)</span>. Show that <span class="math inline">\(\operatorname{dist}(C,c_j\boxplus C&#39;)^{2}\le8\mathsf{Z}^{-k}\)</span> and <span class="math inline">\(\langle\operatorname{red}C,\operatorname{red}c_j\rangle\le v_{\mathrm{c}}^{2}+\mathsf{Z}^{-k}\)</span> for all sufficiently large <span class="math inline">\(k_1\)</span>.</p>
+</div>
+<div id="pr:tilt" class="problem" data-tex-kind="problem" data-tex-number="34.2.4" data-progress-ids="[&quot;E7BL&quot;,&quot;20261231T214000--averaging-the-copies__workbook.tex#pr:tilt&quot;]"><a class="stable-tag" href="../tag/E7BL.html" title="Stable tag: cite as Tag E7BL">Tag E7BL</a>
+<p><strong>Problem 34.2.4</strong>. Let <span class="math inline">\(1\le t\le\mathsf{Z}^{\kappa}\)</span>, and let <span class="math inline">\(\mathbf{s}(t)\)</span> have entries <span class="math inline">\(1\)</span> at <span class="math inline">\(j\)</span> and <span class="math inline">\(1/(1+t)\)</span> elsewhere. Show that for all sufficiently large <span class="math inline">\(k_1\)</span> <span class="math display">\[\operatorname{dist}\bigl(\operatorname{red}C\boxplus t\operatorname{red}c_j,\ (1+t)\operatorname{red}C_{\mathbf{s}(t)}\bigr)
+    \le\mathsf{Z}^{-k}.\]</span> In <span class="math inline">\(\mathbb{R}^{3}\)</span> with <span class="math inline">\(\boxplus\)</span> the sum and <span class="math inline">\(c_i=e_i\)</span>, check that <span class="math inline">\(C\boxplus2c_1=3C_{\mathbf{s}(2)}=(3,1,1)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#lem:copies">Lemma 34.2.1</a></div><!-- used-in:end -->
+</div>
+<div id="pr:superadditive" class="problem" data-tex-kind="problem" data-tex-number="34.2.5" data-progress-ids="[&quot;E7BM&quot;,&quot;20261231T214000--averaging-the-copies__workbook.tex#pr:superadditive&quot;]"><a class="stable-tag" href="../tag/E7BM.html" title="Stable tag: cite as Tag E7BM">Tag E7BM</a>
+<p><strong>Problem 34.2.5</strong>. Show that for all sufficiently large <span class="math inline">\(k_1\)</span> <span class="math inline">\(\sum_{i=1}^{\mathsf{M}}\mathsf{b}(c_i,\xi)\le\mathsf{b}(C,\xi)+\varepsilon_k\)</span> for every <span class="math inline">\(\xi\in X_{\lambda}\)</span> with <span class="math inline">\(\operatorname{dist}(\xi,\ast)\le\alpha\mathsf{Z}^{\kappa+2}\)</span>.</p>
+</div>
+<p>The pairings with <span class="math inline">\(\operatorname{red}u_{V}\)</span> go through Theorem <a href="20261231T210000--locality-modulo-a-power-of-p__workbook.html#thm:Z" data-reference-type="ref" data-reference="ah26-thm:Z">28.1.1</a>, in the form of Corollary <a href="20261231T210000--locality-modulo-a-power-of-p__workbook.html#cor:Z-dominated" data-reference-type="ref" data-reference="ah26-cor:Z-dominated">28.2.4</a>, which needs jointly uniform labels. The labels <span class="math inline">\(W_j\)</span> supply them after reduction.</p>
+<div id="pr:copies-to-labels" class="problem" data-tex-kind="problem" data-tex-number="34.2.6" data-progress-ids="[&quot;E7BN&quot;,&quot;20261231T214000--averaging-the-copies__workbook.tex#pr:copies-to-labels&quot;]"><a class="stable-tag" href="../tag/E7BN.html" title="Stable tag: cite as Tag E7BN">Tag E7BN</a>
+<p><strong>Problem 34.2.6</strong>. Let <span class="math inline">\(\mathbf{s}\in[0,1]^{\mathsf{M}}\)</span>. Show that for all sufficiently large <span class="math inline">\(k_1\)</span> <span class="math display">\[\operatorname{dist}\Bigl(\operatorname{red}C_{\mathbf{s}},\
+    \operatorname{red}{\mathop{\boxplus}}_{i=1}^{\mathsf{M}}\mathcal{R}(s_i\mathsf{c})(\mathrm{top},W_i)\Bigr)\le\mathsf{Z}^{-k}.\]</span></p>
+</div>
+<div id="pr:p-orthogonal" class="problem" data-tex-kind="problem" data-tex-number="34.2.7" data-progress-ids="[&quot;E7BP&quot;,&quot;20261231T214000--averaging-the-copies__workbook.tex#pr:p-orthogonal&quot;]"><a class="stable-tag" href="../tag/E7BP.html" title="Stable tag: cite as Tag E7BP">Tag E7BP</a>
+<p><strong>Problem 34.2.7</strong>. </p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> Show that <span class="math inline">\(\phi\)</span> and <span class="math inline">\(\phi&#39;\)</span> have disjoint terminals, that their chain depths are at most <span class="math inline">\(2r\)</span>, and that <span class="math inline">\(\lvert\phi\rvert+\lvert\phi&#39;\rvert\le\mathsf{Z}^{3}\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> Let <span class="math inline">\(\mathsf{a}_0,\mathsf{a}_1\le\mathsf{s}\)</span> be families of prescriptions of capacity <span class="math inline">\(m&#39;\)</span> with values in <span class="math inline">\([0,1]\)</span>, and <span class="math inline">\(\mathbf{s}\in[0,1]^{\mathsf{M}}\)</span>. Show that for all sufficiently large <span class="math inline">\(k_1\)</span> <span class="math display">\[\Bigl\langle\operatorname{red}\Bigl(\mathcal{R}(\mathsf{a}_0)(q,X)\boxplus
+      {\mathop{\boxplus}}_{i=1}^{\mathsf{M}}\mathcal{R}(\mathsf{a}_1)(N_{\mathrm{c}},X_i)\Bigr),\
+      \operatorname{red}C_{\mathbf{s}}\Bigr\rangle\le\mathsf{Z}^{-k}.\]</span></p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#lem:copies">Lemma 34.2.1</a></div><!-- used-in:end -->
+</div>
+<p>Problems <a href="#pr:copies-orthogonal" data-reference-type="ref" data-reference="pr:copies-orthogonal">34.2.1</a>–<a href="#pr:p-orthogonal" data-reference-type="ref" data-reference="pr:p-orthogonal">34.2.7</a> give the following.</p>
+<div id="lem:copies" class="lemma" data-tex-kind="lemma" data-tex-number="34.2.1"><a class="stable-tag" href="../tag/E7BQ.html" title="Stable tag: cite as Tag E7BQ">Tag E7BQ</a>
+<p><strong>Lemma 34.2.1</strong>. <em>For all integers <span class="math inline">\(\kappa,k\ge0\)</span>, for all sufficiently large <span class="math inline">\(k_1\)</span>, every configuration with <span class="math inline">\(\mathsf{M}\le\mathsf{Z}^{\kappa}\)</span> satisfies, for <span class="math inline">\(1\le j\le\mathsf{M}\)</span> and <span class="math inline">\(1\le t\le\mathsf{Z}^{\kappa}\)</span>:</em></p>
+<ol>
+<li><p><em>(i) <span class="math inline">\(\operatorname{dist}(c_j,\bar{c})^{2}\le\varrho_{\mathrm{c}}+\mathsf{Z}^{-k}\)</span>, <span class="math inline">\(\lVert\bar{c}\rVert^{2}\le v_{\mathrm{c}}^{2}/\mathsf{M}+\mathsf{Z}^{-k}\)</span> and <span class="math inline">\(\langle\operatorname{red}C,\operatorname{red}c_j\rangle\le v_{\mathrm{c}}^{2}+\mathsf{Z}^{-k}\)</span>;</em></p></li>
+<li><p><em>(ii) <span class="math inline">\(\operatorname{dist}(\operatorname{red}C\boxplus t\operatorname{red}c_j,(1+t)\operatorname{red}C_{\mathbf{s}(t)})\le\mathsf{Z}^{-k}\)</span>, with <span class="math inline">\(\mathbf{s}(t)\)</span> as in Problem <a href="#pr:tilt" data-reference-type="ref" data-reference="pr:tilt">34.2.4</a>;</em></p></li>
+<li><p><em>(iii) <span class="math inline">\(\sum_i\mathsf{b}(c_i,\xi)\le\mathsf{b}(C,\xi)+\varepsilon_k\)</span> if <span class="math inline">\(\operatorname{dist}(\xi,\ast)\le\alpha\mathsf{Z}^{\kappa+2}\)</span>;</em></p></li>
+<li><p><em>(iv) the inequality of Problem <a href="#pr:p-orthogonal" data-reference-type="ref" data-reference="pr:p-orthogonal">34.2.7</a>(ii), for all <span class="math inline">\(\mathsf{a}_0,\mathsf{a}_1\le\mathsf{s}\)</span> and <span class="math inline">\(\mathbf{s}\in[0,1]^{\mathsf{M}}\)</span>.</em></p></li>
+</ol>
+</div>
+<h1 id="sec:barycenter">§34.3. The barycenter <a class="stable-tag" href="../tag/E7BR.html" title="Stable tag: cite as Tag E7BR">Tag E7BR</a></h1>
+<p>By <a href="#eq:step23" data-reference-type="eqref" data-reference="eq:step23">(34.0.2)</a>, the test of <span class="math inline">\(\mathsf{Y}\)</span> at <span class="math inline">\(\bar{\xi}\)</span> dominates the test of <span class="math inline">\(y_0\)</span> at all terminal positions. How far is <span class="math inline">\(\bar{\xi}\)</span> from <span class="math inline">\(\xi&#39;\)</span>, and <span class="math inline">\(\xi&#39;\)</span> from <span class="math inline">\(e(\alpha u_{V})\)</span>? For the first, an inequality valid in every metric space bounds the distance from a barycenter to a point near all the <span class="math inline">\(\xi_j\)</span>, given functions <span class="math inline">\(f_j\)</span> that are large at <span class="math inline">\(\xi_j\)</span> and small on average at the barycenter.</p>
+<div id="pr:bary-lemma" class="problem" data-tex-kind="problem" data-tex-number="34.3.1" data-progress-ids="[&quot;E7BS&quot;,&quot;20261231T214000--averaging-the-copies__workbook.tex#pr:bary-lemma&quot;]"><a class="stable-tag" href="../tag/E7BS.html" title="Stable tag: cite as Tag E7BS">Tag E7BS</a>
+<p><strong>Problem 34.3.1</strong>. Let <span class="math inline">\(\mathcal{Y}\)</span> be a metric space, <span class="math inline">\(\mathsf{M}\ge1\)</span>, and <span class="math inline">\(\zeta_1,\dots,\zeta_{\mathsf{M}},\zeta&#39;,\bar{\zeta}\in\mathcal{Y}\)</span> with <span class="math inline">\(\operatorname{dist}(\zeta&#39;,\bar{\zeta})^{2}+\mathsf{M}^{-1}\sum_j\operatorname{dist}(\bar{\zeta},\zeta_j)^{2}
+  \le\mathsf{M}^{-1}\sum_j\operatorname{dist}(\zeta&#39;,\zeta_j)^{2}\)</span>. Let <span class="math inline">\(f_j\colon\mathcal{Y}\to\mathbb{R}\)</span>, <span class="math inline">\(\rho\ge0\)</span>, <span class="math inline">\(\delta&gt;0\)</span>, <span class="math inline">\(\epsilon\ge0\)</span> and <span class="math inline">\(A\ge0\)</span> satisfy, with <span class="math inline">\(\ell:=\sqrt{\rho+\delta}\)</span>, for every <span class="math inline">\(j\)</span>: <span class="math inline">\(\lvert f_j(\bar{\zeta})-f_j(\zeta_j)\rvert\le
+  \ell\operatorname{dist}(\bar{\zeta},\zeta_j)\)</span>, <span class="math inline">\(A\rho-\epsilon\le f_j(\zeta_j)\)</span> and <span class="math inline">\(\operatorname{dist}(\zeta&#39;,\zeta_j)\le A\ell\)</span>; and <span class="math inline">\(\sum_j f_j(\bar{\zeta})\le\mathsf{M}\epsilon\)</span>.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> Show that <span class="math inline">\(\operatorname{dist}(\bar{\zeta},\zeta&#39;)^{2}\le3A^{2}\delta+4A\epsilon\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> In <span class="math inline">\(\mathbb{R}^{4}\)</span> let <span class="math inline">\(\mathsf{M}=4\)</span>, <span class="math inline">\(A=2\)</span>, <span class="math inline">\(\zeta_j=2e_j\)</span>, <span class="math inline">\(\zeta&#39;=\bar{\zeta}=(\frac12,\frac12,\frac12,\frac12)\)</span>, <span class="math inline">\(f_j(z):=\langle e_j-\frac14(1,1,1,1),z\rangle\)</span>, <span class="math inline">\(\rho=\frac34\)</span> and <span class="math inline">\(\epsilon=0\)</span>. Check that the hypotheses hold for every <span class="math inline">\(\delta&gt;0\)</span>, with <span class="math inline">\(f_j(\zeta_j)=\frac32=A\rho\)</span> and <span class="math inline">\(\operatorname{dist}(\zeta&#39;,\zeta_j)=\sqrt3=A\sqrt{\rho}\)</span>.</p></li>
+</ol>
+</div>
+<div id="pr:own-copy" class="problem" data-tex-kind="problem" data-tex-number="34.3.2" data-progress-ids="[&quot;E7BT&quot;,&quot;20261231T214000--averaging-the-copies__workbook.tex#pr:own-copy&quot;]"><a class="stable-tag" href="../tag/E7BT.html" title="Stable tag: cite as Tag E7BT">Tag E7BT</a>
+<p><strong>Problem 34.3.2</strong>. Let <span class="math inline">\(\mathsf{M}\le\mathsf{Z}^{\kappa}\)</span> and <span class="math inline">\(1\le j\le\mathsf{M}\)</span>. Show that for all sufficiently large <span class="math inline">\(k_1\)</span> <span class="math display">\[\alpha\varrho_{\mathrm{c}}-\varepsilon_k\le\mathsf{b}(c_j,\xi_j)-\mathsf{b}(\bar{c},\xi_j).\]</span></p>
+</div>
+<div id="pr:average" class="problem" data-tex-kind="problem" data-tex-number="34.3.3" data-progress-ids="[&quot;E7BU&quot;,&quot;20261231T214000--averaging-the-copies__workbook.tex#pr:average&quot;]"><a class="stable-tag" href="../tag/E7BU.html" title="Stable tag: cite as Tag E7BU">Tag E7BU</a>
+<p><strong>Problem 34.3.3</strong>. Let <span class="math inline">\(\mathsf{M}\le\mathsf{Z}^{\kappa}\)</span>.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> Show that <span class="math inline">\(\operatorname{dist}(\bar{\xi},\xi&#39;)\le\varepsilon_k\)</span> for all sufficiently large <span class="math inline">\(k_1\)</span>; check that <span class="math inline">\(3\mathsf{Z}^{-1}+4\mathsf{Z}^{-2}\le1\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> Suppose moreover that <span class="math inline">\(\mathsf{M}\ge\mathsf{Z}^{2k+20}\)</span>. Show that <span class="math inline">\(\operatorname{dist}(\xi&#39;,e(\alpha u_{V}))\le\alpha\lVert\bar{c}\rVert\le2\varepsilon_{k+8}\)</span> for all sufficiently large <span class="math inline">\(k_1\)</span>. For <span class="math inline">\(\mathsf{Z}=100\)</span> and <span class="math inline">\(k=1\)</span> the bound <span class="math inline">\(\lVert\bar{c}\rVert^{2}\le2\mathsf{Z}^{-(2k+18)}\)</span> reads <span class="math inline">\(\lVert\bar{c}\rVert^{2}\le2\cdot10^{-40}\)</span>, with <span class="math inline">\(\mathsf{M}\ge10^{44}\)</span>.</p></li>
+</ol>
+</div>
+<p>Problems <a href="#pr:bary-lemma" data-reference-type="ref" data-reference="pr:bary-lemma">34.3.1</a>–<a href="#pr:average" data-reference-type="ref" data-reference="pr:average">34.3.3</a> give the following.</p>
+<div id="prop:average" class="proposition" data-tex-kind="proposition" data-tex-number="34.3.1"><a class="stable-tag" href="../tag/E7BV.html" title="Stable tag: cite as Tag E7BV">Tag E7BV</a>
+<p><strong>Proposition 34.3.1</strong>. <em>For all integers <span class="math inline">\(\kappa,k\ge0\)</span>, for all sufficiently large <span class="math inline">\(k_1\)</span>, every configuration with <span class="math inline">\(\mathsf{M}\le\mathsf{Z}^{\kappa}\)</span> satisfies <span class="math inline">\(\operatorname{dist}(\bar{\xi},\xi&#39;)\le\varepsilon_k\)</span>; if moreover <span class="math inline">\(\mathsf{M}\ge\mathsf{Z}^{2k+20}\)</span>, then <span class="math inline">\(\operatorname{dist}(\xi&#39;,e(\alpha u_{V}))\le2\varepsilon_{k+8}\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:Ex">Problem 34.4.5</a>, <a href="#pr:back-average">Problem 34.5.1</a>, <a href="#pr:back-many">Problem 34.5.2</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:remove">§34.4. Removing the copies of <span class="math inline">\(y_0\)</span> <a class="stable-tag" href="../tag/E7BW.html" title="Stable tag: cite as Tag E7BW">Tag E7BW</a></h1>
+<p>The left side of <a href="#eq:step23" data-reference-type="eqref" data-reference="eq:step23">(34.0.2)</a> carries the term <span class="math inline">\(\alpha\lVert C_{\mathsf{y}}\rVert^{2}\)</span>, and its right side tests <span class="math inline">\(\mathsf{Y}\)</span>, not <span class="math inline">\(y_0\)</span>. At the test points <span class="math inline">\(e(\alpha u_{V})\)</span> and <span class="math inline">\(\xi&#39;\)</span>, how much of the test of <span class="math inline">\(\mathsf{Y}\)</span> is due to <span class="math inline">\(C_{\mathsf{y}}\)</span>? In this section <span class="math inline">\(\kappa,k\ge0\)</span> are integers and <span class="math inline">\(\mathsf{M}\le\mathsf{Z}^{\kappa}\)</span>.</p>
+<div id="pr:subtract" class="problem" data-tex-kind="problem" data-tex-number="34.4.1" data-progress-ids="[&quot;E7BX&quot;,&quot;20261231T214000--averaging-the-copies__workbook.tex#pr:subtract&quot;]"><a class="stable-tag" href="../tag/E7BX.html" title="Stable tag: cite as Tag E7BX">Tag E7BX</a>
+<p><strong>Problem 34.4.1</strong>. Show that <span class="math display">\[\mathsf{b}(\mathsf{Y},e(\alpha u_{V}))-\mathsf{b}(C_{\mathsf{y}},e(\alpha u_{V}))\le
+    \mathsf{b}\bigl(y_0,e(\alpha\mathcal{R}(\mathsf{v}_V)(q,X))\bigr)+\alpha\gamma,\]</span> and that <span class="math inline">\(\alpha\gamma\le\varepsilon_k\)</span> for all sufficiently large <span class="math inline">\(k_1\)</span>.</p>
+</div>
+<div id="pr:local-pair" class="problem" data-tex-kind="problem" data-tex-number="34.4.2" data-progress-ids="[&quot;E7BY&quot;,&quot;20261231T214000--averaging-the-copies__workbook.tex#pr:local-pair&quot;]"><a class="stable-tag" href="../tag/E7BY.html" title="Stable tag: cite as Tag E7BY">Tag E7BY</a>
+<p><strong>Problem 34.4.2</strong>. Show that for all sufficiently large <span class="math inline">\(k_1\)</span> <span class="math display">\[\langle\operatorname{red}u_{V},\operatorname{red}C_{\mathsf{y}}\rangle\le\lVert C_{\mathsf{y}}\rVert^{2}+\mathsf{Z}^{-k},
+    \qquad
+    \lVert C_{\mathsf{y}}\rVert^{2}\le\langle u_{V},C_{\mathsf{y}}\rangle+\mathsf{Z}^{-k},\]</span> and deduce that <span class="math inline">\(\operatorname{Exc}(C_{\mathsf{y}},u_{V})\le2\mathsf{Z}^{-k}\)</span>.</p>
+</div>
+<div id="pr:copies-pair" class="problem" data-tex-kind="problem" data-tex-number="34.4.3" data-progress-ids="[&quot;E7BZ&quot;,&quot;20261231T214000--averaging-the-copies__workbook.tex#pr:copies-pair&quot;]"><a class="stable-tag" href="../tag/E7BZ.html" title="Stable tag: cite as Tag E7BZ">Tag E7BZ</a>
+<p><strong>Problem 34.4.3</strong>. Let <span class="math inline">\(1\le t\le\mathsf{Z}^{\kappa}\)</span>, and put <span class="math inline">\(\mathsf{a}_t:=\frac1{1+t}\mathsf{y}+\frac{t}{1+t}\mathsf{s}\)</span> and <span class="math display">\[P_t:=\mathcal{R}\bigl(\tfrac{t}{1+t}\mathsf{v}_V\bigr)(q,X)\boxplus
+    {\mathop{\boxplus}}_{i=1}^{\mathsf{M}}\mathcal{R}(\mathsf{a}_t)(N_{\mathrm{c}},X_i).\]</span></p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> Show that <span class="math inline">\(\mathsf{a}_t\)</span> is a family of prescriptions of capacity <span class="math inline">\(m&#39;\)</span> with values in <span class="math inline">\([0,1]\)</span>, and <span class="math inline">\(\mathsf{a}_t\le\mathsf{s}\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> Show that <span class="math inline">\(\operatorname{dist}\bigl(\frac1{1+t}C_{\mathsf{y}}\boxplus\frac{t}{1+t}u_{V},\ P_t\bigr)
+    \le3(\mathsf{M}+1)\varsigma&#39;U&#39;^{2}\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iii)</span> Deduce that <span class="math inline">\(\operatorname{dist}(\operatorname{red}C_{\mathsf{y}}\boxplus t\operatorname{red}u_{V},\ (1+t)\operatorname{red}P_t)\le\mathsf{Z}^{-k}\)</span> for all sufficiently large <span class="math inline">\(k_1\)</span>.</p></li>
+</ol>
+</div>
+<div id="pr:copies-up" class="problem" data-tex-kind="problem" data-tex-number="34.4.4" data-progress-ids="[&quot;E7C2&quot;,&quot;20261231T214000--averaging-the-copies__workbook.tex#pr:copies-up&quot;]"><a class="stable-tag" href="../tag/E7C2.html" title="Stable tag: cite as Tag E7C2">Tag E7C2</a>
+<p><strong>Problem 34.4.4</strong>. Show that <span class="math inline">\(\mathsf{b}(C_{\mathsf{y}},\xi&#39;)\le\alpha\lVert C_{\mathsf{y}}\rVert^{2}+\varepsilon_k\)</span> for all sufficiently large <span class="math inline">\(k_1\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:subtract" data-reference-type="ref" data-reference="pr:subtract">34.4.1</a>–<a href="#pr:copies-up" data-reference-type="ref" data-reference="pr:copies-up">34.4.4</a> give the following.</p>
+<div id="lem:remove" class="lemma" data-tex-kind="lemma" data-tex-number="34.4.1"><a class="stable-tag" href="../tag/E7C3.html" title="Stable tag: cite as Tag E7C3">Tag E7C3</a>
+<p><strong>Lemma 34.4.1</strong>. <em>For all integers <span class="math inline">\(\kappa,k\ge0\)</span>, for all sufficiently large <span class="math inline">\(k_1\)</span>, every configuration with <span class="math inline">\(\mathsf{M}\le\mathsf{Z}^{\kappa}\)</span> satisfies <span class="math display">\[\begin{gather*}
+    \mathsf{b}(\mathsf{Y},e(\alpha u_{V}))-\mathsf{b}(C_{\mathsf{y}},e(\alpha u_{V}))\le
+    \mathsf{b}\bigl(y_0,e(\alpha\mathcal{R}(\mathsf{v}_V)(q,X))\bigr)+\varepsilon_k,\\
+    \mathsf{b}(C_{\mathsf{y}},\xi&#39;)\le\alpha\lVert C_{\mathsf{y}}\rVert^{2}+\varepsilon_k .
+\end{gather*}\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:Ex">Problem 34.4.5</a></div><!-- used-in:end -->
+</div>
+<div id="pr:Ex" class="problem" data-tex-kind="problem" data-tex-number="34.4.5" data-progress-ids="[&quot;E7C4&quot;,&quot;20261231T214000--averaging-the-copies__workbook.tex#pr:Ex&quot;]"><a class="stable-tag" href="../tag/E7C4.html" title="Stable tag: cite as Tag E7C4">Tag E7C4</a>
+<p><strong>Problem 34.4.5</strong>. Let <span class="math inline">\(k\ge0\)</span> and <span class="math inline">\(\mathsf{M}:=\lceil\mathsf{Z}^{2k+20}\rceil\)</span>. Chain <a href="#eq:step1" data-reference-type="eqref" data-reference="eq:step1">(34.0.1)</a>, <a href="#eq:step23" data-reference-type="eqref" data-reference="eq:step23">(34.0.2)</a> and Lemma <a href="#lem:remove" data-reference-type="ref" data-reference="lem:remove">34.4.1</a> with <span class="math inline">\(k+3\)</span> in place of <span class="math inline">\(k\)</span>; Proposition <a href="#prop:average" data-reference-type="ref" data-reference="prop:average">34.3.1</a>, with <span class="math inline">\(3k+26\)</span> in place of <span class="math inline">\(k\)</span> in its first inequality; all with <span class="math inline">\(\kappa=2k+21\)</span>; and the second and fourth inequalities of (b2), to show that <span class="math display">\[\begin{multline*}
+    \mathsf{b}\bigl(y_0,e(\Lambda_{\vartheta}(X))\bigr)
+    -N_1^{-1/2}\lVert y_0\rVert\lVert\Lambda_{\vartheta}(X)\rVert
+    -\varepsilon_k\bigl(3\mathsf{Z}^{-3}+\mathsf{Z}^{-2}+\mathsf{Z}^{-2k-25}+2\mathsf{Z}^{-7}+\mathsf{Z}^{-4}\bigr)\\
+    \le\mathsf{b}\bigl(y_0,e(\alpha\mathcal{R}(\mathsf{v}_V)(q,X))\bigr)
+\end{multline*}\]</span> for all sufficiently large <span class="math inline">\(k_1\)</span>. At <span class="math inline">\(\mathsf{Z}=100\)</span> the bracket is <span class="math inline">\(1.03\cdot10^{-4}\le1\)</span>.</p>
+</div>
+<p>Problem <a href="#pr:Ex" data-reference-type="ref" data-reference="pr:Ex">34.4.5</a> proves Theorem <a href="#thm:Ex" data-reference-type="ref" data-reference="thm:Ex">34.0.1</a>.</p>
+<div id="lean:Ex" class="leanremark" data-tex-kind="leanremark" data-tex-number="34.4">
+<p><em>In the Lean formalization 1</em>. In <code>project-zeros/src/P</code> <span class="citation" data-cites="AAC Dev">[<a href="#ref-AAC">AAC</a>; <a href="#ref-Dev">Dev</a>]</span>, Theorem <a href="#thm:Ex" data-reference-type="ref" data-reference="thm:Ex">34.0.1</a> is <code>M29141.lean:17 v940478</code>, and Problem <a href="#pr:Ex" data-reference-type="ref" data-reference="pr:Ex">34.4.5</a> is <code>M43525.lean:30 w530938</code>, for configurations with <span class="math inline">\(\mathsf{Z}^{2k+20}\le\mathsf{M}\le\mathsf{Z}^{2k+21}\)</span>; the configuration is the structure <code>M85473.lean:31 w958371</code>, with the copies <span class="math inline">\(c_j\)</span>, <span class="math inline">\(C_{\mathbf{s}}\)</span> at <code>M14356.lean:60 w351293</code>.</p>
+<p><span id="lean:labels" data-label="lean:labels"></span> Problem <a href="#pr:proxy" data-reference-type="ref" data-reference="pr:proxy">34.1.1</a>(i) applies <code>M32236.lean:28 w645899</code> and <code>:128 w095266</code>, the uniform residue of Lemma <a href="20261231T204000--independent-copies-at-a-place__workbook.html#lem:lift" data-reference-type="ref" data-reference="ah24-lem:lift">25.2.1</a>(iii); part (ii) is <code>M81318.lean:266 w048108</code> with the bound for the wrap <code>:287 w753741</code>, used at <code>M79479.lean:22 w452350</code>; Problem <a href="#pr:sheared-labels" data-reference-type="ref" data-reference="pr:sheared-labels">34.1.2</a> is <code>M15341.lean:34 w975569.top</code>, which states the last bound with <span class="math inline">\(\theta&#39;/8\)</span>.</p>
+<p><span id="lean:copies" data-label="lean:copies"></span> Problem <a href="#pr:copies-orthogonal" data-reference-type="ref" data-reference="pr:copies-orthogonal">34.2.1</a> is <code>M12002.lean:19 w814698</code>; Problem <a href="#pr:copy-norms" data-reference-type="ref" data-reference="pr:copy-norms">34.2.2</a> is <code>M03310.lean:63 w463646</code>, <code>:119 w375888</code> and <code>M87742.lean:134 w012767</code>, <code>:162 w383319</code>; Problem <a href="#pr:copy-reduced" data-reference-type="ref" data-reference="pr:copy-reduced">34.2.3</a> is <code>M22799.lean:78 w069971</code>; Problem <a href="#pr:tilt" data-reference-type="ref" data-reference="pr:tilt">34.2.4</a> is <code>M22799.lean:164 w976389</code>; Problem <a href="#pr:superadditive" data-reference-type="ref" data-reference="pr:superadditive">34.2.5</a> is <code>M87742.lean:83 w598261</code>; Problem <a href="#pr:copies-to-labels" data-reference-type="ref" data-reference="pr:copies-to-labels">34.2.6</a> is <code>M81920.lean:48 w975569.w305471</code>, with <code>M03310.lean:160 w921954</code>; Problem <a href="#pr:p-orthogonal" data-reference-type="ref" data-reference="pr:p-orthogonal">34.2.7</a>(ii) is <code>M94472.lean:32 w456024</code>.</p>
+<p><span id="lean:barycenter" data-label="lean:barycenter"></span> Problem <a href="#pr:bary-lemma" data-reference-type="ref" data-reference="pr:bary-lemma">34.3.1</a>(i) is <code>M13972.lean:31 w371931</code>, from <code>M79399.lean:52 w513491</code>; Problem <a href="#pr:own-copy" data-reference-type="ref" data-reference="pr:own-copy">34.3.2</a> is <code>M52477.lean:101 w851419</code>; Proposition <a href="#prop:average" data-reference-type="ref" data-reference="prop:average">34.3.1</a> is <code>M79283.lean:58 w785591</code> and <code>M61578.lean:27 w536411</code>.</p>
+<p><span id="lean:remove" data-label="lean:remove"></span> Problem <a href="#pr:subtract" data-reference-type="ref" data-reference="pr:subtract">34.4.1</a> is <code>M25634.lean:125 w801637</code>; Problem <a href="#pr:local-pair" data-reference-type="ref" data-reference="pr:local-pair">34.4.2</a> is <code>M17759.lean:75 w915326</code>; Problem <a href="#pr:copies-pair" data-reference-type="ref" data-reference="pr:copies-pair">34.4.3</a> is <code>M99065.lean:129 w635189</code>, which compares the two sums by a bound for sums of termwise close points, <code>M73301.lean:62 w554884</code>, in place of (<span class="math inline">\(\Lambda5\)</span>); Problem <a href="#pr:copies-up" data-reference-type="ref" data-reference="pr:copies-up">34.4.4</a> is <code>M52477.lean:239 w052802</code>.</p>
+</div>
+<h1 id="sec:back">§34.5. Looking back <a class="stable-tag" href="../tag/E7C5.html" title="Stable tag: cite as Tag E7C5">Tag E7C5</a></h1>
+<p>Recall Lemma <a href="#lem:labels" data-reference-type="ref" data-reference="lem:labels">34.1.1</a>, Lemma <a href="#lem:copies" data-reference-type="ref" data-reference="lem:copies">34.2.1</a>, Proposition <a href="#prop:average" data-reference-type="ref" data-reference="prop:average">34.3.1</a>, Lemma <a href="#lem:remove" data-reference-type="ref" data-reference="lem:remove">34.4.1</a> and Theorem <a href="#thm:Ex" data-reference-type="ref" data-reference="thm:Ex">34.0.1</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-average" class="problem" data-tex-kind="problem" data-tex-number="34.5.1" data-progress-ids="[&quot;E7C6&quot;,&quot;20261231T214000--averaging-the-copies__workbook.tex#pr:back-average&quot;]" data-progress-review=""><a class="stable-tag" href="../tag/E7C6.html" title="Stable tag: cite as Tag E7C6">Tag E7C6</a>
+<p><strong>Problem 34.5.1</strong>. <em>Reconstruct.</em> Outline the proof of Proposition <a href="#prop:average" data-reference-type="ref" data-reference="prop:average">34.3.1</a> from three inputs: the variance inequality of barycenters (Lemma <a href="20261231T201000--reducing-a-filtration-at-a-residue-map__workbook.html#lem:barycenters" data-reference-type="ref" data-reference="ah21-lem:barycenters">21.4.1</a>), the near orthogonality after reduction of a local system to whatever is fixed by a label independent of its residue ((I3) of Proposition <a href="20261231T204000--independent-copies-at-a-place__workbook.html#prop:independent" data-reference-type="ref" data-reference="ah24-prop:independent">25.3.1</a>), and the cone lemma (Lemma <a href="20261231T202000--when-the-test-is-additive__workbook.html#lem:pairings" data-reference-type="ref" data-reference="ah22-lem:pairings">22.4.1</a>(ii)). Say where the number <span class="math inline">\(\alpha\varrho_{\mathrm{c}}\)</span> comes from. You may look up the definition of the configuration.</p>
+</div>
+<div id="pr:back-many" class="problem" data-tex-kind="problem" data-tex-number="34.5.2" data-progress-ids="[&quot;E7C7&quot;,&quot;20261231T214000--averaging-the-copies__workbook.tex#pr:back-many&quot;]" data-progress-review=""><a class="stable-tag" href="../tag/E7C7.html" title="Stable tag: cite as Tag E7C7">Tag E7C7</a>
+<p><strong>Problem 34.5.2</strong>. <em>Why this way?</em> Show that for <span class="math inline">\(\mathsf{M}=1\)</span> the first inequality of Proposition <a href="#prop:average" data-reference-type="ref" data-reference="prop:average">34.3.1</a> holds with <span class="math inline">\(\bar{\xi}=\xi&#39;\)</span>, and that the bound <span class="math inline">\(\alpha\lVert\bar{c}\rVert\)</span> for <span class="math inline">\(\operatorname{dist}(\xi&#39;,e(\alpha u_{V}))\)</span> is then <span class="math inline">\(\alpha v_{\mathrm{c}}\)</span>. Which inequality in the proof of Theorem <a href="#thm:Ex" data-reference-type="ref" data-reference="thm:Ex">34.0.1</a> needs <span class="math inline">\(\mathsf{M}\ge\mathsf{Z}^{2k+20}\)</span>?</p>
+</div>
+<div id="pr:back-independent" class="problem" data-tex-kind="problem" data-tex-number="34.5.3" data-progress-ids="[&quot;E7C8&quot;,&quot;20261231T214000--averaging-the-copies__workbook.tex#pr:back-independent&quot;]" data-progress-review=""><a class="stable-tag" href="../tag/E7C8.html" title="Stable tag: cite as Tag E7C8">Tag E7C8</a>
+<p><strong>Problem 34.5.3</strong>. <em>Vary it.</em> Replace <span class="math inline">\(X^{(j)}\)</span> in the definition of <span class="math inline">\(c_j\)</span> by labels <span class="math inline">\(X&#39;_j\)</span> in <span class="math inline">\((\mathbb{Z}/q)^{d}\)</span> such that <span class="math inline">\(X,X_1,\dots,X_{\mathsf{M}},X&#39;_1,\dots,X&#39;_{\mathsf{M}}\)</span> are jointly uniform. Which problems of Section <a href="#sec:labels" data-reference-type="ref" data-reference="sec:labels">34.1</a> become unnecessary? Which hypothesis of (N6) of Proposition <a href="20261231T203500--norms-pairings-and-changes-of-label__workbook.html#prop:N" data-reference-type="ref" data-reference="ah23b-prop:N">24.1.1</a>, used in Chapter <a href="20261231T213000--exchanging-a-staircase-for-a-system-one-shifted-copy__workbook.html#chap" data-reference-type="ref" data-reference="ah29-chap">ART 33</a> to move <span class="math inline">\(y_0\)</span> and <span class="math inline">\(\mathcal{R}(\mathsf{v}_V)(q,X)\)</span> between the labels <span class="math inline">\(X^{(j)}\)</span> and <span class="math inline">\(X\)</span>, then fails?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="seclabels">§<a href="#sec:labels" data-reference-type="ref" data-reference="sec:labels">34.1</a></h2>
+<dl>
+<dt><a href="#pr:proxy" data-reference-type="ref" data-reference="pr:proxy">34.1.1</a></dt>
+<dd>
+<p>(i) Lemma <a href="20261231T204000--independent-copies-at-a-place__workbook.html#lem:lift" data-reference-type="ref" data-reference="ah24-lem:lift">25.2.1</a>(iii) for <span class="math inline">\(i=0,\dots,\mathsf{M}\)</span> in turn, applied to <span class="math inline">\(X_i\)</span> with <span class="math inline">\(T\)</span> the label formed by the <span class="math inline">\(X_{i&#39;}\)</span> <span class="math inline">\((i&#39;\ne i)\)</span> and the <span class="math inline">\(U_{i&#39;}\)</span> <span class="math inline">\((i&#39;&lt;i)\)</span>; then <span class="math inline">\(p^{2r}\Upsilon^{4}\le q\)</span> and <span class="math inline">\(N_{\mathrm{c}}\ge q/\Upsilon-1\)</span>. (ii) For fixed <span class="math inline">\((X,(X_i)_{i\ne j})\)</span>, <span class="math inline">\(\widehat{E}_j\)</span> is a translate of <span class="math inline">\(E_j\)</span>; then Problem <a href="20261231T204000--independent-copies-at-a-place__workbook.html#pr:proxy" data-reference-type="ref" data-reference="ah24-pr:proxy">25.3.8</a> with <span class="math inline">\((X^{-},Y,Z_0)=(X,X_j,U_j)\)</span>, <span class="math inline">\(N_{\mathrm{c}}\le q/\Upsilon\)</span> (Problem <a href="20261231T213000--exchanging-a-staircase-for-a-system-one-shifted-copy__workbook.html#pr:configuration" data-reference-type="ref" data-reference="ah29-pr:configuration">33.3.1</a>(i)), and <span class="math inline">\(32d\le\theta&#39;\Upsilon\)</span>.</p>
+</dd>
+<dt><a href="#pr:sheared-labels" data-reference-type="ref" data-reference="pr:sheared-labels">34.1.2</a></dt>
+<dd>
+<p>(i) Lemma <a href="20261231T204000--independent-copies-at-a-place__workbook.html#lem:lift" data-reference-type="ref" data-reference="ah24-lem:lift">25.2.1</a>(ii) with a constant label <span class="math inline">\(W\)</span>; <span class="math inline">\(2r\le\lceil\mathsf{Z}^{5}\rceil\)</span>. (ii) The map <span class="math inline">\(z\mapsto(z_0,z_0+z_1,\dots,z_0+z_{\mathsf{M}})\)</span> is a bijection, and reduction modulo <span class="math inline">\(p^{2r}\)</span> is additive since <span class="math inline">\(p^{2r}\mid\mathrm{top}\)</span>. Compare <span class="math inline">\(W_j\bmod p^{2r}=E_0+E_j\)</span> with <span class="math inline">\(\widehat{E}_j\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="seccopies">§<a href="#sec:copies" data-reference-type="ref" data-reference="sec:copies">34.2</a></h2>
+<dl>
+<dt><a href="#pr:copies-orthogonal" data-reference-type="ref" data-reference="pr:copies-orthogonal">34.2.1</a></dt>
+<dd>
+<p>Each <span class="math inline">\(X^{(i)}\)</span> with <span class="math inline">\(i\ne j\)</span> is a function of <span class="math inline">\((X,(X_i)_{i\ne j})\)</span>; Problem <a href="20261231T200000--midpoints-and-label-points__workbook.html#pr:fixed" data-reference-type="ref" data-reference="ah20-pr:fixed">20.4.1</a>. For the reduced pairing, (I3) with one system, the label <span class="math inline">\(X^{(j)}\)</span>, <span class="math inline">\(2r\)</span> in place of <span class="math inline">\(r\)</span>, <span class="math inline">\(\widehat{E}_j\)</span> and the locality of <span class="math inline">\(\mathsf{c}\)</span> (Problem <a href="20261231T213000--exchanging-a-staircase-for-a-system-one-shifted-copy__workbook.html#pr:terminal" data-reference-type="ref" data-reference="ah29-pr:terminal">33.1.1</a>(ii)). For the other, (M2), (Q2) and (N3) term by term.</p>
+</dd>
+<dt><a href="#pr:copy-norms" data-reference-type="ref" data-reference="pr:copy-norms">34.2.2</a></dt>
+<dd>
+<p>(i) (<span class="math inline">\(\Lambda0\)</span>), Problem <a href="20261231T203000--one-family-of-systems__workbook.html#pr:R-properties" data-reference-type="ref" data-reference="ah23-pr:R-properties">23.2.2</a> and (C6). (ii) Add one copy at a time: (Q1), (Q2), then (R1) and Problem <a href="#pr:copies-orthogonal" data-reference-type="ref" data-reference="pr:copies-orthogonal">34.2.1</a> for the cross term; for the pairing, (M2) and (N3). (iii) Expand the squared distance with <span class="math inline">\(c_j=C_{\mathbf{s}}\)</span> for <span class="math inline">\(\mathbf{s}\)</span> the <span class="math inline">\(j\)</span>-th unit vector.</p>
+</dd>
+<dt><a href="#pr:copy-reduced" data-reference-type="ref" data-reference="pr:copy-reduced">34.2.3</a></dt>
+<dd>
+<p>Expand <span class="math inline">\(\operatorname{dist}(C,c_j\boxplus C&#39;)^{2}\)</span> by (Q1) and (M2), with Problems <a href="#pr:copy-norms" data-reference-type="ref" data-reference="pr:copy-norms">34.2.2</a> and <a href="#pr:copies-orthogonal" data-reference-type="ref" data-reference="pr:copies-orthogonal">34.2.1</a>. Then (R2), the identity <span class="math inline">\(\langle y,y\boxplus z\rangle=\lVert y\rVert^{2}+\langle y,z\rangle\)</span> of Lemma <a href="20261231T200000--midpoints-and-label-points__workbook.html#lem:M1" data-reference-type="ref" data-reference="ah20-lem:M1">20.2.1</a> in <span class="math inline">\(\overline{\mathcal{F}}_{\lambda}\)</span>, and (M3) as in Problem <a href="20261231T200000--midpoints-and-label-points__workbook.html#pr:M3" data-reference-type="ref" data-reference="ah20-pr:M3">20.2.2</a>.</p>
+</dd>
+<dt><a href="#pr:tilt" data-reference-type="ref" data-reference="pr:tilt">34.2.4</a></dt>
+<dd>
+<p>Before reduction, expand <span class="math inline">\(\operatorname{dist}(C\boxplus tc_j,(1+t)C_{\mathbf{s}(t)})^{2}\)</span> with Problems <a href="#pr:copy-norms" data-reference-type="ref" data-reference="pr:copy-norms">34.2.2</a> and <a href="#pr:copy-reduced" data-reference-type="ref" data-reference="pr:copy-reduced">34.2.3</a> and (R1); the main terms cancel. After reduction, (<span class="math inline">\(\rho1\)</span>) and (R2) with <span class="math inline">\(\operatorname{Exc}(C,c_j)\le2\mathsf{Z}^{-k&#39;}\)</span>.</p>
+</dd>
+<dt><a href="#pr:superadditive" data-reference-type="ref" data-reference="pr:superadditive">34.2.5</a></dt>
+<dd>
+<p>Add one copy at a time: <span class="math inline">\(\operatorname{Exc}(c_i,C_{\mathbf{s}})\le2\mathsf{Z}^{-k&#39;}\)</span> for <span class="math inline">\(\mathbf{s}\)</span> the indicator of <span class="math inline">\(\{i+1,\dots,\mathsf{M}\}\)</span>, by Problem <a href="#pr:copies-orthogonal" data-reference-type="ref" data-reference="pr:copies-orthogonal">34.2.1</a>; then (A0<span class="math inline">\(_1\)</span>) with <span class="math inline">\(\kappa+2\)</span> in place of <span class="math inline">\(\kappa\)</span>, and <span class="math inline">\(\mathsf{M}\varepsilon_{k+\kappa}\le\varepsilon_k\)</span>.</p>
+</dd>
+<dt><a href="#pr:copies-to-labels" data-reference-type="ref" data-reference="pr:copies-to-labels">34.2.6</a></dt>
+<dd>
+<p>Three distances: <span class="math inline">\(\operatorname{red}C_{\mathbf{s}}\)</span> to <span class="math inline">\(\boxplus_is_i\operatorname{red}c_i\)</span>, one copy at a time with (R2) and Problem <a href="#pr:copies-orthogonal" data-reference-type="ref" data-reference="pr:copies-orthogonal">34.2.1</a>; then term by term, locality of <span class="math inline">\(\mathsf{c}\)</span> between the moduli <span class="math inline">\(q\)</span> and <span class="math inline">\(\mathrm{top}\)</span> (Lemma <a href="20261231T204000--independent-copies-at-a-place__workbook.html#lem:lift" data-reference-type="ref" data-reference="ah24-lem:lift">25.2.1</a>(i) and Definition <a href="20261231T204000--independent-copies-at-a-place__workbook.html#def:local" data-reference-type="ref" data-reference="ah24-def:local">25.2.1</a>(iv)) and the first clause of (N2), with (<span class="math inline">\(\rho1\)</span>); then (I4) for the jointly uniform <span class="math inline">\(W_1,\dots,W_{\mathsf{M}}\)</span>. Sum with (C2).</p>
+</dd>
+<dt><a href="#pr:p-orthogonal" data-reference-type="ref" data-reference="pr:p-orthogonal">34.2.7</a></dt>
+<dd>
+<p>(i) There are <span class="math inline">\(dm_1\)</span> terminal positions, and <span class="math inline">\(m_1&lt;K_1\)</span>. (ii) Corollary <a href="20261231T210000--locality-modulo-a-power-of-p__workbook.html#cor:Z-dominated" data-reference-type="ref" data-reference="ah26-cor:Z-dominated">28.2.4</a> with index set <span class="math inline">\(\{0,\dots,\mathsf{M}\}\)</span>, <span class="math inline">\(r_0=2r\)</span>, the prescriptions <span class="math inline">\(\mathsf{a}_0,\mathsf{a}_1,\dots,\mathsf{a}_1\)</span> at <span class="math inline">\(X_0,\dots,X_{\mathsf{M}}\)</span> and <span class="math inline">\(0,s_1\mathsf{c},\dots,s_{\mathsf{M}}\mathsf{c}\)</span> at <span class="math inline">\(W_0,\dots,W_{\mathsf{M}}\)</span>; then Problem <a href="#pr:copies-to-labels" data-reference-type="ref" data-reference="pr:copies-to-labels">34.2.6</a> and (M3).</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secbarycenter">§<a href="#sec:barycenter" data-reference-type="ref" data-reference="sec:barycenter">34.3</a></h2>
+<dl>
+<dt><a href="#pr:bary-lemma" data-reference-type="ref" data-reference="pr:bary-lemma">34.3.1</a></dt>
+<dd>
+<p>(i) If <span class="math inline">\(2\epsilon\le A\rho\)</span>, sum the bounds <span class="math inline">\(A\rho-\epsilon-f_j(\bar{\zeta})\le
+  \ell\operatorname{dist}(\bar{\zeta},\zeta_j)\)</span>, apply the Cauchy–Schwarz inequality, and insert the result into the variance inequality; otherwise use the variance inequality alone.</p>
+</dd>
+<dt><a href="#pr:own-copy" data-reference-type="ref" data-reference="pr:own-copy">34.3.2</a></dt>
+<dd>
+<p>From below: (R3) and (M2) with (N3) term by term. From above: <span class="math inline">\(\mathsf{b}(\bar{c},\cdot)=\mathsf{M}^{-1}\mathsf{b}(C,\cdot)\)</span> by (b1), (R3), and the cone lemma with <span class="math inline">\(v=\operatorname{red}(u_{V}\boxplus c_j)\)</span>, <span class="math inline">\(v_0=\operatorname{red}u_{V}\)</span>, <span class="math inline">\(v_1=\operatorname{red}c_j\)</span>, <span class="math inline">\(\zeta=\operatorname{red}C\)</span> and <span class="math inline">\(t\)</span> a large power of <span class="math inline">\(\mathsf{Z}\)</span>, then Lemma <a href="#lem:copies" data-reference-type="ref" data-reference="lem:copies">34.2.1</a>(i); its last hypothesis by Lemma <a href="#lem:copies" data-reference-type="ref" data-reference="lem:copies">34.2.1</a>(ii), (iv) with <span class="math inline">\((\mathsf{a}_0,\mathsf{a}_1)=(\mathsf{v}_V,\mathsf{s})\)</span>, and (M3).</p>
+</dd>
+<dt><a href="#pr:average" data-reference-type="ref" data-reference="pr:average">34.3.3</a></dt>
+<dd>
+<p>(i) Problem <a href="#pr:bary-lemma" data-reference-type="ref" data-reference="pr:bary-lemma">34.3.1</a> with <span class="math inline">\(f_j:=\mathsf{b}(c_j,\cdot)-\mathsf{b}(\bar{c},\cdot)\)</span>, <span class="math inline">\(A=\alpha\)</span>, <span class="math inline">\(\rho=\varrho_{\mathrm{c}}\)</span>, <span class="math inline">\(\delta=\mathsf{Z}^{-(2k+3)}\)</span>, <span class="math inline">\(\epsilon=\varepsilon_{2k+3}\)</span>: <span class="math inline">\(\xi&#39;\in X_{\lambda}^{0}\)</span> by (P1); the fourth inequality of (b2), Lemma <a href="#lem:copies" data-reference-type="ref" data-reference="lem:copies">34.2.1</a>(iii) at <span class="math inline">\(\bar{\xi}\)</span> by <a href="#eq:step23" data-reference-type="eqref" data-reference="eq:step23">(34.0.2)</a>, Problem <a href="#pr:own-copy" data-reference-type="ref" data-reference="pr:own-copy">34.3.2</a>, and (P1), (C1), (C2). (ii) (P1), and Lemma <a href="#lem:copies" data-reference-type="ref" data-reference="lem:copies">34.2.1</a>(i) with <span class="math inline">\(2k+18\)</span> in place of <span class="math inline">\(k\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secremove">§<a href="#sec:remove" data-reference-type="ref" data-reference="sec:remove">34.4</a></h2>
+<dl>
+<dt><a href="#pr:subtract" data-reference-type="ref" data-reference="pr:subtract">34.4.1</a></dt>
+<dd>
+<p>(V5) with <span class="math inline">\(z=C_{\mathsf{y}}\)</span>, <span class="math inline">\(z&#39;=\mathsf{S}_{\mathrm{c}}\)</span> and <span class="math inline">\(T&#39;=(X_1,\dots,X_{\mathsf{M}})\)</span>.</p>
+</dd>
+<dt><a href="#pr:local-pair" data-reference-type="ref" data-reference="pr:local-pair">34.4.2</a></dt>
+<dd>
+<p>Lemma <a href="20261231T210500--additivity-over-chains-and-the-local-upper-bound__workbook.html#lem:local-upper" data-reference-type="ref" data-reference="ah26b-lem:local-upper">29.2.1</a> with index set <span class="math inline">\(\{0,\dots,\mathsf{M}\}\)</span>, the pairs <span class="math inline">\((\mathsf{v}_V,0)\)</span> at <span class="math inline">\(X\)</span> and <span class="math inline">\((\mathsf{s},\mathsf{y})\)</span> at each <span class="math inline">\(X_i\)</span>, and <span class="math inline">\(2r\)</span> in place of <span class="math inline">\(r\)</span>; then <span class="math inline">\(\lVert C_{\mathsf{y}}\rVert^{2}=\sum_i\lVert\mathcal{R}(\mathsf{y})(N_{\mathrm{c}},X_i)\rVert^{2}\)</span> by Problem <a href="20261231T203500--norms-pairings-and-changes-of-label__workbook.html#pr:independent-labels" data-reference-type="ref" data-reference="ah23b-pr:independent-labels">24.1.3</a>, and (N1) with <span class="math inline">\(\langle\mathsf{y},\mathsf{y}\rangle_1=\langle\mathsf{y},\mathsf{s}\rangle_1=\lvert\mathsf{y}\rvert_1\)</span> (Problem <a href="20261231T213000--exchanging-a-staircase-for-a-system-one-shifted-copy__workbook.html#pr:terminal" data-reference-type="ref" data-reference="ah29-pr:terminal">33.1.1</a>(i)). For the second, (M2), Lemma <a href="20261231T200000--midpoints-and-label-points__workbook.html#lem:independent" data-reference-type="ref" data-reference="ah20-lem:independent">20.4.3</a> and (N1).</p>
+</dd>
+<dt><a href="#pr:copies-pair" data-reference-type="ref" data-reference="pr:copies-pair">34.4.3</a></dt>
+<dd>
+<p>(i) The conditions of a prescription of capacity <span class="math inline">\(m&#39;\)</span> are preserved by convex combinations. (ii) Regroup <span class="math inline">\(\frac1{1+t}C_{\mathsf{y}}\boxplus\frac{t}{1+t}u_{V}\)</span> as a sum over <span class="math inline">\(\{0,\dots,\mathsf{M}\}\)</span> of sums of two points at one label by (<span class="math inline">\(\Lambda5\)</span>), (C7) and Problem <a href="20261231T200000--midpoints-and-label-points__workbook.html#pr:fixed" data-reference-type="ref" data-reference="ah20-pr:fixed">20.4.1</a>; then (C2) and (N2) term by term. (iii) (M1), (<span class="math inline">\(\rho1\)</span>), and (R2) with Problem <a href="#pr:local-pair" data-reference-type="ref" data-reference="pr:local-pair">34.4.2</a>.</p>
+</dd>
+<dt><a href="#pr:copies-up" data-reference-type="ref" data-reference="pr:copies-up">34.4.4</a></dt>
+<dd>
+<p>(R3), and the cone lemma with <span class="math inline">\(v=\operatorname{red}(u_{V}\boxplus\bar{c})\)</span>, <span class="math inline">\(v_0=\operatorname{red}\bar{c}\)</span>, <span class="math inline">\(v_1=\operatorname{red}u_{V}\)</span>, <span class="math inline">\(\zeta=\operatorname{red}C_{\mathsf{y}}\)</span>; its last hypothesis by Problem <a href="#pr:copies-pair" data-reference-type="ref" data-reference="pr:copies-pair">34.4.3</a> and Lemma <a href="#lem:copies" data-reference-type="ref" data-reference="lem:copies">34.2.1</a>(iv) with <span class="math inline">\((\mathsf{a}_0,\mathsf{a}_1)=(\frac{t}{1+t}\mathsf{v}_V,\mathsf{a}_t)\)</span> and <span class="math inline">\(s_i=1/\mathsf{M}\)</span>. Then Problem <a href="#pr:local-pair" data-reference-type="ref" data-reference="pr:local-pair">34.4.2</a>.</p>
+</dd>
+<dt><a href="#pr:Ex" data-reference-type="ref" data-reference="pr:Ex">34.4.5</a></dt>
+<dd>
+<p><span class="math inline">\(\lVert y_0\rVert\le\mathsf{Z}\)</span> and <span class="math inline">\(\lVert C_{\mathsf{y}}\rVert\le\mathsf{Z}^{2k+22}\)</span> by Lemma <a href="20261231T203500--norms-pairings-and-changes-of-label__workbook.html#lem:systems" data-reference-type="ref" data-reference="ah23b-lem:systems">24.2.1</a>(i), and <span class="math inline">\(\operatorname{dist}(\mathsf{Y},C_{\mathsf{y}})\le\lVert y_0\rVert\)</span> by (C2) and (M1); the terms <span class="math inline">\(\alpha\lVert C_{\mathsf{y}}\rVert^{2}\)</span> cancel.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">34.5</a></h2>
+<dl>
+<dt><a href="#pr:back-average" data-reference-type="ref" data-reference="pr:back-average">34.5.1</a></dt>
+<dd>
+<p>Each <span class="math inline">\(\xi_j\)</span> sees its own copy with value <span class="math inline">\(\alpha\varrho_{\mathrm{c}}\)</span> more than the average copy; the copies are orthogonal after reduction, so the sum of these excesses at the barycenter is small; the variance inequality converts this into a distance.</p>
+</dd>
+<dt><a href="#pr:back-many" data-reference-type="ref" data-reference="pr:back-many">34.5.2</a></dt>
+<dd>
+<p>A barycenter of one point is that point; the error <span class="math inline">\(\alpha\lVert\bar{c}\rVert\)</span> must be of size <span class="math inline">\(\varepsilon_{k}\)</span>.</p>
+</dd>
+<dt><a href="#pr:back-independent" data-reference-type="ref" data-reference="pr:back-independent">34.5.3</a></dt>
+<dd>
+<p>Joint uniformity replaces the proxies and the sheared labels; (N6) needs <span class="math inline">\(V_1(X^{(j)})=V_1(X)+V_1(X_j)\)</span> outside a small event.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-AAC">
+<p><span class="bib-label">[AAC]</span> L. Alpöge et al., <em>project-zeros</em>, Lean formalization, 12 December 2026, <a href="https://math.mit.edu/~drew/alpoge-anon-claude/" class="uri">https://math.mit.edu/~drew/alpoge-anon-claude/</a>.</p>
+</div>
+<div class="bib-entry" id="ref-Dev">
+<p><span class="bib-label">[Dev]</span> M. Devine, <em>project-zeros</em>, deobfuscated edition of the formalization, <a href="https://github.com/MichaelDevine/Alpoge-Anonymous-Claude" class="uri">https://github.com/MichaelDevine/Alpoge-Anonymous-Claude</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

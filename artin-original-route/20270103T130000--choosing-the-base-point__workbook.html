@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-Qgf5dZvrbJ5C1NOdsltqwkcPRexA1LDwOvHocNYW0ws=' 'sha256-Z5bsf4c0Q0e8nizc23/TudO69xytcgdON+NO/BXAYdw=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>ART 64. Choosing the base point</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"R":"\\mathbb{R}","W":"\\mathcal{W}","Fc":"\\mathcal{F}","E":"\\mathbb{E}","dist":"\\operatorname{dist}","vol":"\\operatorname{vol}","tb":"\\mathsf{b}","Rg":"\\operatorname{Rg}","Xadm":"X^{\\mathrm{adm}}","Yc":"\\mathcal{Y}","Qc":"\\mathcal{Q}","Zc":"\\mathcal{Z}","sn":"\\mathsf{n}","sH":"\\mathsf{H}","sK":"\\mathsf{K}","sX":"\\mathsf{X}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20270103T130000--choosing-the-base-point__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<meta name="workbook-chapter" content="ART 64">
+<meta name="tex-site:chapter" content="ART 64">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Warm-up","Artin Part *","ABC Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="../site-theme.css">
+</head>
+<body><p style="border:1px solid #c99;padding:.5em;margin:1em 0"><strong>Snapshot.</strong> The Artin sheets as they stood on 18 December 2026, before they were rebuilt around L. Sernau's rewriting of the Lean proof.  Not maintained.  The present sheets: <a href="../artin.html">Artin guide</a>.</p>
+    <div class="my-links-container">
+2026-12-17 21:25:30
+      <a href="../20270103T130000--choosing-the-base-point__workbook.tex" class="my-link">tex</a>
+      <a href="20270103T130000--choosing-the-base-point__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20270103T130000--choosing-the-base-point__workbook.tex" class="my-link">history</a>
+
+      <a href="../artin.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">ART 64. Choosing the base point <a class="stable-tag" href="../tag/E8CJ.html" title="Stable tag: cite as Tag E8CJ">Tag E8CJ</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:stationary" id="toc-sec:stationary">§64.1. Stationary base points</a></li>
+<li><a href="#sec:potential" id="toc-sec:potential">§64.2. A potential</a></li>
+<li><a href="#sec:increase" id="toc-sec:increase">§64.3. The increase of the potential</a></li>
+<li><a href="#sec:choice" id="toc-sec:choice">§64.4. The choice theorem</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§64.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secstationary" id="toc-secstationary">§64.1</a></li>
+<li><a href="#secpotential" id="toc-secpotential">§64.2</a></li>
+<li><a href="#secincrease" id="toc-secincrease">§64.3</a></li>
+<li><a href="#secchoice" id="toc-secchoice">§64.4</a></li>
+<li><a href="#secback" id="toc-secback">§64.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>From Chapter <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#chap" data-reference-type="ref" data-reference="ah14-chap">ART 14</a>: <span class="math inline">\(\mathsf{b}(y,\ast)=0\)</span> for the test functional of a place datum ((b1) of Proposition <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#prop:busemann" data-reference-type="ref" data-reference="ah14-prop:busemann">14.3.1</a>). From Chapter <a href="20270103T010000--heights-of-rational-points__workbook.html#chap" data-reference-type="ref" data-reference="ah52-chap">ART 52</a>: the sets <span class="math inline">\(\operatorname{Rg}(R)\)</span> (Definition <a href="20270103T010000--heights-of-rational-points__workbook.html#def:heights" data-reference-type="ref" data-reference="ah52-def:heights">52.1.1</a>); a point <span class="math inline">\(z\in\mathcal{F}_w\)</span> <em>has a range</em> if <span class="math inline">\(z\in\operatorname{Rg}(R)\)</span> for some <span class="math inline">\(R\in\mathbb{R}\)</span>. From Chapter <a href="20270103T020000--the-witnesss-own-places__workbook.html#chap" data-reference-type="ref" data-reference="ah53-chap">ART 53</a>: own places, their admissible base points, the data based at them and condition (O1) (Definition <a href="20270103T020000--the-witnesss-own-places__workbook.html#def:own" data-reference-type="ref" data-reference="ah53-def:own">53.2.2</a>); the linear own place and the translated fold (Examples <a href="20270103T020000--the-witnesss-own-places__workbook.html#eg:linear-own" data-reference-type="ref" data-reference="ah53-eg:linear-own">53.2.1</a> and <a href="20270103T020000--the-witnesss-own-places__workbook.html#eg:fold-own" data-reference-type="ref" data-reference="ah53-eg:fold-own">53.2.2</a>). From Chapter <a href="20270103T070000--moving-the-base-point-of-a-place__workbook.html#chap" data-reference-type="ref" data-reference="ah58-chap">ART 58</a>: the functional <span class="math inline">\(\mathsf{b}_{\xi}\)</span> (Definition <a href="20270103T070000--moving-the-base-point-of-a-place__workbook.html#def:excess" data-reference-type="ref" data-reference="ah58-def:excess">58.1.1</a>), properties (B0)–(B11) (Lemma <a href="20270103T070000--moving-the-base-point-of-a-place__workbook.html#lem:base" data-reference-type="ref" data-reference="ah58-lem:base">58.1.1</a>), and the coordinates on the translated fold (Section <a href="20270103T070000--moving-the-base-point-of-a-place__workbook.html#sec:based" data-reference-type="ref" data-reference="ah58-sec:based">58.1</a>). From Chapter <a href="20270103T110000--the-excess-at-a-base-point__workbook.html#chap" data-reference-type="ref" data-reference="ah62-chap">ART 62</a>: Corollary <a href="20270103T110000--the-excess-at-a-base-point__workbook.html#cor:commute" data-reference-type="ref" data-reference="ah62-cor:commute">62.3.1</a> (Commutation). Throughout, <span class="math inline">\(w\in\mathcal{W}\)</span>, where <span class="math inline">\(\mathcal{W}\)</span> has heights, sites, a renaming and own places, and <span class="math inline">\(\lambda\)</span> is a residue map over a prime unramified in <span class="math inline">\(K\)</span> (Definition <a href="20261231T120000--from-prime-powers-to-residue-maps-and-bins__workbook.html#def:residue-map" data-reference-type="ref" data-reference="ah12-def:residue-map">12.1.1</a>). As in Chapter <a href="20270103T070000--moving-the-base-point-of-a-place__workbook.html#chap" data-reference-type="ref" data-reference="ah58-chap">ART 58</a> we drop <span class="math inline">\(\lambda\)</span> and the word “own” from the notation: <span class="math inline">\(X\)</span>, <span class="math inline">\(\ast\)</span>, <span class="math inline">\(\operatorname{vol}\)</span> and <span class="math inline">\(\mathsf{b}\)</span> are the space, base point, volume and test functional of the own place at <span class="math inline">\(\lambda\)</span>, <span class="math inline">\(X^{\mathrm{adm}}\)</span> is its set of admissible base points, <span class="math inline">\(e_{\xi}\)</span> is the map of the datum based at <span class="math inline">\(\xi\in X^{\mathrm{adm}}\)</span>, and <span class="math inline">\(X^{0}:=\{\zeta\in X:\operatorname{vol}(\zeta)=0\}\)</span>. By (O1), <span class="math inline">\(X^{\mathrm{adm}}\subseteq X^{0}\)</span>.</p>
+<p>Chapter <a href="20270103T140000--the-walk-for-a-finite-family-of-pairs__workbook.html#chap" data-reference-type="ref" data-reference="ah65-chap">ART 65</a> takes for the place datum at <span class="math inline">\(\lambda\)</span> the own place based at the end <span class="math inline">\(\xi\)</span> of a walk and composed with the renaming (Chapter <a href="20270103T080000--the-place-datum-at-the-end-of-a-walk__workbook.html#chap" data-reference-type="ref" data-reference="ah59-chap">ART 59</a>). It chooses <span class="math inline">\(\xi\)</span> so that, when the base point is moved from <span class="math inline">\(\xi\)</span> along at most two points of a given set <span class="math inline">\(\mathcal{Z}\)</span>, finitely many test values <span class="math inline">\(\mathsf{b}(y,\cdot)\)</span> rise by at most <span class="math inline">\(\eta\)</span> and finitely many values <span class="math inline">\(\mathsf{b}(y,e_{\cdot}(u))\)</span> change by at most <span class="math inline">\(\varepsilon\)</span>. This chapter proves that such a base point is reached from <span class="math inline">\(\ast\)</span> by moving along at most <span class="math inline">\(2\mathsf{K}\)</span> points of <span class="math inline">\(\mathcal{Z}\)</span>, for an explicit <span class="math inline">\(\mathsf{K}\)</span>, provided that the test values <span class="math inline">\(\mathsf{b}(y,\cdot)\)</span> are bounded on the points so reached (Theorem <a href="#thm:choice" data-reference-type="ref" data-reference="thm:choice">64.4.1</a>). The proof follows a function on <span class="math inline">\(X^{\mathrm{adm}}\)</span>, the potential, that increases by at least <span class="math inline">\(\varepsilon/2\)</span> when the base point is moved from a base point that is not of this kind along suitable points of <span class="math inline">\(\mathcal{Z}\)</span>, at most two.</p>
+<h1 id="sec:stationary">§64.1. Stationary base points <a class="stable-tag" href="../tag/E8CK.html" title="Stable tag: cite as Tag E8CK">Tag E8CK</a></h1>
+<p>This section defines the data with which the base point is chosen, the sets of base points reached from a base point along them, and the base points that are stationary.</p>
+<div id="def:stationary" class="definition" data-tex-kind="definition" data-tex-number="64.1.1"><a class="stable-tag" href="../tag/E8CL.html" title="Stable tag: cite as Tag E8CL">Tag E8CL</a>
+<p><strong>Definition 64.1.1</strong>. <em>Probe data</em> at <span class="math inline">\(\lambda\)</span> consist of a finite set <span class="math inline">\(\mathcal{Y}\subseteq\mathcal{F}_w\)</span>, whose elements are the <em>probe vectors</em>, a finite set <span class="math inline">\(\mathcal{Q}\subseteq\mathcal{Y}\times\mathcal{Y}\)</span>, whose elements are the <em>probe pairs</em>, and a set <span class="math inline">\(\mathcal{Z}\subseteq\mathcal{F}_w\)</span>, such that every point of <span class="math inline">\(\mathcal{Y}\cup\mathcal{Z}\)</span> has mean zero, and every point of <span class="math inline">\(\mathcal{Z}\)</span> and every <span class="math inline">\(u\)</span> with <span class="math inline">\((y,u)\in\mathcal{Q}\)</span> has a range. For real numbers <span class="math inline">\(\mathsf{n},r,r&#39;,\varkappa\)</span>, the probe data <em>have bounds</em> <span class="math inline">\((\mathsf{n},r,r&#39;,\varkappa)\)</span> if <span class="math inline">\(\lvert\mathcal{Y}\rvert\le\mathsf{n}\)</span>, <span class="math inline">\(\lvert\mathcal{Q}\rvert\le\mathsf{n}\)</span>, and <span class="math display">\[\lVert y\rVert\le r,\qquad \lVert z\rVert\le r&#39;,\qquad
+    \lvert\langle y,z\rangle\rvert\le\varkappa
+    \qquad(y\in\mathcal{Y},\ z\in\mathcal{Z}).\]</span> For <span class="math inline">\(\xi\in X^{\mathrm{adm}}\)</span> put <span class="math inline">\(B_0(\xi):=\{\xi\}\)</span> and <span class="math display">\[B_{j+1}(\xi):=B_j(\xi)\cup\{e_{\mu}(z):\mu\in B_j(\xi),\ z\in\mathcal{Z}\}
+    \qquad(j\ge0);\]</span> since <span class="math inline">\(e_{\mu}(z)\in X^{\mathrm{adm}}\)</span> for <span class="math inline">\(\mu\in X^{\mathrm{adm}}\)</span> and <span class="math inline">\(z\in\mathcal{Z}\)</span> by (B1), this defines by induction on <span class="math inline">\(j\)</span> subsets <span class="math inline">\(B_j(\xi)\subseteq X^{\mathrm{adm}}\)</span>. For real numbers <span class="math inline">\(\eta,\varepsilon\)</span>, a point <span class="math inline">\(\xi\in X^{\mathrm{adm}}\)</span> is <em>stationary</em> (for the probe data, <span class="math inline">\(\eta\)</span> and <span class="math inline">\(\varepsilon\)</span>) if for every <span class="math inline">\(\mu\in B_2(\xi)\)</span>:</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(S1)</span> <span class="math inline">\(\mathsf{b}_{\xi}(y,\mu)\le\eta\)</span> for every <span class="math inline">\(y\in\mathcal{Y}\)</span>;</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(S2)</span> <span class="math inline">\(\lvert\mathsf{b}(y,e_{\mu}(u))-\mathsf{b}(y,e_{\xi}(u))\rvert\le\varepsilon\)</span> for every <span class="math inline">\((y,u)\in\mathcal{Q}\)</span>.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-potential">Problem 64.5.1</a>; <a href="20270103T140000--the-walk-for-a-finite-family-of-pairs__workbook.html">Chapter ART 65</a>: <a href="20270103T140000--the-walk-for-a-finite-family-of-pairs__workbook.html#lem:walk-stationary">Lemma 65.5.1</a>; <a href="20270103T150000--independence-at-a-stationary-base-point__workbook.html">Chapter ART 66</a></div><!-- used-in:end -->
+</div>
+<p>Chapter <a href="20270103T150000--independence-at-a-stationary-base-point__workbook.html#chap" data-reference-type="ref" data-reference="ah66-chap">ART 66</a> uses (S1) and (S2) at points of <span class="math inline">\(B_2(\xi)\)</span> that are not in <span class="math inline">\(B_1(\xi)\)</span>; this is why the definition asks them on <span class="math inline">\(B_2(\xi)\)</span>.</p>
+<div id="pr:ball" class="problem" data-tex-kind="problem" data-tex-number="64.1.1" data-progress-ids="[&quot;E8CM&quot;,&quot;20270103T130000--choosing-the-base-point__workbook.tex#pr:ball&quot;]"><a class="stable-tag" href="../tag/E8CM.html" title="Stable tag: cite as Tag E8CM">Tag E8CM</a>
+<p><strong>Problem 64.1.1</strong>. Let <span class="math inline">\(\xi\in X^{\mathrm{adm}}\)</span>. Show that <span class="math inline">\(B_j(\xi)\subseteq B_{j&#39;}(\xi)\)</span> for <span class="math inline">\(j\le j&#39;\)</span>, and <span class="math inline">\(B_2(\xi&#39;)\subseteq B_{j+2}(\xi)\)</span> for <span class="math inline">\(\xi&#39;\in B_j(\xi)\)</span>. Show that <span class="math inline">\(B_2(\xi)\)</span> consists of <span class="math inline">\(\xi\)</span>, the points <span class="math inline">\(e_{\xi}(z)\)</span> and the points <span class="math inline">\(e_{e_{\xi}(z)}(z&#39;)\)</span> <span class="math inline">\((z,z&#39;\in\mathcal{Z})\)</span>, and that <span class="math inline">\(\operatorname{dist}(\mu,\xi)\le2r&#39;\)</span> for <span class="math inline">\(\mu\in B_2(\xi)\)</span> if <span class="math inline">\(\lVert z\rVert\le r&#39;\)</span> for every <span class="math inline">\(z\in\mathcal{Z}\)</span>.</p>
+</div>
+<p>We use Definition <a href="#def:stationary" data-reference-type="ref" data-reference="def:stationary">64.1.1</a> also for the two example places of Chapter <a href="20270103T020000--the-witnesss-own-places__workbook.html#chap" data-reference-type="ref" data-reference="ah53-chap">ART 53</a>, with <span class="math inline">\(\mathcal{Y}\)</span> and <span class="math inline">\(\mathcal{Z}\)</span> sets of points of mean zero and without the conditions on ranges. In the linear own place every excess vanishes (Problem <a href="20270103T070000--moving-the-base-point-of-a-place__workbook.html#pr:exc-models" data-reference-type="ref" data-reference="ah58-pr:exc-models">58.1.4</a>): for <span class="math inline">\(\xi\in X^{\mathrm{adm}}\)</span> and <span class="math inline">\(y,z\)</span> of mean zero, <span class="math inline">\(\mathsf{b}_{\xi}(y,e_{\xi}(z))=\langle y,z\rangle\)</span>.</p>
+<div id="pr:linear-stationary" class="problem" data-tex-kind="problem" data-tex-number="64.1.2" data-progress-ids="[&quot;E8CN&quot;,&quot;20270103T130000--choosing-the-base-point__workbook.tex#pr:linear-stationary&quot;]"><a class="stable-tag" href="../tag/E8CN.html" title="Stable tag: cite as Tag E8CN">Tag E8CN</a>
+<p><strong>Problem 64.1.2</strong>. In the linear own place, let probe data have bounds <span class="math inline">\((\mathsf{n},r,r&#39;,\varkappa)\)</span> with <span class="math inline">\(\varkappa\ge0\)</span>. Show that every point of <span class="math inline">\(X^{\mathrm{adm}}\)</span> is stationary for <span class="math inline">\(\eta=\varepsilon=2\varkappa\)</span>.</p>
+</div>
+<p>In the translated fold we use the coordinates and formulas of Section <a href="20270103T070000--moving-the-base-point-of-a-place__workbook.html#sec:based" data-reference-type="ref" data-reference="ah58-sec:based">58.1</a>; its base point is <span class="math inline">\(\ast=0\)</span>.</p>
+<div id="pr:fold-ball" class="problem" data-tex-kind="problem" data-tex-number="64.1.3" data-progress-ids="[&quot;E8CP&quot;,&quot;20270103T130000--choosing-the-base-point__workbook.tex#pr:fold-ball&quot;]"><a class="stable-tag" href="../tag/E8CP.html" title="Stable tag: cite as Tag E8CP">Tag E8CP</a>
+<p><strong>Problem 64.1.3</strong>. In the translated fold, let <span class="math inline">\(\mathcal{Y}:=\{y\}\)</span> with <span class="math inline">\(y:=(-1,1,0)\)</span>, <span class="math inline">\(\mathcal{Q}:=\emptyset\)</span> and <span class="math inline">\(\mathcal{Z}:=\{(1,1,0),(-1,-1,0)\}\)</span>. Show that these probe data have bounds <span class="math inline">\((1,\sqrt{2},\sqrt{2},0)\)</span>, and that for every <span class="math inline">\(\xi\in X^{\mathrm{adm}}\)</span> the set <span class="math inline">\(B_2(\xi)\)</span> consists of the six points <span class="math inline">\(\xi+v\)</span> with <span class="math inline">\(v\)</span> in <span class="math inline">\(\{(0,0,0),(1,1,0),(1,-1,0),(2,2,0),(2,0,0),(2,-2,0)\}\)</span>, at which <span class="math inline">\(\mathsf{b}_{\xi}(y,\cdot)\)</span> takes the values <span class="math inline">\(0,2,0,4,2,0\)</span>. Deduce that <span class="math inline">\(\xi\)</span> is stationary if and only if <span class="math inline">\(\eta\ge4\)</span>. For <span class="math inline">\(\xi=(0.5,1,0)\)</span> check that <span class="math inline">\((2.5,3,0)\in B_2(\xi)\)</span> and <span class="math inline">\(\mathsf{b}_{\xi}(y,(2.5,3,0))=4\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:fold-hypothesis">Problem 64.4.3</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:potential">§64.2. A potential <a class="stable-tag" href="../tag/E8CQ.html" title="Stable tag: cite as Tag E8CQ">Tag E8CQ</a></h1>
+<p>Chapter <a href="20270103T140000--the-walk-for-a-finite-family-of-pairs__workbook.html#chap" data-reference-type="ref" data-reference="ah65-chap">ART 65</a> needs a stationary point in <span class="math inline">\(B_{2\mathsf{K}}(\ast)\)</span> for an explicit <span class="math inline">\(\mathsf{K}\)</span>, because it bounds the length of a walk that ends there. Fix probe data and real numbers <span class="math inline">\(\eta,\varepsilon\)</span>, and let <span class="math inline">\(\Psi\colon X^{\mathrm{adm}}\to\mathbb{R}\)</span> be a function such that from every point <span class="math inline">\(\xi\in X^{\mathrm{adm}}\)</span> that is not stationary some <span class="math inline">\(\mu\in B_2(\xi)\)</span> has <span class="math inline">\(\Psi(\mu)\ge\Psi(\xi)+\varepsilon/2\)</span>. If <span class="math inline">\(\Psi\le\Psi(\ast)+\Delta\)</span> on <span class="math inline">\(B_{2\mathsf{K}}(\ast)\)</span>, for which <span class="math inline">\(\mathsf{K}\)</span> does <span class="math inline">\(B_{2\mathsf{K}}(\ast)\)</span> contain a stationary point?</p>
+<div id="pr:terminate" class="problem" data-tex-kind="problem" data-tex-number="64.2.1" data-progress-ids="[&quot;E8CR&quot;,&quot;20270103T130000--choosing-the-base-point__workbook.tex#pr:terminate&quot;]"><a class="stable-tag" href="../tag/E8CR.html" title="Stable tag: cite as Tag E8CR">Tag E8CR</a>
+<p><strong>Problem 64.2.1</strong>. Let <span class="math inline">\(\Psi\colon X^{\mathrm{adm}}\to\mathbb{R}\)</span>, <span class="math inline">\(\Delta\ge0\)</span>, <span class="math inline">\(\varepsilon&gt;0\)</span> and an integer <span class="math inline">\(\mathsf{K}\ge1\)</span> with <span class="math inline">\(\mathsf{K}\varepsilon/2&gt;\Delta\)</span>. Suppose that <span class="math inline">\(\Psi(\zeta)\le\Psi(\ast)+\Delta\)</span> for <span class="math inline">\(\zeta\in B_{2\mathsf{K}}(\ast)\)</span>, and that for every <span class="math inline">\(\xi\in B_{2\mathsf{K}-2}(\ast)\)</span> that is not stationary there is <span class="math inline">\(\mu\in B_2(\xi)\)</span> with <span class="math inline">\(\Psi(\mu)\ge\Psi(\xi)+\varepsilon/2\)</span>. Show that <span class="math inline">\(B_{2\mathsf{K}-2}(\ast)\)</span> contains a stationary point.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:choice-numbers">Problem 64.4.2</a></div><!-- used-in:end -->
+</div>
+<p>The <em>potential</em> of probe data with weight <span class="math inline">\(a\ge0\)</span> is the function <span class="math inline">\(\Psi_a\colon X^{\mathrm{adm}}\to\mathbb{R}\)</span>, <span class="math display">\[\Psi_a(\zeta):=a\sum_{y\in\mathcal{Y}}\mathsf{b}(y,\zeta)
+  +\sum_{(y,u)\in\mathcal{Q}}\mathsf{b}(y,e_{\zeta}(u)).\]</span> If (S1) fails at <span class="math inline">\(\xi\)</span> because <span class="math inline">\(\mathsf{b}_{\xi}(y_0,\mu)&gt;\eta\)</span>, then the term of <span class="math inline">\(y_0\)</span> in the first sum is larger at <span class="math inline">\(\mu\)</span> than at <span class="math inline">\(\xi\)</span> by more than <span class="math inline">\(a\eta\)</span>. If (S2) fails at <span class="math inline">\(\xi\)</span> because of <span class="math inline">\(\mu\)</span> and <span class="math inline">\((y,u)\)</span>, then the term of <span class="math inline">\((y,u)\)</span> in the second sum differs at <span class="math inline">\(\mu\)</span> and at <span class="math inline">\(\xi\)</span> by more than <span class="math inline">\(\varepsilon\)</span>.</p>
+<p>Problems <a href="#pr:potential-lower" data-reference-type="ref" data-reference="pr:potential-lower">64.2.2</a> and <a href="#pr:potential-upper" data-reference-type="ref" data-reference="pr:potential-upper">64.2.3</a> prove the following.</p>
+<div id="lem:potential-bounds" class="lemma" data-tex-kind="lemma" data-tex-number="64.2.1"><a class="stable-tag" href="../tag/E8CS.html" title="Stable tag: cite as Tag E8CS">Tag E8CS</a>
+<p><strong>Lemma 64.2.1</strong>. <em>Let probe data have bounds <span class="math inline">\((\mathsf{n},r,r&#39;,\varkappa)\)</span> with <span class="math inline">\(r\ge0\)</span>, and let <span class="math inline">\(a\ge0\)</span> and <span class="math inline">\(\mathsf{H}\ge0\)</span>. Then <span class="math inline">\(\Psi_a(\ast)\ge-\mathsf{n}r^{2}\)</span>, and <span class="math inline">\(\Psi_a(\zeta)\le a\mathsf{n}\mathsf{H}+\mathsf{n}(\mathsf{H}+r^{2})\)</span> for every <span class="math inline">\(\zeta\in X^{\mathrm{adm}}\)</span> with <span class="math inline">\(\mathsf{b}(y,\zeta)\le\mathsf{H}\)</span> for all <span class="math inline">\(y\in\mathcal{Y}\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:potential-lower">Problem 64.2.2</a>, <a href="#pr:potential-upper">Problem 64.2.3</a>, <a href="#pr:choice-numbers">Problem 64.4.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:potential-lower" class="problem" data-tex-kind="problem" data-tex-number="64.2.2" data-progress-ids="[&quot;E8CT&quot;,&quot;20270103T130000--choosing-the-base-point__workbook.tex#pr:potential-lower&quot;]"><a class="stable-tag" href="../tag/E8CT.html" title="Stable tag: cite as Tag E8CT">Tag E8CT</a>
+<p><strong>Problem 64.2.2</strong>. Prove the first inequality of Lemma <a href="#lem:potential-bounds" data-reference-type="ref" data-reference="lem:potential-bounds">64.2.1</a>.</p>
+</div>
+<div id="pr:potential-upper" class="problem" data-tex-kind="problem" data-tex-number="64.2.3" data-progress-ids="[&quot;E8CU&quot;,&quot;20270103T130000--choosing-the-base-point__workbook.tex#pr:potential-upper&quot;]"><a class="stable-tag" href="../tag/E8CU.html" title="Stable tag: cite as Tag E8CU">Tag E8CU</a>
+<p><strong>Problem 64.2.3</strong>. Prove the second inequality of Lemma <a href="#lem:potential-bounds" data-reference-type="ref" data-reference="lem:potential-bounds">64.2.1</a>.</p>
+</div>
+<h1 id="sec:increase">§64.3. The increase of the potential <a class="stable-tag" href="../tag/E8CV.html" title="Stable tag: cite as Tag E8CV">Tag E8CV</a></h1>
+<p>Problem <a href="#pr:terminate" data-reference-type="ref" data-reference="pr:terminate">64.2.1</a> applies to <span class="math inline">\(\Psi_a\)</span> if every point <span class="math inline">\(\xi\in X^{\mathrm{adm}}\)</span> that is not stationary has some <span class="math inline">\(\mu\in B_2(\xi)\)</span> with <span class="math inline">\(\Psi_a(\mu)\ge\Psi_a(\xi)+\varepsilon/2\)</span>. For which weights <span class="math inline">\(a\)</span> does this hold? In this section the probe data have bounds <span class="math inline">\((\mathsf{n},r,r&#39;,\varkappa)\)</span> with <span class="math inline">\(\mathsf{n}\ge1\)</span>, <span class="math inline">\(r\ge0\)</span>, <span class="math inline">\(r&#39;\ge1\)</span> and <span class="math inline">\(\varkappa\ge0\)</span>, and <span class="math inline">\(\eta\ge0\)</span>, <span class="math inline">\(\varepsilon&gt;0\)</span> and <span class="math inline">\(a\ge0\)</span>. Lemma <a href="#lem:increase" data-reference-type="ref" data-reference="lem:increase">64.3.1</a> shows that every such <span class="math inline">\(\xi\)</span> has such a <span class="math inline">\(\mu\)</span> if <span id="eq:inc-S1"></span><span id="eq:inc-S2"></span><span id="eq:small" class="math display">\[\begin{gather}
+  \eta+2\varkappa\le1,\label{eq:small}\tag{64.3.1}\\
+  2\mathsf{n}rr&#39;+\varepsilon/2+2\varkappa\mathsf{n}a\le a\eta,\label{eq:inc-S1}\tag{64.3.2}\\
+  2\mathsf{n}\bigl(\varkappa+5r\sqrt{r&#39;}(\eta+2\varkappa)^{1/4}\bigr)
+  +2\varkappa\mathsf{n}a\le\varepsilon/2.\label{eq:inc-S2}\tag{64.3.3}
+\end{gather}\]</span></p>
+<div id="pr:near-max" class="problem" data-tex-kind="problem" data-tex-number="64.3.1" data-progress-ids="[&quot;E8CW&quot;,&quot;20270103T130000--choosing-the-base-point__workbook.tex#pr:near-max&quot;]"><a class="stable-tag" href="../tag/E8CW.html" title="Stable tag: cite as Tag E8CW">Tag E8CW</a>
+<p><strong>Problem 64.3.1</strong>. Let <span class="math inline">\(\xi\in X^{\mathrm{adm}}\)</span> and <span class="math inline">\(y\in\mathcal{Y}\)</span>. Show that <span class="math inline">\(\mathsf{b}_{\xi}(y,e_{\xi}(z))\ge-\varkappa\)</span> for <span class="math inline">\(z\in\mathcal{Z}\)</span>, and <span class="math inline">\(\mathsf{b}_{\xi}(y,\mu)\ge-2\varkappa\)</span> for <span class="math inline">\(\mu\in B_2(\xi)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270103T150000--independence-at-a-stationary-base-point__workbook.html">Chapter ART 66</a></div><!-- used-in:end -->
+</div>
+<div id="pr:probe-lipschitz" class="problem" data-tex-kind="problem" data-tex-number="64.3.2" data-progress-ids="[&quot;E8CX&quot;,&quot;20270103T130000--choosing-the-base-point__workbook.tex#pr:probe-lipschitz&quot;]"><a class="stable-tag" href="../tag/E8CX.html" title="Stable tag: cite as Tag E8CX">Tag E8CX</a>
+<p><strong>Problem 64.3.2</strong>. Let <span class="math inline">\(\xi\in X^{\mathrm{adm}}\)</span>, <span class="math inline">\(\mu\in B_2(\xi)\)</span> and <span class="math inline">\((y,u)\in\mathcal{Q}\)</span>. Show that <span class="math inline">\(\lvert\mathsf{b}(y,e_{\mu}(u))-\mathsf{b}(y,e_{\xi}(u))\rvert\le2rr&#39;\)</span>.</p>
+</div>
+<div id="pr:increase-S1" class="problem" data-tex-kind="problem" data-tex-number="64.3.3" data-progress-ids="[&quot;E8CY&quot;,&quot;20270103T130000--choosing-the-base-point__workbook.tex#pr:increase-S1&quot;]"><a class="stable-tag" href="../tag/E8CY.html" title="Stable tag: cite as Tag E8CY">Tag E8CY</a>
+<p><strong>Problem 64.3.3</strong>. Assume <a href="#eq:inc-S1" data-reference-type="eqref" data-reference="eq:inc-S1">(64.3.2)</a>. Let <span class="math inline">\(\xi\in X^{\mathrm{adm}}\)</span>, <span class="math inline">\(\mu\in B_2(\xi)\)</span> and <span class="math inline">\(y_0\in\mathcal{Y}\)</span> with <span class="math inline">\(\mathsf{b}_{\xi}(y_0,\mu)&gt;\eta\)</span>. Show that <span class="math inline">\(\Psi_a(\mu)\ge\Psi_a(\xi)+\varepsilon/2\)</span>.</p>
+</div>
+<p>If (S1) holds at <span class="math inline">\(\xi\)</span>, a probe value can still change by more than <span class="math inline">\(\varepsilon\)</span> on <span class="math inline">\(B_2(\xi)\)</span>; the next problems show that it cannot fall by much. They rest on Corollary <a href="20270103T110000--the-excess-at-a-base-point__workbook.html#cor:commute" data-reference-type="ref" data-reference="ah62-cor:commute">62.3.1</a> (Commutation).</p>
+<div id="pr:one-step" class="problem" data-tex-kind="problem" data-tex-number="64.3.4" data-progress-ids="[&quot;E8CZ&quot;,&quot;20270103T130000--choosing-the-base-point__workbook.tex#pr:one-step&quot;]"><a class="stable-tag" href="../tag/E8CZ.html" title="Stable tag: cite as Tag E8CZ">Tag E8CZ</a>
+<p><strong>Problem 64.3.4</strong>. Let <span class="math inline">\(\xi\in X^{\mathrm{adm}}\)</span>, <span class="math inline">\(z\in\mathcal{Z}\)</span>, <span class="math inline">\((y,u)\in\mathcal{Q}\)</span>, and let <span class="math inline">\(\eta&#39;\)</span> be a real number with <span class="math inline">\(\mathsf{b}_{\xi}(u,e_{\xi}(z))\le\eta&#39;\)</span> and <span class="math inline">\(\eta&#39;+\varkappa\le1\)</span>. Show that <span class="math display">\[\mathsf{b}\bigl(y,e_{e_{\xi}(z)}(u)\bigr)\ge\mathsf{b}(y,e_{\xi}(u))
+    -\varkappa-5r\sqrt{r&#39;}\,(\eta&#39;+\varkappa)^{1/4}.\]</span></p>
+</div>
+<div id="pr:probe-one-sided" class="problem" data-tex-kind="problem" data-tex-number="64.3.5" data-progress-ids="[&quot;E8D2&quot;,&quot;20270103T130000--choosing-the-base-point__workbook.tex#pr:probe-one-sided&quot;]"><a class="stable-tag" href="../tag/E8D2.html" title="Stable tag: cite as Tag E8D2">Tag E8D2</a>
+<p><strong>Problem 64.3.5</strong>. Assume <a href="#eq:small" data-reference-type="eqref" data-reference="eq:small">(64.3.1)</a>, and let <span class="math inline">\(\xi\in X^{\mathrm{adm}}\)</span> satisfy (S1). Show that for <span class="math inline">\(\mu\in B_2(\xi)\)</span> and <span class="math inline">\((y,u)\in\mathcal{Q}\)</span> <span class="math display">\[\mathsf{b}(y,e_{\mu}(u))\ge\mathsf{b}(y,e_{\xi}(u))-2c,\qquad
+    c:=\varkappa+5r\sqrt{r&#39;}\,(\eta+2\varkappa)^{1/4}.\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-one-step">Problem 64.5.3</a></div><!-- used-in:end -->
+</div>
+<div id="pr:increase-S2" class="problem" data-tex-kind="problem" data-tex-number="64.3.6" data-progress-ids="[&quot;E8D3&quot;,&quot;20270103T130000--choosing-the-base-point__workbook.tex#pr:increase-S2&quot;]"><a class="stable-tag" href="../tag/E8D3.html" title="Stable tag: cite as Tag E8D3">Tag E8D3</a>
+<p><strong>Problem 64.3.6</strong>. Assume <a href="#eq:small" data-reference-type="eqref" data-reference="eq:small">(64.3.1)</a> and <a href="#eq:inc-S2" data-reference-type="eqref" data-reference="eq:inc-S2">(64.3.3)</a>. Let <span class="math inline">\(\xi\in X^{\mathrm{adm}}\)</span> satisfy (S1) but not (S2). Show that some <span class="math inline">\(\mu\in B_2(\xi)\)</span> has <span class="math inline">\(\Psi_a(\mu)\ge\Psi_a(\xi)+\varepsilon/2\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:increase-S1" data-reference-type="ref" data-reference="pr:increase-S1">64.3.3</a> and <a href="#pr:increase-S2" data-reference-type="ref" data-reference="pr:increase-S2">64.3.6</a> give the following.</p>
+<div id="lem:increase" class="lemma" data-tex-kind="lemma" data-tex-number="64.3.1"><a class="stable-tag" href="../tag/E8D4.html" title="Stable tag: cite as Tag E8D4">Tag E8D4</a>
+<p><strong>Lemma 64.3.1</strong>. <em>Let probe data have bounds <span class="math inline">\((\mathsf{n},r,r&#39;,\varkappa)\)</span> with <span class="math inline">\(\mathsf{n}\ge1\)</span>, <span class="math inline">\(r\ge0\)</span>, <span class="math inline">\(r&#39;\ge1\)</span> and <span class="math inline">\(\varkappa\ge0\)</span>, and let <span class="math inline">\(\eta\ge0\)</span>, <span class="math inline">\(\varepsilon&gt;0\)</span> and <span class="math inline">\(a\ge0\)</span> satisfy <a href="#eq:small" data-reference-type="eqref" data-reference="eq:small">(64.3.1)</a>, <a href="#eq:inc-S1" data-reference-type="eqref" data-reference="eq:inc-S1">(64.3.2)</a> and <a href="#eq:inc-S2" data-reference-type="eqref" data-reference="eq:inc-S2">(64.3.3)</a>. If <span class="math inline">\(\xi\in X^{\mathrm{adm}}\)</span> is not stationary for <span class="math inline">\(\eta\)</span> and <span class="math inline">\(\varepsilon\)</span>, then some <span class="math inline">\(\mu\in B_2(\xi)\)</span> has <span class="math inline">\(\Psi_a(\mu)\ge\Psi_a(\xi)+\varepsilon/2\)</span>.</em></p>
+</div>
+<h1 id="sec:choice">§64.4. The choice theorem <a class="stable-tag" href="../tag/E8D5.html" title="Stable tag: cite as Tag E8D5">Tag E8D5</a></h1>
+<p>Lemmas <a href="#lem:potential-bounds" data-reference-type="ref" data-reference="lem:potential-bounds">64.2.1</a> and <a href="#lem:increase" data-reference-type="ref" data-reference="lem:increase">64.3.1</a> and Problem <a href="#pr:terminate" data-reference-type="ref" data-reference="pr:terminate">64.2.1</a> find a stationary point in <span class="math inline">\(B_{2\mathsf{K}}(\ast)\)</span> once <a href="#eq:small" data-reference-type="eqref" data-reference="eq:small">(64.3.1)</a>–<a href="#eq:inc-S2" data-reference-type="eqref" data-reference="eq:inc-S2">(64.3.3)</a> hold and <span class="math inline">\(\mathsf{K}\varepsilon/2\)</span> exceeds the length of an interval containing the values of <span class="math inline">\(\Psi_a\)</span> on <span class="math inline">\(B_{2\mathsf{K}}(\ast)\)</span>. For the weight <span class="math inline">\(a:=8\mathsf{n}rr&#39;/\eta\)</span>, how small must <span class="math inline">\(\varkappa\)</span> be, and how large <span class="math inline">\(\mathsf{K}\)</span>?</p>
+<div id="pr:choice-numerics" class="problem" data-tex-kind="problem" data-tex-number="64.4.1" data-progress-ids="[&quot;E8D6&quot;,&quot;20270103T130000--choosing-the-base-point__workbook.tex#pr:choice-numerics&quot;]"><a class="stable-tag" href="../tag/E8D6.html" title="Stable tag: cite as Tag E8D6">Tag E8D6</a>
+<p><strong>Problem 64.4.1</strong>. Let <span class="math inline">\(\mathsf{n},r,r&#39;\ge1\)</span>, <span class="math inline">\(\mathsf{H}\ge0\)</span>, <span class="math inline">\(0&lt;\varepsilon\le1\)</span>, <span class="math inline">\(0&lt;\eta\le(\varepsilon/(40\mathsf{n}rr&#39;))^{4}\)</span>, <span class="math inline">\(\varkappa\ge0\)</span>, and an integer <span class="math inline">\(\mathsf{K}\ge0\)</span>. Put <span class="math inline">\(\mathsf{X}:=\mathsf{n}(\mathsf{H}+1)rr&#39;/\eta\)</span> and <span class="math inline">\(a:=8\mathsf{n}rr&#39;/\eta\)</span>, and suppose that <span class="math inline">\(152\mathsf{X}^{4}\varkappa^{1/4}\le1\)</span> and <span class="math inline">\(152\mathsf{X}^{4}\le\mathsf{K}\)</span>. Show that <a href="#eq:small" data-reference-type="eqref" data-reference="eq:small">(64.3.1)</a>, <a href="#eq:inc-S1" data-reference-type="eqref" data-reference="eq:inc-S1">(64.3.2)</a> and <a href="#eq:inc-S2" data-reference-type="eqref" data-reference="eq:inc-S2">(64.3.3)</a> hold, and that <span class="math inline">\(a\mathsf{n}\mathsf{H}+\mathsf{n}(\mathsf{H}+r^{2})+\mathsf{n}r^{2}&lt;\mathsf{K}\varepsilon/2\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:terminate" data-reference-type="ref" data-reference="pr:terminate">64.2.1</a> and <a href="#pr:choice-numerics" data-reference-type="ref" data-reference="pr:choice-numerics">64.4.1</a> and Lemmas <a href="#lem:potential-bounds" data-reference-type="ref" data-reference="lem:potential-bounds">64.2.1</a> and <a href="#lem:increase" data-reference-type="ref" data-reference="lem:increase">64.3.1</a> give the following theorem.</p>
+<div id="thm:choice" class="theorem" data-tex-kind="theorem" data-tex-number="64.4.1"><a class="stable-tag" href="../tag/E8D7.html" title="Stable tag: cite as Tag E8D7">Tag E8D7</a>
+<p><strong>Theorem 64.4.1</strong>. <em>Let probe data at <span class="math inline">\(\lambda\)</span> have bounds <span class="math inline">\((\mathsf{n},r,r&#39;,\varkappa)\)</span> with <span class="math inline">\(\mathsf{n},r,r&#39;\ge1\)</span> and <span class="math inline">\(\varkappa\ge0\)</span>. Let <span class="math inline">\(\mathsf{H}\ge0\)</span>, <span class="math inline">\(0&lt;\varepsilon\le1\)</span>, <span class="math inline">\(0&lt;\eta\le(\varepsilon/(40\mathsf{n}rr&#39;))^{4}\)</span>, let <span class="math inline">\(\mathsf{K}\ge0\)</span> be an integer, and put <span class="math inline">\(\mathsf{X}:=\mathsf{n}(\mathsf{H}+1)rr&#39;/\eta\)</span>. Suppose that <span class="math inline">\(\mathsf{b}(y,\zeta)\le\mathsf{H}\)</span> for all <span class="math inline">\(y\in\mathcal{Y}\)</span> and <span class="math inline">\(\zeta\in B_{2\mathsf{K}}(\ast)\)</span>, and that <span class="math display">\[152\mathsf{X}^{4}\varkappa^{1/4}\le1,\qquad
+    152\mathsf{X}^{4}\le\mathsf{K}.\]</span> Then some point of <span class="math inline">\(B_{2\mathsf{K}}(\ast)\)</span> is stationary for <span class="math inline">\(\eta\)</span> and <span class="math inline">\(\varepsilon\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:fold-hypothesis">Problem 64.4.3</a>, <a href="#pr:back-potential">Problem 64.5.1</a>, <a href="#pr:back-one-step">Problem 64.5.3</a>; <a href="20270103T140000--the-walk-for-a-finite-family-of-pairs__workbook.html">Chapter ART 65</a>: <a href="20270103T140000--the-walk-for-a-finite-family-of-pairs__workbook.html#pr:why-delta">Problem 65.4.3</a>, <a href="20270103T140000--the-walk-for-a-finite-family-of-pairs__workbook.html#pr:back-two-inputs">Problem 65.6.1</a></div><!-- used-in:end -->
+</div>
+<div id="pr:choice-numbers" class="problem" data-tex-kind="problem" data-tex-number="64.4.2" data-progress-ids="[&quot;E8D8&quot;,&quot;20270103T130000--choosing-the-base-point__workbook.tex#pr:choice-numbers&quot;]"><a class="stable-tag" href="../tag/E8D8.html" title="Stable tag: cite as Tag E8D8">Tag E8D8</a>
+<p><strong>Problem 64.4.2</strong>. Let <span class="math inline">\(\mathsf{n}=2\)</span>, <span class="math inline">\(r=r&#39;=1\)</span>, <span class="math inline">\(\varepsilon=\frac12\)</span>, <span class="math inline">\(\varkappa=0\)</span>, <span class="math inline">\(\mathsf{H}=1\)</span> and <span class="math inline">\(\eta:=(\varepsilon/(40\mathsf{n}rr&#39;))^{4}\)</span>. Check that <span class="math inline">\(\eta=160^{-4}=1.526\cdot10^{-9}\)</span> and <span class="math inline">\(a=8\mathsf{n}rr&#39;/\eta=1.049\cdot10^{10}\)</span>; that <a href="#eq:inc-S1" data-reference-type="eqref" data-reference="eq:inc-S1">(64.3.2)</a> reads <span class="math inline">\(4.25\le16\)</span> and <a href="#eq:inc-S2" data-reference-type="eqref" data-reference="eq:inc-S2">(64.3.3)</a> reads <span class="math inline">\(0.125\le0.25\)</span>; and that if <span class="math inline">\(\mathsf{b}(y,\cdot)\le\mathsf{H}\)</span> on <span class="math inline">\(B_{2\mathsf{K}}(\ast)\)</span> for <span class="math inline">\(y\in\mathcal{Y}\)</span>, then Lemma <a href="#lem:potential-bounds" data-reference-type="ref" data-reference="lem:potential-bounds">64.2.1</a> places the values of <span class="math inline">\(\Psi_a\)</span> at <span class="math inline">\(\ast\)</span> and on <span class="math inline">\(B_{2\mathsf{K}}(\ast)\)</span> in <span class="math inline">\([-2,\,2.097\cdot10^{10}]\)</span>, so that Problem <a href="#pr:terminate" data-reference-type="ref" data-reference="pr:terminate">64.2.1</a> applies for <span class="math inline">\(\mathsf{K}&gt;8.389\cdot10^{10}\)</span>. Check that <span class="math inline">\(\mathsf{X}=2.621\cdot10^{9}\)</span> and <span class="math inline">\(152\mathsf{X}^{4}=7.18\cdot10^{39}\)</span>.</p>
+</div>
+<div id="pr:fold-hypothesis" class="problem" data-tex-kind="problem" data-tex-number="64.4.3" data-progress-ids="[&quot;E8D9&quot;,&quot;20270103T130000--choosing-the-base-point__workbook.tex#pr:fold-hypothesis&quot;]"><a class="stable-tag" href="../tag/E8D9.html" title="Stable tag: cite as Tag E8D9">Tag E8D9</a>
+<p><strong>Problem 64.4.3</strong>. In the translated fold with the probe data of Problem <a href="#pr:fold-ball" data-reference-type="ref" data-reference="pr:fold-ball">64.1.3</a>, show that the maximum of <span class="math inline">\(\mathsf{b}(y,\cdot)\)</span> on <span class="math inline">\(B_{2\mathsf{K}}(\ast)\)</span> is <span class="math inline">\(4\mathsf{K}\)</span>, attained at <span class="math inline">\((2\mathsf{K},2\mathsf{K},0)\)</span>. Deduce that for every integer <span class="math inline">\(\mathsf{K}\ge0\)</span> and all <span class="math inline">\(\mathsf{H}\)</span>, <span class="math inline">\(\varepsilon\)</span>, <span class="math inline">\(\eta\)</span> as in Theorem <a href="#thm:choice" data-reference-type="ref" data-reference="thm:choice">64.4.1</a> with <span class="math inline">\(\mathsf{n}=1\)</span> and <span class="math inline">\(r=r&#39;=\sqrt{2}\)</span>, either <span class="math inline">\(\mathsf{b}(y,\cdot)\le\mathsf{H}\)</span> fails on <span class="math inline">\(B_{2\mathsf{K}}(\ast)\)</span> or <span class="math inline">\(152\mathsf{X}^{4}\le\mathsf{K}\)</span> fails.</p>
+</div>
+<div id="lean:choice" class="leanremark" data-tex-kind="leanremark" data-tex-number="64.4">
+<p><em>In the Lean formalization 1</em>. In <code>project-zeros/src/P</code> <span class="citation" data-cites="AAC Dev">[<a href="#ref-AAC">AAC</a>; <a href="#ref-Dev">Dev</a>]</span>, the theorem is <code>M52265.lean:259 w499228 (core_arithmetic_prop_of_card_lem_26)</code>, restated with the constant <span class="math inline">\(152\)</span> as <code>:301 w986700</code>. It is proved for the abstract structure <code>M18967.lean:23 w907395</code>, of which the own place is an instance (<code>M82560.lean:170 w435195</code>; see the Lean remark of Chapter <a href="20270103T070000--moving-the-base-point-of-a-place__workbook.html#chap" data-reference-type="ref" data-reference="ah58-chap">ART 58</a>), with an admissible point <span class="math inline">\(o\)</span> and the hypothesis <span class="math inline">\(\mathsf{b}(y,o)=0\)</span> <span class="math inline">\((y\in\mathcal{Y})\)</span> in place of <span class="math inline">\(\ast\)</span>. The conditions on probe vectors and probe pairs are <code>M52265.lean:18 w026761 (IsComputableExistsPred12)</code>, those on <span class="math inline">\(\mathcal{Z}\)</span> are <code>:21 w600472 (IsAbsLePred120)</code>, the sets <span class="math inline">\(B_j(\xi)\)</span> are <code>M18967.lean:117 w003193 (coreArithmeticDef_120)</code>, and stationarity is <code>M52265.lean:26 v240138 (CoreArithmeticNs50)</code>.</p>
+<p><span id="lean:increase" data-label="lean:increase"></span> Problems <a href="#pr:near-max" data-reference-type="ref" data-reference="pr:near-max">64.3.1</a>, <a href="#pr:probe-lipschitz" data-reference-type="ref" data-reference="pr:probe-lipschitz">64.3.2</a>, <a href="#pr:one-step" data-reference-type="ref" data-reference="pr:one-step">64.3.4</a> and <a href="#pr:probe-one-sided" data-reference-type="ref" data-reference="pr:probe-one-sided">64.3.5</a> are <code>M52265.lean:39 w220998</code> with <code>:47 w743409</code>, <code>:77 w661387</code>, <code>:89 w363571 (artin_galois_le_of_exp_lem_2)</code> and <code>:113 w000269 (core_arithmetic_le_lem_124)</code>; the distance bound of Problem <a href="#pr:ball" data-reference-type="ref" data-reference="pr:ball">64.1.1</a> is <code>:62 w404065</code>. The potential and its two bounds are <code>:148 w102475 (logDef_16)</code>, <code>:151 w368057</code> and <code>:176 w743987</code>, and Lemma <a href="#lem:increase" data-reference-type="ref" data-reference="lem:increase">64.3.1</a> is <code>:195 w149074 (core_arithmetic_exists_of_card_lem_2)</code>. Corollary <a href="20270103T110000--the-excess-at-a-base-point__workbook.html#cor:commute" data-reference-type="ref" data-reference="ah62-cor:commute">62.3.1</a> is <code>M95956.lean:135 w142540 (core_arithmetic_le_of_abs_lem_14)</code>, and (B8) enters as <code>M98851.lean:52 w106740</code>. The numerical conditions are <code>M64875.lean:12 w259820 (core_arithmetic_le_lem_1926)</code>. The Lean states the last two hypotheses of the theorem as <span class="math inline">\(152\mathsf{X}^{152}(\mathsf{K}+1)\varkappa^{1/4}\le1\)</span> and <span class="math inline">\(152\mathsf{X}^{152}\le\mathsf{K}\)</span>, which imply those here since <span class="math inline">\(\mathsf{X}\ge1\)</span>; its proof uses them only through the forms stated here. The induction of Problem <a href="#pr:terminate" data-reference-type="ref" data-reference="pr:terminate">64.2.1</a> is <code>M52265.lean:273--299</code>.</p>
+</div>
+<h1 id="sec:back">§64.5. Looking back <a class="stable-tag" href="../tag/E8DA.html" title="Stable tag: cite as Tag E8DA">Tag E8DA</a></h1>
+<p>Recall Definition <a href="#def:stationary" data-reference-type="ref" data-reference="def:stationary">64.1.1</a>, Lemmas <a href="#lem:potential-bounds" data-reference-type="ref" data-reference="lem:potential-bounds">64.2.1</a> and <a href="#lem:increase" data-reference-type="ref" data-reference="lem:increase">64.3.1</a> and Theorem <a href="#thm:choice" data-reference-type="ref" data-reference="thm:choice">64.4.1</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-potential" class="problem" data-tex-kind="problem" data-tex-number="64.5.1" data-progress-ids="[&quot;E8DB&quot;,&quot;20270103T130000--choosing-the-base-point__workbook.tex#pr:back-potential&quot;]" data-progress-review=""><a class="stable-tag" href="../tag/E8DB.html" title="Stable tag: cite as Tag E8DB">Tag E8DB</a>
+<p><strong>Problem 64.5.1</strong>. <em>Reconstruct.</em> Outline the proof of Theorem <a href="#thm:choice" data-reference-type="ref" data-reference="thm:choice">64.4.1</a>: the potential, its two bounds, why it rises by <span class="math inline">\(\varepsilon/2\)</span> within <span class="math inline">\(B_2(\xi)\)</span> at a point <span class="math inline">\(\xi\)</span> that is not stationary, and the order of magnitude of <span class="math inline">\(\mathsf{K}\)</span> that the bounds require. You may look up Definition <a href="#def:stationary" data-reference-type="ref" data-reference="def:stationary">64.1.1</a> and Corollary <a href="20270103T110000--the-excess-at-a-base-point__workbook.html#cor:commute" data-reference-type="ref" data-reference="ah62-cor:commute">62.3.1</a>.</p>
+</div>
+<div id="pr:back-weight" class="problem" data-tex-kind="problem" data-tex-number="64.5.2" data-progress-ids="[&quot;E8DC&quot;,&quot;20270103T130000--choosing-the-base-point__workbook.tex#pr:back-weight&quot;]" data-progress-review=""><a class="stable-tag" href="../tag/E8DC.html" title="Stable tag: cite as Tag E8DC">Tag E8DC</a>
+<p><strong>Problem 64.5.2</strong>. <em>Why this way?</em> The weight of the first sum in the potential is <span class="math inline">\(a=8\mathsf{n}rr&#39;/\eta\)</span>. Which loss must <span class="math inline">\(a\eta\)</span> outweigh when (S1) fails, and why does the proof need <span class="math inline">\(\varkappa a\)</span> to be small compared with <span class="math inline">\(\varepsilon/\mathsf{n}\)</span> when (S2) fails?</p>
+</div>
+<div id="pr:back-one-step" class="problem" data-tex-kind="problem" data-tex-number="64.5.3" data-progress-ids="[&quot;E8DD&quot;,&quot;20270103T130000--choosing-the-base-point__workbook.tex#pr:back-one-step&quot;]" data-progress-review=""><a class="stable-tag" href="../tag/E8DD.html" title="Stable tag: cite as Tag E8DD">Tag E8DD</a>
+<p><strong>Problem 64.5.3</strong>. <em>Vary it.</em> Replace <span class="math inline">\(B_2(\xi)\)</span> by <span class="math inline">\(B_1(\xi)\)</span> in (S1) and (S2). Show that a stationary point then exists in <span class="math inline">\(B_{\mathsf{K}}(\ast)\)</span> under the hypotheses of Theorem <a href="#thm:choice" data-reference-type="ref" data-reference="thm:choice">64.4.1</a>. Which step of the proof of Problem <a href="#pr:probe-one-sided" data-reference-type="ref" data-reference="pr:probe-one-sided">64.3.5</a> is no longer needed, and what replaces the factor <span class="math inline">\(2\)</span> in its bound?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secstationary">§<a href="#sec:stationary" data-reference-type="ref" data-reference="sec:stationary">64.1</a></h2>
+<dl>
+<dt><a href="#pr:ball" data-reference-type="ref" data-reference="pr:ball">64.1.1</a></dt>
+<dd>
+<p>Induction on <span class="math inline">\(j&#39;\)</span> and on <span class="math inline">\(j\)</span>. For the distance, (B5) at <span class="math inline">\(\xi\)</span> and at <span class="math inline">\(e_{\xi}(z)\)</span>, and the triangle inequality.</p>
+</dd>
+<dt><a href="#pr:linear-stationary" data-reference-type="ref" data-reference="pr:linear-stationary">64.1.2</a></dt>
+<dd>
+<p>The vanishing of the excess at <span class="math inline">\(\xi\)</span> and at <span class="math inline">\(e_{\xi}(z)\)</span> gives <span class="math inline">\(\mathsf{b}_{\xi}(y,\mu)\)</span> for <span class="math inline">\(\mu\in B_2(\xi)\)</span>; at <span class="math inline">\(\mu\)</span> it gives <span class="math inline">\(\mathsf{b}(y,e_{\mu}(u))-\mathsf{b}(y,\mu)\)</span>.</p>
+</dd>
+<dt><a href="#pr:fold-ball" data-reference-type="ref" data-reference="pr:fold-ball">64.1.3</a></dt>
+<dd>
+<p><span class="math inline">\(e_{\xi}(\pm(1,1,0))=\xi+(1,\pm1,0)\)</span>, and <span class="math inline">\(\mathsf{b}_{\xi}(y,\zeta)=(\zeta_1-\xi_1)+(\zeta_2-\xi_2)\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secpotential">§<a href="#sec:potential" data-reference-type="ref" data-reference="sec:potential">64.2</a></h2>
+<dl>
+<dt><a href="#pr:terminate" data-reference-type="ref" data-reference="pr:terminate">64.2.1</a></dt>
+<dd>
+<p>Construct <span class="math inline">\(\xi_0:=\ast\)</span>, <span class="math inline">\(\xi_1\)</span>, <span class="math inline">\(\dots\)</span> with <span class="math inline">\(\xi_k\in B_{2k}(\ast)\)</span> and <span class="math inline">\(\Psi(\xi_k)\ge\Psi(\ast)+k\varepsilon/2\)</span>, as long as <span class="math inline">\(\xi_{k-1}\)</span> is not stationary; Problem <a href="#pr:ball" data-reference-type="ref" data-reference="pr:ball">64.1.1</a>.</p>
+</dd>
+<dt><a href="#pr:potential-lower" data-reference-type="ref" data-reference="pr:potential-lower">64.2.2</a></dt>
+<dd>
+<p><span class="math inline">\(\mathsf{b}(y,\ast)=0\)</span>; then the second inequality of (B8) at <span class="math inline">\(\ast\)</span> and <span class="math inline">\(e_{\ast}(u)\)</span>, with (B5).</p>
+</dd>
+<dt><a href="#pr:potential-upper" data-reference-type="ref" data-reference="pr:potential-upper">64.2.3</a></dt>
+<dd>
+<p>The second inequality of (B8) at <span class="math inline">\(\zeta\)</span> and <span class="math inline">\(e_{\zeta}(u)\)</span>, with (B5); every second component of a probe pair lies in <span class="math inline">\(\mathcal{Y}\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secincrease">§<a href="#sec:increase" data-reference-type="ref" data-reference="sec:increase">64.3</a></h2>
+<dl>
+<dt><a href="#pr:near-max" data-reference-type="ref" data-reference="pr:near-max">64.3.1</a></dt>
+<dd>
+<p>(B6) at <span class="math inline">\(\xi\)</span>, and at <span class="math inline">\(e_{\xi}(z)\)</span> for the second move.</p>
+</dd>
+<dt><a href="#pr:probe-lipschitz" data-reference-type="ref" data-reference="pr:probe-lipschitz">64.3.2</a></dt>
+<dd>
+<p>(B8) at <span class="math inline">\(e_{\mu}(u)\)</span> and <span class="math inline">\(e_{\xi}(u)\)</span>, then (B4) and Problem <a href="#pr:ball" data-reference-type="ref" data-reference="pr:ball">64.1.1</a>.</p>
+</dd>
+<dt><a href="#pr:increase-S1" data-reference-type="ref" data-reference="pr:increase-S1">64.3.3</a></dt>
+<dd>
+<p>Write <span class="math inline">\(\Psi_a(\mu)-\Psi_a(\xi)\)</span> as <span class="math inline">\(a\)</span> times a sum of <span class="math inline">\(\mathsf{b}_{\xi}(y,\mu)\)</span> plus a sum of differences of probe values. Problem <a href="#pr:near-max" data-reference-type="ref" data-reference="pr:near-max">64.3.1</a> for <span class="math inline">\(y\ne y_0\)</span>, Problem <a href="#pr:probe-lipschitz" data-reference-type="ref" data-reference="pr:probe-lipschitz">64.3.2</a> for the probe values.</p>
+</dd>
+<dt><a href="#pr:one-step" data-reference-type="ref" data-reference="pr:one-step">64.3.4</a></dt>
+<dd>
+<p>Corollary <a href="20270103T110000--the-excess-at-a-base-point__workbook.html#cor:commute" data-reference-type="ref" data-reference="ah62-cor:commute">62.3.1</a> with <span class="math inline">\(\eta&#39;\)</span>, <span class="math inline">\(\varkappa\)</span> and <span class="math inline">\(r&#39;\)</span> in place of <span class="math inline">\(\eta\)</span>, <span class="math inline">\(\varkappa\)</span> and <span class="math inline">\(\rho\)</span>; then (B8) for <span class="math inline">\(y\)</span>, and (B6) at the base point <span class="math inline">\(e_{\xi}(u)\)</span>, admissible by (B1).</p>
+</dd>
+<dt><a href="#pr:probe-one-sided" data-reference-type="ref" data-reference="pr:probe-one-sided">64.3.5</a></dt>
+<dd>
+<p>For <span class="math inline">\(\mu=e_{\xi&#39;}(z&#39;)\)</span> with <span class="math inline">\(\xi&#39;:=e_{\xi}(z)\)</span>, apply Problem <a href="#pr:one-step" data-reference-type="ref" data-reference="pr:one-step">64.3.4</a> at <span class="math inline">\(\xi\)</span> with <span class="math inline">\(\eta&#39;:=\eta\)</span> and at <span class="math inline">\(\xi&#39;\)</span> with <span class="math inline">\(\eta&#39;:=\eta+\varkappa\)</span>; <span class="math inline">\(\mathsf{b}_{\xi&#39;}(u,\mu)=\mathsf{b}_{\xi}(u,\mu)-\mathsf{b}_{\xi}(u,\xi&#39;)\)</span>.</p>
+</dd>
+<dt><a href="#pr:increase-S2" data-reference-type="ref" data-reference="pr:increase-S2">64.3.6</a></dt>
+<dd>
+<p>By <a href="#eq:inc-S2" data-reference-type="eqref" data-reference="eq:inc-S2">(64.3.3)</a> and <span class="math inline">\(\mathsf{n}\ge1\)</span>, <span class="math inline">\(2c&lt;\varepsilon\)</span>, so a probe difference of absolute value more than <span class="math inline">\(\varepsilon\)</span> is more than <span class="math inline">\(\varepsilon\)</span>. Then proceed as in Problem <a href="#pr:increase-S1" data-reference-type="ref" data-reference="pr:increase-S1">64.3.3</a> with the roles of the two sums exchanged.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secchoice">§<a href="#sec:choice" data-reference-type="ref" data-reference="sec:choice">64.4</a></h2>
+<dl>
+<dt><a href="#pr:choice-numerics" data-reference-type="ref" data-reference="pr:choice-numerics">64.4.1</a></dt>
+<dd>
+<p>Put <span class="math inline">\(t:=\varepsilon/(40\mathsf{n}rr&#39;)\)</span> and <span class="math inline">\(q:=\varkappa^{1/4}\)</span>. Then <span class="math inline">\(\eta\le t\le\varepsilon/40\)</span>, <span class="math inline">\(\varepsilon\mathsf{X}\ge40\)</span>, <span class="math inline">\(q\le1/(152\mathsf{X}^{4})\)</span>, <span class="math inline">\(\varkappa\le q\)</span>, <span class="math inline">\(a\le8\mathsf{X}\)</span>, and <span class="math inline">\((\eta+2\varkappa)^{1/4}\le t+2q\)</span>.</p>
+</dd>
+<dt><a href="#pr:choice-numbers" data-reference-type="ref" data-reference="pr:choice-numbers">64.4.2</a></dt>
+<dd>
+<p>With <span class="math inline">\(\varkappa=0\)</span>, only the terms without <span class="math inline">\(\varkappa\)</span> remain.</p>
+</dd>
+<dt><a href="#pr:fold-hypothesis" data-reference-type="ref" data-reference="pr:fold-hypothesis">64.4.3</a></dt>
+<dd>
+<p>Each move along a point of <span class="math inline">\(\mathcal{Z}\)</span> raises <span class="math inline">\(\zeta_1+\zeta_2\)</span> by <span class="math inline">\(2\)</span> or <span class="math inline">\(0\)</span>. Compare <span class="math inline">\(\mathsf{X}\)</span> with <span class="math inline">\(\mathsf{K}\)</span> when <span class="math inline">\(\mathsf{H}\ge4\mathsf{K}\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">64.5</a></h2>
+<dl>
+<dt><a href="#pr:back-potential" data-reference-type="ref" data-reference="pr:back-potential">64.5.1</a></dt>
+<dd>
+<p>One sum for each of (S1) and (S2); a bound below at <span class="math inline">\(\ast\)</span>, a bound above where the test values are bounded; two cases for a point that is not stationary.</p>
+</dd>
+<dt><a href="#pr:back-weight" data-reference-type="ref" data-reference="pr:back-weight">64.5.2</a></dt>
+<dd>
+<p>Compare the two cases of Lemma <a href="#lem:increase" data-reference-type="ref" data-reference="lem:increase">64.3.1</a> term by term.</p>
+</dd>
+<dt><a href="#pr:back-one-step" data-reference-type="ref" data-reference="pr:back-one-step">64.5.3</a></dt>
+<dd>
+<p>Repeat the proofs with <span class="math inline">\(B_1\)</span> in place of <span class="math inline">\(B_2\)</span>; each base point in the induction is then followed by a point of <span class="math inline">\(B_1\)</span> of it.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-AAC">
+<p><span class="bib-label">[AAC]</span> L. Alpöge et al., <em>project-zeros</em>, Lean formalization, 12 December 2026, <a href="https://math.mit.edu/~drew/alpoge-anon-claude/" class="uri">https://math.mit.edu/~drew/alpoge-anon-claude/</a>.</p>
+</div>
+<div class="bib-entry" id="ref-Dev">
+<p><span class="bib-label">[Dev]</span> M. Devine, <em>project-zeros</em>, deobfuscated edition of the formalization, <a href="https://github.com/MichaelDevine/Alpoge-Anonymous-Claude" class="uri">https://github.com/MichaelDevine/Alpoge-Anonymous-Claude</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

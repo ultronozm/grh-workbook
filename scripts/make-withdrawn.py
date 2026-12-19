@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Answer the old URLs of withdrawn sheets.
 
-For each line STEM <TAB> TITLE of scripts/withdrawn.tsv, write
-DIR/STEM.html, a short page saying that the sheet was withdrawn and
-linking to the GRH guide, and remove DIR/STEM.pdf and DIR/STEM.aux, which a
-build may have carried forward from an earlier deploy.
+For each line STEM <TAB> TITLE [<TAB> AREA] of scripts/withdrawn.tsv,
+write DIR/STEM.html, a short page saying that the sheet was withdrawn and
+linking to the area's guide and to the frozen snapshot of the earlier
+collection, and remove DIR/STEM.pdf and DIR/STEM.aux, which a build may
+have carried forward from an earlier deploy.  AREA is "grh" (the default)
+or "artin".
 
 Usage, from the repository root:  scripts/make-withdrawn.py --site DIR
 """
@@ -27,15 +29,24 @@ PAGE = """<!DOCTYPE html>
 <body>
 <div class="my-links-container"><a href="index.html" class="my-link">home</a></div>
 <h1 class="title">{title}</h1>
-<p>This sheet was withdrawn on 26 November 2026, when the workbook was
-rebuilt around the rewritten Lean proof.  The present sheets are listed in
-the <a href="grh.html">GRH guide</a>.</p>
-<p>See <a href="original-route/{stem}.html">the sheet as it stood on 25 November 2026</a>,
+<p>This sheet was withdrawn on {date}, when {why}.  The present sheets are
+listed in the <a href="{guide}">{guide_name}</a>.</p>
+<p>See <a href="{snapshot}/{stem}.html">the sheet as it stood on {before}</a>,
 in a snapshot of the earlier collection that is not maintained.  Its sources are kept in the
-repository under the tag <a href="{repo}/tree/original-route"><code>original-route</code></a>.</p>
+repository under the tag <a href="{repo}/tree/{tag}"><code>{tag}</code></a>.</p>
 </body>
 </html>
 """
+AREAS = {
+    "grh": dict(date="26 November 2026", before="25 November 2026",
+                why="the workbook was rebuilt around the rewritten Lean proof",
+                guide="grh.html", guide_name="GRH guide",
+                snapshot="original-route", tag="original-route"),
+    "artin": dict(date="19 December 2026", before="18 December 2026",
+                  why="the Artin sheets were rebuilt around L. Sernau's rewriting of the Lean proof",
+                  guide="artin.html", guide_name="Artin guide",
+                  snapshot="artin-original-route", tag="artin-original-route"),
+}
 
 
 def main():
@@ -48,7 +59,8 @@ def main():
         for line in f:
             if not line.strip() or line.startswith("#"):
                 continue
-            stem, title = line.rstrip("\n").split("\t")
+            stem, title, *rest = line.rstrip("\n").split("\t")
+            area = AREAS[rest[0] if rest else "grh"]
             if os.path.exists(stem + ".tex"):
                 sys.exit(f"make-withdrawn: {stem}.tex exists; it is not withdrawn")
             for ext in (".pdf", ".aux"):
@@ -56,7 +68,7 @@ def main():
                 if os.path.exists(p):
                     os.remove(p)
             with open(os.path.join(site, stem + ".html"), "w", encoding="utf-8") as out:
-                out.write(PAGE.format(title=html.escape(title), repo=REPO, stem=stem))
+                out.write(PAGE.format(title=html.escape(title), repo=REPO, stem=stem, **area))
             n += 1
     print(f"make-withdrawn: wrote {n} pages")
 

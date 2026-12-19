@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-MTOap59e2AC1l/un8he4lqyehZ7qK/Ondv6qVS6PFPo=' 'sha256-Z5bsf4c0Q0e8nizc23/TudO69xytcgdON+NO/BXAYdw=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>ART 31. Reading digits against a label staircase</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"Z":"\\mathbb{Z}","R":"\\mathbb{R}","Fc":"\\mathcal{F}","Oc":"\\mathcal{O}","Pc":"\\mathcal{P}","Rc":"\\mathcal{R}","sZ":"\\mathsf{Z}","sS":"\\mathsf{S}","sN":"\\mathsf{N}","sV":"\\mathsf{V}","sA":"\\mathsf{A}","sU":"\\mathsf{U}","sD":"\\mathsf{D}","topm":"\\mathrm{top}","dist":"\\operatorname{dist}","tb":"\\mathsf{b}","vol":"\\operatorname{vol}","red":"\\operatorname{red}","Exc":"\\operatorname{Exc}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261231T212000--reading-digits-against-a-label-staircase__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<meta name="workbook-chapter" content="ART 31">
+<meta name="tex-site:chapter" content="ART 31">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Warm-up","Artin Part *","ABC Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="../site-theme.css">
+</head>
+<body><p style="border:1px solid #c99;padding:.5em;margin:1em 0"><strong>Snapshot.</strong> The Artin sheets as they stood on 18 December 2026, before they were rebuilt around L. Sernau's rewriting of the Lean proof.  Not maintained.  The present sheets: <a href="../artin.html">Artin guide</a>.</p>
+    <div class="my-links-container">
+2026-12-17 09:03:50
+      <a href="../20261231T212000--reading-digits-against-a-label-staircase__workbook.tex" class="my-link">tex</a>
+      <a href="20261231T212000--reading-digits-against-a-label-staircase__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20261231T212000--reading-digits-against-a-label-staircase__workbook.tex" class="my-link">history</a>
+
+      <a href="../artin.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">ART 31. Reading digits against a label staircase <a class="stable-tag" href="../tag/E797.html" title="Stable tag: cite as Tag E797">Tag E797</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:staircase" id="toc-sec:staircase">§31.1. Label staircases</a></li>
+<li><a href="#sec:reading-data" id="toc-sec:reading-data">§31.2. Digit-reading data</a></li>
+<li><a href="#sec:rules" id="toc-sec:rules">§31.3. Two rules for label points</a></li>
+<li><a href="#sec:exchange-1" id="toc-sec:exchange-1">§31.4. From values of <span class="math inline">\(\mathcal{R}\)</span> to label points of the tied labels</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§31.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secrules" id="toc-secrules">§31.3</a></li>
+<li><a href="#secexchange-1" id="toc-secexchange-1">§31.4</a></li>
+<li><a href="#secback" id="toc-secback">§31.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>From Chapter <a href="20261231T070000--systems-and-joint-bounds__workbook.html#chap" data-reference-type="ref" data-reference="ah7-chap">ART 7</a>: labels, jointly uniform labels and the group <span class="math inline">\(\mathcal{P}\)</span> (Definition <a href="20261231T070000--systems-and-joint-bounds__workbook.html#def:labels" data-reference-type="ref" data-reference="ah7-def:labels">7.2.1</a>); the pairing, centered points, <span class="math inline">\(\boxplus\)</span> over finite ordered sets, the lift <span class="math inline">\(\widetilde{X}\)</span> and <span class="math inline">\(V_1(X)\)</span> (Definition <a href="20261231T070000--systems-and-joint-bounds__workbook.html#def:app" data-reference-type="ref" data-reference="ah7-def:app">7.2.3</a>). From Chapter <a href="20261231T120000--from-prime-powers-to-residue-maps-and-bins__workbook.html#chap" data-reference-type="ref" data-reference="ah12-chap">ART 12</a>: the grid of <span class="math inline">\(\lambda\)</span>, with <span class="math inline">\(\beta\)</span>, <span class="math inline">\(K_1\)</span>, <span class="math inline">\(\Delta\)</span>, <span class="math inline">\(\mu_j\)</span> and the bins <span class="math inline">\(B_j\)</span> (Definitions <a href="20261231T120000--from-prime-powers-to-residue-maps-and-bins__workbook.html#def:bins" data-reference-type="ref" data-reference="ah12-def:bins">12.2.1</a> and <a href="20261231T120000--from-prime-powers-to-residue-maps-and-bins__workbook.html#def:grid-lambda" data-reference-type="ref" data-reference="ah12-def:grid-lambda">12.4.1</a>). From Chapter <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#chap" data-reference-type="ref" data-reference="ah14-chap">ART 14</a>: label points, <span class="math inline">\(y^{\circ}\)</span> and <span class="math inline">\(\lVert y\rVert\)</span> (Definition <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#def:witness-plus" data-reference-type="ref" data-reference="ah14-def:witness-plus">14.1.1</a>), and (b1)–(b3) of Proposition <a href="20261231T140000--testing-a-filtration-at-a-place__workbook.html#prop:busemann" data-reference-type="ref" data-reference="ah14-prop:busemann">14.3.1</a>. From Chapter <a href="20261231T160000--the-configuration__workbook.html#chap" data-reference-type="ref" data-reference="ah16-chap">ART 16</a>: <span class="math inline">\(\mathsf{Z}\)</span>, <span class="math inline">\(U&#39;\)</span>, <span class="math inline">\(\varsigma&#39;\)</span>, <span class="math inline">\(\theta&#39;\)</span> and the scale <span class="math inline">\(\mathrm{sc}&#39;=(\omega,\lceil\mathsf{Z}\rceil,U&#39;,\varsigma&#39;,\theta&#39;,M&#39;,Y_0,Y)\)</span> of Proposition <a href="20261231T160000--the-configuration__workbook.html#prop:U" data-reference-type="ref" data-reference="ah16-prop:U">16.2.1</a>, and <span class="math inline">\(\alpha_{\lambda}=\beta\mathsf{Z}\)</span>. From Chapter <a href="20261231T200000--midpoints-and-label-points__workbook.html#chap" data-reference-type="ref" data-reference="ah20-chap">ART 20</a>: entropy, points fixed by a label, conditions (C7), (M2) and (<span class="math inline">\(\Lambda1\)</span>)–(<span class="math inline">\(\Lambda5\)</span>) (Definition <a href="20261231T200000--midpoints-and-label-points__workbook.html#def:witness-continued" data-reference-type="ref" data-reference="ah20-def:witness-continued">20.1.1</a>), Lemma <a href="20261231T200000--midpoints-and-label-points__workbook.html#lem:M1" data-reference-type="ref" data-reference="ah20-lem:M1">20.2.1</a>, Proposition <a href="20261231T200000--midpoints-and-label-points__workbook.html#prop:labels" data-reference-type="ref" data-reference="ah20-prop:labels">20.4.2</a>, Lemmas <a href="20261231T200000--midpoints-and-label-points__workbook.html#lem:independent" data-reference-type="ref" data-reference="ah20-lem:independent">20.4.3</a> and <a href="20261231T200000--midpoints-and-label-points__workbook.html#lem:regroup" data-reference-type="ref" data-reference="ah20-lem:regroup">20.4.4</a>, and Problem <a href="20261231T200000--midpoints-and-label-points__workbook.html#pr:fixed" data-reference-type="ref" data-reference="ah20-pr:fixed">20.4.1</a>. From Chapter <a href="20261231T201000--reducing-a-filtration-at-a-residue-map__workbook.html#chap" data-reference-type="ref" data-reference="ah21-chap">ART 21</a>: points adapted to a pair of labels, and place data with reduction with conditions (<span class="math inline">\(\rho1\)</span>)–(<span class="math inline">\(\rho6\)</span>) (Definitions <a href="20261231T201000--reducing-a-filtration-at-a-residue-map__workbook.html#def:adapted" data-reference-type="ref" data-reference="ah21-def:adapted">21.1.1</a> and <a href="20261231T201000--reducing-a-filtration-at-a-residue-map__workbook.html#def:reduction" data-reference-type="ref" data-reference="ah21-def:reduction">21.1.2</a>); the excess after reduction <span class="math inline">\(\operatorname{Exc}\)</span> (Definition <a href="20261231T201000--reducing-a-filtration-at-a-residue-map__workbook.html#def:excess" data-reference-type="ref" data-reference="ah21-def:excess">21.2.1</a>) and (R1) of Proposition <a href="20261231T201000--reducing-a-filtration-at-a-residue-map__workbook.html#prop:sandwich" data-reference-type="ref" data-reference="ah21-prop:sandwich">21.2.1</a>. From Chapter <a href="20261231T202000--when-the-test-is-additive__workbook.html#chap" data-reference-type="ref" data-reference="ah22-chap">ART 22</a>: (A0<span class="math inline">\(_2\)</span>) of Proposition <a href="20261231T202000--when-the-test-is-additive__workbook.html#prop:A0" data-reference-type="ref" data-reference="ah22-prop:A0">22.3.1</a> and Problem <a href="20261231T202000--when-the-test-is-additive__workbook.html#pr:beta-setting" data-reference-type="ref" data-reference="ah22-pr:beta-setting">22.3.4</a>. From Chapter <a href="20261231T203000--one-family-of-systems__workbook.html#chap" data-reference-type="ref" data-reference="ah23-chap">ART 23</a>: admissible families and pairs (Definition <a href="20261231T203000--one-family-of-systems__workbook.html#def:admissible" data-reference-type="ref" data-reference="ah23-def:admissible">23.1.1</a>), the families <span class="math inline">\(a^{v}\)</span> defined after it, and the family <span class="math inline">\(\mathcal{R}\)</span> (Proposition <a href="20261231T203000--one-family-of-systems__workbook.html#prop:U-plus" data-reference-type="ref" data-reference="ah23-prop:U-plus">23.2.1</a>). From Chapter <a href="20261231T203500--norms-pairings-and-changes-of-label__workbook.html#chap" data-reference-type="ref" data-reference="ah23b-chap">ART 24</a>: (N3) and (N5) of Proposition <a href="20261231T203500--norms-pairings-and-changes-of-label__workbook.html#prop:N" data-reference-type="ref" data-reference="ah23b-prop:N">24.1.1</a>, and Lemma <a href="20261231T203500--norms-pairings-and-changes-of-label__workbook.html#lem:systems" data-reference-type="ref" data-reference="ah23b-lem:systems">24.2.1</a>(i). From Chapter <a href="20261231T204000--independent-copies-at-a-place__workbook.html#chap" data-reference-type="ref" data-reference="ah24-chap">ART 25</a>: <span class="math inline">\(\Upsilon\)</span>, <span class="math inline">\(\mathrm{top}\)</span>, <span class="math inline">\((m&#39;,r)\)</span>-admissible moduli, <span class="math inline">\(X\bmod p^{r}\)</span> and locality (Definition <a href="20261231T204000--independent-copies-at-a-place__workbook.html#def:local" data-reference-type="ref" data-reference="ah24-def:local">25.2.1</a>), mixed sums (Definition <a href="20261231T204000--independent-copies-at-a-place__workbook.html#def:mixed" data-reference-type="ref" data-reference="ah24-def:mixed">25.1.1</a>), (V4) of Theorem <a href="20261231T204000--independent-copies-at-a-place__workbook.html#thm:V" data-reference-type="ref" data-reference="ah24-thm:V">25.1.1</a> with its number <span class="math inline">\(\gamma\)</span>, Lemma <a href="20261231T204000--independent-copies-at-a-place__workbook.html#lem:lift" data-reference-type="ref" data-reference="ah24-lem:lift">25.2.1</a>, and (I3) of Proposition <a href="20261231T204000--independent-copies-at-a-place__workbook.html#prop:independent" data-reference-type="ref" data-reference="ah24-prop:independent">25.3.1</a>. From Chapter <a href="20261231T205000--shifting-a-label-by-a-multiple-of-p__workbook.html#chap" data-reference-type="ref" data-reference="ah25-chap">ART 26</a>: Lemma <a href="20261231T205000--shifting-a-label-by-a-multiple-of-p__workbook.html#lem:sizes" data-reference-type="ref" data-reference="ah25-lem:sizes">26.1.1</a>. From Chapter <a href="20261231T210000--locality-modulo-a-power-of-p__workbook.html#chap" data-reference-type="ref" data-reference="ah26-chap">ART 28</a>: Theorem <a href="20261231T210000--locality-modulo-a-power-of-p__workbook.html#thm:loc" data-reference-type="ref" data-reference="ah26-thm:loc">28.2.3</a>. From Chapter <a href="20261231T211000--a-tower-of-labels__workbook.html#chap" data-reference-type="ref" data-reference="ah27-chap">ART 30</a>: towers of labels and tower test data (Definitions <a href="20261231T211000--a-tower-of-labels__workbook.html#def:tower" data-reference-type="ref" data-reference="ah27-def:tower">30.1.1</a> and <a href="20261231T211000--a-tower-of-labels__workbook.html#def:tower-tests" data-reference-type="ref" data-reference="ah27-def:tower-tests">30.2.1</a>), Lemma <a href="20261231T211000--a-tower-of-labels__workbook.html#lem:tower" data-reference-type="ref" data-reference="ah27-lem:tower">30.1.1</a> and Proposition <a href="20261231T211000--a-tower-of-labels__workbook.html#prop:ties" data-reference-type="ref" data-reference="ah27-prop:ties">30.3.2</a>. Throughout, <span class="math inline">\(\lambda\)</span> is a residue map in <span class="math inline">\(\Sigma\)</span> over the prime <span class="math inline">\(p\)</span>, we write <span class="math inline">\(\mathsf{b}\)</span>, <span class="math inline">\(e\)</span>, <span class="math inline">\(\ast\)</span>, <span class="math inline">\(\operatorname{red}\)</span> for <span class="math inline">\(\mathsf{b}_{\lambda}\)</span>, <span class="math inline">\(e_{\lambda}\)</span>, <span class="math inline">\(\ast_{\lambda}\)</span>, <span class="math inline">\(\operatorname{red}_{\lambda}\)</span>, and <span class="math inline">\(\varepsilon_k:=\beta\mathsf{Z}^{-k}\)</span>; “for all sufficiently large <span class="math inline">\(k_1\)</span>” has the meaning fixed in Chapter <a href="20261231T200000--midpoints-and-label-points__workbook.html#chap" data-reference-type="ref" data-reference="ah20-chap">ART 20</a>.</p>
+<p>Problem <a href="20261231T170000--the-test-at-a-residue-map__workbook.html#pr:per-position" data-reference-type="ref" data-reference="ah17-pr:per-position">17.2.3</a> adds up, over the positions <span class="math inline">\((\tau,i)\)</span> of the bin depths of a block, the numbers <span class="math inline">\(\Delta\sum_{l&lt;f}\mathsf{S}&#39;_{V,i}(l)\)</span>, where <span class="math inline">\(f\)</span> is the depth at <span class="math inline">\((\tau,i)\)</span> and <span class="math inline">\(V\)</span> its terminal position. The proof of (L1) of Theorem <a href="20261231T170000--the-test-at-a-residue-map__workbook.html#thm:L" data-reference-type="ref" data-reference="ah17-thm:L">17.1.1</a> obtains each of them as a test value of a system attached to the position, at a test point that depends on the chain of <span class="math inline">\(V\)</span> and not on the position. This chapter states such a lower bound, Theorem <a href="#thm:DR" data-reference-type="ref" data-reference="thm:DR">31.1.1</a>, at test points made of label points of the residues of one label, and takes the first step of its proof. Proposition <a href="20261231T211000--a-tower-of-labels__workbook.html#prop:ties" data-reference-type="ref" data-reference="ah27-prop:ties">30.3.2</a> gives the lower bound at a test point made of values of <span class="math inline">\(\mathcal{R}\)</span> at the tied labels of a tower; Section <a href="#sec:exchange-1" data-reference-type="ref" data-reference="sec:exchange-1">31.4</a> replaces that test point by a sum of label points of the tied labels, and Chapter <a href="20261231T212500--from-the-tied-labels-to-the-digits-of-a-label__workbook.html#chap" data-reference-type="ref" data-reference="ah28b-chap">ART 32</a> replaces this sum by the staircase of Definition <a href="#def:staircase" data-reference-type="ref" data-reference="def:staircase">31.1.1</a>.</p>
+<h1 id="sec:staircase">§31.1. Label staircases <a class="stable-tag" href="../tag/E798.html" title="Stable tag: cite as Tag E798">Tag E798</a></h1>
+<p>This section defines the test points of the chapter and states its theorem.</p>
+<div id="def:staircase" class="definition" data-tex-kind="definition" data-tex-number="31.1.1"><a class="stable-tag" href="../tag/E799.html" title="Stable tag: cite as Tag E799">Tag E799</a>
+<p><strong>Definition 31.1.1</strong>. Let <span class="math inline">\(r\ge1\)</span>, let <span class="math inline">\(\vartheta\colon\mathbb{Z}_{\ge0}\to\mathbb{R}\)</span> be nonincreasing with <span class="math inline">\(\vartheta_j=0\)</span> for <span class="math inline">\(j\ge r\)</span>, and let <span class="math inline">\(X\)</span> be a label in <span class="math inline">\((\mathbb{Z}/q)^{d}\)</span>. The <em>label staircase</em> of <span class="math inline">\(X\)</span> with steps <span class="math inline">\(\vartheta\)</span> is <span class="math display">\[\Lambda_{\vartheta}(X):={\mathop{\boxplus}}_{j&lt;r}(\vartheta_j-\vartheta_{j+1})
+    \,[X\bmod p^{j+1}]\in\mathcal{F}_w .\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261231T212500--from-the-tied-labels-to-the-digits-of-a-label__workbook.html">Chapter ART 32</a>; <a href="20261231T213000--exchanging-a-staircase-for-a-system-one-shifted-copy__workbook.html">Chapter ART 33</a>; <a href="20261231T215000--slopes-from-a-chain__workbook.html">Chapter ART 35</a>; <a href="20261231T222000--reading-the-digits-at-the-auxiliary-prime__workbook.html">Chapter ART 38</a></div><!-- used-in:end -->
+</div>
+<p>The coefficients are nonnegative because <span class="math inline">\(\vartheta\)</span> is nonincreasing.</p>
+<div id="eg:staircase" class="example" data-tex-kind="example" data-tex-number="31.1.1">
+<p><strong>Example 31.1.1</strong>. For <span class="math inline">\(r=3\)</span> and <span class="math inline">\((\vartheta_0,\vartheta_1,\vartheta_2)=(3,2,2)\)</span> the coefficients are <span class="math inline">\(1,0,2\)</span>, and by Lemma <a href="20261231T200000--midpoints-and-label-points__workbook.html#lem:M1" data-reference-type="ref" data-reference="ah20-lem:M1">20.2.1</a> <span class="math inline">\(\Lambda_{\vartheta}(X)=[X\bmod p]\boxplus2[X\bmod p^{3}]\)</span>.</p>
+</div>
+<p>The following theorem is proved in Chapter <a href="20261231T212500--from-the-tied-labels-to-the-digits-of-a-label__workbook.html#chap" data-reference-type="ref" data-reference="ah28b-chap">ART 32</a>, from Proposition <a href="20261231T211000--a-tower-of-labels__workbook.html#prop:ties" data-reference-type="ref" data-reference="ah27-prop:ties">30.3.2</a>.</p>
+<div id="thm:DR" class="theorem" data-tex-kind="theorem" data-tex-number="31.1.1"><a class="stable-tag" href="../tag/E79A.html" title="Stable tag: cite as Tag E79A">Tag E79A</a>
+<p><strong>Theorem 31.1.1</strong>. <em>For every integer <span class="math inline">\(k\ge0\)</span> there is an integer <span class="math inline">\(k&#39;\ge0\)</span> such that for all sufficiently large <span class="math inline">\(k_1\)</span> the following holds. Let <span class="math inline">\(1\le m_2\le m&#39;\le\mathsf{Z}\)</span> and <span class="math inline">\(1\le r\le m&#39;\)</span> be integers, let <span class="math inline">\(\tau\in G\)</span> and <span class="math inline">\(0\le i&lt;K_1\)</span>, and let <span class="math inline">\(\vartheta,\varkappa\colon\mathbb{Z}_{\ge0}\to\mathbb{R}\)</span> be functions such that <span class="math inline">\(\vartheta\)</span> is nonincreasing, <span class="math inline">\(\vartheta_0\le\alpha_{\lambda}\)</span>, <span class="math inline">\(\varkappa_j\le\vartheta_j\)</span> for all <span class="math inline">\(j\)</span>, <span class="math inline">\(\vartheta_j=\varkappa_j=0\)</span> for <span class="math inline">\(j\ge r\)</span>, and for each <span class="math inline">\(j\)</span> either <span class="math inline">\(\varkappa_{j+1}=\varkappa_j\)</span> or <span class="math inline">\(\beta/U&#39;\le\varkappa_j-\varkappa_{j+1}\le\mu_i\)</span>. Let <span class="math inline">\(v\colon G\times[K_1]\times\mathbb{Z}_{\ge0}\to[0,1]\)</span> not increase in its last argument and vanish where it is at least <span class="math inline">\(m_2\)</span>, and let <span class="math inline">\(a^{v}\)</span> be local modulo <span class="math inline">\(p^{r}\)</span> up to <span class="math inline">\(\mathsf{Z}^{-k&#39;}\)</span> at capacity <span class="math inline">\(m_2\)</span>. Let <span class="math inline">\(q\)</span> be an <span class="math inline">\((m_2,r)\)</span>-admissible modulus such that <span class="math inline">\((a^{v},q)\)</span> is an admissible pair at capacity <span class="math inline">\(m_2\)</span> and <span class="math inline">\(q\Upsilon\le e^{\mathsf{Z}^{2}}\)</span>, and let <span class="math inline">\(X\)</span> be a uniform label in <span class="math inline">\((\mathbb{Z}/q)^{d}\)</span>. Then <span class="math display">\[\Delta\sum_{j&lt;r}\varkappa_j\,v(\tau,i,j)-\varepsilon_k
+    \le\mathsf{b}\bigl(\mathcal{R}(a^{v})(q,X),\,e(\Lambda_{\vartheta}(X))\bigr).\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-zero">Problem 31.5.2</a>; <a href="20261231T200000--midpoints-and-label-points__workbook.html">Chapter ART 20</a>; <a href="20261231T212500--from-the-tied-labels-to-the-digits-of-a-label__workbook.html">Chapter ART 32</a>: <a href="20261231T212500--from-the-tied-labels-to-the-digits-of-a-label__workbook.html#pr:to-tower">Problem 32.3.1</a>, <a href="20261231T212500--from-the-tied-labels-to-the-digits-of-a-label__workbook.html#pr:DR">Problem 32.3.2</a>, <a href="20261231T212500--from-the-tied-labels-to-the-digits-of-a-label__workbook.html#pr:back-exchanges">Problem 32.4.1</a> <details><summary>and 6 more</summary><div><a href="20261231T213000--exchanging-a-staircase-for-a-system-one-shifted-copy__workbook.html">Chapter ART 33</a>; <a href="20261231T215000--slopes-from-a-chain__workbook.html">Chapter ART 35</a>: <a href="20261231T215000--slopes-from-a-chain__workbook.html#pr:back-index">Problem 35.5.1</a>; <a href="20261231T222000--reading-the-digits-at-the-auxiliary-prime__workbook.html">Chapter ART 38</a>: <a href="20261231T222000--reading-the-digits-at-the-auxiliary-prime__workbook.html#pr:Q-alpha">Problem 38.1.2</a>, <a href="20261231T222000--reading-the-digits-at-the-auxiliary-prime__workbook.html#pr:back-digits-at-Q">Problem 38.5.1</a></div></details></div><!-- used-in:end -->
+</div>
+<h1 id="sec:reading-data">§31.2. Digit-reading data <a class="stable-tag" href="../tag/E79B.html" title="Stable tag: cite as Tag E79B">Tag E79B</a></h1>
+<p>This section defines the data on which the steps of the proof act. For tower test data at <span class="math inline">\(\lambda\)</span>, with <span class="math inline">\(a^{v}\)</span>, <span class="math inline">\(a^{(j)}\)</span>, <span class="math inline">\(B\)</span> and <span class="math inline">\(u_r\)</span> as in Definition <a href="20261231T211000--a-tower-of-labels__workbook.html#def:tower-tests" data-reference-type="ref" data-reference="ah27-def:tower-tests">30.2.1</a> and the remarks after it, Proposition <a href="20261231T211000--a-tower-of-labels__workbook.html#prop:ties" data-reference-type="ref" data-reference="ah27-prop:ties">30.3.2</a> states: for every <span class="math inline">\(k\)</span>, for all sufficiently large <span class="math inline">\(k_1\)</span>, <span id="eq:ties" class="math display">\[\begin{equation}
+\label{eq:ties}\tag{31.2.1}
+  g_0-\varepsilon_k\le\mathsf{b}(B,e(u_r)),\qquad
+  g_0:=\Delta\sum_{j&lt;r}\varkappa_jv(\tau,i,j).
+\end{equation}\]</span> By Lemma <a href="20261231T205000--shifting-a-label-by-a-multiple-of-p__workbook.html#lem:sizes" data-reference-type="ref" data-reference="ah25-lem:sizes">26.1.1</a>(iii), <span class="math inline">\(32d\le\theta&#39;\Upsilon\)</span>; since <span class="math inline">\(\theta&#39;\le U&#39;^{-1}\)</span>, also <span class="math inline">\(\Upsilon\ge U&#39;\)</span>. The exchanges need more of a tower than Definition <a href="20261231T211000--a-tower-of-labels__workbook.html#def:tower-tests" data-reference-type="ref" data-reference="ah27-def:tower-tests">30.2.1</a> asks.</p>
+<div id="def:reading-data" class="definition" data-tex-kind="definition" data-tex-number="31.2.1"><a class="stable-tag" href="../tag/E79C.html" title="Stable tag: cite as Tag E79C">Tag E79C</a>
+<p><strong>Definition 31.2.1</strong>. <em>Digit-reading data</em> at <span class="math inline">\(\lambda\)</span> consist of tower test data at <span class="math inline">\(\lambda\)</span> and a nonincreasing function <span class="math inline">\(\vartheta\colon\mathbb{Z}_{\ge0}\to\mathbb{R}\)</span> such that the following conditions hold:</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(D1)</span> <span class="math inline">\(\varkappa_j\le\vartheta_j\)</span> for all <span class="math inline">\(j\)</span>, <span class="math inline">\(\vartheta_0\le\alpha_{\lambda}\)</span>, and <span class="math inline">\(\vartheta_j=0\)</span> for <span class="math inline">\(j\ge r\)</span>;</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(D2)</span> <span class="math inline">\(\mathsf{N}_0,\dots,\mathsf{N}_r\)</span> are <span class="math inline">\((m&#39;,r)\)</span>-admissible, and <span class="math inline">\(\Omega_0\)</span> is <span class="math inline">\((m_2,r)\)</span>-admissible;</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(D3)</span> <span class="math inline">\(\Upsilon\Omega_0\le\mathsf{N}_{\ast}\)</span>, <span class="math inline">\(Y^{m&#39;}p^{r}\Upsilon^{2}\le\mathsf{N}_{\ast}\)</span> and <span class="math inline">\(\Upsilon\mathsf{N}_{\ast}\le\mathsf{N}_r\)</span>.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261231T212500--from-the-tied-labels-to-the-digits-of-a-label__workbook.html">Chapter ART 32</a></div><!-- used-in:end -->
+</div>
+<p>For digit-reading data the pairs <span class="math inline">\((a^{v},\Omega_0)\)</span>, <span class="math inline">\((a^{v},\mathsf{N}_0)\)</span> at capacity <span class="math inline">\(m_2\)</span> and <span class="math inline">\((a^{(j)},\mathsf{N}_j)\)</span>, <span class="math inline">\((a^{(j)},\mathsf{N}_{\ast})\)</span> at capacity <span class="math inline">\(m&#39;\)</span> are admissible, by (D2), (D3) and (T2) of Definition <a href="20261231T211000--a-tower-of-labels__workbook.html#def:tower-tests" data-reference-type="ref" data-reference="ah27-def:tower-tests">30.2.1</a>.</p>
+<h1 id="sec:rules">§31.3. Two rules for label points <a class="stable-tag" href="../tag/E79D.html" title="Stable tag: cite as Tag E79D">Tag E79D</a></h1>
+<p>The exchanges move sums of values of <span class="math inline">\(\mathcal{R}\)</span> and of label points of many labels into and out of test points. When does a sum of label points of jointly uniform labels translate a test value by its pairing with the tested point? If <span class="math inline">\(T\)</span> and <span class="math inline">\(T&#39;\)</span> are jointly uniform labels, a point of <span class="math inline">\(\mathcal{F}_w\)</span> is <em>split for <span class="math inline">\((T,T&#39;)\)</span></em> if it equals <span class="math inline">\(x\boxplus y\)</span> with <span class="math inline">\(x\)</span> centered and fixed by <span class="math inline">\(T\)</span> and <span class="math inline">\(y\)</span> centered and fixed by <span class="math inline">\(T&#39;\)</span>; such a point is adapted to <span class="math inline">\((T,T&#39;)\)</span>.</p>
+<div id="pr:regroup" class="problem" data-tex-kind="problem" data-tex-number="31.3.1" data-progress-ids="[&quot;E79E&quot;,&quot;20261231T212000--reading-digits-against-a-label-staircase__workbook.tex#pr:regroup&quot;]"><a class="stable-tag" href="../tag/E79E.html" title="Stable tag: cite as Tag E79E">Tag E79E</a>
+<p><strong>Problem 31.3.1</strong>. Let <span class="math inline">\(T\)</span>, <span class="math inline">\(T&#39;\)</span> be jointly uniform labels. Show that every centered point fixed by <span class="math inline">\(T\)</span> or by <span class="math inline">\(T&#39;\)</span> is split for <span class="math inline">\((T,T&#39;)\)</span>. For points <span class="math inline">\(x\boxplus y\)</span> and <span class="math inline">\(x&#39;\boxplus y&#39;\)</span> split as in the definition and <span class="math inline">\(s\ge0\)</span>, deduce from Lemma <a href="20261231T200000--midpoints-and-label-points__workbook.html#lem:regroup" data-reference-type="ref" data-reference="ah20-lem:regroup">20.4.4</a> that <span class="math inline">\((x\boxplus y)\boxplus(x&#39;\boxplus y&#39;)=(x\boxplus x&#39;)\boxplus(y\boxplus y&#39;)\)</span> and <span class="math inline">\(s(x\boxplus y)=sx\boxplus sy\)</span>, and that these points are split.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261231T212500--from-the-tied-labels-to-the-digits-of-a-label__workbook.html">Chapter ART 32</a></div><!-- used-in:end -->
+</div>
+<div id="pr:flat" class="problem" data-tex-kind="problem" data-tex-number="31.3.2" data-progress-ids="[&quot;E79F&quot;,&quot;20261231T212000--reading-digits-against-a-label-staircase__workbook.tex#pr:flat&quot;]"><a class="stable-tag" href="../tag/E79F.html" title="Stable tag: cite as Tag E79F">Tag E79F</a>
+<p><strong>Problem 31.3.2</strong>. Let <span class="math inline">\(Z_0,\dots,Z_{n-1},W\)</span> be jointly uniform labels, put <span class="math inline">\(Z&#39;_j:=((Z_l)_{l\ne j},W)\)</span>, let <span class="math inline">\(s_j\ge0\)</span>, and put <span class="math inline">\(P:=\boxplus_{j&lt;n}s_j[Z_j]\)</span>. Let <span class="math inline">\(x,y\in\mathcal{F}_w\)</span> be split for <span class="math inline">\((Z_j,Z&#39;_j)\)</span> for every <span class="math inline">\(j&lt;n\)</span>. Show that <span class="math display">\[\mathsf{b}(y,e(x\boxplus P))=\mathsf{b}(y,e(x))+\sum_{j&lt;n}s_j\langle y,[Z_j]\rangle
+    \qquad\text{and}\qquad \operatorname{Exc}(x,P)=0 .\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261231T212500--from-the-tied-labels-to-the-digits-of-a-label__workbook.html">Chapter ART 32</a></div><!-- used-in:end -->
+</div>
+<p>With <span class="math inline">\(x=0\)</span> the first identity gives <span class="math inline">\(\mathsf{b}(y,e(P))=\sum_js_j\langle y,[Z_j]\rangle\)</span>, and by (M2) and (b3) this equals <span class="math inline">\(\langle y,P\rangle\)</span>. The label staircases of a uniform label modulo <span class="math inline">\(p^{r}\)</span> are sums of this kind.</p>
+<div id="pr:staircase-digits" class="problem" data-tex-kind="problem" data-tex-number="31.3.3" data-progress-ids="[&quot;E79G&quot;,&quot;20261231T212000--reading-digits-against-a-label-staircase__workbook.tex#pr:staircase-digits&quot;]"><a class="stable-tag" href="../tag/E79G.html" title="Stable tag: cite as Tag E79G">Tag E79G</a>
+<p><strong>Problem 31.3.3</strong>. Let <span class="math inline">\(X\)</span> be a uniform label in <span class="math inline">\((\mathbb{Z}/p^{r})^{d}\)</span>, and let <span class="math inline">\(D_l\)</span> <span class="math inline">\((l&lt;r)\)</span> be the labels of its digits, so that <span class="math inline">\(\widetilde{X}=\sum_{l&lt;r}\widetilde{D}_lp^{l}\)</span> coordinatewise. Show that <span class="math inline">\(\Lambda_{\vartheta}(X)=\boxplus_{l&lt;r}\vartheta_l[D_l]\)</span> and <span class="math inline">\(\lVert\Lambda_{\vartheta}(X)\rVert^{2}=d\log p\sum_{l&lt;r}\vartheta_l^{2}\)</span>. In Example <a href="#eg:staircase" data-reference-type="ref" data-reference="eg:staircase">31.1.1</a> with <span class="math inline">\(d=2\)</span> and <span class="math inline">\(p=5\)</span>, check that <span class="math inline">\(\lVert\Lambda_{\vartheta}(X)\rVert^{2}=34\log5=54.72\)</span>.</p>
+</div>
+<h1 id="sec:exchange-1">§31.4. From values of <span class="math inline">\(\mathcal{R}\)</span> to label points of the tied labels <a class="stable-tag" href="../tag/E79H.html" title="Stable tag: cite as Tag E79H">Tag E79H</a></h1>
+<p>By <a href="#eq:ties" data-reference-type="eqref" data-reference="eq:ties">(31.2.1)</a>, <span class="math inline">\(\mathsf{b}(B,e(u_r))\)</span> is at least <span class="math inline">\(g_0-\varepsilon_k\)</span>, where <span class="math inline">\(u_r\)</span> is made of values of <span class="math inline">\(\mathcal{R}\)</span> at the tied labels <span class="math inline">\(X&#39;_j\)</span>. Can <span class="math inline">\(u_r\)</span> be replaced by the point <span class="math inline">\(J:=\boxplus_{j&lt;r}\vartheta_j[X&#39;_j]\)</span>, made of label points of the same labels, at a cost of at most <span class="math inline">\(\varepsilon_k\)</span>? In this section digit-reading data are fixed, and <span class="math inline">\(\mathsf{U}:=(\mathsf{U}_j)_{j&lt;r}\)</span>. We put <span class="math display">\[\begin{gather*}
+  \mathsf{D}_j:=X&#39;_j-\widetilde{\mathsf{U}}_j\in(\mathbb{Z}/\mathsf{N}_j)^{d},\qquad
+  u_{\mathsf{U}}:=\alpha_{\lambda}{\mathop{\boxplus}}_{j&lt;r}\mathcal{R}(a^{(j)})(\mathsf{N}_{\ast},\mathsf{U}_j),\\
+  J_{\mathsf{D}}:={\mathop{\boxplus}}_{j&lt;r}\vartheta_j[\mathsf{D}_j],\qquad
+  J_{\mathsf{U}}:={\mathop{\boxplus}}_{j&lt;r}\vartheta_j[\mathsf{U}_j].
+\end{gather*}\]</span></p>
+<div id="pr:e1-labels" class="problem" data-tex-kind="problem" data-tex-number="31.4.1" data-progress-ids="[&quot;E79J&quot;,&quot;20261231T212000--reading-digits-against-a-label-staircase__workbook.tex#pr:e1-labels&quot;]"><a class="stable-tag" href="../tag/E79J.html" title="Stable tag: cite as Tag E79J">Tag E79J</a>
+<p><strong>Problem 31.4.1</strong>. Show that <span class="math inline">\(\mathsf{D}_0,\dots,\mathsf{D}_{r-1},\mathsf{U}_0,\dots,\mathsf{U}_{r-1}\)</span> are jointly uniform, and that <span class="math inline">\((X&#39;_j,\mathsf{U}_j)\)</span> and <span class="math inline">\((\mathsf{D}_j,\mathsf{U}_j)\)</span> are functions of each other. Show that <span class="math inline">\(X&#39;_j\bmod p^{r}=(\mathsf{D}_j\bmod p^{r})+(\mathsf{U}_j\bmod p^{r})\)</span>, and that <span class="math inline">\(\Pr\bigl(V_1(X&#39;_j)\ne V_1(\mathsf{U}_j)+V_1(\mathsf{D}_j)\bigr)\le d\mathsf{N}_{\ast}/\mathsf{N}_j\)</span>.</p>
+</div>
+<p>The first move adds <span class="math inline">\(J_{\mathsf{D}}\)</span> to the test point. Its cost is controlled by (A0<span class="math inline">\(_2\)</span>) of Proposition <a href="20261231T202000--when-the-test-is-additive__workbook.html#prop:A0" data-reference-type="ref" data-reference="ah22-prop:A0">22.3.1</a>; the excess after reduction is small by (I3) of Proposition <a href="20261231T204000--independent-copies-at-a-place__workbook.html#prop:independent" data-reference-type="ref" data-reference="ah24-prop:independent">25.3.1</a>, because the tied labels agree modulo <span class="math inline">\(p^{r}\)</span>, outside a small event, with labels that are jointly uniform with the <span class="math inline">\(\mathsf{D}_j\)</span>.</p>
+<div id="pr:e1-add" class="problem" data-tex-kind="problem" data-tex-number="31.4.2" data-progress-ids="[&quot;E79K&quot;,&quot;20261231T212000--reading-digits-against-a-label-staircase__workbook.tex#pr:e1-add&quot;]"><a class="stable-tag" href="../tag/E79K.html" title="Stable tag: cite as Tag E79K">Tag E79K</a>
+<p><strong>Problem 31.4.2</strong>. </p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> Deduce from Lemma <a href="20261231T204000--independent-copies-at-a-place__workbook.html#lem:lift" data-reference-type="ref" data-reference="ah24-lem:lift">25.2.1</a>(iii), applied to <span class="math inline">\(\mathsf{U}_0,\dots,\mathsf{U}_{r-1}\)</span> in turn, that there are labels <span class="math inline">\(\widehat{E}_j\)</span> in <span class="math inline">\((\mathbb{Z}/p^{r})^{d}\)</span> <span class="math inline">\((j&lt;r)\)</span> such that the labels <span class="math inline">\(\widehat{E}_j\)</span> and <span class="math inline">\(\mathsf{D}_j\)</span> <span class="math inline">\((j&lt;r)\)</span> are jointly uniform and <span class="math inline">\(\Pr(\widehat{E}_j\ne X&#39;_j\bmod p^{r})\le dp^{r}/\mathsf{N}_{\ast}\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> Show that for every <span class="math inline">\(k\)</span>, for all sufficiently large <span class="math inline">\(k_1\)</span>, <span class="math inline">\(\mathsf{b}(B,e(u_r))-\varepsilon_k\le\mathsf{b}(B,e(u_r\boxplus J_{\mathsf{D}}))\)</span>.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: Chapter ART 32: <a href="20261231T212500--from-the-tied-labels-to-the-digits-of-a-label__workbook.html#pr:back-where-local">Problem 32.4.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:e1-shear" class="problem" data-tex-kind="problem" data-tex-number="31.4.3" data-progress-ids="[&quot;E79L&quot;,&quot;20261231T212000--reading-digits-against-a-label-staircase__workbook.tex#pr:e1-shear&quot;]"><a class="stable-tag" href="../tag/E79L.html" title="Stable tag: cite as Tag E79L">Tag E79L</a>
+<p><strong>Problem 31.4.3</strong>. Show that <span class="math inline">\(\operatorname{dist}(u_r\boxplus J_{\mathsf{D}},u_{\mathsf{U}}\boxplus J_{\mathsf{D}})\le\alpha_{\lambda}\sqrt{r}\,\varsigma&#39;U&#39;^{2}\)</span>, and deduce that <span class="math inline">\(\lvert\mathsf{b}(B,e(u_r\boxplus J_{\mathsf{D}}))-\mathsf{b}(B,e(u_{\mathsf{U}}\boxplus J_{\mathsf{D}}))\rvert\le\varepsilon_k\)</span> for all sufficiently large <span class="math inline">\(k_1\)</span>.</p>
+</div>
+<div id="pr:e1-add-U" class="problem" data-tex-kind="problem" data-tex-number="31.4.4" data-progress-ids="[&quot;E79M&quot;,&quot;20261231T212000--reading-digits-against-a-label-staircase__workbook.tex#pr:e1-add-U&quot;]"><a class="stable-tag" href="../tag/E79M.html" title="Stable tag: cite as Tag E79M">Tag E79M</a>
+<p><strong>Problem 31.4.4</strong>. Show that <span class="math inline">\(\operatorname{Exc}(u_{\mathsf{U}}\boxplus J_{\mathsf{D}},J_{\mathsf{U}})=0\)</span> and <span class="math inline">\(\langle B,J_{\mathsf{U}}\rangle=0\)</span>, and deduce that for every <span class="math inline">\(k\)</span>, for all sufficiently large <span class="math inline">\(k_1\)</span>, <span class="math inline">\(\mathsf{b}(B,e(u_{\mathsf{U}}\boxplus J_{\mathsf{D}}))-\varepsilon_k\le
+  \mathsf{b}\bigl(B,e((u_{\mathsf{U}}\boxplus J_{\mathsf{D}})\boxplus J_{\mathsf{U}})\bigr)\)</span>.</p>
+</div>
+<p>Adjoining <span class="math inline">\(J_{\mathsf{U}}\)</span> turns the label points of the <span class="math inline">\(\mathsf{D}_j\)</span> into those of the tied labels.</p>
+<div id="pr:e1-regroup" class="problem" data-tex-kind="problem" data-tex-number="31.4.5" data-progress-ids="[&quot;E79N&quot;,&quot;20261231T212000--reading-digits-against-a-label-staircase__workbook.tex#pr:e1-regroup&quot;]"><a class="stable-tag" href="../tag/E79N.html" title="Stable tag: cite as Tag E79N">Tag E79N</a>
+<p><strong>Problem 31.4.5</strong>. Show that <span class="math inline">\(J_{\mathsf{U}}\boxplus J_{\mathsf{D}}=J_{\mathsf{U}}\boxplus J\)</span> and <span class="math inline">\((u_{\mathsf{U}}\boxplus J_{\mathsf{D}})\boxplus J_{\mathsf{U}}=
+  (u_{\mathsf{U}}\boxplus J)\boxplus J_{\mathsf{U}}\)</span>, and deduce that <span class="math inline">\(\mathsf{b}\bigl(B,e((u_{\mathsf{U}}\boxplus J_{\mathsf{D}})\boxplus J_{\mathsf{U}})\bigr)=\mathsf{b}(B,e(u_{\mathsf{U}}\boxplus J))\)</span>.</p>
+</div>
+<div id="pr:e1-drop" class="problem" data-tex-kind="problem" data-tex-number="31.4.6" data-progress-ids="[&quot;E79P&quot;,&quot;20261231T212000--reading-digits-against-a-label-staircase__workbook.tex#pr:e1-drop&quot;]"><a class="stable-tag" href="../tag/E79P.html" title="Stable tag: cite as Tag E79P">Tag E79P</a>
+<p><strong>Problem 31.4.6</strong>. With <span class="math inline">\(\gamma\)</span> as in Theorem <a href="20261231T204000--independent-copies-at-a-place__workbook.html#thm:V" data-reference-type="ref" data-reference="ah24-thm:V">25.1.1</a>, show that <span class="math inline">\(\lvert\mathsf{b}(B,e(u_{\mathsf{U}}\boxplus J))-\mathsf{b}(B,e(J))\rvert\le r\alpha_{\lambda}\gamma\)</span>, which is at most <span class="math inline">\(\varepsilon_k\)</span> for all sufficiently large <span class="math inline">\(k_1\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:e1-add" data-reference-type="ref" data-reference="pr:e1-add">31.4.2</a>–<a href="#pr:e1-drop" data-reference-type="ref" data-reference="pr:e1-drop">31.4.6</a> give the following.</p>
+<div id="lem:exchange-1" class="lemma" data-tex-kind="lemma" data-tex-number="31.4.1"><a class="stable-tag" href="../tag/E79Q.html" title="Stable tag: cite as Tag E79Q">Tag E79Q</a>
+<p><strong>Lemma 31.4.1</strong>. <em>For every <span class="math inline">\(k\ge0\)</span>, for all sufficiently large <span class="math inline">\(k_1\)</span> and all digit-reading data at <span class="math inline">\(\lambda\)</span>, <span class="math inline">\(\mathsf{b}(B,e(u_r))-\varepsilon_k\le\mathsf{b}(B,e(J))\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-first-exchange">Problem 31.5.1</a>; <a href="20261231T212500--from-the-tied-labels-to-the-digits-of-a-label__workbook.html">Chapter ART 32</a>: <a href="20261231T212500--from-the-tied-labels-to-the-digits-of-a-label__workbook.html#pr:DR">Problem 32.3.2</a>, <a href="20261231T212500--from-the-tied-labels-to-the-digits-of-a-label__workbook.html#pr:back-where-local">Problem 32.4.2</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <code>project-zeros/src/P</code> <span class="citation" data-cites="AAC Dev">[<a href="#ref-AAC">AAC</a>; <a href="#ref-Dev">Dev</a>]</span>, the label staircase is <code>M95856.lean:17 v911147 (prodDef_2)</code>, and Theorem <a href="#thm:DR" data-reference-type="ref" data-reference="thm:DR">31.1.1</a> is <code>M71765.lean:21 w161648 (convex_measure_eq_lem_1400)</code>, with <span class="math inline">\(\sigma,\alpha\)</span> for <span class="math inline">\(\vartheta,\varkappa\)</span> and a hypothesis <span class="math inline">\(m&#39;\le\lceil\mathsf{Z}\rceil\)</span>, which <span class="math inline">\(m&#39;\le\mathsf{Z}\)</span> implies. Tower test data with the conditions of Definition <a href="#def:reading-data" data-reference-type="ref" data-reference="def:reading-data">31.2.1</a> are the structure <code>M83083.lean:24 w168529 (ArtinGaloisNs662)</code>, whose fields <code>B</code>, <code>u</code>, <code>w653813</code> (lines 66, 74, 76) are <span class="math inline">\(B\)</span>, <span class="math inline">\(u_r\)</span>, <span class="math inline">\(J\)</span>; the points of Section <a href="#sec:exchange-1" data-reference-type="ref" data-reference="sec:exchange-1">31.4</a> are <code>M20465.lean:17--27</code>. Lemma <a href="#lem:exchange-1" data-reference-type="ref" data-reference="lem:exchange-1">31.4.1</a> is <code>M72396.lean:25 w315354</code>; its six moves are <code>M02292.lean:19</code>, <code>M49267.lean:242</code>, <code>M90828.lean:16</code>, <code>M97787.lean:138</code> (the identity <code>:60 w438018</code>), <code>M02788.lean:196</code> and <code>M90095.lean:20</code>; the labels <span class="math inline">\(\widehat{E}_j\)</span> of Problem <a href="#pr:e1-add" data-reference-type="ref" data-reference="pr:e1-add">31.4.2</a> are <code>M07025.lean:53 w059889</code>, and the locality of the <span class="math inline">\(a^{(j)}\)</span> is <code>M87388.lean:18 w449666</code>.</p>
+</div>
+<h1 id="sec:back">§31.5. Looking back <a class="stable-tag" href="../tag/E79R.html" title="Stable tag: cite as Tag E79R">Tag E79R</a></h1>
+<p>Recall Definition <a href="#def:staircase" data-reference-type="ref" data-reference="def:staircase">31.1.1</a>, Theorem <a href="#thm:DR" data-reference-type="ref" data-reference="thm:DR">31.1.1</a>, Definition <a href="#def:reading-data" data-reference-type="ref" data-reference="def:reading-data">31.2.1</a> and Lemma <a href="#lem:exchange-1" data-reference-type="ref" data-reference="lem:exchange-1">31.4.1</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-first-exchange" class="problem" data-tex-kind="problem" data-tex-number="31.5.1" data-progress-ids="[&quot;E79S&quot;,&quot;20261231T212000--reading-digits-against-a-label-staircase__workbook.tex#pr:back-first-exchange&quot;]" data-progress-review=""><a class="stable-tag" href="../tag/E79S.html" title="Stable tag: cite as Tag E79S">Tag E79S</a>
+<p><strong>Problem 31.5.1</strong>. <em>Reconstruct.</em> Outline the proof of Lemma <a href="#lem:exchange-1" data-reference-type="ref" data-reference="lem:exchange-1">31.4.1</a>: list the test points between <span class="math inline">\(u_r\)</span> and <span class="math inline">\(J\)</span>, and say what each of three inputs supplies: the bound (I3) for reduced pairings (Proposition <a href="20261231T204000--independent-copies-at-a-place__workbook.html#prop:independent" data-reference-type="ref" data-reference="ah24-prop:independent">25.3.1</a>), the change of label (N5) (Proposition <a href="20261231T203500--norms-pairings-and-changes-of-label__workbook.html#prop:N" data-reference-type="ref" data-reference="ah23b-prop:N">24.1.1</a>) and the bound (V4) (Theorem <a href="20261231T204000--independent-copies-at-a-place__workbook.html#thm:V" data-reference-type="ref" data-reference="ah24-thm:V">25.1.1</a>). You may look up the definitions of the tower and of digit-reading data.</p>
+</div>
+<div id="pr:back-zero" class="problem" data-tex-kind="problem" data-tex-number="31.5.2" data-progress-ids="[&quot;E79T&quot;,&quot;20261231T212000--reading-digits-against-a-label-staircase__workbook.tex#pr:back-zero&quot;]" data-progress-review=""><a class="stable-tag" href="../tag/E79T.html" title="Stable tag: cite as Tag E79T">Tag E79T</a>
+<p><strong>Problem 31.5.2</strong>. <em>Extreme case.</em> Let <span class="math inline">\(\varkappa=0\)</span>, so that the left side in Theorem <a href="#thm:DR" data-reference-type="ref" data-reference="thm:DR">31.1.1</a> is <span class="math inline">\(-\varepsilon_k\)</span>. Show directly from (b3), (M2) and (N3) that <span class="math inline">\(\mathsf{b}(\mathcal{R}(a^{v})(q,X),e(\Lambda_{\vartheta}(X)))\ge-\vartheta_0\varsigma&#39;U&#39;^{2}\)</span>. For <span class="math inline">\(\varkappa\ne0\)</span>, the main term <span class="math inline">\(g_0\)</span> enters the proof as a pairing in <span class="math inline">\(\mathcal{F}_w\)</span>: of which two points, and in which chapter?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secrules">§<a href="#sec:rules" data-reference-type="ref" data-reference="sec:rules">31.3</a></h2>
+<dl>
+<dt><a href="#pr:regroup" data-reference-type="ref" data-reference="pr:regroup">31.3.1</a></dt>
+<dd>
+<p><span class="math inline">\(x=x\boxplus0\)</span> and <span class="math inline">\(y=0\boxplus y\)</span>; then Lemma <a href="20261231T200000--midpoints-and-label-points__workbook.html#lem:regroup" data-reference-type="ref" data-reference="ah20-lem:regroup">20.4.4</a> with <span class="math inline">\(n=2\)</span>, (C7) and Problem <a href="20261231T200000--midpoints-and-label-points__workbook.html#pr:fixed" data-reference-type="ref" data-reference="ah20-pr:fixed">20.4.1</a>.</p>
+</dd>
+<dt><a href="#pr:flat" data-reference-type="ref" data-reference="pr:flat">31.3.2</a></dt>
+<dd>
+<p>Induction on <span class="math inline">\(n\)</span>. Write <span class="math inline">\(P=P_1\boxplus s_0[Z_0]\)</span> with <span class="math inline">\(P_1:=\boxplus_{j\ge1}s_j[Z_j]\)</span>, and show <span class="math inline">\(x\boxplus P=(x\boxplus P_1)\boxplus s_0[Z_0]\)</span> by Problem <a href="#pr:regroup" data-reference-type="ref" data-reference="pr:regroup">31.3.1</a>. For the test value, the first equality of (<span class="math inline">\(\rho5\)</span>) with <span class="math inline">\((Z,Z&#39;):=(Z_0,Z&#39;_0)\)</span>. For the excess, the last equality of (<span class="math inline">\(\rho5\)</span>), then (<span class="math inline">\(\rho6\)</span>), (M2) and (R1), and <span class="math inline">\(\operatorname{red}0=0\)</span>.</p>
+</dd>
+<dt><a href="#pr:staircase-digits" data-reference-type="ref" data-reference="pr:staircase-digits">31.3.3</a></dt>
+<dd>
+<p><span class="math inline">\([X\bmod p^{j+1}]=\boxplus_{l\le j}[D_l]\)</span> by (<span class="math inline">\(\Lambda2\)</span>) and (<span class="math inline">\(\Lambda3\)</span>); regroup by Lemma <a href="20261231T200000--midpoints-and-label-points__workbook.html#lem:regroup" data-reference-type="ref" data-reference="ah20-lem:regroup">20.4.4</a>, collecting the multiples of each <span class="math inline">\([D_l]\)</span> by <span class="math inline">\(ay\boxplus by=(a+b)y\)</span>; then <span class="math inline">\(H(D_l)=d\log p\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secexchange-1">§<a href="#sec:exchange-1" data-reference-type="ref" data-reference="sec:exchange-1">31.4</a></h2>
+<dl>
+<dt><a href="#pr:e1-labels" data-reference-type="ref" data-reference="pr:e1-labels">31.4.1</a></dt>
+<dd>
+<p>Lemma <a href="20261231T211000--a-tower-of-labels__workbook.html#lem:tower" data-reference-type="ref" data-reference="ah27-lem:tower">30.1.1</a>(i) with <span class="math inline">\(s=r\)</span>. For the residue, <span class="math inline">\(p^{r}\mid\mathsf{N}_j\)</span>. The lifts add unless <span class="math inline">\(\widetilde{\mathsf{D}}_j+\widetilde{\mathsf{U}}_j\ge\mathsf{N}_j\)</span> in some coordinate.</p>
+</dd>
+<dt><a href="#pr:e1-add" data-reference-type="ref" data-reference="pr:e1-add">31.4.2</a></dt>
+<dd>
+<p>For (i), add <span class="math inline">\(\mathsf{D}_j\bmod p^{r}\)</span> to the uniform residue of <span class="math inline">\(\mathsf{U}_j\)</span>. For (ii), (A0<span class="math inline">\(_2\)</span>) with <span class="math inline">\(y:=B\)</span>, <span class="math inline">\(x:=u_r/\alpha_{\lambda}\)</span> and <span class="math inline">\(u:=J_{\mathsf{D}}/\alpha_{\lambda}\)</span>, whose condition on <span class="math inline">\(\beta\)</span> holds by Problem <a href="20261231T202000--when-the-test-is-additive__workbook.html#pr:beta-setting" data-reference-type="ref" data-reference="ah22-pr:beta-setting">22.3.4</a>. The label points <span class="math inline">\([\mathsf{D}_j]\)</span> have <span class="math inline">\(d\log\mathsf{N}_j\le d\log\mathrm{top}\le\mathsf{Z}^{6}\)</span> by (D2) and <span class="math inline">\(p^{d}\le\mathsf{Z}\)</span>, so <span class="math inline">\(J_{\mathsf{D}}/\alpha_{\lambda}\)</span> is a mixed sum of size <span class="math inline">\(6\)</span>. The reduced pairing by (I3) with <span class="math inline">\(W:=(\mathsf{D}_j)_j\)</span>, (D3), and the locality of the <span class="math inline">\(a^{(j)}\)</span> by Theorem <a href="20261231T210000--locality-modulo-a-power-of-p__workbook.html#thm:loc" data-reference-type="ref" data-reference="ah26-thm:loc">28.2.3</a>, since <span class="math inline">\(a^{(j)}\le a^{\phi}\)</span> for the bin depth <span class="math inline">\(\phi\)</span> equal to <span class="math inline">\(r\)</span> at <span class="math inline">\((\tau,i)\)</span> and to <span class="math inline">\(0\)</span> elsewhere; the unreduced pairings by (M2) and (N3).</p>
+</dd>
+<dt><a href="#pr:e1-shear" data-reference-type="ref" data-reference="pr:e1-shear">31.4.3</a></dt>
+<dd>
+<p>(N5) for each <span class="math inline">\(j\)</span>, with <span class="math inline">\(\hat{X}:=X&#39;_j\)</span>, <span class="math inline">\(X:=\mathsf{U}_j\)</span>, <span class="math inline">\(Z:=\mathsf{D}_j\)</span> and <span class="math inline">\(s:=\vartheta_j/\alpha_{\lambda}\)</span>, which dominates <span class="math inline">\(a^{(j)}\)</span> by (D1); then Lemma <a href="20261231T200000--midpoints-and-label-points__workbook.html#lem:regroup" data-reference-type="ref" data-reference="ah20-lem:regroup">20.4.4</a> with <span class="math inline">\(T_j:=(\mathsf{D}_j,\mathsf{U}_j)\)</span>, and (b2) with <span class="math inline">\(\lVert B\rVert\le\mathsf{Z}\)</span> (Lemma <a href="20261231T203500--norms-pairings-and-changes-of-label__workbook.html#lem:systems" data-reference-type="ref" data-reference="ah23b-lem:systems">24.2.1</a>(i)).</p>
+</dd>
+<dt><a href="#pr:e1-add-U" data-reference-type="ref" data-reference="pr:e1-add-U">31.4.4</a></dt>
+<dd>
+<p>Problem <a href="#pr:flat" data-reference-type="ref" data-reference="pr:flat">31.3.2</a> with <span class="math inline">\(Z_j:=\mathsf{U}_j\)</span> and <span class="math inline">\(W:=(\mathsf{D}_j)_j\)</span>; <span class="math inline">\(B\)</span> is centered and fixed by <span class="math inline">\(X_0\)</span>, and <span class="math inline">\(X_0\)</span>, <span class="math inline">\(\mathsf{U}\)</span> are jointly uniform. Then (A0<span class="math inline">\(_2\)</span>).</p>
+</dd>
+<dt><a href="#pr:e1-regroup" data-reference-type="ref" data-reference="pr:e1-regroup">31.4.5</a></dt>
+<dd>
+<p>Both sides of the first identity equal <span class="math inline">\(\boxplus_j\vartheta_j[(\mathsf{U}_j,\mathsf{D}_j)]\)</span>, by Lemma <a href="20261231T200000--midpoints-and-label-points__workbook.html#lem:regroup" data-reference-type="ref" data-reference="ah20-lem:regroup">20.4.4</a>, (<span class="math inline">\(\Lambda2\)</span>) and (<span class="math inline">\(\Lambda3\)</span>). For the second, show that the two sides equal <span class="math inline">\(u_{\mathsf{U}}\boxplus(J_{\mathsf{U}}\boxplus J_{\mathsf{D}})\)</span> and <span class="math inline">\(u_{\mathsf{U}}\boxplus(J_{\mathsf{U}}\boxplus J)\)</span>. For the test value, Problem <a href="#pr:flat" data-reference-type="ref" data-reference="pr:flat">31.3.2</a> with <span class="math inline">\(Z_j:=\mathsf{U}_j\)</span> and <span class="math inline">\(W:=(L,\mathsf{V},\mathsf{A})\)</span>, and <span class="math inline">\(\langle B,[\mathsf{U}_j]\rangle=0\)</span>.</p>
+</dd>
+<dt><a href="#pr:e1-drop" data-reference-type="ref" data-reference="pr:e1-drop">31.4.6</a></dt>
+<dd>
+<p>Remove one value of <span class="math inline">\(\mathcal{R}\)</span> at a time: write <span class="math inline">\(u_{\mathsf{U}}\boxplus J=\alpha_{\lambda}(x\boxplus y)\)</span> with <span class="math inline">\(x\)</span> the value at <span class="math inline">\(\mathsf{U}_0\)</span>, by Problem <a href="#pr:regroup" data-reference-type="ref" data-reference="pr:regroup">31.3.1</a>, and apply (V4) with <span class="math inline">\(T&#39;:=((\mathsf{U}_j)_{j\ge1},L,\mathsf{V},\mathsf{A})\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">31.5</a></h2>
+<dl>
+<dt><a href="#pr:back-first-exchange" data-reference-type="ref" data-reference="pr:back-first-exchange">31.5.1</a></dt>
+<dd>
+<p>Add the label points of the differences <span class="math inline">\(\mathsf{D}_j\)</span>, move the values of <span class="math inline">\(\mathcal{R}\)</span> from the tied labels to the <span class="math inline">\(\mathsf{U}_j\)</span>, add the label points of the <span class="math inline">\(\mathsf{U}_j\)</span> and regroup, then drop the values of <span class="math inline">\(\mathcal{R}\)</span>; only the first move costs a reduced pairing.</p>
+</dd>
+<dt><a href="#pr:back-zero" data-reference-type="ref" data-reference="pr:back-zero">31.5.2</a></dt>
+<dd>
+<p>(b3) bounds the test value below by a pairing; expand the staircase by (M2), with <span class="math inline">\(\sum_jc_j=\vartheta_0\)</span> for <span class="math inline">\(c_j:=\vartheta_j-\vartheta_{j+1}\)</span>. For <span class="math inline">\(g_0\)</span>, look at the test point of the tower before the labels are tied.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-AAC">
+<p><span class="bib-label">[AAC]</span> L. Alpöge et al., <em>project-zeros</em>, Lean formalization, 12 December 2026, <a href="https://math.mit.edu/~drew/alpoge-anon-claude/" class="uri">https://math.mit.edu/~drew/alpoge-anon-claude/</a>.</p>
+</div>
+<div class="bib-entry" id="ref-Dev">
+<p><span class="bib-label">[Dev]</span> M. Devine, <em>project-zeros</em>, deobfuscated edition of the formalization, <a href="https://github.com/MichaelDevine/Alpoge-Anonymous-Claude" class="uri">https://github.com/MichaelDevine/Alpoge-Anonymous-Claude</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

@@ -271,10 +271,16 @@ def check_sheet(path, read_source, erh):
     return counts, errors, warnings
 
 
-def check_goal(sheets, erh):
-    goal, revision, directory, default = (
-        ("ERH", "0a7d702", "lean", "~/work/repos/openai/math") if erh else
-        ("GRH", "72fead1", "grh/src", "~/work/repos/rh-ref/grh-lean"))
+GOALS = {
+    "GRH": ("72fead1", "grh/src", "~/work/repos/rh-ref/grh-lean", False),
+    "ERH": ("0a7d702", "lean", "~/work/repos/openai/math", True),
+    # The Artin sheets cite L. Sernau's rewriting of the Alpoge release.
+    "ART": ("6b1a33c", "src", "~/work/repos/rh-ref/sernau-abc-lean", True),
+}
+
+
+def check_goal(sheets, goal):
+    revision, directory, default, erh = GOALS[goal]
     clone = Path(os.environ.get(goal + "_LEAN", default)).expanduser()
     if not clone.is_dir() or not (clone / ".git").exists():
         print(f"check-lean-links: warning: Lean clone missing at {clone}", file=sys.stderr)
@@ -314,12 +320,15 @@ def check_goal(sheets, erh):
 
 def main():
     sheets = sorted(ROOT.glob("*__workbook.tex"))
-    # Sheets citing OpenAI's Lean repository (ERH and abc goals) are checked against it.
-    erh = "".join((ROOT / name).read_text(encoding="utf-8") for name in
-                  ("20261214T000000--erh-workbook__guide.org", "20270101T000000--abc-workbook__guide.org"))
-    ids = set(re.findall(r"^- \[\[file:(\d{8}T\d{6})--", erh, re.M))
-    return (check_goal([p for p in sheets if p.name[:15] not in ids], False)
-            | check_goal([p for p in sheets if p.name[:15] in ids], True))
+    # Sheets citing OpenAI's Lean repository (ERH and abc goals) are checked
+    # against it, the Artin sheets against Sernau's tree, the rest against GRH.
+    def ids(*guides):
+        text = "".join((ROOT / name).read_text(encoding="utf-8") for name in guides)
+        return set(re.findall(r"^- \[\[file:(\d{8}T\d{6})--", text, re.M))
+    erh = ids("20261214T000000--erh-workbook__guide.org", "20270101T000000--abc-workbook__guide.org")
+    art = ids("20261231T000000--artin-workbook__guide.org")
+    goal = {p: "ERH" if p.name[:15] in erh else "ART" if p.name[:15] in art else "GRH" for p in sheets}
+    return int(any([check_goal([p for p in sheets if goal[p] == name], name) for name in GOALS]))
 
 
 if __name__ == "__main__":
