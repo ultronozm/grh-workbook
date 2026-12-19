@@ -3,16 +3,15 @@ r"""Draw the Artin proof: the chain of statements, and the sheets.
 
 Uses the drawing helpers of scripts/make-erh-flowchart.py.
 
-The upper band is the chain of statements.  Each step is one Part: arrows
-point from the statements the Part assumes to those it proves.  Statements
-the sheets do not prove are dashed, and each box links to its statement.
-Parts V and VI prove statements of several rows from statements of several
-rows: the arrows of each run along a bus above its own row, reached through
-the side margins.
+The upper band is the chain of statements.  Each step is a group of
+chapters: arrows point from the statements it assumes to those it proves.
+Statements that no step proves and that are not cited from the literature
+are dashed, and each box links to its statement.  A step whose inputs and
+targets lie in several rows may be listed in WRAPPED (see wrap_paths).
 
-The lower band has the sheets of the guide, in columns (Parts I-III in one,
-Part IV in two).  A reference to an earlier sheet is a use; a reference to a later one
-is a pointer ahead and is dropped, as are arrows implied by other arrows.
+The lower band has the sheets of the guide, one column per Part.  A
+reference to an earlier sheet is a use; a reference to a later one is a
+pointer ahead and is dropped, as are arrows implied by other arrows.
 
 Run from the workbook root.  The after hook exports artin-flowchart.org to
 HTML.
@@ -43,42 +42,34 @@ wrap, assign_lanes, svg_path = ERH.wrap, ERH.assign_lanes, ERH.svg_path
 SINK = "A, D"
 STATEMENTS = {
     SINK: ("thm:artin", ""),
-    "I": ("thm:I", ""),
-    "W": ("prop:W", ""), "S": ("thm:S", ""), "C": ("thm:C", ""),
-    "B": ("thm:B", ""), "G": ("prop:G", ""), "J": ("prop:J", ""),
-    "T": ("thm:T", ""), "L": ("thm:L", ""), "Q": ("thm:Q", ""),
-    "F12": ("prop:F", " (F1, F2)"), "F3": ("prop:F", " (F3)"),
-    "U": ("prop:U", ""),
-    "X458": ("prop:X", " (X4, X5, X8)"), "X-model": ("prop:X", " (X1–X3, X6, X7)"),
-    "Est": ("prop:Est", ""), "model": ("def:heights", ""),
-    "Y(A)": ("prop:Y", "(A)"), "Y(B)": ("prop:Y", "(B)"),
-    "U+": ("prop:U-plus", ""), "N": ("prop:N", ""), "V": ("thm:V", ""),
-    "M": ("thm:M", ""), "Z": ("thm:Z", ""), "lift-top": ("lem:lift-top", ""),
+    "R": ("thm:erh", ""),
+    "P": ("thm:sign", ""),
+    "M": ("thm:meromorphy", ""),
+    "CS": ("thm:CS", ""),
 }
-SINK_TEXT = "Artin's holomorphy conjecture and Dedekind's conjecture"
+SINK_TEXT = "Artin's conjecture, Dedekind's conjecture and Brauer's question"
 # Boxes named otherwise than by their statement.
-NAMES = {"model": "Heights, sites, a renaming and own places"}
+NAMES = {"R": "Theorem R (ERH)", "P": "Theorem P (positivity)",
+         "M": "Theorem M (meromorphy)", "CS": "The Castelnuovo–Severi inequality for primes"}
 SINK_SUB = "Theorems A and D"
-# Each step: the Part, the statements it assumes, the statements it proves.
+# Each step: its caption, the statements it assumes, the statements it proves.
 STEPS = (
-    ("I", ("ERH", "I"), (SINK,)),
-    ("II", ("S", "W", "C", "B", "G", "J"), ("I",)),
-    ("III", ("T", "L", "Q", "F12", "U"), ("B",)),
-    ("IV", ("Y(A)", "Y(B)", "U+", "N", "V", "M", "Z", "lift-top"), ("L", "Q")),
-    ("V", ("S", "Y(A)", "Y(B)", "X458", "X-model", "F3"), ("U", "F12", "U+", "N", "lift-top")),
-    ("VI", ("Y(A)", "U+", "N", "X-model", "Est", "model"), ("J", "T", "Y(B)", "V", "X458", "F3")),
+    ("ART 1", ("R", "P", "M"), (SINK,)),
+    ("ART 2–5", ("CS",), ("R", "P")),
 )
 # The rows of boxes: each step's inputs not already placed.
 ROWS = ((SINK,), *(tuple(i for i in inputs
                          if i not in {j for _, earlier, _ in STEPS[:k] for j in earlier})
                    for k, (_, inputs, _) in enumerate(STEPS)))
-PROVED = {s for _, _, proves in STEPS for s in proves}
+# Theorem M is deduced in ART 6 from cited theorems of Hecke, Artin and Brauer.
+CITED = {"M"}
+PROVED = {s for _, _, proves in STEPS for s in proves} | CITED
 # Steps whose inputs and targets are spread over several rows (see wrap_paths).
-WRAPPED = ("V", "VI")
+WRAPPED = ()
 
 # Parts sharing a column, top to bottom; a Part may be split in columns.
-COLUMNS = (("I", "II", "III"), ("IV",), ("V",), ("VI",))
-SPLIT = {"IV": 2}
+COLUMNS = (("I",),)
+SPLIT = {}
 
 
 # ---------------------------------------------------------------- data
@@ -433,8 +424,6 @@ def render_svg(sheets, titles, found, edges):
     def node(key):
         sub = clines[key][1]
         sub = sheets[sub].num if sub in sheets else sub
-        if key == "ERH":
-            return "n input", "erh.html", "ERH: the ERH sheets", sub, True
         home, name, label = found[key]
         cls = ("n sink" if key == SINK else "n" if key in PROVED else "n pending")
         href = f"{sheets[home].stem}.html#{label}"
@@ -444,7 +433,7 @@ def render_svg(sheets, titles, found, edges):
         return cls, href, tip, sub, key != SINK
 
     text = {key: lines for key, (lines, _) in clines.items()}
-    out += ERH.render_chain(cbox, text, cpaths, captions, sid, node)
+    out += ERH.render_chain(cbox, text, cpaths, captions, sid, node, caption=str)
 
     # The sheets.
     headings = []
@@ -492,9 +481,11 @@ def render_page(svg):
 #+BEGIN_EXPORT html
 <figure class="fc-fig erh-map artin-map" tabindex="0">
 {svg}
-<figcaption>In the upper band, arrows point from the statements that a Part
-assumes to the statements it proves; dashed boxes are statements that the
-sheets do not prove (the Lean formalization proves them).  In the lower band, arrows point from a sheet to
+<figcaption>In the upper band, arrows point from the statements that a chapter
+assumes to the statements it proves.  The dashed box, the Castelnuovo–Severi
+inequality for primes, is not proved in Part I; Part II, in preparation,
+deduces it from the laws of a cone of filtrations.  Theorem M rests on cited
+theorems of Hecke, Artin and Brauer.  In the lower band, arrows point from a sheet to
 a later sheet that cites it, omitting those implied by other arrows.  Hover
 over a box or focus it to highlight its arrows.</figcaption>
 </figure>
