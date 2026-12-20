@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### 20 December 2026. New area: the Riemann hypothesis for elliptic curves, Part I
+
+Six sheets (EC 1–6) after OpenAI's paper of 19 December 2026.  Part I deduces the Riemann hypothesis for an elliptic curve over \(\mathbb{Q}\) from one inequality that it states and does not prove, the saving inequality of EC 4, and from the Riemann hypothesis for \(\zeta\) (Artin and ERH areas).  EC 2 and EC 3 work out the models over finite fields (an elliptic surface; the square of an elliptic curve), and EC 6 reads the order of vanishing at \(s=1\) off a weighted count of prime powers.
+
 #### 19 December 2026. Artin, Part II: the Castelnuovo–Severi inequality
 
 Part II (ART 7–24) proves the Castelnuovo–Severi inequality for primes from one theorem that the sheets do not prove: the existence of a filtration cone, a space of filtrations with heights and local pairings subject to laws K1–K24 and to a few cited statements, which the Map lists.  Its two halves are an index inequality, from the product formula and the action of Frobenius on digit points, and an upper bound for the height of a stack of windows with exact constant one, from the capacity of four quadrant discs, a chain of tents and the entropy of a tree.
