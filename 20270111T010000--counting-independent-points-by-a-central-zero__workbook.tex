@@ -1,0 +1,536 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[hw1-]{20270110T010000--do-the-errors-in-hasses-bound-cancel__workbook}
+\externaldocument[hw4-]{20270110T040000--one-inequality-two-signs__workbook}
+\externaldocument[hw5-]{20270110T050000--the-explicit-formula-on-a-rectangle__workbook}
+\externaldocument[hw6-]{20270110T060000--the-order-of-vanishing-from-a-count-of-prime-powers__workbook}
+\externaldocument[hw8-]{20270111T020000--rational-points-as-curves-on-a-surface__workbook}
+\externaldocument[hw9-]{20270111T030000--the-score-of-a-layout__workbook}
+\externaldocument[hw10-]{20270111T040000--clipping-a-gaussian-test-in-a-sum-over-primes__workbook}
+\externaldocument[hw11-]{20270111T050000--the-mean-score-is-the-order-of-vanishing__workbook}
+\externaldocument[hw12-]{20270111T060000--from-a-central-zero-to-rational-points__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20270111T010000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{fact}{Fact}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/25d68c0/lean/#1\#L#2}{#3}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\setlength{\emergencystretch}{2em}
+
+\title{Counting independent points by a central zero}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+Let \(E\) be an elliptic curve over \(\Q\) with Hasse--Weil
+function \(L(E,s)\).  How many independent points of \(E(\Q)\)
+can one find?  The maximum is the order of vanishing at \(s=1\).
+
+\paragraph{Prerequisites.}
+The group law and heights \cite[III \S2 and VIII \S\S4--9]{Sil},
+and the prime number theorem.
+From Chapter~\ref{hw1-chap} we use the traces, the Euler product
+and modularity (Definition~\ref{hw1-def:traces},
+Facts~\ref{hw1-fact:euler} and~\ref{hw1-fact:modularity}).
+We use the Riemann hypothesis for \(E\) (Theorem~\ref{hw1-thm:rh})
+through the weighted count and the rank bound
+(Theorem~\ref{hw6-thm:weighted} and Problem~\ref{hw6-pr:bound}).
+In estimates we fix \(E\) and its Weierstrass equation.
+
+\section{The lattice of rational points}\label{sec:lattice}
+
+Chapter~\ref{hw6-chap} recovered the order of vanishing from
+traces at prime powers.  How can we bound the rank of \(E(\Q)\)
+from below without knowing generators?
+
+\begin{fact}[Mordell--Weil]\label{fact:mw}
+  The group \(E(\Q)\) is finitely generated
+  \cite[Theorem~VIII.6.7]{Sil}.
+\end{fact}
+
+\begin{definition}\label{def:rank}
+  Write \(E(\Q)_{\mathrm{tors}}\) for the subgroup of points of
+  finite order.  The \emph{algebraic rank} \(r_{\mathrm{alg}}\) is
+  the rank of the free abelian group \(E(\Q)/E(\Q)_{\mathrm{tors}}\).
+  For an integer \(m\ge0\), points \(P_1,\dots,P_m\in E(\Q)\)
+  are \emph{independent} if
+  \[
+    v\in\Z^m,\quad \sum_{i=1}^m v_iP_i\in E(\Q)_{\mathrm{tors}}
+    \quad\Longrightarrow\quad v=0.
+  \]
+  The empty tuple is independent.  Write
+  \[
+    L(E,s)=\sum_{j\ge0}c_j(s-1)^j,\qquad
+    r:=\operatorname{ord}_{s=1}L(E,s).
+  \]
+  The \emph{analytic rank} is \(r\).
+\end{definition}
+
+The aim of this Part is the rank equality of
+\cite[Theorem~1.1]{BSD}.
+
+\begin{theorem}[Birch and Swinnerton-Dyer]\label{thm:rank}
+  For every elliptic curve over \(\Q\),
+  \[
+    \operatorname{rank}E(\Q)=\operatorname{ord}_{s=1}L(E,s).
+  \]
+\end{theorem}
+
+Let \(m\) be a nonnegative integer.  Chapter~\ref{hw11-chap}
+deduces the first implication \cite[Theorem~1.2]{BSD} from the
+estimates deferred in Section~\ref{sec:plan}.
+
+\begin{theorem}[V, vanishing from points]\label{thm:vanishing}
+  If \(E(\Q)\) contains \(m\) independent points, then \(c_j=0\)
+  for \(0\le j<m\).
+\end{theorem}
+
+We take the converse \cite[Theorem~1.3]{BSD} without proof.
+
+\begin{theorem}[P, points from vanishing]\label{thm:points}
+  If \(c_j=0\) for \(0\le j<m\), then \(E(\Q)\) contains \(m\)
+  independent points.
+\end{theorem}
+
+To apply Theorem~\ref{thm:vanishing} we need to test independence.
+How can one computation rule out every nontrivial relation?
+
+\begin{definition}\label{def:height}
+  Write \(O\) for the origin.  For \(P\in E(\Q)\) with
+  \(x(P)=a/b\) in lowest terms write
+  \(h_x(P):=\log\max(|a|,|b|)\), and set \(h_x(O):=0\).
+  Following \cite[\S16.5]{BSD}, write the \emph{canonical height}
+  and its \emph{pairing} as
+  \[
+    \widehat{h}(P):=\tfrac12\lim_{k\to\infty}4^{-k}h_x(2^kP),
+    \qquad
+    \langle P,Q\rangle:=
+    \tfrac12\bigl(\widehat{h}(P+Q)-\widehat{h}(P)-\widehat{h}(Q)\bigr).
+  \]
+  Write \(E(\Q)_{\R}:=E(\Q)\otimes_{\Z}\R\).
+  The \emph{Mordell--Weil lattice} is the image of \(E(\Q)\)
+  under \(P\mapsto P\otimes1\) in this space.
+  Write \(\operatorname{Gram}(P_1,\dots,P_m):=
+  (\langle P_i,P_j\rangle)_{1\le i,j\le m}\).
+\end{definition}
+
+\begin{example}\label{eg:thirty-seven}
+  On \(y^2+y=x^3-x\) of conductor \(37\)
+  (Example~\ref{hw1-eg:table}), take \(P=(0,0)\).
+  We have \(h_x(P)=0\).  Does \(\widehat{h}(P)\) also vanish?
+\end{example}
+
+\begin{problem}\label{pr:multiples}
+  In Example~\ref{eg:thirty-seven} verify
+  \[
+    2P=(1,0),\quad 3P=(-1,-1),\quad 4P=(2,-3),\quad
+    5P=(1/4,-5/8).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:doubling}
+  On the curve of Example~\ref{eg:thirty-seven}, for \(Q=(x,y)\)
+  with \(2Q\ne O\), prove
+  \[
+    x(2Q)=\frac{x^4+2x^2-2x+1}{4x^3-4x+1}.
+  \]
+  Check that \(x(2^kP)\) for \(0\le k\le4\) runs through
+  \(0,1,2,21/25,480106/4225\), and that \(4^{-k}h_x(2^kP)\)
+  for \(k=2,3,4\) is approximately \(0.0433,0.0503,0.0511\).
+  Given that the limit is within \(10^{-9}\) of \(0.051111408\),
+  check that \(\widehat{h}(P)\approx0.025555704\).
+\end{problem}
+
+\begin{fact}[N\'eron--Tate]\label{fact:height}
+  The limit in Definition~\ref{def:height} exists and
+  \(\widehat{h}=\tfrac12 h_x+O(1)\).
+  The canonical height is a quadratic form vanishing exactly on
+  torsion.  The pairing induces an inner product on \(E(\Q)_{\R}\)
+  with \(\langle P,P\rangle=\widehat{h}(P)\)
+  \cite[VIII \S9, Theorem~9.3 and Proposition~9.6]{Sil}.
+  The map \(P\mapsto P\otimes1\) has kernel \(E(\Q)_{\mathrm{tors}}\)
+  and image a lattice of rank \(r_{\mathrm{alg}}\).
+\end{fact}
+
+\begin{problem}\label{pr:gram}
+  On \(y^2+y=x^3+x^2-2x\) take \(P_1=(-1,1)\), \(P_2=(0,0)\).
+  Verify \(P_1+P_2=(1,0)\).  Take as given, with errors below
+  \(10^{-8}\),
+  \[
+    \widehat{h}(P_1)\approx0.34333354,\qquad
+    \widehat{h}(P_2)\approx0.16350039,\qquad
+    \widehat{h}(P_1+P_2)\approx0.23835583.
+  \]
+  Check that \(\langle P_1,P_2\rangle\approx-0.134239\) and
+  \(\det\operatorname{Gram}(P_1,P_2)\approx0.038115\)
+  with errors below \(0.000001\).
+\end{problem}
+
+\begin{problem}\label{pr:independent}
+  Prove that a tuple of rational points is independent exactly
+  when its Gram determinant is positive.  Apply this to
+  Problem~\ref{pr:gram}.
+\end{problem}
+
+How fast does the number of rational points grow with the height?
+Write \(B_E(T):=\lvert\{P\in E(\Q):\widehat{h}(P)\le T\}\rvert\).
+
+\begin{problem}\label{pr:count}
+  Take \(m=r_{\mathrm{alg}}\) and let \(G_0\) be the Gram matrix of
+  lifts of a basis modulo torsion.  Write \(\omega_m\) for the
+  volume of the Euclidean unit ball in dimension \(m\), with
+  \(\omega_0=1\) and empty determinant \(1\).  Prove that
+  \[
+    B_E(T)\sim\lvert E(\Q)_{\mathrm{tors}}\rvert
+    \frac{\omega_m T^{m/2}}{\sqrt{\det G_0}}\qquad(T\to\infty).
+  \]
+  For the subgroup generated by the points of Problem~\ref{pr:gram},
+  check that the coefficient of \(T\) rounds to \(16.09\).
+  Compare with the counts \(161\) and \(1605\) obtained by
+  enumeration at \(T=10\) and \(100\).
+\end{problem}
+
+\section{The order of the zero}\label{sec:zero}
+
+The two points in Problem~\ref{pr:gram} give a lower bound for
+\(r_{\mathrm{alg}}\).  Can a finite sum over primes give the
+matching upper bound for \(r\)?
+
+Write \(N\) for the conductor of \(E\).  Recall
+Definition~\ref{hw1-def:traces} and Problem~\ref{hw1-pr:power-sums}.
+At \(p\nmid N\) write \(a_p:=p+1-\lvert E(\F_p)\rvert\).
+Starting with \(a_{p,0}:=2\) and \(a_{p,1}:=a_p\), use
+\(a_{p,j+1}=a_pa_{p,j}-p\,a_{p,j-1}\) for \(j\ge1\).
+At \(p\mid N\) use \(a_{p,j}:=a_p^j\) for \(j\ge1\), with
+\(a_p=1,-1,0\) for split multiplicative, nonsplit multiplicative
+and additive reduction, respectively.
+
+Write \(b(p^j):=a_{p,j}/p^{j/2}\) and
+\(c_E:=\log(2\pi/\sqrt{N})+\gamma_{\mathrm{Euler}}\), where
+\(\gamma_{\mathrm{Euler}}\) is Euler's constant.
+By Theorem~\ref{hw6-thm:weighted} and Problem~\ref{hw6-pr:bound}
+(see \cite[Corollary~1.4]{RHE}), for \(x>0\),
+\[
+  \begin{aligned}
+    W(x)&:=-\sum_{p^j\le e^x}(x-j\log p)\frac{\log p}{p^{j/2}}b(p^j)
+          =\tfrac r2 x^2+c_Ex+O(1),\\
+    r&\le\frac{2}{x^2}\left(W(x)-c_Ex+\frac{\pi^2}{6}\right).
+  \end{aligned}
+\]
+Here \(p\) ranges over primes and \(j\) over positive integers.
+
+\begin{example}\label{eg:389}
+  The curve of Problem~\ref{pr:gram} has discriminant \(389\).
+  Modulo \(389\) the curve \((2y+1)^2=4x^3+4x^2-8x+1\)
+  has a split node since the right side factors as
+  \(4(x-299)^2(x-299+148^2)\).  Thus \(N=389\)
+  and \(a_{389}=1\) (compare Example~\ref{hw1-eg:eleven}).
+  Counting points for the primes through \(43\) gives
+  \[
+    a_p=-2,-2,-3,-5,-4,-3,-6,5,-4,-6,4,-8,-3,12.
+  \]
+  Here \(c_E\approx-0.5667\).  To test \(r=2\), compare \(W(x)\)
+  with \(x^2+c_Ex\).  The entries are rounded, with errors below
+  \(10^{-4}\) in the column for \(W\).
+  \[
+    \begin{array}{r|rrrr}
+      e^x & W(x)& W(x)-x^2-c_Ex & 2W(x)/x^2 &
+                                              2(W(x)-c_Ex+\pi^2/6)/x^2\\ \hline
+      10^2&17.5743&-1.024&1.657&2.059\\
+      10^3&42.8653&-0.937&1.797&2.030\\
+      10^4&78.8508&-0.760&1.859&2.021\\
+      10^5&125.1685&-0.855&1.889&2.012
+    \end{array}
+  \]
+\end{example}
+
+\begin{problem}\label{pr:two}
+  Use the last row of Example~\ref{eg:389} to prove that
+  \(r<2.012\), hence \(r\le2\).
+\end{problem}
+
+How does the weight in \(W\) affect the partial sums of traces?
+
+\begin{problem}\label{pr:drift}
+  Write \(\psi_E(t):=\sum_{p^j\le e^t}p^{-j/2}b(p^j)\log p\).
+  For \(x>0\) show that
+  \[
+    W(x)=-\int_0^x\psi_E(t)\,d t,\qquad
+    \frac1x\int_0^x\psi_E(t)\,d t=-\tfrac r2 x-c_E+O(1/x).
+  \]
+\end{problem}
+
+Birch and Swinnerton-Dyer predicted growth proportional to
+\((\log y)^{r_{\mathrm{alg}}}\) for the product of
+\(\lvert E(\F_p)\rvert/p\) over good primes \(p\le y\)
+\cite[\S1.1]{BSD}.  Which terms in its logarithm can affect
+the exponent?
+
+\begin{problem}\label{pr:product}
+  At good primes show that
+  \[
+    \log(1-a_p/p+1/p)
+    =-\frac{a_p}{p}+\frac1p-\frac{a_p^2}{2p^2}+O(p^{-3/2}).
+  \]
+  Use \(\sum_{p\le y}1/p\sim\log\log y\), by partial summation
+  from the prime number theorem, to explain why an error \(O(1/p)\)
+  can affect the exponent of \(\log y\).
+\end{problem}
+
+\section{The theorem}\label{sec:theorem}
+
+How much of Theorem~\ref{thm:rank} do we need to determine
+both ranks in Example~\ref{eg:389}?
+
+\begin{problem}\label{pr:equality}
+  Deduce Theorem~\ref{thm:rank} from
+  Theorems~\ref{thm:vanishing} and~\ref{thm:points}.
+  Where do we use that \(L(E,s)\) is entire and has no zeros on
+  \(\operatorname{Re}s>3/2\)?
+\end{problem}
+
+We recall some earlier results from \cite[\S1.2]{BSD}.
+For curves with complex multiplication, Coates and Wiles related
+nonvanishing at \(1\) to finiteness of \(E(\Q)\).
+Gross--Zagier and Kolyvagin give equality for \(r\le1\).
+For a quadratic field \(K\) of character \(\chi\), the \(L\)-function
+of \(E\) over \(K\) factors as \(L(E/K,s)=L(E,s)L(E^{\chi},s)\),
+where \(E^{\chi}\) is the quadratic twist and both factors are entire.
+When \(r\le1\), a suitable imaginary quadratic \(K\) gives
+\(L'(E/K,1)\ne0\), hence a Heegner point of positive height.
+Bhargava, Skinner and Zhang proved equality for a majority of curves
+ordered by height.  T.~and V.~Dokchitser proved \(r_{\mathrm{alg}}\equiv r\pmod2\)
+assuming finiteness of the \(2\)- and \(3\)-primary parts of the
+Tate--Shafarevich group over the field \(\Q(E[2])\) generated by
+the points of order dividing two.
+
+For \(y^2+y=x^3-x\) and \(y^2+y=x^3-x^2\), of conductors
+\(37\) and \(11\), Problem~\ref{hw6-pr:bound} gives
+\(r<1.019\) and \(r<0.029\), respectively.
+
+\begin{problem}\label{pr:ranks}
+  Assume Theorem~\ref{thm:vanishing} for this problem.
+  Using the points and bounds above, prove that both ranks are
+  \(2,1,0\) for the curves of conductors \(389,37,11\),
+  respectively.  Given only upper bounds on \(r\) and lower
+  bounds on \(r_{\mathrm{alg}}\), why would the inequality
+  \(r\le r_{\mathrm{alg}}\) alone fail to determine them?
+\end{problem}
+
+\begin{example}\label{eg:basis}
+  The entry for \texttt{389.a1} in \cite[generators and torsion]{LMFDB}
+  gives trivial torsion and
+  basis \(P_2,P_1+P_2\).  Thus the subgroup in Problem~\ref{pr:count}
+  is the whole group.  The heights listed
+  for \texttt{37.a1} and \texttt{389.a1} are twice our heights.
+\end{example}
+
+When can we stop searching for points?
+Recall from Fact~\ref{hw1-fact:modularity} that
+\(\Lambda(E,s):=(\sqrt{N}/(2\pi))^s\Gamma(s)L(E,s)\)
+has the same order at \(1\) as \(L(E,s)\).
+Given a Weierstrass equation, we can enclose each height pairing
+of rational points and each \(\Lambda^{(j)}(E,1)\) in rational
+intervals of arbitrarily small length
+\cite[\S16.5, proof of Corollary~16.9]{BSD}.
+
+\begin{problem}\label{pr:stop}
+  Using Theorem~\ref{thm:rank}, describe a search that terminates
+  with \(r_{\mathrm{alg}}\) and uses only strict inequalities
+  in testing these enclosures.  Why does an interval of positive
+  length containing zero fail to certify vanishing?
+\end{problem}
+
+A \emph{congruent number} is a positive integer that occurs as
+the area of a right triangle with positive rational sides.
+For a positive squarefree integer \(n\), consider
+\(E_n\colon y^2=x^3-n^2x\).  Its rational torsion consists of
+\(O\) and the three points with \(y=0\)
+\cite[proof of Corollary~16.7]{BSD}.
+
+\begin{problem}\label{pr:triangle}
+  Show that \(n\) is congruent exactly when \(E_n\) has positive
+  rank.  For \((x,y)\in E_n(\Q)\) with \(y\ne0\), verify that
+  \(u^2+v^2=w^2\) and \(uv=2n\) for
+  \[
+    u:=\frac{|x^2-n^2|}{|y|},\qquad v:=\frac{|2nx|}{|y|},
+    \qquad w:=\frac{x^2+n^2}{|y|}.
+  \]
+  Conversely, given legs \(u,v\) and hypotenuse \(w\) of such a
+  triangle, check that
+  \(x:=n(w+u)/v,\ y:=2nx/v\) give a point with \(y\ne0\).
+  For \(n=34\), verify that \((-2,48)\) gives
+  \(24,17/6,145/6\).
+\end{problem}
+
+For Tunnell's test write \((m,t):=(n,2)\) for odd \(n\)
+and \((m,t):=(n/2,4)\) for even \(n\).  For \(u=8,32\) write
+\[
+  R_u:=\lvert\{(x,y,z)\in\Z^3:x^2+ty^2+uz^2=m\}\rvert.
+\]
+
+\begin{fact}[Tunnell]\label{fact:tunnell}
+  For positive squarefree \(n\), Tunnell's formula gives
+  \(L(E_n,1)=0\) exactly when \(R_8=2R_{32}\)
+  \cite[Corollary~16.7 and proof]{BSD}.
+\end{fact}
+
+\begin{problem}\label{pr:congruent}
+  Prove that \(n\) is congruent if and only if \(R_8=2R_{32}\).
+  Which direction uses Theorem~\ref{thm:vanishing} and which
+  uses Theorem~\ref{thm:points}?  Check the pairs
+  \((R_8,R_{32})\) for \(n=1,2,3,5,6,7,34\), obtaining
+  \((2,2),(2,2),(4,4),(0,0),(0,0),(0,0),(8,4)\).
+\end{problem}
+
+\begin{problem}\label{pr:count-rank}
+  Deduce \(W(x)=r_{\mathrm{alg}}x^2/2+c_Ex+O(1)\)
+  \cite[Corollary~16.1]{BSD} and compare the two counts by proving
+  \[
+    \lim_{T\to\infty}\frac{\log B_E(T)}{\log T}
+    =\lim_{x\to\infty}\frac{W(x)}{x^2}.
+  \]
+\end{problem}
+
+\section{The plan}\label{sec:plan}
+
+How does one prove \(r_{\mathrm{alg}}\le r\)?
+For \(r_{\mathrm{alg}}>0\), Chapter~\ref{hw9-chap} states a
+uniform lower bound \(r_{\mathrm{alg}}-o(1)\) for a sum over prime
+powers as the length of an interval tends to infinity
+(Theorem~\ref{hw9-thm:score}, A).
+We defer A.  Its proof compares heights under translation using
+constructions from the paper on Tate--Shafarevich groups
+\cite[Theorem~2.8, pp.~13, 21 and Chapters~3--7]{BSD}.
+Chapter~\ref{hw10-chap} bounds the effect of truncating linear
+functions at opposite levels (Theorem~\ref{hw10-thm:clipping}, C).
+It assumes the saving inequality (Theorem~\ref{hw4-thm:saving}, S)
+and its extension to these functions with the same data
+(Theorem~\ref{hw10-thm:saving-clips}, \(\mathrm{S}'\)).
+Using C and the rectangle estimates
+(Problems~\ref{hw5-pr:rectangle}, \ref{hw5-pr:overlap-error}
+and~\ref{hw6-pr:rectangle}, the last from Theorem~\ref{hw6-thm:weighted}),
+Chapter~\ref{hw11-chap} averages over the position and subdivision
+of the interval.  The mean tends to \(r\) (Theorem~\ref{hw11-thm:mean}, M),
+so A gives \(r_{\mathrm{alg}}\le r\).
+
+Chapter~\ref{hw12-chap} restates the deferred converse
+(Theorem~\ref{hw12-thm:points}) and examines how the proof in
+\cite[Chapters~8--15]{BSD} forces rationality and independence.
+Chapter~\ref{hw8-chap} models both arguments over a function field,
+where heights are computed by intersections of curves.
+
+\begin{leanremark}
+  \raggedright
+  The theorem
+  \leansrc{OAI/NumberTheory/BSD.lean}{27}{\nolinkurl{OAI.NumberTheory.BSD.main}}
+  gives the unique entire function with the prescribed Euler product
+  on \(\operatorname{Re}s>3/2\).  Its order at \(1\) and the rank of
+  \(E(\Q)\) are the images of one natural number.  The proof combines
+  \leansrc{OAI/NumberTheory/EllipticRank.lean}{10}{\nolinkurl{EllipticRank.upper}}
+  and \leansrc{OAI/NumberTheory/BSD.lean}{23}{\nolinkurl{BSD.rankLowerBound}}
+  by \leansrc{OAI/NumberTheory/BSD/Assembly.lean}{8}{\nolinkurl{BSD.of_bounds}}.
+  The lower bound follows from
+  \leansrc{OAI/NumberTheory/BSD.lean}{19}{\nolinkurl{BSD.independentPoints}},
+  Theorem~\ref{thm:points}.  In the comparator's formulation
+  \leansrc{OAI/NumberTheory/BSD/WeakBSD.lean}{96}{\nolinkurl{WeierstrassCurve.Affine.Rat.weakBSD}}
+  gives the equality using the meromorphic continuation of the series.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Theorems~\ref{thm:rank}, \ref{thm:vanishing}
+and~\ref{thm:points}, and Definition~\ref{def:height}.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-rank}
+  \emph{Reconstruct.}  Deduce rank equality from vanishing given
+  points and points given vanishing (Theorems~\ref{thm:vanishing}
+  and~\ref{thm:points}).  Recover both ranks in Example~\ref{eg:389}
+  using only the first implication and the bound from prime powers
+  (Problem~\ref{hw6-pr:bound}).  You may look up the heights in
+  Problem~\ref{pr:gram} and the table in Example~\ref{eg:389}.
+\end{problem}
+
+\begin{problem}\label{pr:back-twist}
+  \emph{Why this way?}  Why can no quadratic base change give
+  \(L'(E/K,1)\ne0\) when \(r\ge2\)?  Which step of the argument
+  for \(r\le1\) does this prevent?
+\end{problem}
+
+\begin{problem}\label{pr:back-square}
+  \emph{Vary it.}  Take \(E\colon y^2=x^3-34^2x\).
+  Check \(a_5=-2\) and \(a_{5,2}=-6\)
+  \cite[Example~16.2]{BSD}.  What is the contribution of \(25\)
+  to \(W(x)\) for \(x\ge0\), and why is its sign positive
+  for \(x>\log25\)?
+\end{problem}
+
+\section*{Hints}
+
+\begin{description}
+\item[\ref{pr:multiples}] Start with the tangent \(y=-x\).
+  Join \(P\) to \(jP\) for \(j>1\).
+\item[\ref{pr:doubling}] Square the tangent slope and eliminate \(y\).
+\item[\ref{pr:gram}] Use the chord through the two points and polarize.
+\item[\ref{pr:independent}] Write the points as integer columns in a
+  basis modulo torsion.  Compare the column ranks over \(\Q\)
+  and \(\R\), then use positive definiteness.
+\item[\ref{pr:count}] Compare translates of a bounded fundamental
+  parallelepiped with balls of radii \(\sqrt{T}\pm O(1)\).
+  Count the preimages of each lattice point.
+\item[\ref{pr:two}] Bound \(W\) from above.  Keep \(c_E\) unrounded.
+\item[\ref{pr:drift}] Integrate each step from \(j\log p\).
+\item[\ref{pr:product}] Use Hasse's bound in the cubic remainder.
+\item[\ref{pr:equality}] What is the largest possible \(m\)
+  in each hypothesis?
+\item[\ref{pr:ranks}] Compare the two bounds for each curve.
+\item[\ref{pr:stop}] At stage \(k\) test the first \(k\) tuples,
+  including the empty tuple, to accuracy \(2^{-k}\).
+  Pair each determinant with the derivative indexed by the tuple length.
+\item[\ref{pr:triangle}] Use \(y^2=x(x^2-n^2)\) in one direction
+  and \((w-u)(w+u)=v^2\) in the other.
+\item[\ref{pr:congruent}] Use the case of one point.  Count signs separately.
+\item[\ref{pr:count-rank}] Take logarithms in the lattice count.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-rank}] Maximize the tuple length and the number
+  of initial vanishing coefficients.  Use the determinant to bound
+  the rank below and the last row to bound the order above.
+\item[\ref{pr:back-twist}] Differentiate the product at the center.
+  Compare the resulting height with that of a point of infinite order.
+\item[\ref{pr:back-square}] Count ordinates at each abscissa, then
+  use the recurrence.  Keep the minus sign in the weighted count.
+\end{description}
+
+\begin{thebibliography}{LMFDB}
+\bibitem[BSD]{BSD} OpenAI, \emph{On the Birch and Swinnerton-Dyer Conjecture for elliptic curves over \(\mathbb{Q}\)}, December 19, 2026, \url{https://github.com/openai/math}, commit \texttt{25d68c0}.
+\bibitem[LMFDB]{LMFDB} The LMFDB Collaboration, \emph{L-functions and Modular Forms Database}, elliptic curves \href{https://www.lmfdb.org/EllipticCurve/Q/37/a/1}{37.a1} and \href{https://www.lmfdb.org/EllipticCurve/Q/data/389.a1}{389.a1}.
+\bibitem[RHE]{RHE} OpenAI, \emph{The Riemann hypothesis for elliptic curves over \(\mathbb{Q}\) and their symmetric powers}, December 19, 2026, \url{https://github.com/openai/math}, commit \texttt{25d68c0}.
+\bibitem[Sil]{Sil} J.~H.~Silverman, \emph{The Arithmetic of Elliptic Curves}, 2nd ed., Grad.\ Texts in Math.\ 106, Springer, 2009.
+\end{thebibliography}
+\end{document}
