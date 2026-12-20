@@ -39,6 +39,7 @@ LINK_DEFINITION = re.compile(
 
 # These occurrences refer to namespaces or to bindings within a proof.
 NON_DECLARATIONS = {
+    "20270110T010000": {"OAI.NumberTheory.RankCircuits"},
     "20270102T070000": {"convex"},
     "20270102T090000": {"tailTensor"},
     "20270101T190000": {"one", "homog", "intertwines", "kill"},
@@ -252,6 +253,8 @@ GOALS = {
     "ERH": ("0a7d702", "lean", "~/work/repos/openai/math", True),
     # The Artin sheets cite L. Sernau's rewriting of the Alpoge release.
     "ART": ("6b1a33c", "src", "~/work/repos/rh-ref/sernau-abc-lean", True),
+    # The elliptic sheets cite OpenAI's release of 19 December 2026.
+    "EC": ("25d68c0", "lean", "~/work/repos/openai/math", True),
 }
 
 
@@ -297,13 +300,16 @@ def check_goal(sheets, goal):
 def main():
     sheets = sorted(ROOT.glob("*__workbook.tex"))
     # Sheets citing OpenAI's Lean repository (ERH and abc goals) are checked
-    # against it, the Artin sheets against Sernau's tree, the rest against GRH.
+    # against it, the Artin sheets against Sernau's tree, the elliptic sheets
+    # against OpenAI's later revision, the rest against GRH.
     def ids(*guides):
         text = "".join((ROOT / name).read_text(encoding="utf-8") for name in guides)
         return set(re.findall(r"^- \[\[file:(\d{8}T\d{6})--", text, re.M))
     erh = ids("20261214T000000--erh-workbook__guide.org", "20270101T000000--abc-workbook__guide.org")
     art = ids("20261231T000000--artin-workbook__guide.org")
-    goal = {p: "ERH" if p.name[:15] in erh else "ART" if p.name[:15] in art else "GRH" for p in sheets}
+    ec = ids("20270110T000000--elliptic-workbook__guide.org")
+    goal = {p: "ERH" if p.name[:15] in erh else "ART" if p.name[:15] in art
+            else "EC" if p.name[:15] in ec else "GRH" for p in sheets}
     return int(any([check_goal([p for p in sheets if goal[p] == name], name) for name in GOALS]))
 
 
