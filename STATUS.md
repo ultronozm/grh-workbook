@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### 20 December 2026. Elliptic curves, Part II: the rank and the order of vanishing
+
+Six sheets (EC 7–12) after OpenAI's paper on the Birch and Swinnerton-Dyer conjecture.  Part II deduces \(\operatorname{rank}E(\mathbb{Q})=\operatorname{ord}_{s=1}L(E,s)\) from statements it does not prove, one for each inequality: a lower bound by the rank for a sum over prime powers (EC 9, with a strengthening of the saving inequality), and the existence of as many independent rational points as the order of vanishing (EC 12).  It proves that the mean of that sum tends to the order of vanishing (EC 10–11), and works out the model over a function field (EC 8).
+
 #### 20 December 2026. New area: the Riemann hypothesis for elliptic curves, Part I
 
 Six sheets (EC 1–6) after OpenAI's paper of 19 December 2026.  Part I deduces the Riemann hypothesis for an elliptic curve over \(\mathbb{Q}\) from one inequality that it states and does not prove, the saving inequality of EC 4, and from the Riemann hypothesis for \(\zeta\) (Artin and ERH areas).  EC 2 and EC 3 work out the models over finite fields (an elliptic surface; the square of an elliptic curve), and EC 6 reads the order of vanishing at \(s=1\) off a weighted count of prime powers.
