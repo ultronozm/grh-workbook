@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### 23 December 2026. Part X (TEN 19–33) tidied
+
+Part X brought to the standard of Parts VIII and IX.  Its notation is stated once, in TEN 19, which now opens with a Plan of the Part.  The norm at a place is \(\lVert T\rVert_v\) throughout.  Blocked comparison is repaired at its home in TEN 25, with *blocked terms* defined, and later sheets recall it in one paragraph instead of copying it.  A theorem quoted in one sheet and proved in another has one wording.  Proofs that rerun an earlier argument (TEN 31, 32) say so and cite it.  Openings name the theorem each sheet proves, and the telegraphic instructions of TEN 27–29 are rewritten as statements.  The statements of TEN 29–30 and of the rational plane in TEN 31 are unchanged.  TEN 19's adelic theorem now states the absolute convergence its proof establishes.
+
 #### 22 December 2026. Part IX (TEN 10–18) tidied
 
 Part IX brought to the standard of Part VIII.  Each object has one home, recalled elsewhere in one line: spectral space, width and extension in TEN 10 (new: the rescaled ultralimit and the midpoint), segments in TEN 14, CAT(0) in TEN 15, factorizations in TEN 16.  The shifted crossing theorem and the theorem on one block are stated identically wherever they appear.  TEN 14 §2 now checks that the proof of joint convexity in TEN 2 applies instead of running it again, and TEN 12 states the theorem of TEN 14 that it uses at the start.  The functional is "associated with \((\chi,a)\)" throughout ("scale" is reserved for rescaling).  Proofs are tightened in TEN 10 (width with coincident legs), TEN 13 (block inclusion), TEN 14 (midpoint example), TEN 15 (triangle comparison, admissible representatives) and TEN 18 (operator indexing).  No statement changed.
