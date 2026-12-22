@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### 23 December 2026. Part XI (TEN 34–36) tidied
+
+Part XI brought to the same standard, within the parts that stay on the main path: TEN 34 Section 1, TEN 35 Sections 1–3 and TEN 36.  The Part's notation lives in TEN 34 Section 1, which now has a Plan of Part XI.  TEN 35 and TEN 36 cite it instead of restating it, and their reruns of TEN 31–33 say so and cite the first proofs.  The statements used by the planned bridge from Theorem O to the modular plane are unchanged.
+
 #### 23 December 2026. Part X (TEN 19–33) tidied
 
 Part X brought to the standard of Parts VIII and IX.  Its notation is stated once, in TEN 19, which now opens with a Plan of the Part.  The norm at a place is \(\lVert T\rVert_v\) throughout.  Blocked comparison is repaired at its home in TEN 25, with *blocked terms* defined, and later sheets recall it in one paragraph instead of copying it.  A theorem quoted in one sheet and proved in another has one wording.  Proofs that rerun an earlier argument (TEN 31, 32) say so and cite it.  Openings name the theorem each sheet proves, and the telegraphic instructions of TEN 27–29 are rewritten as statements.  The statements of TEN 29–30 and of the rational plane in TEN 31 are unchanged.  TEN 19's adelic theorem now states the absolute convergence its proof establishes.
