@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### 22 December 2026. TEN 3 tidied
+
+TEN 3 (Copying a common label) brought to the standards of the other sheets.  Its vocabulary now follows ERH 4 (signal, holds, index, index set), and it recalls ERH 4's objects instead of redefining them.  The context and the copy have complete definitions (`def:context`, new `def:context-copy`).  The section openings say what each section is for.  The copy bound is stated with two cleanly separated cases, and long problems are split.  Statements, bounds and labels are unchanged.  Three sheets that cited the old wording (W3, TEN ranks of cuts, the abc test sheet) were updated.
+
 #### 20 December 2026. Elliptic curves, Part II: the rank and the order of vanishing
 
 Six sheets (EC 7–12) after OpenAI's paper on the Birch and Swinnerton-Dyer conjecture.  Part II deduces \(\operatorname{rank}E(\mathbb{Q})=\operatorname{ord}_{s=1}L(E,s)\) from statements it does not prove, one for each inequality: a lower bound by the rank for a sum over prime powers (EC 9, with a strengthening of the saving inequality), and the existence of as many independent rational points as the order of vanishing (EC 12).  It proves that the mean of that sum tends to the order of vanishing (EC 10–11), and works out the model over a function field (EC 8).
