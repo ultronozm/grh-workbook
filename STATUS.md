@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### 22 December 2026. Part VIII (TEN 1–9) tidied
+
+The rest of Part VIII brought to the standard of TEN 3.  Recalls of objects defined elsewhere (the conditions (G1)–(G6), width and soft maximum, spectral points, the copy bound, contexts) are one line with a reference instead of a restatement in each sheet.  Vocabulary and notation are uniform across the Part (signal, holds, index set; points \(z\in S\) in the plane).  A result proved twice (TEN 6 and TEN 7) is proved once.  Openings say what each section is for, and problems that were lists of instructions state one task, with the method in the hints.  Small corrections: the Plan in TEN 1 now states the knowledge theorem exactly, and the erasure map in TEN 6 and the ghost-component argument in TEN 9 are corrected.  TEN 6 is renamed *Reading a signal in a finite group*.  Three numbered environments that only pointed to another sheet became prose, and their tags are retired.  References in other sheets now point to the defining sheet.
+
 #### 22 December 2026. TEN 3 tidied
 
 TEN 3 (Copying a common label) brought to the standards of the other sheets.  Its vocabulary now follows ERH 4 (signal, holds, index, index set), and it recalls ERH 4's objects instead of redefining them.  The context and the copy have complete definitions (`def:context`, new `def:context-copy`).  The section openings say what each section is for.  The copy bound is stated with two cleanly separated cases, and long problems are split.  Statements, bounds and labels are unchanged.  Three sheets that cited the old wording (W3, TEN ranks of cuts, the abc test sheet) were updated.
