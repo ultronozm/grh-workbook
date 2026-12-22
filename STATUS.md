@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### 22 December 2026. Part IX (TEN 10–18) tidied
+
+Part IX brought to the standard of Part VIII.  Each object has one home, recalled elsewhere in one line: spectral space, width and extension in TEN 10 (new: the rescaled ultralimit and the midpoint), segments in TEN 14, CAT(0) in TEN 15, factorizations in TEN 16.  The shifted crossing theorem and the theorem on one block are stated identically wherever they appear.  TEN 14 §2 now checks that the proof of joint convexity in TEN 2 applies instead of running it again, and TEN 12 states the theorem of TEN 14 that it uses at the start.  The functional is "associated with \((\chi,a)\)" throughout ("scale" is reserved for rescaling).  Proofs are tightened in TEN 10 (width with coincident legs), TEN 13 (block inclusion), TEN 14 (midpoint example), TEN 15 (triangle comparison, admissible representatives) and TEN 18 (operator indexing).  No statement changed.
+
 #### 22 December 2026. Part VIII (TEN 1–9) tidied
 
 The rest of Part VIII brought to the standard of TEN 3.  Recalls of objects defined elsewhere (the conditions (G1)–(G6), width and soft maximum, spectral points, the copy bound, contexts) are one line with a reference instead of a restatement in each sheet.  Vocabulary and notation are uniform across the Part (signal, holds, index set; points \(z\in S\) in the plane).  A result proved twice (TEN 6 and TEN 7) is proved once.  Openings say what each section is for, and problems that were lists of instructions state one task, with the method in the hints.  Small corrections: the Plan in TEN 1 now states the knowledge theorem exactly, and the erasure map in TEN 6 and the ghost-component argument in TEN 9 are corrected.  TEN 6 is renamed *Reading a signal in a finite group*.  Three numbered environments that only pointed to another sheet became prose, and their tags are retired.  References in other sheets now point to the defining sheet.
