@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Clean reductions: GRH and Artin (23 Dec)
+
+GRH Part I now states the theorem and what remains; GRH 1's closing problem is the instance the proof supplies (\(q_0=18480M\)); the Overview's table of Parts is corrected; GRH 42 and 43 say where the sheets and the Lean source differ in exponents.  ART 1 lists the four theorems Part I rests on; the guide entry for ART 2 gives the error term.
+
 #### Artin Part II tidied (23 Dec)
 
 ART 7–24 were tidied against the feedback catalogue, cold-audited, and re-checked line by line against the earlier text.  Proof sketches were kept short; Theorem Tr is cited, and ART 21 states it with both hypotheses; citation pinpoints added in the tidy were checked against the sources.
