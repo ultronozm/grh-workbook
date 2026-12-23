@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### 23 December 2026. ERH Parts V–VII tidied
+
+Parts V (the line Re s = 1), VI (the construction) and VII (the high digits) recall their inputs by statement instead of retelling them, give each repeated statement one home (the copy bound, the digit theorem, the mirror bound), and keep their opening questions; audits restored what a first pass had over-edited.  In ERH 35 a high tent near \(S\) is now defined.
+
 #### 23 December 2026. ERH Parts III and IV tidied; ERH 13 revised
 
 Parts III and IV recall their inputs by statement, keep their opening questions, and no longer restate each other's definitions; audits restored statements and hypotheses that a first pass had reduced to pointers.  ERH 13 now introduces an unmarked array before pressure, as a function on a product of index sets with placement and degree scores, works a small example (entries \(2^n,3^n\)), defines the sensor array with every index and score visible, and uses exactly one statement from Part IV, quoted in full.
