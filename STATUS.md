@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### ERH 13: computing a pressure (23 Dec)
+
+ERH 13 §3 now has two problems on the example with entries \(2^n,3^n\): the rates of short sectors, and a positive rate at length 3.  Two optional problems after Definition 13.3.1 bound the ranks of its sectors by binomial sums and compute its pressure \(\log(1+e^{\rho})\).
+
 #### 23 December 2026. ERH Parts V–VII tidied
 
 Parts V (the line Re s = 1), VI (the construction) and VII (the high digits) recall their inputs by statement instead of retelling them, give each repeated statement one home (the copy bound, the digit theorem, the mirror bound), and keep their opening questions; audits restored what a first pass had over-edited.  In ERH 35 a high tent near \(S\) is now defined.
