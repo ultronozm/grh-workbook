@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### 23 December 2026. ERH Part I tidied
+
+Part I keeps its structure and the owner's recent wording; the tidy names the fundamental band and the prime excess in definitions, aligns the vocabulary with the TEN sheets (signal, holds), and removes restated recalls.  An audit reverted the over-edits of a first pass (opening questions, split displays, purpose sentences).  ERH 3 Section 3 is unchanged pending the owner's decision on the word label.
+
 #### 23 December 2026. TEN 3, Section 4, reworked from a reader's feedback
 
 Section 4 of TEN 3 now displays the sum the local maps act on before they are defined, isolates the interpolation in one term with the product \(P_x(y)\) of the new vectors, uses the substitution \(y=x+tu\) so that the new points use a fixed map, and does one copy before tensor powers, which enter only where their cost \(O(1/N)\) per copy becomes visible.  CONTRIBUTING has a matching rule.
