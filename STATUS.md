@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Artin Part I tidied (23 Dec)
+
+ART 1–6 were tidied against the feedback catalogue, cold-audited, and re-checked line by line against the earlier text.  Openings now state the aim; terms are defined before use; citation pinpoints added in the tidy were checked against the sources (one Neukirch reference corrected, one Washington reference returned to the chapter).
+
 #### ERH 13: computing a pressure (23 Dec)
 
 ERH 13 §3 now has two problems on the example with entries \(2^n,3^n\): the rates of short sectors, and a positive rate at length 3.  Two optional problems after Definition 13.3.1 bound the ranks of its sectors by binomial sums and compute its pressure exactly.
