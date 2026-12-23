@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### 23 December 2026. ERH Part II tidied
+
+Part II (from a zero to an excess of primes) recalls Part I's objects by reference instead of restating them, removes background a specialist does not need, and keeps its opening questions; an audit reverted the over-edits of a first pass.  ERH 11 now says what a top field is.
+
 #### 23 December 2026. ERH Part I tidied
 
 Part I keeps its structure and the owner's recent wording; the tidy names the fundamental band and the prime excess in definitions, aligns the vocabulary with the TEN sheets (signal, holds), and removes restated recalls.  An audit reverted the over-edits of a first pass (opening questions, split displays, purpose sentences).  ERH 3 Section 3 is unchanged pending the owner's decision on the word label.
