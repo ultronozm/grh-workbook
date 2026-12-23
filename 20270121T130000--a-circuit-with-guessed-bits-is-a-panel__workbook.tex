@@ -1,0 +1,600 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+% Adapted into exercises from Siyuan Zhuang, An elementary bound for
+% weighted prime sums in the tensor proof of the Riemann hypothesis
+% (https://github.com/suquark/understanding-rh), under CC BY 4.0
+% (https://creativecommons.org/licenses/by/4.0/).
+%
+% Pinpoints in [Z] are those of commit f35fdb9.  Each citation carries
+% a comment "Z:LABEL FILE:LINE" with the TeX label and the line in
+% paper/source/FILE at that commit.
+\externaldocument[zo1-]{20270121T010000--theorem-o-no-short-signed-approximation-of-the-diagonal__workbook}
+\externaldocument[zo2-]{20270121T020000--networks-and-two-chords-that-cross__workbook}
+\externaldocument[zo5-]{20270121T050000--noncrossing-chords-give-a-tree__workbook}
+\externaldocument[zo7-]{20270121T070000--a-certificate-for-a-disk__workbook}
+\externaldocument[zo10-]{20270121T100000--records-and-balanced-assemblies__workbook}
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270121T130000\endcsname
+  \chapnumber{20270121T130000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/suquark/understanding-rh/blob/f35fdb9/#1\#L#2}{#3}}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\bits}{\{0,1\}}
+\setlength{\emergencystretch}{2em}
+
+\title{A circuit with guessed bits is a panel}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Networks and their width (Definitions~\ref{zo2-def:network}
+and~\ref{zo2-def:width}), disk networks
+(Definition~\ref{zo5-def:disk}) and panels
+(Definition~\ref{zo7-def:panel}).  No knowledge of Boolean circuits
+is assumed.  A \emph{word} of length \(\lambda\ge0\) is an element of
+\(\bits^{\lambda}\), a \emph{bit} is a word of length \(1\), and
+\(yy'\) denotes the word \(y\) followed by the word \(y'\).  A word
+\(y\) of length \(\lambda\) is also read as the integer in
+\([0,2^{\lambda})\) with the binary digits \(y\).  For a condition
+\(\mathcal{A}\) we write \(\one_{\mathcal{A}}\) for the number that
+is \(1\) when \(\mathcal{A}\) holds and \(0\) otherwise.  In this
+chapter only, the letters \(L\), \(A\), \(P\) and \(r\) have the
+meanings of Definition~\ref{def:circuit}, \(u\) is a number of uses
+and \(\rho\) is a bound for the arities of the gates; in particular
+\(P\) is the size of a circuit, not a panel.
+
+The Compression lemma (Lemma~\ref{zo10-lem:compression}) applies to
+panels, while the functions to which the following chapters apply it
+are defined by circuits.  This chapter shows that the value of a
+circuit is the value of a panel.  A Boolean circuit reads \(b\) input
+bits and some further bits, the guessed bits, and computes two bits,
+\emph{accept} and \emph{sign}; its value at an input is the number of
+choices of the guessed bits with accept \(=1\) and sign \(=0\), minus
+the number with accept \(=1\) and sign \(=1\).
+Proposition~\ref{prop:circuit} gives a panel with the same value,
+with at most \(23P^2\) vertices, where \(P\) is the size of the
+circuit, and width at most \(2\rho\) for any \(\rho\ge2\) that bounds
+the number of bits read by each gate.  The construction is
+described in one paragraph of \cite[\S4.5]{Z}. % Z:sec:recut gap-recut.tex:21--29
+
+\section{Circuits}\label{sec:circuits}
+
+This section defines circuits with guessed bits and their values.  A
+gate of a circuit computes one bit from several bits by a table.  For
+example the sum modulo two of two bits \(y_1,y_2\) has the table
+\[
+  \begin{array}{c|cccc}
+    y_1y_2&00&01&10&11\\\hline
+    y_1\oplus y_2&0&1&1&0
+  \end{array}
+\]
+
+\begin{definition}\label{def:circuit}
+  % Z:sec:recut gap-recut.tex:17--24 ("gates of fan-in at most two";
+  % "one gate can compute an arbitrary Boolean function"; "Size here
+  % counts wires as well as gates")
+  A \emph{circuit} consists of the following data.
+  \begin{enumerate}
+  \item[(a)] An integer \(b\ge1\) and \emph{inputs}
+    \(\xi_0,\dots,\xi_{b-1}\); a finite list of \emph{guessed bits};
+    a finite list of \emph{gates}.  A \emph{signal} is an input, a
+    guessed bit or a gate.
+  \item[(b)] For each gate, an integer \(r\ge0\), its \emph{arity}; a
+    list of \(r\) signals, each of which is an input, a guessed bit or
+    a gate earlier in the list of gates; and a function
+    \(\bits^r\to\bits\), its \emph{table}.  A signal may occur
+    several times in the list of a gate.
+  \item[(c)] Two signals, called \emph{accept} and \emph{sign}, which
+    may be the same signal.
+  \end{enumerate}
+  An assignment of a bit to each input and to each guessed bit
+  determines a bit for each gate, in the order of the gates: the
+  table of the gate applied to the bits of the signals of its list.
+  The \emph{value} of the circuit at \(\xi\in\bits^b\) is
+  \[
+    \sum_{\beta}\one_{\mathrm{accept}=1}\,(-1)^{\mathrm{sign}},
+  \]
+  the sum over the assignments \(\beta\) of bits to the guessed bits,
+  where accept and sign denote the bits of these two signals for the
+  inputs \(\xi\) and the guessed bits \(\beta\).  The number of
+  \emph{uses} of a signal is the number of its occurrences in the
+  lists of the gates, plus one if it is accept, plus one if it is
+  sign.  We write \(L\) for the number of signals, \(A\) for the sum
+  of the arities of the gates, and
+  \[
+    P:=L+A+(\text{the number of gates})
+  \]
+  for the \emph{size} of the circuit.  A gate is \emph{ordinary} if
+  its arity is at most \(2\).
+\end{definition}
+
+The sum of the numbers of uses of all signals is \(A+2\).  A gate of
+arity \(0\) has a table with one entry and is a constant bit.  When
+there are no guessed bits the sum has one term, and the value is
+\(0\), \(1\) or \(-1\).
+
+\begin{example}\label{eg:circuits}
+  We use the following four circuits.
+  \begin{enumerate}
+  \item[(i)] One input \(\xi_0\), one guessed bit \(\beta\), and one
+    gate of arity \(0\) with the constant \(1\); accept is the gate
+    and sign is \(\beta\).  The input has no use.  Here \(L=3\),
+    \(A=0\) and \(P=4\).  The circuit has the value \(1-1=0\) at
+    \(\xi_0=0\) and at \(\xi_0=1\).
+  \item[(ii)] One input \(\xi_0\), one guessed bit \(\beta\), a gate
+    of arity \(2\) with the list \((\beta,\xi_0)\) and the table
+    \(y_1y_2\mapsto\one_{y_1=y_2}\), and a gate of arity \(0\) with
+    the constant \(0\); accept is the first gate and sign the second.
+    Here \(L=4\), \(A=2\) and \(P=8\).
+  \item[(iii)] Two inputs \(\xi_0,\xi_1\), no guessed bit, a gate of
+    arity \(2\) with the list \((\xi_0,\xi_1)\) and the table
+    \(y_1y_2\mapsto y_1\oplus y_2\), and a gate of arity \(0\) with
+    the constant \(0\); accept is the first gate and sign the second.
+    The value at \(\xi\) is \(\xi_0\oplus\xi_1\), and again \(L=4\),
+    \(A=2\), \(P=8\).
+  \item[(iv)] Four inputs \(\xi_0,\dots,\xi_3\), no guessed bit, and
+    four gates: two of arity \(2\) with the lists \((\xi_0,\xi_2)\)
+    and \((\xi_1,\xi_3)\) and the table
+    \(y_1y_2\mapsto\one_{y_1=y_2}\); one of arity \(2\) whose list
+    consists of these two gates, with the table
+    \(y_1y_2\mapsto y_1\cdot y_2\), the product of the two bits; and
+    one of arity \(0\) with the constant \(0\).  Accept is the third
+    gate and sign the fourth.  The value at \(\xi\) is
+    \(\one_{\xi_0=\xi_2}\one_{\xi_1=\xi_3}\), the function \(X_1\) of
+    Chapter~\ref{zo1-chap}.  Here \(L=8\), \(A=6\) and \(P=18\).
+  \end{enumerate}
+\end{example}
+
+\begin{problem}\label{pr:equal}
+  \begin{enumerate}
+  \item[(a)] Show that the circuit of Example~\ref{eg:circuits}(ii)
+    has the value \(1\) at \(\xi_0=0\) and at \(\xi_0=1\).
+  \item[(b)] Remove its second gate and let sign be the guessed bit
+    \(\beta\), which then has two uses.  Show that the value at
+    \(\xi_0\) becomes \((-1)^{\xi_0}\), and that \(L=3\), \(A=2\),
+    \(P=6\).
+  \end{enumerate}
+\end{problem}
+
+\section{Vertices for signals and gates}\label{sec:vertices}
+
+This section builds, from a circuit, a network whose compatible
+choices of states are the computations of the circuit, one for each
+assignment of bits to the inputs and the guessed bits
+(Problem~\ref{pr:forced}).
+
+Recall from Definition~\ref{zo2-def:network} that a vertex of a
+network has four ports and a finite list of states.  Each state
+has a weight in \(\{0,1,-1\}\) and a pair of nonnegative integers at
+each port.  An edge joins two ports.  A choice of one
+state at each vertex is compatible if the pairs at the two ends of
+each edge are reverses of each other and the pair at each port that
+is on no edge has two equal members.  In this chapter every pair has
+the form \((y,y)\).  We say that a vertex \emph{carries the word
+  \(y\)} at a port, for a word \(y\) of a length \(\lambda\) that
+depends on the port only, if the pair of the state at that port is
+\((y,y)\) with \(y\) read as an integer.  In the networks below the
+two ends of every edge have the same \(\lambda\), so that a choice
+of states is compatible on an edge if and only if the two vertices
+carry the same word at its ends.  A port that is on no edge carries
+the word \(0\) of length \(1\) in every state.
+
+We use seven kinds of vertices.  In each, the words carried at the
+ports are functions of the state, as follows; the weight is \(1\)
+except in (g).
+\begin{enumerate}
+\item[(a)] A \emph{guess vertex} has two states \(\beta\in\bits\) and
+  carries \(\beta\) at one port.
+\item[(b)] A \emph{terminal vertex} has two states \(\beta\in\bits\).
+  It carries \(\beta\) at one port, and its port \(0\) is on no edge
+  and carries the word \(0\); the state \(\beta\) \emph{displays}
+  the bit \(\beta\).
+\item[(c)] A \emph{fork} has two states \(y\in\bits\) and carries
+  \(y\) at three ports, one called \emph{incoming} and two
+  \emph{outgoing}.
+\item[(d)] A \emph{concatenation vertex} for lengths
+  \(\lambda,\lambda'\ge1\) has one state for each pair \((y,y')\) of
+  words of lengths \(\lambda,\lambda'\).  It carries \(y\) at a
+  \emph{first} and \(y'\) at a \emph{second} incoming port, and
+  \(yy'\) at one outgoing port.
+\item[(e)] A \emph{gate vertex} for a table
+  \(f\colon\bits^r\to\bits\) with \(r\ge1\) has one state for each
+  word \(y\) of length \(r\).  It carries \(y\) at an incoming port
+  and the bit \(f(y)\) at an outgoing port.  For \(r=0\) it has one
+  state and carries the constant at an outgoing port.
+\item[(f)] A \emph{sink} has two states \(y\in\bits\) and carries
+  \(y\) at one incoming port.
+\item[(g)] The \emph{final vertex} has four states
+  \((y,y')\in\bits^2\).  It carries \(y\) at a first and \(y'\) at a
+  second incoming port, and the weight of the state \((y,y')\) is
+  \(\one_{y=1}(-1)^{y'}\).
+\end{enumerate}
+
+\begin{definition}\label{def:network}
+  The \emph{network of a circuit} has the following vertices and
+  edges.  An edge always joins an outgoing port to an incoming port.
+  \begin{enumerate}
+  \item[(1)] A terminal vertex for each input, a guess vertex for
+    each guessed bit and a gate vertex for each gate, with the table
+    of the gate.  This vertex is the \emph{source} of the signal, and
+    the port at which it carries the displayed bit, the guessed bit
+    or the bit \(f(y)\) is its outgoing port.
+  \item[(2)] For each signal with \(u\ge1\) uses, \(u-1\) forks that
+    form a binary tree below the outgoing port of the source: the
+    incoming port of each fork is joined to the outgoing port of the
+    source or to an outgoing port of another of these forks.  The
+    \(u\) outgoing ports that remain are assigned to the \(u\) uses.
+    For a signal with no use, a sink joined to the outgoing port of
+    the source.
+  \item[(3)] For each gate of arity \(r\ge2\), \(r-1\) concatenation
+    vertices, the \(k\)th for the lengths \(k\) and \(1\): the first
+    and second incoming ports of the first are
+    joined to the ports assigned to the first and second places of
+    the list of the gate, and those of each further one to the
+    outgoing port of the preceding one and to the port assigned to
+    the next place of the list.  The outgoing port of the last
+    concatenation vertex is joined to the incoming port of the gate
+    vertex.  For a gate of arity \(1\) the port assigned to its one
+    place is joined to the incoming port of the gate vertex.
+  \item[(4)] The final vertex, whose first and second incoming ports
+    are joined to the ports assigned to the uses accept and sign.
+  \end{enumerate}
+\end{definition}
+
+For the circuit of Example~\ref{eg:circuits}(iii) the network has six
+vertices: two terminal vertices, one concatenation vertex with four
+states, the gate vertex of \(\oplus\) with four states, the gate
+vertex of the constant with one state, and the final vertex.  It has
+five edges, and it has no fork, because every signal has one use.
+
+\begin{problem}\label{pr:fork}
+  Show that in a compatible choice of states the three vertices
+  joined to a fork carry at these edges the bit that is the state of
+  the fork.  Deduce that the \(u-1\) forks of a signal with
+  \(u\ge1\) uses have, for each bit \(y\) carried by the source,
+  exactly one choice of states compatible on the edges of (2), and
+  that all \(u\) assigned ports then carry \(y\).
+\end{problem}
+
+\begin{problem}\label{pr:gate}
+  Consider a gate of arity \(r\ge2\) with table \(f\), and let the
+  ports assigned to the places of its list carry the bits
+  \(y_1,\dots,y_r\).  Show that the \(r-1\) concatenation vertices
+  and the gate vertex have exactly one choice of states compatible on
+  the edges of (3), that the gate vertex then carries the bit
+  \(f(y_1\cdots y_r)\) at its outgoing port, and that each of these
+  \(r\) vertices has at most \(2^r\) states.
+\end{problem}
+
+\begin{problem}\label{pr:xor}
+  For the network of the circuit of Example~\ref{eg:circuits}(iii),
+  show that there are \(2\cdot2\cdot4\cdot4\cdot1\cdot4=256\) choices
+  of one state at each vertex, that exactly four of them are
+  compatible, one for each \(\xi\in\bits^2\) displayed by the two
+  terminal vertices, and that the product of the weights of the
+  compatible choice displaying \(\xi\) is \(\xi_0\oplus\xi_1\).
+\end{problem}
+
+\begin{problem}\label{pr:forced}
+  Let \(\xi\in\bits^b\) and let \(\beta\) be an assignment of bits to
+  the guessed bits of a circuit.  Show that the network of the
+  circuit has exactly one compatible choice of states in which the
+  terminal vertices display \(\xi\) and the guess vertices are in the
+  states \(\beta\); that in it the source of each signal carries, at
+  its outgoing port, the bit of the signal for \((\xi,\beta)\); and
+  that the product of its weights is
+  \(\one_{\mathrm{accept}=1}(-1)^{\mathrm{sign}}\).  Deduce that the
+  sum of the products of the weights over the compatible choices of
+  states displaying \(\xi\) is the value of the circuit at \(\xi\).
+\end{problem}
+
+A guessed bit without a use is not removed: the sum that defines the
+value of the circuit runs over its two values, and the two states of its guess
+vertex and of its sink give two compatible choices.
+
+\begin{problem}\label{pr:unused}
+  \begin{enumerate}
+  \item[(a)] Add to a circuit one guessed bit that has no use.  Show
+    that the value at every \(\xi\) is multiplied by \(2\).
+  \item[(b)] In the network of the circuit of
+    Example~\ref{eg:circuits}(i) the input has no use.  List the five
+    vertices and the three edges, and show that for each \(\xi_0\)
+    there are two compatible choices of states displaying \(\xi_0\),
+    with the products of weights \(1\) and \(-1\).
+  \end{enumerate}
+\end{problem}
+
+\section{Drawing in a disk}\label{sec:drawing}
+
+A panel is a connected network drawn in a disk without crossings,
+with its terminals on the boundary circle in a prescribed order
+(Definition~\ref{zo7-def:panel}).  The network of a circuit need not
+be connected: in Example~\ref{eg:circuits}(i) the terminal vertex
+and its sink are joined to no other vertex.  Its edges, drawn in a
+disk with the terminals in their order, may cross.  This section
+joins the connected components and puts a vertex at each crossing,
+without changing the compatible choices of states, and counts the
+vertices.
+
+\begin{problem}\label{pr:linear}
+  Show that the network of a circuit has at most \(2L+2A+3\) vertices
+  and at most \(3A+L+4\) edges, and that the numbers of vertices and
+  of edges are both at most \(4P\).
+\end{problem}
+
+\emph{Joining.}  A terminal vertex, a guess vertex and a gate vertex
+of arity \(0\) have no incoming port, and each has at least two ports
+that are on no edge, not counting port \(0\) of a terminal vertex.
+Every connected component contains such a vertex
+(Problem~\ref{pr:connect}).  Choose one in each component, list the
+chosen vertices in any order, and join each to the next by a new
+edge between two of these ports.  Both ends of a new edge carry the
+word \(0\) in every state.
+
+\begin{problem}\label{pr:connect}
+  Show that every connected component of the network of a circuit
+  contains a terminal vertex, a guess vertex or a gate vertex of
+  arity \(0\).  Deduce that the joining adds fewer than \(L\) edges,
+  that the resulting network is connected and has fewer than \(5P\)
+  edges, and that its compatible choices of states are those of the
+  network of the circuit.
+\end{problem}
+
+\emph{Drawing.}  Place the terminal vertices on a circle
+\(\mathcal{C}\), in the cyclic order in which
+Definition~\ref{zo7-def:panel} requires the terminals
+\(0,\dots,b-1\), and place the other vertices at points inside
+\(\mathcal{C}\), such that no three of the points lie on a line.
+Draw each edge as the segment between its two ends; if two edges
+have the same two ends, draw the second as a polygonal arc of two
+segments beside the first, so close to it that it crosses the same
+edges as the segment, once each, and does not cross the segment.
+After a small displacement of the points, no three edges pass through
+one point that is not an end.  Then two edges meet in at most one
+point other than their ends, a \emph{crossing}, and edges with a
+common end do not cross.
+
+\emph{Crossing vertices.}  At each crossing put a new vertex.  Each
+of the two edges through the crossing is divided into two edges, and
+the four ports of the new vertex are numbered \(0,1,2,3\) in
+counterclockwise order around the crossing, so that ports \(0\) and \(2\) are
+on the two halves of one edge and ports \(1\) and \(3\) on the two
+halves of the other.  If the two edges carry words of lengths
+\(\lambda\) and \(\lambda'\), the new vertex has one state of weight
+\(1\) for each pair \((y,y')\) of words of these lengths, and it
+carries \(y\) at ports \(0,2\) and \(y'\) at ports \(1,3\).
+
+\emph{Ports and the disk.}  At every other vertex number the ports
+\(0,1,2,3\) in the counterclockwise order in which its edges leave
+it, as Definition~\ref{zo5-def:disk} requires; the
+ports on no edge are placed anywhere in this order.  At a terminal
+vertex, however, port \(0\) is the port that leaves the vertex
+toward the outside of \(\mathcal{C}\).  Draw each port on no edge as
+a short segment.  Take a square \(R\) centered at the center of
+\(\mathcal{C}\) whose interior contains \(\mathcal{C}\), and draw
+port \(0\) of each terminal vertex as the segment from the vertex to
+\(R\) along the ray from the center of \(\mathcal{C}\).  Mark port
+\(0\) of the terminal vertex of the input \(\xi_k\) with the
+number \(k\).
+
+\begin{example}\label{eg:crossing}
+  In the network of the circuit of Example~\ref{eg:circuits}(iv) the
+  terminal vertices of \(\xi_0\) and \(\xi_2\) are joined to one
+  concatenation vertex and those of \(\xi_1\) and \(\xi_3\) to
+  another.  The network has twelve vertices and eleven edges and is a
+  tree.  The terminal vertices lie on \(\mathcal{C}\) in the cyclic
+  order \(0,1,2,3\), so that the path from the terminal vertex of
+  \(\xi_0\) to that of \(\xi_2\) separates the terminal vertices of
+  \(\xi_1\) and \(\xi_3\) inside \(\mathcal{C}\), and the path between
+  these two crosses it.  The vertices can be placed so that this is the
+  only crossing.  The crossing vertex has four states, one for each
+  pair of bits, and the panel has thirteen vertices, while the bound
+  \(23P^2\) of Proposition~\ref{prop:circuit} is \(23\cdot18^2=7452\).
+\end{example}
+
+\begin{problem}\label{pr:cross}
+  \begin{enumerate}
+  \item[(a)] Show that putting a vertex at a crossing gives a network
+    whose compatible choices of states correspond one to one to those
+    of the network before, with the same products of weights and the
+    same displayed bits.
+  \item[(b)] Show that the drawing has fewer than \((5P)^2/2\)
+    crossings, and that the network with a vertex at each crossing
+    has at most \(4P+(5P)^2/2\le23P^2\) vertices.
+  \end{enumerate}
+\end{problem}
+
+\section{The proposition}\label{sec:proposition}
+
+Problems~\ref{pr:forced}, \ref{pr:connect}, \ref{pr:cross},
+\ref{pr:width} and~\ref{pr:terminals} prove the following
+proposition.  For a circuit whose gates are all ordinary it applies
+with \(\rho=2\).
+
+\begin{proposition}[Circuits as panels]\label{prop:circuit}
+  % Z:sec:recut gap-recut.tex:21--29
+  Let a circuit have \(b\ge1\) inputs and size \(P\), and let
+  \(\rho\ge2\) be an integer such that every gate has arity at most
+  \(\rho\).  Then there is a panel with \(b\) terminals, at most
+  \(23P^2\) vertices and width at most \(2\rho\), such that:
+  \begin{enumerate}
+  \item[(i)] for every \(\xi\in\bits^b\) and every assignment
+    \(\beta\) of bits to the guessed bits, exactly one compatible
+    choice of states displays \(\xi_k\) at terminal \(k\) for
+    \(0\le k<b\) and has the guess vertices in the states \(\beta\),
+    and the product of its weights is
+    \(\one_{\mathrm{accept}=1}(-1)^{\mathrm{sign}}\);
+  \item[(ii)] the value of the panel at \(\xi\) is the value of the
+    circuit at \(\xi\).
+  \end{enumerate}
+  If \(T,t\ge1\) are integers, \(h:=2^T\) and
+  \(\rho\le h^t\), the width is at most \(h^{t+1}\).
+\end{proposition}
+
+\begin{problem}\label{pr:width}
+  Show that in the network constructed in
+  Section~\ref{sec:drawing} every vertex has at most \(2^{2\rho}\)
+  states and carries at each port a word of length at most \(\rho\),
+  so that the width is at most \(2\rho\).  Show that
+  \(2\rho\le h^{t+1}\) when \(\rho\le h^t\).
+\end{problem}
+
+\begin{problem}\label{pr:terminals}
+  Show that the network constructed in Section~\ref{sec:drawing},
+  with its marks, is a panel with \(b\) terminals: it is connected
+  and drawn inside \(R\) without crossings, with the cyclic order of
+  the ports at each vertex as numbered; the marked ports are port
+  \(0\) of \(b\) distinct vertices, are on no edge, carry the pair
+  \((0,0)\) and meet \(R\) in the required cyclic order; and every
+  state of a terminal vertex displays a bit.  Deduce
+  Proposition~\ref{prop:circuit}.
+\end{problem}
+
+\begin{leanremark}
+  The Lean files of the repository \cite{Z} do not state
+  Proposition~\ref{prop:circuit} for circuits with tables.  A panel
+  with its states, weights and displayed bits is a
+  \leansrc{RH/Tensor/Grammar/GrammarSpec.lean}{35}{\nolinkurl{Slab}},
+  its value is
+  \leansrc{RH/Tensor/Grammar/GrammarSpec.lean}{60}{\nolinkurl{Slab.value}},
+  and
+  \leansrc{RH/Tensor/Grammar/GrammarSpec.lean}{50}{\nolinkurl{Slab.Small}}
+  bounds the number of vertices and the width.  The theorem
+  \leansrc{RH/Tensor/Grammar/DSLGrid.lean}{347}{\nolinkurl{Codec.Fast.slab}}
+  starts from a weighted enumeration with parameters \(w,k\) that
+  satisfies
+  \leansrc{RH/Tensor/Grammar/DSL.lean}{91}{\nolinkurl{Codec.Fast}},
+  \leansrc{RH/Tensor/Grammar/DSL.lean}{87}{\nolinkurl{Easy}} for the labels,
+  \leansrc{RH/Tensor/Grammar/DSL.lean}{59}{\nolinkurl{Digits}} for the weights
+  and \(\lvert\mathrm{wt}\rvert\le1\), and gives a slab with
+  \(b\) terminals, at most \((b+k+6)^4\) vertices and width \(w+10\)
+  whose value at \(x\) is the sum of the weights of the enumerated
+  objects labeled \(x\).
+  \leansrc{RH/Tensor/Simulation/PhaseA.lean}{86}{\nolinkurl{host_slab}}
+  applies it to a table with values in \(\{0,1,-1\}\) that is
+  \leansrc{RH/Tensor/Simulation/Host.lean}{59}{\nolinkurl{Host.Fast}},
+  and gives a slab of width \(h^{100}\) whose value is the table.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall circuits and their values (Definition~\ref{def:circuit}), the
+network of a circuit (Definition~\ref{def:network}) and
+Proposition~\ref{prop:circuit}.  Attempt these problems without
+consulting the chapter.
+
+\begin{problem}\label{pr:back-circuit}
+  \emph{Reconstruct.}  Outline the proof of
+  Proposition~\ref{prop:circuit}: which vertices carry a guessed
+  bit, a signal with several uses and the input word of a gate; why
+  each assignment of the inputs and the guessed bits has exactly one
+  compatible choice of states; how the network is made connected; and
+  why the number of vertices is at most a constant times \(P^2\) and
+  not a constant times \(P\).
+\end{problem}
+
+\begin{problem}\label{pr:back-planar}
+  \emph{Why this way?}  The signals of a circuit may be used by the
+  gates in any pattern, and the terminals of a panel must lie on the
+  boundary in a prescribed order.  Which vertex of the construction
+  makes a drawing in a disk possible, how many states does it have
+  when its two edges carry words of lengths \(\lambda\) and
+  \(\lambda'\),
+  and why does it not change the value?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:circuits}}
+\begin{description}
+\item[\ref{pr:equal}] For each \(\xi_0\) exactly one \(\beta\) has
+  accept \(=1\).
+\end{description}
+
+\subsection*{\S\ref{sec:vertices}}
+\begin{description}
+\item[\ref{pr:fork}] Compatibility on an edge at a fork says that the
+  other end carries the state of the fork.  Then go down the tree of
+  forks from the source.
+\item[\ref{pr:gate}] The state of the first concatenation vertex is
+  \((y_1,y_2)\); the state of each further one is determined by the
+  word it receives from the preceding one and by the next bit.
+\item[\ref{pr:xor}] The states of the terminal vertices determine
+  the state of the concatenation vertex, then of the gate vertex,
+  then of the final vertex.
+\item[\ref{pr:forced}] Determine the states in the order of the
+  gates: sources of inputs and guessed bits first, then for each gate
+  the forks of the signals in its list
+  (Problem~\ref{pr:fork}), its concatenation vertices and its gate
+  vertex (Problem~\ref{pr:gate}); last the sinks and the final
+  vertex.
+\item[\ref{pr:unused}] For (a), the bits of all other signals do not
+  depend on the new guessed bit.  For (b), the vertices are a
+  terminal vertex, a sink, a guess vertex, a gate vertex and the
+  final vertex.
+\end{description}
+
+\subsection*{\S\ref{sec:drawing}}
+\begin{description}
+\item[\ref{pr:linear}] Count the sources, the forks and sinks
+  (compare with the number \(A+2\) of uses), the concatenation
+  vertices and the final vertex.  Every edge ends at exactly one
+  incoming port: count the incoming ports of each kind of vertex.
+  For the bounds by \(4P\) treat \(L=1\) separately; then accept and
+  sign are both the input \(\xi_0\).
+\item[\ref{pr:connect}] From any vertex with an incoming port follow
+  an edge at an incoming port to its other end, and repeat; the gates
+  are ordered, so this stops.  The chosen vertices are sources of
+  different signals.
+\item[\ref{pr:cross}] For (a), the state of the new vertex is the
+  pair of the words carried by the two edges.  For (b), count the
+  pairs of edges, with Problem~\ref{pr:connect}, and use
+  Problem~\ref{pr:linear}.
+\item[\ref{pr:width}] The longest words are carried at the incoming
+  ports of gate
+  vertices.  A crossing vertex has \(2^{\lambda+\lambda'}\) states.
+\item[\ref{pr:terminals}] Go through the conditions of
+  Definition~\ref{zo7-def:panel} one at a time; for the value use
+  Problems~\ref{pr:forced}, \ref{pr:connect} and~\ref{pr:cross}(a).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-circuit}] Seven kinds of vertices; evaluation in
+  the order of the gates; a chain of edges that carry the word \(0\);
+  pairs of edges.
+\item[\ref{pr:back-planar}] Draw the edges as segments and look at a
+  point where two of them meet.
+\end{description}
+
+\begin{thebibliography}{Z}
+\bibitem[Z]{Z} S. Zhuang, \emph{An elementary bound for weighted prime sums in the tensor proof of the Riemann hypothesis}, 2026, \url{https://github.com/suquark/understanding-rh}, commit \texttt{f35fdb9}.
+\end{thebibliography}
+
+\end{document}

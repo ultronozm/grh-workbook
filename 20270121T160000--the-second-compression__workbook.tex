@@ -1,0 +1,819 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+% Adapted into exercises from Siyuan Zhuang, An elementary bound for
+% weighted prime sums in the tensor proof of the Riemann hypothesis
+% (https://github.com/suquark/understanding-rh), under CC BY 4.0
+% (https://creativecommons.org/licenses/by/4.0/).
+%
+% Pinpoints in [Z] are those of commit f35fdb9.  Each citation carries
+% a comment "Z:LABEL FILE:LINE" with the TeX label and the line in
+% paper/source/FILE at that commit.
+\externaldocument[zo1-]{20270121T010000--theorem-o-no-short-signed-approximation-of-the-diagonal__workbook}
+\externaldocument[zo10-]{20270121T100000--records-and-balanced-assemblies__workbook}
+\externaldocument[zo12-]{20270121T120000--a-product-with-cancellation__workbook}
+\externaldocument[zo14-]{20270121T140000--a-signed-count-on-the-cube-and-its-first-compression__workbook}
+\externaldocument[zo15-]{20270121T150000--summing-inside-the-groups__workbook}
+\externaldocument[zo18-]{20270121T180000--a-count-that-contains-every-shorter-count__workbook}
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270121T160000\endcsname
+  \chapnumber{20270121T160000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/suquark/understanding-rh/blob/f35fdb9/#1\#L#2}{#3}}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\St}{\mathrm{S}}
+\newcommand{\Ms}{\mathcal{M}}
+\newcommand{\Rc}{\mathcal{R}}
+\newcommand{\zero}{\mathbf{0}}
+\newcommand{\kc}{\kappa_{\#}}
+\newcommand{\ke}{\kappa_{e}}
+\newcommand{\Grp}{\operatorname{Grp}}
+\newcommand{\Wp}{W_{\mathrm{pkt}}}
+\newcommand{\tg}[1]{\mathrm{#1}}
+\setlength{\emergencystretch}{2em}
+
+\title{The second compression}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Chapter~\ref{zo15-chap}, in particular packets
+(Definition~\ref{zo15-def:packet}), group panels
+(Definition~\ref{zo15-def:group},
+Proposition~\ref{zo15-prop:group-panel}), proposals
+(Definition~\ref{zo15-def:proposal}) and
+Proposition~\ref{zo15-prop:summary}; row formats, their counts and
+their descriptions (Definitions~\ref{zo14-def:row}
+and~\ref{zo14-def:description}); records, the record property
+(Definition~\ref{zo10-def:record-property}) and the statement of
+Lemma~\ref{zo10-lem:compression}, which is proved in
+Chapters~\ref{zo10-chap}--\ref{zo12-chap}.  The relation
+\(y\simeq_{\epsilon}y'\) means \(y-y'\in2\Z+[-\epsilon,\epsilon]\),
+and we use Problem~\ref{zo1-pr:near}.
+
+We keep the notation of Chapters~\ref{zo14-chap}
+and~\ref{zo15-chap}: the fixed integers \(G=10^{900}\),
+\(A_0=10^{1000}\), \(m=10^{1400}\), \(c=10^{30}\), \(c_1=10^{14}\)
+and the stride \(\sigma\); the integer \(T\ge1\) and \(h=2^T\),
+\(\ell=h^{10^6}\), \(N=2^{\ell}\), \(\Lambda=h^{A_0}\),
+\(S_1=Nh^{A_0+10^{10}}\), \(\Wp=h^{c_1+10}\); the meaning of ``for
+\(T\ggg1\)''; sites \(p\), the site \(\zero\), inputs \(x\) and
+multisets.  In addition
+\[
+  z_2:=A_0-\tfrac{G}{2},\qquad S_2:=Nh^{z_2},\qquad J:=h^{z_2+1}.
+\]
+Throughout the chapter \(f\) is a local table, \(T\ggg1\), and the
+assertions \(\St_{D_{\square},R_{\square}}(k_{t,\iota})\) of
+Proposition~\ref{zo14-prop:two} are assumed for \(t=100\) and
+\(t=10000\) and every \(0\le\iota<T\); the lengths \(k_{t,\iota}\)
+are defined before that proposition.  A \emph{row of \(A\)}, an
+\emph{address of \(A\)} and an \emph{exterior list of \(A\)} are those
+of the labeled format of \(f\) (Definition~\ref{zo15-def:labeled}),
+whose count is \(A\).
+
+Proposition~\ref{zo14-prop:two} asserts that there are counts \(A\)
+and \(B\) of row formats with
+\[
+  F(x)\simeq_{1/4}A(x),\qquad A(x)\simeq_{1/4}B(x)
+  \qquad\text{for every input }x,
+\]
+where \(F\) is the host count of \(f\) and the format of \(B\) has
+cap at most \(NJ=Nh^{A_0-G/2+1}\) and a description with bound
+\(h^{c}\) and lookups of \(h^{20000}\) bits.
+Chapter~\ref{zo14-chap} proved the first relation, and
+Chapter~\ref{zo15-chap} wrote \(A(x)\) as a sum, over lists of
+packets called proposals, of products of values of group panels
+\eqref{eq:summary}.  The cap of \(A\) is \(S_1h\), which is
+\(h^{10^{10}+1}\Lambda\) rows for each of the \(N\) sites.  In
+Chapter~\ref{zo18-chap} the rows of a multiset are distributed over
+the \(N\) sites, equally many at each, and are written on the cables
+at the site, which have \(\Lambda\) bits each; a cap of
+\(h^{10^{10}+1}\Lambda\) rows for each site is too large for this.
+
+Can the products in \eqref{eq:summary} be compressed a second time,
+with a total error below \(\tfrac14\), and can the results for all
+proposals be collected in the count of one row format?  This chapter
+shows that they can.  Lemma~\ref{zo10-lem:compression} applies to
+each product, whose panels have at most \(S_2\) terminals in all.
+The errors add up to less than \(\tfrac14\) because a proposal is a
+string of at most \(S_2\) bits (Proposition~\ref{prop:second}).
+The resulting sum is the count of a row format in which each
+compressed assembly reports the packet words that it displays, and
+one integer equality for each packet checks the report
+(Proposition~\ref{prop:count}).  Its cap is \(NJ\), a factor
+\(h^{G/2-1}\) below \(N\Lambda\).  The description of the format is
+quoted from \cite[\S4.5.4, last paragraph]{Z} % Z:prop:smallprogram gap-recut.tex:301--313
+(Proposition~\ref{prop:describe}).  The
+three propositions complete the proof of
+Proposition~\ref{zo14-prop:two}.  We follow
+\cite[\S\S4.5.3--4.5.4]{Z}. % Z:prop:smallprogram gap-recut.tex:216--314
+
+\section{The second error}\label{sec:second}
+
+This section applies Lemma~\ref{zo10-lem:compression} to every term
+of the sum for \(A(x)\) and bounds the sum of the errors.  We first
+recall the sum.  A packet (Definition~\ref{zo15-def:packet}) is a
+triple \((P,\alpha,q)\) of a part name \(P\), an element \(\alpha\)
+that is an address of \(A\), the count symbol \(\kc\) or the exponent
+symbol \(\ke\), and a nonzero integer \(q\); its word has exactly
+\(\Wp\) bits.  For each integer \(1\le\nu\le h^{3000G}\) fix a group
+panel \(\Pi_{\nu}\) of length \(\nu\) with at most \(h^m\) vertices
+and width at most \(h^{10000}\)
+(Proposition~\ref{zo15-prop:group-panel}).  It has \(\nu\Wp\)
+terminals, and its value at a list \(y=(y_1,\dots,y_{\nu})\) of words
+of \(\Wp\) bits is \(\Grp_{\nu}(y)\).  Number the bits of a word of
+\(\Wp\) bits from \(0\) to \(\Wp-1\) in their order.  The terminal of
+\(\Pi_{\nu}\) with the number \((u-1)\Wp+\beta\), where
+\(1\le u\le\nu\) and \(0\le\beta<\Wp\), displays the bit number
+\(\beta\) of \(y_u\); we call \((u,\beta)\) the \emph{position} of
+this terminal.  Recall from Definition~\ref{zo15-def:proposal} the
+proposals \(\Upsilon\), with their part names \(P\), lengths
+\(\nu_P\) and lists \(y_P\), the sums \(Q_{\Upsilon}(\alpha)\), the
+integer \(j_{\Upsilon}=Q_{\Upsilon}(\ke)\), and the conditions
+(a)--(c) for \(\Upsilon\) to pass at an input \(x\); condition (b)
+is \(-N^2\le j_{\Upsilon}\le0\).
+Proposition~\ref{zo15-prop:summary} states that for every input \(x\)
+\begin{equation}\label{eq:summary}
+  A(x)=\sum_{\Upsilon\text{ passing at }x}2^{\,j_{\Upsilon}}\prod_P\Grp_{\nu_P}(y_P),
+\end{equation}
+the product over the part names of \(\Upsilon\).
+
+The set of the panels \(\Pi_{\nu}\), \(1\le\nu\le h^{3000G}\), is a
+library as in Lemma~\ref{zo10-lem:compression} with \(t=10000\).  By
+the assumption at the lengths \(k_{10000,\iota}\), the lemma with
+\(z=z_2\) and \(S=S_2\) gives the following objects, chosen without
+reference to any input or proposal.  They are not the objects
+(C1)--(C4) of Chapter~\ref{zo14-chap}, which came from the library of
+one panel with \(t=100\).
+\begin{enumerate}
+\item[(C1)] For each \(\nu\) a finite list \(\Rc_{\nu}\) of records
+  for \(\Pi_{\nu}\), that is, for \(\nu\Wp\) terminals, with the record
+  property (Definition~\ref{zo10-def:record-property}): in every
+  nonempty balanced assembly of records of \(\Rc_{\nu}\) with at most
+  one root, the sockets at the ports are pairwise distinct, and
+  joining each port to the port with the reverse socket, a port whose
+  socket is a pair of equal words being a stub, gives a panel graph
+  with the terminals of \(\Pi_{\nu}\).  In particular such an assembly
+  contains exactly one record with each of the marks
+  \(0,1,\dots,\nu\Wp-1\), and no record occurs twice
+  (Problem~\ref{zo10-pr:once}).  We say that a terminal record with the
+  mark \((u-1)\Wp+\beta\) is \emph{at the position} \((u,\beta)\).
+  The names of the records and the members of their sockets are words
+  of at most \(h^{10020}\) bits, and \(\Rc_{\nu}\) has at most
+  \(2^{h^{10020}}\) records (Problem~\ref{zo12-pr:finish} with
+  \(t=10000\)).  We number the records of \(\Rc_{\nu}\) by words of
+  \(h^{10020}\) bits.
+\item[(C2)] An address, the \emph{exponent address} of these lists
+  (not the exponent symbol \(\ke\) of Chapter~\ref{zo15-chap}); we write
+  \(e(\varrho)\) for the amount of a record \(\varrho\) there.  A
+  finite list \(\Theta\) of \(O(T)\) \emph{tests}
+  \(\tau=(\alpha_{\tau},\varepsilon_{\tau},\lambda_{\tau})\), each
+  consisting of an address, an element of \(\{0,1,-1\}\) and an
+  integer; we write \(q_{\tau}(\varrho)\) for the amount of
+  \(\varrho\) at \(\alpha_{\tau}\).
+\end{enumerate}
+Let \(\nu_1,\dots,\nu_r\) be lengths, let \(y_s\) be a list of
+\(\nu_s\) words of \(\Wp\) bits for each \(1\le s\le r\), and
+let \(j\le0\) be an integer.  A tuple \((\Ms_1,\dots,\Ms_r)\) is
+\emph{accepted} at \((y_s)_s\) and \(j\) if each
+\(\Ms_s\) is a balanced assembly of records of
+\(\Rc_{\nu_s}\) with exactly one root, the terminal record of
+\(\Ms_s\) at each position \((u,\beta)\) has as its bit the bit
+number \(\beta\) of the \(u\)th word of \(y_s\), and
+\begin{equation}\label{eq:tests}
+  \sum_{s=1}^r\sum_{\varrho\in\Ms_s}q_{\tau}(\varrho)
+  +\varepsilon_{\tau}\,j\le\lambda_{\tau}
+  \qquad\text{for every }\tau\in\Theta.
+\end{equation}
+\begin{enumerate}
+\item[(C3)] If \(\sum_s\nu_s\Wp\le S_2\), then
+  \begin{equation}\label{eq:compressed}
+    2^{\,j}\prod_{s=1}^r\Grp_{\nu_s}(y_s)
+    \ \simeq_{2^{-S_2h}}\
+    \sum_{(\Ms_s)_s}
+    2^{\,j+\sum_s\sum_{\varrho\in\Ms_s}e(\varrho)}
+    \prod_{s=1}^r\prod_{\varrho\in\Ms_s}
+    (\text{weight of }\varrho),
+  \end{equation}
+  the sum running over the accepted tuples.
+\item[(C4)] If \(\sum_s\nu_s\Wp\le S_2\), every accepted
+  tuple has at most \(S_2h\) records in all and satisfies
+  \(-N^2\le j+\sum_s\sum_{\varrho\in\Ms_s}e(\varrho)\le0\).
+\end{enumerate}
+
+To count the proposals we write each as a string of bits.  We fix a
+total order on the set of part names.  The \emph{code} of a proposal
+is the concatenation of its words, over its part names in increasing
+order and over the words of each list \(y_P\) in the order of the
+list.  The code of the proposal with no part name is the empty string.
+
+\begin{problem}\label{pr:code}
+  Show that a proposal is determined by its code.
+\end{problem}
+
+\begin{problem}\label{pr:S2}
+  Show that \(2Nh^{A_0-G}\Wp\le S_2\), so that the code of a
+  proposal has at most \(S_2\) bits, and that the panels
+  \(\Pi_{\nu_P}\) of a proposal have at most \(S_2\) terminals in
+  all.
+\end{problem}
+
+For an input \(x\) define
+\begin{equation}\label{eq:B}
+  B(x):=\sum_{\Upsilon\text{ passing at }x}\
+  \sum_{(\Ms_P)_P}
+  2^{\,j_{\Upsilon}+\sum_P\sum_{\varrho\in\Ms_P}e(\varrho)}
+  \prod_P\prod_{\varrho\in\Ms_P}(\text{weight of }\varrho),
+\end{equation}
+where the inner sum runs over the tuples \((\Ms_P)_P\), indexed by
+the part names of \(\Upsilon\) in increasing order, that are accepted at
+\((y_P)_P\) and \(j_{\Upsilon}\); we call them the tuples \emph{accepted for
+  \(\Upsilon\)}.
+
+\begin{problem}\label{pr:error}
+  Show that there are fewer than \(2^{S_2+1}\) proposals, and deduce
+  from \eqref{eq:summary} and \eqref{eq:compressed} that
+  \(A(x)\simeq_{\epsilon}B(x)\) with
+  \(\epsilon=2^{S_2+1-S_2h}<\tfrac14\), for every input \(x\).
+\end{problem}
+
+\begin{problem}\label{pr:keep}
+  Let \(\Upsilon\) be a proposal that passes at \(x\) and whose term in
+  \eqref{eq:summary} is \(0\).  Show that the inner sum of
+  \eqref{eq:B} for \(\Upsilon\) lies in \(2\Z+[-2^{-S_2h},2^{-S_2h}]\).
+  The definition of \(B(x)\) keeps this inner sum, although the term
+  of \(\Upsilon\) could be omitted from \eqref{eq:summary}.  Which of the
+  conditions under the two summation signs of \eqref{eq:B} would have
+  to refer to the values \(\Grp_{\nu_P}(y_P)\) if such proposals were
+  omitted from \(B(x)\)?
+\end{problem}
+
+Problems~\ref{pr:code}--\ref{pr:error} give the following.
+
+\begin{proposition}\label{prop:second}
+  % Z:prop:smallprogram gap-recut.tex:216--230 (head "The second
+  % error bound")
+  For \(T\ggg1\), under the assumption of
+  \(\St_{D_{\square},R_{\square}}(k_{10000,\iota})\) for every
+  \(0\le\iota<T\), the sum \(B(x)\) of \eqref{eq:B} satisfies
+  \(A(x)\simeq_{1/4}B(x)\) for every input \(x\).
+\end{proposition}
+
+\section{One assembly for each part}\label{sec:stamp}
+
+The sum \eqref{eq:B} runs over pairs of a proposal and a tuple of
+assemblies, and the count of a row format runs over multisets of rows
+subject to upper bounds for totals of amounts
+(Definition~\ref{zo14-def:row}).
+Sections~\ref{sec:stamp}--\ref{sec:count} construct a row format
+whose valid multisets correspond one to one to the pairs of
+\eqref{eq:B}.  This section recovers the assemblies: one multiset holds
+the records of all part names, and the bounds must separate them.
+
+\begin{definition}\label{def:stamp}
+  A \emph{stamped record} is a triple \((P,\nu,\varrho)\) of a part
+  name \(P\), an integer \(1\le\nu\le h^{3000G}\) and a record
+  \(\varrho\in\Rc_{\nu}\).  The pair \((P,\nu)\) is its \emph{stamp}.
+  The stamped record has the following amounts.
+  \begin{enumerate}
+  \item[(soc)] For each port of \(\varrho\), with socket
+    \((\varsigma,\varsigma')\): the amount \(1\) at the address
+    \((\tg{soc},P,\nu,\varsigma,\varsigma')\) and the amount \(-1\)
+    at the address \((\tg{soc},P,\nu,\varsigma',\varsigma)\).  The
+    limit of these addresses is \(0\).
+  \item[(root)] If \(\varrho\) is a root: the amount \(1\) at the
+    address \((\tg{root},P)\).  The limit of this address is \(1\).
+  \end{enumerate}
+\end{definition}
+
+The totals of a multiset of stamped records at the two addresses
+\[
+  (\tg{soc},P,\nu,\varsigma,\varsigma'),\qquad
+  (\tg{soc},P,\nu,\varsigma',\varsigma)
+\]
+are opposite integers.  Both are at most \(0\) if and only if, among the ports of the records
+with the stamp \((P,\nu)\), the socket \((\varsigma,\varsigma')\)
+occurs as often as its reverse \((\varsigma',\varsigma)\).
+
+\begin{example}\label{eg:stamp}
+  Let \(\varrho_1,\varrho_2\in\Rc_{\nu}\) be records such that one
+  socket of \(\varrho_1\) is \((\varsigma,\varsigma')\) with
+  \(\varsigma\ne\varsigma'\), one socket of \(\varrho_2\) is
+  \((\varsigma',\varsigma)\), and their other sockets are pairs of
+  two equal words.  The multiset of the two stamped records
+  \((P,\nu,\varrho_1)\), \((P,\nu,\varrho_2)\) has total \(1-1=0\) at
+  \((\tg{soc},P,\nu,\varsigma,\varsigma')\) and at the reverse
+  address.  For part names \(P\ne P'\) the multiset of
+  \((P,\nu,\varrho_1)\), \((P',\nu,\varrho_2)\) has total \(1\) at
+  \((\tg{soc},P,\nu,\varsigma,\varsigma')\), which exceeds the limit,
+  although \(\varrho_1\) and \(\varrho_2\) form a balanced assembly.
+\end{example}
+
+For a multiset \(\Ms\) of stamped records and a stamp \((P,\nu)\)
+write \(\Ms_{P,\nu}\) for the multiset of the records \(\varrho\)
+such that \((P,\nu,\varrho)\) is in \(\Ms\), with the same
+multiplicities.
+
+\begin{problem}\label{pr:one-length}
+  Let \(\Ms\) be a multiset of stamped records whose totals at all
+  the addresses of (soc) and (root) are at most the limits.  Show that
+  every nonempty \(\Ms_{P,\nu}\) is a balanced assembly with exactly
+  one root, and that for each part name \(P\) there is at most one
+  \(\nu\) with \(\Ms_{P,\nu}\) nonempty.
+\end{problem}
+
+Let \(\Ms\) be as in Problem~\ref{pr:one-length}.  A part name
+\(P\) is \emph{used} by \(\Ms\) if some \(\Ms_{P,\nu}\) is nonempty; we then write \(\nu_P\) for this \(\nu\) and \(\Ms_P\)
+for \(\Ms_{P,\nu_P}\).
+
+\begin{problem}\label{pr:positions}
+  Let \(\Ms\) be as in Problem~\ref{pr:one-length} and let \(P\) be a
+  part name used by \(\Ms\).  Show that for each position
+  \((u,\beta)\) with \(1\le u\le\nu_P\) and \(0\le\beta<\Wp\) exactly
+  one stamped record of \(\Ms\) with part name \(P\) is a terminal
+  record at the position \((u,\beta)\), and that none is a terminal
+  record at a position with \(u>\nu_P\).
+\end{problem}
+
+We write \(\xi_{P,u,\beta}\) for the bit of the terminal record of
+Problem~\ref{pr:positions} at the position \((u,\beta)\), and call
+the word \((\xi_{P,u,\beta})_{0\le\beta<\Wp}\) the \(u\)th
+\emph{displayed word} of \(P\).
+
+\section{Reading a word by one equality}\label{sec:equality}
+
+A proposal passes or fails according to the integers \(q\) of its
+packets, and the integer of a packet is written in a word of \(\Wp\)
+bits, of which each terminal record displays one.  No record of the
+assembly \(\Ms_P\) contains a whole word.  This section adds the word
+to one row and compares it with the displayed bits by one equality of
+integers (Lemma~\ref{lem:packet}).  A comparison bit by bit would
+need a pair of addresses for each of the \(\Wp\) bits; the equality
+needs one pair.
+
+For a word \(\eta=(\eta_{\beta})_{0\le\beta<\Wp}\) of \(\Wp\) bits
+write \(Y(\eta)\) for the unsigned integer that it represents:
+\[
+  Y(\eta):=\sum_{\beta=0}^{\Wp-1}2^{\beta}\eta_{\beta}.
+\]
+
+\begin{definition}\label{def:report}
+  A \emph{reporting terminal} is a record of some \(\Rc_{\nu}\) that
+  is a terminal record at a position \((u,0)\).  A \emph{report} for
+  a part name \(P\) is the word \(\eta\) of a packet with part name
+  \(P\).  A \emph{row} is a stamped record \((P,\nu,\varrho)\) in
+  which \(\varrho\) is not a reporting terminal, or a quadruple
+  \((P,\nu,\varrho,\eta)\) in which \(\varrho\) is a reporting
+  terminal and \(\eta\) is a report for \(P\).  A row has the amounts
+  (soc) and (root) of its stamped record and the following amounts.
+  \begin{enumerate}
+  \item[(bit)] If \(\varrho\) is a terminal record at the position
+    \((u,\beta)\) with the bit \(\xi\): the amount \(2^{\beta}\xi\)
+    at the address \((\tg{bit},P,u,+)\) and the amount
+    \(-2^{\beta}\xi\) at the address \((\tg{bit},P,u,-)\).  If the
+    row has a report \(\eta\): in addition the amount
+    \(-Y(\eta)\) at \((\tg{bit},P,u,+)\) and the amount
+    \(Y(\eta)\) at \((\tg{bit},P,u,-)\).  The limit of
+    these addresses is \(0\).
+  \end{enumerate}
+\end{definition}
+
+For a multiset \(\Ms\) of rows, the notions of Section~\ref{sec:stamp}
+are those of the multiset of the stamped records of its rows, a row
+with a report being counted with its stamped record.
+
+Let \(\Ms\) be a multiset of rows whose totals at the addresses of
+(soc) and (root) are at most the limits, and let \(P\) be used by \(\Ms\).
+By Problem~\ref{pr:positions} there is, for each \(u\le\nu_P\),
+exactly one row of \(\Ms\) with part name \(P\) whose record is the
+terminal record at the position \((u,0)\).  We write \(\eta_{P,u}\)
+for the report of this row and call it the \(u\)th \emph{reported
+  word} of \(P\).  The totals of \(\Ms\) at the two
+addresses \((\tg{bit},P,u,\pm)\) are at most \(0\) if and only if
+\begin{equation}\label{eq:packetequality}
+  % Z:eq:packetequality gap-recut.tex:247 (printed (30))
+  \sum_{\beta=0}^{\Wp-1}2^{\beta}\xi_{P,u,\beta}
+  -Y(\eta_{P,u})=0.
+\end{equation}
+
+\begin{example}\label{eg:packets}
+  Replace \(\Wp\) by \(3\) for this example.  The table shows three
+  displayed bits and a reported word, with what each bit contributes
+  to the two integers compared in \eqref{eq:packetequality} (after
+  \cite[Figure~13]{Z}). % Z:fig:packets gap-recut.tex:255 (printed Figure 13)
+  \[
+    \begin{array}{l|ccc|c}
+      \beta&0&1&2&\text{sum}\\\hline
+      \text{displayed bit }\xi_{\beta}&1&0&1&\\
+      2^{\beta}\xi_{\beta}&1&0&4&5\\\hline
+      \text{reported bit }\eta_{\beta}&1&1&0&\\
+      2^{\beta}\eta_{\beta}&1&2&0&Y(\eta)=3
+    \end{array}
+  \]
+  The left side of \eqref{eq:packetequality} is \(5-3=2\): the total
+  at \((\tg{bit},P,u,+)\) is \(2\), which exceeds the limit \(0\).
+  The amounts of the three rows at this address are
+  \(1-3=-2\) for the row at \(\beta=0\), which has the report, and
+  \(0\) and \(4\) for the other two.
+\end{example}
+
+\begin{lemma}\label{lem:packet}
+  % Z:eq:packetequality gap-recut.tex:241--253
+  Let \(\Ms\) be a multiset of rows whose totals at the addresses of
+  \textup{(soc)}, \textup{(root)} and \textup{(bit)} are at most the limits.
+  Then for every part name \(P\) used by \(\Ms\) and every
+  \(u\le\nu_P\) the \(u\)th reported word of \(P\) is the \(u\)th
+  displayed word of \(P\).
+\end{lemma}
+
+\begin{problem}\label{pr:equality}
+  Prove Lemma~\ref{lem:packet}.
+\end{problem}
+
+\begin{problem}\label{pr:ones}
+  In (bit) replace the amounts \(\pm2^{\beta}\xi\) by \(\pm\xi\) and
+  the amounts \(\mp Y(\eta)\) by
+  \(\mp\sum_{\beta}\eta_{\beta}\).  Show that for the displayed and the
+  reported word of Example~\ref{eg:packets} both totals are then at
+  most \(0\), and that in general this holds if and only if the two
+  words contain the same number of ones.
+\end{problem}
+
+\section{The count \texorpdfstring{\(B\)}{B}}\label{sec:count}
+
+This section completes the row format and proves that its count is
+the sum \(B(x)\) of \eqref{eq:B}.  It remains to give the rows their
+signs and exponents, and amounts that express through the reported
+packets the conditions for a passing proposal and an accepted tuple.
+
+\begin{definition}\label{def:format}
+  The \emph{second format} of \(f\) has the rows of
+  Definition~\ref{def:report}.  The sign of a row is the weight of
+  its record \(\varrho\).  The exponent of a row is \(e(\varrho)\),
+  plus \(q\) if the row has a report that is the word of a packet
+  \((P,\ke,q)\).  A row has the amounts \textup{(soc)}, \textup{(root)},
+  \textup{(bit)} and the following amounts.
+  \begin{enumerate}
+  \item[(pkt)] If the row has a report, the word of a packet
+    \((P,\alpha,q)\): the amount \(1\) at the address
+    \((\tg{pkt})\), whose limit is \(2Nh^{A_0-G}\); and
+    \begin{itemize}
+    \item if \(\alpha=\ke\), the amount \(q\) at \((\tg{exp},+)\),
+      whose limit is \(0\), and the amount \(-q\) at
+      \((\tg{exp},-)\), whose limit is \(N^2\);
+    \item if \(\alpha=\kc\), the amount \(q\) at \((\tg{old},\kc)\),
+      whose limit is \(S_1h\);
+    \item if \(\alpha\) is an address of \(A\), the amount \(q\) at
+      \((\tg{old},\alpha)\), whose limit is \(0\).
+    \end{itemize}
+  \item[(new)] For each \(\tau\in\Theta\): at the address
+    \((\tg{new},\tau)\), whose limit is \(0\), the amount
+    \(q_{\tau}(\varrho)\), plus \(\varepsilon_{\tau}q\) if the row
+    has a report that is the word of a packet \((P,\ke,q)\).
+  \end{enumerate}
+  The exterior list of a pair \((p,\xi)\) of a site and a bit
+  consists of the pairs \(((\tg{old},\alpha),q)\) for the pairs
+  \((\alpha,q)\) of the exterior list of \(A\) for \((p,\xi)\) and,
+  if \(p=\zero\), of the pair \(((\tg{new},\tau),-\lambda_{\tau})\)
+  for each \(\tau\in\Theta\).  The cap is \(S_2h\).  The addresses of
+  the format are those named in \textup{(soc)}, \textup{(root)},
+  \textup{(bit)}, \textup{(pkt)} and \textup{(new)}.  Among them is
+  \((\tg{old},\alpha)\) for every address \(\alpha\) of \(A\).
+\end{definition}
+
+The first entry \(\tg{soc}\), \(\tg{root}\), \(\tg{bit}\),
+\(\tg{pkt}\), \(\tg{exp}\), \(\tg{old}\), \(\tg{new}\) of an address
+is its \emph{family}.  The exterior amount \(-\lambda_{\tau}\) at the
+site \(\zero\) turns the limit \(0\) at \((\tg{new},\tau)\) into the
+bound \(\lambda_{\tau}\) for the total of the rows
+(Problem~\ref{zo14-pr:equality}).  No row, limit, exterior list or
+cap of the format depends on the input \(x\); the count depends on
+\(x\) only through the exterior lists of the pairs \((p,x_p)\).
+
+\begin{problem}\label{pr:j}
+  Let \(\Ms\) be a multiset of rows of the second format, and let
+  \(j\) be the sum of the integers \(q\) over the reports in \(\Ms\)
+  that are words of packets \((P,\ke,q)\).
+  \begin{enumerate}
+  \item[(a)] Show that
+    \(\sum_{r\in\Ms}e(r)=j+\sum_{\varrho}e(\varrho)\), the last sum
+    over the records of the rows of \(\Ms\), and that the total of
+    \(\Ms\) at \((\tg{new},\tau)\), with the exterior lists, is
+    \(\sum_{\varrho}q_{\tau}(\varrho)+\varepsilon_{\tau}j-\lambda_{\tau}\).
+  \item[(b)] Show that the totals at \((\tg{exp},\pm)\) are at most
+    the limits if and only if \(-N^2\le j\le0\).  With \(j=1\) and
+    \(\sum_{\varrho}e(\varrho)=-1\) the sum of the exponents of the
+    rows is \(0\), which condition (b) of
+    Definition~\ref{zo14-def:row} allows.  Which hypothesis on \(j\)
+    in the definition of an accepted tuple fails?
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:families}
+  The tests \(\tau\in\Theta\) and the addresses of \(A\) were named
+  independently of each other.  Show that in the second format the
+  total at an address of the family \(\tg{old}\) contains no amount
+  of a record, that the total at \((\tg{new},\tau)\) contains no
+  integer of a packet except through \(\varepsilon_{\tau}q\), and
+  that two rows with different part names have no amount at a common
+  address of the families \(\tg{soc}\), \(\tg{root}\) and
+  \(\tg{bit}\).  Which step of Problem~\ref{pr:one-length} fails for
+  Example~\ref{eg:stamp} if the address
+  \((\tg{soc},P,\nu,\varsigma,\varsigma')\) is replaced by
+  \((\tg{soc},\varsigma,\varsigma')\)?
+\end{problem}
+
+The format has no bound on the order of the packets in a list
+\(y_P\).  A list that is not in increasing order of the addresses, or
+in which two packets have the same address, is not a packet list and
+has \(\Grp_{\nu_P}(y_P)=0\) (Definition~\ref{zo15-def:packet},
+compare Problem~\ref{zo15-pr:zero-proposal}).  The format admits such
+lists so that the proposals that occur in the count are exactly
+those of \eqref{eq:B}, to which the error bound of Proposition~\ref{prop:second} applies
+\cite[\S4.5.4]{Z}. % Z:prop:smallprogram gap-recut.tex:295--299
+
+\begin{problem}\label{pr:same-set}
+  \begin{enumerate}
+  \item[(a)] Let \(\Ms\) be a multiset of rows of the second format
+    that is valid at \(x\).  Show that the part names used by
+    \(\Ms\), with the lists
+    \(y_P:=(\eta_{P,1},\dots,\eta_{P,\nu_P})\) of reported words, form
+    a proposal \(\Upsilon\) that passes at \(x\), and that the assemblies
+    \((\Ms_P)_P\) form a tuple accepted for \(\Upsilon\).
+  \item[(b)] Let \(\Upsilon\) be a proposal that passes at \(x\) and
+    \((\Ms_P)_P\) a tuple accepted for \(\Upsilon\).  Stamp each record of
+    \(\Ms_P\) with \((P,\nu_P)\), and give the reporting terminal at
+    the position \((u,0)\) the \(u\)th word of \(y_P\) as its report.
+    Show that the resulting multiset of rows is valid at \(x\), and
+    that the constructions of (a) and (b) are inverse to each other.
+  \item[(c)] Let \(\Upsilon\) be a proposal that passes at \(x\) in which
+    two packets of one list have the same address.  Show that the
+    multisets that correspond to \(\Upsilon\) by (b) are terms of the count
+    of the second format, and say which problem of this chapter
+    shows that the sum of these terms lies in
+    \(2\Z+[-2^{-S_2h},2^{-S_2h}]\).
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:rows-per-site}
+  Show that the cap \(S_2h\) equals \(NJ\), and that a multiset of
+  rows that satisfies condition (c) of Definition~\ref{zo14-def:row}
+  at \(x\) also satisfies conditions (a) and (b).  Check that
+  \(\Lambda/J=h^{G/2-1}\) and that the cap of \(A\) is
+  \(S_1h=N\cdot h^{10^{10}+1}\Lambda\).
+\end{problem}
+
+Problems~\ref{pr:equality}, \ref{pr:j}, \ref{pr:same-set}
+and~\ref{pr:rows-per-site} give the following.
+
+\begin{proposition}\label{prop:count}
+  % Z:prop:smallprogram gap-recut.tex:232--299 (head "Returning to a
+  % single multiset")
+  For \(T\ggg1\), under the assumption of
+  Proposition~\ref{prop:second}, the count at \(x\) of the second
+  format of \(f\) (Definition~\ref{def:format}) is the sum \(B(x)\)
+  of \eqref{eq:B}, for every input \(x\).  The format does not depend
+  on \(x\), and its cap is \(NJ=Nh^{A_0-G/2+1}\).
+\end{proposition}
+
+\section{The description of \texorpdfstring{\(B\)}{B}}\label{sec:describe}
+
+Proposition~\ref{zo14-prop:two} also bounds the size of the rules
+that define \(B\), because Chapter~\ref{zo18-chap} stores these rules
+in an input \(x\).  It asserts that the format has a description with bound \(h^{c}\)
+and lookups of \(h^{20000}\) bits
+(Definition~\ref{zo14-def:description}): the rows, the addresses and
+the lists are binary words of fixed lengths at most \(h^{c}\), and
+circuits of size at most \(h^{c}\) whose gates have arity at most
+\(h^{20000}\) compute whether a word is a row, the sign, the exponent
+and the list of a row, the exterior lists and the limits.  The
+following statement is
+\cite[\S4.5.4, last paragraph]{Z}; % Z:prop:smallprogram gap-recut.tex:301--313
+we have not counted its gates ourselves, and
+Problem~\ref{pr:describe-B} proves only the comparisons of exponents
+on which it rests.
+
+\begin{proposition}\label{prop:describe}
+  For \(T\ggg1\) the second format of \(f\) has a description with
+  bound \(h^{c}\) and lookups of \(h^{20000}\) bits.
+\end{proposition}
+
+In the description of \cite{Z} the data of a record
+\(\varrho\in\Rc_{\nu}\) are read by gates whose inputs are the number
+of \(\varrho\) in \(\Rc_{\nu}\) and the binary digits of \(\nu\).  The part
+names, the reports and the amounts are longer and are computed by
+arithmetic on binary digits; a row has fewer than \(\Wp^2\) fields of
+at most \(\Wp^2\) bits each, and the circuits have at most
+\(\Wp^{20}\) gates and wires.  This is far below \(h^{c}\):
+\(\Wp^{20}=h^{20(c_1+10)}\) with \(20(c_1+10)<10^{16}\), and
+\(c=10^{30}\).
+
+\begin{problem}\label{pr:describe-B}
+  \begin{enumerate}
+  \item[(a)] Check that \(20(c_1+10)<10^{16}<c\), so that
+    \(\Wp^{20}<h^{c}\).
+  \item[(b)] A record of \(\Rc_{\nu}\) is specified by \(\nu\) and by
+    its number in \(\Rc_{\nu}\), a word of \(h^{10020}\) bits by
+    \textup{(C1)}, and an integer \(\nu\le h^{3000G}\) has at most
+    \(3000GT+1\) binary digits.  Show that
+    \(h^{10020}+3000GT+1\le h^{20000}\) for every \(T\ge1\).
+  \item[(c)] Show that every amount of \textup{(bit)} has absolute
+    value less than \(2^{\Wp}\), so that a sign and \(\Wp+1\) binary
+    digits suffice to write the amount of a row at an address of the
+    family \(\tg{bit}\).
+  \end{enumerate}
+\end{problem}
+
+Propositions~\ref{prop:second}, \ref{prop:count}
+and~\ref{prop:describe}, with Proposition~\ref{zo14-prop:first},
+prove Proposition~\ref{zo14-prop:two}: its two row
+formats are the first format (or the labeled format, which has the
+same count \(A\) by Problem~\ref{zo15-pr:extend}(c)) and the second
+format of \(f\).
+
+\begin{leanremark}
+  The Lean files of the repository \cite{Z} state the second
+  compression as the hypothesis
+  \leansrc{RH/Tensor/Diagonal/Final.lean}{27}{\nolinkurl{PacketCut}}:
+  a compression, in the sense of the Lean form of
+  Lemma~\ref{zo10-lem:compression}, of every library of panels
+  indexed by the numbers of packets, with the exponent
+  \leansrc{RH/Tensor/Simulation/PhaseBProfile.lean}{373}{\nolinkurl{Recut.recutIndex}},
+  which is \(z_2=A_0-G/2\), and the width exponent \(10000\).
+  \leansrc{RH/Tensor/Simulation/PhaseBProfile.lean}{375}{\nolinkurl{Recut.volume}}
+  is \(S_2\), and
+  \leansrc{RH/Tensor/Simulation/PhaseBProfile.lean}{439}{\nolinkurl{Recut.Starter.profile_card}}
+  bounds the number of proposals allowed at an input by \(2^{S_2}\)
+  (compare Problem~\ref{pr:error}).
+  \leansrc{RH/Tensor/Simulation/PhaseBRows.lean}{259}{\nolinkurl{Recut.Stage.tokens_iff}}
+  states that the bounds at the addresses of (bit) hold for a valid
+  assembly if and only if its displayed bits are those of the
+  packets, and
+  \leansrc{RH/Tensor/Simulation/PhaseBRows.lean}{407}{\nolinkurl{Recut.Stage.decode}}
+  recovers, from a nonempty multiset of rows with one part name, at
+  most one root and all bounds satisfied, the list of packets and the
+  assembly (Problems~\ref{pr:one-length}--\ref{pr:equality}).
+  \leansrc{RH/Tensor/Simulation/PhaseBOutput.lean}{228}{\nolinkurl{Recut.Stage.value_eq}}
+  is the equality of Proposition~\ref{prop:count}, and
+  \leansrc{RH/Tensor/Simulation/PhaseBOutput.lean}{517}{\nolinkurl{Recut.grouped}}
+  deduces from
+  \leansrc{RH/Tensor/Diagonal/Final.lean}{27}{\nolinkurl{PacketCut}} the
+  statement
+  \leansrc{RH/Tensor/Simulation/Host.lean}{104}{\nolinkurl{ListedPhase}},
+  which is \(A\simeq_{1/4}B\) for a count \(B\) with a description.
+  The Lean description
+  \leansrc{RH/Tensor/Simulation/Host.lean}{89}{\nolinkurl{Soup.Listing}}
+  differs from Proposition~\ref{prop:describe}: its cap is
+  \(Nh^{A_0-G/10}\), and
+  \leansrc{RH/Tensor/Simulation/Host.lean}{100}{\nolinkurl{Soup.Listed}}
+  uses the bounds \(h^{30000}\) and \(h^{10^{600}}\) in place of
+  \(h^{20000}\) and \(h^{c}\).  The Lean files therefore do not
+  verify the count of gates quoted from \cite{Z} before
+  Problem~\ref{pr:describe-B}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Propositions~\ref{prop:second}, \ref{prop:count}
+and~\ref{prop:describe} and Lemma~\ref{lem:packet}.  Attempt these
+problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-two}
+  \emph{Reconstruct.}  Outline the proof of
+  Proposition~\ref{zo14-prop:two}: the relations
+  \(F\simeq_{1/4}A\) and \(A\simeq_{1/4}B\) and the cap of \(B\).
+  The inputs are the Compression lemma
+  (Lemma~\ref{zo10-lem:compression}), used twice, and the bound on
+  the number of packets (Problem~\ref{zo15-pr:packets}).  Say for each use
+  of the lemma what the panels are, how many terminals there are and
+  how many terms are summed, and give the scale of the two caps.  You
+  may look up the definitions of a row format and of a proposal.
+\end{problem}
+
+\begin{problem}\label{pr:back-one-not-enough}
+  \emph{Why this way?}  The first compression already gives a count
+  \(A\) of a row format with \(F\simeq_{1/4}A\).  Which number
+  attached to \(A\) is too large for the use described in the
+  introduction, by which factor does it exceed \(N\Lambda\), and
+  which quantity, smaller for the second compression than for the
+  first, makes the cap of \(B\) smaller?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:second}}
+\begin{description}
+\item[\ref{pr:code}] Cut the string into pieces of \(\Wp\) bits.
+  Each word contains its part name, and the lists have different
+  part names.
+\item[\ref{pr:S2}] Use \(2\Wp\le h^{c_1+11}\) and compare
+  \(c_1+11\) with \(G/2\).  The panel \(\Pi_{\nu_P}\) has \(\Wp\)
+  terminals for each packet of \(y_P\).
+\item[\ref{pr:error}] Count the strings of at most \(S_2\) bits.
+  Apply \eqref{eq:compressed} to each passing proposal, with the part
+  names in increasing order and \(j=j_{\Upsilon}\), and add the relations by
+  Problem~\ref{zo1-pr:near}.
+\item[\ref{pr:keep}] Apply \eqref{eq:compressed} with the left side
+  equal to \(0\).  Then read the condition under each of the two
+  summation signs of \eqref{eq:B}.
+\end{description}
+
+\subsection*{\S\ref{sec:stamp}}
+\begin{description}
+\item[\ref{pr:one-length}] The bounds of (soc) say that \(\Ms_{P,\nu}\)
+  is balanced, and the bound of (root) that the multisets \(\Ms_{P,\nu}\)
+  with the given \(P\) contain at most one root together.  Apply (C1)
+  to each nonempty \(\Ms_{P,\nu}\), and count the roots when two of
+  them are nonempty.
+\item[\ref{pr:positions}] By (C1) the assembly \(\Ms_P\) contains
+  exactly one record with each of the marks
+  \(0,\dots,\nu_P\Wp-1\); write a mark as \((u-1)\Wp+\beta\).
+\end{description}
+
+\subsection*{\S\ref{sec:equality}}
+\begin{description}
+\item[\ref{pr:equality}] Derive \eqref{eq:packetequality} from the
+  two totals.  An integer \(n\) with \(0\le n<2^{\Wp}\) has only one
+  expression \(\sum_{\beta}2^{\beta}\eta_{\beta}\) with bits
+  \(\eta_{\beta}\).
+\item[\ref{pr:ones}] The changed total at \((\tg{bit},P,u,+)\) is the
+  number of ones displayed minus the number of ones reported.
+\end{description}
+
+\subsection*{\S\ref{sec:count}}
+\begin{description}
+\item[\ref{pr:j}] For (a), add the exponents and the amounts of (new)
+  row by row; the terms with \(q\) come from the rows whose report is
+  the word of a packet at \(\ke\).  For (b), the two totals are \(j\)
+  and \(-j\).
+\item[\ref{pr:families}] Read off, for each of the amounts (soc), (root),
+  (bit), (pkt), (new), the family of its address and whether the address
+  contains the part name.  In the example, compute the total at
+  \((\tg{soc},\varsigma,\varsigma')\).
+\item[\ref{pr:same-set}] For (a), use Problems~\ref{pr:one-length}
+  and~\ref{pr:positions} for the assemblies,
+  Lemma~\ref{lem:packet} for the bits of the terminal records, the
+  families \(\tg{pkt}\), \(\tg{old}\), \(\tg{exp}\) for the
+  conditions on \(\Upsilon\), and Problem~\ref{pr:j}(a) for
+  \eqref{eq:tests}.  For (b), compute the total of the new multiset
+  in each family, and use (C4) for the cap and the sum of the
+  exponents.  For (c), the hypotheses of (b) do not mention the order
+  of the packets; the inner sum of \eqref{eq:B} for such a proposal
+  was treated in Section~\ref{sec:second}.
+\item[\ref{pr:rows-per-site}] Multiply out \(S_2h\).  The proof of
+  Problem~\ref{pr:same-set}(a) uses condition (c) only; apply (C4) to
+  the accepted tuple that it produces.
+\end{description}
+
+\subsection*{\S\ref{sec:describe}}
+\begin{description}
+\item[\ref{pr:describe-B}] For (b), use \(G<2^{3000}\) and
+  \(T\le2^T\) to bound \(3000GT+1\) by \(h^{10020}\).  For (c), bound
+  \(2^{\beta}\xi\), \(Y(\eta)\) and their difference.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-two}] First the panel of the local table, one copy
+  for each site, with one term for each exponent and each assignment
+  of bits to the cables; then the sum inside the parts; then the
+  group panels, with one term for each proposal; in each case the
+  number of terms is at most \(2\) to a power close to the number of
+  terminals.
+\item[\ref{pr:back-one-not-enough}] Compare the two caps with
+  \(N\Lambda\); then compare the numbers \(S_1\) and \(S_2\) that
+  bound the terminals in the two uses of the lemma, and recall which
+  amounts of a group are displayed by its panel.
+\end{description}
+
+\begin{thebibliography}{Z}
+\bibitem[Z]{Z} S. Zhuang, \emph{An elementary bound for weighted prime sums in the tensor proof of the Riemann hypothesis}, 2026, \url{https://github.com/suquark/understanding-rh}, commit \texttt{f35fdb9}.
+\end{thebibliography}
+
+\end{document}

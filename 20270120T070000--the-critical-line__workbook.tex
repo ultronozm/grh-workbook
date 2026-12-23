@@ -1,0 +1,536 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+% Adapted into exercises from Siyuan Zhuang, An elementary bound for
+% weighted prime sums in the tensor proof of the Riemann hypothesis
+% (https://github.com/suquark/understanding-rh), under CC BY 4.0
+% (https://creativecommons.org/licenses/by/4.0/).
+%
+% Pinpoints in [Z] are those of commit f35fdb9.  Each citation carries
+% a comment "Z:LABEL FILE:LINE" with the TeX label and the line in
+% paper/source/FILE at that commit.
+\externaldocument[zq1-]{20270120T010000--the-riemann-hypothesis-from-a-test-on-primes__workbook}
+\externaldocument[zq2-]{20270120T020000--the-scales-of-the-test__workbook}
+\externaldocument[zq3-]{20270120T030000--a-sample-that-works-on-average__workbook}
+\externaldocument[zq4-]{20270120T040000--gamma-densities-and-the-coefficient-bound__workbook}
+\externaldocument[zq5-]{20270120T050000--a-power-series-with-a-pole-for-each-zero__workbook}
+\externaldocument[zq6-]{20270120T060000--choosing-the-phase__workbook}
+\externaldocument[zp1-]{20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook}
+\externaldocument[zp3-]{20270120T120000--three-pairings-of-four-sites__workbook}
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270120T070000\endcsname
+  \chapnumber{20270120T070000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{fact}[theorem]{Fact}
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/suquark/understanding-rh/blob/f35fdb9/#1\#L#2}{#3}}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\setlength{\emergencystretch}{2em}
+
+\title{The critical line}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Theorem~T (Theorem~\ref{zq1-thm:test}) and the notation of
+Chapter~\ref{zq1-chap}, in particular the integer \(J\ge100000\),
+\(\kappa_J=(J-1)/(2J+100)\) and \(\delta=1/(4J+200)\)
+(Definition~\ref{zq1-def:scale}).  For \(\alpha>0\), the numbers
+\(B_k(u)\) of Chapter~\ref{zq4-chap} and, from
+Chapter~\ref{zq5-chap}, the series
+\(H_0(z)=\sum_{k\ge0}(B_k(0)-c)z^k\), its radius of convergence
+\(R_{\alpha}\in(1,+\infty]\), with \(\log(+\infty)=+\infty\),
+\(r_{\alpha}=1+1/(2\alpha)\), the disk (Problem~\ref{zq5-pr:disk}),
+the poles and the circle formula (Propositions~\ref{zq5-prop:poles}
+and~\ref{zq5-prop:circle}), and the continuation of \(\zeta\)
+(Problem~\ref{zq5-pr:continuation}).  The radius bound
+(Theorem~\ref{zq6-thm:radius}).
+
+This chapter completes Part~I: assuming Theorem~T, every zero of
+\(\zeta\) in the strip \(0<\operatorname{Re}s<1\) has real part
+\(\tfrac12\).  We compare two bounds for \(\alpha\log R_{\alpha}\).
+From below, the radius bound (Theorem~\ref{zq6-thm:radius}) gives,
+under Theorem~T, for every integer \(J\ge100000\) and every real
+\(\alpha\) with \(\alpha\delta^2\ge256\),
+\[
+  \alpha\log R_{\alpha}\ \ge\ \kappa_J .
+\]
+From above, a zero \(\rho\) with \(\tfrac12<\operatorname{Re}\rho<1\)
+gives, for all large \(\alpha\), a pole of \(H_0\) whose modulus
+\(\lvert1+(1-\rho)/\alpha\rvert\) satisfies
+\(\alpha\log\lvert1+(1-\rho)/\alpha\rvert\to1-\operatorname{Re}\rho\)
+(Section~\ref{sec:limit}).  Letting \(\alpha\to\infty\) and then
+\(J\to\infty\) gives \(\operatorname{Re}\rho\le\tfrac12\), a
+contradiction.  The functional equation of \(\zeta\) then excludes
+the zeros with \(0<\operatorname{Re}\rho<\tfrac12\)
+(Section~\ref{sec:proof}).  Section~\ref{sec:variants} records variants
+of the argument and how the radius and the nearest poles behave as
+\(\alpha\) varies, and Section~\ref{sec:used} lists what Part~I used
+and what it defers.
+
+\section{The pole of a zero for large \texorpdfstring{\(\alpha\)}{alpha}}\label{sec:limit}
+
+This section computes the upper bound for \(\alpha\log R_{\alpha}\)
+that a zero of \(\zeta\) to the right of the critical line provides.
+For \(\rho\in\C\) recall from Section~\ref{zq5-sec:poles} the point
+\(a(\rho)=1+(1-\rho)/\alpha\), the value of \(z\) at which
+\(1+\alpha-\alpha z=\rho\).  Since \(\alpha\) varies in this chapter,
+we write it \(a_{\alpha}(\rho)\).  Recall from
+Proposition~\ref{zq5-prop:poles} that \(H_0\) extends to a meromorphic
+function on \(\lvert z\rvert<r_{\alpha}\) whose poles there are the
+points \(a_{\alpha}(\rho)\), one for each zero \(\rho\) of \(\zeta\) with
+\(\lvert\rho-(1+\alpha)\rvert<\alpha+\tfrac12\), and from
+Proposition~\ref{zq5-prop:circle} that, if there is such a pole,
+\(R_{\alpha}\) is the least modulus of a pole, and otherwise
+\(R_{\alpha}\ge r_{\alpha}\).  By Problem~\ref{zq5-pr:disk}, the condition
+\(\lvert\rho-(1+\alpha)\rvert<\alpha+\tfrac12\) is equivalent to
+\(\lvert a_{\alpha}(\rho)\rvert<r_{\alpha}\); it implies
+\(\operatorname{Re}\rho>\tfrac12\); and if
+\(\operatorname{Re}\rho>\tfrac12\) it holds for all sufficiently large
+\(\alpha\).  We write \(\rho_1:=\tfrac35+14.134725\,i\), a test point
+that is not claimed to be a zero of \(\zeta\); by
+Problem~\ref{zq5-pr:disk}, \(\lvert a_{\alpha}(\rho_1)\rvert<r_{\alpha}\)
+exactly when \(\alpha>998.502254128125\).
+
+\begin{problem}\label{pr:limit}
+  Let \(\rho\in\C\) and \(\alpha>\lvert1-\rho\rvert\).  Show that
+  \(a_{\alpha}(\rho)\ne0\) and
+  \[
+    \alpha\bigl(\lvert a_{\alpha}(\rho)\rvert-1\bigr)
+    =\frac{2(1-\operatorname{Re}\rho)+\lvert1-\rho\rvert^2/\alpha}
+    {\lvert a_{\alpha}(\rho)\rvert+1},
+  \]
+  and deduce that \(\alpha\log\lvert a_{\alpha}(\rho)\rvert\to
+  1-\operatorname{Re}\rho\) as \(\alpha\to\infty\).  Check: to six
+  decimal places, \(\alpha\log\lvert a_{\alpha}(\rho_1)\rvert\) is
+  \(0.599232\), \(0.449886\), \(0.409981\) and \(0.400100\) at
+  \(\alpha=500\), \(2000\), \(10^4\) and \(10^6\), and
+  \(\alpha\log r_{\alpha}\) is \(0.499750\) and \(0.499938\) at the first
+  two, so that \(a_{\alpha}(\rho_1)\) lies outside the disk at
+  \(\alpha=500\) and inside it at \(\alpha=2000\).
+\end{problem}
+
+For \(\rho\) on the critical line the limit in Problem~\ref{pr:limit}
+is \(\tfrac12\), larger than every \(\kappa_J\); but such a \(\rho\)
+gives no pole in the disk at any \(\alpha\)
+(Problem~\ref{zq5-pr:disk}).  The next problem says how far outside
+the disk the point \(a_{\alpha}(\rho)\) lies.
+
+\begin{problem}\label{pr:first-zero}
+  Let \(\tau\in\R\) and \(\rho_0:=\tfrac12+i\tau\).  Show that
+  \(\alpha^2\bigl(\lvert
+  a_{\alpha}(\rho_0)\rvert^2-r_{\alpha}^2\bigr)=\tau^2\) for every
+  \(\alpha>0\), so that \(\lvert
+  a_{\alpha}(\rho_0)\rvert>r_{\alpha}\) for \(\tau\ne0\).  Check for
+  \(\tau=14.134725\): to six decimal places \(\alpha\log\lvert
+  a_{\alpha}(\rho_0)\rvert\) is \(0.599660\) at \(\alpha=10^3\),
+  against \(\alpha\log r_{\alpha}=0.499875\).
+\end{problem}
+
+\section{Proof of the Riemann hypothesis from Theorem T}\label{sec:proof}
+
+We first exclude the zeros with \(\tfrac12<\operatorname{Re}\rho<1\),
+then apply the functional equation.
+
+\begin{problem}\label{pr:right-half}
+  Assume Theorem~\ref{zq1-thm:test}.  Let \(\rho\) be a zero of
+  \(\zeta\) with \(\tfrac12<\operatorname{Re}\rho<1\).  Show that
+  \(1-\operatorname{Re}\rho\ge\kappa_J\) for every integer
+  \(J\ge100000\), and deduce that no such zero exists.
+\end{problem}
+
+We quote the functional equation in the following form.  We denote
+by \(\Gamma\) Euler's gamma function and write
+\(\Gamma_{\R}(s):=\pi^{-s/2}\Gamma(s/2)\).
+
+\begin{fact}\label{fact:functional}
+  The function \(\Gamma\) is meromorphic on \(\C\), has no zeros, and
+  its poles are the points \(0,-1,-2,\dots\), all simple
+  \cite[\S5.2(i)]{DLMF}.  The function \(\zeta\) extends to a
+  meromorphic function on \(\C\) whose only pole is a simple pole at
+  \(s=1\) \cite[\S25.2(i)]{DLMF}, and
+  \(\xi(s):=\tfrac12s(s-1)\Gamma_{\R}(s)\zeta(s)\) satisfies
+  \(\xi(s)=\xi(1-s)\) \cite[(25.4.3), (25.4.4)]{DLMF}.
+\end{fact}
+
+On \(\operatorname{Re}s>0\) this extension is the function of
+Problem~\ref{zq5-pr:continuation}, by uniqueness of analytic
+continuation \cite[\S1.10(ii)]{DLMF}.
+
+\begin{problem}\label{pr:gamma}
+  Show that for \(0<\operatorname{Re}s<1\) the numbers \(s(s-1)\),
+  \(\Gamma_{\R}(s)\) and \(\Gamma_{\R}(1-s)\) are finite and nonzero,
+  and deduce from Fact~\ref{fact:functional} that \(\zeta(s)=0\) if
+  and only if \(\zeta(1-s)=0\).
+\end{problem}
+
+\begin{problem}\label{pr:reflect}
+  Assume Theorem~\ref{zq1-thm:test}.  Let \(\rho\) be a zero of
+  \(\zeta\) with \(0<\operatorname{Re}\rho<1\).  Show that
+  \(\operatorname{Re}\rho=\tfrac12\).
+\end{problem}
+
+Problems~\ref{pr:right-half}--\ref{pr:reflect} give the following,
+which is the Riemann hypothesis (Theorem~\ref{zq1-thm:rh}) conditional
+on Theorem~T \cite[\S1, Theorem~1, proved at the end of \S10.3]{Z}.
+% Z:th:rh lead.tex:62; proof radius.tex:345
+
+\begin{theorem}\label{thm:implication}
+  If Theorem~\ref{zq1-thm:test} holds, then every zero \(\rho\) of
+  \(\zeta\) with \(0<\operatorname{Re}\rho<1\) satisfies
+  \(\operatorname{Re}\rho=\tfrac12\).
+\end{theorem}
+
+\section{Variants}\label{sec:variants}
+
+This section shows that the proof of Theorem~\ref{thm:implication}
+uses of the bound in Theorem~T only its exponent of \(X\), that a
+smaller exponent \(\kappa\) still gives zero-free strips of width
+\(\kappa\), and how \(R_{\alpha}\) and the poles of least modulus vary
+with \(\alpha\).
+
+This section uses in addition the phase lemma and the leading term
+(Lemmas~\ref{zq6-lem:phase} and~\ref{zq6-lem:leading}) and the bounds
+of Theorem~\ref{zq3-thm:weighted} and
+Proposition~\ref{zq4-prop:coefficient}; its two optional problems use
+the pole of \(H_0\) at \(r_{\alpha}\)
+(Problem~\ref{zq5-pr:real-pole}).
+
+Recall Lemma~\ref{zq6-lem:leading}.  Let \(\alpha>0\) and suppose that
+\(H_0\) has a pole in \(\lvert z\rvert<r_{\alpha}\).  Among the poles of
+modulus \(R_{\alpha}\) let \(a\) be the one of largest real part with
+\(\operatorname{Im}a>0\), and recall \(\lambda_a=\alpha(a-1)\) and
+\(C_a=-\omega_a/a\), where \(\omega_a\) is the residue of \(H_0\) at
+\(a\).  For every \(\varepsilon>0\) there are \(k_0\ge0\),
+\(u_0\ge0\) and \(\theta>0\) such that for all integers \(k\ge k_0\) and real
+\(u\) with \(u_0\le u\le\theta k\)
+\[
+  \Bigl\lvert B_k(u)-c-2\operatorname{Re}\bigl(C_ae^{\lambda_au}a^{-k}\bigr)\Bigr\rvert
+  \le\varepsilon\,e^{u\operatorname{Re}\lambda_a}R_{\alpha}^{-k} .
+\]
+In the proof of Theorem~\ref{zq6-thm:radius}, the phase lemma
+(Lemma~\ref{zq6-lem:phase}) supplies degrees \(k_A\) and real numbers
+\(u_A\) as in the next problem, with \(X_A\) the number \(X\) of the
+scale \((J,A,t_A)\) and \(E_A=2X_A^{-\kappa_J}\).
+
+\begin{problem}\label{pr:constant}
+  Let \(\alpha>0\), suppose that \(H_0\) has a pole in
+  \(\lvert z\rvert<r_{\alpha}\), and take \(a\), \(C_a\), \(\lambda_a\)
+  as above.  For \(A=1,2,\dots\) let \(X_A>1\) and \(u_A\ge0\) be
+  real numbers and \(k_A\ge0\) integers with
+  \begin{gather*}
+    \log X_A\to\infty,\qquad \frac{k_A}{\log X_A}\to\alpha,\qquad
+    u_A\to\infty,\qquad \frac{u_A}{\log X_A}\to0,\\
+    \cos\bigl(u_A\operatorname{Im}\lambda_a+\arg C_a-k_A\arg a\bigr)\to1 .
+  \end{gather*}
+  Suppose that for all sufficiently large \(A\),
+  \(B_{k_A}(u_A)-c\le E_A\) with \(E_A>0\) and
+  \((\log E_A)/\log X_A\to-\kappa'\), where \(\kappa'>0\).  Show that
+  \(\alpha\log R_{\alpha}\ge\kappa'\).
+\end{problem}
+
+With a smaller exponent of \(X\) in the bound of Theorem~T, the same
+proof gives narrower zero-free strips.
+
+\begin{problem}\label{pr:strip}
+  Let \(J\ge100000\), \(0<\kappa\le\kappa_J\) and \(K>0\).  Suppose
+  that Theorem~T holds at this \(J\) with the bound \(c+(b+1)/m\) in
+  its conclusion replaced by \(c+KX^{-\kappa}\), for every \(A\ge1\),
+  with \(K\) independent of \(A\) and of the scale.  Show that every
+  zero \(\rho\) of \(\zeta\) with \(0<\operatorname{Re}\rho<1\)
+  satisfies \(\kappa\le\operatorname{Re}\rho\le1-\kappa\).
+\end{problem}
+
+The pole of \(H_0\) at \(r_{\alpha}\) (Problem~\ref{zq5-pr:real-pole})
+gives \(R_{\alpha}\le r_{\alpha}\), and with it the limit of
+\(\alpha\log R_{\alpha}\) can be computed
+\cite[\S10.3, Proposition~78]{Z}. % Z:prop:distance radius.tex:213
+Theorem~\ref{thm:implication} does not use this pole.
+
+\begin{problem}\label{pr:distance}
+  \emph{Optional.}  Show that
+  \[
+    \lim_{\alpha\to\infty}\alpha\log R_{\alpha}
+    =\inf\Bigl(\{\tfrac12\}\cup\{1-\operatorname{Re}\rho:\
+    \zeta(\rho)=0,\ 0<\operatorname{Re}\rho<1\}\Bigr).
+  \]
+\end{problem}
+
+The lower bound \(u\ge u_0\) in Lemma~\ref{zq6-lem:leading} serves
+only to separate poles of equal modulus by their real parts.  If the
+poles of least modulus in the disk are one conjugate pair, one may
+take \(u_0=0\); \cite[\S10.3, footnote~18]{Z} notes that \(\alpha\)
+can be chosen so that this holds. % Z:footnote at th:rh radius.tex:348
+We write \(\rho_2:=\tfrac7{10}+21.02204\,i\), a second test point.
+
+\begin{problem}\label{pr:ties}
+  Let \(\alpha_1>0\).  Show that only finitely many zeros \(\rho\) of
+  \(\zeta\) satisfy \(\lvert a_{\alpha}(\rho)\rvert<r_{\alpha}\) for some
+  \(\alpha\in(0,\alpha_1]\), and that for all but finitely many
+  \(\alpha\in(0,\alpha_1]\) the poles of \(H_0\) of least modulus in
+  \(\lvert z\rvert<r_{\alpha}\), if there are any, are one pair
+  \(a,\bar{a}\).  Check: \(\lvert a_{\alpha}(\rho_1)\rvert=\lvert
+  a_{\alpha}(\rho_2)\rvert\) exactly when
+  \(\alpha=1210.328574679875\), both points then lie in the disk, and
+  \(\lvert a_{\alpha}(\rho_1)\rvert<\lvert a_{\alpha}(\rho_2)\rvert\)
+  exactly for smaller \(\alpha\).
+\end{problem}
+
+If the Riemann hypothesis holds, the coefficients \(B_k(u)-c\) are
+eventually negative: the even powers \(p^{2j}\) of primes, counted in
+\(-\zeta'/\zeta\) but not in \(P\), produce the pole at \(r_{\alpha}\)
+\cite[\S11.1, (194)]{Z}. % Z:sec:squares recovery.tex:13; Z:eq:square-bias recovery.tex:27
+This is a statement about the coefficients \(B_k(u)\) only.
+Theorem~T bounds the masses \(\mathcal{G}_e(\eta)\) at a dilation in
+a sample set, and Chapters~\ref{zq3-chap} and~\ref{zq4-chap} bound
+the \(B_k(u)\) by these masses, not conversely.  So the next problem
+is not a converse of Theorem~\ref{thm:implication}.
+
+\begin{problem}\label{pr:sign}
+  \emph{Optional.}  Assume that every zero \(\rho\) of \(\zeta\) with
+  \(0<\operatorname{Re}\rho<1\) has \(\operatorname{Re}\rho=\tfrac12\).
+  Let \(\alpha>0\) and \(u\ge0\).  Show that there are \(R>r_{\alpha}\)
+  and \(K>0\) such that for every integer \(k\ge0\)
+  \[
+    \Bigl\lvert B_k(u)-c+(\sqrt{q}-1)e^{u/2}r_{\alpha}^{-k-1}\Bigr\rvert
+    \le KR^{-k},
+  \]
+  so that \(B_k(u)<c\) for all large \(k\).
+\end{problem}
+
+\section{What Part I used}\label{sec:used}
+
+The proof of Theorem~\ref{thm:implication} in
+Chapters~\ref{zq1-chap}--\ref{chap} used the following inputs.
+\begin{itemize}
+\item Theorem~T, for each \(J\ge100000\) and each \(A\ge1\) at one
+  scale \((J,A,t_A)\) (Corollary~\ref{zq1-cor:passing}); Chapters~\ref{zq3-chap}--\ref{zq6-chap} apply
+  it at that scale only.
+\item The Euler product of \(\zeta\) on \(\operatorname{Re}s>1\)
+  \cite[(25.2.11)]{DLMF}, the continuation of \(\zeta\) to
+  \(\operatorname{Re}s>0\) by partial summation, and, from the Euler
+  product, \(\zeta(1+i\tau)\ne0\) for real \(\tau\ne0\)
+  (Chapter~\ref{zq5-chap}; Problem~\ref{pr:back-resonant} shows that
+  the last is not needed for Theorem~\ref{thm:implication}).
+\item The functional equation and the poles of \(\Gamma\)
+  (Fact~\ref{fact:functional}).
+\item Taylor series in a disk, uniqueness of analytic continuation,
+  and Cauchy's integral for Taylor coefficients
+  \cite[\S1.10(i)--(iii)]{DLMF}.
+\end{itemize}
+It used no form of the prime number theorem, no explicit formula, no
+Tauberian theorem, no Hadamard product and no growth estimate for
+\(\zeta\).
+
+What is deferred is Theorem~T itself.  Chapter~\ref{zq2-chap} derives
+it from the theorem printed as \cite[\S1.2, Theorem~2]{Z}, % Z:th:moving opening.tex:189
+whose proof occupies \cite[\S\S2--9]{Z}.  That proof is elementary in
+the sense of \cite[Appendix~A]{Z}: % Z:sec:scope scope.tex:3
+among its inputs is the estimate \(\sum_{p\le x}\log p=x+o(x)\), for
+which Selberg's elementary proof is cited.  Chapters~\ref{zp1-chap}
+to~\ref{zp3-chap} give an excerpt from that proof.
+
+\begin{leanremark}
+  The repository \cite{Z} proves Mathlib's statement of the Riemann
+  hypothesis as
+  \leansrc{RH/Theorem.lean}{11}{\nolinkurl{ResidueGrowth.Grid.via_integer_test}}.
+  Its analytic half,
+  \leansrc{RH/Analysis/FromIntegerTest.lean}{9}{\nolinkurl{integer_check_suffices}},
+  composes
+  \leansrc{RH/Analysis/Translations/SignalBound.lean}{46}{\nolinkurl{Disk.nearest_of_wave}}
+  with
+  \leansrc{RH/Analysis/Poles/NearestRH.lean}{86}{\nolinkurl{Disk.rh_of_nearest}}.
+
+  The interface between them,
+  \leansrc{RH/Analysis/Poles/NearestInput.lean}{7}{\nolinkurl{Disk.NearestBound}},
+  is the radius bound tested only at a strictly nearest pair: for
+  \(J\ge100000\), \(\alpha\ge4\), \(\alpha\delta^2\ge256\), a point
+  \(a\) and a real \(R\) with
+  \(1<\lvert a\rvert<R<r_{\alpha}\), \(\operatorname{Im}a>0\),
+  \(\operatorname{Re}a>1\) and \(\zeta(1-\alpha(a-1))=0\), such that
+  every \(z\) with \(\lvert z\rvert\le R\) and
+  \(\zeta(1-\alpha(z-1))=0\) is \(a\) or \(\bar{a}\), it asserts
+  \(\kappa_J\le\alpha\log\lvert a\rvert\).  The point \(a_{\alpha}(\rho)\)
+  is
+  \leansrc{RH/Analysis/Poles/NearestZeros.lean}{38}{\nolinkurl{Disk.point}}.
+
+  Problem~\ref{pr:right-half} is
+  \leansrc{RH/Analysis/Poles/NearestRH.lean}{11}{\nolinkurl{Disk.no_right_zero}},
+  which takes no limits: it chooses \(J\) with
+  \(1-\operatorname{Re}\rho<\kappa_J\) and a threshold \(\alpha_0\)
+  beyond which \(\alpha\delta^2\ge256\) and \(\alpha(\lvert
+  a_{\alpha}(\rho)\rvert-1)<\kappa_J\).  It then lists the zeros \(\rho'\) with
+  \(\lvert\rho'\rvert\le2\alpha_0+4\)
+  (\leansrc{RH/Analysis/Poles/NearestZeros.lean}{17}{\nolinkurl{Disk.bounded_zeros}})
+  and chooses \(\alpha\in(\alpha_0,\alpha_0+1)\) outside the finitely
+  many ties, as in Problem~\ref{pr:ties}
+  (\leansrc{RH/Analysis/Poles/NearestTies.lean}{30}{\nolinkurl{Disk.choose_alpha}}),
+  so that the nearest pair is unique and no limit \(u\to\infty\) is
+  needed to separate equal moduli.  It never uses the pole at
+  \(r_{\alpha}\).
+
+  The reflection,
+  \leansrc{RH/Analysis/Poles/NearestRH.lean}{70}{\nolinkurl{Disk.reflected}},
+  uses Mathlib's functional equation for the completed zeta function
+  at every zero other than \(-2,-4,-6,\dots\).
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Theorem~\ref{thm:implication} and
+Problems~\ref{pr:limit} and~\ref{pr:right-half}.  Attempt these
+problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-chain}
+  \emph{Reconstruct.}  Outline the deduction of
+  Theorem~\ref{thm:implication} from Theorem~T in Part~I: what
+  averaging over the shift vectors gives
+  (Chapter~\ref{zq3-chap}), what the gamma densities give
+  (Chapter~\ref{zq4-chap}), where the poles of \(H_0\) come from
+  (Chapter~\ref{zq5-chap}), and how the choice of the admissible
+  union turns an upper bound into a lower bound for \(R_{\alpha}\)
+  (Chapter~\ref{zq6-chap}).  You may look up the statement of
+  Theorem~T.  Which exponent of \(X\) becomes the lower bound for
+  \(\alpha\log R_{\alpha}\)?
+\end{problem}
+
+\begin{problem}\label{pr:back-order}
+  \emph{Why this way?}  In Problem~\ref{pr:right-half} the limit
+  \(\alpha\to\infty\) is taken with \(J\) held constant, and then
+  \(J\to\infty\).  At \(J=100000\) the hypothesis
+  \(\alpha\delta^2\ge256\) of Theorem~\ref{zq6-thm:radius} reads
+  \(\alpha\ge41\,000\,970\,240\,000\).  Why can \(J\) not tend to
+  infinity with \(\alpha\) held constant?
+\end{problem}
+
+\begin{problem}\label{pr:back-features}
+  \emph{Why this way?}  (a) Which chapter of Part~I fails if
+  Theorem~T is asserted only for the zero shift vector?  (b) Recall
+  from Problem~\ref{zq6-pr:back-order} why the conclusion of
+  Theorem~T must hold for every admissible union.  (c) Where are the
+  condition \(b\ge A\) and the bound \(m^{24}\) on the number of
+  samples used?
+\end{problem}
+
+\begin{problem}\label{pr:back-resonant}
+  \emph{Extreme case.}  Suppose, contrary to
+  Problem~\ref{zq5-pr:line-one}, that \(\zeta(1+i\tau)=0\) for a real
+  \(\tau\ne0\) with \(\tau\log q\notin2\pi\Z\).  By
+  Problem~\ref{zq5-pr:back-line-one}, \(a:=a_{\alpha}(1+i\tau)\) is
+  then a pole of \(H_0\) in \(\lvert z\rvert<r_{\alpha}\) for
+  \(\alpha>\tau^2-\tfrac14\).  Show that the proofs of
+  Chapter~\ref{zq6-chap} still give \(\alpha\log
+  R_{\alpha}\ge\kappa_J\) (they use of the poles only that they are
+  nonreal, closed under conjugation, finitely many in each smaller
+  closed disk, of modulus larger than \(1\), with nonzero residues),
+  and that this fails for large \(\alpha\).  Say why a zero with
+  \(\tau\log q\in2\pi\Z\) would not affect the proof of
+  Theorem~\ref{thm:implication}.
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:limit}}
+\begin{description}
+\item[\ref{pr:limit}] Expand
+  \(\alpha^2\lvert a_{\alpha}(\rho)\rvert^2=\lvert\alpha+1-\rho\rvert^2\)
+  and factor the difference of squares.  For the logarithm use
+  \((x-1)/x\le\log x\le x-1\) for \(x>0\).
+\item[\ref{pr:first-zero}] Expand both squares; compare with
+  Problem~\ref{pr:limit}.
+\end{description}
+
+\subsection*{\S\ref{sec:proof}}
+\begin{description}
+\item[\ref{pr:right-half}] Start from
+  Corollary~\ref{zq1-cor:passing} and Theorem~\ref{zq6-thm:radius}.  Hold \(J\) constant.  For large \(\alpha\)
+  both \(\alpha\delta^2\ge256\) and
+  \(\lvert a_{\alpha}(\rho)\rvert<r_{\alpha}\) hold
+  (Problem~\ref{zq5-pr:disk}); bound
+  \(\alpha\log R_{\alpha}\) below by the radius bound and above by the
+  pole at \(a_{\alpha}(\rho)\).  Let \(\alpha\to\infty\), then
+  \(J\to\infty\).
+\item[\ref{pr:gamma}] The poles of \(\Gamma(s/2)\) are at
+  \(s=0,-2,-4,\dots\).  Divide the identity
+  \(\xi(s)=\xi(1-s)\) by the gamma factors.
+\item[\ref{pr:reflect}] Apply Problem~\ref{pr:right-half} to
+  \(\rho\) and, by Problem~\ref{pr:gamma}, to \(1-\rho\).
+\end{description}
+
+\subsection*{\S\ref{sec:variants}}
+\begin{description}
+\item[\ref{pr:constant}] Divide the expansion of the leading-term
+  lemma at \((k_A,u_A)\) by
+  \(\lvert C_a\rvert e^{u_A\operatorname{Re}\lambda_a}R_{\alpha}^{-k_A}\),
+  bound the result below by \(1\) for large \(A\), take logarithms and
+  divide by \(\log X_A\).
+\item[\ref{pr:strip}] In Theorem~\ref{zq3-thm:weighted} and
+  Proposition~\ref{zq4-prop:coefficient} the hypothesis is used only
+  as the bound for the minimum; the other losses total at most
+  \(11/(8m)\), and \(1/m\le X^{-\kappa}\).  Follow the proof of the
+  phase lemma; apply Problem~\ref{pr:constant} with
+  \(E_A=(K+2)X_A^{-\kappa}\).
+\item[\ref{pr:distance}] By Problem~\ref{zq5-pr:real-pole} and
+  Proposition~\ref{zq5-prop:circle}, \(R_{\alpha}=r_{\alpha}\) if no
+  pole lies in \(\lvert z\rvert<r_{\alpha}\), and otherwise
+  \(R_{\alpha}\) is the least modulus of a pole.  For the lower
+  bound use \(\lvert z\rvert\ge\operatorname{Re}z\); for the upper
+  bound apply Problem~\ref{pr:limit} at each zero.
+\item[\ref{pr:ties}] The disks lie in \(\operatorname{Re}s>\tfrac12\)
+  and \(\lvert s\rvert<2\alpha_1+\tfrac32\), and the zeros of
+  \((s-1)\zeta(s)\) are isolated.  Equality of
+  \(\alpha^2\lvert a_{\alpha}(\rho)\rvert^2\) for two zeros is a linear
+  equation in \(\alpha\).
+\item[\ref{pr:sign}] Continue \(H_u\) to
+  \(\lvert z\rvert<1+2/(3\alpha)\) by Problem~\ref{zq5-pr:odd-even}.
+  Under the hypothesis every other pole there has modulus larger than
+  \(r_{\alpha}\) (Problem~\ref{pr:first-zero}), and finitely many
+  lie in each smaller closed disk.
+  Subtract the principal part at \(r_{\alpha}\) and apply Cauchy's
+  estimate on a circle slightly larger than \(r_{\alpha}\), as in
+  Problem~\ref{zq5-pr:circle}.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-chain}] Start from one sample per choice of
+  translates, average with smooth weights, and read the weights as
+  coefficients of a power series in \(z\).  The phase is chosen after
+  the degree.
+\item[\ref{pr:back-order}] The radius bound needs
+  \(\alpha\delta^2\ge256\), and \(\delta\) depends on \(J\).
+\item[\ref{pr:back-features}] Look for the step that spreads a cell
+  over its translates, the step that builds a union at the maxima of
+  a cosine, the loss that the number of samples causes in the
+  averaging lemma, and the limit \(\log X_A\to\infty\).
+\item[\ref{pr:back-resonant}] Compare \(\alpha\log\lvert a\rvert\)
+  with \(\kappa_J\).  For the second case, ask whether \(a\) is a pole.
+\end{description}
+
+\begin{thebibliography}{DLMF}
+\bibitem[DLMF]{DLMF} \emph{NIST Digital Library of Mathematical Functions}, \url{https://dlmf.nist.gov/}.
+\bibitem[Z]{Z} S. Zhuang, \emph{An elementary bound for weighted prime sums in the tensor proof of the Riemann hypothesis}, 2026, \url{https://github.com/suquark/understanding-rh}, commit \texttt{f35fdb9}.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,734 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+% Adapted into exercises from Siyuan Zhuang, An elementary bound for
+% weighted prime sums in the tensor proof of the Riemann hypothesis
+% (https://github.com/suquark/understanding-rh), under CC BY 4.0
+% (https://creativecommons.org/licenses/by/4.0/).
+%
+% Pinpoints in [Z] are those of commit f35fdb9 (printed numbers of the
+% 240-page PDF).  Each citation carries a comment "Z:LABEL FILE:LINE"
+% with the TeX label and the line in paper/source/FILE at that commit.
+\externaldocument[zq2-]{20270120T020000--the-scales-of-the-test__workbook}
+\externaldocument[zq3-]{20270120T030000--a-sample-that-works-on-average__workbook}
+\externaldocument[zq4-]{20270120T040000--gamma-densities-and-the-coefficient-bound__workbook}
+\externaldocument[zq5-]{20270120T050000--a-power-series-with-a-pole-for-each-zero__workbook}
+\externaldocument[zq6-]{20270120T060000--choosing-the-phase__workbook}
+\externaldocument[zq7-]{20270120T070000--the-critical-line__workbook}
+\externaldocument[zp1-]{20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook}
+\externaldocument[zp2-]{20270120T110000--prices-from-a-failed-comparison__workbook}
+\externaldocument[zp3-]{20270120T120000--three-pairings-of-four-sites__workbook}
+\externaldocument[zo1-]{20270121T010000--theorem-o-no-short-signed-approximation-of-the-diagonal__workbook}
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270120T010000\endcsname
+  \chapnumber{20270120T010000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{fact}{Fact}[section]
+\newtheorem{corollary}{Corollary}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/suquark/understanding-rh/blob/f35fdb9/#1\#L#2}{#3}}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\loglen}[1]{\lvert #1\rvert_{\log}}
+\setlength{\emergencystretch}{2em}
+
+\title{The Riemann hypothesis from a test on primes}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+No other chapter.  We use the definition of \(\zeta(s)\) and, for
+motivation only (Problems~\ref{pr:density}, \ref{pr:under-rh}
+and~\ref{pr:zero-shift}), two classical estimates for primes
+(Facts~\ref{fact:mertens} and~\ref{fact:theta}).  The letter \(p\)
+always denotes a prime.  In \(O(\cdot)\) the implied constants
+depend only on the number \(w\) of Problems~\ref{pr:density}
+and~\ref{pr:under-rh}.  For a finite union \(E\) of intervals in
+\((0,\infty)\) write \(\loglen{E}:=\int_E dx/x\) for its
+\emph{logarithmic length}.
+
+This chapter opens a proof of the Riemann hypothesis for \(\zeta\)
+(Theorem~\ref{thm:rh}) that assumes one statement about primes,
+Theorem~T (Theorem~\ref{thm:test}).  The chapter states Theorem~T
+and does not prove it.  Each prime \(p\) carries the mass
+\(\frac{p-1}{p^2}\log p\) (Definition~\ref{def:mass}).  Cut the
+interval \((1,q]\), where \(q=1\,000\,003\), into many short cells,
+and multiply each cell by a power of \(q\) of its own.  Theorem~T
+asserts that, for \(X\) large and for each prescribed finite union
+\(\cH\) of short intervals, there is \(\eta\in\cH\) for which the
+primes \(p\) with \(\eta p/X\) in the multiplied cells have total
+mass less than \(\log q+2X^{-\kappa_J}\), where \(\kappa_J<\tfrac12\)
+tends to \(\tfrac12\) as an integer parameter \(J\) grows.  Moreover
+\(\eta\) can be taken in a finite subset of \(\cH\) that does not
+depend on the powers of \(q\).
+Section~\ref{sec:plan} describes how
+Chapters~\ref{zq2-chap}--\ref{zq7-chap} deduce Theorem~\ref{thm:rh}
+from Theorem~T, using in addition only the Euler product and the
+functional equation of \(\zeta\), the gamma function and classical
+complex analysis.
+
+We follow Siyuan Zhuang \cite{Z}, who proves Theorem~T and deduces
+Theorem~\ref{thm:rh} from it.  The paper specializes the argument of
+\cite{ERH}, for Dedekind zeta functions, to the field \(\Q\)
+\cite[p.~239]{Z}. % Z:author:note literature.tex:5--8
+Adapted into exercises from Siyuan Zhuang, \emph{An elementary bound
+  for weighted prime sums in the tensor proof of the Riemann
+  hypothesis} (\url{https://github.com/suquark/understanding-rh}),
+under CC~BY~4.0 (\url{https://creativecommons.org/licenses/by/4.0/}).
+The chapters reformulate statements and change some notation.
+
+\section{The goal, and the mass of a prime}\label{sec:goal}
+
+Write \(\zeta(s)\) for the meromorphic continuation of
+\(\sum_{n\ge1}n^{-s}\) from \(\operatorname{Re}s>1\).  The goal of
+this Part is the following theorem \cite[\S1, Theorem~1]{Z}.
+% Z:th:rh lead.tex:62
+
+\begin{theorem}[The Riemann hypothesis]\label{thm:rh}
+  If \(\zeta(\rho)=0\) and \(0<\operatorname{Re}\rho<1\), then
+  \(\operatorname{Re}\rho=\tfrac12\).
+\end{theorem}
+
+To state Theorem~T we give each prime \(p\) a mass.  It is the mean,
+over the classes modulo \(p^2\), of the weight that is \(\log p\) on
+the classes divisible by \(p\) exactly once and \(0\) on the others.
+
+\begin{example}\label{eg:nine}
+  Of the nine classes modulo \(9\), just \(3\) and \(6\) are
+  divisible by \(3\) exactly once.  Of the four classes modulo \(4\),
+  just \(2\) is divisible by \(2\) exactly once.  Give each such class
+  the weight \(\log p\), and every other class the weight \(0\).  The
+  mean weight is \(\tfrac29\log3\approx0.244136\)
+  for \(p=3\) and \(\tfrac14\log2\approx0.173287\) for \(p=2\).
+  Together \(2\) and \(3\) carry
+  \(\tfrac14\log2+\tfrac29\log3\approx0.417423\).
+\end{example}
+
+\begin{definition}\label{def:mass}
+  For a prime \(p\) write \(d_p:=(p-1)/p^2\).  The \emph{mass} of
+  \(p\) is \(d_p\log p\).  The \emph{mass} of a finite set \(S\) of
+  primes is
+  \[
+    \cG(S):=\sum_{p\in S}d_p\log p .
+  \]
+\end{definition}
+
+\begin{problem}\label{pr:classes}
+  Prove that exactly \(p-1\) of the \(p^2\) classes modulo \(p^2\) are
+  divisible by \(p\) exactly once.  Deduce that \(d_p\log p\) is the
+  mean, over the classes modulo \(p^2\), of the weight that is
+  \(\log p\) on these classes and \(0\) on the others.
+\end{problem}
+
+\begin{problem}\label{pr:table}
+  Show that the masses of \(5,7,11,13\) are approximately
+  \(0.257510\), \(0.238275\), \(0.198173\), \(0.182127\), and that
+  \(\cG(\{2,3,5,7\})\approx0.913208\).
+\end{problem}
+
+Place the mass of \(p\) at the point \(\log p\) of the real line.  The
+resulting measure has density one on average: for real \(w>1\) and
+\(y\ge1\), the interval \((\log y,\log y+\log w]\) carries mass
+\(\log w+O(1)\) (Problem~\ref{pr:density}).  The following estimate
+of Mertens gives this.
+
+\begin{fact}\label{fact:mertens}
+  As \(x\to\infty\),
+  \(\sum_{p\le x}(\log p)/p=\log x+O(1)\)
+  \cite[Theorem~425]{HW}.
+\end{fact}
+
+\begin{problem}\label{pr:density}
+  Let \(w>1\) be real.  Prove that for \(y\ge1\)
+  \[
+    \cG(\{p:y<p\le wy\})=\log w+O(1).
+  \]
+  For \(w=2\) and \(y=10^2,10^3,10^4,10^5\) show that the left side is
+  approximately \(0.717356\), \(0.683265\), \(0.686582\),
+  \(0.691728\), against \(\log2\approx0.693147\).
+\end{problem}
+
+Theorem~T bounds the mass of the primes in a finite union of
+intervals, of total logarithmic length \(\log q\), by
+\(\log q+2X^{-\kappa_J}\) with \(\kappa_J<\tfrac12\).  For
+comparison, under the Riemann hypothesis the error in
+Problem~\ref{pr:density} is \(O(y^{-1/2}\log^2y)\), by the following
+fact and Problem~\ref{pr:under-rh}.  Write
+\(\vartheta(x):=\sum_{p\le x}\log p\).
+
+\begin{fact}\label{fact:theta}
+  Assume the Riemann hypothesis (Theorem~\ref{thm:rh}).  Then
+  \(\lvert\vartheta(x)-x\rvert<\frac1{8\pi}\sqrt{x}\log^2x\) for
+  \(x\ge599\) \cite[Theorem~10]{Sch}.
+\end{fact}
+
+\begin{problem}\label{pr:under-rh}
+  Let \(w>1\) be real and suppose that
+  \(\lvert\vartheta(x)-x\rvert\le\sqrt{x}\log^2x\) for \(x\ge599\),
+  as Fact~\ref{fact:theta} gives under the Riemann hypothesis.  Prove
+  that for \(y\ge599\)
+  \[
+    \cG(\{p:y<p\le wy\})=\log w+O\bigl(y^{-1/2}\log^2y\bigr).
+  \]
+\end{problem}
+
+\section{Testing a mass by a comparison of integers}\label{sec:integer}
+
+Theorem~T (Section~\ref{sec:test}) bounds masses of finite sets of
+primes from above.  This section gives a comparison of two integers
+that implies such a bound and follows from a slightly stronger one
+(Problem~\ref{pr:integer}), so that the bound can be verified by a
+finite computation.
+
+For a finite set \(S\) of primes write
+\[
+  D_S:=\prod_{p\in S}p^2,\qquad
+  U_S:=\prod_{p\in S}p^{D_S/p-D_S/p^2},
+\]
+with \(D_S=U_S=1\) for \(S=\varnothing\).  The exponent
+\(D_S/p-D_S/p^2=D_Sd_p\) of each \(p\in S\) in \(U_S\) is also the
+exponent of \(p\) in the number of permutations of \(D_S\) letters
+whose cycles all have length \(1\) or \(p\) \cite[\S9.1, Lemma~61]{Z};
+the proof of Theorem~T obtains the masses \(d_p\log p\) from this
+divisibility.
+% Z:lem:dwork coefficients.tex:40--63, 155--157
+
+\begin{problem}\label{pr:product}
+  Show that \(U_S=\prod p\), the product over the pairs \((j,p)\) of
+  an integer \(1\le j\le D_S\) and a prime \(p\in S\) with \(p\mid j\)
+  and \(p^2\nmid j\), and that \((\log U_S)/D_S=\cG(S)\).  For
+  \(S=\{2,3\}\) show that \(D_S=36\) and \(U_S=2^93^8=3359232\).
+\end{problem}
+
+\begin{problem}\label{pr:log-base}
+  Let \(1\le b\le m\) be integers.  Prove
+  \[
+    \frac bm\le\frac{2b+1}{2m+1}\le(2b+1)\log\Bigl(1+\frac1{2m}\Bigr)
+    <\frac bm+\frac1{2m}.
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:integer}
+  Let \(Q\ge2\) and \(1\le b\le m\) be integers and \(S\) a finite set
+  of primes.  Consider the comparison of integers
+  \begin{equation}\label{eq:integer}
+    U_S\,(2m)^{(2b+1)D_S}\le Q^{D_S}(2m+1)^{(2b+1)D_S}.
+  \end{equation}
+  Show that \eqref{eq:integer} holds if and only if
+  \(\cG(S)\le\log Q+(2b+1)\log(1+\frac1{2m})\).  Deduce that
+  \(\cG(S)<\log Q+b/m\) implies \eqref{eq:integer}, and that
+  \eqref{eq:integer} implies \(\cG(S)<\log Q+b/m+1/(2m)\).  For
+  \(S=\{2,3,5,7\}\), \(Q=2\), \(b=2\), \(m=7\) show that
+  \(D_S=44100\), that \(\log2+\frac27\approx0.978861\), so that
+  \eqref{eq:integer} holds, and that
+  \(\log2+5\log\frac{15}{14}\approx1.038112\).
+\end{problem}
+
+\section{Scales, cells and shifts}\label{sec:cells}
+
+This section defines the data of Theorem~T: the scales, the cells
+into which \((1,q]\) is cut, and the unions obtained by multiplying
+each cell by a power of \(q\).
+
+\begin{definition}[Scale]\label{def:scale}
+  Write \(q:=1\,000\,003\), which is prime, and \(c:=\log q\approx
+  13.815514\).  A \emph{scale} is a triple \((J,A,t)\) of integers with
+  \(J\ge100000\), \(A\ge1\) and \(t\ge1\) such that \(b:=q^t\)
+  satisfies
+  \[
+    b\ge\max\bigl(A,\ q^{200},\ (2000J)^2\bigr).
+  \]
+  At a scale we write
+  \[
+    m:=b^J,\qquad X:=m^2b^{100},\qquad C:=Xb^4,\qquad
+    v:=\lfloor\log_2m\rfloor,
+  \]
+  and, depending on \(J\) only,
+  \[
+    \kappa_J:=\frac{J-1}{2J+100},\qquad \delta:=\frac1{4J+200}.
+  \]
+\end{definition}
+
+Thus \(t\ge200\) at a scale.  The integers \(b,m,X,C\) are far too
+large for any computation; the worked examples below use small toy
+data, which are not scales, and say so.
+
+\begin{problem}\label{pr:scales}
+  Show that \(b/m=X^{-\kappa_J}\) and
+  \(\kappa_J=\frac12-\frac{51}{2J+100}\) at every scale.  For
+  \(J=10^5\) and \(t=200\) (a scale whenever \(A\le q^{200}\)) show
+  that \(\kappa_J=\frac{33333}{66700}\approx0.499745\), that
+  \(\log_{10}X\approx2.4012005\cdot10^8\) and that
+  \(v=398631457\).
+\end{problem}
+
+\begin{definition}[Marks and cells]\label{def:marks}
+  At a scale the \emph{marks} are the numbers \(z_0,\dots,z_C\)
+  defined as follows: \(z_C:=q\), and for \(0\le i<C\), \(z_i\) is the
+  largest number of the form \((m^4n+1)/(m^8+1)\), with \(n\ge0\) an
+  integer, such that \(z_i\le q^{i/C}\).  For \(0\le i<C\) the
+  \(i\)th \emph{cell} is the interval \((z_i,z_{i+1}]\).
+\end{definition}
+
+The candidates \((m^4n+1)/(m^8+1)\) are rational, so the condition
+\(z\le q^{i/C}\) is decided by comparing \(z^C\) with \(q^i\).  The
+candidate with \(n=m^4\) is \(1\), so \(z_0=1\).
+Chapter~\ref{zq2-chap} shows that \(1=z_0<z_1<\dots<z_C=q\) and that
+every cell has logarithmic length between \(c/(2C)\) and \(2c/C\)
+(Lemma~\ref{zq2-lem:cells}).  The marks are not taken to be the
+numbers \(q^{i/C}\) themselves because Section~\ref{zq2-sec:printed}
+needs \(z_i(m^8+1)\) to be an integer congruent to \(1\) modulo
+\(m^4\) (\(0\le i<C\)), in order to separate primes that lie near
+different marks.
+
+\begin{definition}[Shifts]\label{def:shift}
+  At a scale a \emph{shift vector} is a family
+  \(e=(e_i)_{0\le i<C}\) of integers with \(-t\le e_i<t\).  Its
+  \emph{moved union} is
+  \[
+    I_e^+:=\bigcup_{0\le i<C}\bigl(q^{e_i}z_i,\ q^{e_i}z_{i+1}\bigr].
+  \]
+  For real \(\eta>0\) write
+  \(\cG_e(\eta):=\cG(\{p:\eta p/X\in I_e^+\})\) for the mass of the
+  moved union at the \emph{dilation} \(\eta\).
+\end{definition}
+
+For the zero vector, \(I_0^+=(1,q]\) and \(\cG_0(\eta)\) is the mass
+of the primes in \((X/\eta,qX/\eta]\).  The superscript distinguishes
+\(I_e^+\) from the trimmed union \(I_e\subseteq I_e^+\) of
+Chapter~\ref{zq2-chap}, which omits a narrow strip at each end of
+each cell.
+
+\begin{problem}\label{pr:toy-cells}
+  (Toy data.)  Take two cells, with marks \(1<z_1<q\), and \(t=1\),
+  so that \(e\in\{-1,0\}^2\).  Show that the four moved unions are
+  \[
+    (1,q],\qquad (1/q,1],\qquad (z_1/q,z_1],\qquad
+    (1/q,z_1/q]\cup(z_1,q],
+  \]
+  and that each has logarithmic length \(c\).
+\end{problem}
+
+\begin{problem}\label{pr:tiling}
+  Let \(1=z_0<z_1<\dots<z_C=q\) be any real numbers and
+  \(e=(e_i)_{0\le i<C}\) any integers, and define \(I_e^+\) as in
+  Definition~\ref{def:shift}.  Prove that the sets \(q^jI_e^+\),
+  \(j\in\Z\), are pairwise disjoint with union \((0,\infty)\), and
+  that \(\loglen{I_e^+}=c\).  Show that \(I_e^+\subseteq(q^{-t},q^t]\)
+  if \(-t\le e_i<t\) for all \(i\).
+\end{problem}
+
+At a scale, \(q^{-t}=1/b\) and \(q^t=b\), so every moved union lies
+in \((1/b,b]\).
+
+\section{Dilations and Theorem T}\label{sec:test}
+
+This section defines the unions of short intervals in which
+Theorem~T finds its dilations, shows on toy data why finitely many
+dilations suffice, and states the theorem.
+
+\begin{definition}[Listed intervals]\label{def:listed}
+  At a scale define integers \(k_1:=A\) and
+  \(k_{n+1}:=k_n+\lfloor k_n/A\rfloor+1\) for \(n\ge1\).  The
+  \emph{listed intervals} are
+  \[
+    L_n:=\Bigl[\frac{k_n}{bA},\ \Bigl(1+\frac1A\Bigr)\frac{k_n}{bA}\Bigr]
+  \]
+  for the integers \(n\ge1\) with \((1+\frac1A)\frac{k_n}{bA}\le b\).
+  An \emph{admissible union} is a union \(\cH\) of \(h\) distinct
+  listed intervals, for an integer \(h\) with \(v\le Ah\) and
+  \(h\le Av\).
+\end{definition}
+
+Chapter~\ref{zq2-chap} shows that the listed intervals are pairwise
+disjoint and lie in \([1/b,b]\), and that every closed interval of
+logarithmic length \(3/A\) in \([1,b]\) contains one
+(Lemma~\ref{zq2-lem:intervals}).
+
+\begin{problem}\label{pr:listed}
+  (Toy data.)  Take \(A=3\) and replace \(b\) by \(10\) in
+  Definition~\ref{def:listed}.  Show that the \(k_n\) of the listed
+  intervals are
+  \[
+    3,\ 5,\ 7,\ 10,\ 14,\ 19,\ 26,\ 35,\ 47,\ 63,\ 85,\ 114,\ 153,\ 205,
+  \]
+  so that there are \(14\) listed intervals, and that the first three are
+  \([\frac1{10},\frac2{15}]\), \([\frac16,\frac29]\) and
+  \([\frac7{30},\frac{14}{45}]\).  Show that consecutive left endpoints
+  differ in logarithm by at most \(\log\frac53\approx0.5108\le\frac2A\)
+  with \(A=3\).
+\end{problem}
+
+\begin{problem}\label{pr:vacuous}
+  \begin{enumerate}
+  \item[(a)] Show that \(k_n\ge A(1+\frac1A)^{n-1}\), that there
+    are at most \(1+2(A+1)\log b\) listed intervals, and that there
+    is no admissible union if \(2A(A+1)\le J\).
+  \item[(b)] Write \(h_*:=\lceil v/A\rceil\).  Show that
+    \(v\le Ah_*\) and \(h_*\le Av\), so that any \(h_*\) distinct
+    listed intervals form an admissible union, if there are that many.
+  \end{enumerate}
+\end{problem}
+
+Why can the dilation be sought in a finite set that is chosen before
+the shift vector?  As \(\eta\) varies, the set
+\(\{p:\eta p/X\in I_e^+\}\) changes only when some \(\eta p/X\)
+crosses an endpoint of a moved cell.  The
+following toy example, with one closed cell, is
+\cite[\S1.2, Figure~3]{Z}. % Z:fig:prime-slide opening.tex:125
+
+\begin{problem}\label{pr:toy-samples}
+  (Toy data.)  Take \(X=12\), the closed cell \([\frac34,\frac32]\) and
+  \(1\le\eta\le\frac32\), and say that \(p\) is counted at \(\eta\) if
+  \(\eta p/X\in[\frac34,\frac32]\), that is, \(9\le\eta p\le18\).
+  \begin{enumerate}
+  \item[(a)] Show that the set of counted primes changes only at
+    \(\eta=\frac{18}{17},\frac97,\frac{18}{13}\); that on the four open
+    intervals between \(1,\frac{18}{17},\frac97,\frac{18}{13},\frac32\)
+    it is \(\{11,13,17\}\), \(\{11,13\}\), \(\{7,11,13\}\),
+    \(\{7,11\}\); and that at each of the three points it is the union
+    of the sets on the two adjacent intervals.
+  \item[(b)] Show that the least mass of the counted primes, for
+    \(1\le\eta\le\frac32\), is
+    \(\cG(\{11,13\})=\frac{10}{121}\log11+\frac{12}{169}\log13
+    \approx0.380300\), attained exactly on the second open
+    interval, for instance at its midpoint \(\frac{279}{238}\).
+  \end{enumerate}
+\end{problem}
+
+At a scale, too, a finite list that does not depend on the shift
+vector contains every dilation in \([1/b,b]\) at which the set of
+counted primes can change \cite[\S1.2]{Z}.  Chapter~\ref{zq2-chap}
+gives such a list, the breakpoints, for the cells with a narrow strip
+removed at each end, and takes for \(Z\) the midpoints of consecutive
+breakpoints that lie in \(\cH\).  This is why the set \(Z\) in the
+following theorem can be finite and independent of the shift vector.
+
+\begin{theorem}[Theorem T]\label{thm:test}
+  % Z:th:moving opening.tex:189, Z:eq:prime-minimum opening.tex:193,
+  % Z:eq:untrimmed opening.tex:250 (printed Theorem 2, (2), (3))
+  Let \(J\ge100000\) and \(A\ge1\) be integers.  There is an integer
+  \(t_0\) such that, for every integer \(t\ge t_0\) for which
+  \((J,A,t)\) is a scale, and for every admissible union \(\cH\),
+  there is a set \(Z\subseteq\cH\cap\Q\) with
+  \(1\le\lvert Z\rvert\le m^{24}\) such that, for every shift vector
+  \(e\),
+  \begin{equation}\label{eq:test}
+    \min_{\eta\in Z}\cG_e(\eta)<c+\frac{b+1}m .
+  \end{equation}
+\end{theorem}
+
+The set \(Z\) depends on \(J,A,t\) and \(\cH\), and not on \(e\);
+the point of \(Z\) at which the minimum is attained may depend on
+\(e\).  The bound \(\lvert Z\rvert\le m^{24}\), that is
+\(\log\lvert Z\rvert\le24J\log b\), is what Chapter~\ref{zq3-chap}
+needs: averaging over the shift vectors there adds to the bound a
+term that grows with \(\log\lvert Z\rvert\).  Since \(b\ge1\), the right
+side of \eqref{eq:test} is at most
+\(c+2b/m=c+2X^{-\kappa_J}\), and \(c\) is the logarithmic length of
+\(I_e^+\) (Problem~\ref{pr:tiling}).  By Problem~\ref{pr:integer}
+with \(Q=q\) and \(S=\{p:\eta p/X\in I_e^+\}\), the inequality
+\(\cG_e(\eta)<c+b/m\) implies the comparison of integers
+\eqref{eq:integer}, and \eqref{eq:integer}
+in turn implies \(\cG_e(\eta)<c+b/m+1/(2m)\), hence \eqref{eq:test}
+\cite[\S1.2, (1)]{Z}.
+% Z:eq:integer opening.tex:34
+So a successful comparison at one \(\eta\in Z\) for each shift
+vector \(e\) proves \eqref{eq:test} for every \(e\).
+
+The later chapters state their hypotheses in terms of the following
+sets.
+
+\begin{definition}[Sample sets and passing scales]\label{def:sample-set}
+  Let \((J,A,t)\) be a scale and \(\cH\) an admissible union.  A
+  \emph{sample set} for \(\cH\) is a finite set \(Z\subseteq\cH\) with
+  \(1\le\lvert Z\rvert\le m^{24}\) such that every shift vector \(e\)
+  satisfies \eqref{eq:test}.  The scale is \emph{passing} if every
+  admissible union has a sample set.
+\end{definition}
+
+In these terms, Theorem~T asserts that for all integers
+\(J\ge100000\) and \(A\ge1\) there is \(t_0\) such that every scale
+\((J,A,t)\) with \(t\ge t_0\) is passing, with sample sets contained
+in \(\Q\).  Since, for given \(J\) and \(A\), \((J,A,t)\) is a scale
+for all large \(t\),
+Theorem~T gives the following, which is all that
+Chapters~\ref{zq3-chap}--\ref{zq7-chap} use.
+
+\begin{corollary}\label{cor:passing}
+  Assume Theorem~\ref{thm:test}.  For all integers \(J\ge100000\)
+  and \(A\ge1\) some scale \((J,A,t)\) is passing.
+\end{corollary}
+
+By Problem~\ref{pr:vacuous}(a), if \(2A(A+1)\le J\) there is no
+admissible union, so every scale \((J,A,t)\) is passing; the later
+chapters take \(A\) large.
+
+Theorem~T is the statement this Part assumes.  It is a consequence of
+\cite[\S1.2, Theorem~2 and (3)]{Z}, with \(Z\) the list of dilations
+constructed there.  Chapter~\ref{zq2-chap} states that theorem as
+Theorem~\ref{zq2-thm:test-printed} and proves that it implies
+Theorem~\ref{thm:test} (Proposition~\ref{zq2-prop:restore}).  The
+proof of \cite[Theorem~2]{Z} occupies \cite[\S\S2--9]{Z} and is not
+given in this workbook.
+
+For \(e=0\), Theorem~\ref{thm:test} gives some \(\eta\in Z\) with
+\(\cG(\{p:X/\eta<p\le qX/\eta\})<c+(b+1)/m\).  The Riemann
+hypothesis gives this, with \(b/m\) in place of \((b+1)/m\), at
+every \(\eta\in[1/b,b]\) once \(t\) is large
+(Problem~\ref{pr:zero-shift}).  Theorem~T asserts it at one
+dilation of \(Z\) only, but for every shift vector.
+
+\begin{problem}\label{pr:zero-shift}
+  Suppose that \(\lvert\vartheta(x)-x\rvert\le
+  \sqrt{x}\log^2x\) for \(x\ge599\).  Fix integers \(J\ge100000\) and
+  \(A\ge1\).  Prove that for all sufficiently large \(t\) such that
+  \((J,A,t)\) is a scale, and for every \(\eta\in[1/b,b]\),
+  \[
+    \cG(\{p:X/\eta<p\le qX/\eta\})<c+\frac bm .
+  \]
+\end{problem}
+
+\section{The plan of Part I}\label{sec:plan}
+
+This section says how the following chapters deduce
+Theorem~\ref{thm:rh} from Theorem~\ref{thm:test}, what else they use,
+and what is deferred.
+
+\begin{enumerate}
+\item Chapter~\ref{zq2-chap} proves the properties of the scales that
+  the later chapters use: for \(\eta\in[1/b,b]\), \(0\le i<C\) and
+  \(-t\le j<t\), the translated cell \((q^jz_i,q^jz_{i+1}]\)
+  contains \(\eta p/X\) for at most one prime \(p\), whose mass is
+  at most \(1/(m^2b^{97})\) (Lemma~\ref{zq2-lem:cells}); every closed
+  interval of logarithmic length \(3/A\) in \([1,b]\) contains a
+  listed interval (Lemma~\ref{zq2-lem:intervals}); and the theorem of
+  \cite{Z} implies Theorem~\ref{thm:test}.
+\item Chapter~\ref{zq3-chap} replaces the choice of one translate per
+  cell by weights on all the translates.  A bound for a minimum over
+  \(Z\) does not survive averaging over the shift vectors.  A bound
+  for a sum over \(\eta\in Z\) of exponentials does, and each
+  exponential factors over the cells.  Let
+  \(W\colon\mathbb{R}\to[0,\infty)\) satisfy
+  \(\lvert W(x)-W(y)\rvert\le b\lvert x-y\rvert\) and
+  \(\sum_{j\in\Z}W(x+jc)\le1\).  The result is that every sample set
+  \(Z\) for an admissible union contains a dilation \(\eta\) with
+  \(\sum_pd_p\log p\,W(\log(\eta p/X))\le c+(b+1)/m+3/(8m)\), the
+  sum over the primes with \(\lvert\log(\eta p/X)\rvert\le\frac12\log b\)
+  (Theorem~\ref{zq3-thm:weighted}).  This step uses Theorem~T for
+  every shift vector.
+\item Chapter~\ref{zq4-chap} takes \(\alpha>0\) with
+  \(\alpha\delta^2\ge256\), the gamma densities
+  \(f_{\alpha,k}(x)=\alpha e^{-\alpha x}(\alpha x)^k/k!\) on
+  \([0,\infty)\) for integers \(k\ge0\), and the smoothed sums
+  \[
+    B_k(u)=\sum_pd_p\log p\int_{\log p+u}^{\log p+u+c}f_{\alpha,k}(x)\,dx
+    \qquad(u\ge0).
+  \]
+  For \(b\ge\alpha\), \(k=\lfloor\alpha\log X\rfloor\) and every
+  admissible union \(\cH\subseteq[1,b]\) it shows that every sample
+  set \(Z\) for \(\cH\) contains a dilation \(\eta\) with \(B_k(\log\eta)-c\le2X^{-\kappa_J}\)
+  (Proposition~\ref{zq4-prop:coefficient}).
+\item Chapter~\ref{zq5-chap} shows that the power series
+  \(\sum_{k\ge0}(B_k(0)-c)z^k\), which converges for
+  \(\lvert z\rvert<1\), continues to a meromorphic function on
+  \(\lvert z\rvert<1+\frac1{2\alpha}\) with a simple pole at
+  \(1+(1-\rho)/\alpha\) for each zero \(\rho\) of \(\zeta\) with
+  \(\lvert\rho-(1+\alpha)\rvert<\alpha+\frac12\), and no other pole
+  (Proposition~\ref{zq5-prop:poles}).  Each such zero has
+  \(\operatorname{Re}\rho>\frac12\).  Replacing \(B_k(0)\) by
+  \(B_k(u)\) multiplies the residue at a pole \(a\) by
+  \(e^{\alpha(a-1)u}\).
+\item Chapter~\ref{zq6-chap} uses that the bound of
+  Chapter~\ref{zq4-chap} holds for every admissible union.  The
+  contribution of the poles nearest to \(0\) to \(B_k(u)-c\)
+  oscillates with \(u\), and
+  an upper bound at an unknown dilation gives no information where
+  that contribution is negative.  Choosing the admissible union after the
+  degree \(k\) makes the contribution positive, and the bound
+  \(2X^{-\kappa_J}\) then gives \(\alpha\log R_{\alpha}\ge\kappa_J\) for
+  the radius of convergence \(R_{\alpha}\) of the series of
+  Chapter~\ref{zq5-chap} (Theorem~\ref{zq6-thm:radius}).
+\item Chapter~\ref{zq7-chap} takes a zero \(\rho\) with
+  \(\frac12<\operatorname{Re}\rho<1\).  For large \(\alpha\) the pole
+  \(1+(1-\rho)/\alpha\) lies in the disk of Chapter~\ref{zq5-chap},
+  so \(\kappa_J\le\alpha\log R_{\alpha}\le\alpha\log\lvert1+(1-\rho)/\alpha\rvert\),
+  and the right side tends to \(1-\operatorname{Re}\rho\) as
+  \(\alpha\to\infty\).  Letting \(J\to\infty\) gives
+  \(\operatorname{Re}\rho\le\frac12\), so no zero has
+  \(\frac12<\operatorname{Re}\rho<1\).  The functional equation of
+  \(\zeta\) then excludes the zeros with
+  \(0<\operatorname{Re}\rho<\frac12\).  This proves
+  Theorem~\ref{thm:rh}.
+\end{enumerate}
+
+Apart from Theorem~T, Part~I uses the Euler product of \(\zeta\),
+the functional equation of \(\zeta\) and the zeros and poles of the
+gamma function, and from complex analysis Taylor expansion, uniqueness
+of analytic continuation and Cauchy's estimate for coefficients.  It
+uses no prime number theorem, explicit formula or growth estimate for
+\(\zeta\).
+
+\emph{What is deferred.}  Theorem~T.  Its proof \cite[\S\S2--9]{Z}
+uses the prime number theorem in the form proved elementarily by
+Selberg \cite[\S9.5 and Appendix~A]{Z}; % Z:sec:sensors k8sensors.tex:1, Z:sec:scope scope.tex:3
+\cite{Z} calls this proof elementary.
+Chapters~\ref{zp1-chap}--\ref{zp3-chap} give an excerpt from it.
+Chapter~\ref{zp1-chap} defines the price of a tensor.
+Chapter~\ref{zp2-chap} shows why a failed comparison of tensor powers
+yields prices satisfying any finite list of conditions.
+Chapter~\ref{zp3-chap} shows how one obstruction, on four sites,
+reduces to Theorem~\ref{zo1-thm:obstruction} on sums of tables, which
+is proved in the chapters that begin with Chapter~\ref{zo1-chap}.
+These chapters do not prove Theorem~T.
+
+The ERH Parts of this workbook prove the extended Riemann hypothesis,
+of which Theorem~\ref{thm:rh} is the case of the field \(\Q\); there
+a zero off the critical line is shown to produce an excess of primes
+(ERH Part~II), which is then excluded.  Here an upper bound for
+masses of primes is assumed (Theorem~T), and the zeros are excluded by
+a lower bound for a radius of convergence.  No statement of the ERH
+Parts is used.
+
+\begin{leanremark}
+  The Lean files of the repository \cite{Z} contain
+  \leansrc{RH/IntegerTest/IntegerCut.lean}{9}{\nolinkurl{integerCut}},
+  the comparison \eqref{eq:integer} with \(Q=q\), written
+  \(U(2m)^e\le q^D(2m+1)^e\) with \(e=(2b+1)D\).  The test
+  \leansrc{RH/IntegerTest/IntegerCut.lean}{36}{\nolinkurl{naturalTest}}
+  evaluates it at one computed scale for each pair \((J,A)\), for the
+  primes counted at a selected dilation, for each element of a finite
+  list of inputs, and checks that the dilation lies in the prescribed
+  set.  The proposition
+  \leansrc{RH/IntegerTest/IntegerCut.lean}{56}{\nolinkurl{AllNatural}}
+  asserts that this test succeeds for all \(J\ge100000\) and
+  \(A\ge1\).  The theorem
+  \leansrc{RH/Theorem.lean}{7}{\nolinkurl{arithmetic_checks}} proves
+  it, and
+  \leansrc{RH/Analysis/FromIntegerTest.lean}{9}{\nolinkurl{integer_check_suffices}}
+  deduces from it Mathlib's \texttt{RiemannHypothesis}, which implies
+  Theorem~\ref{thm:rh} \cite[Appendix~B]{Z}; % Z:sec:verification verification.tex:1
+  \leansrc{RH/Theorem.lean}{11}{\nolinkurl{via_integer_test}} combines
+  the two.  Thus the Lean proof uses the integer comparison at one
+  scale for each \((J,A)\), whereas \cite[Theorem~2]{Z} gives the
+  strict inequality at every sufficiently large \(t\).  Where the
+  written proof of Theorem~T uses Selberg's prime number theorem, for
+  the mass of the primes in a fixed interval \cite[Appendix~A]{Z},
+  the Lean proof uses
+  \leansrc{RH/Analysis/Windows/RationalBound.lean}{13}{\nolinkurl{rational_band}},
+  derived from analytic properties of a Dirichlet series
+  (\leansrc{RH/Analysis/Windows/RationalSmooth.lean}{8}{\nolinkurl{analytic_dLog}}).
+  We make no claim that Selberg's proof is formalized.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the mass (Definition~\ref{def:mass}), the data of the test
+(Definitions~\ref{def:scale}--\ref{def:listed}),
+Theorem~\ref{thm:test} and sample sets
+(Definition~\ref{def:sample-set}).  Attempt these problems without consulting
+the chapter.
+
+\begin{problem}\label{pr:back-quantifiers}
+  \emph{Reconstruct.}  State Theorem~\ref{thm:test} with all its
+  quantifiers.  Which objects are chosen before the shift vector, and
+  which may depend on it?  You may look up the definitions of a
+  scale, the marks and an admissible union.
+\end{problem}
+
+\begin{problem}\label{pr:back-half}
+  \emph{Vary it.}  Replace the right side of \eqref{eq:test} by
+  \(c+KX^{-1/2}\) for a constant \(K>0\).  Suppose that
+  \(\lvert\vartheta(x)-x\rvert\le\sqrt{x}\log^2x\) for \(x\ge599\).
+  Does the argument of Problem~\ref{pr:zero-shift} give the new
+  inequality for \(e=0\) at every \(\eta\in[1/b,b]\) and all large
+  \(t\)?  If the hypothesis were strengthened to
+  \(\lvert\vartheta(x)-x\rvert\le\sqrt{x}\) for \(x\ge599\), which
+  factor of its error term at \(\eta=b\) would still prevent it?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:goal}}
+\begin{description}
+\item[\ref{pr:classes}] The classes divisible by \(p\) are the
+  multiples of \(p\); remove the class \(0\).
+\item[\ref{pr:density}] Write \(d_p\log p=(\log p)/p-(\log p)/p^2\).
+  The series \(\sum_p(\log p)/p^2\) converges.
+\item[\ref{pr:under-rh}] Apply partial summation to
+  \(\sum_{y<p\le wy}(\log p)/p=\int_y^{wy}x^{-1}\,d\vartheta(x)\), and
+  bound the sum of \((\log p)/p^2\) over the interval separately.
+\end{description}
+
+\subsection*{\S\ref{sec:integer}}
+\begin{description}
+\item[\ref{pr:product}] Among \(1\le j\le D_S\), count the multiples
+  of \(p\) and remove the multiples of \(p^2\).
+\item[\ref{pr:log-base}] Use \(x/(1+x)\le\log(1+x)<x\) for \(x>0\),
+  at \(x=1/(2m)\), and \(b\le m\) for the first inequality.
+\item[\ref{pr:integer}] Take logarithms and divide by \(D_S\), using
+  Problem~\ref{pr:product}; then apply Problem~\ref{pr:log-base}.
+\end{description}
+
+\subsection*{\S\ref{sec:cells}}
+\begin{description}
+\item[\ref{pr:scales}] Write \(m\) and \(X\) as powers of \(b\), and
+  use \(\log_2m=Jt\log_2q\).
+\item[\ref{pr:tiling}] Every \(x>0\) lies in exactly one interval
+  \(q^j(z_i,z_{i+1}]\) with \(j\in\Z\) and \(0\le i<C\).  Find the
+  unique \(j'\) with \(x\in q^{j'}I_e^+\).
+\end{description}
+
+\subsection*{\S\ref{sec:test}}
+\begin{description}
+\item[\ref{pr:vacuous}] For (a), use
+  \(\log(1+\frac1A)\ge\frac1{A+1}\) and \(v\ge J\log_2b-1\).  For
+  (b), use \(v\ge1\).
+\item[\ref{pr:toy-samples}] A prime \(p\) leaves at \(18/p\) and
+  enters at \(9/p\).  For (b), compare the fourth set with the second,
+  using \(7^3>13^2\) and \(6\cdot169\cdot2>12\cdot49\cdot3\).
+\item[\ref{pr:zero-shift}] Apply Problem~\ref{pr:under-rh}
+  with \(w=q\) and \(y=X/\eta\ge X/b\).  Compare the error with
+  \(b/m=b^{51}X^{-1/2}\), using \(\log X=(2J+100)\log b\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-quantifiers}] List the quantifiers in order:
+  parameters, threshold, scale, union, set, shifts, dilation.
+\item[\ref{pr:back-half}] Bound the error at the dilation
+  \(\eta=b\), where \(y=X/b\).
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[HW]{HW} G.~H.~Hardy and E.~M.~Wright, \emph{An Introduction to the Theory of Numbers}, 6th ed., revised by D.~R.~Heath-Brown and J.~H.~Silverman, Oxford University Press, 2008.
+\bibitem[Sch]{Sch} L.~Schoenfeld, \emph{Sharper bounds for the Chebyshev functions \(\theta(x)\) and \(\psi(x)\). II}, Math. Comp. \textbf{30} (1976), 337--360.
+\bibitem[Z]{Z} S. Zhuang, \emph{An elementary bound for weighted prime sums in the tensor proof of the Riemann hypothesis}, 2026, \url{https://github.com/suquark/understanding-rh}, commit \texttt{f35fdb9}.
+\end{thebibliography}
+
+\end{document}

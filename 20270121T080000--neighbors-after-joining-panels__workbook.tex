@@ -1,0 +1,645 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+% Adapted into exercises from Siyuan Zhuang, An elementary bound for
+% weighted prime sums in the tensor proof of the Riemann hypothesis
+% (https://github.com/suquark/understanding-rh), under CC BY 4.0
+% (https://creativecommons.org/licenses/by/4.0/).
+%
+% Pinpoints in [Z] are those of commit f35fdb9.  Each citation carries
+% a comment "Z:LABEL FILE:LINE" with the TeX label and the line in
+% paper/source/FILE at that commit.
+\externaldocument[zo2-]{20270121T020000--networks-and-two-chords-that-cross__workbook}
+\externaldocument[zo5-]{20270121T050000--noncrossing-chords-give-a-tree__workbook}
+\externaldocument[zo7-]{20270121T070000--a-certificate-for-a-disk__workbook}
+\externaldocument[zo9-]{20270121T090000--a-partition-with-few-cut-ports__workbook}
+\externaldocument[zo11-]{20270121T110000--one-round-of-replacement__workbook}
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270121T080000\endcsname
+  \chapnumber{20270121T080000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/suquark/understanding-rh/blob/f35fdb9/#1\#L#2}{#3}}
+
+\newcommand{\Pc}{\mathcal{P}}
+\newcommand{\nv}{\#\mathrm{V}}
+\newcommand{\nedge}{\#\mathrm{E}}
+\newcommand{\nf}{\#\mathrm{F}}
+\newcommand{\ncomp}{\#\mathrm{C}}
+\setlength{\emergencystretch}{2em}
+
+\title{Neighbors after joining panels}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Panels, their terminals and their face cycles
+(Chapter~\ref{zo7-chap}).  Of a network
+(Definition~\ref{zo2-def:network}) and of a disk network
+(Definition~\ref{zo5-def:disk}) this chapter uses only the vertices,
+the ports, the pairing of the ports and the marks; states, weights and
+message pairs are not used, and we say \emph{panel} for a panel
+graph.  We use components and spanning trees of finite graphs.  The
+letters \(b\) (a number of terminals), \(g\) (a number of bundles)
+and \(\theta\) (the defect) keep one meaning throughout.
+
+Several panels are joined by pairing the terminals of an interval of
+one boundary with the terminals of an interval of another, and the
+vertices of the resulting graph are grouped into connected sets.  Two
+of these sets can be joined by many edges.  How many \emph{pairs} of
+sets are joined by at least one edge?  For a family \(\Pc\) of sets
+in one panel, which is drawn in a disk, Euler's formula gives at most
+\(3\lvert\Pc\rvert\) pairs.
+Proposition~\ref{prop:adjacent} gives at most
+\(3\lvert\Pc\rvert+6g\) pairs when \(g\) pairs of intervals have been
+joined, whatever the lengths of the intervals.  This bound is the
+hypothesis of Lemma~\ref{zo9-lem:partition}, which cuts a graph into
+parts with few edges between different parts.
+
+The chapter also proves Lemma~\ref{lem:neighborhood}: in a panel, a
+connected set of vertices without terminals can be replaced by any
+disk network that has one open port for each edge leaving the set,
+and the result is a panel.
+Chapter~\ref{zo11-chap}
+applies it to every part of such a cut.  Both results are from
+\cite[\S4.3.1]{Z}. % Z:sec:separator gap-separator.tex:33--53
+
+\section{Graphs with ports}\label{sec:ports}
+
+This section defines graphs in which a vertex may have any number of
+ports, and shows that a tree has one face cycle
+(Problem~\ref{pr:tree-walk}).
+
+\begin{definition}\label{def:ports}
+  A \emph{graph with ports} consists of a finite set of
+  \emph{vertices}, for each vertex a finite cyclic list of
+  \emph{ports}, and an involution \(\pi\) of the set of all ports.
+  The lists of different vertices have no common member, and a list
+  may be empty.  A port \(p\) with \(\pi(p)=p\) is a \emph{stub}.  A
+  set \(\{p,\pi(p)\}\) of two ports is an \emph{edge}; it \emph{joins}
+  the vertex of \(p\) and the vertex of \(\pi(p)\), which may be the
+  same vertex.  For a port \(p\) write \(p^{+}\) for the port after
+  \(p\) in the cyclic list of its vertex, so that \(p^{+}=p\) when the
+  list has one member.  The \emph{face cycles} of the graph are the
+  cycles of the permutation
+  \[
+    \varphi(p):=\pi(p)^{+}
+  \]
+  of the set of ports, together with one further face cycle for each
+  vertex whose list is empty.
+\end{definition}
+
+The \emph{components} of a graph with ports are those of the graph
+with the same vertices and edges.  A graph with ports is a
+\emph{tree} if it is connected and has one edge fewer than vertices.
+A set \(P\) of vertices is \emph{connected} if the graph formed by
+the vertices of \(P\) and the edges joining two of them is connected,
+and a \emph{spanning tree} of \(P\) is a spanning tree of that graph.
+We write \(\nv\), \(\nedge\), \(\nf\) and \(\ncomp\) for the numbers
+of vertices, of edges, of face cycles and of components.
+
+A network gives a graph with ports: each vertex has the four ports
+\(0,1,2,3\), in this cyclic order, and \(\pi\) is the pairing of the
+network.  We write \((v,i)\) for port \(i\) of a vertex \(v\).  For
+this graph, \(\varphi\) and the face cycles are those of
+Section~\ref{zo7-sec:faces}.  We use the following two properties of a
+panel with \(b\) terminals (Definition~\ref{zo7-def:panel} and
+Lemma~\ref{zo7-lem:rim}).  Write \(t_c\) for the port that is
+terminal \(c\).
+\begin{enumerate}
+\item[(E)] The panel is connected and \(\nv-\nedge+\nf=2\).
+\item[(M)] For \(0\le c<b\), the first terminal among the ports
+  \(\varphi(t_c),\varphi^2(t_c),\dots\) is \(t_{c+1}\), where
+  \(t_b:=t_0\).
+\end{enumerate}
+
+\begin{example}\label{eg:path}
+  Let \(b\ge1\).  The \emph{path panel} with \(b\) terminals is the
+  marked graph with vertices \(v_0,\dots,v_{b-1}\); the port
+  \((v_c,1)\) is paired with \((v_{c+1},3)\) for \(0\le c<b-1\);
+  every other port is a stub, and \((v_c,0)\) is terminal \(c\).
+  For \(c<b-1\) we have \(\varphi(v_c,0)=(v_c,1)\) and
+  \(\varphi(v_c,1)=(v_{c+1},3)^{+}=(v_{c+1},0)\), so that
+  \(\varphi^2(t_c)=t_{c+1}\).
+\end{example}
+
+\begin{problem}\label{pr:tree-walk}
+  Let \(H\) be a graph with ports that is a tree.  Show that \(H\)
+  has exactly one face cycle.  For the path panel with three
+  terminals, show that this cycle passes from \((v_2,0)\) through
+  \((v_2,1),(v_2,2),(v_2,3),(v_1,2),(v_1,3),(v_0,2),(v_0,3)\) back to
+  \((v_0,0)\).  Deduce from Lemma~\ref{zo7-lem:rim} that the path
+  panel with \(b\) terminals is a panel graph, with
+  \(\nv-\nedge+\nf=b-(b-1)+1=2\).
+\end{problem}
+
+\section{A disk around a part}\label{sec:neighborhood}
+
+This section proves Lemma~\ref{lem:neighborhood}.  The order in which
+the open ports of the disk network replace the edges leaving the set
+must be determined by the graph, without a drawing, because the
+replacement is later carried out from labels that are checked at
+neighboring vertices.  Definition~\ref{def:exit-order} gives this
+order.
+
+Let \(G\) be a panel and let \(P\) be a nonempty set of vertices of
+\(G\), none of which carries a terminal.  An edge of \(G\) is
+\emph{internal} to \(P\) if it joins two vertices of \(P\).  An
+\emph{exit} of \(P\) is a port \(p\) of a vertex of \(P\) such that
+\(\pi(p)\) is a port of a vertex outside \(P\).  Since \(G\) is
+connected and has a terminal, \(P\) has at least one exit.
+
+\begin{definition}\label{def:exit-order}
+  Let \(P\) be connected and let \(T\) be a spanning tree of \(P\).
+  Denote by \(G_T\) the graph with ports whose vertices are those of
+  \(P\), each with its four ports, in which the edges of \(T\) are
+  the only edges and every other port is a stub.  By
+  Problem~\ref{pr:tree-walk} the graph \(G_T\) has one face cycle,
+  and it contains every exit of \(P\).  The \emph{exit order} of
+  \((P,T)\) is the cyclic order in which \(\varphi\), on this face
+  cycle, passes the exits of \(P\).
+\end{definition}
+
+The ports of the edges internal to \(P\) outside \(T\) are stubs of
+\(G_T\) and are not exits.
+
+\begin{example}\label{eg:two-vertices}
+  Let \(P=\{v,v'\}\), where \((v,1)\) is paired with \((v',3)\) and
+  the six other ports of \(v\) and \(v'\) are exits.  The only
+  spanning tree is this edge, and the face cycle of \(G_T\) is
+  \[
+    (v,0),\ (v,1),\ (v',0),\ (v',1),\ (v',2),\ (v',3),\ (v,2),\ (v,3).
+  \]
+  The exit order is \((v,0),(v',0),(v',1),(v',2),(v,2),(v,3)\): the
+  exits of \(v'\) come between those of \(v\).
+\end{example}
+
+\begin{problem}\label{pr:order}
+  Let \(P=\{v,v'\}\), where \((v,1)\) is paired with \((v',3)\) and
+  \((v,2)\) with \((v',2)\), and the four other ports are exits.
+  Show that for each of the two spanning trees of \(P\) the exit
+  order is \((v,0),(v',0),(v',1),(v,3)\).
+\end{problem}
+
+The following proposition extends the picture of
+Section~\ref{zo7-sec:bands}.  We use it without proof \cite[\S4.3.1]{Z}. % Z:sec:separator gap-separator.tex:33, 49
+
+\begin{proposition}[Neighborhood of a tree]\label{prop:neighborhood}
+  In a drawing of a panel, let \(P\) be a connected set of vertices
+  and \(T\) a spanning tree of \(P\).  The vertices of \(P\) and the
+  edges of \(T\) have a neighborhood \(D\) that is a polygonal disk,
+  meets no other vertex, and meets every other arc in one segment at
+  each end of the arc that is at a vertex of \(P\).  The boundary of
+  \(D\) is its \emph{rim}.  The rim,
+  traversed counterclockwise, crosses these arcs in the order in
+  which the face cycle of \(G_T\) passes their ports.  A drawing of
+  a disk network can be placed in \(D\), with polygonal arcs, so
+  that its open ports end at any given points of the rim that occur
+  in counterclockwise order.
+\end{proposition}
+
+In the drawing of a disk network the ports \(0,1,2,3\) leave each
+vertex in counterclockwise order and the open ports reach the
+boundary circle in counterclockwise order
+(Definition~\ref{zo5-def:disk}); this is the order in which
+\(\varphi\) passes them, as it passes the terminals of a panel in (M).
+
+The proof of the following lemma uses
+Proposition~\ref{prop:neighborhood}.
+
+\begin{lemma}\label{lem:neighborhood}
+  % Z:sec:separator gap-separator.tex:33
+  Let \(G\) be a panel and let \(P_1,\dots,P_r\) be pairwise disjoint
+  nonempty connected sets of vertices of \(G\), none of which
+  contains a vertex with a terminal.  For \(1\le i\le r\) let \(T_i\)
+  be a spanning tree of \(P_i\), let \(x_{i,1},\dots,x_{i,s_i}\) be
+  the exits of \(P_i\) in the exit order of \((P_i,T_i)\), starting
+  from any exit, and let \(H_i\) be a disk network with \(s_i\) open
+  ports.  Let \(G'\) be obtained from \(G\) by removing the vertices
+  of every \(P_i\), adding the vertices of every \(H_i\), and letting
+  the \(k\)th open port of \(H_i\) take the place of \(x_{i,k}\) in
+  the pairing, for all \(i\) and \(k\).  Then \(G'\), with the
+  terminals of \(G\), is a panel.
+\end{lemma}
+
+\begin{problem}\label{pr:neighborhood}
+  Prove Lemma~\ref{lem:neighborhood} for \(r=1\), and deduce it for
+  every \(r\) by replacing one set at a time.
+\end{problem}
+
+The exit order depends on the spanning tree
+(Problem~\ref{pr:holes}(b)), so a rule that determines the order from
+the graph must also choose the tree.  In the next problem \(P\) surrounds a
+vertex \(z\).
+
+\begin{problem}\label{pr:holes}
+  Let \(G\) be the panel with vertices \(a_0,a_1,a_2,a_3\), \(z\)
+  and \(u_0,\dots,u_3\) in which, for \(k\) modulo \(4\), the port
+  \((a_k,1)\) is paired with \((a_{k+1},3)\), the port \((a_k,2)\)
+  with \((z,k)\) and the port \((a_k,0)\) with \((u_k,2)\); the port
+  \((u_k,0)\) is terminal \(k\), and the other ports are stubs.  Let
+  \(P=\{a_0,a_1,a_2,a_3\}\).
+  \begin{enumerate}
+  \item[(a)] Let \(T\) consist of the edges joining \(a_0,a_1\), then
+    \(a_1,a_2\), then \(a_2,a_3\).  Show that the exit order of
+    \((P,T)\) is
+    \[
+      (a_0,0),\ (a_1,0),\ (a_2,0),\ (a_3,0),\ (a_3,2),\ (a_2,2),\
+      (a_1,2),\ (a_0,2).
+    \]
+  \item[(b)] Let \(T'\) consist of the edges joining \(a_2,a_3\),
+    then \(a_3,a_0\), then \(a_0,a_1\).  Show that the exit order of
+    \((P,T')\) is a different cyclic order.
+  \item[(c)] Let \(H\) be a disk network with eight open ports.
+    Show that in the panel \(G'\) of Lemma~\ref{lem:neighborhood}
+    for \(P\), \(T\) and \(H\), with \(x_1=(a_0,0)\), the port
+    \((z,k)\) is paired with the open port number \(8-k\) of \(H\)
+    for \(0\le k\le3\).  Thus \(z\) is joined to four
+    consecutive open ports.
+  \end{enumerate}
+\end{problem}
+
+\section{The defect}\label{sec:defect}
+
+For a connected graph drawn on the sphere, Euler's formula is
+\(\nv-\nedge+\nf=2\).  This section defines a number that vanishes
+exactly when this holds in every component, and computes its change
+when an edge is added.
+
+\begin{definition}\label{def:defect}
+  % Z:sec:separator gap-separator.tex:36--39; [Z] writes gamma.
+  The \emph{defect} of a graph with ports \(G\) is
+  \[
+    \theta(G):=\tfrac12\bigl(2\,\ncomp-\nv+\nedge-\nf\bigr).
+  \]
+\end{definition}
+
+\begin{example}\label{eg:defect-values}
+  For a connected graph, \(\theta(G)=1-\tfrac12(\nv-\nedge+\nf)\).
+  The two graphs of Problem~\ref{zo7-pr:phi-one}, with one vertex and
+  two edges, have \(3\) face cycles and \(1\) face cycle, hence
+  defects \(0\) and \(1\).
+\end{example}
+
+Each of the four numbers is a sum over the components of \(G\), so
+\(\theta(G)\) is the sum of the defects of the components.  By (E) a
+panel has defect \(0\), and so has a disjoint union of panels.
+
+Let \(s\ne s'\) be stubs of \(G\).  We denote by \(G+\{s,s'\}\) the
+graph with the same vertices and lists whose pairing exchanges \(s\)
+and \(s'\) and agrees with \(\pi\) on the other ports, and we say that
+it is obtained by \emph{adding the edge} \(\{s,s'\}\).
+
+Write \(\varphi'\) for the permutation \(\varphi\) of \(G+\{s,s'\}\).
+As in Problem~\ref{zo7-pr:band}, whose proof applies to lists of any
+length, \(\varphi'(s)=\varphi(s')\), \(\varphi'(s')=\varphi(s)\) and
+\(\varphi'=\varphi\) at every other port; the edge \emph{splits} one
+face cycle into two if \(s\) and \(s'\) lie on one face cycle, and
+\emph{joins} their two cycles otherwise.
+
+\begin{problem}\label{pr:insert}
+  Show that \(\theta(G+\{s,s'\})=\theta(G)\) if the vertices of \(s\)
+  and \(s'\) lie in different components of \(G\) or if the edge
+  splits a face cycle, and that
+  \(\theta(G+\{s,s'\})=\theta(G)+1\) in the remaining case.
+\end{problem}
+
+\begin{problem}\label{pr:integer}
+  Show that \(\theta(G)\) is a nonnegative integer for every graph
+  with ports \(G\), and that \(\theta(G)=0\) if every component of
+  \(G\) is a tree.
+\end{problem}
+
+\section{Bundles}\label{sec:bundles}
+
+By Problem~\ref{pr:insert}, each added edge raises the defect by
+\(0\) or \(1\).  This section shows that the \(r\) edges of a bundle
+(Definition~\ref{def:bundle}), which pair the terminals of two
+intervals in reverse order, raise it by at most \(1\)
+(Lemma~\ref{lem:bundle}).
+
+Let \(G_0\) be a disjoint union of finitely many panels.  An
+\emph{interval} of length \(r\ge1\) is a sequence
+\((\eta_1,\dots,\eta_r)\) of distinct terminals of one of the
+panels, with \(b\) terminals say, whose numbers are
+\(c,c+1,\dots,c+r-1\) modulo \(b\) for some \(c\).
+
+\begin{definition}\label{def:bundle}
+  % Z:sec:separator gap-separator.tex:36, 42--44
+  Let \((\eta_1,\dots,\eta_r)\) and \((\eta'_1,\dots,\eta'_r)\) be
+  intervals of the same length, in one panel or in two, with no
+  common terminal.
+  The \emph{bundle} joining them is the set of the \(r\) edges
+  \[
+    \{\eta_i,\,\eta'_{r+1-i}\},\qquad 1\le i\le r .
+  \]
+  A graph is \emph{obtained from \(G_0\) by adding \(g\) bundles} if
+  it is obtained by adding the edges of \(g\) bundles that join
+  \(2g\) intervals, no two of which have a common terminal.
+\end{definition}
+
+\begin{example}\label{eg:crossed}
+  In the path panel with four terminals (Example~\ref{eg:path}) the
+  face cycle passes the terminals in the order \(t_0,t_1,t_2,t_3\).
+  Add the bundle of length \(1\) joining \((t_0)\) and \((t_2)\).  By
+  Problem~\ref{zo7-pr:band} the edge splits the face cycle into a
+  cycle through \(t_1\) and a cycle through \(t_3\).  The bundle of
+  length \(1\) joining \((t_1)\) and \((t_3)\) then joins these two
+  cycles.  After the first bundle the defect is \(0\), and after the
+  second it is \(1\).
+\end{example}
+
+\begin{problem}\label{pr:walk}
+  Let \(G\) be obtained from \(G_0\) by adding edges, each of which
+  pairs two terminals.  Let \(t\) be terminal \(c\) of a panel of
+  \(G_0\) with \(b\) terminals, and suppose that \(t\) is a stub of
+  \(G\).  Show that, for the permutation \(\varphi\) of \(G\), the
+  first terminal of \(G_0\) among \(\varphi(t),\varphi^2(t),\dots\)
+  is terminal \(c+1\) modulo \(b\) of the same panel.
+\end{problem}
+
+\begin{problem}\label{pr:second-edge}
+  Let \(G\) be obtained from \(G_0\) by adding bundles, and let
+  \((\eta_1,\dots,\eta_r)\), \((\eta'_1,\dots,\eta'_r)\) be
+  intervals with no common terminal, all of whose terminals are
+  stubs of \(G\).  Let \(2\le i\le r\), and let \(G^{(i-1)}\) be
+  obtained from \(G\) by adding the edges
+  \(\{\eta_k,\eta'_{r+1-k}\}\) for \(1\le k<i\).  Show that
+  \(\eta_i\) and \(\eta'_{r+1-i}\) lie on one face cycle of
+  \(G^{(i-1)}\).
+\end{problem}
+
+Problems~\ref{pr:insert}, \ref{pr:walk} and~\ref{pr:second-edge} give
+the following \cite[\S4.3.1]{Z}. % Z:sec:separator gap-separator.tex:42--51
+
+\begin{lemma}\label{lem:bundle}
+  Let \(G\) be obtained from \(G_0\) by adding bundles, and let
+  \(G'\) be obtained from \(G\) by adding one more bundle.  When the
+  edges \(\{\eta_i,\eta'_{r+1-i}\}\) of this bundle are added in the
+  order \(i=1,\dots,r\), every edge after the first splits a face
+  cycle, and \(\theta(G')\le\theta(G)+1\).
+\end{lemma}
+
+\begin{problem}\label{pr:g}
+  \begin{enumerate}
+  \item[(a)] Let \(G\) be obtained from \(G_0\) by adding \(g\)
+    bundles.  Show that \(\theta(G)\le g\).
+  \item[(b)] Join two path panels with three terminals, \(t_c\) in
+    the first and \(t'_c\) in the second, by the bundle joining
+    \((t_0,t_1,t_2)\) and \((t'_0,t'_1,t'_2)\), that is, by the edges
+    \(\{t_0,t'_2\}\), \(\{t_1,t'_1\}\), \(\{t_2,t'_0\}\).  Show that
+    the resulting graph has defect \(0\).
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:bits}
+  Join two path panels with \(r\) terminals, \(t_c\) in the first
+  and \(t'_c\) in the second, by the \(r\) edges \(\{t_i,t'_i\}\),
+  \(0\le i<r\), which pair the terminals in the same order and not
+  in the reverse order of Definition~\ref{def:bundle}.  Show that
+  the resulting graph has defect \(1\) for \(r=3\) and defect \(2\)
+  for \(r=5\).
+\end{problem}
+
+\section{Pairs of adjacent parts}\label{sec:pairs}
+
+This section proves Proposition~\ref{prop:adjacent}.  Each set of the
+family is contracted to one vertex, which does not raise the defect.
+A bound on the defect then bounds the number of edges of a graph
+without repeated edges (Problem~\ref{pr:edges}).
+
+Let \(G\) be a graph with ports.  \emph{Deleting} an edge
+\(\{p,\pi(p)\}\) makes \(p\) and \(\pi(p)\) stubs.  \emph{Deleting} a
+vertex all of whose ports are stubs removes the vertex and its ports.
+Let \(\{p,q\}\) be an edge joining distinct vertices \(v\) and \(w\),
+with cyclic lists \((p,p_1,\dots,p_k)\) and \((q,q_1,\dots,q_m)\).
+\emph{Contracting} this edge removes the ports \(p\) and \(q\) and
+replaces \(v\) and \(w\) by one vertex with the cyclic list
+\((p_1,\dots,p_k,q_1,\dots,q_m)\).
+
+\begin{problem}\label{pr:delete}
+  Show that deleting an edge does not raise the defect, and that
+  deleting a vertex all of whose ports are stubs does not change it.
+\end{problem}
+
+\begin{problem}\label{pr:contract}
+  Show that contracting an edge that joins distinct vertices changes
+  neither the number of face cycles nor the defect.
+\end{problem}
+
+Let \(\Pc\) be a family of pairwise disjoint nonempty connected sets
+of vertices of \(G\).  Two distinct members of \(\Pc\) are \emph{adjacent} if an
+edge of \(G\) joins a vertex of one to a vertex of the other.  The
+\emph{graph of parts} is the graph with vertex set \(\Pc\) in which
+two members are joined by one edge if they are adjacent.  Apply the
+following operations to \(G\): delete every edge at a vertex that
+lies in no member of \(\Pc\), and then these vertices; contract the
+edges of a spanning tree of each member, one after another; delete
+every edge that joins a vertex to itself; among the edges joining the
+same two vertices delete all but one.  The result is a graph with
+ports \(G_{\Pc}\) with one vertex for each member of \(\Pc\), whose
+edges are those of the graph of parts, and
+\(\theta(G_{\Pc})\le\theta(G)\) by Problems~\ref{pr:delete}
+and~\ref{pr:contract}.
+
+\begin{problem}\label{pr:three}
+  Let \(H\) be a connected graph with ports with at least three
+  vertices, in which no edge joins a vertex to itself and no two
+  edges join the same two vertices.  Show that every face cycle of
+  \(H\) contains at least three ports that are not stubs.
+\end{problem}
+
+\begin{problem}\label{pr:edges}
+  Let \(H\) be as in Problem~\ref{pr:three}, with \(n_H\) vertices,
+  \(e_H\) edges and defect \(\theta_H\).  Show that
+  \(e_H\le3n_H-6+6\theta_H\).
+\end{problem}
+
+The count of \cite[\S4.3.1]{Z} is the following. % Z:sec:separator gap-separator.tex:53
+
+\begin{proposition}\label{prop:adjacent}
+  % Z:sec:separator gap-separator.tex:35--53 (head "Counting distinct
+  % neighbours"); [Z] states the bound for ordered pairs.
+  Let \(G\) be obtained from a disjoint union of panels by adding
+  \(g\ge0\) bundles, and let \(\Pc\) be a family of pairwise disjoint
+  nonempty connected sets of vertices of \(G\).  Then at most
+  \(3\lvert\Pc\rvert+6g\) unordered pairs of members of \(\Pc\) are
+  adjacent.
+\end{proposition}
+
+\begin{problem}\label{pr:pairs}
+  Prove Proposition~\ref{prop:adjacent}.  Deduce that the number of
+  ordered pairs \((P,P')\) of distinct adjacent members of \(\Pc\) is
+  at most \(6\lvert\Pc\rvert+12g\le16(\lvert\Pc\rvert+g)\), the
+  form used in Chapter~\ref{zo9-chap}.
+\end{problem}
+
+\begin{leanremark}
+  The Lean files of the repository \cite{Z} obtain the bound on
+  pairs by a different argument, from linear conditions on flows in
+  place of face cycles.
+  The property
+  \leansrc{RH/Tensor/Separation/SeparatorSpec.lean}{42}{\nolinkurl{Map.Sparse}}
+  with parameter \(k\) asserts, for every partition of the vertices
+  into connected sets and every \(s\) of these sets, at most
+  \(13(s+k)\) ordered pairs of adjacent sets.
+  \leansrc{RH/Tensor/Planar/DiskRouting.lean}{677}{\nolinkurl{Minor.pair_bound}}
+  gives the bound \(12s+6k\), from which
+  \leansrc{RH/Tensor/Planar/DiskRouting.lean}{746}{\nolinkurl{SparseGenus.pairStep}}
+  deduces this property for a graph that satisfies the condition
+  \leansrc{RH/Tensor/Planar/Disk.lean}{91}{\nolinkurl{Map.Limited}}
+  with \(k\) linear constraints, and
+  \leansrc{RH/Tensor/Planar/DiskRouting.lean}{761}{\nolinkurl{Map.Panel.sparse}}
+  is the case \(k=0\) of a panel.  Compare
+  Problem~\ref{pr:pairs}, where the bound is
+  \(6\lvert\Pc\rvert+12g\).
+  \leansrc{RH/Tensor/Planar/DiskRouting.lean}{318}{\nolinkurl{HasOpenLift.treeStep}}
+  provides, for a connected graph and a set of stubs, a list of
+  these stubs without repetition that satisfies the condition
+  \leansrc{RH/Tensor/Planar/Disk.lean}{82}{\nolinkurl{Map.OpenLift}};
+  we have not compared this list with the exit order of
+  Definition~\ref{def:exit-order}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the exit order (Definition~\ref{def:exit-order}),
+Lemma~\ref{lem:neighborhood}, the defect
+(Definition~\ref{def:defect}), Lemma~\ref{lem:bundle} and
+Proposition~\ref{prop:adjacent}.  Attempt these problems without
+consulting the chapter.
+
+\begin{problem}\label{pr:back-defect}
+  \emph{Reconstruct.}  Outline the proof of
+  Proposition~\ref{prop:adjacent}: why the defect is at most \(g\),
+  why it does not increase when the sets of \(\Pc\) are contracted,
+  and how a bound on the defect bounds the number of edges of a graph
+  without repeated edges.  You may look up
+  Definition~\ref{def:defect}.
+\end{problem}
+
+\begin{problem}\label{pr:back-reverse}
+  \emph{Why this way?}  The \(i\)th edge of a bundle pairs \(\eta_i\)
+  with \(\eta'_{r+1-i}\).  At which step of the proof of
+  Lemma~\ref{lem:bundle} is this used?  In
+  Problem~\ref{pr:bits} with \(r=3\), which of the three edges raises
+  the defect?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:ports}}
+\begin{description}
+\item[\ref{pr:tree-walk}] Induct on the number of vertices.  A tree
+  with at least two vertices has a vertex \(v\) on exactly one edge
+  \(\{p,q\}\), with \(p\) at \(v\); the ports of \(v\) are
+  consecutive on a cycle, between \(q\) and \(\varphi(p)=q^{+}\).
+\end{description}
+
+\subsection*{\S\ref{sec:neighborhood}}
+\begin{description}
+\item[\ref{pr:order}] Follow \(\varphi\) from \((v,0)\) as in
+  Example~\ref{eg:two-vertices}; the two ports of the edge outside
+  the tree are stubs of \(G_T\).
+\item[\ref{pr:neighborhood}] In a drawing of \(G\), thicken the
+  vertices of \(P\) and the edges of \(T\) into a polygonal disk
+  that meets the rest of the drawing only in a segment of each other
+  edge at each port of \(P\).  Erase the internal edges outside
+  \(T\); the rim now meets the drawing in one point for each exit,
+  in the exit order.  Replace the inside of the disk by a drawing of
+  \(H\).  Check (P1) and (P2) for \(G'\) directly.  The tree and
+  the exits of a second set are not changed.
+\item[\ref{pr:holes}] For (a), follow \(\varphi\) from \((a_0,0)\)
+  through all sixteen ports.  For (b), rename the vertices so that
+  \(T'\) becomes \(T\), and compare which exits follow \((a_1,0)\)
+  in the two orders.  For (c), find the exits \((a_k,2)\) in the
+  order of (a).
+\end{description}
+
+\subsection*{\S\ref{sec:defect}}
+\begin{description}
+\item[\ref{pr:insert}] List the changes of the four numbers in each
+  case; ports in different components lie on different face cycles.
+\item[\ref{pr:integer}] Start from the graph in which every port is
+  a stub, add the edges of a spanning tree of each component first,
+  and apply Problem~\ref{pr:insert} to each added edge.
+\end{description}
+
+\subsection*{\S\ref{sec:bundles}}
+\begin{description}
+\item[\ref{pr:walk}] By Problem~\ref{zo7-pr:band}, adding an edge
+  changes \(\varphi\) only at its two ports.  In \(G_0\) no port
+  strictly between \(t\) and the next terminal is a terminal.
+\item[\ref{pr:second-edge}] Follow \(\varphi\) in \(G^{(i-1)}\) from
+  \(\eta'_{r+1-i}\).  By Problem~\ref{pr:walk} it reaches
+  \(\eta'_{r+2-i}\), a port of the edge added last.  Compute
+  \(\varphi\) there, and compare the continuation with the ports
+  from \(\eta_{i-1}\) to \(\eta_i\) before that edge was added.
+\item[\ref{pr:g}] For (a), induct on \(g\) with
+  Lemma~\ref{lem:bundle}.  For (b), the first edge joins two
+  components.
+\item[\ref{pr:bits}] Add the edges for \(i=0,1,2,\dots\) and track
+  the cyclic order of the remaining terminals on each face cycle with
+  Problem~\ref{zo7-pr:band}.
+\end{description}
+
+\subsection*{\S\ref{sec:pairs}}
+\begin{description}
+\item[\ref{pr:delete}] Deleting an edge undoes the addition of that
+  edge; read Problem~\ref{pr:insert} backwards.
+\item[\ref{pr:contract}] Compare \(\varphi\) before and after at
+  \(\pi(p_k)\) and at \(\pi(q_m)\): each cycle loses the ports \(p\)
+  and \(q\) and nothing else.  Treat \(k=0\) or \(m=0\) separately,
+  using the convention for an empty list when \(k=m=0\).
+\item[\ref{pr:three}] Follow \(\varphi\) from a port \(p\) of the
+  cycle that is not a stub: the next such port on the cycle is at
+  the vertex of \(\pi(p)\).  Treat cycles with \(0\), \(1\) and
+  \(2\) such ports.
+\item[\ref{pr:edges}] Every port that is not a stub lies on one face
+  cycle, so \(3\,\nf\le2e_H\); substitute \(\nf\) from
+  Definition~\ref{def:defect}.
+\item[\ref{pr:pairs}] Apply Problem~\ref{pr:edges} to the components
+  of \(G_{\Pc}\) with at least three vertices; a component with one
+  or two vertices has at most one edge.  The defects of the
+  components are nonnegative and their sum is at most \(g\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-defect}] Count the edges of a bundle that can
+  join two face cycles; list the operations that turn \(G\) into
+  \(G_{\Pc}\); bound the length of a face cycle from below.
+\item[\ref{pr:back-reverse}] After an edge \(\{t,t'\}\) is added,
+  \(\varphi\) leads from the terminal before \(t'\) across the edge
+  to the terminal after \(t\), and from the terminal before \(t\) to
+  the terminal after \(t'\).
+\end{description}
+
+\begin{thebibliography}{Z}
+\bibitem[Z]{Z} S. Zhuang, \emph{An elementary bound for weighted prime sums in the tensor proof of the Riemann hypothesis}, 2026, \url{https://github.com/suquark/understanding-rh}, commit \texttt{f35fdb9}.
+\end{thebibliography}
+
+\end{document}

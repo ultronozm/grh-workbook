@@ -1,0 +1,723 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+% Adapted into exercises from Siyuan Zhuang, An elementary bound for
+% weighted prime sums in the tensor proof of the Riemann hypothesis
+% (https://github.com/suquark/understanding-rh), under CC BY 4.0
+% (https://creativecommons.org/licenses/by/4.0/).
+%
+% Pinpoints in [Z] are those of commit f35fdb9.  Each citation carries
+% a comment "Z:LABEL FILE:LINE" with the TeX label and the line in
+% paper/source/FILE at that commit.
+\externaldocument[zo2-]{20270121T020000--networks-and-two-chords-that-cross__workbook}
+\externaldocument[zo4-]{20270121T040000--precision-along-a-branch__workbook}
+\externaldocument[zo6-]{20270121T060000--exact-entries-from-two-digit-tables__workbook}
+\externaldocument[zo7-]{20270121T070000--a-certificate-for-a-disk__workbook}
+\externaldocument[zo8-]{20270121T080000--neighbors-after-joining-panels__workbook}
+\externaldocument[zo9-]{20270121T090000--a-partition-with-few-cut-ports__workbook}
+\externaldocument[zo10-]{20270121T100000--records-and-balanced-assemblies__workbook}
+\externaldocument[zo12-]{20270121T120000--a-product-with-cancellation__workbook}
+\externaldocument[zo13-]{20270121T130000--a-circuit-with-guessed-bits-is-a-panel__workbook}
+\externaldocument[zo16-]{20270121T160000--the-second-compression__workbook}
+\externaldocument[zo17-]{20270121T170000--sorting-and-prefix-sums-on-a-cube__workbook}
+\externaldocument[zo18-]{20270121T180000--a-count-that-contains-every-shorter-count__workbook}
+\externaldocument[zo19-]{20270121T190000--the-constants-and-the-proof-of-theorem-o__workbook}
+\externaldocument[zp3-]{20270120T120000--three-pairings-of-four-sites__workbook}
+\externaldocument[g4-]{20261223T040000--a-strict-four-point-gap-for-binary-wires__workbook}
+\externaldocument[g5-]{20261223T050000--from-a-strict-gap-to-the-modular-plane__workbook}
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270121T010000\endcsname
+  \chapnumber{20270121T010000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/suquark/understanding-rh/blob/f35fdb9/#1\#L#2}{#3}}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Ec}{\mathcal{E}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\St}{\mathrm{S}}
+\newcommand{\side}{\rule[0.5ex]{4em}{0.4pt}}
+\setlength{\emergencystretch}{2em}
+
+\title{Theorem O: no short signed approximation of the diagonal}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+No other chapter.  We use finite sums, binary expansions of integers
+and, in Section~\ref{sec:rank} only, the rank of a real matrix.  For
+a condition \(P\) we write \(\one_P\) for the number that is \(1\)
+when \(P\) holds and \(0\) otherwise.  A \emph{word} of \(n\) bits is
+an element of \(\bits^n\).  The set \(\bits^0\) has one element, the
+empty word.
+
+Place four words \(x_0,x_1,x_2,x_3\) of \(n\) bits at the corners
+\(0,1,2,3\) of a square, in cyclic order.  The function
+\[
+  X_n(x):=\one_{x_0=x_2}\,\one_{x_1=x_3},\qquad
+  x=(x_0,x_1,x_2,x_3)\in(\bits^n)^4,
+\]
+tests equality along both diagonals.  A \emph{side table}
+(Definition~\ref{def:side-table}) is a signed sum, over words shared
+along the four sides of the square, of a product of four factors, one
+at each corner; the factor at a corner depends on the word at that
+corner and on the two shared words of the sides that meet there.
+Is \(X_n\) a sum of few side tables multiplied by powers of two?
+The answer is the input of two arguments, described in
+Section~\ref{sec:uses}.  Each
+produces four points \(0,1,2,3\) of a metric space whose distances
+satisfy \(d_{02}+d_{13}>\max(d_{01}+d_{23},\,d_{03}+d_{21})\), an
+inequality that fails for every four points of a line or of a tree.
+With equality at every \(x\), \(4^n\) side tables suffice
+(Problem~\ref{pr:coordinate}).
+Theorem~\ref{thm:obstruction} says that for some integer \(D\) and
+infinitely many \(n\), \((4^n)^{1/D}\) of them do not suffice.  This
+holds even when at each \(x\) the sum may differ from \(X_n(x)\) by a
+multiple of a large power of two plus a small real number.
+
+This chapter states the theorem (Section~\ref{sec:statement}), shows
+on words of one bit why a count of ranks does not prove it
+(Section~\ref{sec:rank}), proves the lemma on parity with which the
+proof ends (Section~\ref{sec:error}), and lists the six steps of
+the proof (Section~\ref{sec:plan}).  The proof occupies the remaining
+chapters of this Part.  Besides two classical facts about plane
+drawings (Chapter~\ref{zo7-chap}), that proof quotes from \cite{Z} a
+description of the neighborhood of a tree in a drawing
+(Proposition~\ref{zo8-prop:neighborhood}), without proof, and four
+bounds on the sizes of circuits and descriptions, without a count of
+their gates; Section~\ref{zo19-sec:used} lists them.
+
+Adapted into exercises from Siyuan Zhuang, \emph{An elementary bound
+  for weighted prime sums in the tensor proof of the Riemann
+  hypothesis} (\url{https://github.com/suquark/understanding-rh}),
+under CC BY 4.0 (\url{https://creativecommons.org/licenses/by/4.0/}).
+Changes were made.  We recast the argument as exercises, reformulated
+statements and changed some notation.
+Zhuang credits OpenAI with the argument for Dedekind zeta functions
+and the geometric inequalities on which it rests
+\cite[p.~239]{Z}. % Z:author:note literature.tex:5--8
+
+\section{The statement}\label{sec:statement}
+
+This section defines side tables and the assertion
+\(\St_{D,R}(n)\) and states Theorem~O.  Throughout the chapter
+\(n\ge1\) is an integer, the \emph{length}.  In this section and in
+Section~\ref{sec:rank}, \(x=(x_0,x_1,x_2,x_3)\) is an element of
+\((\bits^n)^4\).
+
+\begin{definition}\label{def:side-table}
+  % Z:eq:side-table four-gap.tex:50 (printed (16)); [Z] writes a, b
+  % for the indices alpha, beta.
+  Let \(u,v\ge0\) be integers with \(u+v\le n\), and let
+  \[
+    T_0,T_1,T_2,T_3\colon\bits^n\times\bits^u\times\bits^v
+    \longrightarrow\{0,1,-1\}
+  \]
+  be four functions.  The \emph{side table} of \emph{widths}
+  \((u,v)\) with \emph{tables} \(T_0,T_1,T_2,T_3\) is the function
+  \(Q\colon(\bits^n)^4\to\Z\) defined by
+  \begin{equation}\label{eq:side-table}
+    Q(x):=\sum_{i,j\in\bits^u}\ \sum_{\alpha,\beta\in\bits^v}
+    T_0(x_0,i,\beta)\,T_1(x_1,i,\alpha)\,
+    T_2(x_2,j,\alpha)\,T_3(x_3,j,\beta).
+  \end{equation}
+  A \emph{side table of length \(n\)} is a function that is the side
+  table of some widths with some tables.
+\end{definition}
+
+The index \(i\) occurs in the tables at corners \(0\) and \(1\),
+\(\alpha\) at corners \(1\) and \(2\), \(j\) at corners \(2\) and
+\(3\), and \(\beta\) at corners \(3\) and \(0\), as in the following
+picture of the square (after \cite[Figure~7]{Z}).
+% Z:fig:crossing four-gap.tex:67 (printed Figure 7)
+\[
+  \begin{array}{ccc}
+    T_3(x_3,j,\beta)&\overset{j}{\side}&T_2(x_2,j,\alpha)\\[3pt]
+    {\scriptstyle\beta}\ \Big|&&\Big|\ {\scriptstyle\alpha}\\[3pt]
+    T_0(x_0,i,\beta)&\underset{i}{\side}&T_1(x_1,i,\alpha)
+  \end{array}
+\]
+No index of the sum occurs at two opposite corners, while \(X_n\)
+compares the words at opposite corners.
+
+\begin{example}\label{eg:sides}
+  Let \(n=1\) and take widths \((1,0)\).  Then \(\alpha\) and
+  \(\beta\) are the empty word, and we omit them from the notation.
+  Take \(T_s(x_s,i):=\one_{x_s=i}\) for \(s=0,1,2,3\).  Then
+  \[
+    Q(x)=\sum_{i,j\in\bits}\one_{x_0=i}\one_{x_1=i}\one_{x_2=j}\one_{x_3=j}
+    =\one_{x_0=x_1}\,\one_{x_2=x_3}.
+  \]
+  This side table tests equality along the sides \(01\) and \(23\).
+  At \(x=(0,0,1,1)\) it takes the value \(1\) and \(X_1\) takes the
+  value \(0\).
+\end{example}
+
+\begin{problem}\label{pr:empty-word}
+  Let \(f_0,f_1,f_2,f_3\colon\bits^n\to\{0,1,-1\}\).  Show that the
+  function
+  \[
+    x\longmapsto f_0(x_0)\,f_1(x_1)\,f_2(x_2)\,f_3(x_3)
+  \]
+  is a side table of widths \((0,0)\), and that every side table of
+  widths \((0,0)\) has this form.
+\end{problem}
+
+\begin{problem}\label{pr:one-bit}
+  Let \(n=1\), and omit the empty word from the notation as in
+  Example~\ref{eg:sides}.
+  \begin{enumerate}
+  \item[(a)] Show that every side table of widths \((1,0)\) has the
+    form \(g(x_0,x_1)\,h(x_2,x_3)\) with
+    \[
+      g(x_0,x_1)=\sum_{i\in\bits}T_0(x_0,i)\,T_1(x_1,i)
+      \in\{-2,\dots,2\},
+    \]
+    and every side table of widths \((0,1)\) the form
+    \(g'(x_0,x_3)\,h'(x_1,x_2)\).
+  \item[(b)] Find tables of widths \((0,1)\) whose side table is
+    \(\one_{x_0=x_3}\one_{x_1=x_2}\).
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:size}
+  Let \(Q\) be a side table of widths \((u,v)\) and length \(n\).
+  Show that \(\lvert Q(x)\rvert\le2^{2(u+v)}\le4^n\) for every \(x\).
+\end{problem}
+
+A sum of side tables will be compared with \(X_n\) up to errors of
+the following kind.  For an integer \(z\ge0\) write
+\[
+  \Ec(z):=2^z\Z+[-2^{-z},2^{-z}]
+  =\{2^zm+\rho:\ m\in\Z,\ \rho\in\R,\ \lvert\rho\rvert\le2^{-z}\}.
+\]
+Real numbers \(y,y'\) \emph{agree to precision \(z\)} if
+\(y-y'\in\Ec(z)\).  For example \(8+\tfrac18\) and \(0\) agree to
+precision \(3\), and \(1\) and \(0\) do not agree to precision \(z\)
+for any \(z\ge1\).
+
+\begin{definition}\label{def:layer}
+  % Z:eq:side-layer four-gap.tex:60 (printed (17)), text at 54--65
+  Let \(D,R\ge1\) be integers and let \(n\) be a positive multiple of
+  \(D\).  We denote by \(\St_{D,R}(n)\) the following assertion:
+  there are an integer \(r\) with \(0\le r\le2^{2n/D}\), integers
+  \(e_1,\dots,e_r\), and side tables \(Q_1,\dots,Q_r\) of length
+  \(n\), such that
+  \begin{equation}\label{eq:side-layer}
+    X_n(x)-\sum_{\nu=1}^r2^{e_{\nu}}Q_{\nu}(x)\in\Ec(Rn)
+    \qquad\text{for every }x\in(\bits^n)^4.
+  \end{equation}
+  We call \(e_{\nu}\) the \emph{exponent} of the term
+  \(2^{e_{\nu}}Q_{\nu}\).
+\end{definition}
+
+The side tables \(Q_{\nu}\) may have different widths.  The \(r\) terms
+are chosen before \(x\), and the multiple of \(2^{Rn}\) in
+\eqref{eq:side-layer} may depend on \(x\).  The exponents range over
+all integers.  The choice \(r=0\) does not satisfy
+\eqref{eq:side-layer}: at \(x=(x_0,x_0,x_0,x_0)\) the left side is
+\(1\), and \(1\notin\Ec(Rn)\) since \(Rn\ge1\).  The terms at one
+length need not come from the terms at another.
+
+\begin{theorem}[Theorem O]\label{thm:obstruction}
+  % Z:th:side-obstruction four-gap.tex:101 (printed Theorem 11)
+  There are integers \(D,R\ge1\) such that for all integers
+  \(\sigma\ge1\) and \(a_0\ge1\) there is an integer \(a\ge a_0\) for
+  which \(\St_{D,R}(D\sigma a)\) is false.
+\end{theorem}
+
+We call \(\sigma\) the \emph{stride} and \(a_0\) the \emph{start}.
+The theorem is \cite[\S4.1, Theorem~11]{Z}, which states it in the % Z:th:side-obstruction four-gap.tex:101
+equivalent form that for all \(\sigma,a_0\) there is a finite list of
+integers \(a\ge a_0\) such that the assertions
+\(\St_{D,R}(D\sigma a)\), for \(a\) on the list, do not all hold.
+It is proved in
+Chapter~\ref{zo19-chap}, following \cite[\S\S4.2--4.6]{Z}. % Z:sec:patch gap-patch.tex:1 to sec:diagonal gap-diagonal.tex:234
+It says that for every stride the sequence of lengths
+\(D\sigma,2D\sigma,3D\sigma,\dots\) contains arbitrarily large \(n\)
+at which no sum of at most \(2^{2n/D}\) terms \(2^eQ\) agrees with
+\(X_n\) to precision \(Rn\) at every \(x\).  The theorem does not say
+which lengths fail.  Problem~\ref{pr:monotone} and
+Section~\ref{sec:uses} show what the stride is for.
+
+\begin{problem}\label{pr:coordinate}
+  Show that \(X_n\) is a sum of \(4^n\) side tables of widths
+  \((0,0)\).  Deduce that \(\St_{1,R}(n)\) holds for all integers
+  \(n,R\ge1\), so that \(D\ge2\) for every pair \((D,R)\) as in
+  Theorem~\ref{thm:obstruction}.
+\end{problem}
+
+At \(n=D\sigma a\) the bound \(2^{2n/D}\) equals
+\(4^{\sigma a}=(4^n)^{1/D}\); for \(D=2\), \(\sigma=3\), \(a=5\) it
+is \(2^{30}\), the square root of the number \(4^{30}\) of terms in
+Problem~\ref{pr:coordinate}.
+
+\begin{problem}\label{pr:monotone}
+  Let \(D,R\ge1\) be integers.
+  \begin{enumerate}
+  \item[(a)] Show that \(\Ec(z)\subseteq\Ec(z')\) for integers
+    \(0\le z'\le z\).  Deduce that if the conclusion of
+    Theorem~\ref{thm:obstruction} holds for \((D,R)\), then it holds
+    for \((D,R')\) for every integer \(R'\ge R\).
+  \item[(b)] Let \(D'\) be a positive multiple of \(D\).  Show that
+    if the conclusion of Theorem~\ref{thm:obstruction} holds for
+    \((D,R)\), then it holds for \((D',R)\).
+  \end{enumerate}
+\end{problem}
+
+\section{Two uses}\label{sec:uses}
+
+This section says where Theorem~\ref{thm:obstruction} is applied.
+Nothing in it is used in the proof, and the notions of price and of
+comparison that it mentions are not defined or used in this Part.
+In both uses \(d_{ij}\) is a distance between points \(i,j\) of
+\(\{0,1,2,3\}\).  For four points of a line or of a tree, the two
+largest of the three sums
+\[
+  d_{02}+d_{13},\qquad d_{01}+d_{23},\qquad d_{03}+d_{21}
+\]
+are equal.  Each use produces four points for which the first sum is
+strictly larger than the other two.
+
+\emph{Prices.}  In \cite[\S4.1]{Z} % Z:sec:four-certificate four-gap.tex:25, eq:pair-margin four-gap.tex:122
+a price assigns a real number to each tensor with rational entries on
+four sites, and \(d_{ij}\) is the price of one bit shared by the
+sites \(i\) and \(j\) only.  The argument there requires, for every
+finite list of conditions on the price of the kind considered there,
+a price that meets the conditions and satisfies
+\[
+  d_{02}+d_{13}\ge\max(d_{01}+d_{23},\,d_{03}+d_{21})+\frac1D,
+\]
+with \(D\) as in Theorem~\ref{thm:obstruction}.  If some list
+excluded such a price, then for a positive integer \(\sigma\)
+depending on the list the assertion \(\St_{D,R}(D\sigma a)\) would
+hold for every sufficiently large \(a\), contrary to
+Theorem~\ref{thm:obstruction}.  The integers \(D,R\) must not depend
+on the list, which is why the theorem fixes them before the stride.
+Chapter~\ref{zp3-chap} proves that such a price exists for every
+list (Proposition~\ref{zp3-prop:margin}).
+
+\emph{A plane.}  In the chapters of this site on the extended Riemann
+hypothesis, tensors on the four points with entries in the rational
+numbers are compared by a preorder, and \(X_n\) is an entry of the
+\(n\)th power of the tensor \(X\) that shares one bit along each
+diagonal.  If the \(D\)th power of \(X\) were below the direct sum of
+the \(D\)th powers of the two tensors that share one bit along each of
+two opposite sides, then \(\St_{D,R}(Da)\) would hold for every
+sufficiently large \(a\).  Theorem~\ref{thm:obstruction} with stride
+\(1\) excludes this.  The failure of the comparison gives four points
+of a metric space for which the first sum is strictly larger than the
+other two, and from them a Euclidean plane in a limit of rescalings
+of that space (Theorems~\ref{g4-thm:gap} and~\ref{g5-thm:second}).
+
+\section{One bit per site: ranks do not decide}\label{sec:rank}
+
+A sum of few matrices of small rank has small rank.  Does a count of
+ranks prove Theorem~\ref{thm:obstruction}?  This section shows that
+it gives a lower bound for exact sums of side tables of equal widths
+(Problem~\ref{pr:rank-count}), and that it gives nothing once the
+errors of \(\Ec(z)\) are allowed
+(Problems~\ref{pr:modulo} and~\ref{pr:product}).  The examples of this
+section are ours and are not in \cite{Z}.
+
+Let \(f\) be a real function on \((\bits^n)^4\), and let
+\(\{s,s'\}\), \(\{t,t'\}\) be a partition of \(\{0,1,2,3\}\) into two
+pairs.  The \emph{flattening} \((ss'\mid tt')\) of \(f\) is the
+\(4^n\times4^n\) matrix with rows indexed by the pairs
+\((x_s,x_{s'})\), columns indexed by the pairs \((x_t,x_{t'})\), and
+entry \(f(x)\) in row \((x_s,x_{s'})\) and column \((x_t,x_{t'})\).
+The \emph{rank of \(f\) in \((ss'\mid tt')\)} is the rank of this
+matrix.  For instance the flattening \((01\mid23)\) of \(X_n\) is the
+identity matrix of size \(4^n\).
+
+\begin{problem}\label{pr:ranks}
+  Show that \(X_1\) has rank \(4\) in \((01\mid23)\), rank \(4\) in
+  \((03\mid12)\) and rank \(1\) in \((02\mid13)\), and that a side
+  table of length \(1\) and widths \((1,0)\) has rank at most \(1\) in
+  \((01\mid23)\).
+\end{problem}
+
+\begin{problem}\label{pr:rank-count}
+  Let \(Q\) be a side table of length \(n\) and widths \((u,v)\).
+  \begin{enumerate}
+  \item[(a)] Show that \(Q\) has rank at most \(4^v\) in
+    \((01\mid23)\) and at most \(4^u\) in \((03\mid12)\).
+  \item[(b)] Suppose that \(X_n=\sum_{\nu=1}^r2^{e_{\nu}}Q_{\nu}\) with
+    integers \(e_{\nu}\) and side tables \(Q_{\nu}\) that all have widths
+    \((u,v)\).  Show that \(r\ge4^{n-\min(u,v)}\ge2^n\).
+  \item[(c)] Show that for side tables \(Q_{\nu}\) of widths
+    \((u_{\nu},v_{\nu})\) the same count gives
+    \(\sum_{\nu}4^{v_{\nu}}\ge4^n\) and
+    \(\sum_{\nu}4^{u_{\nu}}\ge4^n\), and that both hold for \(r=2\)
+    with widths \((n,0)\) and \((0,n)\).
+  \end{enumerate}
+\end{problem}
+
+By Problem~\ref{pr:rank-count}(c) the ranks in \((01\mid23)\) and
+\((03\mid12)\) do not exclude an exact sum of two terms of different
+widths, and \(X_n\) has rank \(1\) in \((02\mid13)\).  With errors
+allowed, rank gives no lower bound: for every \(z\ge1\) there is a \(2\times2\) matrix
+of rank one each of whose entries agrees to precision \(z\) with the
+corresponding entry of the identity matrix (Problem~\ref{pr:modulo}).
+For \(z=3\),
+\begin{equation}\label{eq:rank-one}
+  \begin{pmatrix}1\\8\end{pmatrix}
+  \begin{pmatrix}1&\tfrac{65}{8}\end{pmatrix}
+  =\begin{pmatrix}1&\tfrac{65}{8}\\[2pt]8&65\end{pmatrix},
+  \qquad
+  \begin{pmatrix}1&\tfrac{65}{8}\\[2pt]8&65\end{pmatrix}
+  -\begin{pmatrix}1&0\\0&1\end{pmatrix}
+  =\begin{pmatrix}0&8+\tfrac18\\[2pt]8&64\end{pmatrix},
+\end{equation}
+and the four entries of the difference are in \(\Ec(3)\).
+
+\begin{problem}\label{pr:modulo}
+  Let \(z\ge1\) be an integer and \(q:=2^z\).  Show that the matrix
+  \[
+    M_q:=\begin{pmatrix}1&q+\tfrac1q\\[2pt]q&q^2+1\end{pmatrix}
+  \]
+  has rank one and that every entry of \(M_q-I_2\) is in \(\Ec(z)\),
+  where \(I_2\) is the identity matrix of size two.
+\end{problem}
+
+For \(n=1\) we have \(X_1(x)=I_2[x_0,x_2]\,I_2[x_1,x_3]\), where
+\(M[y,y']\) denotes the entry of a matrix \(M\) in row \(y\) and
+column \(y'\), with rows and columns numbered \(0,1\).  Replacing
+both factors by matrices of rank one gives a function that has rank
+one in all three flattenings.  It agrees with \(X_1\) to precision
+\(3\) for some choices of the two matrices and not for others
+(Problem~\ref{pr:product}).
+This agreement does not make the function a short sum of side tables.
+Each matrix \(M_q\) is the product of the column \((1,q)\) and the row
+\((1,q+\tfrac1q)\).  Writing the entries of the two columns and
+the two rows as sums of powers of two gives
+\(2\cdot2\cdot3\cdot3=36\) terms \(2^eQ\) of widths \((0,0)\),
+against the four terms of Problem~\ref{pr:coordinate}.
+
+\begin{problem}\label{pr:product}
+  For an integer \(z_2\ge1\) define
+  \(f(x):=M_8[x_0,x_2]\,M_{q_2}[x_1,x_3]\) with \(q_2:=2^{z_2}\) and
+  \(M_q\) as in Problem~\ref{pr:modulo}.
+  \begin{enumerate}
+  \item[(a)] For \(q_2=8^4\) show that \(X_1(x)-f(x)\in\Ec(3)\) for
+    all sixteen \(x\).
+  \item[(b)] For \(q_2=8\) show that
+    \(f(0,0,1,1)=66+\tfrac1{64}\), which is not in \(\Ec(3)\), while
+    \(X_1(0,0,1,1)=0\).  Each factor is the sum of an error \(8\) and
+    an error \(\tfrac18\).  Which products of these errors give the
+    excess \(2\)?
+  \end{enumerate}
+\end{problem}
+
+\section{Two kinds of error}\label{sec:error}
+
+An element of \(\Ec(z)\) is the sum of an error divisible by \(2^z\)
+and an error of absolute value at most \(2^{-z}\).  This section
+records how the two kinds behave under sums and under multiplication
+by powers of two, and proves Lemma~\ref{lem:parity}, the last step of
+the proof of Theorem~\ref{thm:obstruction}.  The bound in
+Problem~\ref{pr:precision} is used in Chapters~\ref{zo2-chap} and~\ref{zo4-chap}.
+The set \(\Ec(z)\) is a
+union of intervals of length \(2^{1-z}\) centered at the multiples of
+\(2^z\) (compare \cite[Figure~8]{Z}):
+% Z:fig:binaryband gap-patch.tex:45 (printed Figure 8); text at 37--43
+\[
+  \Ec(z)=\bigcup_{m\in\Z}\bigl[2^zm-2^{-z},\,2^zm+2^{-z}\bigr].
+\]
+For \(z=3\) the intervals with \(m=0,1,2\) are
+\(\bigl[-\tfrac18,\tfrac18\bigr]\),
+\(\bigl[\tfrac{63}{8},\tfrac{65}{8}\bigr]\) and
+\(\bigl[\tfrac{127}{8},\tfrac{129}{8}\bigr]\).
+
+\begin{problem}\label{pr:precision}
+  Let \(z\ge0\) be an integer, let \(y_1,\dots,y_m\in\Ec(z)\) and let
+  \(c_1,\dots,c_m\) be integers.  Show that
+  \[
+    \sum_{i=1}^mc_iy_i\in2^z\Z+[-C2^{-z},C2^{-z}],
+    \qquad C:=\sum_{i=1}^m\lvert c_i\rvert.
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:scaling}
+  Let \(z\ge0\) and \(e\) be integers.
+  \begin{enumerate}
+  \item[(a)] Show that
+    \(2^e\Ec(z)=2^{z+e}\Z+[-2^{e-z},2^{e-z}]\), and deduce that
+    \(2^e\Ec(z)\subseteq\Ec(z-\lvert e\rvert)\) when
+    \(\lvert e\rvert\le z\).
+  \item[(b)] Check that \(8+\tfrac18\in\Ec(3)\) and that its half
+    \(4+\tfrac1{16}\) is in \(\Ec(2)\) and not in \(\Ec(3)\).
+  \end{enumerate}
+\end{problem}
+
+By Problem~\ref{pr:scaling}(a), multiplication by \(2^e\) multiplies
+both the modulus \(2^z\) and the bound \(2^{-z}\) by \(2^e\).  A
+positive exponent thus enlarges the small error, and a negative
+exponent lowers the divisibility.  A single term \(2^eQ\) of \(\St_{D,R}(n)\) with
+\(e\ge Rn\) has all its values in \(2^{Rn}\Z\), and one with
+\(e\le-(R+2)n\) has all its values in \([-2^{-Rn},2^{-Rn}]\)
+(Problem~\ref{pr:size}).
+Definition~\ref{def:layer} places no bound on the exponents, and a
+term with \(-(R+2)n<e<Rn\) need not be of either kind.  The size of the
+exponents matters because the proof applies \(\St_{D,R}\) twice in
+succession: a factor \(2^e\) from a term of the first application
+multiplies both errors of the second, as in
+Problem~\ref{pr:scaling}(a) \cite[\S4.2]{Z}. % Z:sec:patch gap-patch.tex:8--11
+
+The last step of the proof of Theorem~\ref{thm:obstruction} compares
+real numbers modulo \(2\).  For real
+numbers \(y,y'\) and \(\epsilon\ge0\) write
+\[
+  y\simeq_{\epsilon} y'\quad\text{if}\quad
+  y-y'\in2\Z+[-\epsilon,\epsilon].
+\]
+Thus \(y\simeq_{1/2}y'\) if and only if \(y-y'\in\Ec(1)\).
+
+\begin{problem}\label{pr:near}
+  Let \(\epsilon,\delta\ge0\).  Show that \(y\simeq_{\epsilon} y'\) and
+  \(y'\simeq_{\delta} y''\) imply \(y\simeq_{\epsilon+\delta}y''\), and
+  that \(y_i\simeq_{\epsilon} y'_i\) for \(i=1,\dots,m\) implies
+  \(\sum_iy_i\simeq_{m\epsilon}\sum_iy'_i\).
+\end{problem}
+
+The last step is the following lemma, announced
+in \cite[\S4.2]{Z} and applied at the end of \cite[\S4.6]{Z}. % Z:sec:patch gap-patch.tex:22--29; sec:diagonal gap-diagonal.tex:229--233
+
+\begin{lemma}\label{lem:parity}
+  Let \(\mathcal{X}\) be a set and let
+  \(F,A,B\colon\mathcal{X}\to\R\) be functions such that
+  \[
+    F(x)\simeq_{1/4}A(x)\quad\text{and}\quad A(x)\simeq_{1/4}B(x)
+    \qquad\text{for every }x\in\mathcal{X}.
+  \]
+  Then there is no \(x\in\mathcal{X}\) with \(F(x)=1+B(x)\).
+\end{lemma}
+
+\begin{problem}\label{pr:parity}
+  Prove Lemma~\ref{lem:parity}.
+\end{problem}
+
+\section{The plan of the proof}\label{sec:plan}
+
+The remaining chapters of this Part prove
+Theorem~\ref{thm:obstruction}, in the form with a finite list, by
+contradiction.  They fix a stride \(\sigma\) and a start \(a_0\) and,
+with the integers \(D,R\) and the finite list of integers \(a\ge a_0\)
+constructed in Chapter~\ref{zo19-chap}, assume \(\St_{D,R}(D\sigma a)\)
+for every \(a\) on the list.  From this assumption they construct a set
+\(\mathcal{X}\), functions \(F,A,B\) on it as in
+Lemma~\ref{lem:parity}, and an element \(x\) with \(F(x)=1+B(x)\).
+The construction has six steps.
+
+\begin{enumerate}
+\item \emph{An exact replacement.}  (Chapters~\ref{zo2-chap}--\ref{zo6-chap}.)
+  The functions considered are finite signed sums of products of
+  factors \(\one_{y=y'}\), where \(y,y'\) are bits of the input or
+  indices of the sum.
+  Where the factors of such a product include the \(2k\) factors of
+  \(X_k(y_0,y_1,y_2,y_3)\), for four words \(y_0,\dots,y_3\) of \(k\)
+  bits among the inputs and the indices, we use
+  \(\St_{D,R}(k)\) to replace these factors by a sum of terms \(2^eQ\)
+  with \(Q\) a side table.  The errors of
+  \eqref{eq:side-layer} are removed before two replaced parts are
+  multiplied, because an error \(2^{-m}\) in one factor is multiplied
+  by a value \(2^m\) of the other, as in
+  Problem~\ref{pr:product}(b).  The result is an \emph{equality}
+  between the function and a short sum.
+\item \emph{A cut.}  (Chapters~\ref{zo7-chap}--\ref{zo9-chap}.)
+  The vertices of a network drawn in a disk are divided into
+  connected parts of bounded size such that few edges join two
+  different parts (Lemma~\ref{zo9-lem:partition}); the bound on
+  pairs of adjacent parts that this needs is
+  Proposition~\ref{zo8-prop:adjacent}.  The later sums run over
+  labeled graphs, and each graph must be counted once.
+  Chapter~\ref{zo7-chap} therefore gives labels, checked at each
+  vertex, that exist in exactly one way on a network drawn in a disk
+  and certify that it is so drawn, and Chapter~\ref{zo9-chap} gives
+  such labels for the division into parts.
+\item \emph{A product of panels.}  (Chapters~\ref{zo10-chap}--\ref{zo12-chap}.)
+  A network drawn in a disk, with a bit at each point where it meets
+  the boundary, is a \emph{panel}, and its value is a signed sum.  A
+  product of the values of many panels, multiplied by a power of two,
+  is written, up to \(\simeq_{\epsilon}\) with \(\epsilon\) small, as
+  a signed sum over tuples of multisets drawn from fixed lists of
+  short \emph{records} (Lemma~\ref{zo10-lem:compression}).  Its proof
+  has many rounds; each round divides every graph as in step~2 and
+  applies step~1 to every part.
+\item \emph{Two compressions.}  (Chapters~\ref{zo13-chap}--\ref{zo16-chap}.)
+  Step~3 applied to a signed sum \(F(x)\) that depends on input bits
+  \(x\) gives \(A\) with \(F(x)\simeq_{1/4}A(x)\).  The sum \(A\) is not short
+  enough for step~5.  Summing inside the parts of a second cut and
+  applying step~3 again gives \(B\) with \(A(x)\simeq_{1/4}B(x)\),
+  and \(B\) is short enough.
+\item \emph{A diagonal argument.}  (Chapters~\ref{zo17-chap}--\ref{zo18-chap}.)
+  The sum \(F\) is chosen before \(B\), so that for every \(B\) of
+  the length obtained in step~4 there is an input \(x\), which
+  encodes \(B\), with \(F(x)=1+B(x)\).
+\item \emph{Parity.}  (Chapter~\ref{zo19-chap}.)
+  Steps~4 and~5 give \(F,A,B\) and \(x\) excluded by
+  Lemma~\ref{lem:parity}.  That chapter also fixes \(D\), \(R\) and
+  the finite list.  The proof does not say which \(a\) on the list
+  fails.
+\end{enumerate}
+
+\begin{leanremark}
+  The Lean files of the repository \cite{Z} state these notions for
+  words numbered by \(\{0,\dots,2^n-1\}\) and corners numbered
+  \(1,2,3,4\).
+  \leansrc{RH/Tensor/Planar/PatchCrossing.lean}{39}{\nolinkurl{Crossing.Term}}
+  is one term: widths \(u,v\) with \(u+v\le n\), four tables with
+  integer entries and an integer exponent, and
+  \leansrc{RH/Tensor/Planar/PatchCrossing.lean}{50}{\nolinkurl{Term.contract}}
+  is the sum \eqref{eq:side-table}.  The condition
+  \leansrc{RH/Tensor/Planar/PatchUncross.lean}{26}{\nolinkurl{EntryBits}}
+  with bound \(2^0\) restricts the entries to \(\{0,1,-1\}\).
+  \leansrc{RH/Tensor/Planar/PatchStraighten.lean}{104}{\nolinkurl{Almost}},
+  built from
+  \leansrc{RH/Tensor/Planar/PatchStraighten.lean}{24}{\nolinkurl{Above}}
+  and
+  \leansrc{RH/Tensor/Planar/PatchStraighten.lean}{23}{\nolinkurl{Below}},
+  is agreement to a given precision, and
+  \leansrc{RH/Tensor/Planar/PatchStraighten.lean}{172}{\nolinkurl{Layer}}
+  is \(\St_{D,R}(k)\), defined for every \(k\) with the bound
+  \(2^{2\lfloor k/D\rfloor}\) on the number of terms.
+  \leansrc{RH/Tensor/Diagonal/Near.lean}{19}{\nolinkurl{Near}},
+  \leansrc{RH/Tensor/Diagonal/Near.lean}{62}{\nolinkurl{Near.trans}}
+  and
+  \leansrc{RH/Tensor/Diagonal/Near.lean}{100}{\nolinkurl{Near.diag}}
+  are \(\simeq_{\epsilon}\), its transitivity
+  (Problem~\ref{pr:near}) and the statement that
+  \(y\simeq_{\epsilon} y'\) and \(y=1+y'\) imply \(\epsilon\ge1\),
+  which gives Lemma~\ref{lem:parity}.  The private theorem
+  \leansrc{RH/Prices/Height/Inputs.lean}{32}{\nolinkurl{noCrossing}}
+  derives a contradiction, for a positive stride and any start, from
+  \leansrc{RH/Tensor/Planar/PatchStraighten.lean}{172}{\nolinkurl{Layer}} at the lengths \(D\sigma a\) for all \(a\) at
+  least the start on the list
+  \leansrc{RH/Prices/Height/Inputs.lean}{27}{\nolinkurl{trialBlocks}};
+  this gives Theorem~\ref{thm:obstruction}, in the form with a finite
+  list, with \(D,R\) the integers
+  \leansrc{RH/Prices/Height/Inputs.lean}{47}{\nolinkurl{inputD}},
+  \leansrc{RH/Prices/Height/Inputs.lean}{48}{\nolinkurl{inputR}}.
+  The public statement
+  \leansrc{RH/Prices/Height/Inputs.lean}{52}{\nolinkurl{inputFailures}}
+  is about a different assertion,
+  \leansrc{RH/Tensor/Comparison/Square.lean}{53}{\nolinkurl{Test}},
+  about integer linear forms that vanish on the terms.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall side tables (Definition~\ref{def:side-table}), the assertion
+\(\St_{D,R}(n)\) (Definition~\ref{def:layer}),
+Theorem~\ref{thm:obstruction} and Lemma~\ref{lem:parity}.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-statement}
+  \emph{Reconstruct.}  State Theorem~\ref{thm:obstruction} with all
+  its quantifiers, including those inside \(\St_{D,R}(n)\): which
+  objects are chosen before \(x\), and which may depend on \(x\)?
+  You may look up Definition~\ref{def:side-table}.
+\end{problem}
+
+\begin{problem}\label{pr:back-stride}
+  \emph{Why this way?}  Suppose the conclusion of
+  Theorem~\ref{thm:obstruction} were known for \((D,R)\) with stride
+  \(\sigma=1\) only.  Where does the argument of
+  Problem~\ref{pr:monotone}(b) for \((2D,R)\) fail?
+\end{problem}
+
+\begin{problem}\label{pr:back-half-tolerance}
+  \emph{Extreme case.}  Replace \(\simeq_{1/4}\) by \(\simeq_{1/2}\)
+  in both hypotheses of Lemma~\ref{lem:parity}.  Give real numbers
+  \(F,A,B\) with \(F\simeq_{1/2}A\), \(A\simeq_{1/2}B\) and
+  \(F=1+B\).  Which inequality in the proof of the lemma fails?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:statement}}
+\begin{description}
+\item[\ref{pr:empty-word}] For \(u=v=0\) each of the four sums in
+  \eqref{eq:side-table} has one term.
+\item[\ref{pr:one-bit}] Carry out the sum over \(i\) separately from
+  the sum over \(j\).  For (b), exchange the roles of the two widths
+  in Example~\ref{eg:sides}.
+\item[\ref{pr:size}] Count the terms of \eqref{eq:side-table}; each
+  has absolute value at most \(1\).
+\item[\ref{pr:coordinate}] Sum over the common value \(y\) of
+  \(x_0,x_2\) and the common value \(y'\) of \(x_1,x_3\), and apply
+  Problem~\ref{pr:empty-word} to each pair \((y,y')\).
+\item[\ref{pr:monotone}] For (a), compare \(2^z\Z\) with
+  \(2^{z'}\Z\) and \(2^{-z}\) with \(2^{-z'}\); an assertion that
+  implies a false one is false.  For (b), write \(D'=Dm\), compare
+  the two bounds on the number of terms at one length, and apply the
+  hypothesis with the stride \(m\sigma\).
+\end{description}
+
+\subsection*{\S\ref{sec:rank}}
+\begin{description}
+\item[\ref{pr:ranks}] Write each flattening of \(X_1\) as a
+  \(4\times4\) matrix of zeros and ones.  For the side table use
+  Problem~\ref{pr:one-bit}(a).
+\item[\ref{pr:rank-count}] For fixed \((\alpha,\beta)\) the sum over
+  \(i,j\) in \eqref{eq:side-table} is a product of a function of
+  \((x_0,x_1)\) and a function of \((x_2,x_3)\).  For (b), compare
+  ranks in both flattenings and use \(\min(u,v)\le n/2\).
+\item[\ref{pr:modulo}] The second row is \(q\) times the first.
+\item[\ref{pr:product}] For (a), write \(M_q=I_2+E_q\) and expand the
+  product; the entries of \(E_8\) are \(0,8,8+\tfrac18,64\).  For
+  (b), expand \((8+\tfrac18)^2\).
+\end{description}
+
+\subsection*{\S\ref{sec:error}}
+\begin{description}
+\item[\ref{pr:precision}] Write \(y_i=2^zm_i+\rho_i\) and treat the
+  two sums separately.
+\item[\ref{pr:scaling}] Multiply \(2^zm+\rho\) by \(2^e\) and treat
+  \(e\ge0\) and \(e<0\) separately.  For (b), the distance from
+  \(4+\tfrac1{16}\) to the nearest multiple of \(8\) is
+  \(4-\tfrac1{16}\).
+\item[\ref{pr:near}] Add the even integers and add the bounds.
+\item[\ref{pr:parity}] Apply Problem~\ref{pr:near} to \(F,A,B\) and
+  consider the parity of \(1-2m\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-statement}] Order the choices: the two integers,
+  then stride and start, then the failing length, then the terms.
+\item[\ref{pr:back-stride}] List the lengths at which the hypothesis
+  gives a failure, and the lengths that are multiples of \(2D\).
+\item[\ref{pr:back-half-tolerance}] Take \(B=0\) and place \(A\)
+  halfway.
+\end{description}
+
+\begin{thebibliography}{Z}
+\bibitem[Z]{Z} S. Zhuang, \emph{An elementary bound for weighted prime sums in the tensor proof of the Riemann hypothesis}, 2026, \url{https://github.com/suquark/understanding-rh}, commit \texttt{f35fdb9}.
+\end{thebibliography}
+
+\end{document}

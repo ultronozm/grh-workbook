@@ -1,0 +1,513 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+% Adapted into exercises from Siyuan Zhuang, An elementary bound for
+% weighted prime sums in the tensor proof of the Riemann hypothesis
+% (https://github.com/suquark/understanding-rh), under CC BY 4.0
+% (https://creativecommons.org/licenses/by/4.0/).
+%
+% Pinpoints in [Z] are those of commit f35fdb9.  Each citation carries
+% a comment "Z:LABEL FILE:LINE" with the TeX label and the line in
+% paper/source/FILE at that commit.
+\externaldocument[zo1-]{20270121T010000--theorem-o-no-short-signed-approximation-of-the-diagonal__workbook}
+\externaldocument[zo2-]{20270121T020000--networks-and-two-chords-that-cross__workbook}
+\externaldocument[zo3-]{20270121T030000--the-weight-of-the-chords__workbook}
+\externaldocument[zo5-]{20270121T050000--noncrossing-chords-give-a-tree__workbook}
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270121T040000\endcsname
+  \chapnumber{20270121T040000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/suquark/understanding-rh/blob/f35fdb9/#1\#L#2}{#3}}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Ec}{\mathcal{E}}
+\newcommand{\Lc}{\mathcal{L}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\St}{\mathrm{S}}
+\newcommand{\nd}{\mathfrak{n}}
+\newcommand{\lf}{\mathfrak{l}}
+\newcommand{\Dsq}{D_{\square}}
+\newcommand{\Rsq}{R_{\square}}
+\setlength{\emergencystretch}{2em}
+
+\title{Precision along a branch}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Chapter~\ref{zo1-chap}: the sets \(\Ec(z)\), agreement to precision
+\(z\), Problem~\ref{zo1-pr:precision} (if \(y_1,\dots,y_m\in\Ec(z)\)
+and \(c_1,\dots,c_m\in\Z\), then
+\(\sum_ic_iy_i\in2^z\Z+[-C2^{-z},C2^{-z}]\) with
+\(C=\sum_i\lvert c_i\rvert\)) and Problem~\ref{zo1-pr:scaling}(a)
+(\(2^e\Ec(z)=2^{z+e}\Z+[-2^{e-z},2^{e-z}]\)), and the assertion
+\(\St_{D,R}(n)\) (Definition~\ref{zo1-def:layer}).
+Chapter~\ref{zo2-chap}: systems on the points \(0,\dots,N_0-1\) and
+their functions (Definition~\ref{zo2-def:system}), the system of a
+network with a placement, and Proposition~\ref{zo2-prop:crossing}.
+Chapter~\ref{zo3-chap}: large chords, replacement trees
+(Definition~\ref{zo3-def:tree}) and
+Proposition~\ref{zo3-prop:depth}.  Throughout, \(K\ge1\) and
+\(\sigma\ge1\) are integers,
+\[
+  N_0=4K,\qquad F_0=N_0^2+2,\qquad\gamma=4N_0^3,\qquad
+  d_0=\gamma F_0+1,\qquad\Dsq=2\gamma+2
+\]
+as in Chapter~\ref{zo3-chap}, \(w\) is an integer with
+\(w\ge F_0\Dsq\sigma\), and
+\[
+  a(w)=\Bigl\lfloor\frac{w}{F_0\Dsq\sigma}\Bigr\rfloor,\qquad
+  k=\Dsq\sigma\,a(w),\qquad\text{so that}\quad F_0k\le w<2F_0k
+\]
+(Problem~\ref{zo3-pr:block}).  This chapter adds an integer
+\(H_*\ge1\), subject to no other condition, and the integer
+\[
+  \Rsq:=2F_0\,(2K+2H_*+1+4d_0).
+\]
+We write \(\St(k)\) for \(\St_{\Dsq,\Rsq}(k)\).
+
+One replacement of two large chords that cross
+(Proposition~\ref{zo2-prop:crossing}) uses \(\St(k)\) once.  The
+function of a system then differs from the sum of the functions of its
+children, each multiplied by the power \(2^f\) of its term, by a
+multiple of \(2^{\Rsq k}\) plus a number of absolute value at most
+\(2^{-\Rsq k}\) times the number of choices.
+A replacement tree repeats this along each branch, so that a child of
+a child is multiplied by two such powers, and
+Definition~\ref{zo1-def:layer} places no bound on the exponents \(f\).
+Does the sum over the leaves, each multiplied by all the powers of
+two on its branch, agree with the table of the network to a precision
+that does not depend on the exponents \(f\)?
+Proposition~\ref{prop:precision} says that it agrees to precision
+\(H_*w\), once the leaves below every node at which the sum of the
+exponents is too large or too small are omitted, and that the assertion
+\(\St(k)\) at the one length \(k\) suffices at every depth.
+Chapter~\ref{zo5-chap} applies the proposition to approximate the
+table by tables of networks on trees
+(Proposition~\ref{zo5-prop:preliminary}).
+
+\section{The statement}\label{sec:claim}
+
+This section fixes a replacement tree, defines the path exponent of a
+node and the pruned nodes, and states the result of the chapter.
+
+Fix a network of width \(w\) with at most \(K\) vertices and
+\(s\ge1\) open ports, with table \(\Phi\), and a placement of its
+vertices; let \(\mathcal{Z}\) be the system of the network with this
+placement (Section~\ref{zo2-sec:circle}).  A child of a system has
+the same sets of arguments \(A_p\) as the system, so all the systems
+at the nodes of the replacement tree fixed below have the same set
+\(A=\prod_pA_p\).  We call its elements \(x=(x_p)_p\)
+\emph{arguments}.  For \(p<s\), \(x_p\) is the pair at the open port
+\(\eta_p\).  By Problem~\ref{zo2-pr:tests} the function of
+\(\mathcal{Z}\) at \(x\) is \(\Phi(x_0,\dots,x_{s-1})\), and
+\((x_0,\dots,x_{s-1})\) runs over the message range.
+
+Assume \(\St(k)\).  Fix integers \(f_1,\dots,f_r\) and side tables
+\(Q_1,\dots,Q_r\) of length \(k\), with \(1\le r\le2^{2k/\Dsq}\), such
+that
+\begin{equation}\label{eq:terms}
+  X_k(y)-\sum_{\tau=1}^r2^{f_{\tau}}Q_{\tau}(y)\in\Ec(\Rsq k)
+  \qquad\text{for every }y\in(\bits^k)^4,
+\end{equation}
+and for each \(\tau\) widths and tables of which \(Q_{\tau}\) is the
+side table, and fix a replacement tree of \(\mathcal{Z}\) for these terms
+(Definition~\ref{zo3-def:tree}); one exists by
+Proposition~\ref{zo3-prop:depth}.  For a node \(\nd\) of the tree we
+denote by \(C_{\nd}\) the set of choices of the system at \(\nd\) and
+by \(Z_{\nd}\colon A\to\Z\) its function.  A node that is not a leaf
+has \(r\) children \(\nd_1,\dots,\nd_r\), where \(\nd_{\tau}\) carries
+the child for \(Q_{\tau}\).  We use the following properties of a node
+\(\nd\) of depth \(j\), from Proposition~\ref{zo3-prop:depth}(a),(b),
+\eqref{zo2-eq:system} and Proposition~\ref{zo2-prop:crossing}(c).
+\begin{enumerate}
+\item[(N1)] \(j<d_0-1\).
+\item[(N2)] \(\lvert C_{\nd}\rvert\le2^{(K+j)w}\), and
+  \(\lvert Z_{\nd}(x)\rvert\le\lvert C_{\nd}\rvert\) for every argument
+  \(x\).
+\item[(N3)] If \(\nd\) is not a leaf, then for every argument \(x\),
+  \[
+    Z_{\nd}(x)-\sum_{\tau=1}^r2^{f_{\tau}}Z_{\nd_{\tau}}(x)\in
+    2^{\Rsq k}\,\Z+\bigl[-2^{-\Rsq k}\lvert C_{\nd}\rvert,\,
+    2^{-\Rsq k}\lvert C_{\nd}\rvert\bigr].
+  \]
+\end{enumerate}
+By Proposition~\ref{zo3-prop:depth}(c) the tree has at most
+\(2^{2kd_0/\Dsq}\) leaves.
+
+\begin{definition}\label{def:path-exponent}
+  The \emph{path exponent} \(e_{\nd}\in\Z\) of a node \(\nd\) is
+  defined by induction on the depth: at the root \(e_{\nd}:=0\), and
+  \(e_{\nd_{\tau}}:=e_{\nd}+f_{\tau}\) for each child \(\nd_{\tau}\) of a
+  node \(\nd\).
+\end{definition}
+
+Thus \(2^{e_{\nd}}\) is the product of the powers of two of the terms
+that formed \(\nd\) and its ancestors.
+
+\begin{definition}\label{def:pruned}
+  Let \(\nd\) be a node of depth \(j\).  The \emph{window} at depth
+  \(j\) is the set of integers \(e\) with
+  \[
+    -(K+j)w-(H_*+j)w<e<(H_*+j)w.
+  \]
+  The node \(\nd\) is \emph{pruned} if \(e_{\nd}\) is not in the window
+  at depth \(j\).  A leaf \(\lf\) that is \(\nd\) or a descendant of
+  \(\nd\) \emph{survives below} \(\nd\) if no node on the path from
+  \(\nd\) to \(\lf\), both ends included, is pruned.  We denote by
+  \(\Lc(\nd)\) the set of leaves that survive below \(\nd\).  A
+  \emph{surviving leaf} is a leaf that survives below the root.
+\end{definition}
+
+\begin{example}\label{eg:path}
+  Let \(K=1\), \(\sigma=1\) and \(H_*=1\), so that \(F_0=18\),
+  \(\Dsq=514\) and the least width allowed is
+  \(w=F_0\Dsq\sigma=9252\).  The window at depth \(j\) is
+  \(-18504(j+1)<e<9252(j+1)\).  Suppose that \(r=2\), \(f_1=-30000\)
+  and \(f_2=20000\), and that the root \(\nd\) and its child \(\nd_1\)
+  are not leaves.  The root has \(e=0\) and is not pruned.  The child
+  \(\nd_1\) has \(e=-30000>-37008\) and is not pruned; the child
+  \(\nd_2\) has \(e=20000\ge18504\) and is pruned.
+  The first child of \(\nd_1\) has depth \(2\) and
+  \(e=-60000\le-55512\): it is pruned.  The second child of \(\nd_1\)
+  has \(e=-10000\) and is not pruned.  Hence no leaf below \(\nd_2\)
+  or below the first child of \(\nd_1\) is a surviving leaf.
+\end{example}
+
+\begin{problem}\label{pr:survive}
+  Let \(\nd\) be a node.  Show that \(\Lc(\nd)\) is empty if \(\nd\) is
+  pruned, that \(\Lc(\nd)=\{\nd\}\) if \(\nd\) is a leaf that is not
+  pruned, and that otherwise \(\Lc(\nd)\) is the disjoint union of the
+  sets \(\Lc(\nd_{\tau})\), \(1\le\tau\le r\).
+\end{problem}
+
+Sections~\ref{sec:ranges}--\ref{sec:constant} prove the following
+statement, which is in the paragraph ``Precision at successive
+depths'' of the proof of \cite[\S4.2, Lemma~13]{Z}. % Z:lem:patch gap-patch.tex:197--252
+The precision that it asserts at a node grows by \(w\) with each
+step down the tree, because the errors of up to \(2^{2k/\Dsq}\)
+children are added (Problem~\ref{pr:children}).
+
+\begin{proposition}\label{prop:precision}
+  Assume \(\St(k)\), and let the terms, the replacement tree and the
+  notation be as above.  Let \(\nd\) be a node of depth \(j\).  Then
+  for every argument \(x\),
+  \begin{equation}\label{eq:precision}
+    2^{e_{\nd}}Z_{\nd}(x)-\sum_{\lf\in\Lc(\nd)}2^{e_{\lf}}Z_{\lf}(x)
+    \in\Ec\bigl((H_*+j)w\bigr).
+  \end{equation}
+  In particular the table \(\Phi\) of the network satisfies
+  \[
+    \Phi(x_0,\dots,x_{s-1})-\sum_{\lf}2^{e_{\lf}}Z_{\lf}(x)\in\Ec(H_*w)
+    \qquad\text{for every argument }x,
+  \]
+  where \(\lf\) runs over the surviving leaves.
+\end{proposition}
+
+\section{Two ranges of exponents}\label{sec:ranges}
+
+Why may the leaves below a pruned node be omitted?  This section proves
+\eqref{eq:precision} for pruned nodes, for which \(\Lc(\nd)\) is empty
+and the sum in \eqref{eq:precision} is \(0\).  The two cases are the
+outer columns of the following table (after \cite[Figure~10]{Z}), in
+which \(\nd\) has depth \(j\), \(e=e_{\nd}\), \(Z=Z_{\nd}(x)\) and
+\(z:=(H_*+j)w\).
+% Z:fig:exponentrange gap-patch.tex:203 (printed Figure 10)
+\[
+  \begin{array}{c|c|c}
+    e\le-(K+j)w-z&-(K+j)w-z<e<z&e\ge z\\\hline
+    \lvert2^eZ\rvert\le2^{-z}&\text{the window}&2^eZ\in2^z\,\Z\\
+    \text{pruned}&\text{a leaf, or replaced by its children}
+                               &\text{pruned}
+  \end{array}
+\]
+
+\begin{problem}\label{pr:high}
+  Let \(\nd\) be a node of depth \(j\) with \(e_{\nd}\ge(H_*+j)w\).
+  Show that \(2^{e_{\nd}}Z_{\nd}(x)\in2^{(H_*+j)w}\Z\) for every
+  argument \(x\), and deduce \eqref{eq:precision} for \(\nd\).
+\end{problem}
+
+\begin{problem}\label{pr:low}
+  Let \(\nd\) be a node of depth \(j\) with
+  \(e_{\nd}\le-(K+j)w-(H_*+j)w\).  Show that
+  \(\lvert2^{e_{\nd}}Z_{\nd}(x)\rvert\le2^{-(H_*+j)w}\) for every
+  argument \(x\), and deduce \eqref{eq:precision} for \(\nd\).
+\end{problem}
+
+\begin{problem}\label{pr:window}
+  In this problem only, take \(K=1\), \(j=0\), \(H_*=2\) and \(w=4\),
+  and let \(Z\) be an integer with \(\lvert Z\rvert\le16\); the
+  condition \(w\ge F_0\Dsq\sigma\) is not used here.  The precision
+  \((H_*+j)w\) is \(8\).
+  \begin{enumerate}
+  \item[(a)] Show that the window consists of the \(19\) integers
+    \(-11,\dots,7\).
+  \item[(b)] Show that \(2^{-11}\cdot16\) and \(2^7\cdot1\) are not
+    in \(\Ec(8)\), so that the conclusions of
+    Problems~\ref{pr:high} and~\ref{pr:low} can fail for \(e=7\) and
+    for \(e=-11\).
+  \end{enumerate}
+\end{problem}
+
+\section{One replacement}\label{sec:one}
+
+By how much does \(2^{e_{\nd}}Z_{\nd}(x)\) differ from the sum of the
+\(2^{e_{\nd_{\tau}}}Z_{\nd_{\tau}}(x)\) over the children of \(\nd\)?
+This section bounds the two kinds of error and
+gives a lower bound for \(\Rsq k\) under which the difference lies in
+\(\Ec((H_*+j)w+1)\), one bit more than \eqref{eq:precision} asks.
+
+\begin{problem}\label{pr:crossing-error}
+  Let \(\nd\) be a node of depth \(j\) that is not a leaf, and write
+  \(e:=e_{\nd}\).  Show that for every argument \(x\),
+  \[
+    2^{e}Z_{\nd}(x)-\sum_{\tau=1}^r2^{e+f_{\tau}}Z_{\nd_{\tau}}(x)
+    \in2^{\Rsq k+e}\,\Z
+    +\bigl[-2^{(K+j)w+e-\Rsq k},\,2^{(K+j)w+e-\Rsq k}\bigr].
+  \]
+\end{problem}
+
+The condition \eqref{eq:enough} of the next problem is that of
+\cite[\S4.2]{Z}, which bounds both errors using
+\(\lvert e\rvert<(K+j)w+(H_*+j)w\).
+% Z:lem:patch gap-patch.tex:232--237
+
+\begin{problem}\label{pr:enough}
+  Let \(j\ge0\) be an integer, let \(e\) be in the window at depth
+  \(j\), and suppose that
+  \begin{equation}\label{eq:enough}
+    \Rsq k\ge2(K+j)w+2(H_*+j)w+1.
+  \end{equation}
+  Show that
+  \[
+    2^{\Rsq k+e}\,\Z
+    +\bigl[-2^{(K+j)w+e-\Rsq k},\,2^{(K+j)w+e-\Rsq k}\bigr]
+    \subseteq\Ec\bigl((H_*+j)w+1\bigr).
+  \]
+\end{problem}
+
+\section{The children}\label{sec:children}
+
+A node has up to \(2^{2k/\Dsq}\) children, and the small errors of
+the children add up.  This section shows that their sum is at most
+\(2^{-(H_*+j)w-1}\), because the precision required of each child is
+larger by \(w\).
+
+\begin{problem}\label{pr:children}
+  Let \(\nd\) be a node of depth \(j\) that is not a leaf, and let
+  \(x\) be an argument.  Suppose that \eqref{eq:precision} holds for
+  each child, that is,
+  \[
+    \delta_{\tau}:=2^{e_{\nd_{\tau}}}Z_{\nd_{\tau}}(x)
+    -\sum_{\lf\in\Lc(\nd_{\tau})}2^{e_{\lf}}Z_{\lf}(x)
+    \in\Ec\bigl((H_*+j+1)w\bigr)\qquad(1\le\tau\le r).
+  \]
+  \begin{enumerate}
+  \item[(a)] Show that \(2k/\Dsq+1\le w\).
+  \item[(b)] Show that
+    \[
+      \sum_{\tau=1}^r\delta_{\tau}\in2^{(H_*+j)w+1}\,\Z
+      +\bigl[-2^{-(H_*+j)w-1},\,2^{-(H_*+j)w-1}\bigr].
+    \]
+  \end{enumerate}
+\end{problem}
+
+\section{The constant \texorpdfstring{\(\Rsq\)}{R}}\label{sec:constant}
+
+The right side of \eqref{eq:enough} grows with the depth \(j\), while
+\(\St(k)\) is assumed with the one constant \(\Rsq\).  This section
+checks \eqref{eq:enough} at every depth that occurs and completes the
+proof of Proposition~\ref{prop:precision}.
+
+\begin{example}\label{eg:toy}
+  Let \(K=1\), \(\sigma=1\) and \(H_*=1\).  Then \(N_0=4\),
+  \(F_0=18\), \(\gamma=256\), \(d_0=4609\), \(\Dsq=514\)
+  (Problem~\ref{zo3-pr:toy-constants}) and
+  \(\Rsq=36\cdot18441=663876\).  For \(w=9252\) we have \(a(w)=1\) and
+  \(k=514\), so that \(\Rsq k=341232264\).  The right side of
+  \eqref{eq:enough} is \((4j+4)w+1\); at the largest depth allowed by
+  (N1), \(j=d_0-2=4607\), it equals \(170532865\).
+\end{example}
+
+\begin{problem}\label{pr:R}
+  Show that \(\Rsq k>w\,(2K+2H_*+4j+1)\) for every integer \(j\) with
+  \(0\le j<d_0\), and deduce that \eqref{eq:enough} holds at the depth
+  \(j\) of every node of the replacement tree.
+\end{problem}
+
+\begin{problem}\label{pr:sharp}
+  Let \(K=1\), \(\sigma=1\) and \(H_*=1\) as in
+  Example~\ref{eg:toy}, and let \(w=18503\), the largest width with
+  \(a(w)=1\).  Show that the right side of \eqref{eq:enough} at
+  \(j=4607\) is \(341047297\), which is less than
+  \(\Rsq k=341232264\), and that \eqref{eq:enough} would fail there if
+  the factor \(2F_0\) in the definition of \(\Rsq\) were replaced by
+  \(F_0\).
+\end{problem}
+
+\begin{problem}\label{pr:step}
+  \begin{enumerate}
+  \item[(a)] Let \(\nd\) be a node of depth \(j\) that is neither a
+    leaf nor pruned.  Show that if \eqref{eq:precision} holds for
+    every child of \(\nd\), then it holds for \(\nd\).
+  \item[(b)] Prove Proposition~\ref{prop:precision}.
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:uniform}
+  The replacement tree and the systems at its nodes were fixed before
+  any argument \(x\).  Show that the path exponents, the set of pruned
+  nodes and the sets \(\Lc(\nd)\) do not depend on \(x\) either.
+  Deduce that there are leaves \(\lf_1,\dots,\lf_m\) of the
+  replacement tree, with \(m\le2^{2kd_0/\Dsq}\), such that
+  \[
+    \Phi(x_0,\dots,x_{s-1})
+    -\sum_{\mu=1}^m2^{e_{\lf_{\mu}}}Z_{\lf_{\mu}}(x)\in\Ec(H_*w)
+    \qquad\text{for every argument }x.
+  \]
+\end{problem}
+
+\begin{leanremark}
+  In the Lean files of the repository \cite{Z},
+  \leansrc{RH/Tensor/Planar/PatchStraighten.lean}{184}{\nolinkurl{Polygon.Approx}}
+  with arguments \(n,d,e\) says that \(2^e\) times the function of a
+  system agrees to precision \(n\) with a sum of at most \(2^d\) terms.
+  \leansrc{RH/Tensor/Planar/PatchStraighten.lean}{193}{\nolinkurl{Approx.zero}}
+  is the case of a pruned node,
+  \leansrc{RH/Tensor/Planar/PatchStraighten.lean}{198}{\nolinkurl{Approx.combine}}
+  is Problem~\ref{pr:children} together with the last step of
+  Problem~\ref{pr:step}(a), and
+  \leansrc{RH/Tensor/Planar/PatchStraighten.lean}{215}{\nolinkurl{Spot.approx}}
+  is the step from the children to the node: it first tests the two
+  conditions of Definition~\ref{def:pruned} and otherwise uses the
+  hypothesis \(Cw+(Cw+n+(n+1))\le\mathrm{prec}\), which is
+  \eqref{eq:enough} with \(C=K+j\), \(n=(H_*+j)w\) and
+  \(\mathrm{prec}=\Rsq k\).
+  \leansrc{RH/Tensor/Planar/PatchStraighten.lean}{282}{\nolinkurl{request}}
+  is \(\Rsq\) as a function of \(N_0,K,H_*\) and a bound for the
+  depth, which
+  \leansrc{RH/Tensor/Planar/PatchStraighten.lean}{354}{\nolinkurl{straighten}}
+  takes to be \(d_0\).  The terms of these approximations are disk
+  networks with at most \(3s\) vertices, so that the statements also
+  contain the expansion of the leaves, which is the subject of
+  Chapter~\ref{zo5-chap}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the path exponent (Definition~\ref{def:path-exponent}), pruned
+nodes and surviving leaves (Definition~\ref{def:pruned}) and
+Proposition~\ref{prop:precision}.  Attempt these problems without
+consulting the chapter.
+
+\begin{problem}\label{pr:back-precision}
+  \emph{Reconstruct.}  Outline the proof of
+  Proposition~\ref{prop:precision}: state what is proved for a node
+  of depth \(j\), treat the two kinds of pruned node and the
+  surviving leaves, and for the remaining nodes say which error has
+  precision one bit better than required and why the errors of the
+  children, taken together, do too.  The inputs are the assertion
+  \(\St(k)\) (Definition~\ref{zo1-def:layer}), the error of one
+  replacement (Proposition~\ref{zo2-prop:crossing}) and the bounds on
+  the depth and on the number of choices
+  (Proposition~\ref{zo3-prop:depth}).  You may look up the definition
+  of \(\Rsq\).
+\end{problem}
+
+\begin{problem}\label{pr:back-scaled}
+  \emph{Why this way?}  Suppose that the statement proved by
+  induction were ``\(Z_{\nd}(x)\) agrees with
+  \(\sum_{\lf\in\Lc(\nd)}2^{e_{\lf}-e_{\nd}}Z_{\lf}(x)\) to precision
+  \((H_*+j)w\)'', without the factor \(2^{e_{\nd}}\).  At which step
+  of the induction is the statement for a child \(\nd_{\tau}\)
+  multiplied by \(2^{f_{\tau}}\), and why does the result give no
+  precision that is independent of \(f_{\tau}\)?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:claim}}
+\begin{description}
+\item[\ref{pr:survive}] A path from \(\nd\) to a leaf other than
+  \(\nd\) starts with the step to one child \(\nd_{\tau}\).
+\end{description}
+
+\subsection*{\S\ref{sec:ranges}}
+\begin{description}
+\item[\ref{pr:high}] Use that \(Z_{\nd}(x)\) is an integer.
+\item[\ref{pr:low}] Use (N2).
+\item[\ref{pr:window}] For (b), find the distance from each number to
+  the nearest multiple of \(256\).
+\end{description}
+
+\subsection*{\S\ref{sec:one}}
+\begin{description}
+\item[\ref{pr:crossing-error}] Insert the bound of (N2) in (N3) and
+  multiply by \(2^e\), as in Problem~\ref{zo1-pr:scaling}(a).
+\item[\ref{pr:enough}] Use \(e>-(K+j)w-(H_*+j)w\) for the multiples
+  and \(e<(H_*+j)w\) for the interval.
+\end{description}
+
+\subsection*{\S\ref{sec:children}}
+\begin{description}
+\item[\ref{pr:children}] For (a), \(2k/\Dsq=2\sigma a(w)\) and
+  \(\sigma a(w)\le w/(F_0\Dsq)\).  For (b), apply
+  Problem~\ref{zo1-pr:precision} with all coefficients \(1\) and
+  compare \(r\,2^{-(H_*+j+1)w}\) with \(2^{-(H_*+j)w-1}\).
+\end{description}
+
+\subsection*{\S\ref{sec:constant}}
+\begin{description}
+\item[\ref{pr:R}] Use \(2F_0k>w\), \(4j<4d_0\) and \(w\ge1\).  The
+  depths that occur are given by (N1).
+\item[\ref{pr:sharp}] With \(F_0\) the product is half of
+  \(341232264\).
+\item[\ref{pr:step}] For (a), use Problem~\ref{pr:survive} to write
+  the left side of \eqref{eq:precision} as the difference of
+  Problem~\ref{pr:crossing-error} plus \(\sum_{\tau}\delta_{\tau}\), and
+  add two elements of \(2^{z+1}\Z+[-2^{-z-1},2^{-z-1}]\), where
+  \(z=(H_*+j)w\).  For (b), induct on the number of descendants of
+  \(\nd\), with the three cases of Problem~\ref{pr:survive}.
+\item[\ref{pr:uniform}] The path exponents are sums of the integers
+  \(f_{\tau}\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-precision}] Start from the nodes without children
+  and move up; at a node inside its window split the difference into
+  the error of one replacement and the errors of the children.
+\item[\ref{pr:back-scaled}] Write the node as the sum of its children
+  times \(2^{f_{\tau}}\), then look at what multiplication by
+  \(2^{f}\) does to the two parts of \(\Ec(z)\).
+\end{description}
+
+\begin{thebibliography}{Z}
+\bibitem[Z]{Z} S. Zhuang, \emph{An elementary bound for weighted prime sums in the tensor proof of the Riemann hypothesis}, 2026, \url{https://github.com/suquark/understanding-rh}, commit \texttt{f35fdb9}.
+\end{thebibliography}
+
+\end{document}

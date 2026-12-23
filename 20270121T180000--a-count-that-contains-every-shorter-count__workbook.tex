@@ -1,0 +1,807 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+% Adapted into exercises from Siyuan Zhuang, An elementary bound for
+% weighted prime sums in the tensor proof of the Riemann hypothesis
+% (https://github.com/suquark/understanding-rh), under CC BY 4.0
+% (https://creativecommons.org/licenses/by/4.0/).
+%
+% Pinpoints in [Z] are those of commit f35fdb9.  Each citation carries
+% a comment "Z:LABEL FILE:LINE" with the TeX label and the line in
+% paper/source/FILE at that commit.
+\externaldocument[zo1-]{20270121T010000--theorem-o-no-short-signed-approximation-of-the-diagonal__workbook}
+\externaldocument[zo13-]{20270121T130000--a-circuit-with-guessed-bits-is-a-panel__workbook}
+\externaldocument[zo14-]{20270121T140000--a-signed-count-on-the-cube-and-its-first-compression__workbook}
+\externaldocument[zo17-]{20270121T170000--sorting-and-prefix-sums-on-a-cube__workbook}
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270121T180000\endcsname
+  \chapnumber{20270121T180000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/suquark/understanding-rh/blob/f35fdb9/#1\#L#2}{#3}}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\St}{\mathrm{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\Ms}{\mathcal{M}}
+\newcommand{\cb}{\mathbf{c}}
+\newcommand{\ra}{\mathsf{a}}
+\newcommand{\rb}{\mathsf{b}}
+\setlength{\emergencystretch}{2em}
+
+\title{A count that contains every shorter count}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Circuits (Definition~\ref{zo13-def:circuit}); the host count of a
+local table (Definition~\ref{zo14-def:host}), row formats, their
+counts and their descriptions (Definitions~\ref{zo14-def:row}
+and~\ref{zo14-def:description}, Example~\ref{zo14-eg:rows} and
+Proposition~\ref{zo14-prop:two}); stages, sorting and prefixes on an
+array indexed by a cube (Definition~\ref{zo17-def:stage},
+Propositions~\ref{zo17-prop:sort} and~\ref{zo17-prop:prefix},
+Problems~\ref{zo17-pr:index}, \ref{zo17-pr:order-test},
+\ref{zo17-pr:runs}, \ref{zo17-pr:reads} and
+Section~\ref{zo17-sec:reads}).
+Throughout, \(T\ge1\) is an integer and
+\[
+  h:=2^T,\qquad \ell:=h^{10^6},\qquad N:=2^{\ell},\qquad
+  G:=10^{900},\quad A_0:=10^{1000},\quad c:=10^{30},
+\]
+\[
+  \Lambda:=h^{A_0},\qquad U:=h^{c},\qquad J:=h^{A_0-G/2+1}.
+\]
+The integers \(G,A_0,c\) are \emph{fixed}, and ``for \(T\ggg1\)''
+means: for every \(T\) at least a threshold that depends on the fixed
+integers only.  The letter \(i\) denotes an integer with
+\(0\le i\le N^2\).  For real numbers \(y,y'\) and \(\epsilon\ge0\) we
+write \(y\simeq_{\epsilon}y'\) if \(y-y'\in2\Z+[-\epsilon,\epsilon]\),
+as in Chapter~\ref{zo1-chap}.
+
+A local table \(f\) has a host count \(F\), a real function of an
+input \(x\) of \(N\) bits; \(F(x)\) is a sum over the \(N^2+1\) values
+of \(i\) and over all assignments of bits to cables of \(\Lambda\)
+bits each.  A row format has a count \(B\), also a real function of
+\(x\); \(B(x)\) is a sum over multisets of rows.
+Proposition~\ref{zo14-prop:two} produces, for every \(f\), under its
+hypothesis on \(\St_{D_{\square},R_{\square}}\) (which the proof of
+Theorem~\ref{zo1-thm:obstruction} refutes), a count \(B\) with
+\(F(x)\simeq_{1/2}B(x)\) for every \(x\), whose multisets have at
+most \(NJ\) rows and whose rules are
+computed by circuits of size at most \(U\).  This chapter constructs
+one local table \(f\) whose host count differs by exactly \(1\) from
+\emph{every} such count \(B\), at an input \(x\) that depends on
+\(B\) (Lemma~\ref{lem:host}).  The two statements contradict each
+other (Problem~\ref{pr:order}).  The construction rests on a
+comparison of sizes.  A multiset of \(B\) has at most \(NJ\) rows,
+that is \(J\) for each site, and a cable has \(\Lambda=Jh^{G/2-1}\)
+bits.  This suffices to write on the cables a complete check that a
+list of rows is a multiset counted by \(B\).  The check must accept
+each multiset in exactly one way (Problem~\ref{pr:two-proofs}).
+
+\section{The statement}\label{sec:statement}
+
+This section recalls host counts and counts of row formats and states
+Lemma~\ref{lem:host}.
+
+Recall Definition~\ref{zo14-def:host}.  The \emph{sites} are the
+\(N\) words \(p\in\bits^{\ell}\), which we order as integers written
+in binary.  For \(0\le d<\ell\) the site \(p^{(d)}\) differs from
+\(p\) in the bit number \(d\) only, and \(\{p,p^{(d)}\}\) is the
+\emph{cable} number \(d\) at \(p\).  A \emph{cable assignment}
+\(\cb=(\cb_p)_p\) gives to each site \(p\) a word
+\(\cb_p=(c_{p,d,s})\) of bits, indexed by \(0\le d<\ell\) and
+\(0\le s<\Lambda\), such that
+\begin{equation}\label{eq:reverse}
+  c_{p,d,s}=c_{p^{(d)},d,\Lambda-1-s}\qquad\text{for all }p,d,s.
+\end{equation}
+We call \(s\) the \emph{position} of the bit \(c_{p,d,s}\) on the
+cable number \(d\) as read at \(p\).  An \emph{input} is a family
+\(x=(x_p)_p\) of bits, one for each site.  A \emph{local table} is a
+function \(f(p,\xi,i,y)\in\{0,1,-1\}\) of a site \(p\), a bit
+\(\xi\), the integer \(i\) and a word \(y\in\bits^{\ell\Lambda}\)
+such that \(f(p,\xi,i,y)\) is the value, at the inputs formed by the
+bits of \(p\), the bit \(\xi\), the binary digits of \(i\) and the
+bits of \(y\), of a circuit without guessed bits, with ordinary gates
+only and of size at most \(h^{100A_0}\).  Its \emph{host count} is
+\begin{equation}\label{eq:host}
+  F(x):=\sum_{i=0}^{N^2}2^{-i}\sum_{\cb}\ \prod_pf(p,x_p,i,\cb_p),
+\end{equation}
+where \(\cb\) runs over the cable assignments and \(p\) over the
+sites.  For each \(i\) we call the sum over \(\cb\) in
+\eqref{eq:host} the \emph{inner sum at \(i\)}.
+
+Recall Definition~\ref{zo14-def:row}.  A \emph{row format} consists
+of a finite set of addresses, each with a \emph{limit}, an integer
+\(\lambda(\alpha)\ge0\); a finite set of \emph{rows}, each row \(r\)
+with a sign \(\omega(r)\in\{0,1,-1\}\), an exponent \(e(r)\in\Z\) and
+a finite list of pairs \((\alpha,q)\) of an address and an integer;
+for each site \(p\) and bit \(\xi\) such a list, the \emph{exterior
+  list} of \((p,\xi)\); and a nonnegative integer, the \emph{cap}.
+The \emph{amount} of a list at \(\alpha\) is the sum of the integers
+\(q\) of its pairs \((\alpha,q)\).  A multiset \(\Ms\) of rows is
+\emph{valid at} an input \(x\) if the following conditions hold,
+where sums and products over \(r\in\Ms\) take each row with its
+multiplicity:
+\begin{enumerate}
+\item[(V1)] its size \(\lvert\Ms\rvert\) is at most the cap;
+\item[(V2)] \(-N^2\le\sum_{r\in\Ms}e(r)\le0\);
+\item[(V3)] for every address \(\alpha\), the sum of the amounts at
+  \(\alpha\) of the lists of the rows \(r\in\Ms\) and of the exterior
+  lists of the pairs \((p,x_p)\), for all sites \(p\), is at most
+  \(\lambda(\alpha)\).
+\end{enumerate}
+The \emph{count} of the format is
+\begin{equation}\label{eq:count}
+  B(x):=\sum_{\Ms\text{ valid at }x}
+  2^{\sum_{r\in\Ms}e(r)}\prod_{r\in\Ms}\omega(r).
+\end{equation}
+By Definition~\ref{zo14-def:description} the format has a
+\emph{description with bound \(U\) and lookups of \(h^{20000}\) bits}
+if the rows, the addresses, the lists, the exponents, the limits and
+the cap are binary words of fixed lengths at most \(U\), and three
+circuits without guessed bits, each of size at most \(U\) and with
+gates of arity at most \(h^{20000}\), compute: from a word of the
+length of a row, whether it is a row and, if it is, its sign, its
+exponent and its list (the \emph{row circuit}); from a site and a
+bit, the exterior list (the \emph{exterior circuit}); from an
+address, its limit (the \emph{limit circuit}).  We call a row format
+with cap at most \(NJ\) and such a description a \emph{short format}.
+
+The following lemma is \cite[\S4.6, Lemma~18]{Z}. % Z:lem:host gap-diagonal.tex:6, eq:diag gap-diagonal.tex:11 (printed (31))
+
+\begin{lemma}\label{lem:host}
+  For \(T\ggg1\) there is a local table \(f\), with host count \(F\),
+  such that for every short format, with count \(B\), there is an
+  input \(x\) with
+  \begin{equation}\label{eq:diag}
+    F(x)=1+B(x).
+  \end{equation}
+\end{lemma}
+
+The local table depends on \(T\) only.  The input \(x\) depends on
+the format: its bits are those of a description of the format
+(Definition~\ref{def:stored}).
+
+\begin{problem}\label{pr:order}
+  Let \(f\) and \(F\) be as in Lemma~\ref{lem:host} and let
+  \(0\le\epsilon<1\).  Show that no short format has a count \(B\)
+  with \(F(x)\simeq_{\epsilon}B(x)\) for every input \(x\).
+\end{problem}
+
+The local table that proves the lemma is defined in two cases,
+according to one bit of the cables, the \emph{switch}.  The cable assignments with the
+switch on contribute to the inner sum at \(i\) the sum of
+\(\prod_{r\in\Ms}\omega(r)\) over the multisets \(\Ms\) valid at \(x\)
+with \(\sum_{r\in\Ms}e(r)=-i\).  Those with the switch off
+contribute \(1\) for \(i=0\) and \(0\) for \(i>0\).
+Problem~\ref{pr:nine-fourths} adds the two contributions for the
+format of Example~\ref{zo14-eg:rows}, which has cap \(2\), one
+address \(\alpha\) with \(\lambda(\alpha)=4\), and two rows \(\ra\)
+and \(\rb\).  Its multisets of size at most \(2\), written as lists
+of rows, are as follows (after \cite[Figure~14]{Z}); the sum in (V3)
+includes the amount \(1\) of the exterior lists.
+% Z:ex:rows gap-diagonal.tex:16 (printed Example 19); fig:countcheck gap-diagonal.tex:29 (printed Figure 14)
+\[
+  \begin{array}{l|cccccc}
+    \Ms&(\,)&(\ra)&(\rb)&(\ra,\ra)&(\ra,\rb)&(\rb,\rb)\\\hline
+    \text{the sum in (V3)}&1&3&2&5&4&3\\
+    \sum_{r\in\Ms}e(r)&0&0&-1&0&-1&-2\\
+    \prod_{r\in\Ms}\omega(r)&1&1&-1&1&-1&1
+  \end{array}
+\]
+All but \((\ra,\ra)\) are valid, and
+\(B(x)=1+1-\tfrac12-\tfrac12+\tfrac14=\tfrac54\)
+(Problem~\ref{zo14-pr:rows}).
+
+\begin{problem}\label{pr:nine-fourths}
+  For the format just recalled, suppose that the inner sum at each
+  \(i\) is the sum of the two contributions just described.  Show
+  that the inner sums at \(i=0,1,2\) are \(3,-2,1\), that the inner
+  sum at every \(i>2\) is \(0\), and that
+  \(F(x)=\tfrac94=1+B(x)\).
+\end{problem}
+
+\section{The input stores the rules}\label{sec:stored}
+
+The local table of Lemma~\ref{lem:host} cannot contain the circuits
+of the format, which is chosen later.  This section writes the
+description of a short format as a word of fewer than \(N\) bits, so
+that it can be the input.
+
+\begin{definition}\label{def:stored}
+  % Z:sec:diagonal gap-diagonal.tex:71--80 (head "Storing the rule in the input")
+  We fix the following way of writing the description of a short
+  format as a binary word.  A circuit is written as \(U\)
+  \emph{instructions}, one for each gate in the order of the gates,
+  with blank instructions after the last gate.  After the instructions
+  comes the list of the numbers of the output signals of the circuit
+  (Definition~\ref{zo14-def:description}(2)), of a length that
+  depends only on \(T\).  We call the signals in the list of a gate
+  its \emph{operands}, and a gate that is not ordinary a \emph{table
+    gate}.  The instruction of an ordinary gate consists of its arity,
+  its table and the numbers of its operands.  The instruction of a
+  table gate consists of its arity, which is at most \(h^{20000}\),
+  and the numbers of its operands; the values of its table are
+  written separately, in an \emph{array} of
+  \(2^{h^{20000}}\) bits, in which the bit number \(y\) is the value
+  of the gate on the word of operands whose padding by zeros to
+  \(h^{20000}\) bits is the binary expansion of \(y\).  The word
+  consists of the lengths of Definition~\ref{zo14-def:description}(1)
+  (of the rows, of the addresses, of the lists and of the signed
+  binary notation, and the numbers of binary digits of the limits
+  and of the cap), the cap, the instructions of the three circuits
+  and their arrays.  The place of each of these in the word depends
+  only on \(T\).  The \emph{stored description} of the format is this
+  word, and the \emph{storing input} of the format is the input \(x\)
+  such that \(x_p\) is the bit number \(p\) of the stored description
+  when \(p\), read as an integer written in binary, is less than its
+  length, and \(x_p=0\) otherwise.
+\end{definition}
+
+An instruction takes at most \(U^2\) bits, and there are \(3U\)
+instructions and at most \(3U\) arrays, so that the stored
+description has at most \(U^{10}2^{h^{20000}}\) bits
+\cite[\S4.6, proof of Lemma~18]{Z}. % Z:sec:diagonal gap-diagonal.tex:74--79
+At the storing input the bit \(x_p\) has two roles: it is a bit of
+the stored description, and it is the bit \(\xi=x_p\) of the pair
+\((p,\xi)\) whose exterior list is summed in condition (V3).
+
+\begin{problem}\label{pr:fits}
+  Show that \(10cT+h^{20000}<h^{10^6}\) for every \(T\ge1\), and
+  deduce that the stored description of every short format has fewer
+  than \(N\) bits, so that its storing input contains every bit of it.
+\end{problem}
+
+\section{Requests}\label{sec:requests}
+
+The local table at a site \(p\) has the single bit \(x_p\) of the
+input as an argument.  To evaluate a circuit of the stored
+description it needs bits of \(x\) at other sites.  This section has
+a site guess those bits, and shows that exactly one list of guesses
+agrees with the input (Problem~\ref{pr:requests}).
+
+As in Section~\ref{zo17-sec:reads}, a \emph{request} is a pair
+\((p',b)\) of a site \(p'\), its \emph{address}, and a bit \(b\),
+which we call its \emph{answer}.  It is \emph{true at \(x\)} if
+\(b=x_{p'}\).  We identify a site with the integer that it represents in
+binary, so that the bit number \(n\) of the stored description has
+the address \(n\).
+
+\begin{definition}\label{def:transcript}
+  % Z:sec:diagonal gap-diagonal.tex:82--86
+  Fix one of the three places for a circuit in the stored description,
+  and a word \(y\) of at most \(U\) bits, whose bits are the input
+  wires.  A \emph{transcript} of this circuit on \(y\) is a list of
+  requests \((p_1,b_1),\dots,(p_n,b_n)\) such that, for each \(k\),
+  the address \(p_k\) is determined by \(y\) and \(b_1,\dots,b_{k-1}\)
+  according to the following rule, and such that the list contains
+  every request that the rule prescribes.
+  \begin{enumerate}
+  \item[(a)] The first addresses are those of the bits of the \(U\)
+    instructions of the circuit and of its list of output signals,
+    in increasing order.
+  \item[(b)] The answers to (a) are read as instructions.  The gates
+    are then taken in their order.  The value of an ordinary gate
+    is computed from the values of its operands.  For a table gate
+    there is one request: its address is that of the bit, in the
+    array of the gate, that is indexed by the word of the values of
+    its operands, and its answer is taken as the value of the gate.
+  \end{enumerate}
+  The \emph{output} of the transcript is the word of the values of
+  the output signals.  If the answers to (a) are not the instructions
+  of a circuit in which every operand is an input wire or an earlier
+  gate, the list ends after (a) and has no output.
+\end{definition}
+
+\begin{example}\label{eg:adaptive}
+  Suppose that the instructions describe two table gates with one
+  operand each: the operand of the first gate is the input bit \(y\),
+  and the operand of the second is the first gate, and the second
+  gate is the only output signal.  Let \(o_1,o_2\) be the addresses
+  of the bits number \(0\) of their arrays.  After the requests of
+  (a), a transcript on \(y\) has two requests,
+  \[
+    (o_1+y,\,b_1),\qquad(o_2+b_1,\,b_2),
+  \]
+  and its output is \(b_2\).  The address of the second request
+  depends on the answer to the first.  Both requests are true at
+  \(x\) if and only if \(b_1=x_{o_1+y}\) and \(b_2=x_{o_2+b_1}\).
+\end{example}
+
+\begin{problem}\label{pr:requests}
+  Fix one of the three circuits and a word \(y\).
+  \begin{enumerate}
+  \item[(a)] Show that for every input \(x\) there is exactly one
+    transcript on \(y\) all of whose requests are true at \(x\).
+  \item[(b)] Let \(x\) be the storing input of a short format.  Show
+    that the transcript of (a) has an output, and that it is the
+    output on \(y\) of the corresponding circuit of the format.
+  \end{enumerate}
+\end{problem}
+
+\section{The history}\label{sec:history}
+
+This section defines the local table \(f\) of Lemma~\ref{lem:host}.
+With the switch on, the cables at a site \(p\) carry a word, the
+history at \(p\), that records a list of rows held at \(p\), the
+evaluation of their data by transcripts, and every intermediate
+step of the tests of (V1)--(V3); the local table checks that each
+step follows from the preceding one.
+
+\emph{Three arrays.}  We use arrays of length \(2^{\beta}\) with
+\(\beta\ge\ell\), as in Chapter~\ref{zo17-chap}: the \(\ell\) highest
+bits of an index are its site, and the \(2^{\beta-\ell}\) indices
+with site \(p\) are the \emph{slots of \(p\)}.  The indices are
+ordered as integers, that is, by site and then within the site.  Two
+indices that differ in one bit are slots of one site or of two sites
+joined by a cable (Problem~\ref{zo17-pr:index}).  There are three
+arrays.  The \emph{row array} has \(J\) slots at each site.  Its
+entries are words of at most \(U\) bits, ordered as integers written
+in binary, and the \emph{blank}, which is greater than every such
+word.  A nonblank entry also has an exponent, assigned with the
+initial data below; the order ignores it.  The \emph{amount array} has
+\(JU^{30}\) slots at each site; its entries are triples
+\((\alpha,q,\lambda)\) of an address, an integer and a limit, and
+blanks.  The \emph{request array} has \(JU^{30}\) slots at each site;
+its entries are requests, for each site \(p\) the distinguished
+record \((p,x_p,\star)\) of Section~\ref{zo17-sec:reads}, and
+blanks.
+
+\begin{problem}\label{pr:one-list}
+  Show that every multiset of at most \(NJ\) words of the length of
+  the rows is the multiset of the nonblank entries of exactly one row
+  array that is nondecreasing.  For a row array with two sites and
+  two slots at each site, write the arrays for the multisets
+  \((\ra,\rb)\) and \((\rb,\rb)\), where \(\ra<\rb\).
+\end{problem}
+
+\emph{Initial data.}  The \emph{initial data} at a site \(p\), for a
+bit \(\xi\), consist of the entries of the \(J\) row slots of \(p\)
+and of the following transcripts: one \emph{reading the lengths and
+  the cap}, which is the list of the requests at the addresses of
+these parts of the stored description, in increasing order; for each
+nonblank row slot, one of the row circuit on its word; one of the
+exterior circuit on \((p,\xi)\); and one of the limit circuit on
+\(\alpha\) for each pair \((\alpha,q)\) in the lists output by these
+transcripts of the row circuit and of the exterior circuit.  The
+initial data determine the initial entries of the slots of \(p\):
+a nonblank row slot holds its word with the exponent output by the
+transcript of the row circuit on this word; the amount slots hold
+the triples \((\alpha,q,\lambda)\) so obtained, with \(\lambda\) the
+output of the transcript of the limit circuit on \(\alpha\), and
+the request slots hold all requests of all
+transcripts at \(p\) and the distinguished record \((p,\xi,\star)\).
+Every slot and every part of a slot that is not used holds a blank.
+We fix, depending only on \(T\): the order in which these triples and
+requests fill the slots of \(p\), namely the order of the transcripts
+in the list above and, within a transcript, the order of its requests;
+and for each part of the initial data a place of fixed length in a
+word of \(JU^{50}\) bits.  Every bit of a place that is not used is
+\(0\).
+
+\emph{The schedule.}  The \emph{schedule} is a list of stages
+(Definition~\ref{zo17-def:stage}) on the three arrays that depends
+only on \(T\).  Each stage acts on one of the three arrays and
+leaves the entries of the other two unchanged.  A stage in bit
+\(d\) replaces the entry at each index by a function, prescribed by
+the stage, of that entry and of the entry at the index that differs
+from it in bit \(d\); we call the latter index the \emph{partner}.  By
+Propositions~\ref{zo17-prop:sort} and~\ref{zo17-prop:prefix},
+\(\beta(\beta+1)/2\) stages sort an array of length \(2^{\beta}\) and
+\(2\beta\) stages compute all prefix products for an associative
+product.  The schedule consists of the following stages, in this
+order.  On the row array: the prefixes for the product
+\eqref{zo17-eq:last}, then the prefixes for the sum of the pairs of
+Problem~\ref{zo17-pr:order-test}(c), with the exponent as \(w_a\).
+On the amount array: the sort by address; the prefixes and the
+suffixes for \eqref{zo17-eq:last}, after which each entry determines
+whether it is the first or the last member of its run; the prefixes for the
+product \eqref{zo17-eq:maps}.  On the request array: the sort by the
+key of Section~\ref{zo17-sec:reads}, then the prefixes for
+\eqref{zo17-eq:last}.  After the last stage the following hold.
+\begin{enumerate}
+\item[(S1)] Each row slot holds, with its initial entry, the
+  initial entry of the preceding row slot, and the last row slot of
+  the last site holds the number of nonblank initial entries of the
+  row array and the sum of the exponents carried by the nonblank
+  initial entries (Problem~\ref{zo17-pr:order-test}).
+\item[(S2)] The triples of the amount array are sorted by address,
+  and the last triple \((\alpha,q,\lambda)\) with a given address
+  \(\alpha\) holds the sum of the integers \(q\) of all triples with
+  that address (Problem~\ref{zo17-pr:runs}).
+\item[(S3)] The requests and distinguished records are sorted by
+  address, the distinguished record first among the entries with its
+  address, and each entry holds the bit of the preceding entry
+  (Problem~\ref{zo17-pr:reads}).
+\end{enumerate}
+The \emph{history} at \(p\) is the word of \(JU^{50}\) bits that
+holds, at places that depend only on \(T\), the initial data at \(p\)
+and the entries of all slots of \(p\) in the three arrays after each
+stage of the schedule, and \(0\) at every other bit.
+Proposition~\ref{prop:sizes} below states that these places fit in
+\(JU^{50}\) bits.
+
+\emph{The cable.}  Let \(p\) be a site and \(0\le d<\ell\).  On the
+cable number \(d\) as read at \(p\), the \emph{own field} of \(p\)
+consists of the positions \(0\le s<JU^{50}\), and the \emph{far
+  field} of the positions \(\Lambda-JU^{50}\le s<\Lambda\); by
+\eqref{eq:reverse} the far field, taken in decreasing order of \(s\),
+is the own field of \(p^{(d)}\) on this cable.  The \emph{switch
+  position} is the position \(JU^{50}\) if \(p<p^{(d)}\) and the
+position \(\Lambda-1-JU^{50}\) otherwise; by \eqref{eq:reverse} the
+two ends read the same bit there.  The other positions are
+\emph{unused}.  The own field, the far field and the switch position
+are disjoint (Problem~\ref{pr:cable}).
+
+\begin{definition}\label{def:table}
+  % Z:sec:diagonal gap-diagonal.tex:88--95, 153--169
+  Let \(p\) be a site, \(\xi\) a bit and \(y=(y_{d,s})\) a word of
+  \(\bits^{\ell\Lambda}\), read as the bits of the \(\ell\) cables at
+  \(p\).  The integer \(f(p,\xi,i,y)\) is defined as follows.  It is
+  \(0\) unless the \(\ell\) bits of \(y\) at the switch positions are
+  equal and all bits of \(y\) at unused positions are \(0\).
+  Suppose that these conditions hold.
+
+  \emph{Switch off.}  If the bits at the switch positions are \(0\),
+  then \(f(p,\xi,i,y):=1\) if \(i=0\) and every bit of \(y\) is
+  \(0\), and \(f(p,\xi,i,y):=0\) otherwise.
+
+  \emph{Switch on.}  If the bits at the switch positions are \(1\),
+  then \(f(p,\xi,i,y)\) is the product of the signs output by the
+  transcripts of the row circuit for the nonblank row slots of \(p\),
+  which is \(1\) if all are blank, provided that the following
+  conditions hold, and \(0\) otherwise.
+  \begin{enumerate}
+  \item[(H1)] The own fields of \(p\) on its \(\ell\) cables hold one
+    and the same word \(\eta_p\), and \(\eta_p\) has the form of a
+    history at \(p\): its initial data are initial data at \(p\) for
+    the bit \(\xi\), every bit outside the places in use is \(0\),
+    each nonblank row slot holds a word of the length of the rows
+    given by the answers of the transcript that reads the lengths,
+    each transcript follows the rule of
+    Definition~\ref{def:transcript} and has an output, and the output
+    of the transcript of the row circuit on the word of each nonblank
+    row slot says that the word is a row.
+  \item[(H2)] For each stage and each slot of \(p\), the entry
+    recorded in \(\eta_p\) after the stage is the function prescribed
+    by the stage of the entries before the stage of that slot and of
+    its partner.  The entry of the partner is read in \(\eta_p\) if
+    the partner is a slot of \(p\), and otherwise in the far field of
+    the cable that joins \(p\) to the site of the partner.
+  \item[(H3)] In the entries of the slots of \(p\) after the last
+    stage: the initial entry of no row slot is less than the initial
+    entry of the preceding row slot, which it holds by (S1); if \(p\)
+    is the last site, the number that its last row slot holds by
+    (S1) is at most the cap in the answers of the transcript that
+    reads it, and the sum of the exponents is \(-i\); for each
+    triple that is the last with its address, the sum that it holds
+    by (S2) is at most its limit; and each request has the same bit
+    as the preceding entry of the request array, which it holds by
+    (S3).
+  \end{enumerate}
+\end{definition}
+
+The bit \(\xi\) is not used when the switch is off.  When the switch
+is on, the product in \eqref{eq:host} depends on the input \(x\)
+through the transcripts of the exterior circuit on \((p,x_p)\) and
+through the distinguished records \((p,x_p,\star)\).
+
+\begin{problem}\label{pr:switch}
+  Let \(x\) be an input, \(i\) an integer with \(0\le i\le N^2\), and
+  \(\cb\) a cable assignment.
+  \begin{enumerate}
+  \item[(a)] Show that if \(\prod_pf(p,x_p,i,\cb_p)\ne0\), then the
+    bits of \(\cb\) at the switch positions of all cables are equal.
+  \item[(b)] Show that the sum of \(\prod_pf(p,x_p,i,\cb_p)\) over
+    the cable assignments \(\cb\) whose bits at the switch positions
+    are \(0\) is \(\one_{i=0}\).
+  \end{enumerate}
+\end{problem}
+
+\section{Sizes}\label{sec:sizes}
+
+Does a history fit in a cable, and is \(f\) a local table?  The
+following bounds are \cite[\S4.6, proof of Lemma~18]{Z}; % Z:sec:diagonal gap-diagonal.tex:120--165 (head "Size and uniqueness")
+we state them without proof.  The problems of this section check the
+comparisons of exponents by which they give the answer yes.
+
+\begin{proposition}\label{prop:sizes}
+  Let \(T\ggg1\).
+  \begin{enumerate}
+  \item[(a)] A transcript has at most \(U^{10}\) requests, and a
+    circuit of ordinary gates of size at most \(U^{20}\) checks that
+    a list of requests follows the rule of
+    Definition~\ref{def:transcript} and computes its output.
+  \item[(b)] The triples and the requests of the initial data at a
+    site fill at most \(JU^{30}\) slots each, the entry of a slot
+    after any stage has at most \(U^3\) bits, and the places of a
+    history fit in \(JU^{50}\) bits.
+  \item[(c)] The function \(f\) of Definition~\ref{def:table} is
+    computed by a circuit of ordinary gates, without guessed bits, of
+    size at most \((JU^{50})^{10}+(2\ell\Lambda)^3\).
+  \end{enumerate}
+\end{proposition}
+
+In (c), the first term bounds the size of the checks (H1)--(H3) on
+one history, and the second that of the comparison of the \(\ell\)
+own fields and of the conditions on the switch and unused positions.
+One circuit computes \(f\) at every site: the site \(p\) is among its
+inputs, and the bit of each stage is given by the schedule.  The
+exponents are far apart: a history has \(JU^{50}=Jh^{50c}\) bits with
+\(50c=5\cdot10^{31}\), and a cable has \(Jh^{G/2-1}\) bits with
+\(G/2-1=5\cdot10^{899}-1\).
+
+\begin{problem}\label{pr:index-length}
+  The amount array has length \(2^{\beta}\) with
+  \(\beta=\ell+(A_0-G/2+1+30c)T\).  Show that \(\beta\le2\ell\) for
+  every \(T\ge1\), so that one sort of this array followed by three
+  passes of prefixes or suffixes, which give (S2), takes at most
+  \(\beta(\beta+1)/2+6\beta\le4\ell^2+4\ell\) stages.
+\end{problem}
+
+\begin{problem}\label{pr:cable}
+  Show that \(G/2>50c+3\) and deduce that
+  \(2JU^{50}+1\le\Lambda\) for every \(T\ge1\).
+\end{problem}
+
+\begin{problem}\label{pr:circuit}
+  Show that \(10(A_0-G/2+1+50c)<10A_0\) and
+  \(3(A_0+10^6)<10A_0\), and deduce from
+  Proposition~\ref{prop:sizes}(c) that \(f\) is a local table for
+  \(T\ggg1\).
+\end{problem}
+
+\section{Each valid multiset is counted once}\label{sec:proof}
+
+This section proves Lemma~\ref{lem:host} for the function \(f\) of
+Definition~\ref{def:table}, which is a local table by
+Problem~\ref{pr:circuit}.  Throughout, \(x\) is the storing input of
+a short format with count \(B\).  We say that a cable assignment
+\(\cb\) \emph{passes at \((x,i)\)} if its bits at all switch
+positions are \(1\), its bits at all unused positions are \(0\), and
+conditions (H1)--(H3) hold at every site \(p\) with \(\xi=x_p\) and
+\(y=\cb_p\).  The initial entries of the row slots of all sites in
+its histories \(\eta_p\) then form a row array, and the multiset of
+the nonblank entries of this array is the \emph{multiset of
+  \(\cb\)}.
+
+\begin{problem}\label{pr:unique}
+  Let \(0\le i\le N^2\).
+  \begin{enumerate}
+  \item[(a)] Let \(\cb\) pass at \((x,i)\).  Show, by induction on
+    the stages, that the entries recorded in the histories of
+    \(\cb\) are those that the schedule produces from the initial
+    data of \(\cb\).  Deduce from (S3) and (H3) that every request in
+    these histories is true at \(x\).
+  \item[(b)] Deduce that the multiset \(\Ms\) of \(\cb\) consists of
+    rows, is valid at \(x\) and has
+    \(\sum_{r\in\Ms}e(r)=-i\).
+  \item[(c)] Show that every bit of \(\cb\) is determined by \(\Ms\),
+    \(x\) and \(i\), and that every multiset of rows that is
+    valid at \(x\) with \(\sum_{r\in\Ms}e(r)=-i\) is the multiset of
+    a cable assignment that passes at \((x,i)\).
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:signs}
+  Let \(\cb\) pass at \((x,i)\), with multiset \(\Ms\).  Show that
+  \[
+    \prod_pf(p,x_p,i,\cb_p)=\prod_{r\in\Ms}\omega(r),
+  \]
+  and that this product is \(0\) for some short formats and some
+  cable assignments that pass.
+\end{problem}
+
+\begin{problem}\label{pr:inner}
+  Show that for every \(0\le i\le N^2\) the inner sum at \(i\) in
+  \eqref{eq:host} is
+  \[
+    \sum_{\cb}\ \prod_pf(p,x_p,i,\cb_p)
+    =\one_{i=0}+\sum_{\substack{\Ms\text{ valid at }x\\
+        \sum_{r\in\Ms}e(r)=-i}}\ \prod_{r\in\Ms}\omega(r).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:diag}
+  Prove Lemma~\ref{lem:host}: show that \(F(x)=1+B(x)\).  Which of
+  the conditions (V1)--(V3) ensures that every valid multiset occurs
+  in the inner sum at exactly one \(i\) with \(0\le i\le N^2\)?
+\end{problem}
+
+The next problem shows why Problem~\ref{pr:unique}(c) is needed:
+if one valid multiset were the multiset of two cable assignments that
+pass, the equality \eqref{eq:diag} would fail.
+
+\begin{problem}\label{pr:two-proofs}
+  Suppose that Problem~\ref{pr:unique} held with one exception: one
+  valid multiset \(\Ms_0\), with \(\prod_{r\in\Ms_0}\omega(r)=s\) and
+  \(\sum_{r\in\Ms_0}e(r)=-i_0\), is the multiset of exactly two
+  cable assignments that pass at \((x,i_0)\).  Show that \(F(x)-B(x)=1+s2^{-i_0}\), and
+  that for \(s=-1\) and \(i_0=0\) this gives
+  \(F(x)\simeq_0B(x)\).
+\end{problem}
+
+\begin{leanremark}
+  In the Lean files of the repository \cite{Z}, a host is a function
+  \leansrc{RH/Tensor/Separation/Soup.lean}{184}{\nolinkurl{Host}}
+  of a site, a bit, a pair consisting of \(i\) and a Boolean, and
+  the cable words; the Boolean has the role of the switch, which is
+  thus part of the index of the outer sum
+  \leansrc{RH/Tensor/Separation/Soup.lean}{193}{\nolinkurl{Host.val}}
+  and not a bit of the cables.
+  \leansrc{RH/Tensor/Separation/Soup.lean}{198}{\nolinkurl{Host.val_eq_one_add}}
+  deduces \(F(x)=1+B(x)\) from the inner sums for the two values of
+  the Boolean, as in Problems~\ref{pr:inner} and~\ref{pr:diag}; these
+  are evaluated in
+  \leansrc{RH/Tensor/Simulation/HostVerify.lean}{256}{\nolinkurl{verifier_unit}}
+  (Problem~\ref{pr:switch}(b)) and
+  \leansrc{RH/Tensor/Simulation/HostVerify.lean}{271}{\nolinkurl{verifier_count}},
+  and
+  \leansrc{RH/Tensor/Simulation/HostSimulate.lean}{254}{\nolinkurl{Session.plans_injective}}
+  states that the entries of the row slots are determined by the data
+  placed at the sites, a part of Problem~\ref{pr:unique}(c).  The
+  statement
+  \leansrc{RH/Tensor/Simulation/Host.lean}{108}{\nolinkurl{ListedHost}},
+  proved as
+  \leansrc{RH/Tensor/Simulation/HostSimulate.lean}{407}{\nolinkurl{Host.assemble_gates}},
+  has the quantifiers of Lemma~\ref{lem:host}, for hosts satisfying
+  \leansrc{RH/Tensor/Simulation/Host.lean}{59}{\nolinkurl{Host.Fast}}
+  and counts satisfying
+  \leansrc{RH/Tensor/Simulation/Host.lean}{100}{\nolinkurl{Soup.Listed}}.
+  These two classes have other bounds than those of the lemma
+  (a computation on digits with bounds \(h^{50}\) and
+  \(h^{10^{1200}}\); a cap equal to \(Nh^{A_0-G/10}\) and bounds
+  \(h^{30000}\) and \(h^{10^{600}}\)), so that these declarations do
+  not check the sizes stated in Proposition~\ref{prop:sizes}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Lemma~\ref{lem:host}, the stored description
+(Definition~\ref{def:stored}), transcripts
+(Definition~\ref{def:transcript}) and the local table
+(Definition~\ref{def:table}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-host}
+  \emph{Reconstruct.}  Outline the proof of Lemma~\ref{lem:host}:
+  what the input stores, what the cables hold for each value of the
+  switch, and why the inner sum at \(i\) is \(\one_{i=0}\) plus the
+  signed number of valid multisets of exponent \(-i\).  On what
+  scale, as a power of \(h\), do the number of row slots at a site
+  and the number of bits of a cable differ?
+\end{problem}
+
+\begin{problem}\label{pr:back-before}
+  \emph{Why this way?}  The local table \(f\) is chosen before the
+  format, and yet its host count is \(1\) plus the count of the format.
+  Through which two of its arguments does \(f(p,\xi,i,\cb_p)\)
+  receive the rules of the format, and which condition of
+  Definition~\ref{def:table} prevents a site from using rules other
+  than those stored in \(x\)?
+\end{problem}
+
+\begin{problem}\label{pr:back-false-answer}
+  \emph{Vary it.}  Remove from (H3) the condition on the answers of
+  requests.  In Example~\ref{eg:adaptive} let both arrays store the
+  bits \(0,1\) in this order, so that the circuit outputs its input
+  \(y\).  Give a transcript on \(y=0\) with output \(1\).  Which step
+  of Problem~\ref{pr:unique} fails?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:statement}}
+\begin{description}
+\item[\ref{pr:order}] Apply the lemma to that format and use that
+  \(1\notin2\Z+[-\epsilon,\epsilon]\).
+\item[\ref{pr:nine-fourths}] Group the five valid columns of the
+  table by the value of \(\sum_{r\in\Ms}e(r)\), and add the term for
+  the switch off at \(i=0\).
+\end{description}
+
+\subsection*{\S\ref{sec:stored}}
+\begin{description}
+\item[\ref{pr:fits}] Compare \(10c\) with \(2^{20000}\) to get
+  \(10cT<h^{20000}\); the left side of the inequality is the base two
+  logarithm of the bound on the number of bits, and the right side
+  is \(\ell\).
+\end{description}
+
+\subsection*{\S\ref{sec:requests}}
+\begin{description}
+\item[\ref{pr:requests}] Induct on \(k\): the address \(p_k\) is
+  determined by the earlier answers, and then the answer is
+  determined by \(x\).  For (b), induct on the gates, comparing the
+  value taken for each gate with its value in the circuit.
+\end{description}
+
+\subsection*{\S\ref{sec:history}}
+\begin{description}
+\item[\ref{pr:one-list}] Sort the words and put the blanks last; two
+  nondecreasing row arrays with the same multiset agree slot by
+  slot.  The small array has four slots.
+\item[\ref{pr:switch}] For (a), each cable has one switch position,
+  read by both of its ends, and any two sites are joined by a path of
+  cables.  For (b), find the one cable assignment with a nonzero product.
+\end{description}
+
+\subsection*{\S\ref{sec:sizes}}
+\begin{description}
+\item[\ref{pr:index-length}] Compare \(A_0+30c+1\) with
+  \(2^{10^6}\), and use \(\beta\le2\ell\) and \(\ell\ge5\).
+\item[\ref{pr:cable}] Write the inequality as
+  \(2h^{E}+1\le h^{E+2}\cdot h^{G/2-3-50c}\) with
+  \(E=A_0-G/2+1+50c\).
+\item[\ref{pr:circuit}] Bound each of the two terms by
+  \(h^{10A_0+3}\); note that \(2\ell\Lambda=2h^{10^6+A_0}\).
+\end{description}
+
+\subsection*{\S\ref{sec:proof}}
+\begin{description}
+\item[\ref{pr:unique}] For (a), condition (H2) at the site of a slot
+  gives the step of the induction, since the far field read at that
+  site is the own field of the neighbor; every address is a site and
+  so has a distinguished record at the head of its entries.  For
+  (b), apply Problem~\ref{pr:requests} to each transcript and read
+  (V1)--(V3) from (S1), (S2) and (H3); an address that occurs in no
+  triple has sum \(0\).  For (c), use in turn
+  Problem~\ref{pr:one-list}, Problem~\ref{pr:requests}(a), the
+  schedule, Proposition~\ref{prop:sizes}(b), and the conditions on
+  own fields, far fields, switch and unused positions.
+\item[\ref{pr:signs}] Each row of \(\Ms\) occupies as many slots as
+  its multiplicity, and each slot is at one site.  The signs in the
+  histories are those of the format by
+  Problem~\ref{pr:unique}(a) and Problem~\ref{pr:requests}(b); a row
+  can have sign \(0\).
+\item[\ref{pr:inner}] Split the cable assignments by the common bit at the
+  switch positions and combine Problems~\ref{pr:switch},
+  \ref{pr:signs} and~\ref{pr:unique}.
+\item[\ref{pr:diag}] Multiply by \(2^{-i}\) and sum over \(i\); compare
+  the range of \(i\) with the range of \(\sum_{r\in\Ms}e(r)\).
+\item[\ref{pr:two-proofs}] Only the inner sum at \(i_0\) changes.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-host}] Go from the stored description to
+  transcripts, then to the three arrays and their stages, then to the
+  two values of the switch.
+\item[\ref{pr:back-before}] One argument is a bit of the input
+  and the other contains guesses; find the test that compares them.
+\item[\ref{pr:back-false-answer}] Answer the first request falsely
+  and the second truly, then look for the place where truth of all
+  requests was derived.
+\end{description}
+
+\begin{thebibliography}{Z}
+\bibitem[Z]{Z} S. Zhuang, \emph{An elementary bound for weighted prime sums in the tensor proof of the Riemann hypothesis}, 2026, \url{https://github.com/suquark/understanding-rh}, commit \texttt{f35fdb9}.
+\end{thebibliography}
+
+\end{document}

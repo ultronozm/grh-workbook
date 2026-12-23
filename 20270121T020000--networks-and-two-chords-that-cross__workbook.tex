@@ -1,0 +1,768 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+% Adapted into exercises from Siyuan Zhuang, An elementary bound for
+% weighted prime sums in the tensor proof of the Riemann hypothesis
+% (https://github.com/suquark/understanding-rh), under CC BY 4.0
+% (https://creativecommons.org/licenses/by/4.0/).
+%
+% Pinpoints in [Z] are those of commit f35fdb9.  Each citation carries
+% a comment "Z:LABEL FILE:LINE" with the TeX label and the line in
+% paper/source/FILE at that commit.
+\externaldocument[zo1-]{20270121T010000--theorem-o-no-short-signed-approximation-of-the-diagonal__workbook}
+\externaldocument[zo3-]{20270121T030000--the-weight-of-the-chords__workbook}
+\externaldocument[zo5-]{20270121T050000--noncrossing-chords-give-a-tree__workbook}
+\externaldocument[zo6-]{20270121T060000--exact-entries-from-two-digit-tables__workbook}
+\externaldocument[zo12-]{20270121T120000--a-product-with-cancellation__workbook}
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270121T020000\endcsname
+  \chapnumber{20270121T020000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/suquark/understanding-rh/blob/f35fdb9/#1\#L#2}{#3}}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ec}{\mathcal{E}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\St}{\mathrm{S}}
+\newcommand{\bit}{\operatorname{bit}}
+\newcommand{\side}{\rule[0.5ex]{4em}{0.4pt}}
+\newcommand{\longside}{\rule[0.5ex]{9em}{0.4pt}}
+\setlength{\emergencystretch}{2em}
+
+\title{Networks, and two chords that cross}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+From Chapter~\ref{zo1-chap} we use the following.  A word of \(n\)
+bits is an element of \(\bits^n\), and \(\one_P\) is \(1\) when the
+condition \(P\) holds and \(0\) otherwise.  For
+\(y=(y_0,y_1,y_2,y_3)\in(\bits^n)^4\),
+\(X_n(y):=\one_{y_0=y_2}\,\one_{y_1=y_3}\).  The side table of widths
+\((u,v)\), \(u+v\le n\), with tables
+\(T_0,\dots,T_3\colon\bits^n\times\bits^u\times\bits^v\to\{0,1,-1\}\)
+is
+\[
+  Q(y)=\sum_{i,j\in\bits^u}\sum_{\alpha,\beta\in\bits^v}
+  T_0(y_0,i,\beta)\,T_1(y_1,i,\alpha)\,
+  T_2(y_2,j,\alpha)\,T_3(y_3,j,\beta)
+\]
+(Definition~\ref{zo1-def:side-table}).  For an integer \(z\ge0\),
+\(\Ec(z):=2^z\Z+[-2^{-z},2^{-z}]\).  For integers \(D,R\ge1\) and a
+positive multiple \(n\) of \(D\), \(\St_{D,R}(n)\) is the assertion
+that there are an integer \(0\le r\le2^{2n/D}\), integers
+\(e_1,\dots,e_r\) and side tables \(Q_1,\dots,Q_r\) of length \(n\)
+with \(X_n(y)-\sum_{\nu}2^{e_{\nu}}Q_{\nu}(y)\in\Ec(Rn)\) for every
+\(y\) (Definition~\ref{zo1-def:layer}).  If
+\(y_1,\dots,y_m\in\Ec(z)\) and \(c_1,\dots,c_m\in\Z\), then
+\(\sum_ic_iy_i\in2^z\Z+[-c2^{-z},c2^{-z}]\) with \(c=\sum_i\lvert
+c_i\rvert\) (Problem~\ref{zo1-pr:precision}).  We write
+\(\N:=\{0,1,2,\dots\}\), and for integers \(w\ge1\), \(0\le y<2^w\)
+and \(0\le\kappa<w\) we write \(\bit_{\kappa}(y)\in\bits\) for the
+binary digits of \(y\), so that
+\(y=\sum_{\kappa=0}^{w-1}2^{\kappa}\bit_{\kappa}(y)\).  Throughout
+the chapter \(K\ge1\) is an integer and \(N_0:=4K\).
+
+The assertion \(\St_{D,R}(k)\) is about one function, \(X_k\).  The
+proof of Theorem~\ref{zo1-thm:obstruction} applies it to finite signed
+sums of a general kind, the tables of \emph{networks}
+(Definition~\ref{def:network}).  How does an assertion about \(X_k\)
+apply to the table of a network?
+The table is rewritten as a signed sum, over choices made at \(N_0\)
+points of a circle, of products of indicators of equalities between a
+bit computed at one point and a bit computed at another
+(Section~\ref{sec:circle}).  When \(k\) of these equalities join the
+points \(p_0\) and \(p_2\), and \(k\) of them join \(p_1\) and
+\(p_3\), with \(p_0<p_1<p_2<p_3\), the product of their \(2k\)
+indicators is a value of \(X_k\).  Up to an error in \(\Ec(Rk)\),
+\(\St_{D,R}(k)\) lets us replace these \(2k\) equalities by equalities
+between \(p_0\) and \(p_1\), \(p_1\) and \(p_2\), \(p_2\) and
+\(p_3\), and \(p_3\) and \(p_0\) (Proposition~\ref{prop:crossing}).
+Chapters~\ref{zo3-chap}--\ref{zo6-chap} repeat this replacement and
+deduce Lemma~\ref{zo6-lem:replacement}.  In it \(D,R\) are given by
+formulas in \(K\) and one further integer, and the length \(k\) by a
+formula in \(K\), in the width \(w\) of Definition~\ref{def:width}
+and in a stride \(\sigma\).  The lemma says that \(\St_{D,R}(k)\)
+implies the following: the table of every network of width \(w\) with
+at most \(K\) vertices and \(s\ge1\) open ports equals a sum of at
+most \(2^{2w}\) terms \(2^eU\).  Here \(U\) is the table of a network
+drawn in a disk with at most \(3s\) vertices.  The definitions and the construction
+of this chapter are those of
+\cite[\S4.2]{Z}. % Z:sec:patch gap-patch.tex:71--97, 125--142
+
+\section{Networks}\label{sec:network}
+
+This section defines networks and their tables.  The entries
+\(\sum_jA_{ij}B_{jk}\) of a product of two matrices are the values of
+such a table (Example~\ref{eg:matrix}).
+
+The \emph{reverse} of a pair \((y,y')\in\N^2\) is the pair \((y',y)\).
+
+\begin{definition}\label{def:network}
+  % Z:sec:patch gap-patch.tex:86 (head "The local model")
+  A \emph{network} consists of the following data.
+  \begin{enumerate}
+  \item[(i)] A finite set \(V\) of \emph{vertices}.  The \emph{ports}
+    of a vertex \(v\) are the four pairs \((v,0)\), \((v,1)\),
+    \((v,2)\), \((v,3)\).
+  \item[(ii)] An involution \(\pi\) of the set \(V\times\{0,1,2,3\}\)
+    of all ports.  An \emph{edge} is a set
+    \(\{\eta,\pi(\eta)\}\) with \(\pi(\eta)\ne\eta\), and a
+    \emph{stub} is a port \(\eta\) with \(\pi(\eta)=\eta\).
+  \item[(iii)] A list \(\eta_0,\dots,\eta_{s-1}\) of distinct stubs, with
+    \(s\ge0\), the \emph{open ports}.
+  \item[(iv)] For each vertex \(v\) a finite set \(S_v\) of
+    \emph{states}, and for each state \(c\in S_v\) a \emph{weight}
+    \(\operatorname{wt}(c)\in\{0,1,-1\}\) and, at each port \(\eta\)
+    of \(v\), a \emph{message pair}
+    \(c_{\eta}=(c'_{\eta},c''_{\eta})\in\N^2\).
+  \end{enumerate}
+  For a family \(c=(c_v)_{v\in V}\) of states \(c_v\in S_v\) and a port
+  \(\eta\) of a vertex \(v\), write \(c_{\eta}\) for the message pair
+  of \(c_v\) at \(\eta\).  Let \(x=(x_0,\dots,x_{s-1})\in(\N^2)^s\).  The
+  family \(c\) is \emph{compatible with \(x\)} if the following
+  conditions hold:
+  \begin{enumerate}
+  \item[(R)] for every port \(\eta\) that is not open, \(c_{\pi(\eta)}\)
+    is the reverse of \(c_{\eta}\);
+  \item[(O)] \(c_{\eta_i}=x_i\) for \(0\le i<s\).
+  \end{enumerate}
+  The \emph{table} of the network is the function
+  \(\Phi\colon(\N^2)^s\to\Z\) defined by
+  \[
+    \Phi(x):=\sum_{c\text{ compatible with }x}\ \prod_{v\in V}
+    \operatorname{wt}(c_v).
+  \]
+\end{definition}
+
+For an edge \(\{\eta,\eta'\}\), condition (R) says that
+\(c'_{\eta}=c''_{\eta'}\) and \(c''_{\eta}=c'_{\eta'}\).  For a stub
+\(\eta\) that is not open it says that \(c'_{\eta}=c''_{\eta}\).  Two
+distinct states of a vertex may have the same weight and the same
+message pairs.  When \(s=0\) the table is one integer.
+
+\begin{example}\label{eg:matrix}
+  Let \(A\) and \(B\) be \(2\times2\) matrices with entries in
+  \(\{0,1,-1\}\), with rows and columns numbered \(0,1\).  Take two
+  vertices \(a,b\), the edge \(\{(a,1),(b,0)\}\), and the open ports
+  \(\eta_0=(a,0)\), \(\eta_1=(b,1)\); the other four ports are stubs
+  that are not open.  The vertex \(a\) has one state for each pair
+  \((i,j)\in\bits^2\), with weight \(A_{ij}\) and message pairs
+  \((i,i)\) at \((a,0)\), \((j,j)\) at \((a,1)\) and \((0,0)\) at
+  the other two ports.  The vertex \(b\) has one state for each
+  \((j,k)\in\bits^2\), with weight \(B_{jk}\) and message pairs
+  \((j,j)\) at \((b,0)\), \((k,k)\) at \((b,1)\) and \((0,0)\)
+  elsewhere.  A state \((i,j)\) of \(a\) and a state \((j',k)\) of
+  \(b\) are compatible with \(x=((i_1,i_1),(k_1,k_1))\) if and only if
+  \(j=j'\), \(i=i_1\) and \(k=k_1\).  Hence
+  \[
+    \Phi\bigl((i,i),(k,k)\bigr)=\sum_{j\in\bits}A_{ij}B_{jk}=(AB)_{ik}
+    \qquad(i,k\in\bits),
+  \]
+  and \(\Phi(x)=0\) for every other \(x\).
+\end{example}
+
+\begin{problem}\label{pr:matrix}
+  Let \(A\) and \(B\) be \(2\times2\) matrices with integer entries.
+  Give a network with two vertices, one edge and two open ports whose
+  table satisfies \(\Phi((i,i),(k,k))=(AB)_{ik}\) for all
+  \(i,k\in\bits\), and in which the two vertices have
+  \(\sum_{i,j}\lvert A_{ij}\rvert\) and
+  \(\sum_{j,k}\lvert B_{jk}\rvert\) states.
+\end{problem}
+
+\begin{problem}\label{pr:wire}
+  Consider a network with two vertices \(v,v'\), one edge
+  \(\{\eta,\eta'\}\) with \(\eta\) a port of \(v\) and \(\eta'\) a
+  port of \(v'\), and no open port, in which all message pairs at the
+  other six ports are \((0,0)\).  For \(y,y'\in\N\) let \(L(y,y')\)
+  be the sum of the weights of the states \(c\) of \(v\) with
+  \(c_{\eta}=(y,y')\), and let \(R(y,y')\) be the sum of the weights
+  of the states \(c\) of \(v'\) with \(c_{\eta'}=(y,y')\).
+  \begin{enumerate}
+  \item[(a)] Show that the table is the integer
+    \(\sum_{y,y'\in\N}L(y,y')\,R(y',y)\).
+  \item[(b)] Suppose that the two members of every message pair at
+    \(\eta\) and at \(\eta'\) are equal.  Show that the table is
+    \(\sum_{y\in\N}L(y,y)\,R(y,y)\), a sum over one index \(y\) as in
+    Example~\ref{eg:matrix}.
+  \end{enumerate}
+\end{problem}
+
+In Example~\ref{eg:matrix} the two members of each message pair are
+equal.  The next example uses both members.
+
+\begin{example}\label{eg:stub}
+  % Z:ex:stub gap-patch.tex:89 (printed Example 12)
+  Let
+  \[
+    L=\begin{pmatrix}1&-1\\1&0\end{pmatrix},\qquad
+    R=\begin{pmatrix}1&0\\1&1\end{pmatrix},
+  \]
+  with rows and columns numbered \(0,1\)
+  \cite[Example~12]{Z}.  Take two vertices
+  \(\ell,r\), the edge \(\{(\ell,0),(r,0)\}\) and no open port.  The
+  vertex \(\ell\) has one state for each \((i,j)\in\bits^2\), with
+  weight \(L_{ij}\) and message pair \((i,j)\) at \((\ell,0)\); the
+  vertex \(r\) has one state for each \((i,j)\in\bits^2\), with weight
+  \(R_{ij}\) and message pair \((i,j)\) at \((r,0)\).  All message
+  pairs at the other six ports are \((0,0)\).
+  \[
+    \begin{array}{ccc}
+      \ell&\overset{(i,j)\qquad\qquad(j,i)}{\longside}&r
+    \end{array}
+  \]
+  A family consisting of the state \((i,j)\) of \(\ell\) and a state
+  of \(r\) is compatible with the empty argument exactly when the
+  state of \(r\) is \((j,i)\).  By Problem~\ref{pr:wire}(a), the
+  table of this network is the integer
+  \(\sum_{i,j\in\bits}L_{ij}R_{ji}=1-1+0+0=0\).
+\end{example}
+
+\begin{problem}\label{pr:trace}
+  Let \(A,B,C\) be \(2\times2\) matrices with entries in
+  \(\{0,1,-1\}\).  Give a network with three vertices, three edges and
+  no open port, in which every member of every message pair is \(0\)
+  or \(1\), whose table is the integer \(\operatorname{tr}(ABC)\).
+\end{problem}
+
+\section{Width}\label{sec:width}
+
+This section bounds, by one integer \(w\), the number of states of a
+vertex and the members of the message pairs.  The table is then a sum of at
+most \(2^{Kw}\) terms (Problem~\ref{pr:bound}), and each condition
+(R) or (O) is a conjunction of equalities between bits
+(Section~\ref{sec:circle}).
+
+\begin{definition}\label{def:width}
+  % Z:sec:patch gap-patch.tex:86
+  Let \(w\ge1\) be an integer.  A network has \emph{width \(w\)} if
+  every vertex has at most \(2^w\) states and both members of every
+  message pair of every state are less than \(2^w\).  The
+  \emph{message range} is then the set of the
+  \(x=(x_0,\dots,x_{s-1})\in(\N^2)^s\) such that both members of every
+  \(x_i\) are less than \(2^w\).
+\end{definition}
+
+By condition (O), the table of a network of width \(w\) vanishes
+outside the message range.  The network of Example~\ref{eg:stub} has
+width \(2\): each vertex has four states and every member of a
+message pair is \(0\) or \(1\).
+
+The next problem counts the families of message pairs that satisfy
+condition (R).  Chapter~\ref{zo12-chap}
+uses the count for the ports that join two parts of a large network.
+
+\begin{problem}\label{pr:assignments}
+  % Z:ex:stub gap-patch.tex:94
+  Let \(P\) be a finite set with \(b\) elements, let \(\pi\) be an
+  involution of \(P\), and let \(w\ge1\).  Consider the families
+  \((m_{\eta})_{\eta\in P}\) of pairs
+  \(m_{\eta}\in\{0,\dots,2^w-1\}^2\) such that \(m_{\pi(\eta)}\) is
+  the reverse of \(m_{\eta}\) for every \(\eta\in P\).  Show that
+  \((y_{\eta})_{\eta\in P}\mapsto\bigl((y_{\eta},y_{\pi(\eta)})\bigr)_{\eta\in P}\)
+  is a bijection from \(\{0,\dots,2^w-1\}^P\) to the set of these
+  families, so that there are exactly \(2^{bw}\) of them, whatever
+  the number of fixed points of \(\pi\).
+\end{problem}
+
+\begin{problem}\label{pr:bound}
+  Let \(\Phi\) be the table of a network of width \(w\) with at most
+  \(K\) vertices.  Show that \(\lvert\Phi(x)\rvert\le2^{Kw}\) for
+  every \(x\), and that the number \(s\) of open ports is at most
+  \(N_0=4K\).
+\end{problem}
+
+\section{Tests on a circle}\label{sec:circle}
+
+This section rewrites the table of a network as a signed sum, over
+choices made independently at \(N_0\) points, of terms that vanish
+unless certain bits at pairs of points are equal
+(Problem~\ref{pr:tests}), and bounds the number of these equalities
+(Problem~\ref{pr:incident}).  Such sums are the functions of
+\emph{systems} (Definition~\ref{def:system}), to which
+Section~\ref{sec:cross} applies \(\St_{D,R}(k)\).
+
+\begin{definition}\label{def:system}
+  A \emph{system} on the \emph{points} \(0,1,\dots,N_0-1\) consists
+  of the following data.
+  \begin{enumerate}
+  \item[(i)] For each point \(p\), a finite set \(A_p\) of
+    \emph{arguments} and a finite set \(C_p\) of \emph{choices}.
+    Write \(A:=\prod_pA_p\) and \(C:=\prod_pC_p\).
+  \item[(ii)] For each point \(p\), a \emph{weight}
+    \(g_p\colon A_p\times C_p\to\{0,1,-1\}\).
+  \item[(iii)] A finite set \(\Theta\) of \emph{tests}, and for each
+    test \(\theta\in\Theta\) two points \(p_{\theta}\le q_{\theta}\)
+    and two functions
+    \(\theta'\colon A_{p_{\theta}}\times C_{p_{\theta}}\to\bits\) and
+    \(\theta''\colon A_{q_{\theta}}\times C_{q_{\theta}}\to\bits\).
+  \end{enumerate}
+  We say that \(\theta\) is a test \emph{between} \(p_{\theta}\) and
+  \(q_{\theta}\), and that it is \emph{local} if
+  \(p_{\theta}=q_{\theta}\).  For \(x=(x_p)_p\in A\) and
+  \(c=(c_p)_p\in C\), the test \(\theta\) \emph{holds} at \((x,c)\) if
+  \(\theta'(x_{p_{\theta}},c_{p_{\theta}})
+  =\theta''(x_{q_{\theta}},c_{q_{\theta}})\);
+  write \(\one_{\theta}(x,c)\) for the number that is \(1\) when
+  \(\theta\) holds at \((x,c)\) and \(0\) otherwise, and
+  \(g(x,c):=\prod_pg_p(x_p,c_p)\).  The \emph{function} of the system
+  is \(Z\colon A\to\Z\),
+  \begin{equation}\label{eq:system}
+    Z(x):=\sum_{c\in C}g(x,c)\prod_{\theta\in\Theta}\one_{\theta}(x,c).
+  \end{equation}
+  For points \(p<q\) we denote by \(b_{pq}=b_{qp}\) the number of
+  tests between \(p\) and \(q\), and for a point \(p\) we write
+  \(b_p:=\sum_{q\ne p}b_{pq}\) for the number of tests that are not
+  local and are between \(p\) and another point.
+\end{definition}
+
+Two distinct tests may have the same points and the same functions;
+\(b_{pq}\) counts both.  By \eqref{eq:system},
+\(\lvert Z(x)\rvert\le\lvert C\rvert\).  We picture
+the points in this order on a circle, with the point \(0\) following
+the point \(N_0-1\).  For \(p<q\), the \emph{chord} \(pq\) is the pair
+\(\{p,q\}\).
+
+\begin{example}\label{eg:toy}
+  Let \(K=1\), so that \(N_0=4\).  Take \(A_p:=\bits\) and \(C_p\) a
+  set with one element for \(p=0,1,2,3\), all weights equal to \(1\),
+  and two tests: \(\theta_1\) between \(0\) and \(2\), with
+  \(\theta_1'(x_0)=x_0\) and \(\theta_1''(x_2)=x_2\), and \(\theta_2\)
+  between \(1\) and \(3\), with \(\theta_2'(x_1)=x_1\) and
+  \(\theta_2''(x_3)=x_3\).  The sum \eqref{eq:system} has one term,
+  and
+  \[
+    Z(x)=\one_{x_0=x_2}\,\one_{x_1=x_3}=X_1(x_0,x_1,x_2,x_3).
+  \]
+  Here \(b_{02}=b_{13}=1\), every other \(b_{pq}\) is \(0\), and
+  \(b_p=1\) for every point \(p\).
+\end{example}
+
+Consider now a network of width \(w\) with at most \(K\) vertices
+and \(s\) open ports; then \(s\le N_0\) by
+Problem~\ref{pr:bound}.  A \emph{placement} is an injective map
+\(v\mapsto P(v)\) from the set of vertices to the set of points.  The
+\emph{system of the network with the placement \(P\)} is the
+following.
+% Z:lem:patch gap-patch.tex:127--131
+\begin{itemize}
+\item \emph{Arguments.}  For \(p<s\), \(A_p:=\{0,\dots,2^w-1\}^2\);
+  an element \(x_p\) of \(A_p\) is a value of the pair at the open
+  port \(\eta_p\).  For \(p\ge s\), \(A_p\) has one element, and we
+  identify \(A\) with the message range.
+\item \emph{Choices and weights.}  If \(p=P(v)\), then \(C_p:=S_v\)
+  and \(g_p(x_p,c_p):=\operatorname{wt}(c_p)\).  If \(p\) is not
+  in the image of \(P\), then \(C_p\) has one element and \(g_p:=1\).
+\item \emph{Tests.}  For every port \(\eta\) that is not open, with
+  \(\eta\) a port of \(v\) and \(\pi(\eta)\) a port of \(v'\), and
+  for every \(\kappa\in\{0,\dots,w-1\}\), one test between \(P(v)\)
+  and \(P(v')\): the equality
+  \(\bit_{\kappa}(c'_{\eta})=\bit_{\kappa}(c''_{\pi(\eta)})\).  For
+  every open port \(\eta_i\), a port of \(v\), with
+  \(x_i=(x_i',x_i'')\), and for every \(\kappa\), two tests between
+  the point \(i\) and \(P(v)\): the equalities
+  \(\bit_{\kappa}(x_i')=\bit_{\kappa}(c'_{\eta_i})\) and
+  \(\bit_{\kappa}(x_i'')=\bit_{\kappa}(c''_{\eta_i})\).
+\end{itemize}
+In each test, \(\theta'\) is the side of the equality at the smaller
+of the two points.
+An edge between two distinct vertices gives \(2w\) tests between
+their points, \(w\) for each of its two ports, and a stub that is not
+open gives \(w\) local tests.
+
+\begin{problem}\label{pr:tests}
+  Show that \(Z(x)=\Phi(x)\) for every \(x\) in the message range.
+\end{problem}
+
+Problem~\ref{pr:incident}(b) assumes the bound \(b_p\le32w\) of
+\cite[\S4.2]{Z}, weaker than that of part (a), so that the constants
+of this Part are those of \cite{Z}. % Z:lem:patch gap-patch.tex:131--133
+
+\begin{problem}\label{pr:incident}
+  \begin{enumerate}
+  \item[(a)] Show that the system of a network of width \(w\) with a
+    placement satisfies \(b_p\le10w\) for every point \(p\).
+  \item[(b)] Show that every system with \(b_p\le32w\) for every
+    point \(p\) satisfies \(\sum_{p<q}b_{pq}\le16N_0w\).
+  \end{enumerate}
+\end{problem}
+
+\section{Two chords that cross}\label{sec:cross}
+
+This section applies \(\St_{D,R}(k)\) to a system with \(k\)
+tests between \(p_0\) and \(p_2\) and \(k\) tests between \(p_1\) and
+\(p_3\), where \(p_0<p_1<p_2<p_3\): the chords \(p_0p_2\) and
+\(p_1p_3\) cross inside the circle.  Proposition~\ref{prop:crossing}
+expresses the function of the system by the functions of systems in
+which these \(2k\) tests are replaced by tests on the chords
+\(p_0p_1\), \(p_1p_2\), \(p_2p_3\) and \(p_0p_3\), no two of which
+cross.
+
+Let \(k\ge1\) be an integer.  A \emph{crossing of length \(k\)} in a
+system consists of points \(p_0<p_1<p_2<p_3\), a list
+\(\theta_1,\dots,\theta_k\) of distinct tests between \(p_0\) and
+\(p_2\), and a list \(\theta_{k+1},\dots,\theta_{2k}\) of distinct
+tests between \(p_1\) and \(p_3\).  Its tests
+\(\theta_1,\dots,\theta_{2k}\) are called \emph{selected}.  A
+crossing of length \(k\) at given points \(p_0<p_1<p_2<p_3\) exists
+if and only if \(b_{p_0p_2}\ge k\) and \(b_{p_1p_3}\ge k\).  For
+\((x,c)\in A\times C\) define four words of \(k\) bits,
+\begin{equation}\label{eq:words}
+  \begin{aligned}
+    y_0&:=\bigl(\theta'_1,\dots,\theta'_k\bigr)(x_{p_0},c_{p_0}),&y_2&:=\bigl(\theta''_1,\dots,\theta''_k\bigr)(x_{p_2},c_{p_2}),\\
+    y_1&:=\bigl(\theta'_{k+1},\dots,\theta'_{2k}\bigr)(x_{p_1},c_{p_1}),&y_3&:=\bigl(\theta''_{k+1},\dots,\theta''_{2k}\bigr)(x_{p_3},c_{p_3}).
+  \end{aligned}
+\end{equation}
+The word \(y_t\) depends only on the argument and the choice at the
+point \(p_t\).
+
+\begin{problem}\label{pr:diagonal}
+  Show that for a crossing of length \(k\) and every
+  \((x,c)\in A\times C\),
+  \[
+    \prod_{m=1}^{2k}\one_{\theta_m}(x,c)=X_k(y_0,y_1,y_2,y_3),
+  \]
+  and deduce that
+  \(Z(x)=\sum_{c\in C}g(x,c)\,X_k(y_0,y_1,y_2,y_3)
+  \prod_{\theta}\one_{\theta}(x,c)\), the product being over the tests
+  \(\theta\) that are not selected.
+\end{problem}
+
+A side table \(Q\) of length \(k\) is a sum over words
+\(i,j,\alpha,\beta\), each of which occurs at two corners of the
+square.  In a system every choice is made at one point.  The
+following construction lets the two points that share a word choose
+it separately, and adds tests that compare the two choices.
+
+\begin{definition}\label{def:child}
+  % Z:lem:patch gap-patch.tex:141--142
+  Consider a system with a crossing of length \(k\), and let
+  \(u,v\ge0\) be integers with \(u+v\le k\) and
+  \(T_0,T_1,T_2,T_3\colon\bits^k\times\bits^u\times\bits^v
+  \to\{0,1,-1\}\).  The \emph{child} of the system at the crossing,
+  for the widths \((u,v)\) and the tables \(T_0,\dots,T_3\), is the
+  system on the same points with the same sets of arguments and the
+  following choices, weights and tests.
+  \begin{enumerate}
+  \item[(i)] For \(p\notin\{p_0,p_1,p_2,p_3\}\) the choices and the
+    weight at \(p\) are unchanged.  For \(t=0,1,2,3\) the set of
+    choices at \(p_t\) is \(C_{p_t}\times\bits^u\times\bits^v\); we
+    write its elements \((c_{p_0},i_0,\beta_0)\) at \(p_0\),
+    \((c_{p_1},i_1,\alpha_1)\) at \(p_1\),
+    \((c_{p_2},j_2,\alpha_2)\) at \(p_2\) and
+    \((c_{p_3},j_3,\beta_3)\) at \(p_3\), and call
+    \(i_0,i_1,j_2,j_3\in\bits^u\) and
+    \(\alpha_1,\alpha_2,\beta_0,\beta_3\in\bits^v\) the
+    \emph{guesses}.
+  \item[(ii)] With \(y_0,\dots,y_3\) as in \eqref{eq:words}, the
+    weights at \(p_0,p_1,p_2,p_3\) are
+    \[
+      g_{p_0}\,T_0(y_0,i_0,\beta_0),\qquad
+      g_{p_1}\,T_1(y_1,i_1,\alpha_1),\qquad
+      g_{p_2}\,T_2(y_2,j_2,\alpha_2),\qquad
+      g_{p_3}\,T_3(y_3,j_3,\beta_3),
+    \]
+    where \(g_{p_t}\) is evaluated at \((x_{p_t},c_{p_t})\).
+  \item[(iii)] The tests are the tests of the system that are not
+    selected, evaluated at the arguments \(x_p\) and the choices
+    \(c_p\), together with \(2u+2v\) new tests: for each of the \(u\)
+    positions of a word in \(\bits^u\), the equality of the bits of
+    \(i_0\) and \(i_1\) at that position, a test between \(p_0\) and
+    \(p_1\), and the equality of the bits of \(j_2\) and \(j_3\), a
+    test between \(p_2\) and \(p_3\); for each of the \(v\) positions
+    of a word in \(\bits^v\), the equality of the bits of
+    \(\alpha_1\) and \(\alpha_2\), a test between \(p_1\) and
+    \(p_2\), and the equality of the bits of \(\beta_0\) and
+    \(\beta_3\), a test between \(p_0\) and \(p_3\).
+  \end{enumerate}
+\end{definition}
+
+The guesses and the new tests are placed as the indices of
+\eqref{zo1-eq:side-table} are placed on the square:
+\[
+  \begin{array}{ccc}
+    p_3\colon\ T_3(y_3,j_3,\beta_3)&\overset{j_2=j_3}{\side}
+    &p_2\colon\ T_2(y_2,j_2,\alpha_2)\\[3pt]
+    {\scriptstyle\beta_0=\beta_3}\ \Big|&&\Big|\ {\scriptstyle\alpha_1=\alpha_2}\\[3pt]
+    p_0\colon\ T_0(y_0,i_0,\beta_0)&\underset{i_0=i_1}{\side}
+    &p_1\colon\ T_1(y_1,i_1,\alpha_1)
+  \end{array}
+\]
+The weights of the child take values in \(\{0,1,-1\}\), because the
+tables do.  The child does not test the equalities \(y_0=y_2\) and
+\(y_1=y_3\): it uses the words \(y_t\) only in the weights.
+
+\begin{example}\label{eg:toy-child}
+  In the system of Example~\ref{eg:toy} take the crossing of length
+  \(1\) with \(p_t=t\) and the tests \(\theta_1,\theta_2\), so that
+  \(y_t=x_t\).  Take the widths \((1,0)\) and the tables
+  \(T_t(y,i):=\one_{y=i}\) of Example~\ref{zo1-eg:sides}.  The child
+  has the guesses \(i_0,i_1,j_2,j_3\in\bits\), one at each point, the
+  weights \(\one_{x_0=i_0}\), \(\one_{x_1=i_1}\), \(\one_{x_2=j_2}\),
+  \(\one_{x_3=j_3}\), and two tests: \(i_0=i_1\) between the points
+  \(0\) and \(1\), and \(j_2=j_3\) between \(2\) and \(3\).  Its
+  function is \(\one_{x_0=x_1}\,\one_{x_2=x_3}\), the side table of
+  Example~\ref{zo1-eg:sides}.
+\end{example}
+
+\begin{problem}\label{pr:guess}
+  Let \(Q\) be the side table of widths \((u,v)\) with tables
+  \(T_0,\dots,T_3\), and let \(Z_Q\) be the function of the child of
+  Definition~\ref{def:child}.
+  \begin{enumerate}
+  \item[(a)] Show that the guesses that pass the \(2u+2v\) new tests
+    are the families with \(i_0=i_1\), \(j_2=j_3\),
+    \(\alpha_1=\alpha_2\), \(\beta_0=\beta_3\), and that for all
+    words \(y_0,\dots,y_3\in\bits^k\) the sum of
+    \(T_0(y_0,i_0,\beta_0)\,T_1(y_1,i_1,\alpha_1)\,
+    T_2(y_2,j_2,\alpha_2)\,T_3(y_3,j_3,\beta_3)\)
+    over these families is \(Q(y_0,y_1,y_2,y_3)\), also when \(u=0\)
+    or \(v=0\).
+  \item[(b)] Deduce that
+    \begin{equation}\label{eq:child}
+      Z_Q(x)=\sum_{c\in C}g(x,c)\,Q(y_0,y_1,y_2,y_3)
+      \prod_{\theta}\one_{\theta}(x,c)\qquad(x\in A),
+    \end{equation}
+    where \(C\) is the set of choices of the original system and the
+    product is over its tests that are not selected.
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:weights}
+  Write \(b'_{pq}\) and \(b'_p\) for the numbers \(b_{pq}\) and
+  \(b_p\) of the child of Definition~\ref{def:child}.  Show that
+  \[
+    \begin{aligned}
+      b'_{p_0p_2}&=b_{p_0p_2}-k,&b'_{p_0p_1}&=b_{p_0p_1}+u,
+      &b'_{p_1p_2}&=b_{p_1p_2}+v,\\
+      b'_{p_1p_3}&=b_{p_1p_3}-k,&b'_{p_2p_3}&=b_{p_2p_3}+u,
+      &b'_{p_0p_3}&=b_{p_0p_3}+v,
+    \end{aligned}
+  \]
+  that \(b'_{pq}=b_{pq}\) for every other chord, and that
+  \(b'_{p_t}=b_{p_t}-k+u+v\le b_{p_t}\) for \(t=0,1,2,3\).
+\end{problem}
+
+\begin{problem}\label{pr:choices}
+  Show that the child of Definition~\ref{def:child} has
+  \(2^{4(u+v)}\lvert C\rvert\le2^{4k}\lvert C\rvert\) choices, where
+  \(C\) is the set of choices of the original system.
+\end{problem}
+
+Now let \(D,R\ge1\) be integers and let \(k\) be a positive multiple
+of \(D\).  Suppose that \(\St_{D,R}(k)\) holds, with exponents
+\(f_{\tau}\) in place of the \(e_{\nu}\), and fix integers
+\(f_1,\dots,f_r\) and side tables \(Q_1,\dots,Q_r\) of length \(k\),
+with \(r\le2^{2k/D}\), such that
+\begin{equation}\label{eq:layer}
+  X_k(y)-\sum_{\tau=1}^r2^{f_{\tau}}Q_{\tau}(y)\in\Ec(Rk)
+  \qquad\text{for every }y\in(\bits^k)^4 .
+\end{equation}
+For each \(\tau\) fix widths \((u_{\tau},v_{\tau})\) and tables of
+which \(Q_{\tau}\) is the side table.  For a system with a crossing
+of length \(k\), write \(Z_{\tau}\) for the function of its child
+for these widths and tables.
+
+\begin{problem}\label{pr:first-error}
+  Show that for a system with a crossing of length \(k\) and every
+  \(x\in A\), the number
+  \(Z(x)-\sum_{\tau=1}^r2^{f_{\tau}}Z_{\tau}(x)\) is the sum of an
+  integer multiple of \(2^{Rk}\) and a real number of absolute value
+  at most \(2^{-Rk}\lvert C\rvert\).
+\end{problem}
+
+Problems~\ref{pr:diagonal}--\ref{pr:first-error} give the following
+\cite[\S4.2, proof of Lemma~13]{Z}. % Z:lem:patch gap-patch.tex:141--142
+
+\begin{proposition}\label{prop:crossing}
+  Let \(D,R\ge1\) be integers, let \(k\) be a positive multiple of
+  \(D\), and suppose that \(\St_{D,R}(k)\) holds, with
+  \(r\le2^{2k/D}\) terms
+  \(2^{f_{\tau}}Q_{\tau}\) as in \eqref{eq:layer}.  Consider a system
+  on the points \(0,\dots,N_0-1\) with set of choices \(C\) and
+  function \(Z\), and a crossing of length \(k\) in it at the points
+  \(p_0<p_1<p_2<p_3\).  For \(\tau=1,\dots,r\) fix widths
+  \((u_{\tau},v_{\tau})\) and tables of which \(Q_{\tau}\) is the side table, and let
+  \(Z_{\tau}\) be the function of the child at the crossing for these
+  widths and tables.  Then:
+  \begin{enumerate}
+  \item[(a)] each child has the same arguments as the system, weights
+    in \(\{0,1,-1\}\) and at most \(2^{4k}\lvert C\rvert\) choices;
+  \item[(b)] the numbers \(b_{pq}\) of each child are those of
+    Problem~\ref{pr:weights} with \((u,v)=(u_{\tau},v_{\tau})\), and
+    \(b_p\) does not increase at any point \(p\);
+  \item[(c)] for every \(x\in A\),
+    \[
+      Z(x)-\sum_{\tau=1}^r2^{f_{\tau}}Z_{\tau}(x)\in
+      2^{Rk}\Z+\bigl[-2^{-Rk}\lvert C\rvert,\,2^{-Rk}\lvert C\rvert\bigr].
+    \]
+  \end{enumerate}
+\end{proposition}
+
+\begin{problem}\label{pr:toy}
+  In Example~\ref{eg:toy} take the crossing of
+  Example~\ref{eg:toy-child}, \(D=1\), \(k=1\) and any \(R\ge1\).  By
+  Problem~\ref{zo1-pr:coordinate},
+  \(X_1(y)=\sum_{z,z'\in\bits}\one_{y_0=z}\one_{y_1=z'}
+  \one_{y_2=z}\one_{y_3=z'}\),
+  so \(\St_{1,R}(1)\) holds with the four terms \(2^0Q_{(z,z')}\),
+  \((z,z')\in\bits^2\), of widths \((0,0)\)
+  with tables \(T_0(y)=T_2(y)=\one_{y=z}\) and
+  \(T_1(y)=T_3(y)=\one_{y=z'}\).  Show that each of the four children
+  has no tests, that its function is
+  \(\one_{x_0=z}\,\one_{x_1=z'}\,\one_{x_2=z}\,\one_{x_3=z'}\), and that
+  the difference in Proposition~\ref{prop:crossing}(c) is \(0\).
+\end{problem}
+
+\begin{leanremark}
+  In the Lean files of the repository \cite{Z},
+  \leansrc{RH/Tensor/Planar/PatchNetwork.lean}{21}{\nolinkurl{Network}}
+  is a network,
+  \leansrc{RH/Tensor/Planar/PatchNetwork.lean}{37}{\nolinkurl{Network.Legal}}
+  is compatibility, and
+  \leansrc{RH/Tensor/Planar/PatchNetwork.lean}{43}{\nolinkurl{Network.eval}}
+  is the table.
+  \leansrc{RH/Tensor/Planar/PatchPolygon.lean}{381}{\nolinkurl{Polygon}}
+  is a system on \(N\) points with \(s\) arguments, each a pair of
+  integers less than \(2^w\), with
+  \leansrc{RH/Tensor/Planar/PatchPolygon.lean}{392}{\nolinkurl{Polygon.eval}}
+  its function; the condition
+  \leansrc{RH/Tensor/Planar/PatchPolygon.lean}{395}{\nolinkurl{Polygon.Small}}
+  with parameter \(C\) includes the conditions that there are at
+  most \(2^{Cw}\) choices, that the weights have absolute value at
+  most \(1\), and that at most \(32w\) tests meet each point, a
+  local test being counted twice.
+  \leansrc{RH/Tensor/Planar/PatchUncross.lean}{121}{\nolinkurl{Polygon.Spot}}
+  is a crossing of length \(k\), and
+  \leansrc{RH/Tensor/Planar/PatchUncross.lean}{160}{\nolinkurl{Spot.eval_test}}
+  is Problem~\ref{pr:diagonal}.
+  \leansrc{RH/Tensor/Planar/PatchUncross.lean}{205}{\nolinkurl{Spot.contract}}
+  is Problem~\ref{pr:guess}(a) and
+  \leansrc{RH/Tensor/Planar/PatchUncross.lean}{223}{\nolinkurl{Spot.aux_card}}
+  is the factor \(2^{4k}\) of Problem~\ref{pr:choices}.
+  \leansrc{RH/Tensor/Planar/PatchUncross.lean}{287}{\nolinkurl{Spot.child}}
+  constructs the child, assuming \(4k\le w\): it satisfies
+  \leansrc{RH/Tensor/Planar/PatchPolygon.lean}{395}{\nolinkurl{Small}} with parameter \(C+1\) and the identity
+  \eqref{eq:child}.  The proof of
+  \leansrc{RH/Tensor/Planar/PatchStraighten.lean}{215}{\nolinkurl{Spot.approx}}
+  contains Proposition~\ref{prop:crossing}(c).
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall networks (Definition~\ref{def:network}), systems
+(Definition~\ref{def:system}), children
+(Definition~\ref{def:child}) and Proposition~\ref{prop:crossing}.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-network}
+  \emph{Reconstruct.}  Outline the proof of
+  Proposition~\ref{prop:crossing}(c): which factors of a term of
+  \(Z(x)\) form a value of \(X_k\), what replaces them in a term of
+  \(Z_{\tau}(x)\), and which two bounds give the interval
+  \([-2^{-Rk}\lvert C\rvert,2^{-Rk}\lvert C\rvert]\)?  You may look
+  up Definitions~\ref{def:system} and~\ref{def:child}.
+\end{problem}
+
+\begin{problem}\label{pr:back-guess}
+  \emph{Why this way?}  In the child, the word \(i\) is chosen twice,
+  as \(i_0\) at \(p_0\) and \(i_1\) at \(p_1\), and compared by \(u\)
+  tests on the chord \(p_0p_1\).  If \(i\) were chosen once, at
+  \(p_0\), which condition of Definition~\ref{def:system} would the
+  weight at \(p_1\) violate, and which equality of
+  Problem~\ref{pr:weights} counts the tests that the second choice
+  requires?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:network}}
+\begin{description}
+\item[\ref{pr:matrix}] Allow several states with the same message
+  pairs (Definition~\ref{def:network}(iv)).
+\item[\ref{pr:wire}] Group the compatible families by the message
+  pair \((y,y')\) at \(\eta\); condition (R) fixes the pair at
+  \(\eta'\).
+\item[\ref{pr:trace}] Give a vertex one state for each pair of
+  indices of its matrix, as in Example~\ref{eg:matrix}.
+\end{description}
+
+\subsection*{\S\ref{sec:width}}
+\begin{description}
+\item[\ref{pr:assignments}] Which member of \(m_{\eta}\) does the
+  condition determine from \(m_{\pi(\eta)}\)?
+\item[\ref{pr:bound}] Count the families of states, and the ports.
+\end{description}
+
+\subsection*{\S\ref{sec:circle}}
+\begin{description}
+\item[\ref{pr:tests}] Two integers less than \(2^w\) are equal if and
+  only if \(\bit_{\kappa}\) takes the same value on both for every
+  \(\kappa<w\).  Compare the tests of the two kinds with conditions
+  (R) and (O).
+\item[\ref{pr:incident}] For (a), a port of the vertex placed at
+  \(p\) occurs in at most \(2w\) tests that are not local, and the
+  argument at \(p\) in at most \(2w\).  For (b), each test that is
+  not local is counted in \(b_p\) for two points \(p\).
+\end{description}
+
+\subsection*{\S\ref{sec:cross}}
+\begin{description}
+\item[\ref{pr:diagonal}] The test \(\theta_m\) with \(m\le k\) compares
+  the \(m\)th bit of \(y_0\) with the \(m\)th bit of \(y_2\).
+\item[\ref{pr:guess}] For (a), fix the four words \(y_t\) and
+  parametrize the guesses that pass the new tests by
+  \((i,j,\alpha,\beta)\); a word of length \(0\) has no bits to
+  test.  For (b), sum over the guesses first, for each
+  \(c\in C\).
+\item[\ref{pr:weights}] List the removed tests and the new tests on
+  each of the six chords with ends among \(p_0,\dots,p_3\).
+\item[\ref{pr:choices}] Four points each receive \(u+v\) new bits.
+\item[\ref{pr:first-error}] Subtract \eqref{eq:child} for each
+  \(\tau\) from the formula of Problem~\ref{pr:diagonal}, and apply
+  Problem~\ref{zo1-pr:precision} to the sum over \(c\).
+\item[\ref{pr:toy}] With widths \((0,0)\) there are no guesses and no
+  new tests; the weight at the point \(t\) is \(T_t(x_t)\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-network}] Isolate the selected tests in each term,
+  replace \(X_k\) by a side table summed over guesses, and count the
+  terms \(c\in C\); each carries one error.
+\item[\ref{pr:back-guess}] On what may the weight at a point
+  depend?  Count the new
+  tests on \(p_0p_1\).
+\end{description}
+
+\begin{thebibliography}{Z}
+\bibitem[Z]{Z} S. Zhuang, \emph{An elementary bound for weighted prime sums in the tensor proof of the Riemann hypothesis}, 2026, \url{https://github.com/suquark/understanding-rh}, commit \texttt{f35fdb9}.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,711 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+% Adapted into exercises from Siyuan Zhuang, An elementary bound for
+% weighted prime sums in the tensor proof of the Riemann hypothesis
+% (https://github.com/suquark/understanding-rh), under CC BY 4.0
+% (https://creativecommons.org/licenses/by/4.0/).
+%
+% Pinpoints in [Z] are those of commit f35fdb9.  Each citation carries
+% a comment "Z:LABEL FILE:LINE" with the TeX label and the line in
+% paper/source/FILE at that commit.
+\externaldocument[zq1-]{20270120T010000--the-riemann-hypothesis-from-a-test-on-primes__workbook}
+\externaldocument[zq7-]{20270120T070000--the-critical-line__workbook}
+\externaldocument[zp2-]{20270120T110000--prices-from-a-failed-comparison__workbook}
+\externaldocument[zp3-]{20270120T120000--three-pairings-of-four-sites__workbook}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[w2-]{20261214T020000--three-wires-or-one-label__workbook}
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270120T100000\endcsname
+  \chapnumber{20270120T100000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/suquark/understanding-rh/blob/f35fdb9/#1\#L#2}{#3}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\res}{\le_{*}}
+\newcommand{\cmp}{\sqsubseteq}
+\newcommand{\tst}{\trianglelefteq}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\Pc}{\mathcal{P}}
+\newcommand{\Tc}{\mathcal{T}}
+\setlength{\emergencystretch}{2em}
+
+\title{Sites, local maps and the price of a tensor}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Linear algebra over a field: rank, dual spaces and tensor products of
+finite-dimensional spaces.  The notation of this chapter and of
+Chapters~\ref{zp2-chap} and~\ref{zp3-chap} is independent of that of
+Chapters~\ref{zq1-chap}--\ref{zq7-chap}.  For other examples of
+tensors on a set of points, of restriction
+(Definition~\ref{ts-def:restriction}) and of the price of a label
+shared by three points (Section~\ref{w2-sec:triangle}), see
+Chapters~\ref{ts-chap} and~\ref{w2-chap}; they are not used here.
+
+This chapter and Chapters~\ref{zp2-chap} and~\ref{zp3-chap} are an
+excerpt from the interior of the proof of Theorem~\ref{zq1-thm:test};
+they do not reach Theorem~\ref{zq1-thm:test}.
+
+That theorem asserts that one of finitely many samples satisfies an
+upper bound for a sum over primes.  Its proof in \cite{Z} supposes
+that every sample violates the bound and compares two estimates for
+the cost, in the sense defined below, of recording one table of
+integers.  Recording the digits of the entries gives a lower bound.
+Recovering the entries from their powers by interpolation gives an
+upper bound, because under the supposition the coefficients of the
+power expansions are divisible by large powers of the primes.  For
+example, the coefficient of \(Y^4\) in \((y+Y)^5Y^2\) is \(10y^3\),
+which is divisible by \(5\) for every integer \(y\), although \(y^3\)
+need not be \cite[\S1.3]{Z}.
+% Z:sub:guide guide.tex:1, prime divisibility guide.tex:180--190 (printed p. 11)
+
+A \emph{cost} is a difference of \emph{prices}.  Prices are real
+numbers assigned to tensors that have one index at each of finitely
+many \emph{sites}, subject to two rules: a linear map acting at one
+site does not raise a price, and the price of a product of two
+tensors is the sum of their prices.  This chapter
+defines tensors on sites and their restrictions
+(Section~\ref{sec:sites}), a comparison of tensor powers that the
+prices are required to respect (Sections~\ref{sec:forms}
+and~\ref{sec:test}), and the prices (Section~\ref{sec:prices}).  Over
+\(\Q\) the comparison is tested by linear forms with integer
+coefficients of bounded size, which is weaker than membership in a
+span (Problem~\ref{pr:bounded}).
+
+\noindent
+Adapted into exercises from Siyuan Zhuang, \emph{An elementary bound
+  for weighted prime sums in the tensor proof of the Riemann
+  hypothesis} (\url{https://github.com/suquark/understanding-rh}),
+under CC BY 4.0 (\url{https://creativecommons.org/licenses/by/4.0/}).
+Changes were made.
+
+\section{A table of integers as a tensor}\label{sec:table}
+
+This section shows on one example why the tables in the proof of
+\cite{Z} record an integer as an index, and why interpolation must
+precede reduction modulo a prime.
+% Z:sub:guide guide.tex:10--63, fig:maplabels guide.tex:18
+
+Let \(i\in\{0,1\}\); we call \(y:=34+5i\) the \emph{answer}.  Write
+\(M\) for the matrix with rows indexed by \(i\) and columns by the
+possible answers \(w\in\{34,39\}\), with entry \(1\) if \(w=34+5i\) and \(0\)
+otherwise; thus \(M\) is the identity matrix of size two.  Reducing
+the answers modulo \(5\) before forming the table gives the matrix
+\(M'\) with rows indexed by \(i\) and a single column, indexed by the
+residue \(4\), with both entries \(1\).  In the proof of \cite{Z} a
+row of a table is indexed by a complete list of choices (digits,
+permutations and other integers), called an \emph{assignment}; here
+the assignment is \(i\).  With a third index recording \(y\bmod5\) as
+well, the entries equal to \(1\) have indices \((0,34,4)\) and
+\((1,39,4)\); such a table with several indices is a tensor
+(Definition~\ref{def:tensor}).
+
+\begin{problem}\label{pr:columns}
+  Let \(y_0,\dots,y_{r-1}\) be distinct integers and \(\ell\) a prime.
+  Let \(M\) be the matrix with rows indexed by \(i\in\{0,\dots,r-1\}\)
+  and columns by the answers \(y_0,\dots,y_{r-1}\), with entry \(1\) in
+  row \(i\) and column \(y_i\) and \(0\) elsewhere.  Show that the
+  reduction of \(M\) modulo \(\ell\) has rank \(r\) over \(\F_{\ell}\),
+  and that the matrix with columns indexed by the residues of the
+  \(y_i\) modulo \(\ell\), with entry \(1\) in row \(i\) and column
+  \(y_i\bmod\ell\), has rank equal to the number of distinct residues.
+  In the example above the two ranks are \(2\) and \(1\).
+\end{problem}
+
+Over \(\Q\) a linear map recovers the column of \(M\) indexed by
+\(y\) from the powers \(1,y\) of the answer:
+\[
+  \frac15\begin{pmatrix}39&-1\\-34&1\end{pmatrix}
+  \begin{pmatrix}1\\y\end{pmatrix}
+  =\begin{cases}(1,0)^{\mathsf{T}},& y=34,\\
+    (0,1)^{\mathsf{T}},& y=39.\end{cases}
+\]
+More generally, if \(y\) takes \(r\) distinct integer values and
+\(v\) is one of them, the polynomial \(\prod_{a\ne v}(Y-a)/(v-a)\),
+with the product over the other values \(a\), has degree \(r-1\) and
+equals \(1\) at \(Y=v\) and \(0\) at the other values.
+
+\begin{problem}\label{pr:interpolate}
+  Show that \(\frac15\begin{pmatrix}39&-1\\-34&1\end{pmatrix}\) is the
+  only \(2\times2\) matrix \(A\) over \(\Q\) with
+  \(A(1,34)^{\mathsf{T}}=(1,0)^{\mathsf{T}}\) and
+  \(A(1,39)^{\mathsf{T}}=(0,1)^{\mathsf{T}}\).  Show that no matrix
+  over \(\F_5\) maps the reductions of \((1,34)^{\mathsf{T}}\) and
+  \((1,39)^{\mathsf{T}}\) to \((1,0)^{\mathsf{T}}\) and
+  \((0,1)^{\mathsf{T}}\).
+\end{problem}
+
+\section{Sites and restriction}\label{sec:sites}
+
+This section defines tensors on sites, the maps that act at one site,
+and the products and groupings of tensors used in the comparison of
+Section~\ref{sec:test}.
+% Z:sec:power comparisons.tex:21--50, "Sites and local linear maps" guide.tex:65
+In \cite{Z} the sites are points of the plane.  Here we fix a nonempty
+finite set \(S\), whose elements we call \emph{sites}, and a field
+\(k\), either \(\Q\) or \(\F_{\ell}\) for a prime \(\ell\).  A tensor
+has one index at each site, and the maps below act on the index at
+one site at a time.
+
+\begin{definition}\label{def:tensor}
+  A \emph{tensor} \(T\) on \(S\) over \(k\) consists of a finite
+  nonempty set \(I_x\) for each \(x\in S\) and a function
+  \(T\colon\prod_{x\in S}I_x\to k\).  The family \((I_x)_{x\in S}\) is
+  the \emph{format} of \(T\), and the values \(T(i)\) are its
+  \emph{entries}.
+\end{definition}
+
+Write \((e_j)_{j\in I_x}\) for the standard basis of the
+\emph{coordinate space} \(k^{I_x}\) at \(x\).  We regard \(T\) as the
+element \(\sum_iT(i)\bigotimes_{x\in S}e_{i_x}\) of
+\(\bigotimes_{x\in S}k^{I_x}\).  If \(I_x\) is a singleton, the
+entries do not depend on the index at \(x\).  Two tensors \(T,T'\) are
+\emph{isomorphic}, written \(T\cong T'\), if there are bijections
+\(I_x\to I'_x\) of their index sets, one at each site, that carry the
+entries of \(T\) to those of \(T'\).
+
+\begin{definition}\label{def:restriction}
+  Let \(U,V\) be tensors on \(S\) with formats \((I_x)\) and
+  \((J_x)\).  A \emph{local map} at \(x\) is a linear map
+  \(g_x\colon k^{J_x}\to k^{I_x}\).  The tensor \(U\) is a
+  \emph{restriction} of \(V\), written \(U\res V\), if
+  \(U=(\bigotimes_{x\in S}g_x)(V)\) for local maps \(g_x\) at all
+  sites \(x\in S\).
+\end{definition}
+
+For example, summing over the index at \(x\) is the local map given
+by the row of ones, selecting one value of the index is a coordinate
+functional, and copying the index is \(e_j\mapsto e_j\otimes e_j\),
+with values in the coordinate space of \(I_x\times I_x\); an ordered
+pair of indices at one site is used as a single index.
+
+The \emph{product} \(AB\) of tensors \(A,B\) on \(S\) with formats
+\((I_x)\) and \((J_x)\) has format \((I_x\times J_x)\) and entries
+\((AB)(i,j):=A(i)B(j)\); it is the tensor product of \(A\) and \(B\)
+with the two indices at each site paired.  The \emph{unit} \(1\) is
+the tensor with singleton index sets and entry \(1\).  Write \(A^n\)
+for the product of \(n\) copies of \(A\), with \(A^0:=1\).  For a map
+\(f\colon S\to S'\) to a nonempty finite set, the \emph{grouping}
+\(f(T)\) of a tensor \(T\) on \(S\) is the tensor on \(S'\) with index
+set \(\prod_{x\in f^{-1}(t)}I_x\) at \(t\in S'\), a singleton if the
+fiber is empty, and with the same entries as \(T\).
+
+\begin{problem}\label{pr:maps}
+  \begin{enumerate}
+  \item[(a)] Show that \(\res\) is transitive, and that \(U\res V\)
+    and \(U'\res V'\) imply \(UU'\res VV'\) and \(f(U)\res f(V)\) for
+    every map \(f\) as above.
+  \item[(b)] Show that a nonzero factor can be discarded: if \(B\ne0\),
+    then \(A\res AB\).
+  \end{enumerate}
+\end{problem}
+
+When \(S=\{x,x'\}\) has two sites, the \emph{matrix} of a tensor \(U\)
+is the matrix with rows indexed by \(I_x\), columns by \(I_{x'}\) and
+entries \(U(i,j)\); write \(\rk U\) for its rank.  For an integer
+\(r\ge1\) write \(G_r\) for the tensor with index set
+\(\{0,\dots,r-1\}\) at both sites and entries \(G_r(i,j)=1\) if \(i=j\)
+and \(0\) otherwise; we call it an index with \(r\) values
+\emph{shared} by the two sites.
+
+\begin{problem}\label{pr:two-sites}
+  Let \(S=\{x,x'\}\).
+  \begin{enumerate}
+  \item[(a)] Show that \(U\res V\) implies \(\rk U\le\rk V\), and that
+    \(\rk(UV)=\rk U\cdot\rk V\).
+  \item[(b)] Show that \(U\res G_r\) if and only if \(\rk U\le r\).
+  \end{enumerate}
+\end{problem}
+
+We return to the example of Section~\ref{sec:table}, with two sites
+\(x\) and \(x'\).  The \emph{assignment tensor} \(A_0\) has index set
+\(\{0,1\}\) at \(x\), a singleton at \(x'\) and both entries \(1\).
+The \emph{exact table} \(E\) has index set \(\{0,1\}\) at \(x\) and
+\(\{34,39\}\) at \(x'\), with entry \(1\) at \((i,34+5i)\) and \(0\)
+elsewhere; its matrix is \(M\).  The \emph{residue table} \(R\) has
+index set \(\{0,1\}\) at \(x\) and \(\{4\}\) at \(x'\), with both
+entries \(1\); its matrix is \(M'\), and \(R\cong A_0\).
+
+\begin{problem}\label{pr:append}
+  \begin{enumerate}
+  \item[(a)] Show that \(E\res G_2\) and that \(R\res E\).
+  \item[(b)] Show that for every local map \(\varphi\) at \(x'\) the
+    two rows of the matrix of the tensor obtained from \(R\) by
+    applying \(\varphi\) at \(x'\) are equal.  Deduce from
+    Problem~\ref{pr:two-sites}(a) that \(E\) is not a restriction of
+    \(R\).
+  \end{enumerate}
+\end{problem}
+
+Likewise, no local map at a site records an answer that depends on
+indices at other sites.
+
+\begin{example}\label{eg:word}
+  % Z:sub:guide "The cost of a permuted word" guide.tex:86--147, fig:mapmirror guide.tex:103
+  Let \(S=\{x_0,x_1,x_2,x_3\}\).  An assignment is a pair
+  \((w,\pi)\) of a word \(w\in\{0,\dots,4\}^2\) and a permutation
+  \(\pi\) of its two positions.  Let \(T\) be the tensor with entry
+  \(1\) at the index \((w,\pi)\) at \(x_0\), \(w\) at \(x_1\) and
+  \(\pi\) at \(x_2\) and \(x_3\), for every assignment \((w,\pi)\), and
+  \(0\) elsewhere.  Write
+  \(\pi(w):=(w_{\pi(1)},w_{\pi(2)})\).  To \emph{append} the permuted
+  word \(\pi(w)\) at \(x_1\) is to replace \(T\) by the tensor with
+  entries \(1\) at the same indices, except that the index at \(x_1\)
+  is the pair \((w,\pi(w))\).  For \(w=(1,4)\) the identity and the
+  transposition have \(\pi(w)=(1,4)\) and \((4,1)\).  A local map at
+  \(x_1\) sends \(e_{(1,4)}\) to one vector, so it gives the same
+  vector at \(x_1\) for the assignments \(((1,4),\mathrm{id})\) and
+  \(((1,4),(1\,2))\), whose indices at \(x_0\) differ; thus no local
+  map at \(x_1\) appends the permuted word.  \cite[\S5.2, Theorem~21]{Z}
+  % Z:sec:rows-reflection mirror.tex:2, th:rows-reflection mirror.tex:37
+  bounds the cost of appending it from below; we do not use that bound.
+\end{example}
+
+For a nonempty set \(S_0\subseteq S\) of sites, the \emph{common bit}
+on \(S_0\) is the tensor
+\[
+  \Delta_{S_0}:=\sum_{\beta\in\{0,1\}}\ \bigotimes_{x\in S_0}e_{\beta},
+\]
+with index set \(\{0,1\}\) at each site of \(S_0\) and singletons
+elsewhere.  Write \(\Delta:=\Delta_S\).  The power \(\Delta_{S_0}^h\)
+is isomorphic to the tensor with index set \(\{0,\dots,2^h-1\}\) at
+each site of \(S_0\), singletons elsewhere, and entry \(1\) where all
+indices agree and \(0\) otherwise.
+% Z:sec:power "A common bit" comparisons.tex:52--61
+
+\begin{problem}\label{pr:bit}
+  Let \(S_0\subseteq S\) be nonempty and let \(A\) be a tensor on \(S\)
+  whose index sets are singletons at the sites outside \(S_0\).  Let
+  \(h\ge0\) be an integer such that \(2^h\) is at least the number
+  \(\prod_{x\in S_0}\lvert I_x\rvert\) of entries of \(A\).  Show that
+  \(A\res\Delta_{S_0}^h\).
+\end{problem}
+
+\section{Lists of tensors and forms of bounded size}\label{sec:forms}
+
+The test on powers (Definition~\ref{def:test}) asks that every
+allowed linear form that vanishes on certain products of tensors
+vanish on a power of a given tensor; over a finite field this says
+that the power lies in their span.
+This section defines lists of tensors, bounds on two sites the rank
+of a tensor whose power is a sum of several restrictions, and shows
+that over \(\Q\) a test by forms with bounded integer coefficients
+is weaker than membership in a span.
+% Z:sec:power comparisons.tex:43--50, 63--86
+
+\begin{definition}\label{def:supply}
+  A \emph{supply list} on \(S\) is a finite list of tensors on \(S\)
+  of which at least one is nonzero.
+\end{definition}
+
+The \emph{product} \(UV\) of two finite lists \(U,V\) of tensors is
+the list of all products \(uv\) with \(u\in U\) and \(v\in V\), and
+their \emph{union} \(U\cup V\) is the concatenation.  Write \(U^n\)
+for the product of \(n\) copies of \(U\), with \(U^0:=\{1\}\), and
+\(f(U)\) for the list of groupings of the members of \(U\).  We omit
+the braces for a list with one member.  The sum of two members of a
+list need not be a restriction of a member of any power of the list.
+
+\begin{problem}\label{pr:lists}
+  Let \(S=\{x,x'\}\), with index set \(\{0,1\}\) at both sites, and let
+  \(A:=e_0\otimes e_0\) and \(B:=e_1\otimes e_1\).
+  \begin{enumerate}
+  \item[(a)] Show that the members of \(\{A,B\}^2\) are
+    \(A^2,AB,BA,B^2\), and that \(AB\cong BA\).
+  \item[(b)] Show that \(A+B=G_2\), and that for no \(n\ge0\) is
+    \(A+B\) a restriction of a member of \(\{A,B\}^n\).
+  \end{enumerate}
+\end{problem}
+
+The next problem bounds, on two sites, the rank of \(U\) when a power
+of \(U\) is a sum of several restrictions of the same power of \(V\).
+
+\begin{problem}\label{pr:rank-power}
+  Let \(S=\{x,x'\}\), let \(U,V\) be nonzero tensors on \(S\) and
+  \(N,H\ge1\) integers.  Suppose that \(U^N\) is a linear combination
+  of \(H\) tensors, each a restriction of \(V^N\).  Show that
+  \[
+    \log_2\rk U\le\log_2\rk V+\frac{\log_2H}{N}.
+  \]
+  In particular, if \(H\le2^{N/e}\) for an integer \(e\ge1\), then
+  \(\log_2\rk U\le\log_2\rk V+1/e\); Definition~\ref{def:test} allows
+  this many terms.
+\end{problem}
+
+Membership in a span can be tested by linear forms.
+
+\begin{problem}\label{pr:dual}
+  Let \(W\) be a finite-dimensional vector space over a field \(k\)
+  and \(z,w_1,\dots,w_H\in W\).
+  \begin{enumerate}
+  \item[(a)] Show that \(z\) lies in the span of \(w_1,\dots,w_H\) if
+    and only if every linear form on \(W\) that vanishes at
+    \(w_1,\dots,w_H\) vanishes at \(z\).
+  \item[(b)] For \(W=\Q^n\), show that it suffices to test the forms
+    with integer coefficients.
+  \end{enumerate}
+\end{problem}
+
+Bounding the coefficients weakens the test.
+
+\begin{problem}\label{pr:bounded}
+  Let \(N\ge1\) be an integer.  Show that \((0,1)\) is not a multiple
+  of \((1,N)\) in \(\Q^2\), yet every linear form
+  \(\alpha x+\beta y\) with integers \(\lvert\alpha\rvert,
+  \lvert\beta\rvert\le N-1\) that vanishes at \((1,N)\) vanishes at
+  \((0,1)\).  Show that the form \(-Nx+y\) vanishes at \((1,N)\) and
+  not at \((0,1)\).
+\end{problem}
+
+\section{The test on powers and the comparison}\label{sec:test}
+
+This section defines the comparison \(U\cmp V\) of supply lists that
+the prices of Section~\ref{sec:prices} must respect, proves its two
+basic instances, and states the rules by which \cite{Z} combines
+comparisons.
+% Z:sec:power comparisons.tex:88--132, eq:comp-rule comparisons.tex:117
+
+\begin{definition}\label{def:test}
+  Let \(z\) be a tensor on \(S\) and \(V\) a finite list of tensors on
+  \(S\).  A \emph{packet of length} \(t\ge1\) for \(V\) is a
+  restriction of a product of \(t\) members of \(V\), repetitions
+  allowed.  The tensor \(z\) \emph{passes the test on powers} against
+  \(V\), written \(z\tst V\), if for all integers \(c,e\ge1\) there
+  are
+  \begin{itemize}
+  \item a finite list \(\Pc\) of tensors, each given with an integer
+    \(t\ge1\), its \emph{length}, for which it is a packet of length
+    \(t\) for \(V\),
+  \item an integer \(J\ge1\), the \emph{block length}, and
+  \item an integer \(n_0\ge1\)
+  \end{itemize}
+  such that the following condition holds for every integer
+  \(n\ge n_0\), with \(N:=Jn\).  There are at most \(2^{N/e}\)
+  products of members of \(\Pc\), each with lengths summing to \(N\)
+  and each, after bijections of the index sets at the individual sites, in the
+  format of \(z^N\), such that every allowed linear form that vanishes
+  on these products vanishes on \(z^N\).  Over \(\Q\) a linear form on
+  the tensors in the format of \(z^N\) is \emph{allowed} if its
+  coefficients at the entries are integers of absolute value at most
+  \(2^{cN}\); over a finite field every linear form is allowed.
+\end{definition}
+
+The list \(\Pc\), the block length \(J\) and the integer \(n_0\)
+depend on \(c,e\) and not on \(n\).  Bijections of index sets permute
+the coordinates and so preserve the allowed forms.  A zero tensor
+\(z\) passes with the empty list of products.
+
+\begin{definition}\label{def:comparison}
+  Let \(U,V\) be supply lists on \(S\).  The list \(V\)
+  \emph{supplies} \(U\), written \(U\cmp V\), if for every map
+  \(f\colon S\to S'\) to a nonempty finite set, every member \(u\) of
+  \(U\), every integer \(m\ge0\), every tensor \(s\) on \(S'\) and
+  every tensor \(z\) on \(S'\) with \(z\res s\,f(u)^m\),
+  \begin{equation}\label{eq:comp-rule}
+    z\tst\{s\}f(V)^m .
+  \end{equation}
+\end{definition}
+
+The tensor \(s\) is an \emph{auxiliary} factor, the same in every
+member of the list \(\{s\}f(V)^m\).  For instance, if \(m=2\) and
+\(V=\{A,B\}\), the members of \(\{s\}f(V)^2\) are \(sf(A)^2\),
+\(sf(A)f(B)\), \(sf(B)f(A)\) and \(sf(B)^2\).  If \(s=0\), every
+\(z\res s\,f(u)^m\) is zero and passes.
+
+\begin{problem}\label{pr:trivial}
+  \begin{enumerate}
+  \item[(a)] Show that if \(z\) is a restriction of a member of \(V\),
+    then \(z\tst V\).
+  \item[(b)] Deduce that \(U\cmp V\) whenever every member of \(U\) is
+    a restriction of a member of \(V\).
+  \end{enumerate}
+\end{problem}
+
+Let \(A,B\) be tensors on \(S\) in one format \((I_x)\).  By
+Problem~\ref{pr:lists}, \(A+B\) need not be a restriction of a
+product of members of the list \(\{A,B\}\).  If \(A+B\ne0\), it is
+supplied by the list \(\{A\Delta,B\Delta\}\), with \(\Delta\) the
+common bit on all sites (Problem~\ref{pr:sum}).  The tensors
+\(AB\) and \(BA\) both have the format \((I_x\times I_x)\), and
+\((A+B)^2=A^2+AB+BA+B^2\).
+% Z:sec:power "The sum of two tensors" comparisons.tex:134--160
+
+\begin{problem}\label{pr:sum-two}
+  \begin{enumerate}
+  \item[(a)] Show that \(AB+BA\res AB\Delta^2\) (the case \(n=2\),
+    \(r=1\) of (b)).
+  \item[(b)] For an integer \(n\ge1\) and \(0\le r\le n\), write
+    \(C_r\) for the sum of the products of \(n\) factors, each \(A\) or
+    \(B\), with \(r\) factors \(A\), taken in the order of the
+    positions.  Show that \((A+B)^n=C_0+\dots+C_n\) and
+    \(C_r\res A^rB^{n-r}\Delta^n\).  Thus \((A+B)^n\) is a sum of
+    \(n+1\) tensors, each a restriction of a member of
+    \(\{A\Delta,B\Delta\}^n\).
+  \end{enumerate}
+\end{problem}
+
+In Problem~\ref{pr:sum-two}(b) the summands \(C_r\) depend on \(n\).
+The test on powers requires one finite list of packets for all
+lengths \(N=Jn\); the next problem takes the summands for one block
+of \(J\) factors.
+
+\begin{problem}\label{pr:sum}
+  Let \(A,B\) be tensors on \(S\) in one format with \(A+B\ne0\).
+  Prove that \(A+B\cmp\{A\Delta,B\Delta\}\).  Given \(f,m,s\) and
+  \(z\res s\,f(A+B)^m\) as in Definition~\ref{def:comparison} and
+  integers \(c,e\ge1\), show that for some \(J\ge1\) the tensor
+  \(z^J\) is a sum of at most \(mJ+1\) packets of length \(J\) for
+  \(\{s\}f(\{A\Delta,B\Delta\})^m\), and deduce that \(z^{Jn}\) is
+  a sum of at most \(2^{Jn/e}\) products of these packets for every
+  \(n\ge1\).  Conclude \eqref{eq:comp-rule}; no bound on the linear
+  forms is needed.
+\end{problem}
+
+Problems~\ref{pr:trivial} and~\ref{pr:sum} prove parts (i) and (ii)
+of the following rules.  Part (ii) is \cite[\S2.1, p.~15]{Z}; parts
+(i), (iii), (v) and (vi) are proved in \cite[\S2.2, p.~17]{Z}, and
+part (iv) there with \cite[\S2.2, Lemma~4]{Z}; \cite[\S2.3, p.~18]{Z}
+collects the six rules.
+% Z:sec:power "The sum of two tensors" comparisons.tex:134--160; Z:sec:substitution "Composition of comparisons" substitution.tex:97--137; Z:lem:substitution substitution.tex:9; Z:sec:fees "Closure rules for the comparisons" fees.tex:32--44
+Parts (iii), (v) and (vi) follow directly from
+Definition~\ref{def:comparison}: for (iii) compose the two maps of
+sites, for (v) put the factor \(f(w)^m\) into \(s\), and (vi) holds
+because the definition treats the members of the left side one at a
+time.  Part (iv) is the substantial one.  Its proof combines the
+packet lists of the two comparisons at a common block length; it is
+not given in this chapter or the next two.
+
+\begin{theorem}[Closure rules {\cite[\S\S2.1--2.3]{Z}}]\label{thm:closure}
+  Let \(U,V,W\) be supply lists on \(S\) over \(k\).
+  \begin{enumerate}
+  \item[(i)] If every member of \(U\) is a restriction of a member of
+    \(V\), then \(U\cmp V\).
+  \item[(ii)] If \(A,B\) are tensors on \(S\) in one format with
+    \(A+B\ne0\), then \(A+B\cmp\{A\Delta,B\Delta\}\).
+  \item[(iii)] If \(U\cmp V\) and \(f\colon S\to S'\) is a map to a
+    nonempty finite set, then \(f(U)\cmp f(V)\).
+  \item[(iv)] If \(U\cmp V\) and \(V\cmp W\), then \(U\cmp W\).
+  \item[(v)] If \(U\cmp V\), then \(UW\cmp VW\).
+  \item[(vi)] If \(U\cmp W\) and \(V\cmp W\), then \(U\cup V\cmp W\).
+  \end{enumerate}
+\end{theorem}
+
+\section{Prices and costs}\label{sec:prices}
+
+This section defines the finite systems of conditions on prices that
+\cite{Z} requires, and computes prices on two sites.
+% Z:sec:fees fees.tex:19--30, sub:guide guide.tex:74--84
+
+\begin{definition}\label{def:price}
+  Let \(\Tc\) be a finite set of nonzero tensors on \(S\).  A
+  \emph{price test} on \(\Tc\) is one of the following conditions on a
+  function \(p\colon\Tc\to\R\).
+  \begin{itemize}
+  \item A \emph{product test} \((A,B,C)\), for \(A,B,C\in\Tc\) with
+    \(C\cong AB\), is the condition \(p(C)=p(A)+p(B)\).
+  \item A \emph{comparison test} \((U,V)\), for supply lists \(U,V\)
+    whose nonzero members lie in \(\Tc\) and which satisfy \(U\cmp V\),
+    is the condition \(p(U)\le p(V)\), where \(p(U)\) is the maximum of
+    \(p\) over the nonzero members of \(U\).
+  \end{itemize}
+  A \emph{solution} of a finite list of price tests on \(\Tc\) is a
+  function \(p\colon\Tc\to[0,\infty)\) satisfying each test of the
+  list; \(p(T)\) is the \emph{price} of \(T\).  For \(T,T'\in\Tc\),
+  the \emph{cost} of passing from \(T\) to \(T'\) is \(p(T')-p(T)\).
+\end{definition}
+
+For nonzero tensors \(U\res V\) in \(\Tc\),
+Problem~\ref{pr:trivial} gives the comparison test \((U,V)\); a
+solution of a list that contains it has \(p(U)\le p(V)\).  A solution
+need satisfy only the tests of its list.
+
+\begin{problem}\label{pr:unit}
+  Show that every solution of a list containing the product test
+  \((1,1,1)\) has \(p(1)=0\).  Show that if \(\lambda\) is a nonzero
+  tensor with singleton index sets and the list also contains the
+  comparison test \((\lambda,1)\), then \(p(\lambda)=0\).
+\end{problem}
+
+The next problem bounds the price of a tensor by that of a common
+bit.  Chapter~\ref{zp3-chap} uses it with \(h=2\).
+
+\begin{problem}\label{pr:rules}
+  Let \(S_0\subseteq S\) be nonempty, let \(h\ge1\) be an integer, and
+  let \(A\) be a nonzero tensor on \(S\) with \(A\cmp\Delta_{S_0}^h\)
+  (for instance as in Problem~\ref{pr:bit}).  Show that every solution
+  of a list containing the comparison test \((A,\Delta_{S_0}^h)\) and
+  the product tests
+  \((\Delta_{S_0}^j,\Delta_{S_0},\Delta_{S_0}^{j+1})\) for \(1\le
+  j<h\) has \(p(A)\le h\,p(\Delta_{S_0})\).
+\end{problem}
+
+Let \(S=\{x,x'\}\), where \(x,x'\) are points of the plane at distance
+\(d>0\).  For nonzero tensors \(U\) on \(S\) put
+\[
+  p_d(U):=d\log_2\rk U .
+\]
+By Problem~\ref{pr:two-sites}, \(p_d\) satisfies every product test
+and every comparison test \((U,V)\) for which each member of \(U\) is
+a restriction of a member of \(V\).  \cite{Z} uses natural logarithms
+in this example, which multiplies these prices by \(\log2\).
+
+\begin{problem}\label{pr:finite-field}
+  Let \(k\) be a finite field.  Show that \(p_d\) satisfies every
+  comparison test on \(S\) over \(k\).
+\end{problem}
+
+\begin{problem}\label{pr:cost}
+  In the example of Problem~\ref{pr:append}, show that
+  \(p_d(A_0)=p_d(R)=0\), \(p_d(E)=p_d(G_2)=d\), and more generally
+  \(p_d(G_r)=d\log_2r\).  Thus the cost of passing from \(A_0\) to the
+  residue table \(R\) is \(0\), and that of passing from \(A_0\) to
+  the exact table \(E\) is \(d\).
+\end{problem}
+
+\begin{leanremark}
+  In the Lean development accompanying \cite[\S2.1, (4)]{Z},
+  \leansrc{RH/Tensor/Comparison/Sites.lean}{31}{\nolinkurl{Tests}}
+  gives the condition on linear forms in Definition~\ref{def:test},
+  and
+  \leansrc{RH/Tensor/Comparison/Composition.lean}{38}{\nolinkurl{CertifiedOrder}}
+  gives the comparison of Definition~\ref{def:comparison}.
+  % Z:eq:comp-rule comparisons.tex:117, footnote comparisons.tex:129--132
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the test on powers (Definition~\ref{def:test}), the comparison
+(Definition~\ref{def:comparison}), its closure rules
+(Theorem~\ref{thm:closure}) and price tests
+(Definition~\ref{def:price}).  Attempt these problems without
+consulting the chapter.
+
+\begin{problem}\label{pr:back-sum}
+  \emph{Reconstruct.}  Outline why \(A+B\cmp\{A\Delta,B\Delta\}\) for
+  tensors \(A,B\) in one format with \(A+B\ne0\).  Where are the common
+  bits used, and why does a single finite list of packets serve every
+  length \(N=Jn\)?
+\end{problem}
+
+\begin{problem}\label{pr:back-forms}
+  \emph{Vary it.}  Recall the proof of Problem~\ref{pr:finite-field}.
+  Which step fails over \(\Q\)?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:table}}
+\begin{description}
+\item[\ref{pr:columns}] The reduction of \(M\) is the identity matrix.
+  In the second matrix two rows are equal exactly when their answers
+  are congruent modulo \(\ell\).
+\item[\ref{pr:interpolate}] The two conditions say that \(A\) is the
+  inverse of the matrix with columns \((1,34)^{\mathsf{T}}\) and
+  \((1,39)^{\mathsf{T}}\).  Compute its determinant.
+\end{description}
+
+\subsection*{\S\ref{sec:sites}}
+\begin{description}
+\item[\ref{pr:maps}] (a) Compose the local maps at each site.  For a
+  product take the tensor product of the two maps at each site, and
+  for a grouping take at \(t\) the tensor product of the maps at the
+  sites of the fiber.  (b) Choose an entry \(B(j)\ne0\).  At each site
+  apply the coordinate functional at \(j_x\) to the second index, and
+  divide by \(B(j)\) at one site.
+\item[\ref{pr:two-sites}] (a) A restriction multiplies the matrix by a
+  matrix on each side, and the matrix of \(UV\) is a Kronecker
+  product.  (b) A factorization of the matrix of \(U\) with inner
+  dimension \(r\) gives the two local maps.
+\item[\ref{pr:append}] (a) Use the local map \(e_i\mapsto e_{34+5i}\)
+  at \(x'\) and the identity at \(x\).  (b) A local map \(\varphi\)
+  at \(x'\) replaces the single basis vector at \(x'\) by
+  \(\varphi(e_4)\) in both rows.  Compare ranks.
+\item[\ref{pr:bit}] Number the entries of \(A\) by distinct words in
+  \(\{0,1\}^h\).  At each site of \(S_0\) send the basis vector of a
+  word to that of the index, at this site, of the entry it numbers,
+  or to \(0\) if it numbers none.  Multiply by the entry at one site.
+\end{description}
+
+\subsection*{\S\ref{sec:forms}}
+\begin{description}
+\item[\ref{pr:lists}] Every member of \(\{A,B\}^n\) has rank one.
+\item[\ref{pr:rank-power}] Use subadditivity of rank and
+  Problem~\ref{pr:two-sites}(a).
+\item[\ref{pr:dual}] (a) If \(z\) is not in the span, extend a basis
+  of the span by \(z\) and take the coordinate at \(z\).  (b) Multiply a
+  form by a common denominator of its coefficients.
+\item[\ref{pr:bounded}] A form vanishing at \((1,N)\) has
+  \(\alpha=-N\beta\).
+\end{description}
+
+\subsection*{\S\ref{sec:test}}
+\begin{description}
+\item[\ref{pr:trivial}] (a) Take the single packet \(z\) of length
+  one, \(J=1\) and \(n_0=1\).  (b) Use Problem~\ref{pr:maps}(a) to show
+  \(z\res s\,f(v)^m\).
+\item[\ref{pr:sum-two}] (a) At each site read the two bits, keep the
+  pair of indices on \((1,0)\), exchange it on \((0,1)\), and send the
+  other two values of the bits to \(0\).  (b) Expand the product of \(n\) factors
+  \(A+B\) by positions.  Read \(n\) bits at each site and put the
+  factors \(A\) at the positions of the bits equal to \(1\), in
+  increasing order.
+\item[\ref{pr:sum}] Choose \(J\ge1\) with \((mJ+1)^e\le2^J\).
+  Apply \(f\) to the restrictions of
+  Problem~\ref{pr:sum-two}(b) with \(n=mJ\), keep \(s^J\), and then
+  apply the maps that give \(z^J\).  Expand the \(n\)th power of the
+  resulting sum of \(mJ+1\) packets.
+\end{description}
+
+\subsection*{\S\ref{sec:prices}}
+\begin{description}
+\item[\ref{pr:unit}] The product test gives \(p(1)=2p(1)\).
+\item[\ref{pr:rules}] Show \(p(\Delta_{S_0}^j)=j\,p(\Delta_{S_0})\)
+  by induction on \(j\).
+\item[\ref{pr:finite-field}] Take \(f\) the identity, \(m=1\), \(s=1\)
+  and \(z\) a member of \(U\).  Bound the rank of each product of
+  packets by that of a product of \(N\) members of \(V\), and let
+  \(e\) grow.
+\item[\ref{pr:cost}] Use the matrices of Section~\ref{sec:table} and
+  Problem~\ref{pr:two-sites}.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-sum}] Group the terms of a power by the number of
+  factors \(A\).  Select the positions with the bits.  Fix the packets
+  for one block before letting the number of blocks grow.
+\item[\ref{pr:back-forms}] Which step uses that every linear form is
+  allowed over a finite field?
+\end{description}
+
+\begin{thebibliography}{Z}
+\bibitem[Z]{Z} S. Zhuang, \emph{An elementary bound for weighted prime sums in the tensor proof of the Riemann hypothesis}, 2026, \url{https://github.com/suquark/understanding-rh}, commit \texttt{f35fdb9}.
+\end{thebibliography}
+
+\end{document}

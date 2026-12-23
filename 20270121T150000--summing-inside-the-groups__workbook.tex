@@ -1,0 +1,751 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+% Adapted into exercises from Siyuan Zhuang, An elementary bound for
+% weighted prime sums in the tensor proof of the Riemann hypothesis
+% (https://github.com/suquark/understanding-rh), under CC BY 4.0
+% (https://creativecommons.org/licenses/by/4.0/).
+%
+% Pinpoints in [Z] are those of commit f35fdb9.  Each citation carries
+% a comment "Z:LABEL FILE:LINE" with the TeX label and the line in
+% paper/source/FILE at that commit.
+\externaldocument[zo8-]{20270121T080000--neighbors-after-joining-panels__workbook}
+\externaldocument[zo9-]{20270121T090000--a-partition-with-few-cut-ports__workbook}
+\externaldocument[zo10-]{20270121T100000--records-and-balanced-assemblies__workbook}
+\externaldocument[zo13-]{20270121T130000--a-circuit-with-guessed-bits-is-a-panel__workbook}
+\externaldocument[zo14-]{20270121T140000--a-signed-count-on-the-cube-and-its-first-compression__workbook}
+\externaldocument[zo16-]{20270121T160000--the-second-compression__workbook}
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270121T150000\endcsname
+  \chapnumber{20270121T150000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/suquark/understanding-rh/blob/f35fdb9/#1\#L#2}{#3}}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\St}{\mathrm{S}}
+\newcommand{\Kp}{\mathsf{K}}
+\newcommand{\Ms}{\mathcal{M}}
+\newcommand{\Gc}{\mathcal{G}}
+\newcommand{\Grp}{\operatorname{Grp}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Wp}{W_{\mathrm{pkt}}}
+\newcommand{\cut}{c_{\mathrm{cut}}}
+\newcommand{\kc}{\kappa_{\#}}
+\newcommand{\ke}{\kappa_{e}}
+\setlength{\emergencystretch}{2em}
+
+\title{Summing inside the groups}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Chapter~\ref{zo14-chap}, in particular row formats and their counts
+(Definition~\ref{zo14-def:row}), descriptions
+(Definition~\ref{zo14-def:description}), the first format
+(Definition~\ref{zo14-def:first-format}) and
+Proposition~\ref{zo14-prop:first}.  From Chapter~\ref{zo8-chap} we use
+bundles and Proposition~\ref{zo8-prop:adjacent}, from
+Chapter~\ref{zo9-chap} the statement of
+Lemma~\ref{zo9-lem:partition}, and from Chapter~\ref{zo13-chap}
+Proposition~\ref{zo13-prop:circuit}.
+
+We keep the notation of Chapter~\ref{zo14-chap}: the fixed integers
+\(G=10^{900}\), \(A_0=10^{1000}\), \(m=10^{1400}\) and the stride
+\(\sigma\); the integer \(T\ge1\) and \(h=2^T\), \(\ell=h^{10^6}\),
+\(N=2^{\ell}\), \(\Lambda=h^{A_0}\), \(S_1=Nh^{A_0+10^{10}}\); the
+meaning of ``for \(T\ggg1\)'' and of \(O(\cdot)\); sites \(p\),
+inputs \(x\) and multisets.  In addition
+\[
+  c_1:=10^{14},\qquad \Wp:=h^{c_1+10},\qquad U_1:=h^{10^{10}},\qquad
+  U':=h^{4000G},
+\]
+and, for an integer \(a\ge1\), as in Lemma~\ref{zo9-lem:partition},
+\[
+  \Kp(a):=(8a+1)\cdot33^{128j(a)},\qquad
+  j(a):=\lfloor\log_2(8a)\rfloor+1 .
+\]
+
+Throughout the chapter \(f\) is a local table
+(Definition~\ref{zo14-def:host}), \(T\ggg1\), and the assertions
+\(\St_{D_{\square},R_{\square}}(k_{100,\iota})\), \(0\le\iota<T\), of
+Proposition~\ref{zo14-prop:first} are assumed, so that the first
+format of \(f\) is defined; \(A\) is its count.
+
+The cap of the first format is \(S_1h=h^{A_0+10^{10}+1}N\), more than
+\(\Lambda\) rows for each of the \(N\) sites
+(Problem~\ref{zo14-pr:too-many}).  To obtain a count with fewer rows,
+Chapter~\ref{zo16-chap} applies Lemma~\ref{zo10-lem:compression} a
+second time, to products of values of panels.  For this the
+terminals of the panels in one product must number at most
+\(Nh^{A_0-G/2}\).  This chapter writes \(A\) as a sum of such
+products (Proposition~\ref{prop:summary}).  The rows of a valid
+multiset are divided into \emph{groups}, and the terminals of the
+panel of a group display the totals of the amounts of its rows.  How
+many of these totals are not zero?  At most \(2Nh^{A_0-G}\), over all
+groups together (Problem~\ref{pr:packets}), because the amounts
+at an address from the two ends of an edge inside a group cancel.  We
+follow \cite[\S\S4.5.2--4.5.3]{Z}. % Z:sec:recut gap-recut.tex:98--214
+
+\section{Groups}\label{sec:groups}
+
+This section attaches to each row of a valid multiset the name of a
+group, in exactly one way, without changing the count.
+
+Let \(\Ms\) be a multiset of rows of the first format that is valid
+at an input \(x\).  By Proposition~\ref{zo14-prop:first} it is a set
+of rows containing, for each site and each mark, exactly one row
+whose record has that mark.  Each row \((\varrho,H)\) has four ports,
+those of \(\varrho\).  We say that a port \emph{carries} the address
+\(\alpha\) if the pairs \((\alpha,1)\) and \((\alpha',-1)\) of the kind
+\(\mathrm{soc}\) or \(\mathrm{cab}\) are in the list of its row for
+this port (Definition~\ref{zo14-def:first-format}); a port that
+carries no address is a \emph{stub}.  By
+Problem~\ref{zo14-pr:header}(a), property (C1) of
+Section~\ref{zo14-sec:compress} and
+Proposition~\ref{zo14-prop:first}, for each port of \(\Ms\) that
+carries an address \(\alpha\) there is exactly one port
+of \(\Ms\) that carries \(\alpha'\), its \emph{mate}.  The
+\emph{joined graph} of \(\Ms\) has the rows of \(\Ms\) as vertices,
+each with its four ports, and an edge between each port that carries
+an address and its mate.  The \emph{name} of a vertex is the row
+itself, written as a binary word: we fix an injective encoding of the
+records of the list (C1) by binary words of one length \(b_0\), and
+write \((\varrho,H)\) as the word of \(\varrho\) followed by the
+\(3\ell+2\) bits of \(H\).  Thus every name has \(b':=b_0+3\ell+2\)
+bits.  By (C1) of Section~\ref{zo14-sec:compress} the list has at most
+\(2^{h^{120}}\) records, and we choose the encoding with
+\(b_0\le h^{120}\).
+
+\begin{problem}\label{pr:bundles}
+  Show that the rows of \(\Ms\) with a given site \(p\), with the
+  edges between them, form a panel graph with the terminals of
+  \(\Pi\) (property (C1)), in which the cable terminals
+  \((d,0),\dots,(d,\Lambda-1)\) are consecutive on the boundary, and
+  that the \(\Lambda\) edges between the sites \(p\) and \(p^{(d)}\)
+  form a bundle (Definition~\ref{zo8-def:bundle}).  Deduce that the
+  joined graph is connected, that it
+  is obtained from \(N\) panels by adding \(N\ell/2\) bundles, and
+  that every family \(\mathcal{P}\) of pairwise disjoint nonempty
+  connected sets of its vertices has at most
+  \(16(\lvert\mathcal{P}\rvert+N\ell)\) ordered pairs of distinct
+  members joined by an edge.
+\end{problem}
+
+By Problem~\ref{pr:bundles} the joined graph satisfies the hypothesis
+(H) of Lemma~\ref{zo9-lem:partition} with \(g=N\ell\) (the number of
+bundles is \(N\ell/2\); we use the larger number to avoid the
+fraction).  We apply that lemma with
+\[
+  a:=h^{2G}.
+\]
+It gives a partition of the vertices into connected \emph{parts},
+each with at most \(\Kp(a)\) vertices and named by the name of one
+of its vertices, such that the number \(\cut\) of ports on edges
+between different parts satisfies
+\begin{equation}\label{eq:cut}
+  a\,\cut\le n+\Kp(a)\,g,
+\end{equation}
+where \(n\) is the number of vertices; the number of parts is at most
+\(1+\cut\) (Problem~\ref{zo9-pr:parts}(a)).  It also gives a set of
+\emph{labels} and a \emph{local check}, depending only on \(a\) and
+\(b'\).  The label of a vertex contains its name.  The check at a
+vertex reads the label of the vertex, the labels of the vertices at
+the other ends of its four ports, and the numbers of the ports met
+there.  Exactly one
+labeling of the joined graph passes the check at every vertex, and
+the label of a vertex in that labeling contains the name of its
+part as the name that Definition~\ref{zo9-def:certificate} writes
+\(N_{\rho}\), for \(\rho=128j(a)+1\) (Problem~\ref{zo9-pr:induction}).
+
+\begin{definition}\label{def:labeled}
+  % Z:sec:recut gap-recut.tex:98--105
+  The \emph{labeled format} of \(f\) is the following row format.  A
+  row is a tuple
+  \[
+    \tilde{r}=\bigl(r,\theta,(r_k,\theta_k,k'_k)_{0\le k\le3}\bigr)
+  \]
+  of a row \(r\) of the first format, a label \(\theta\) that
+  contains the name \(r\) and, for each port \(k\) of \(r\), a row
+  \(r_k\) of the first format, a label \(\theta_k\) that contains the
+  name \(r_k\) and a port number \(k'_k\), such that the following
+  conditions hold.
+  \begin{enumerate}
+  \item[(L1)] If the port \(k\) of \(r\) carries an address
+    \(\alpha\), then the port \(k'_k\) of \(r_k\) carries
+    \(\alpha'\).  If the port \(k\) is a stub, then
+    \((r_k,\theta_k,k'_k)=(r,\theta,k)\).
+  \item[(L2)] The local check passes at a vertex with label
+    \(\theta\) whose port \(k\), for each \(k\), meets the port
+    \(k'_k\) of a vertex with label \(\theta_k\).
+  \end{enumerate}
+  The sign and the exponent of \(\tilde{r}\) are those of \(r\).  Its
+  list is that of \(r\), except that for each port \(k\) that carries
+  an address \(\alpha\) the pairs \((\alpha,1)\) and \((\alpha',-1)\)
+  are replaced by \((\tilde{\alpha},1)\) and \((\tilde{\alpha}',-1)\),
+  where
+  \[
+    \tilde{\alpha}:=\bigl(\alpha,(r,\theta,k),(r_k,\theta_k,k'_k)\bigr),
+    \qquad
+    \tilde{\alpha}':=\bigl(\alpha',(r_k,\theta_k,k'_k),(r,\theta,k)\bigr).
+  \]
+  The limits are \(0\), and the exterior lists and the cap are those
+  of the first format.  The \emph{part name} of \(\tilde{r}\) is the
+  name \(N_{\rho}\) in \(\theta\), with \(\rho=128j(a)+1\).
+\end{definition}
+
+\begin{problem}\label{pr:extend}
+  Let \(\tilde{\Ms}\) be a multiset of rows of the labeled format
+  that satisfies condition (c) of Definition~\ref{zo14-def:row} at an
+  input \(x\), and let \(\Ms\) be the multiset of rows of the first
+  format in which \(r\) has the multiplicity
+  \(\sum\tilde{\Ms}(\tilde{r})\), the sum over the rows \(\tilde{r}\)
+  with first member \(r\).
+  \begin{enumerate}
+  \item[(a)] Show that \(\Ms\) satisfies (c) at \(x\).  Deduce that if
+    \(\tilde{\Ms}\) is valid at \(x\), then \(\Ms\) is valid at
+    \(x\) and each row of \(\Ms\) is the first member of exactly one
+    row of \(\tilde{\Ms}\).
+  \item[(b)] Let \(\tilde{\Ms}\) be valid at \(x\).  Show that for
+    each \(\tilde{r}\in\tilde{\Ms}\) and each port \(k\) that carries
+    an address, the mate of that port in the joined graph of \(\Ms\)
+    is the port \(k'_k\) of \(r_k\), and that the row of
+    \(\tilde{\Ms}\) with first member \(r_k\) has the label
+    \(\theta_k\).
+  \item[(c)] Deduce that \(\tilde{\Ms}\mapsto\Ms\) is a bijection
+    from the multisets of the labeled format valid at \(x\) onto
+    those of the first format valid at \(x\), and that the count of
+    the labeled format is \(A\).
+  \end{enumerate}
+\end{problem}
+
+From here on a \emph{row} is a row of the labeled format, an
+\emph{address} is an address of the labeled format, and \(\Ms\)
+denotes a multiset of rows.  For a part name \(P\), the \emph{group}
+\(\Ms_P\) of \(P\) in \(\Ms\) is the multiset of the rows of \(\Ms\)
+with part name \(P\).  If \(\Ms\) is valid at an input, its joined
+graph, its parts and its cut ports are those of the multiset of the
+first members of its rows (Problem~\ref{pr:extend}(a)).  By
+Problem~\ref{pr:extend} the nonempty groups of such an \(\Ms\) are
+the parts of the partition of its joined graph; in particular each
+has at most \(\Kp(h^{2G})\) rows.  A port \(k\) of a row \(\tilde{r}\)
+\emph{carries} \(\tilde{\alpha}\) if the port \(k\) of its first
+member carries \(\alpha\), and \(\tilde{\alpha}\) is as in
+Definition~\ref{def:labeled}.
+
+Chapter~\ref{zo16-chap} needs a bound for the size of the labeled
+format.  We state it without proof.
+
+\begin{proposition}\label{prop:describe-A}
+  % Z:sec:recut gap-recut.tex:122--143 (U there is U_1 here)
+  For \(T\ggg1\) the labeled format has a description with bound
+  \(h^{c_1}\) and lookups of \(h^{200}\) bits.
+\end{proposition}
+
+This is \cite[\S4.5.2, last two paragraphs]{Z}, % Z:sec:recut gap-recut.tex:122--143
+where the circuits of
+Definition~\ref{zo14-def:description} are shown to need at most
+\(U_1^{20}\) gates and wires: a record is specified by \(b_0\le
+h^{120}\) bits, each bit of the data of a record is the output of one
+gate that reads the record, the names of the vertices
+have at most \(U_1\) bits, and by Lemma~\ref{zo9-lem:partition} the
+labels and the local check take \(O(b_*^4)\) bits and Boolean
+operations, where
+\(b_*:=b'+\lceil\log_2(a+2)\rceil+1\).  We have not counted the gates
+ourselves; Problem~\ref{pr:describe-A} compares the exponents.  We use
+Proposition~\ref{prop:describe-A} in the following form: a part name
+and an address are binary words of at most \(h^{c_1}\) bits, the list
+of a row has at most \(h^{c_1}\) pairs, and each amount in it and
+the exponent of the row have absolute value less than
+\(2^{h^{c_1}}\).
+
+From here on the \emph{addresses} of the labeled format are all
+binary words of the length that this description gives to an address,
+and a \emph{part name} is any binary word of \(b'\) bits.  A word
+that occurs in no list has limit \(0\) and amount \(0\) in every
+list, so the count \(A\) and Problem~\ref{pr:extend} are not affected.
+
+\begin{problem}\label{pr:describe-A}
+  Show that \(b'\le h^{120}+3\ell+2\), that \(b_*\le U_1\) for every
+  \(T\ge1\), and that \(U_1^{20}=h^{2\cdot10^{11}}<h^{c_1}\).
+\end{problem}
+
+\section{What crosses a boundary}\label{sec:net}
+
+This section counts the addresses at which the rows of a group have a
+total amount different from \(0\).
+
+For a multiset \(\Gc\) of rows and an address \(\alpha\) write
+\[
+  \delta_{\Gc}(\alpha):=\sum_{r\in\Gc}q_r(\alpha),
+  \qquad
+  \supp\delta_{\Gc}:=\{\alpha:\ \delta_{\Gc}(\alpha)\ne0\}.
+\]
+We call \(\delta_{\Gc}(\alpha)\) the \emph{net amount} of \(\Gc\) at
+\(\alpha\).  The exterior lists are not included.  For a group we
+write \(\delta_P:=\delta_{\Ms_P}\).
+
+\begin{problem}\label{pr:K-power}
+  Lemma~\ref{zo9-lem:partition} includes the bound
+  \(\Kp(a)\le(8a+1)(16a)^{768}\).  Deduce that
+  \(\Kp(h^{2G})\le9\cdot2^{3072}h^{1538G}\le h^{2000G}\).
+\end{problem}
+
+\begin{problem}\label{pr:cut}
+  Let \(\Ms\) be valid at an input.  Show that the partition of its
+  joined graph satisfies
+  \[
+    \cut\le\frac{S_1h+\Kp(h^{2G})N\ell}{h^{2G}}
+    \le N\bigl(h^{A_0+10^{10}+1-2G}+h^{1998G+10^6}\bigr),
+  \]
+  and that both exponents of \(h\) on the right are integers less
+  than \(A_0-G-2\).
+\end{problem}
+
+\begin{problem}\label{pr:cancel}
+  Let \(\Ms\) be valid at an input, and let an edge of its joined
+  graph join two ports of rows of one group \(\Ms_P\), the first
+  port carrying the address \(\tilde{\alpha}\).
+  \begin{enumerate}
+  \item[(a)] Show that
+    \(\delta_P(\tilde{\alpha})=\delta_P(\tilde{\alpha}')=0\).
+  \item[(b)] Show that if instead the edge joins a port of a row of
+    \(\Ms_P\) carrying \(\tilde{\alpha}\) to a port of a row of
+    \(\Ms_{P'}\), \(P'\ne P\), then \(\delta_P(\tilde{\alpha})=1\)
+    and \(\delta_{P'}(\tilde{\alpha})=-1\).
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:net}
+  Let \(\Ms\) be valid at an input.  Show that every address in
+  \(\operatorname{supp}\delta_P\) is \(\tilde{\alpha}\) or
+  \(\tilde{\alpha}'\) for a cut port of a row of \(\Ms_P\) that
+  carries \(\tilde{\alpha}\), an address \((\mathrm{test},\tau)\), or
+  an address \((\mathrm{root},p,\xi,\pm)\) of a root row of \(\Ms_P\);
+  that the addresses \((\mathrm{test},\tau)\) number \(O(T)\); and
+  that the root rows have \(2N\) such addresses in all.  Deduce that
+  \[
+    \sum_{P}\bigl(1+\lvert\supp\delta_P\rvert\bigr)
+    \le(1+\cut)\bigl(1+O(T)\bigr)+2\cut+2N,
+  \]
+  the sum over the names of the nonempty groups, and that the right
+  side is at most \(Nh^{A_0-G}\) for \(T\ggg1\).
+\end{problem}
+
+Problems~\ref{pr:cut}--\ref{pr:net} give the following.
+
+\begin{proposition}\label{prop:net}
+  % Z:eq:crossport gap-recut.tex:110 (printed (27));
+  % Z:eq:net gap-recut.tex:112 (printed (28))
+  For \(T\ggg1\), every multiset \(\Ms\) of rows that is valid at an
+  input satisfies
+  \[
+    \sum_{P}\bigl(1+\lvert\supp\delta_P\rvert\bigr)\le Nh^{A_0-G},
+  \]
+  the sum over the names \(P\) of the nonempty groups of \(\Ms\).
+\end{proposition}
+
+The bound is \cite[(27), (28)]{Z}. % Z:eq:crossport gap-recut.tex:110, eq:net gap-recut.tex:112
+It counts only the addresses at which the amounts of a group do not
+cancel.
+
+\section{Packets and group panels}\label{sec:packets}
+
+This section encodes the nonzero totals of a group as a list of
+packets.  For each length \(\nu\) of the list it constructs a panel
+whose value at a list is the sum of the products of the signs over
+the multisets of rows with that list
+(Proposition~\ref{prop:group-panel}).
+
+Besides the net amounts, two totals of a group are used outside
+it: its number of rows, for condition (a) of
+Definition~\ref{zo14-def:row}, and the sum of its exponents, for
+condition (b) and for the term in \eqref{zo14-eq:row}.  Let \(\kappa_{\#}\) and
+\(\kappa_e\), the \emph{count symbol} and the \emph{exponent symbol},
+be two symbols that are not addresses, and fix a total
+order on the set of addresses together with \(\kc,\ke\) in which
+\(\kc<\ke<\alpha\) for every address \(\alpha\).  For a multiset
+\(\Gc\) of rows, write \(\Delta_{\Gc}\) for the function that extends
+\(\delta_{\Gc}\) by
+\[
+  \Delta_{\Gc}(\kc):=\lvert\Gc\rvert,\qquad
+  \Delta_{\Gc}(\ke):=\sum_{r\in\Gc}e(r).
+\]
+
+\begin{definition}\label{def:packet}
+  % Z:sec:recut gap-recut.tex:154--163 ([Z] writes W_0 for W_pkt and
+  % "key" for the part name)
+  A \emph{packet} is a triple \((P,\alpha,q)\) of a part name \(P\),
+  an element \(\alpha\) of the set of addresses together with
+  \(\kc,\ke\), and an integer \(q\ne0\) with
+  \(\lvert q\rvert<2^{2h^{c_1}}\).  Its \emph{word} is the binary
+  word of exactly \(\Wp\) bits that consists of \(P\), \(\alpha\) and
+  \(q\) in three fields of fixed lengths, with \(q\) in a signed
+  binary notation in which each integer has one notation, and of
+  zeros in the remaining positions.  A word of \(\Wp\) bits is
+  \emph{well formed} if it is the word of a packet.  Let \(\Gc\) be a
+  nonempty multiset of at most \(\Kp(h^{2G})\) rows that all have the
+  part name \(P\).  The \emph{packet list} of \(\Gc\) is the list of
+  the words of the packets
+  \[
+    \bigl(P,\alpha,\Delta_{\Gc}(\alpha)\bigr),\qquad
+    \Delta_{\Gc}(\alpha)\ne0,
+  \]
+  in increasing order of \(\alpha\).
+\end{definition}
+
+The three fields fit into \(\Wp\) bits for \(T\ggg1\): by the form of
+Proposition~\ref{prop:describe-A} stated after it and by
+Problem~\ref{pr:K-power}, \(P\) and \(\alpha\) have at most
+\(h^{c_1}\) bits each and
+\(\lvert\Delta_{\Gc}(\alpha)\rvert<h^{2000G}h^{c_1}2^{h^{c_1}}<2^{2h^{c_1}}\),
+also for \(\alpha=\kc\) and \(\alpha=\ke\).
+
+\begin{example}\label{eg:packets}
+  Let \(\mathsf{a},\mathsf{b}\) be two rows with the part name \(P\),
+  with the signs \(1,-1\) and the exponents \(0,-1\), and suppose
+  that for two addresses \(\tilde{\alpha},\tilde{\alpha}'\) the
+  amounts of \(\mathsf{a}\) are \(1\) at \(\tilde{\alpha}\) and
+  \(-1\) at \(\tilde{\alpha}'\), those of \(\mathsf{b}\) are \(-1\)
+  at \(\tilde{\alpha}\) and \(1\) at \(\tilde{\alpha}'\), and both
+  have amount \(0\) at every other address, as for the two ends of
+  one edge.  For \(\Gc=(\mathsf{a},\mathsf{b})\) the net amounts are
+  \(1-1=0\) at both addresses, \(\Delta_{\Gc}(\kc)=2\) and
+  \(\Delta_{\Gc}(\ke)=-1\), so the packet list is
+  \[
+    \bigl((P,\kc,2),\ (P,\ke,-1)\bigr).
+  \]
+  For \(\Gc=(\mathsf{a},\mathsf{b},\mathsf{b})\) the net amounts are
+  \(1-2=-1\) at \(\tilde{\alpha}\) and \(1\) at \(\tilde{\alpha}'\), and
+  the packet list has four packets.
+\end{example}
+
+\begin{problem}\label{pr:nonempty}
+  Show that the packet list of \(\Gc\) in
+  Definition~\ref{def:packet} is not empty and that \(\Gc\)
+  determines it.  Which nonempty multisets \(\Gc\) would have an
+  empty list if the packet at \(\kc\) were omitted?
+\end{problem}
+
+\begin{problem}\label{pr:packets}
+  Let \(T\ggg1\) and let \(\Ms\) be valid at an input.  Show that the
+  packet lists of the nonempty groups of \(\Ms\) have at most
+  \(2Nh^{A_0-G}\) packets in all, and that each has at most
+  \(h^{2000G}h^{c_1}+2\le h^{3000G}\) packets.
+\end{problem}
+
+\begin{definition}\label{def:group}
+  % Z:sec:recut gap-recut.tex:173--182 ([Z] writes r for nu and
+  % U_r(y) for Grp_nu(y))
+  Let \(1\le\nu\le h^{3000G}\) be an integer and let
+  \(y=(y_1,\dots,y_{\nu})\) be a list of \(\nu\) words of \(\Wp\)
+  bits.  We define
+  \[
+    \Grp_{\nu}(y):=\sum_{\Gc}\ \prod_{r\in\Gc}\omega(r),
+  \]
+  the sum over the nonempty multisets \(\Gc\) of at most
+  \(\Kp(h^{2G})\) rows with a common part name whose packet list is
+  \(y\).  A \emph{group panel} of length \(\nu\) is a panel with
+  \(\nu\Wp\) terminals, displaying the bits of \(y_1,\dots,y_{\nu}\)
+  in this order, whose value at \(y\) is \(\Grp_{\nu}(y)\) for every
+  \(y\).
+\end{definition}
+
+The multisets \(\Gc\) in this sum need not be groups of a valid
+multiset: no condition (c) is imposed, and the rows at the other ends
+of the ports of \(\Gc\) are not looked at.  In
+Example~\ref{eg:packets}, if \(\mathsf{a},\mathsf{b}\) are the only
+rows with the part name \(P\), then the only multiset with the packet
+list \(y=((P,\kc,2),(P,\ke,-1))\) is \((\mathsf{a},\mathsf{b})\), and
+\(\Grp_2(y)=1\cdot(-1)=-1\).
+
+A group panel is obtained from a circuit by
+Proposition~\ref{zo13-prop:circuit}.  The circuit has the
+\(\nu\Wp\) bits of \(y\) as inputs.  Its guessed bits form
+\(\Kp(h^{2G})\) words, each of the length of a row with one more bit
+that marks a \emph{blank}.  Its bit accept is \(1\) if and only if
+the following conditions hold: the guessed words that are not blank are
+rows; the
+list of guessed words is nondecreasing, the blanks being equal to
+one fixed word larger than every row; at least one guessed word is
+not blank; the rows among them have a common part name; the packet
+list of the multiset of these rows, computed by adding the amounts
+at each address, is \(y\); and the product of their signs is not
+\(0\).  Its bit sign is \(1\) if and only if that product is \(-1\).
+
+\begin{problem}\label{pr:group-circuit}
+  Show that each nonempty multiset of at most \(\Kp(h^{2G})\) rows is
+  the multiset of the nonblank words of exactly one nondecreasing
+  list of \(\Kp(h^{2G})\) guessed words, and deduce that the value of
+  the circuit at \(y\) is \(\Grp_{\nu}(y)\).  In
+  Example~\ref{eg:packets}, with \(\mathsf{a},\mathsf{b}\) the only
+  rows with the part name \(P\), which value would the circuit have
+  at \(y=((P,\kc,2),(P,\ke,-1))\) if the blanks had to be last and
+  the rows before them could be guessed in any order?
+\end{problem}
+
+\begin{proposition}\label{prop:group-panel}
+  % Z:sec:recut gap-recut.tex:184--195
+  For \(T\ggg1\) and every \(1\le\nu\le h^{3000G}\) there is a group
+  panel of length \(\nu\) with at most \(h^m\) vertices and width at
+  most \(h^{10000}\).
+\end{proposition}
+
+By \cite[\S4.5.3]{Z} % Z:sec:recut gap-recut.tex:184--195
+the circuit above can be built with size at most
+\(2(U')^{10}\) and gates of arity at most \(h^{200}\): the rows, the
+pairs of their lists and the bits of \(y\) number at most \(U'\)
+each, and sorting the pairs by address by comparing every two of
+them, adding and comparing with \(y\) take fewer than \((U')^{10}\)
+gates and wires.  We have not counted these gates ourselves.
+Problem~\ref{pr:group-size} deduces the proposition from this bound.
+
+\begin{problem}\label{pr:group-size}
+  Show that \(3000G+c_1+10<4000G\), so that \(\nu\Wp\le U'\) for
+  \(\nu\le h^{3000G}\), and that \(120000G<m\).  Deduce from
+  Proposition~\ref{zo13-prop:circuit} that for \(T\ggg1\) the panel
+  of a circuit of size at most \(2(U')^{10}\) with gates of arity at
+  most \(h^{200}\) has at most \((U')^{30}\le h^m\) vertices and
+  width at most \(h^{10000}\).
+\end{problem}
+
+\section{\texorpdfstring{\(A\)}{A} as a sum of products}\label{sec:summary}
+
+This section writes \(A(x)\) as a sum, over lists of packets, of
+products of values of group panels.
+
+\begin{definition}\label{def:proposal}
+  % Z:sec:recut gap-recut.tex:197--204
+  A \emph{proposal} \(\Upsilon\) consists of a finite set of part
+  names and, for each part name \(P\) of the set, an integer
+  \(1\le\nu_P\le h^{3000G}\) and
+  a list \(y_P\) of \(\nu_P\) well formed words, each the word of a
+  packet with part name \(P\), such that
+  \(\sum_P\nu_P\le2Nh^{A_0-G}\).  For \(\alpha\) an address or one of
+  \(\kc,\ke\), write \(Q_{\Upsilon}(\alpha)\) for the sum of the integers
+  \(q\) over all packets \((P,\alpha,q)\) of \(\Upsilon\) with this
+  \(\alpha\), and \(j_{\Upsilon}:=Q_{\Upsilon}(\ke)\).  The proposal \emph{passes} at
+  an input \(x\) if
+  \begin{enumerate}
+  \item[(a)] \(Q_{\Upsilon}(\kc)\le S_1h\),
+  \item[(b)] \(-N^2\le j_{\Upsilon}\le0\), and
+  \item[(c)] \(Q_{\Upsilon}(\alpha)+\sum_pq_{p,x_p}(\alpha)\le0\) for every
+    address \(\alpha\), where \(p\) runs over the sites.
+  \end{enumerate}
+\end{definition}
+
+No condition is imposed on the order of the packets in a list
+\(y_P\) or on repeated addresses in it.  The empty set of part names
+is a proposal, with \(Q_{\Upsilon}=0\).
+
+\begin{problem}\label{pr:split}
+  Let \(T\ggg1\) and let \(\Ms\) be valid at an input \(x\).  Show
+  that the packet lists \(y_P\) of the nonempty groups \(\Ms_P\) of
+  \(\Ms\) form a proposal \(\Upsilon\) with
+  \(Q_{\Upsilon}(\alpha)=\sum_{r\in\Ms}q_r(\alpha)\),
+  \(Q_{\Upsilon}(\kc)=\lvert\Ms\rvert\) and \(j_{\Upsilon}=\sum_{r\in\Ms}e(r)\), that
+  \(\Upsilon\) passes at \(x\), and that each \(\Ms_P\) is one of the
+  multisets in the sum that defines \(\Grp_{\nu_P}(y_P)\).
+\end{problem}
+
+\begin{problem}\label{pr:union}
+  Let \(\Upsilon\) be a proposal that passes at an input \(x\) and, for each
+  part name \(P\) of \(\Upsilon\), let \(\Gc_P\) be one of the multisets in
+  the sum that defines \(\Grp_{\nu_P}(y_P)\).  Show that the sum
+  \(\Ms\) of the multisets \(\Gc_P\), taken pointwise as a sum of
+  functions on the set of rows, is valid at \(x\), that its
+  nonempty groups are the \(\Gc_P\), and that the proposal that
+  Problem~\ref{pr:split} assigns to \(\Ms\) is \(\Upsilon\).
+\end{problem}
+
+The part names of a proposal form a set, not a list, so the following
+sum has no factor for the number of their orders.
+Problems~\ref{pr:extend}(c), \ref{pr:split} and~\ref{pr:union} give
+the following.
+
+\begin{proposition}\label{prop:summary}
+  % Z:eq:summaryprod gap-recut.tex:206 (printed (29)), text 197--214
+  For \(T\ggg1\) and every input \(x\),
+  \begin{equation}\label{eq:summaryprod}
+    A(x)=\sum_{\Upsilon}2^{j_{\Upsilon}}\prod_{P}\Grp_{\nu_P}(y_P),
+  \end{equation}
+  the sum over the proposals \(\Upsilon\) that pass at \(x\) and the product
+  over the part names of \(\Upsilon\).
+\end{proposition}
+
+This is \cite[(29)]{Z}. % Z:eq:summaryprod gap-recut.tex:206
+A proposal that passes at \(x\) can have a
+product equal to \(0\), because the signed terms of a factor cancel
+or because a factor is an empty sum.
+
+\begin{problem}\label{pr:zero-proposal}
+  In Example~\ref{eg:packets} let \(y_P\) be the list
+  \(((P,\ke,-1),(P,\kc,2))\), and let \(y'_P\) be the list
+  \(((P,\kc,1),(P,\kc,1),(P,\ke,-1))\).  Show that
+  \(\Grp_2(y_P)=\Grp_3(y'_P)=0\), although
+  \(Q_{\Upsilon}(\kc)=2\) and \(j_{\Upsilon}=-1\) for the proposal with the one part
+  name \(P\) and either list.
+\end{problem}
+
+\begin{leanremark}
+  In the Lean files of the repository \cite{Z}, with other budgets, in
+  \leansrc{RH/Tensor/Separation/Soup.lean}{68}{\nolinkurl{Soup}} each
+  row has a key, the counterpart of the part name;
+  \leansrc{RH/Tensor/Separation/Soup.lean}{121}{\nolinkurl{Soup.group}}
+  is the group of a key and
+  \leansrc{RH/Tensor/Separation/Soup.lean}{125}{\nolinkurl{Soup.sparsity}}
+  is \(\sum_P\lvert\supp\delta_P\rvert\).  The condition
+  \leansrc{RH/Tensor/Separation/Soup.lean}{128}{\nolinkurl{Soup.SmallA}}
+  on a format contains the bound \(Nh^{A_0-G}\) for the latter, as in
+  Proposition~\ref{prop:net}, and the bound \(h^{10^{950}}\) for the
+  number of rows of a group, in place of \(\Kp(h^{2G})\).
+  \leansrc{RH/Tensor/Simulation/PhaseBProfile.lean}{331}{\nolinkurl{Recut.Starter.factor}}
+  is the counterpart of \(\Grp_{\nu}(y)\) and
+  \leansrc{RH/Tensor/Simulation/PhaseBProfile.lean}{350}{\nolinkurl{Recut.Starter.val_eq}}
+  that of \eqref{eq:summaryprod}, the sum running over the sets of
+  packet lists that satisfy
+  \leansrc{RH/Tensor/Simulation/PhaseBProfile.lean}{203}{\nolinkurl{Recut.Starter.Allowed}}.
+  The Lean format has an address for the exponent and none for the
+  number of rows:
+  \leansrc{RH/Tensor/Simulation/PhaseBProfile.lean}{176}{\nolinkurl{Recut.Starter.load_pos}}
+  shows instead that a nonempty multiset of rows has a nonzero net
+  amount whenever some multiset is valid.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the labeled format (Definition~\ref{def:labeled}), the bound
+for net amounts (Proposition~\ref{prop:net}), packets and group
+panels (Definitions~\ref{def:packet} and~\ref{def:group}) and
+Proposition~\ref{prop:summary}.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-summary}
+  \emph{Reconstruct.}  Outline the proof of
+  Proposition~\ref{prop:summary}: what a proposal records about a
+  valid multiset, why the conditions for validity can be read from
+  the proposal, and why each valid multiset is counted exactly once
+  on the right side.  You may look up the definitions of a packet and
+  of \(\Grp_{\nu}\).
+\end{problem}
+
+\begin{problem}\label{pr:back-net}
+  \emph{Why this way?}  Suppose that the packet list of a group
+  recorded every pair of the list of each of its rows, without adding
+  the amounts at equal addresses.  A row with four ports that carry
+  addresses has eight such pairs.  For a valid multiset with \(S_1h\)
+  such rows, compare the number of packets with the bound
+  \(2Nh^{A_0-G}\) of Problem~\ref{pr:packets} and with the number
+  \(Nh^{A_0-G/2}\) of terminals allowed in Chapter~\ref{zo16-chap}.
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:groups}}
+\begin{description}
+\item[\ref{pr:bundles}] The rows with site \(p\) are the assembly
+  \(\Ms_{(p,x_p,i)}\) of Problem~\ref{zo14-pr:root}; apply (C1).
+  The cable terminal \((d,s)\) has the number \(3\ell+2+d\Lambda+s\)
+  and is joined to the cable terminal \((d,\Lambda-1-s)\) at
+  \(p^{(d)}\).  Then apply Problem~\ref{zo8-pr:pairs}.
+  Proposition~\ref{zo8-prop:adjacent} uses only the properties (E)
+  and (M) of a panel, which hold for a panel graph.
+\item[\ref{pr:extend}] For (a), the totals at the addresses
+  \(\tilde{\alpha}\) with first member \(\alpha\) add up to the total
+  at \(\alpha\).  For (b), a row with a pair \((\tilde{\alpha},-1)\)
+  has \(\tilde{\alpha}\) as its own \(\tilde{\alpha}'\) at some port;
+  read off its three members.  For (c), by (b) and (L2) the labels in
+  \(\tilde{\Ms}\) pass the check at every vertex of the joined graph.
+\item[\ref{pr:describe-A}] Use \(b_0\le h^{120}\).  For \(b_*\) use
+  \(\log_2(h^{2G}+2)\le2GT+1\) and compare each term with
+  \(h^{10^{10}}\).
+\end{description}
+
+\subsection*{\S\ref{sec:net}}
+\begin{description}
+\item[\ref{pr:K-power}] \(8a+1\le9a\) and \(16^{768}=2^{3072}\); then
+  compare \(9\cdot2^{3072}\) with \(h^{462G}\).
+\item[\ref{pr:cut}] In \eqref{eq:cut} take \(n\le S_1h\), the cap,
+  and \(g=N\ell\), and use Problem~\ref{pr:K-power}.  For the
+  exponents compare \(G\) with \(10^{10}+3\) and \(1999G+10^6+2\)
+  with \(A_0\).
+\item[\ref{pr:cancel}] The row at one end has amount \(1\) at
+  \(\tilde{\alpha}\) and \(-1\) at \(\tilde{\alpha}'\); by
+  Problem~\ref{pr:extend}(b) the row at the other end has the
+  opposite amounts.
+\item[\ref{pr:net}] Sort the pairs in the list of a row by kind:
+  ports, tests, roots.  There are \(N\) root rows and at most
+  \(1+\cut\) parts.  By Problem~\ref{pr:cut},
+  \(\cut\le2Nh^{A_0-G-3}\).
+\end{description}
+
+\subsection*{\S\ref{sec:packets}}
+\begin{description}
+\item[\ref{pr:nonempty}] Look at \(\Delta_{\Gc}(\kc)\).  For the
+  question, change the exponent of \(\mathsf{b}\) to \(0\) in
+  Example~\ref{eg:packets}.
+\item[\ref{pr:packets}] A group has at most
+  \(2+\lvert\supp\delta_P\rvert\) packets; apply
+  Proposition~\ref{prop:net} for the first bound.  For the second,
+  count the pairs in the lists of at most \(h^{2000G}\) rows.
+\item[\ref{pr:group-circuit}] Sort the rows of the multiset and put
+  the blanks last.  For the question, both
+  \((\mathsf{a},\mathsf{b})\) and \((\mathsf{b},\mathsf{a})\),
+  followed by blanks, would be accepted.
+\item[\ref{pr:group-size}] \(c_1+10<G\).  Insert the size
+  \(2(U')^{10}\) and the arity \(h^{200}\) in the bounds \(23P^2\)
+  and \(2\rho\) of Proposition~\ref{zo13-prop:circuit}.
+\end{description}
+
+\subsection*{\S\ref{sec:summary}}
+\begin{description}
+\item[\ref{pr:split}] Add \(\Delta_{\Ms_P}\) over the groups.  The
+  two bounds on the numbers of packets are
+  Problem~\ref{pr:packets}, and the bound on the size of a group
+  comes from the partition.
+\item[\ref{pr:union}] Conditions (a)--(c) of
+  Definition~\ref{zo14-def:row} depend only on \(\lvert\Ms\rvert\),
+  \(\sum e(r)\) and the totals \(\sum q_r(\alpha)\); express each by
+  \(Q_{\Upsilon}\).  Every row of \(\Gc_P\) has the part name \(P\).
+\item[\ref{pr:zero-proposal}] The packet list of a multiset is in
+  increasing order of address and contains each address at most
+  once.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-summary}] Group the rows by part name, record the
+  nonzero totals, read the three conditions on them, and recover the
+  groups from the part names on the rows.
+\item[\ref{pr:back-net}] Compare \(8S_1h=8Nh^{A_0+10^{10}+1}\) with
+  the two bounds.
+\end{description}
+
+\begin{thebibliography}{Z}
+\bibitem[Z]{Z} S. Zhuang, \emph{An elementary bound for weighted prime sums in the tensor proof of the Riemann hypothesis}, 2026, \url{https://github.com/suquark/understanding-rh}, commit \texttt{f35fdb9}.
+\end{thebibliography}
+
+\end{document}

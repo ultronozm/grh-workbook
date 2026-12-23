@@ -1,0 +1,721 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+% Adapted into exercises from Siyuan Zhuang, An elementary bound for
+% weighted prime sums in the tensor proof of the Riemann hypothesis
+% (https://github.com/suquark/understanding-rh), under CC BY 4.0
+% (https://creativecommons.org/licenses/by/4.0/).
+%
+% Pinpoints in [Z] are those of commit f35fdb9.  Each citation carries
+% a comment "Z:LABEL FILE:LINE" with the TeX label and the line in
+% paper/source/FILE at that commit.
+\externaldocument[zo6-]{20270121T060000--exact-entries-from-two-digit-tables__workbook}
+\externaldocument[zo7-]{20270121T070000--a-certificate-for-a-disk__workbook}
+\externaldocument[zo8-]{20270121T080000--neighbors-after-joining-panels__workbook}
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270121T090000\endcsname
+  \chapnumber{20270121T090000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/suquark/understanding-rh/blob/f35fdb9/#1\#L#2}{#3}}
+
+\newcommand{\Pc}{\mathcal{P}}
+\newcommand{\Kp}{\mathsf{K}}
+\newcommand{\vn}[1]{\mathsf{#1}}
+\newcommand{\ccut}{c_{\mathrm{cut}}}
+\newcommand{\xin}{x_{\mathrm{in}}}
+\newcommand{\xout}{x_{\mathrm{out}}}
+\newcommand{\Ccc}{C_{\mathrm{cc}}}
+\setlength{\emergencystretch}{2em}
+
+\title{A partition with few cut ports}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Graphs with ports, connected sets of vertices and adjacent members
+of a family (Chapter~\ref{zo8-chap}, Definition~\ref{zo8-def:ports}
+and Section~\ref{zo8-sec:pairs}); local checks and the labels of a
+tree of distances (Sections~\ref{zo7-sec:panel}
+and~\ref{zo7-sec:tree}).  The letters
+\(n\), \(g\), \(a\), \(b'\), \(b_*\), \(\Kp(a)\), \(j(a)\) and, for a
+part \(P\), the numbers \(\lvert P\rvert\), \(d_P\), \(l_P\) keep one
+meaning throughout; \(\rho\) is the number of a round.
+
+Throughout the chapter \(G\) is a graph with ports with \(n\ge1\)
+vertices, each with four ports \(0,1,2,3\) in this cyclic order.  The
+vertices have distinct \emph{names}, which are integers in
+\([0,2^{b'})\) for an integer \(b'\ge0\), and \(a\ge1\) is an integer.
+For an integer \(g\ge0\) we consider the following hypothesis on
+\(G\).
+\begin{enumerate}
+\item[(H)] For every family \(\Pc\) of pairwise disjoint nonempty
+  connected sets of vertices of \(G\), at most
+  \(16(\lvert\Pc\rvert+g)\) ordered pairs \((P,P')\) of distinct
+  members of \(\Pc\) are adjacent.
+\end{enumerate}
+By Problem~\ref{zo8-pr:pairs}, (H) holds when \(G\) is obtained from
+a disjoint union of panels by adding \(g\) bundles.
+
+The Replacement lemma (Lemma~\ref{zo6-lem:replacement}) writes the
+table of a network with a bounded number of vertices and \(s\) open
+ports as a sum of tables of disk networks with at most \(3s\)
+vertices, each multiplied by a power of \(2\).  Applied to each part
+of a partition of the vertices of \(G\), it replaces the part by at
+most three vertices for each port of the part that lies on an edge
+to another part.  Can the vertices of \(G\) be grouped into connected
+parts of bounded size so that the number of such ports is a small
+fraction of \(n\)?
+Lemma~\ref{lem:partition} gives parts with at most \(\Kp(a)\)
+vertices and at most \((n+\Kp(a)g)/a\) such ports, where
+\[
+  j(a):=\lfloor\log_2(8a)\rfloor+1,\qquad
+  \Kp(a):=(8a+1)\cdot33^{128\,j(a)} .
+\]
+The parts are obtained by a rule that is carried out in rounds
+(Definition~\ref{def:round}).  The later chapters sum over the
+labelings of a graph that pass a check at every vertex, and a graph
+with two such labelings would be counted twice.  For this reason the
+rule makes no arbitrary choice, and Section~\ref{sec:certificate}
+describes the partition by labels with a local check that exactly one
+labeling passes.  The lemma
+is \cite[\S4.3.2, Lemma~14]{Z}, % Z:lem:separator gap-separator.tex:58
+where it is stated with a parameter \(R\) in place of our \(32\); we
+use only \(R=32\).
+
+\section{One round}\label{sec:round}
+
+This section defines a round, which merges some parts of a partition
+with adjacent parts, and bounds the growth of the parts
+(Problem~\ref{pr:cap}).
+
+A \emph{partition into parts} is a partition of the set of vertices
+of \(G\) into connected sets, the \emph{parts}, each of which is
+\emph{named} by the name of one of its vertices.  For distinct parts
+\(P,P'\) write \(m_{PP'}\) for the number of edges joining a vertex of
+\(P\) to a vertex of \(P'\), and for a part \(P\) write
+\[
+  d_P:=\sum_{P'\ne P}m_{PP'},\qquad l_P:=2a\,d_P+\lvert P\rvert ,
+\]
+where \(\lvert P\rvert\) is the number of vertices of \(P\).  We call
+\(l_P\) the \emph{load} of \(P\).  A \emph{cut port} is a port on an
+edge that joins vertices of two different parts; the number of cut
+ports is \(\ccut:=\sum_Pd_P\).
+
+\begin{definition}\label{def:round}
+  % Z:lem:separator gap-separator.tex:69 (proof, first paragraph)
+  A \emph{round} turns a partition into parts into another one, as
+  follows.  The parts are \emph{processed} one at a time, in the
+  order of decreasing load, parts of equal load in the order of
+  increasing name.  When a part \(P\) is processed, the centers
+  \emph{inspected} by \(P\) are the \(32\) with the smallest names
+  among the parts adjacent to \(P\) that have already been declared
+  centers, or all of these if there are fewer.  If some inspected
+  center \(P'\) satisfies
+  \begin{equation}\label{eq:test}
+    64a\,m_{PP'}>l_P ,
+  \end{equation}
+  then \(P\) \emph{joins} the one with the smallest name among those
+  that satisfy it.
+  Otherwise \(P\) is declared a \emph{center}.  When all parts have
+  been processed, each center is replaced by its union with the parts
+  that joined it, under the name of the center.
+\end{definition}
+
+The loads and the numbers \(m_{PP'}\) in a round are those of the
+partition before the round.  The \emph{initial partition} has one
+part for each vertex, named by that vertex.
+
+\begin{example}\label{eg:path}
+  Let \(a=1\), and let \(G\) have seven vertices named
+  \(\vn{A}<\vn{B}<\dots<\vn{G}\), with one edge between each two
+  consecutive ones and no other edge.  In the initial partition the
+  loads are \(3,5,5,5,5,5,3\), and the parts are processed in the
+  order \(\vn{B},\vn{C},\vn{D},\vn{E},\vn{F},\vn{A},\vn{G}\).  The
+  part \(\vn{B}\) is declared a center.  The part \(\vn{C}\) inspects
+  \(\vn{B}\) and joins it, since \(64>5\).  When \(\vn{D}\) is
+  processed, its neighbor \(\vn{C}\) is not a center and \(\vn{E}\)
+  has not been processed, so \(\vn{D}\) is declared a center.  Then
+  \(\vn{E}\) joins \(\vn{D}\), \(\vn{F}\) is declared a center,
+  \(\vn{A}\) joins \(\vn{B}\) and \(\vn{G}\) joins \(\vn{F}\).  The
+  new parts are \(\{\vn{A},\vn{B},\vn{C}\}\), \(\{\vn{D},\vn{E}\}\),
+  \(\{\vn{F},\vn{G}\}\), named \(\vn{B},\vn{D},\vn{F}\).  The
+  following table (after
+  \cite[Figure~11]{Z}) % Z:fig:merge gap-separator.tex:75
+  shows this round and the next one; a part is written as the string
+  of its vertices.
+  \[
+    \begin{array}{lll}
+      \text{parts}&\text{loads}&\text{cut ports}\\
+      \hline
+      \vn{A},\ \vn{B},\ \vn{C},\ \vn{D},\ \vn{E},\ \vn{F},\ \vn{G}
+                  &3,5,5,5,5,5,3&12\\
+      \vn{ABC},\ \vn{DE},\ \vn{FG}&5,6,4&4\\
+      \vn{ABCDEFG}&7&0
+    \end{array}
+  \]
+\end{example}
+
+\begin{problem}\label{pr:initial}
+  Show that in the initial partition every load is at most \(8a+1\)
+  and \(\ccut\le4n\).
+\end{problem}
+
+\begin{problem}\label{pr:path}
+  In Example~\ref{eg:path} check the loads \(5,6,4\) of the second
+  row, and carry out the second round: \(\{\vn{D},\vn{E}\}\) is
+  declared a center, the other two parts join it, and the resulting
+  part has load \(7\).
+\end{problem}
+
+\begin{problem}\label{pr:stars}
+  Show that in a round a part joins only a part adjacent to it that
+  remains a center until the end of the round.  Deduce that a round
+  turns a partition into parts into a partition into parts: each new
+  part is connected and contains the vertex whose name is its name.
+\end{problem}
+
+\begin{problem}\label{pr:absorb}
+  Let \(P'\) be a center of a round.
+  \begin{enumerate}
+  \item[(a)] Show that the sum of the loads of the parts that join
+    \(P'\) is at most \(64a\,d_{P'}\le32\,l_{P'}\).
+  \item[(b)] Show that the new part containing \(P'\) has load at
+    most \(33\,l_{P'}\) in the new partition.
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:cap}
+  Start from the initial partition and carry out \(\rho\ge0\) rounds.
+  Show that every part has load at most \((8a+1)\cdot33^{\rho}\).
+  Deduce that for \(\rho\le128\,j(a)\) every part has load at most
+  \(\Kp(a)\) and at most \(\Kp(a)\) vertices.
+\end{problem}
+
+\section{Centers}\label{sec:centers}
+
+A part inspects at most \(32\) centers, because the labels of
+Section~\ref{sec:certificate} must list the inspected centers and
+have a bounded number of fields.  As a result, a part can be
+declared a center although an adjacent center satisfies
+\eqref{eq:test} (Problem~\ref{pr:missed}).  This section proves that
+the reverse of \eqref{eq:test} still holds on average over the
+adjacent centers declared earlier (Lemma~\ref{lem:center}).
+
+\begin{problem}\label{pr:missed}
+  Let \(a=1\).  In some round let \(P\) be a part with \(46\) vertices
+  such that, when \(P\) is processed, \(33\) parts adjacent to \(P\)
+  have been declared centers, with \(m_{PP'}=1\) for the \(32\) of
+  them with the smallest names and \(m_{PP'}=9\) for the last, and
+  suppose that \(P\) is adjacent to no other part.  Show that
+  \(l_P=128\), that \(P\) is declared a center, and that the center
+  with the largest name satisfies \eqref{eq:test}.
+\end{problem}
+
+\begin{lemma}\label{lem:center}
+  % Z:lem:separator gap-separator.tex:114--118
+  Let \(P\) be a center of a round, and let \(A_P\) be the set of
+  parts adjacent to \(P\) that were declared centers before \(P\) was
+  processed.  Then
+  \[
+    64a\sum_{P'\in A_P}m_{PP'}\le\lvert A_P\rvert\,l_P .
+  \]
+\end{lemma}
+
+\begin{problem}\label{pr:center}
+  Prove Lemma~\ref{lem:center}, and check that in
+  Problem~\ref{pr:missed} its two sides are \(2624\) and \(4224\).
+\end{problem}
+
+\section{The excess shrinks}\label{sec:excess}
+
+The bound on \(\ccut\) in Lemma~\ref{lem:partition} needs a rate:
+how fast do the rounds remove cut ports?  This section shows that
+each round removes at least the fraction \(\tfrac1{128}\) of the
+amount by which \(2a\,\ccut\) exceeds \(n+g\,\Kp(a)\)
+(Proposition~\ref{prop:contraction}); this is the step that uses
+(H).
+
+Fix one of the first \(128\,j(a)\) rounds after the initial
+partition.  Write \(\xin:=2a\sum_Pd_P\) for the partition before the
+round and \(\xout\) for the same number after it, and
+\[
+  \Ccc:=2a\sum_{(P,P')}m_{PP'} ,
+\]
+the sum over the ordered pairs of distinct adjacent parts that are
+both centers of the round.  Thus \(\xin\) is \(2a\) times the number
+of cut ports, and \(\Ccc\) is \(2a\) times the number of ports on
+edges joining two centers.
+
+\begin{problem}\label{pr:levels}
+  Show that for integers \(l,l'\ge0\) the number \(\min(l,l')\) is the
+  number of integers \(\vartheta\ge1\) with \(l\ge\vartheta\) and
+  \(l'\ge\vartheta\), and that \(\sum_Pl_P=n+\xin\), the sum over all
+  parts.
+\end{problem}
+
+\begin{problem}\label{pr:cc}
+  \begin{enumerate}
+  \item[(a)] Show that
+    \(32\,\Ccc\le\sum_{(P,P')}\min(l_P,l_{P'})\), the sum over the
+    ordered pairs of distinct adjacent centers.
+  \item[(b)] For an integer \(\vartheta\ge1\) let \(\Pc_{\vartheta}\)
+    be the family of the centers of load at least \(\vartheta\).
+    Apply (H) to \(\Pc_{\vartheta}\) for
+    \(1\le\vartheta\le\Kp(a)\) and deduce that
+    \[
+      32\,\Ccc\le16\bigl(n+\xin+g\,\Kp(a)\bigr).
+    \]
+  \end{enumerate}
+\end{problem}
+
+The next inequality is stated in \cite[\S4.3.2, proof of Lemma~14]{Z}
+with \(32\) in place of \(16\). % Z:lem:separator gap-separator.tex:126--127
+
+\begin{problem}\label{pr:joining}
+  Show that
+  \[
+    \sum_{P\text{ joining}}2a\,d_P\le16\,(\xin-\xout),
+  \]
+  the sum over the parts that join a center in the round.
+\end{problem}
+
+Problems~\ref{pr:cc} and~\ref{pr:joining} give the following.
+
+\begin{proposition}\label{prop:contraction}
+  % Z:lem:separator gap-separator.tex:120--132
+  Assume (H).  For each of the first \(128\,j(a)\)
+  rounds after the initial partition,
+  \[
+    \xout-\bigl(n+g\,\Kp(a)\bigr)
+    \le\Bigl(1-\frac1{128}\Bigr)\Bigl(\xin-\bigl(n+g\,\Kp(a)\bigr)\Bigr).
+  \]
+\end{proposition}
+
+\begin{problem}\label{pr:excess}
+  Show that \(\xin\le\Ccc+64\,(\xin-\xout)\), and prove
+  Proposition~\ref{prop:contraction}.
+\end{problem}
+
+\section{After \(128\,j(a)\) rounds}\label{sec:partition}
+
+This section bounds the number of cut ports and the sizes of the
+parts after \(128\,j(a)\) rounds.
+
+\begin{problem}\label{pr:halve}
+  \begin{enumerate}
+  \item[(a)] Show that
+    \(\bigl(1-\tfrac1{128}\bigr)^{128}\le\tfrac12\).
+  \item[(b)] Assume (H).  Show that after
+    \(128\,j(a)\) rounds, starting from the initial partition,
+    \(2a\,\ccut\le2n+g\,\Kp(a)\).
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:K}
+  Show that \(\Kp(a)\le(8a+1)(16a)^{768}\), and that
+  \(\Kp(1)=9\cdot33^{512}\), a number with \(779\) decimal digits.
+\end{problem}
+
+\begin{problem}\label{pr:parts}
+  Consider a partition of \(G\) into parts with \(\ccut\) cut ports.
+  \begin{enumerate}
+  \item[(a)] Show that if \(G\) is connected, the number of parts is
+    at most \(1+\ccut\).
+  \item[(b)] Show that if \(G\) is the graph of a panel, the
+    partition after \(128\,j(a)\) rounds has \(\ccut\le n/a\).
+  \end{enumerate}
+\end{problem}
+
+\section{The certificate}\label{sec:certificate}
+
+This section defines labels that record the rounds and proves that
+exactly one labeling passes their check
+(Problems~\ref{pr:loads-forced}--\ref{pr:induction}).
+
+As in Section~\ref{zo7-sec:panel}, with no marks, a local check at a
+vertex reads the label of the vertex, the labels of the vertices at
+the other ends of its four ports, and the numbers of the ports met
+there.  Here the check also reads the name of the vertex, as it
+reads the marks in Chapter~\ref{zo7-chap}, and rejects unless the
+label of the vertex begins with it.  As in Chapter~\ref{zo7-chap} a
+stub leads to its own vertex.  Since the names are distinct, port
+\(i\) of \(v\) is a stub if and only if the label read at its other
+end begins with the name of \(v\) and the port met there is port
+\(i\); thus the data read at \(v\) determine which ports of \(v\) are
+stubs.
+Write
+\[
+  b_*:=b'+\lceil\log_2(a+2)\rceil+1 .
+\]
+
+\begin{definition}\label{def:certificate}
+  % Z:lem:separator gap-separator.tex:136--144 (head "Certifying the list")
+  A \emph{label} of a vertex \(v\) consists of the name of \(v\), a
+  name \(N_{\rho}(v)\) for each \(\rho\) with
+  \(1\le\rho\le128\,j(a)+1\), and for each \(\rho\) with
+  \(1\le\rho\le128\,j(a)\) the following fields of round \(\rho\):
+  an integer \(\delta_{\rho}(v)\ge0\); a port number
+  \(u_{\rho}(v)\in\{0,1,2,3\}\); an integer
+  \(\lambda_{\rho}(v)\ge0\); a \emph{status}, which is ``center'' or
+  ``joining''; a name \(O_{\rho}(v)\); a strictly increasing
+  \emph{list} of at most \(32\) names, written as its length \(k\)
+  followed by \(32\) names of which the last \(32-k\) are \(0\); and
+  \(35\) integers \(\ge0\), the \emph{counters}: one for the
+  vertices, one for the external ports, one for the omitted ports,
+  and one for each of the \(32\) positions of the list.  Every field
+  is written in binary with a fixed number of bits.
+
+  Given a labeling, a port \(p\) of \(v\) that is not a stub,
+  leading to a vertex \(w\), is \emph{internal} in round \(\rho\) if
+  \(N_{\rho}(w)=N_{\rho}(v)\) and \emph{external} otherwise.  For
+  \(\delta_{\rho}(v)>0\) the \emph{parent port} of \(v\) is its port
+  \(u_{\rho}(v)\).  A \emph{child port} of \(v\) is an internal port
+  \(p\) of \(v\) that leads to a vertex \(w\) with
+  \(\delta_{\rho}(w)>0\) and such that \(\pi(p)\) is port
+  \(u_{\rho}(w)\) of \(w\).  An external port
+  of \(v\) leading to \(w\)
+  \emph{points to an earlier center} if the status of \(w\) is
+  ``center'' and either \(\lambda_{\rho}(w)>\lambda_{\rho}(v)\), or
+  \(\lambda_{\rho}(w)=\lambda_{\rho}(v)\) and \(N_{\rho}(w)<N_{\rho}(v)\).
+  Such a port is \emph{omitted} if \(N_{\rho}(w)\) is not on the list
+  of \(v\) and either the list has fewer than \(32\) names or
+  \(N_{\rho}(w)\) is smaller than its last name.
+
+  The \emph{check} at \(v\) requires the following, for every round
+  \(\rho\).
+  \begin{enumerate}
+  \item[(C1)] \(N_1(v)\) is the name of \(v\), and
+    \(N_{\rho+1}(v)=O_{\rho}(v)\).
+  \item[(C2)] \(\delta_{\rho}(v)=0\) if and only if \(N_{\rho}(v)\)
+    is the name of \(v\).  If \(\delta_{\rho}(v)>0\), then some
+    internal port of \(v\) leads to a vertex \(w\) with
+    \(\delta_{\rho}(w)=\delta_{\rho}(v)-1\), and \(u_{\rho}(v)\) is
+    the least number of such a port; if \(\delta_{\rho}(v)=0\), then
+    \(u_{\rho}(v)=0\).  Across an internal port the values of
+    \(\delta_{\rho}\) differ by at most \(1\), and the load
+    \(\lambda_{\rho}\), the status, the name \(O_{\rho}\) and the list
+    agree.
+  \item[(C3)] Each counter of \(v\) is the sum of the same counters
+    of the vertices at its child ports and of the contribution of
+    \(v\).  The contributions are: \(1\) to the counter of vertices;
+    the number of external ports of \(v\); the number of omitted
+    ports of \(v\); and, for the \(i\)th position of the list, the
+    number of external ports of \(v\) leading to a vertex \(w\) such
+    that \(N_{\rho}(w)\) is the \(i\)th name of the list.  For
+    \(i>k\) this contribution is \(0\).
+  \item[(C4)] Every external port of \(v\) that leads to a vertex
+    \(w\) with \(N_{\rho}(w)\) on the list points to an earlier
+    center.
+  \item[(C5)] If \(\delta_{\rho}(v)=0\): the load \(\lambda_{\rho}(v)\)
+    is \(2a\) times the counter of external ports plus the counter of
+    vertices; the counter of omitted ports is \(0\); the counter of
+    each position \(i\le k\) is positive; if some position \(i\)
+    has a counter \(\chi_i\) with
+    \(64a\,\chi_i>\lambda_{\rho}(v)\), then the status is ``joining''
+    and \(O_{\rho}(v)\) is the name at the first such position;
+    otherwise the status is ``center'' and
+    \(O_{\rho}(v)=N_{\rho}(v)\).
+  \end{enumerate}
+\end{definition}
+
+The \emph{named vertex} of a part is the vertex whose name is the
+name of the part.  The \emph{labeling of the rounds} is defined as
+follows.  Let \(P\) be the part of a vertex \(v\) after \(\rho-1\)
+rounds.  Then \(N_{\rho}(v)\) is the name of \(P\), and
+\(\delta_{\rho}(v)\) is the distance inside \(P\) from \(v\) to the
+named vertex of \(P\).  The port number \(u_{\rho}(v)\) is the least
+number of a port of \(v\) that leads to a vertex of \(P\) nearer to
+the named vertex, or \(0\) if \(v\) is the named vertex.  The load is
+\(l_P\); the status says whether \(P\) is declared a center in round
+\(\rho\); \(O_{\rho}(v)\) is the name of the center that \(P\) joins,
+or else the name of \(P\); and the list consists of the names of the
+centers inspected by \(P\), in increasing order.  Each counter is the
+sum of the contributions in (C3) over \(v\) and the vertices joined
+to \(v\) by child ports, in any number of steps.
+
+\begin{example}\label{eg:labels}
+  In the first round of Example~\ref{eg:path} the vertex \(\vn{C}\)
+  has \(N_1=\vn{C}\), \(\delta_1=0\), \(u_1=0\), load \(5\), list
+  \((\vn{B})\) and status ``joining'' with \(O_1=\vn{B}\); its counters
+  are \(1\) vertex, \(2\) external ports, \(0\) omitted ports and
+  \(1\) at the first position.  Its port to \(\vn{D}\) does not point to an
+  earlier center, whatever the status of \(\vn{D}\), because the
+  loads are equal and \(\vn{D}>\vn{C}\).  The vertex \(\vn{D}\) has
+  the empty list and status ``center''.  If the list of \(\vn{C}\)
+  were empty, its port to \(\vn{B}\) would be omitted and (C5) would
+  fail.
+\end{example}
+
+In Problems~\ref{pr:loads-forced}, \ref{pr:omitted}
+and~\ref{pr:induction}(a) fix a labeling that passes the check at
+every vertex and a round \(\rho\), and suppose that for every vertex
+\(v\) the name \(N_{\rho}(v)\) is the name of the part of \(v\)
+after \(\rho-1\) rounds.  Parts, loads and the order of processing
+are those of round \(\rho\).
+
+\begin{problem}\label{pr:loads-forced}
+  Let \(P\) be a part.  Show that \(\delta_{\rho}(v)\) is the
+  distance from \(v\) to the named vertex inside \(P\), for every
+  vertex \(v\) of \(P\), so that the parent ports form a spanning
+  tree of \(P\).  Deduce that the counters of vertices and of
+  external ports at the named vertex are \(\lvert P\rvert\) and
+  \(d_P\), and that \(\lambda_{\rho}(v)=l_P\) for every vertex \(v\) of
+  \(P\).
+\end{problem}
+
+\begin{problem}\label{pr:omitted}
+  Let \(P\) be a part, and suppose that for every part \(P'\)
+  processed before \(P\) the status at the vertices of \(P'\) is
+  ``center'' if and only if \(P'\) is declared a center in round
+  \(\rho\).  Show that the list at the vertices of \(P\) consists of
+  the names of the centers inspected by \(P\), and that the counter
+  of the \(i\)th position at the named vertex of \(P\) is
+  \(m_{PP'}\) for the center \(P'\) with the \(i\)th name.
+\end{problem}
+
+\begin{problem}\label{pr:induction}
+  \begin{enumerate}
+  \item[(a)] Show, by induction along the order of processing, that
+    the fields of round \(\rho\) are those of the labeling of the
+    rounds, and that \(N_{\rho+1}(v)\) is the name of the part of
+    \(v\) after \(\rho\) rounds.
+  \item[(b)] Show that the labeling of the rounds passes the check
+    at every vertex, and deduce from (a) that it is the only labeling
+    that does.
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:fields}
+  \begin{enumerate}
+  \item[(a)] Show that in the labeling of the rounds every counter
+    is at most \(4n<2^{b_*}\), every load is less than
+    \(2^{b_*+2}\), and every product \(64a\,\chi_i\) in (C5) is
+    less than \(2^{b_*+7}\).
+  \item[(b)] Show that \(128\,j(a)\le256\,b_*\).
+  \item[(c)] A label has \(74\) fields for each round, counting
+    \(N_{\rho}\) and the \(33\) fields of the list.  Deduce that
+    formats of at most \(2b_*\) bits per field suffice for the
+    labeling of the rounds, and that a label then has at most
+    \(4\cdot10^4\,b_*^2\) bits.
+  \end{enumerate}
+\end{problem}
+
+Problems~\ref{pr:stars}, \ref{pr:cap}, \ref{pr:K}, \ref{pr:halve}
+and~\ref{pr:loads-forced}--\ref{pr:fields} give the following.  The
+inequality \(\Kp(a)\le(8a+1)(16a)^{768}\) is \cite[(21)]{Z}. % Z:eq:gap-partsize gap-separator.tex:157
+The bound on the operations in (c) is quoted from
+\cite[\S4.3.2, proof of Lemma~14]{Z}: % Z:lem:separator gap-separator.tex:139--151
+in each round the check at a vertex makes a bounded number of
+additions and comparisons of numbers of at most \(b_*+8\) bits
+(Problem~\ref{pr:fields}).  It also makes a bounded number of
+multiplications by \(2a\) or \(64a\), each carried out by one shift
+and one addition for each binary digit of the multiplier.
+
+\begin{lemma}[Partition lemma]\label{lem:partition}
+  % Z:lem:separator gap-separator.tex:58 (printed Lemma 14);
+  % Z:eq:gap-partsize gap-separator.tex:157 (printed (21))
+  Let \(a\ge1\) and \(b'\ge0\) be integers, and let \(G\) be a graph
+  with four ports at each of \(n\ge1\) vertices, with distinct names
+  in \([0,2^{b'})\).  Consider the partition into parts obtained from
+  the initial partition by \(128\,j(a)\) rounds.
+  \begin{enumerate}
+  \item[(a)] Each part is connected, contains the vertex whose name
+    is its name, and has at most \(\Kp(a)\le(8a+1)(16a)^{768}\)
+    vertices.
+  \item[(b)] If \(g\ge0\) is an integer such that (H)
+    holds, then \(a\,\ccut\le n+\Kp(a)\,g\).
+  \item[(c)] There are an absolute constant \(c_{\mathrm{op}}\), a
+    set of labels of at most \(4\cdot10^4\,b_*^2\) bits and a local
+    check, computed from the bits that it reads by at most
+    \(c_{\mathrm{op}}b_*^4\) operations ``and'', ``or'', ``not'', all
+    depending only on \(a\) and \(b'\), such that exactly one
+    labeling of \(G\) passes the check at every vertex.  This
+    labeling contains, at each vertex, the name of its part.
+  \end{enumerate}
+\end{lemma}
+
+\begin{leanremark}
+  In the Lean files of the repository \cite{Z},
+  \leansrc{RH/Tensor/Separation/SeparatorConstruction.lean}{37}{\nolinkurl{Separator.replay}}
+  states that, for injective names and natural numbers \(a,Q,b,K\)
+  with \(2a\le Q\), \(4Q\le2^b\) and \(33^{128b}(4Q+1)\le K\), exactly
+  one labeling with \(128b\) rounds is valid, and that it satisfies
+  \leansrc{RH/Tensor/Separation/SeparatorSpec.lean}{70}{\nolinkurl{Cut}}:
+  the parts are connected, each contains the vertex whose name is
+  its name, each has at most \(K\) vertices, and
+  \(a\,\ccut\le n+Kk\) for every \(k\) such that the graph has the
+  property
+  \leansrc{RH/Tensor/Separation/SeparatorSpec.lean}{42}{\nolinkurl{Map.Sparse}}
+  with parameter \(k\), a bound \(13(s+k)\) for the ordered pairs of
+  adjacent sets among \(s\) of the sets of a partition into
+  connected sets.
+  \leansrc{RH/Tensor/Separation/SeparatorConstruction.lean}{110}{\nolinkurl{Separator.roundsBits}}
+  and
+  \leansrc{RH/Tensor/Separation/SeparatorConstruction.lean}{112}{\nolinkurl{Separator.cutCap}}
+  are \(j(a)\) and \(\Kp(a)\), and
+  \leansrc{RH/Tensor/Separation/SeparatorConstruction.lean}{119}{\nolinkurl{Separator.log_scheme}}
+  bounds the number of labels by a power of the number of names plus
+  two.  Problem~\ref{pr:parts}(a) is
+  \leansrc{RH/Tensor/Separation/SeparatorSpec.lean}{49}{\nolinkurl{Map.card_range_le_cross_add_one}}.
+  These statements do not contain the count of Boolean operations of
+  Lemma~\ref{lem:partition}(c).
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the round (Definition~\ref{def:round}),
+Lemma~\ref{lem:center}, Proposition~\ref{prop:contraction} and
+Lemma~\ref{lem:partition}.  Attempt these problems without consulting
+the chapter.
+
+\begin{problem}\label{pr:back-partition}
+  \emph{Reconstruct.}  Outline the proof of
+  Proposition~\ref{prop:contraction}: state the bound for the ports
+  on edges between two centers and the bound for the ports of the
+  joining parts, say which of them uses the bound on adjacent pairs
+  (Proposition~\ref{zo8-prop:adjacent}), and say where the term
+  \(g\,\Kp(a)\) comes from.  You may look up
+  Definition~\ref{def:round}.
+\end{problem}
+
+\begin{problem}\label{pr:back-thirty-two}
+  \emph{Why this way?}  A part inspects only the \(32\) adjacent
+  centers with the smallest names.  Which field of the labels of
+  Definition~\ref{def:certificate} would have no bounded size if it
+  inspected all of them?  Which inequality shows that the proof of
+  Proposition~\ref{prop:contraction} loses nothing by the
+  restriction, and in which of its two cases is the number \(32\)
+  compared with the constant \(64a\) of \eqref{eq:test}?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:round}}
+\begin{description}
+\item[\ref{pr:initial}] A vertex has four ports.
+\item[\ref{pr:path}] The part \(\{\vn{A},\vn{B},\vn{C}\}\) has one
+  cut port and three vertices.  In the second round the order of
+  processing is \(\{\vn{D},\vn{E}\}\), \(\{\vn{A},\vn{B},\vn{C}\}\),
+  \(\{\vn{F},\vn{G}\}\).
+\item[\ref{pr:stars}] A part that joins does so when it is
+  processed, and a center is never processed again.  The inequality
+  \eqref{eq:test} gives \(m_{PP'}\ge1\).
+\item[\ref{pr:absorb}] For (a), a part \(P\) that joins \(P'\) has
+  \(l_P<64a\,m_{PP'}\); sum over \(P\).  For (b), the edges between
+  the merged parts are no longer cut, so the load of the union is at
+  most the sum of the loads.
+\item[\ref{pr:cap}] Induct on \(\rho\) with
+  Problems~\ref{pr:initial} and~\ref{pr:absorb}(b); the number of
+  vertices of a part is at most its load.
+\end{description}
+
+\subsection*{\S\ref{sec:centers}}
+\begin{description}
+\item[\ref{pr:missed}] Here \(d_P=32+9\).  Each inspected center
+  gives \(64\le128\).
+\item[\ref{pr:center}] If \(\lvert A_P\rvert\le32\), every member of
+  \(A_P\) was inspected and failed \eqref{eq:test}; add these
+  inequalities.  Otherwise bound the left side by
+  \(64a\,d_P\le32\,l_P\).
+\end{description}
+
+\subsection*{\S\ref{sec:excess}}
+\begin{description}
+\item[\ref{pr:levels}] For the second statement add the definitions
+  of the loads.
+\item[\ref{pr:cc}] For (a), sum Lemma~\ref{lem:center} over the
+  centers: each unordered pair of adjacent centers occurs once, at
+  the member processed later, and the load of that member is at
+  most the load of the other.  For (b), write each minimum as a
+  number of levels by Problem~\ref{pr:levels}, exchange the two
+  sums, and use that every load is at most \(\Kp(a)\)
+  (Problem~\ref{pr:cap}) and that
+  \(\sum_{\vartheta}\lvert\Pc_{\vartheta}\rvert\) is the sum of the
+  loads of the centers.
+\item[\ref{pr:joining}] A joining part \(P\) has
+  \(2a\,d_P\le l_P<64a\,m_{PP'}\) for the center \(P'\) that it
+  joins.  The edges between \(P\) and \(P'\), for the different
+  \(P\), are distinct and are not cut after the round; each has two
+  ports.
+\item[\ref{pr:excess}] Every cut edge joins two centers or has a
+  port in a joining part; count both ports of an edge of the second
+  kind.  Then insert Problems~\ref{pr:cc}(b) and~\ref{pr:joining}
+  and solve for \(\xout\).
+\end{description}
+
+\subsection*{\S\ref{sec:partition}}
+\begin{description}
+\item[\ref{pr:halve}] For (a), \((1+\tfrac1{127})^{128}\ge
+  (1+\tfrac1{128})^{128}\ge1+128\cdot\tfrac1{128}\).  For (b), iterate
+  Proposition~\ref{prop:contraction}; initially
+  \(\xin\le8an\) by Problem~\ref{pr:initial}, and \(2^{j(a)}>8a\).
+\item[\ref{pr:K}] Use \(2^{j(a)}\le16a\) and \(33<2^6\).  For the
+  digits, \(512\log_{10}33+\log_{10}9=778.43\dots\)
+\item[\ref{pr:parts}] For (a), the graph of parts is connected, so
+  it has at least one edge fewer than vertices.  For (b), (H) holds
+  with \(g=0\).
+\end{description}
+
+\subsection*{\S\ref{sec:certificate}}
+\begin{description}
+\item[\ref{pr:loads-forced}] Follow parent ports from \(v\) for one
+  inequality, and a shortest path inside \(P\) for the other.  The
+  counters are then determined from the leaves of the tree upward,
+  and (C5) and (C2) give the load.
+\item[\ref{pr:omitted}] By Problem~\ref{pr:loads-forced} the loads
+  at all vertices are those of the parts, so a port of \(P\) points
+  to an earlier center exactly when it leads to a center processed
+  before \(P\).  By (C4) and the positive counters
+  every listed name is the name of an adjacent center processed
+  earlier.  Then use that no port of \(P\) is omitted, separately
+  for a list of fewer than \(32\) names and for a list of \(32\).
+\item[\ref{pr:induction}] For (a), the hypothesis of
+  Problem~\ref{pr:omitted} is empty for the part processed first;
+  with the list and the counters known, (C5) is the rule of
+  Definition~\ref{def:round}.  For (b), induct on \(\rho\) with
+  (C1).
+\item[\ref{pr:fields}] For (a), a counter counts vertices or ports;
+  \(n\le2^{b'}\), \(a+2\le2^{b_*-b'-1}\) and
+  \(l_P\le(8a+1)n\).  For (b), \(j(a)\le4+\log_2a\).  For (c), count
+  \(6+33+35\) fields and use (b).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-partition}] Sum the inequality for a center over
+  the centers and then over the levels of the loads; charge every
+  other cut edge to a joining part; combine the two bounds.
+\item[\ref{pr:back-thirty-two}] Compare the list with the counters
+  that follow it; then reread the two cases in the proof of the
+  inequality for a center.
+\end{description}
+
+\begin{thebibliography}{Z}
+\bibitem[Z]{Z} S. Zhuang, \emph{An elementary bound for weighted prime sums in the tensor proof of the Riemann hypothesis}, 2026, \url{https://github.com/suquark/understanding-rh}, commit \texttt{f35fdb9}.
+\end{thebibliography}
+
+\end{document}

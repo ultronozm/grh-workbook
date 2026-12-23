@@ -1,0 +1,782 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+% Adapted into exercises from Siyuan Zhuang, An elementary bound for
+% weighted prime sums in the tensor proof of the Riemann hypothesis
+% (https://github.com/suquark/understanding-rh), under CC BY 4.0
+% (https://creativecommons.org/licenses/by/4.0/).
+%
+% Pinpoints in [Z] are those of commit f35fdb9.  Each citation carries
+% a comment "Z:LABEL FILE:LINE" with the TeX label and the line in
+% paper/source/FILE at that commit.
+\externaldocument[zo1-]{20270121T010000--theorem-o-no-short-signed-approximation-of-the-diagonal__workbook}
+\externaldocument[zo2-]{20270121T020000--networks-and-two-chords-that-cross__workbook}
+\externaldocument[zo6-]{20270121T060000--exact-entries-from-two-digit-tables__workbook}
+\externaldocument[zo7-]{20270121T070000--a-certificate-for-a-disk__workbook}
+\externaldocument[zo9-]{20270121T090000--a-partition-with-few-cut-ports__workbook}
+\externaldocument[zo11-]{20270121T110000--one-round-of-replacement__workbook}
+\externaldocument[zo12-]{20270121T120000--a-product-with-cancellation__workbook}
+\externaldocument[zo14-]{20270121T140000--a-signed-count-on-the-cube-and-its-first-compression__workbook}
+\externaldocument[zo16-]{20270121T160000--the-second-compression__workbook}
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270121T100000\endcsname
+  \chapnumber{20270121T100000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/suquark/understanding-rh/blob/f35fdb9/#1\#L#2}{#3}}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\St}{\mathrm{S}}
+\newcommand{\Kp}{\mathsf{K}}
+\newcommand{\Rc}{\mathcal{R}}
+\newcommand{\Ms}{\mathcal{M}}
+\newcommand{\Lc}{\mathcal{L}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\tot}{\operatorname{tot}}
+\newcommand{\Val}{\operatorname{Val}}
+\newcommand{\mult}{\operatorname{mult}}
+\newcommand{\vol}{\operatorname{vol}}
+\setlength{\emergencystretch}{2em}
+
+\title{Records and balanced assemblies}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Networks and their width (Definitions~\ref{zo2-def:network}
+and~\ref{zo2-def:width}); panels, their values and their certificate
+(Definition~\ref{zo7-def:panel} and
+Proposition~\ref{zo7-prop:panel}); the statements of the Replacement
+lemma (Lemma~\ref{zo6-lem:replacement}) and of the Partition lemma
+(Lemma~\ref{zo9-lem:partition}).  The assertion \(\St_{D,R}(n)\) is
+that of Definition~\ref{zo1-def:layer}, and \(y\simeq_{\epsilon}y'\)
+means \(y-y'\in2\Z+[-\epsilon,\epsilon]\), as in
+Section~\ref{zo1-sec:error}.  We write \(\N\) for the set of
+nonnegative integers.  A \emph{word} is a finite string of bits; we
+write a tuple of integers and words, such as \((v,p,y)\), for a word
+that encodes it, by an encoding chosen once.  A \emph{multiset} of
+elements of a finite set \(\Rc\) is a function \(\Ms\colon\Rc\to\N\);
+the integer \(\Ms(R)\) is the \emph{multiplicity} of \(R\), the
+multiset \emph{contains} \(R\) if \(\Ms(R)\ge1\), and
+\(\lvert\Ms\rvert:=\sum_R\Ms(R)\).  We write \(\{R_1,\dots,R_n\}\)
+for the multiset in which the multiplicity of \(R\) is the number of
+\(i\) with \(R_i=R\).
+
+The integers \(m,t,z,\sigma\ge1\) of Sections~\ref{sec:scale}
+and~\ref{sec:compression} are \emph{fixed}.  We write \(A\ll B\) if
+\(\lvert A\rvert\le cB\) with \(c\) depending only on the fixed
+integers, and \(T\ggg1\) means that the integer \(T\) is at least a
+threshold that depends only on the fixed integers.
+
+A panel \(P\) with \(b\) terminals has a value \(P(\xi)\in\Z\) at each
+\(\xi\in\bits^b\): the sum, over the choices of one state at each
+vertex that are compatible along the edges of the panel and display
+\(\xi\), of the product of the weights.  Chapters~\ref{zo11-chap}
+and~\ref{zo12-chap} apply Lemma~\ref{zo6-lem:replacement} to the
+parts of a partition of a panel, and repeat this \(T\) times.  Each
+application writes the table of one part as a sum of tables of disk
+networks, and after \(T\) rounds the resulting sum has too many
+terms to be listed one by one \cite[\S4.4]{Z}. % Z:sec:compress gap-compression.tex:5
+Can such a sum be written as a sum over the multisets drawn from one
+fixed list of short records?
+
+This chapter gives such a description.  A \emph{record} is one
+state of one vertex together with four \emph{sockets}, ordered pairs
+of words that say what the state requires at the other end of each
+port.  A list of records has the \emph{record property}
+(Definition~\ref{def:record-property}) if, in every multiset of its
+records whose sockets balance and which contains terminal \(0\) at
+most once, the sockets determine a pairing of the ports, and this
+pairing gives a panel graph.  Every panel has such a
+list, and its value is a sum over these multisets
+(Proposition~\ref{prop:presentation}).  The chapter then states the
+Compression lemma (Lemma~\ref{lem:compression}), which
+Chapters~\ref{zo14-chap} and~\ref{zo16-chap} apply, and defines the
+parameters of the \(T\) rounds of its proof.
+Chapters~\ref{zo11-chap} and~\ref{zo12-chap} complete the proof.  The source is \cite[\S4.4]{Z}. % Z:sec:compress gap-compression.tex:1, 47--119
+
+\section{Records}\label{sec:records}
+
+This section defines records, assemblies and their wirings.
+Throughout the chapter \(b\ge1\) is an integer, the number of
+terminals.
+
+\begin{definition}\label{def:record}
+  % Z:sec:compress gap-compression.tex:48, 52--54 (head "Records for a
+  % signed sum")
+  A \emph{record} for \(b\) terminals consists of the following data.
+  \begin{enumerate}
+  \item[(a)] A word, its \emph{name}.
+  \item[(b)] For each \(p\in\{0,1,2,3\}\) an ordered pair
+    \((\varsigma_p,\varsigma'_p)\) of words, its \emph{socket} at the
+    port \(p\).  The words \(\varsigma_p\) and \(\varsigma'_p\) are
+    the first and the second \emph{member} of the socket.
+  \item[(c)] An element of \(\{0,1,-1\}\), its \emph{weight}.
+  \item[(d)] Either nothing, or a \emph{mark} \(\beta\in\{0,\dots,b-1\}\)
+    and a \emph{bit} in \(\bits\).
+  \item[(e)] A finite set of words, its \emph{addresses}, and an integer
+    for each address, its \emph{amount} at that address.
+  \end{enumerate}
+  Two records are equal if all these data are equal.  The
+  \emph{reverse} of a socket \((\varsigma,\varsigma')\) is
+  \((\varsigma',\varsigma)\), and a socket is \emph{symmetric} if it
+  equals its reverse.  A record with a mark is a \emph{terminal
+    record}, and a record with the mark \(0\) is a \emph{root}.  The
+  amount of a record at a word that is not one of its addresses is
+  \(0\).
+\end{definition}
+
+A \emph{list} is a finite set of records for \(b\) terminals.
+
+\begin{definition}\label{def:assembly}
+  Let \(\Rc\) be a list.  An \emph{assembly} of \(\Rc\) is a multiset
+  \(\Ms\) of elements of \(\Rc\).  A \emph{vertex} of \(\Ms\) is a pair
+  \((R,\kappa)\) with \(R\in\Rc\) and \(1\le\kappa\le\Ms(R)\), and a
+  \emph{port} of \(\Ms\) is a pair of a vertex and an element \(p\)
+  of \(\{0,1,2,3\}\); the socket at the port \(((R,\kappa),p)\) is
+  the socket of \(R\) at \(p\).
+  \begin{enumerate}
+  \item[(a)] The assembly \(\Ms\) is \emph{balanced} if for every
+    ordered pair \((\varsigma,\varsigma')\) of words the number of
+    ports of \(\Ms\) with socket \((\varsigma,\varsigma')\) equals the
+    number of ports with socket \((\varsigma',\varsigma)\).
+  \item[(b)] A \emph{wiring} of \(\Ms\) is an involution \(\pi\) of
+    the set of ports of \(\Ms\) such that for every port \(q\) the
+    socket at \(\pi(q)\) is the reverse of the socket at \(q\), and
+    \(\pi(q)=q\) if and only if the socket at \(q\) is symmetric.
+  \item[(c)] The \emph{graph} of \(\Ms\) with a wiring \(\pi\) has the
+    vertices of \(\Ms\), with their four ports each, the involution
+    \(\pi\), and the mark \(\beta\) on port \(0\) of each vertex
+    \((R,\kappa)\) such that \(R\) has the mark \(\beta\).
+  \item[(d)] The \emph{weight} \(\wt(\Ms)\) is the product of the
+    weights of the vertices, and \(\tot_{\alpha}(\Ms)\) is the sum of
+    their amounts at the address \(\alpha\).  The number of
+    \emph{roots} of \(\Ms\) is the number of its vertices
+    \((R,\kappa)\) with \(R\) a root.
+  \item[(e)] For \(\xi=(\xi_0,\dots,\xi_{b-1})\in\bits^b\), the
+    assembly \(\Ms\) \emph{displays} \(\xi\) if for each \(\beta\) it
+    has exactly one vertex with the mark \(\beta\), and the bit of
+    that vertex is \(\xi_{\beta}\).
+  \end{enumerate}
+\end{definition}
+
+An assembly has a wiring if and only if it is balanced: a wiring
+matches the ports with a socket \((\varsigma,\varsigma')\),
+\(\varsigma\ne\varsigma'\), bijectively with the ports with the socket
+\((\varsigma',\varsigma)\), and fixes the others.  In the graph of an
+assembly the ports fixed by \(\pi\) are stubs and the orbits with two
+elements are edges, as in Definition~\ref{zo2-def:network}.
+
+\begin{example}\label{eg:equality}
+  Let \(E\) be the panel with two terminals of
+  Example~\ref{zo7-eg:equality} and Problem~\ref{zo7-pr:value}.  Recall that it
+  has vertices \(v_0,v_1\); port \(0\)
+  of \(v_{\beta}\) is the terminal \(\beta\); one edge joins port
+  \(1\) of \(v_0\) and port \(1\) of \(v_1\); ports \(2\) and \(3\)
+  are stubs.  Each vertex has two states, which we write \(s_0,s_1\)
+  (they are \(c^0,c^1\) in Example~\ref{zo7-eg:equality}); the state
+  \(s_y\) has weight \(1\), displays the bit \(y\), and has the
+  message pair \((y,y)\) at port \(1\) and \((0,0)\) at the other
+  ports.  The value of \(E\) is \(E(\xi)=\one_{\xi_0=\xi_1}\).  For
+  \(\beta,y\in\bits\) let \(R_{\beta}^y\) be the record with name
+  \((v_{\beta},y)\), weight \(1\), mark \(\beta\), bit \(y\), no
+  address, and the sockets
+  \[
+    \bigl((v_{\beta},1,y),\,(v_{1-\beta},1,y)\bigr)\ \text{at port }1,
+    \qquad
+    \bigl((v_{\beta},p,0),\,(v_{\beta},p,0)\bigr)\ \text{at }p=0,2,3.
+  \]
+  The socket of \(R_0^y\) at port \(1\) is the reverse of the socket
+  of \(R_1^y\) at port \(1\), and of no other socket of the four
+  records.  The assembly \(\{R_0^0,R_1^0\}\) is balanced, its only
+  wiring joins the two ports \(1\), and its graph is that of \(E\).
+\end{example}
+
+\begin{problem}\label{pr:two-vertices}
+  In Example~\ref{eg:equality} show that an assembly of
+  \(\{R_0^0,R_1^0,R_0^1,R_1^1\}\) is balanced if and only if
+  \(R_0^y\) and \(R_1^y\) have the same multiplicity for \(y=0\) and
+  for \(y=1\).  Deduce that the balanced assemblies with exactly one
+  root are \(\{R_0^0,R_1^0\}\) and \(\{R_0^1,R_1^1\}\), and that the
+  sum of \(\wt(\Ms)\) over those that display \(\xi\) is \(E(\xi)\).
+\end{problem}
+
+\begin{problem}\label{pr:double}
+  In Example~\ref{eg:equality} show that the assembly
+  \(\{R_0^0,R_0^0,R_1^0,R_1^0\}\) is balanced, has two roots and
+  exactly two wirings, and that its graph with either wiring has two
+  components.
+\end{problem}
+
+\begin{problem}\label{pr:rootless}
+  Let \(C\) be the record with name \(c\), weight \(1\), no mark, no
+  address, and the sockets \(((c,0),(c,0))\), \(((c,1),(c,2))\),
+  \(((c,2),(c,1))\), \(((c,3),(c,3))\) at the ports \(0,1,2,3\).
+  \begin{enumerate}
+  \item[(a)] Show that \(\{C\}\) is balanced and has no root, and
+    that its only wiring joins ports \(1\) and \(2\) of its vertex.
+  \item[(b)] With \(R_{\beta}^y\) as in Example~\ref{eg:equality},
+    show that for every \(n\ge0\) the assembly consisting of
+    \(R_0^0\), \(R_1^0\) and \(n\) copies of \(C\) is balanced, has
+    one root and displays \((0,0)\), and that for \(n\ge1\) its graph
+    with any wiring is not connected.
+  \end{enumerate}
+\end{problem}
+
+\section{The record property}\label{sec:property}
+
+This section defines the lists for which a balanced assembly
+determines its wiring, and shows that the labels of
+Proposition~\ref{zo7-prop:panel} produce such lists.
+
+The graph of an assembly with a wiring is a marked graph in the
+sense of Chapter~\ref{zo7-chap}: four ports numbered \(0,1,2,3\) at
+each vertex, an involution \(\pi\) of the set of its ports and marks
+in \(\{0,\dots,b-1\}\) on some ports.  Recall that a marked graph is a
+\emph{panel graph with \(b\) terminals} if it satisfies conditions
+(P1)--(P3) of Definition~\ref{zo7-def:panel}; this is the conclusion
+of Proposition~\ref{zo7-prop:panel}(U).  In particular it is connected,
+and each mark \(0,\dots,b-1\) is on exactly one port, which is port
+\(0\) of its vertex and is fixed by \(\pi\).
+
+\begin{definition}\label{def:record-property}
+  % Z:sec:compress gap-compression.tex:49--51
+  A list \(\Rc\) of records for \(b\) terminals has the \emph{record
+    property} if every nonempty balanced assembly \(\Ms\) of \(\Rc\)
+  with at most one root satisfies the following two conditions.
+  \begin{enumerate}
+  \item[(R1)] The sockets at the \(4\lvert\Ms\rvert\) ports of \(\Ms\)
+    are pairwise distinct.
+  \item[(R2)] The graph of \(\Ms\) with a wiring is a panel graph
+    with \(b\) terminals.
+  \end{enumerate}
+\end{definition}
+
+The property is \cite[\S4.4]{Z}. % Z:sec:compress gap-compression.tex:49--51
+The assembly of Problem~\ref{pr:double} has two roots and violates
+(R1), which is why the definition requires (R1) and (R2) only of the
+assemblies with at most one root.  The assemblies of
+Problem~\ref{pr:rootless} show that the list
+\(\{R_0^0,R_1^0,R_0^1,R_1^1,C\}\) does not have the record property:
+the graph of \(\{C\}\) has no mark, and that of
+\(\{R_0^0,R_1^0,C\}\) is not connected.
+
+\begin{problem}\label{pr:once}
+  Let \(\Rc\) have the record property and let \(\Ms\) be a nonempty
+  balanced assembly of \(\Rc\) with at most one root.  Show that:
+  \begin{enumerate}
+  \item[(a)] every record has multiplicity at most \(1\) in \(\Ms\);
+  \item[(b)] \(\Ms\) has exactly one wiring;
+  \item[(c)] \(\Ms\) has exactly one root, and it displays exactly
+    one \(\xi\in\bits^b\).
+  \end{enumerate}
+\end{problem}
+
+By Problem~\ref{pr:once}(a) a list \(\Rc\) with the record property
+has finitely many balanced assemblies with at most one root: they are
+subsets of \(\Rc\).
+
+\begin{definition}\label{def:presents}
+  Let \(\Rc\) be a list with the record property for \(b\) terminals.
+  For \(\xi\in\bits^b\) write
+  \[
+    \Val_{\Rc}(\xi):=\sum_{\Ms}\wt(\Ms),
+  \]
+  the sum over the balanced assemblies \(\Ms\) of \(\Rc\) with
+  exactly one root that display \(\xi\).  The list \(\Rc\)
+  \emph{presents} a panel \(P\) with \(b\) terminals if
+  \(\Val_{\Rc}(\xi)=P(\xi)\) for every \(\xi\in\bits^b\).
+\end{definition}
+
+The sum is over multisets: its terms are indexed without a choice of
+wiring (Problem~\ref{pr:once}(b)) or an ordering of the vertices.
+
+The next lemma builds lists with the record property from the
+labels of Chapter~\ref{zo7-chap}.  Let \(\mu\ge1\), and take the set
+\(\Lambda_0\) of labels and the local check of
+Proposition~\ref{zo7-prop:panel} for these \(\mu\) and \(b\).  The
+check at a vertex is a condition on the label of the vertex, the
+marks on its ports and, for each of its ports \(p\), the label of the
+vertex of \(\pi(p)\) and the number of the port \(\pi(p)\).  Each
+label in \(\Lambda_0\) contains a \emph{name}, an integer.  Let
+\(\Lambda\) be a finite set of words with a map
+\(\Lambda\to\Lambda_0\), written \(\lambda\mapsto\bar{\lambda}\).
+The case \(\Lambda=\Lambda_0\) is allowed;
+Chapter~\ref{zo11-chap} takes labels that contain further data, which
+the check does not read.  A \emph{view} is a tuple
+\[
+  \theta=\bigl(\lambda;\ \beta;\ (\lambda_p,n_p)_{0\le p\le3}\bigr),
+  \qquad\lambda,\lambda_p\in\Lambda,\quad n_p\in\{0,1,2,3\},
+\]
+in which \(\beta\) is an element of \(\{0,\dots,b-1\}\) or is absent.
+(In Section~\ref{sec:compression}, \(\lambda\) is instead the limit
+of a test.)  The view \(\theta\) \emph{passes} if the check accepts at a vertex
+with the label \(\bar{\lambda}\), with the mark \(\beta\) on port \(0\)
+if \(\beta\) is present and with no other mark, and with the label
+\(\bar{\lambda}_p\) and the port number \(n_p\) at the other end of port
+\(p\), for each \(p\).  A record \emph{carries} \(\theta\) if its
+mark is \(\beta\), or it has no mark and \(\beta\) is absent, and its
+socket at port \(p\) is
+\(\bigl((\lambda,p),(\lambda_p,n_p)\bigr)\) for each \(p\).
+
+\begin{lemma}\label{lem:multiset}
+  Let \(\Rc\) be a list of records for \(b\) terminals each of which
+  carries a view that passes.  Then \(\Rc\) has the record property.
+  Let \(\Ms\) be a nonempty balanced assembly of \(\Rc\) with at most
+  one root.  Then \(\lvert\Ms\rvert\le\mu\).  The map that sends a
+  vertex of the graph of \(\Ms\) to \(\bar{\lambda}\), for the view
+  \((\lambda;\dots)\) carried by its record, is the labeling of that
+  graph that passes the check.  The names in these labels are
+  \(0,\dots,\lvert\Ms\rvert-1\), each once.
+\end{lemma}
+
+\begin{problem}\label{pr:multiset}
+  Prove Lemma~\ref{lem:multiset} as follows.  Let \(\Ms\) be a
+  nonempty balanced assembly of \(\Rc\) with at most one root, and
+  let \(\pi\) be a wiring of \(\Ms\).
+  \begin{enumerate}
+  \item[(a)] Let \(q\) be port \(p\) of a vertex whose record
+    carries \((\lambda;\beta;(\lambda_p,n_p)_p)\).  Show that
+    \(\pi(q)\) is port \(n_p\) of a vertex whose record carries a
+    view with first entry \(\lambda_p\).  Deduce that the labeling of
+    the lemma passes the check at every vertex of the graph of
+    \(\Ms\) with \(\pi\).
+  \item[(b)] Deduce from Proposition~\ref{zo7-prop:panel} that this
+    graph is a panel graph with \(b\) terminals and at most \(\mu\)
+    vertices, and that the names are \(0,\dots,\lvert\Ms\rvert-1\),
+    each once.
+  \item[(c)] Deduce (R1).
+  \end{enumerate}
+\end{problem}
+
+\section{A panel as a list of records}\label{sec:presentation}
+
+Does every panel have a list that presents it?  This section
+constructs one, the list \(\Rc(P)\), with which the proof of
+Lemma~\ref{lem:compression} starts.  The construction is
+\cite[\S4.4]{Z}. % Z:sec:compress gap-compression.tex:55--57
+
+Let \(P\) be a panel with \(b\) terminals.  Number the vertices of
+\(P\) and the states of each vertex, so that a vertex and a state are
+integers.  For a vertex \(v\) of \(P\) and \(p\in\{0,1,2,3\}\) the
+pair \((v,p)\) is a port of \(P\); write \(\pi\) for the pairing of
+the ports of \(P\).  For a vertex
+\(v\) and a state \(s\) of \(v\), with message pair \((y_p,y'_p)\) at
+port \(p\), let \(R(v,s)\) be the record with name \((v,s)\), the
+weight of \(s\), no address, and the following sockets and mark.
+\begin{enumerate}
+\item[(a)] If \(\pi(v,p)=(v',p')\ne(v,p)\), the socket at \(p\) is
+  \(\bigl((v,p,y_p),(v',p',y'_p)\bigr)\).
+\item[(b)] If \((v,p)\) is a stub and not a terminal, the socket at
+  \(p\) is \(\bigl((v,p,y_p),(v,p,y'_p)\bigr)\).
+\item[(c)] If \((v,0)\) is the terminal \(\beta\), the socket at
+  \(0\) is \(\bigl((v,0,0),(v,0,0)\bigr)\), and \(R(v,s)\) has the
+  mark \(\beta\) and the bit that \(s\) displays.  If \(v\) has no
+  terminal, \(R(v,s)\) has no mark.
+\end{enumerate}
+Denote by \(\Rc(P)\) the list of the records \(R(v,s)\) whose sockets
+in case (b) are symmetric.  A state omitted in this way belongs to no
+compatible choice, because Definition~\ref{zo2-def:network} requires
+equal members at a stub that is not open.  For the panel \(E\) of
+Example~\ref{eg:equality}, \(\Rc(E)\) is the list of the four records
+\(R_{\beta}^y\), with \(s_y\) written \(y\) in the names.
+
+\begin{proposition}\label{prop:presentation}
+  Let \(P\) be a panel with \(b\) terminals.  The list \(\Rc(P)\) has
+  the record property for \(b\) terminals and presents \(P\).  Its
+  balanced assemblies with exactly one root are the sets
+  \(\{R(v,s_v)\}_v\), one record for each vertex \(v\) of \(P\), for
+  the choices of states \((s_v)_v\) that are compatible.
+\end{proposition}
+
+\begin{problem}\label{pr:project}
+  Let \(\Ms\) be a balanced assembly of \(\Rc(P)\), and for a vertex
+  \(v\) of \(P\) let \(\mult(v)\) be the sum of the multiplicities in
+  \(\Ms\) of the records \(R(v,s)\).  Show that
+  \(\mult(v)=\mult(v')\) if an edge of \(P\) joins a port of \(v\)
+  and a port of \(v'\), and deduce that \(\mult\) is constant.
+\end{problem}
+
+\begin{problem}\label{pr:presentation}
+  Prove Proposition~\ref{prop:presentation}:
+  \begin{enumerate}
+  \item[(a)] if \(\Ms\) in Problem~\ref{pr:project} is nonempty and
+    has at most one root, then \(\mult(v)=1\) for every \(v\), the
+    sockets of \(\Ms\) are pairwise distinct, and the graph of \(\Ms\)
+    with its wiring is the graph of \(P\);
+  \item[(b)] a set \(\{R(v,s_v)\}_v\) is balanced if and only if the
+    choice \((s_v)_v\) is compatible, and then its weight is the
+    product of the weights of the states.
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:names}
+  Add to the vertex \(v_0\) of the panel \(E\) of
+  Example~\ref{eg:equality} a third state \(s'_0\) with the same
+  weight, bit and message pairs as \(s_0\), and call the result
+  \(E'\).  Show that \(E'(0,0)=2\) and that \(\Rc(E')\) has five
+  records.  Show that \(\Val_{\Rc(E')}(0,0)\) would be \(1\) if the
+  name were omitted from the data of a record in
+  Definition~\ref{def:record}.
+\end{problem}
+
+\section{The scale and the fixed integers}\label{sec:scale}
+
+This section fixes the integers that occur in
+Lemma~\ref{lem:compression}.  Let \(T\ge1\) be an integer, and put
+\[
+  h:=2^T,\qquad\ell:=h^{10^6},\qquad N:=2^{\ell}.
+\]
+In the lemma, the panels of a product have at most \(N\) times a
+power of \(h\) terminals in total, and the exponents of \(2\) are at
+most \(N^2\) in absolute value.
+
+Let \(m\ge1\) be an integer.  In this chapter and in
+Chapters~\ref{zo11-chap} and~\ref{zo12-chap} it is arbitrary;
+Chapter~\ref{zo14-chap} takes \(m=10^{1400}\).  Recall from
+Lemma~\ref{zo9-lem:partition} the bound
+\(\Kp(a)=(8a+1)\cdot33^{128\,j(a)}\), with
+\(j(a)=\lfloor\log_2(8a)\rfloor+1\), for the number of vertices of a
+part of a partition with parameter \(a\).  Put
+\begin{equation}\label{eq:constants}
+  \begin{gathered}
+    a_*:=2^{m+1},\qquad K:=\Kp(12a_*),\qquad q_*:=4a_*(K+1),\\
+    M:=12000K+3,\qquad C:=12000K(K+1),\\
+    B_*:=96a_*Kq_*^K,\qquad L_*:=8B_*(C+2),\qquad H_*:=2B_*L_*.
+  \end{gathered}
+\end{equation}
+These are the integers of \cite[\S4.4, (23)]{Z} and of the display
+after it. % Z:eq:shrinkparams gap-compression.tex:101; constants at 124--131
+For \(m=1\) we have \(a_*=4\), \(j(48)=9\) and
+\(K=385\cdot33^{1152}\), an integer of \(1752\) decimal digits.
+Write \(F_0:=(4K)^2+2\), and \(D_{\square}\), \(R_{\square}\) for the
+integers that Lemma~\ref{zo6-lem:replacement} defines from this \(K\)
+and this \(H_*\).  All the integers of this paragraph are determined
+by \(m\).
+
+\begin{problem}\label{pr:HLM}
+  Let \(a_*,K\ge1\) be any integers and define
+  \(q_*,M,C,B_*,L_*,H_*\) by the formulas of \eqref{eq:constants}.
+  Show that \(H_*\ge L_*>2M\), the hypothesis of
+  Lemma~\ref{zo6-lem:replacement}.  For \(a_*=4\) and \(K=1\) check
+  that \(L_*=2359492608\) and \(2M=24006\).
+\end{problem}
+
+\section{The Compression lemma}\label{sec:compression}
+
+This section states the lemma that Chapters~\ref{zo14-chap}
+and~\ref{zo16-chap} apply.  The lemma evaluates, modulo \(2\) and up
+to a small error, a product of the values of many panels multiplied
+by a power of two.
+
+Let \(t,z,\sigma\ge1\) be integers.  A \emph{library} is a finite
+set \(\Lc\) of panels, each with at least one terminal, at most
+\(h^m\) vertices and of width \(h^t\).  Put
+\[
+  S:=Nh^z.
+\]
+
+\begin{lemma}[Compression]\label{lem:compression}
+  % Z:lem:compression gap-compression.tex:70 (printed Lemma 16);
+  % eq:compressed gap-compression.tex:86 (printed (22))
+  Let \(m,t,z,\sigma\ge1\) be integers.  For \(T\ggg1\) the following
+  holds.  Assume \(\St_{D_{\square},R_{\square}}(k)\) at the \(T\) lengths
+  \begin{equation}\label{eq:lengths}
+    k=D_{\square}\sigma
+    \Bigl\lfloor\frac{2h^{t+1}4096^i}{F_0D_{\square}\sigma}\Bigr\rfloor,
+    \qquad 0\le i<T.
+  \end{equation}
+  Let \(\Lc\) be a library.  Then there are an address
+  \(\mathsf{e}\), the \emph{exponent address}, a finite list of
+  \emph{tests}, each a triple \((\alpha,\varepsilon,\lambda)\) of an
+  address \(\alpha\), an element \(\varepsilon\) of \(\{0,1,-1\}\)
+  and an integer \(\lambda\), its \emph{limit}, and for each
+  \(P\in\Lc\) a list
+  \(\Rc^{\circ}(P)\) of records with the record property for the
+  number of terminals of \(P\), with the following three properties.
+  \begin{enumerate}
+  \item[(i)] The names and the members of the sockets of the records
+    are words of at most \(h^{t+20}\) bits.  The number of addresses
+    of a record, the number of bits of each of its amounts, and the
+    number of tests are \(\ll T\), and
+    \(\log_2(1+\lvert\lambda\rvert)\ll\ell\) for every test.
+  \item[(ii)] Let \(P_1,\dots,P_r\) be elements of \(\Lc\), not
+    necessarily distinct, with at most \(S\) terminals in total, let
+    \(\xi^{(\iota)}\) be an assignment of bits to the terminals of
+    \(P_{\iota}\) for \(1\le\iota\le r\), and let \(j\le0\) be an
+    integer.  Call a tuple \((\Ms_1,\dots,\Ms_r)\) \emph{accepted} if
+    \(\Ms_{\iota}\) is a balanced assembly of \(\Rc^{\circ}(P_{\iota})\)
+    with exactly one root that displays \(\xi^{(\iota)}\), for each
+    \(\iota\), and
+    \[
+      \sum_{\iota=1}^r\tot_{\alpha}(\Ms_{\iota})+\varepsilon j\le\lambda
+      \qquad\text{for every test }(\alpha,\varepsilon,\lambda).
+    \]
+    Then
+    \begin{equation}\label{eq:compressed}
+      2^j\prod_{\iota=1}^rP_{\iota}\bigl(\xi^{(\iota)}\bigr)
+      \ \simeq_{2^{-Sh}}\
+      \sum_{(\Ms_1,\dots,\Ms_r)}
+      2^{\,j+\sum_{\iota}\tot_{\mathsf{e}}(\Ms_{\iota})}
+      \prod_{\iota=1}^r\wt(\Ms_{\iota}),
+    \end{equation}
+    the sum over the accepted tuples.
+  \item[(iii)] Every accepted tuple satisfies
+    \[
+      \sum_{\iota=1}^r\lvert\Ms_{\iota}\rvert\le Sh
+      \qquad\text{and}\qquad
+      -N^2\le j+\sum_{\iota=1}^r\tot_{\mathsf{e}}(\Ms_{\iota})\le0.
+    \]
+  \end{enumerate}
+  The lists, the exponent address and the tests depend on \(\Lc\),
+  \(m\), \(t\), \(z\), \(\sigma\) and \(T\) only, and not on
+  \(r\), the panels \(P_{\iota}\), the bits \(\xi^{(\iota)}\) or
+  \(j\).  The threshold for \(T\) depends on \(m,t,z,\sigma\) only,
+  and not on \(\Lc\).
+\end{lemma}
+
+The lemma is \cite[\S4.4, Lemma~16]{Z}. % Z:lem:compression gap-compression.tex:70
+Section~\ref{sec:rounds} begins its proof and
+Chapter~\ref{zo12-chap} completes it.  By (iii) each term on the
+right of \eqref{eq:compressed} is given by at most \(Sh\) records,
+whatever \(m\) is.
+
+\section{The rounds}\label{sec:rounds}
+
+The proof of Lemma~\ref{lem:compression} constructs lists
+\(\Rc_i(P)\) for \(P\in\Lc\) and \(i=0,1,\dots,T\), starting from
+\(\Rc_0(P):=\Rc(P)\); the passage from \(\Rc_i(P)\) to
+\(\Rc_{i+1}(P)\) is the \emph{round} \(i\).  This section defines the
+parameters of the rounds and the conditions that the lists satisfy
+at each round, and checks them at \(i=0\).  For \(0\le i\le T\) put
+\begin{equation}\label{eq:shrinkparams}
+  % Z:eq:shrinkparams gap-compression.tex:101 (printed (23))
+  w_i:=h^{t+1}4096^i,\qquad W_i:=2w_i,\qquad V_i:=Sh\,a_*^{T-i}.
+\end{equation}
+In the round \(i\) the Replacement lemma is applied at the width
+\(W_i\).  In the lists \(\Rc_i(P)\) each record has one more datum,
+an integer \(d\) with \(0\le d\le K\), its \emph{waiting time},
+assigned in Chapter~\ref{zo11-chap}.  The \emph{volume} of a record
+of waiting time \(d\) is \(q_*^d\), and the volume \(\vol\) of an
+assembly, or of a tuple of assemblies, is the sum of the volumes of
+its vertices.  The number \(V_i\) bounds the volume of the tuples
+counted at the round \(i\): Chapter~\ref{zo12-chap} adds the
+inequality \(\vol\le V_i\) as a test, and Problem~\ref{pr:start}(b)
+shows that every tuple satisfies it at \(i=0\).
+
+\begin{problem}\label{pr:powers}
+  Show that \(a_*^T=h^{m+1}\) and \(4096^T=h^{12}\), and deduce that
+  \[
+    V_0=Sh^{m+2},\qquad V_T=Sh,\qquad V_{i+1}=V_i/a_*,\qquad
+    w_T=h^{t+13}.
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:lengths}
+  Let \(w_{\min}(K,\sigma)\) be the threshold of
+  Lemma~\ref{zo6-lem:replacement}.  Show that for \(T\ggg1\) we have
+  \(W_i\ge w_{\min}(K,\sigma)\) for \(0\le i<T\), and that the
+  assertion which that lemma assumes at the width \(W_i\), for the
+  integers \(K,M,L_*,H_*\) of \eqref{eq:constants} and the stride
+  \(\sigma\), is \(\St_{D_{\square},R_{\square}}(k)\) at the \(i\)th
+  length \eqref{eq:lengths}.
+\end{problem}
+
+\begin{definition}\label{def:invariants}
+  % Z:sec:compress gap-compression.tex:111--112 (head "Bounds at the
+  % start of each round")
+  Put \(C_0:=Kq_*^K+H_*+M\), \(c_0:=\lceil\log_2C_0\rceil+t+16\) and
+  \(Z_i:=i\,C_0^{\,i}(2h^{t+13}+1)\).  For
+  \(0\le i\le T\), lists \(\Rc_i(P)\) for \(P\in\Lc\), each with the
+  record property and with a waiting time for each record, together
+  with an exponent address and a list of tests,
+  \emph{satisfy the conditions of the round \(i\)} if the following
+  hold.
+  \begin{enumerate}
+  \item[(a)] For each \(P\in\Lc\) and each \(d\) with \(0\le d\le K\),
+    the list \(\Rc_i(P)\) has at most \(2^{(d+1)w_i}\) records of
+    waiting time at most \(d\).
+  \item[(b)] Every balanced assembly of \(\Rc_i(P)\) with exactly
+    one root has at most \(12^ih^m\) vertices.
+  \item[(c)] The records have at most \(3i+1\) addresses in all,
+    there are at most \(3i\) tests, none of them at the address
+    \(\mathsf{e}\), and every amount has absolute value at most
+    \(Z_i\), which is at most \(h^{c_0}\)
+    (Problem~\ref{zo11-pr:amounts}).
+  \item[(d)] In the setting of
+    Lemma~\ref{lem:compression}(ii), every tuple of balanced
+    assemblies \(\Ms_{\iota}\) of \(\Rc_i(P_{\iota})\) with exactly
+    one root each such that
+    \(\sum_{\iota}\tot_{\alpha}(\Ms_{\iota})+\varepsilon j\le\lambda\)
+    for every test \((\alpha,\varepsilon,\lambda)\) satisfies
+    \(j+\sum_{\iota}\tot_{\mathsf{e}}(\Ms_{\iota})\le0\).
+  \end{enumerate}
+\end{definition}
+
+The integer \(j+\sum_{\iota}\tot_{\mathsf{e}}(\Ms_{\iota})\) is the
+exponent of \(2\) with which the tuple is counted, as in
+\eqref{eq:compressed}.
+
+\begin{problem}\label{pr:start}
+  For \(P\in\Lc\) give every record of \(\Rc_0(P):=\Rc(P)\) the
+  waiting time \(0\) and the amount \(0\) at one address
+  \(\mathsf{e}\), and take the empty list of tests.
+  \begin{enumerate}
+  \item[(a)] Show that \(\Rc(P)\) has at most \(h^m2^{h^t}\) records,
+    and that \(h^m2^{h^t}\le2^{w_0}\) when \(h\ge mT+1\).  Deduce the
+    conditions of the round \(0\) for \(T\ggg1\).
+  \item[(b)] In the setting of Lemma~\ref{lem:compression}(ii) show
+    that \(r\le S\), and that every tuple of balanced assemblies of
+    the lists \(\Rc_0(P_{\iota})\) with exactly one root each has
+    volume at most \(Sh^m\le V_0\).
+  \end{enumerate}
+\end{problem}
+
+\begin{leanremark}
+  In the Lean files of the repository \cite{Z}, a list with the
+  record property is a
+  \leansrc{RH/Tensor/Grammar/GrammarKnit.lean}{28}{\nolinkurl{Knit}},
+  whose field
+  \leansrc{RH/Tensor/Grammar/GrammarKnit.lean}{38}{\nolinkurl{sound}}
+  is (R1) and (R2), and balance is
+  \leansrc{RH/Tensor/Grammar/GrammarSocket.lean}{179}{\nolinkurl{Bal}}.
+  The conclusion of Lemma~\ref{lem:compression} is the structure
+  \leansrc{RH/Tensor/Grammar/GrammarSpec.lean}{72}{\nolinkurl{Grammar.Compression}}:
+  its fields
+  \leansrc{RH/Tensor/Grammar/GrammarSpec.lean}{85}{\nolinkurl{near}}
+  and
+  \leansrc{RH/Tensor/Grammar/GrammarSpec.lean}{91}{\nolinkurl{bounds}}
+  are (ii) and (iii), with the same error \(2^{-Sh}\), bound \(Sh\)
+  and range \([-N^2,0]\).  In place of (i) it allows
+  \(2^{h^{t+100}}\) records for each panel, \(h\) addresses, amounts
+  of absolute value at most \(2^h\) and limits of absolute value at
+  most \(N^2\).
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the record property (Definition~\ref{def:record-property}),
+Lemma~\ref{lem:multiset}, Proposition~\ref{prop:presentation} and the
+statement of Lemma~\ref{lem:compression}.  Attempt these problems
+without consulting the chapter.
+
+\begin{problem}\label{pr:back-multiset-once}
+  \emph{Reconstruct.}  Let \(P\) be a panel.  Outline the proof that
+  the sum of the weights of the balanced multisets of the records
+  \(R(v,s)\) with one root counts each compatible choice of states
+  of \(P\) once: which equation between multiplicities does balance
+  give, and which two properties of \(P\) make every multiplicity
+  equal to \(1\)?  You may look up the sockets of \(R(v,s)\).
+\end{problem}
+
+\begin{problem}\label{pr:back-root}
+  \emph{Why this way?}  Let a list contain a record without mark
+  whose sockets at two of its ports are reverses of each other and
+  whose other two sockets are symmetric.  Which condition of the
+  record property fails, and for which assembly?  How many balanced
+  assemblies with exactly one root would display \(\xi\) if this
+  record were added to a list that presents a panel, for a \(\xi\)
+  that one such assembly displays?  If the definition tested only the
+  assemblies with exactly one root, show that it would still exclude
+  this record from every list that has a balanced assembly with
+  exactly one root, and say which condition fails.
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:records}}
+\begin{description}
+\item[\ref{pr:two-vertices}] Among the sockets of the four records
+  only those at port \(1\) are not symmetric; count the ports with
+  the socket \(((v_0,1,y),(v_1,1,y))\) and those with its reverse.
+\item[\ref{pr:double}] A wiring matches the two ports with the
+  socket \(((v_0,1,0),(v_1,1,0))\) with the two ports with its
+  reverse.
+\item[\ref{pr:rootless}] The sockets of \(C\) at ports \(1\) and
+  \(2\) are reverses of each other, and no socket of \(C\) is the
+  reverse of a socket of \(R_{\beta}^y\).
+\end{description}
+
+\subsection*{\S\ref{sec:property}}
+\begin{description}
+\item[\ref{pr:once}] Two vertices with the same record have the same
+  socket at port \(0\).  For (b), by (R1) at most one port has the
+  reverse of a given socket.  For (c), use the marks of a panel graph
+  with \(b\) terminals.
+\item[\ref{pr:multiset}] For (a), read off the vertex and the port
+  of \(\pi(q)\) from the first member of its socket.  For (b), apply
+  (U) to the graph, then (V) and (W) to the panel obtained.  For (c),
+  the first member of a socket contains a name and a port number.
+\end{description}
+
+\subsection*{\S\ref{sec:presentation}}
+\begin{description}
+\item[\ref{pr:project}] Count the ports of \(\Ms\) whose socket has
+  first member \((v,p,y)\) and second member \((v',p',y')\) for some
+  \(y,y'\), and the ports with the reverses of these sockets.
+\item[\ref{pr:presentation}] For (a), the vertex with the terminal
+  \(0\) carries \(\mult\) roots.  For (b), compare the condition on
+  an edge in Definition~\ref{zo2-def:network} with the reversal of
+  the two sockets.
+\item[\ref{pr:names}] Without names, \(R(v_0,s_0)\) and
+  \(R(v_0,s'_0)\) are one record.
+\end{description}
+
+\subsection*{\S\ref{sec:scale}}
+\begin{description}
+\item[\ref{pr:HLM}] \(B_*\ge1\) and \(C+2\ge24000K+2\).
+\end{description}
+
+\subsection*{\S\ref{sec:rounds}}
+\begin{description}
+\item[\ref{pr:powers}] Write \(a_*\) and \(4096\) as powers of
+  \(2\).
+\item[\ref{pr:lengths}] The threshold \(w_{\min}(K,\sigma)\) does
+  not depend on \(T\), and \(W_0=2h^{t+1}\).
+\item[\ref{pr:start}] A record of \(\Rc(P)\) is given by a vertex
+  and one of its at most \(2^{h^t}\) states.  For (b), each panel of
+  the tuple has at least one terminal, and
+  Proposition~\ref{prop:presentation} gives the number of vertices
+  of an assembly.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-multiset-once}] Forget the messages in the
+  sockets, compare the two ends of an edge, then use connectedness
+  and the terminal \(0\).
+\item[\ref{pr:back-root}] Consider the assembly of the new record
+  alone, then add copies of it to an assembly.
+\end{description}
+
+\begin{thebibliography}{Z}
+\bibitem[Z]{Z} S. Zhuang, \emph{An elementary bound for weighted prime sums in the tensor proof of the Riemann hypothesis}, 2026, \url{https://github.com/suquark/understanding-rh}, commit \texttt{f35fdb9}.
+\end{thebibliography}
+
+\end{document}

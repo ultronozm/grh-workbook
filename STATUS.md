@@ -30,6 +30,14 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### RH from a test on primes; writing passes (24 Dec)
+
+New area: the Riemann hypothesis for \(\zeta\) from a test on primes (RQ 1–10), after S. Zhuang, with Theorem O (OB 1–19), and TEN 37–38, a second route to the modular plane through Theorem O.  Writing passes on ERH 38–58 and TEN 10–34 (under amended rules: no net growth beyond a few percent), tightening of the sheets revised tonight, and in the Artin area the profile \(\mathbf{1}_{n;(\mathrm{lo},\mathrm{hi}]}\) is now a slab and ART 15's weights are multipliers.
+
+#### New area: the Riemann hypothesis for ζ from a test on primes (23 Dec)
+
+Twenty-nine sheets after Siyuan Zhuang's paper (CC BY 4.0).  Part I (RQ 1–7) deduces the Riemann hypothesis from a finite test on the masses \(\frac{p-1}{p^2}\log p\) of primes in moved cells, Theorem T, which it deduces from Theorem 2 of the paper and does not otherwise prove: averaging over the placements bounds the coefficients of a power series with a pole for each zero of \(\zeta\) to the right of the critical line, and choosing the phase bounds its radius of convergence below.  RQ 8–10 are an excerpt from the proof of Theorem 2 of the paper: prices of tensors, prices on any finite list from a failed comparison, and a margin between the three pairings of four sites from Theorem O.  OB 1–19 prove Theorem O: no short signed sum of side tables approximates the diagonal test.  In ERH Part XI, TEN 37–38 use Theorem O for a second proof of the modular plane.
+
 #### Reductions, reading routes and writing (23 Dec, night)
 
 Each area's reduction was audited and made explicit: target stated once, inputs listed with where they are proved (ERH, abc, Elliptic, plus the GRH and Artin fixes published earlier).  ERH 12, 18, 19 now open the arithmetic black box (the activation inequality and the adelic comparison inside it, with one running matrix example); ERH 13, 26, 27 tie sensors, pressure and copying together (a copy from powers at a point; the tent as running example); ERH 34 has a one-page map of the proof that \(\zeta(1+it)\ne0\).  The abc area no longer assumes a totally imaginary field, and Parts I and III work over \(\mathbb{Q}\).  Writing passes on ERH 1–33, TEN 1–9, GRH Parts I–II, ART 1–6, EC 1–12 and ABC 1–4.  The warm-ups are now the Side sheets X1–X6, with two new function-field sheets after a suggestion of W. Sawin.
