@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Artin Part II tidied (23 Dec)
+
+ART 7–24 were tidied against the feedback catalogue, cold-audited, and re-checked line by line against the earlier text.  Proof sketches were kept short; Theorem Tr is cited, and ART 21 states it with both hypotheses; citation pinpoints added in the tidy were checked against the sources.
+
 #### Elliptic RH area tidied (23 Dec)
 
 EC 1–12 were tidied against the feedback catalogue, cold-audited, and re-checked line by line against the earlier text; proof sketches were kept short, and citation pinpoints added in the tidy were checked against the sources (two Deligne and one BSD reference corrected).  The guide's EC 2 entry now says that the function-field sum is bounded after subtracting the contribution of any poles.
