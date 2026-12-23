@@ -58,8 +58,8 @@ def read_goal_index(guide, goal):
             if heading:
                 part, title = heading.groups()
                 titles[part] = title
-            elif line.strip() == "* Warm-up":
-                part = "Warm-up"
+            elif line.strip() == "* Side sheets":
+                part = "Side sheets"
             continue
         match = LINK.match(line)
         if not match or not part:

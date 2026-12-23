@@ -26,7 +26,7 @@ from workbook_index import Sheet, chart_settings, read_erh_index, sheet_progress
 
 
 PLAN = Path("scripts/flowchart-parts.json")
-PROOF = (("II", "Warm-up"), ("I",), ("III", "IV", "V"), ("VI", "VII"))
+PROOF = (("II", "Side sheets"), ("I",), ("III", "IV", "V"), ("VI", "VII"))
 INPUTS = ("XI", "X", "VIII", "IX")
 # Stack the two branches feeding XIII, with their common input XII on the
 # right.  The plan and index determine which Parts are present.

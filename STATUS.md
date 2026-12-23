@@ -30,6 +30,14 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Reductions, reading routes and writing (23 Dec, night)
+
+Each area's reduction was audited and made explicit: target stated once, inputs listed with where they are proved (ERH, abc, Elliptic, plus the GRH and Artin fixes published earlier).  ERH 12, 18, 19 now open the arithmetic black box (the activation inequality and the adelic comparison inside it, with one running matrix example); ERH 13, 26, 27 tie sensors, pressure and copying together (a copy from powers at a point; the tent as running example); ERH 34 has a one-page map of the proof that \(\zeta(1+it)\ne0\).  The abc area no longer assumes a totally imaginary field, and Parts I and III work over \(\mathbb{Q}\).  Writing passes on ERH 1–33, TEN 1–9, GRH Parts I–II, ART 1–6, EC 1–12 and ABC 1–4.  The warm-ups are now the Side sheets X1–X6, with two new function-field sheets after a suggestion of W. Sawin.
+
+#### ERH side sheets (23 Dec)
+
+The ERH warm-ups are now side sheets, X1–X4, listed after the Parts; the proof does not use them.  Two new side sheets follow a suggestion of W. Sawin and give a function-field model of the two errors in TEN 34: X5 proves a sharp lower bound for the rank of a matrix over \(k(t)\) with both errors, and X6 a degeneration theorem for tensors, with prices on a triangle as an application.
+
 #### Clean reductions: GRH and Artin (23 Dec)
 
 GRH Part I now states the theorem and what remains; GRH 1's closing problem is the instance the proof supplies (\(q_0=18480M\)); the Overview's table of Parts is corrected; GRH 42 and 43 say where the sheets and the Lean source differ in exponents.  ART 1 lists the four theorems Part I rests on; the guide entry for ART 2 gives the error term.

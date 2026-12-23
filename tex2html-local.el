@@ -101,10 +101,10 @@ with \\newtheorem in the note are handled too, and those declared as
   (when-let* ((number (gethash "chap" (tex2html-label-number-hash-table auxfile))))
     (tex2html-insert-head "<meta name=\"workbook-chapter\" content=\""
                           (xml-escape-string number) "\">\n")
-    ;; Chapters supplies the area labels with spaces.  Keep W1 etc.
-    ;; visible on the named warm-ups as well.
+    ;; Chapters supplies the area labels with spaces.  Keep X1 etc.
+    ;; visible on the named side sheets as well.
     (goto-char (point-min))
-    (when (and (string-match-p (rx bos "W" (+ digit) eos) number)
+    (when (and (string-match-p (rx bos "X" (+ digit) eos) number)
                (search-forward "<h1 class=\"title\">" nil t))
       (insert number ". "))))
 
