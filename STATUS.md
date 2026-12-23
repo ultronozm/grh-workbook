@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### 23 December 2026. TEN 3, Section 4, reworked from a reader's feedback
+
+Section 4 of TEN 3 now displays the sum the local maps act on before they are defined, isolates the interpolation in one term with the product \(P_x(y)\) of the new vectors, uses the substitution \(y=x+tu\) so that the new points use a fixed map, and does one copy before tensor powers, which enter only where their cost \(O(1/N)\) per copy becomes visible.  CONTRIBUTING has a matching rule.
+
 #### 23 December 2026. Part XI (TEN 34–36) tidied
 
 Part XI brought to the same standard, within the parts that stay on the main path: TEN 34 Section 1, TEN 35 Sections 1–3 and TEN 36.  The Part's notation lives in TEN 34 Section 1, which now has a Plan of Part XI.  TEN 35 and TEN 36 cite it instead of restating it, and their reruns of TEN 31–33 say so and cite the first proofs.  The statements used by the planned bridge from Theorem O to the modular plane are unchanged.

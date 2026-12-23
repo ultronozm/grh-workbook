@@ -104,6 +104,7 @@ These rules supplement the common standards above.  Use the following sources an
 - Say why the obvious choice is not made, and why a hypothesis is as strong as it is, where a reader would ask (why a balanced generator rather than \(\alpha^j\); why infinitely many digit primes rather than one).
 - "Use X" in a problem says for what.  A question in a problem asks for something specific.
 - A sentence does not restate the display that follows it.
+- Before a problem that applies maps to a sum, display that sum term by term with its indices named, and say which factors the maps change.  Before the central computation, fix one term, name the quantity it computes, and say which variables range independently; restore the full sum in the next problem.  Do the one-copy case first and introduce a power or a parameter only where its role becomes visible.
 
 **Precision.**
 - Define everything that is used, in the sheet or by a `\ref` to the sheet that defines it.  No undefined jargon: words such as tag, read, share, pressure, copy, signal or momentum are defined by a display before their first use, or not used.

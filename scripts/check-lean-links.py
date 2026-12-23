@@ -33,8 +33,14 @@ MEMBER = re.compile(rf"^([ \t]+){MODIFIERS}(\|[ \t]*)?(?:\[[ \t]*)?"
 TOP_LEVEL = re.compile(r"^[^\s]", re.M)
 BRACE_TOKEN = re.compile(r"\\(?:[A-Za-z]+|.)|[{}]")
 LINK_DEFINITION = re.compile(
-    r"\\(?:newcommand|renewcommand|providecommand)\*?\s*\{\\(?:leansrc|leanfile)\}"
+    r"\\(?:newcommand|renewcommand|providecommand)\*?\s*\{\\(leansrc|leanfile)\}"
 )
+RH_REPO = "https://github.com/suquark/understanding-rh"
+RH_BLOB = RH_REPO + "/blob/"
+RH_DEFINITION = re.compile(
+    LINK_DEFINITION.pattern + r"\s*\[[23]\]\s*\{\s*\\href\s*\{" + re.escape(RH_BLOB) + r"([^/{}]+)/#1"
+)
+RH_LINK = re.compile(re.escape(RH_BLOB) + r"([^/]+)/([^#]+?)(?:\\?#L([^#]*))?")
 
 
 # These occurrences refer to namespaces or to bindings within a proof.
@@ -61,6 +67,7 @@ NON_DECLARATIONS = {
 }
 # The pinned tree imports these declarations from Mathlib or Lean itself.
 EXTERNAL_DECLARATIONS = {
+    "20270120T010000": {"RiemannHypothesis"},
     "20261126T040120": {
         "LinearMap.normDet", "LinearMap.normDet_sq", "LinearMap.normDet_nonneg",
         "LinearMap.normDet_sq_eq_det_gram",
@@ -174,10 +181,11 @@ def literal(text):
     return text.replace(r"\_", "_").strip()
 
 
-def check_sheet(path, read_source, erh):
+def check_sheet(path, read_source, erh, revision):
     sheet_id = path.name[:15]
     warnings = []
     source = without_comments(path.read_text(encoding="utf-8"))
+    revisions = dict(RH_DEFINITION.findall(source)) if revision is None else {}
     source = LINK_DEFINITION.sub(lambda match: blank(match[0]), source)
     errors = []
 
@@ -199,7 +207,12 @@ def check_sheet(path, read_source, erh):
             errors.append(diagnostic(match.start(), f"\\{command}: {exc}"))
             continue
         target = args[0]
+        line_arg = args[1]
         shown = literal(args[-1]).removeprefix(".")
+        commit = revisions.get(command, revision)
+        if revision is None and command == "href" and (link := RH_LINK.fullmatch(target)):
+            commit, target, line_arg = link.groups()
+            command = "leanfile" if line_arg is None else "leansrc"
         if erh and command == "href" and not target.startswith(MATHLIB_DOCS):
             continue
         link_spans.append((match.start(), end))
@@ -212,16 +225,16 @@ def check_sheet(path, read_source, erh):
             counts["mathlib"] += 1
             continue
         try:
-            lines, names = read_source(target)
+            lines, names = read_source(commit, target)
         except ValueError as exc:
             errors.append(diagnostic(match.start(), str(exc)))
             continue
         counts[command] += 1
         if command == "leanfile":
             continue
-        line = int(args[1]) if re.fullmatch(r"[1-9][0-9]*", args[1]) else 0
+        line = int(line_arg) if re.fullmatch(r"[1-9][0-9]*", line_arg) else 0
         if not 1 <= line <= lines:
-            errors.append(diagnostic(match.start(), f"{target}:{args[1]}: invalid line number"))
+            errors.append(diagnostic(match.start(), f"{target}:{line_arg}: invalid line number"))
         elif not re.fullmatch(NAME, shown) or not any(
                 (name == shown or name.endswith("." + shown)) if erh else
                 name.rsplit(".", 1)[-1] == shown.rsplit(".", 1)[-1] for name in names.get(line, ())):
@@ -243,6 +256,9 @@ def check_sheet(path, read_source, erh):
                 continue
             if shown in EXTERNAL_DECLARATIONS.get(sheet_id, ()):
                 warnings.append(diagnostic(match.start(), f"warning: external Lean declaration {shown}"))
+            elif sheet_id == "20270120T040000" and match[1] == "texttt" and shown == "primeCut":
+                # The draft names Disk.primeCut (PrimeBound.lean:106) in plain text.
+                warnings.append(diagnostic(match.start(), f"warning: unlinked Lean reference {shown}"))
             elif shown.endswith(".lean") or re.fullmatch(NAME, shown.removeprefix(".")):
                 errors.append(diagnostic(match.start(), f"unlinked Lean reference {shown}"))
     return counts, errors, warnings
@@ -255,26 +271,34 @@ GOALS = {
     "ART": ("6b1a33c", "src", "~/work/repos/rh-ref/sernau-abc-lean", True),
     # The elliptic sheets cite OpenAI's release of 19 December 2026.
     "EC": ("25d68c0", "lean", "~/work/repos/openai/math", True),
+    # Zhuang's sheets pin the revision in the link macros and use root-relative paths.
+    "RH": (None, "", "~/work/repos/rh-ref/zhuang-understanding-rh", True),
 }
 
 
 def check_goal(sheets, goal):
+    if goal == "RH" and not sheets:
+        return 0
     revision, directory, default, erh = GOALS[goal]
+    prefix = directory + "/" if directory else ""
     clone = Path(os.environ.get(goal + "_LEAN", default)).expanduser()
     if not clone.is_dir() or not (clone / ".git").exists():
         print(f"check-lean-links: warning: Lean clone missing at {clone}", file=sys.stderr)
         return 0
 
     @lru_cache(maxsize=None)
-    def read_source(path):
+    def read_source(commit, path):
+        if not commit or not re.fullmatch(r"[0-9a-fA-F]{4,40}", commit):
+            raise ValueError(f"invalid Lean revision {commit!r}")
         if not re.fullmatch(r"(?:[\w'-]+/)*[\w'-]+\.lean", path):
             raise ValueError(f"invalid Lean source path {path!r}")
+        blob = f"{commit}:{prefix}{path}"
         result = subprocess.run(
-            ["git", "-C", str(clone), "show", f"{revision}:{directory}/{path}"],
+            ["git", "-C", str(clone), "show", blob],
             capture_output=True, text=True, encoding="utf-8",
         )
         if result.returncode:
-            raise ValueError(f"cannot read {revision}:{directory}/{path} from {clone}")
+            raise ValueError(f"cannot read {blob} from {clone}")
         names = {}
         for name, line in declarations(result.stdout):
             names.setdefault(line, set()).add(name)
@@ -284,7 +308,7 @@ def check_goal(sheets, goal):
     errors = []
     warnings = []
     for path in sheets:
-        counts, problems, external = check_sheet(path, read_source, erh)
+        counts, problems, external = check_sheet(path, read_source, erh, revision)
         warnings.extend(external)
         totals.update(counts)
         errors.extend(problems)
@@ -299,9 +323,18 @@ def check_goal(sheets, goal):
 
 def main():
     sheets = sorted(ROOT.glob("*__workbook.tex"))
-    # Sheets citing OpenAI's Lean repository (ERH and abc goals) are checked
-    # against it, the Artin sheets against Sernau's tree, the elliptic sheets
-    # against OpenAI's later revision, the rest against GRH.
+
+    # The guides don't yet list all drafts. Check their link targets before
+    # falling back to GRH. Zhuang's sheets without links share an attribution.
+    def draft_goal(path):
+        text = path.read_text(encoding="utf-8")
+        source = without_comments(text)
+        if f"https://github.com/openai/math/blob/{GOALS['ERH'][0]}/lean/#1" in source:
+            return "ERH"
+        if RH_BLOB in source or f"% ({RH_REPO})" in text:
+            return "RH"
+        return "GRH"
+
     def ids(*guides):
         text = "".join((ROOT / name).read_text(encoding="utf-8") for name in guides)
         return set(re.findall(r"^- \[\[file:(\d{8}T\d{6})--", text, re.M))
@@ -309,7 +342,7 @@ def main():
     art = ids("20261231T000000--artin-workbook__guide.org")
     ec = ids("20270110T000000--elliptic-workbook__guide.org")
     goal = {p: "ERH" if p.name[:15] in erh else "ART" if p.name[:15] in art
-            else "EC" if p.name[:15] in ec else "GRH" for p in sheets}
+            else "EC" if p.name[:15] in ec else draft_goal(p) for p in sheets}
     return int(any([check_goal([p for p in sheets if goal[p] == name], name) for name in GOALS]))
 
 
