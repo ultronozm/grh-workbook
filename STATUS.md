@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### 23 December 2026. ERH Parts III and IV tidied; ERH 13 revised
+
+Parts III and IV recall their inputs by statement, keep their opening questions, and no longer restate each other's definitions; audits restored statements and hypotheses that a first pass had reduced to pointers.  ERH 13 now introduces an unmarked array before pressure, as a function on a product of index sets with placement and degree scores, works a small example (entries \(2^n,3^n\)), defines the sensor array with every index and score visible, and uses exactly one statement from Part IV, quoted in full.
+
 #### 23 December 2026. ERH Part II tidied
 
 Part II (from a zero to an excess of primes) recalls Part I's objects by reference instead of restating them, removes background a specialist does not need, and keeps its opening questions; an audit reverted the over-edits of a first pass.  ERH 11 now says what a top field is.
