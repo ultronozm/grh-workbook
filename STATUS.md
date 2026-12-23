@@ -32,7 +32,7 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 #### ERH 13: computing a pressure (23 Dec)
 
-ERH 13 §3 now has two problems on the example with entries \(2^n,3^n\): the rates of short sectors, and a positive rate at length 3.  Two optional problems after Definition 13.3.1 bound the ranks of its sectors by binomial sums and compute its pressure \(\log(1+e^{\rho})\).
+ERH 13 §3 now has two problems on the example with entries \(2^n,3^n\): the rates of short sectors, and a positive rate at length 3.  Two optional problems after Definition 13.3.1 bound the ranks of its sectors by binomial sums and compute its pressure exactly.
 
 #### 23 December 2026. ERH Parts V–VII tidied
 
