@@ -21,7 +21,8 @@ def overview_sheet(guide):
 
 ERH_GUIDE = "20261214T000000--erh-workbook__guide.org"
 ARTIN_GUIDE = "20261231T000000--artin-workbook__guide.org"
-QRH_GUIDE = "20270120T000000--rh-q-workbook__guide.org"
+# The ERH Parts after Zhuang's paper, which have a map of their own.
+ZHUANG_PARTS = ("XVIII", "XIX", "XX")
 LINK = re.compile(
     r"^\s*- \[\[file:(?P<id>\d{8}T\d{6})--(?P<slug>[^\]]*?)__workbook\.html\]"
     r"\[(?P<label>[^\]]*)\]\]")
@@ -38,17 +39,21 @@ class Sheet:
 
 
 def read_erh_index():
-    return read_goal_index(ERH_GUIDE, "ERH")
+    """The ERH Parts and side sheets, without the Parts after Zhuang's paper."""
+    sheets, titles = read_goal_index(ERH_GUIDE, "ERH")
+    return ({i: s for i, s in sheets.items() if s.part not in ZHUANG_PARTS},
+            {p: t for p, t in titles.items() if p not in ZHUANG_PARTS})
 
 
 def read_artin_index():
     return read_goal_index(ARTIN_GUIDE, "Artin")
 
 
-def read_qrh_index():
-    return read_goal_index(QRH_GUIDE, "RH", named={
-        "* RH: an excerpt from the price machinery": "Excerpt",
-        "* RH: Theorem O": "O"})
+def read_zhuang_index():
+    """The ERH Parts after Zhuang's paper."""
+    sheets, titles = read_goal_index(ERH_GUIDE, "ERH")
+    return ({i: s for i, s in sheets.items() if s.part in ZHUANG_PARTS},
+            {p: t for p, t in titles.items() if p in ZHUANG_PARTS})
 
 
 def read_goal_index(guide, goal, named=None):
@@ -66,7 +71,8 @@ def read_goal_index(guide, goal, named=None):
             part = None
             if heading:
                 part, title = heading.groups()
-                titles[part] = title
+                # A heading may carry TeX for the PDF book (ERH Part XVIII).
+                titles[part] = title.replace("$\\zeta$", "ζ")
             elif line.strip() == "* Side sheets":
                 part = "Side sheets"
             elif named and line.strip() in named:

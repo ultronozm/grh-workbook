@@ -1,28 +1,28 @@
 #!/usr/bin/env python3
-r"""Draw RH from a test on primes: the chain of statements, and the sheets.
+r"""Draw ERH Parts XVIII-XX, after Zhuang's paper: the chain of statements, and the sheets.
 
 Uses the drawing helpers of scripts/make-erh-flowchart.py, and is laid out
 like scripts/make-artin-flowchart.py.
 
 The upper band is the chain of statements, in two groups.  The first is
-Part I: Theorem T and the functional equation give RH.  The second, in a
+Part XVIII: Theorem T and the functional equation give RH.  The second, in a
 band of its own, is the excerpt from the proof of Theorem T with Theorem O,
 on which the excerpt rests; the proof of Theorem O uses two lemmas of the
-excerpt (RQ 9-10).  Each step is a group of chapters: arrows point from the
+excerpt (ZH 9-10).  Each step is a group of chapters: arrows point from the
 statements it assumes to those it proves.  Statements that no step proves
 and that are not cited are dashed, and each box links to its statement.  A
 dotted line, not an arrow, marks where the excerpt sits in the proof of
 Theorem T.
 
-The lower band has the sheets of the guide, one column per Part (Theorem O
-in two).  A reference to an earlier sheet is a use; a reference to a later
+The lower band has the sheets of the three Parts, one column per Part
+(Part XX in two).  A reference to an earlier sheet is a use; a reference to a later
 one is a pointer ahead and is dropped, as are arrows implied by other
-arrows.  Three exceptions, forced by the sheets: the excerpt cites Part I
-only to say what it is an excerpt of; RQ 12 uses the statement of Theorem
-O from OB 1, which comes later in the guide; and OB 1 cites RQ 12 and the
-ERH sheets TEN 37-38 only to say where Theorem O is used.
+arrows.  Three exceptions, forced by the sheets: Part XIX cites Part XVIII
+only to say what it is an excerpt of; ZH 12 uses the statement of Theorem
+O from ZH 13, which comes later in the guide; and ZH 13 cites ZH 12 and
+TEN 37-38 only to say where Theorem O is used.
 
-Run from the workbook root.  The after hook exports qrh-flowchart.org to
+Run from the workbook root.  The after hook exports zhuang-flowchart.org to
 HTML.
 """
 import argparse
@@ -31,7 +31,7 @@ from html import escape
 from pathlib import Path
 
 from workbook_index import reference_targets, references, sheet_text
-from workbook_index import chart_settings, read_qrh_index, sheet_progress
+from workbook_index import chart_settings, read_zhuang_index, sheet_progress
 
 
 def erh_map():
@@ -74,19 +74,19 @@ STATEMENTS = {
 # proves.  A step that assumes no statement of the chain has its caption
 # below its target.
 STEPS = (
-    ("RQ 1–7", ("T", "FE"), ("RH",)),
-    ("RQ 11–12", ("O", "CL"), ("M",)),
-    ("OB 18", ("MUL", "ADR", "HOST"), ("O",)),
-    ("OB 1", ("RP",), ("MUL",)),
-    ("OB 12–15", ("COM", "PAR"), ("ADR",)),
-    ("OB 16–17", (), ("HOST",)),
-    ("OB 9–11", ("REP", "PAR"), ("COM",)),
-    ("OB 6–8", (), ("PAR",)),
-    ("OB 2–5", ("FL",), ("REP",)),
-    ("RQ 10", ("FL",), ("RP", "CL")),
-    ("RQ 9", (), ("FL",)),
+    ("ZH 1–7", ("T", "FE"), ("RH",)),
+    ("ZH 11–12", ("O", "CL"), ("M",)),
+    ("ZH 30", ("MUL", "ADR", "HOST"), ("O",)),
+    ("ZH 13", ("RP",), ("MUL",)),
+    ("ZH 24–27", ("COM", "PAR"), ("ADR",)),
+    ("ZH 28–29", (), ("HOST",)),
+    ("ZH 21–23", ("REP", "PAR"), ("COM",)),
+    ("ZH 18–20", (), ("PAR",)),
+    ("ZH 14–17", ("FL",), ("REP",)),
+    ("ZH 10", ("FL",), ("RP", "CL")),
+    ("ZH 9", (), ("FL",)),
 )
-# The functional equation is a cited Fact (RQ 7).  Theorem T, whose proof
+# The functional equation is a cited Fact (ZH 7).  Theorem T, whose proof
 # occupies most of [Z], is dashed.
 CITED = {"FE"}
 PROVED = {s for _, _, proves in STEPS for s in proves} | CITED
@@ -106,23 +106,23 @@ DETACHED = 2
 DETACHED_TITLE = "An excerpt from the proof of Theorem T, and the proof of Theorem O"
 # The dotted line from the excerpt to the statement whose proof contains it.
 EXCERPT = ("M", "T",
-           "an excerpt from the proof of Theorem T ([Z], §§2–16; the rest is not on the sheets)")
+           "an excerpt from the proof of Theorem T (Zhuang's paper, §§2–16; the rest is not on the sheets)")
 GRID = 7
 STATEMENT_GAP = 16
 ROW_GAP = 46
 
 # Parts sharing a column, top to bottom; a Part may be split in columns.
-COLUMNS = (("I",), ("Excerpt",), ("O",))
-SPLIT = {"O": 2}
-HEADINGS = {"Excerpt": "An excerpt from the price machinery", "O": "Theorem O"}
+COLUMNS = (("XVIII",), ("XIX",), ("XX",))
+SPLIT = {"XX": 2}
+HEADINGS = {}
 # Uses read from the sheets that are not drawn: (citing Part, cited Part).
-# The excerpt cites Part I to say what it is an excerpt of.
-IGNORED = {("Excerpt", "I")}
-# Uses between single sheets that are not drawn: OB 1 cites RQ 12 only to
+# The excerpt cites Part XVIII to say what it is an excerpt of.
+IGNORED = {("XIX", "XVIII")}
+# Uses between single sheets that are not drawn: ZH 13 cites ZH 12 only to
 # say where Theorem O is used.
 IGNORED_SHEETS = {("20270121T010000", "20270120T120000")}
 # Uses of a later sheet that are drawn: (citing sheet, cited sheet).
-# RQ 12 uses the statement of Theorem O from OB 1.
+# ZH 12 uses the statement of Theorem O from ZH 13.
 AHEAD = {("20270120T120000", "20270121T010000")}
 
 
@@ -478,21 +478,21 @@ def render_svg(sheets, titles, found, edges):
 
 
 def render_page(svg):
-    return f"""# Generated by scripts/make-qrh-flowchart.py
-#+TITLE: RH map
+    return f"""# Generated by scripts/make-zhuang-flowchart.py
+#+TITLE: Map of ERH Parts XVIII–XX
 #+OPTIONS: toc:nil num:nil author:nil date:nil
 #+HTML_HEAD: <script type="application/json" id="tex-site-config">{chart_settings()}</script>
 #+HTML_HEAD: <script src="tex-site/exercises/exercises.js" defer></script>
 
-[[file:qrh.html][Contents]]
+[[file:erh.html#erh-part-xviii][Contents]]
 
 #+BEGIN_EXPORT html
-<figure class="fc-fig erh-map qrh-map" tabindex="0">
+<figure class="fc-fig erh-map zhuang-map" tabindex="0">
 {svg}
 <figcaption>In the upper band, arrows point from the statements that a group
 of chapters assumes to the statements it proves.  The dashed box is not
-proved on the sheets: Theorem T, the statement Part I assumes, which is
-Theorem 2 of [Z]; its proof occupies most of [Z].  The lower group is an
+proved on the sheets: Theorem T, the statement Part XVIII assumes, which is
+Theorem 2 of Zhuang's paper; its proof occupies most of the paper.  The lower group is an
 excerpt from the proof of Theorem T, which ends at the margin on four sites,
 together with the proof of Theorem O, on which the excerpt rests and which
 uses two lemmas of the excerpt; the dotted line marks where the excerpt sits,
@@ -510,12 +510,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--outdir", type=Path, default=Path("."))
     args = parser.parse_args()
-    sheets, titles = read_qrh_index()
+    sheets, titles = read_zhuang_index()
     found = find_statements(sheets)
     edges = reduce_uses(sheets, read_uses(sheets))
     svg = render_svg(sheets, titles, found, edges)
-    (args.outdir / "qrh-flowchart.svg").write_text(svg + "\n", encoding="utf-8")
-    (args.outdir / "qrh-flowchart.org").write_text(render_page(svg), encoding="utf-8")
+    (args.outdir / "zhuang-flowchart.svg").write_text(svg + "\n", encoding="utf-8")
+    (args.outdir / "zhuang-flowchart.org").write_text(render_page(svg), encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Zhuang's route joins the ERH sheets (24 Dec)
+
+The area "RH from a test on primes" is now ERH Parts XVIII–XX, an alternative route for \(\zeta\) after Zhuang's paper: Part XVIII (formerly RQ 1–7), Part XIX, the excerpt from the price machinery (formerly RQ 8–12), and Part XX, Theorem O (formerly OB 1–18), numbered ZH 1–30.  The ERH page states the route and carries the credit; the old contents page and map answer their URLs with a pointer, and the map is now zhuang-flowchart.html.  Sheets, labels and tags are unchanged.
+
 #### The RH area on Zhuang's second version (24 Dec)
 
 The RH area now follows the second version of Zhuang's paper (commit 72c2dc6).  Theorem T is its Theorem 2, which bounds the logarithmic length of the exceptional dilations; RQ 1–7 are rewritten for it.  The excerpt has five sheets (RQ 8–12; RQ 9 and RQ 10 are new) and still ends at the margin on four sites, a first step of the proof of Theorem T.  Theorem O (OB 1) has two parts, v2's "no length passes" and the approximation form that TEN 37 recalls; its proof uses two lemmas of RQ 9–10, and the sheet "Precision along a branch" is withdrawn, so the Part has 18 sheets.  Guide, goal page, Map and TEN 37–38 cite v2.

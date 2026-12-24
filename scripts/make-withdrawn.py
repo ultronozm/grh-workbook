@@ -4,10 +4,13 @@
 For each line STEM <TAB> TITLE [<TAB> AREA] of scripts/withdrawn.tsv,
 write DIR/STEM.html, a short page saying that the sheet was withdrawn and
 linking to the area's guide and to the frozen snapshot of the earlier
-collection (for "qrh", to the source at the last commit before the
+collection (for "zhuang", to the source at the last commit before the
 rewrite), and remove DIR/STEM.pdf and DIR/STEM.aux, which a build may have
 carried forward from an earlier deploy.  AREA is "grh" (the default),
-"artin" or "qrh".
+"artin" or "zhuang".
+
+Pages that moved (MOVED below) keep their old paths with a short page
+that sends the reader to the new location.
 
 Usage, from the repository root:  scripts/make-withdrawn.py --site DIR
 """
@@ -50,10 +53,38 @@ AREAS = {
                   why="the Artin sheets were rebuilt around L. Sernau's rewriting of the Lean proof",
                   guide="artin.html", guide_name="Artin guide",
                   snapshot="artin-original-route", tag="artin-original-route"),
-    "qrh": dict(date="24 December 2026", commit="4e06fc8",
-                why="the RH sheets were rewritten on the second version of Zhuang's paper",
-                guide="qrh.html", guide_name="RH guide"),
+    "zhuang": dict(date="24 December 2026", commit="4e06fc8",
+                   why="the sheets following Zhuang's paper were rewritten on its second version",
+                   guide="erh.html#erh-part-xx", guide_name="ERH guide"),
 }
+# Old path, new location, title.  The area of the sheets after Zhuang's
+# paper became ERH Parts XVIII-XX on 24 December 2026.
+MOVED = (
+    ("qrh.html", "erh.html#erh-part-xviii",
+     "The Riemann hypothesis for ζ from a test on primes"),
+    ("20270120T000000--rh-q-workbook__guide.html", "erh.html#erh-part-xviii",
+     "The Riemann hypothesis for ζ from a test on primes"),
+    ("qrh-flowchart.html", "zhuang-flowchart.html", "Map of ERH Parts XVIII–XX"),
+)
+MOVED_PAGE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url={target}">
+<link rel="canonical" href="{target}">
+<title>Moved: {title}</title>
+<link rel="stylesheet" href="tex.css">
+</head>
+<body>
+<div class="my-links-container"><a href="index.html" class="my-link">home</a></div>
+<h1 class="title">{title}</h1>
+<p>On 24 December 2026 these sheets became Parts XVIII–XX of the ERH sheets.
+This page has moved to <a href="{target}">{target}</a>.</p>
+</body>
+</html>
+"""
 
 
 def main():
@@ -78,6 +109,10 @@ def main():
             with open(os.path.join(site, stem + ".html"), "w", encoding="utf-8") as out:
                 out.write(PAGE.format(title=html.escape(title), stem=stem, kept=kept, **area))
             n += 1
+    for old, target, title in MOVED:
+        with open(os.path.join(site, old), "w", encoding="utf-8") as out:
+            out.write(MOVED_PAGE.format(title=html.escape(title), target=html.escape(target)))
+        n += 1
     print(f"make-withdrawn: wrote {n} pages")
 
 
