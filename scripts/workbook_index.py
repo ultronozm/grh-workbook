@@ -21,6 +21,7 @@ def overview_sheet(guide):
 
 ERH_GUIDE = "20261214T000000--erh-workbook__guide.org"
 ARTIN_GUIDE = "20261231T000000--artin-workbook__guide.org"
+QRH_GUIDE = "20270120T000000--rh-q-workbook__guide.org"
 LINK = re.compile(
     r"^\s*- \[\[file:(?P<id>\d{8}T\d{6})--(?P<slug>[^\]]*?)__workbook\.html\]"
     r"\[(?P<label>[^\]]*)\]\]")
@@ -44,10 +45,18 @@ def read_artin_index():
     return read_goal_index(ARTIN_GUIDE, "Artin")
 
 
-def read_goal_index(guide, goal):
+def read_qrh_index():
+    return read_goal_index(QRH_GUIDE, "RH", named={
+        "* RH: an excerpt from the price machinery": "Excerpt",
+        "* RH: Theorem O": "O"})
+
+
+def read_goal_index(guide, goal, named=None):
     """Return sheets by ID and Part titles, including headings still empty.
 
-    The guide's Part headings read "* GOAL Part N. Title"."""
+    The guide's Part headings read "* GOAL Part N. Title".  named maps
+    other heading lines, exactly, to Part keys; the title of such a Part is
+    the heading's text after "GOAL: "."""
     part_heading = re.compile(rf"^\* {re.escape(goal)} Part ([IVXLC]+)\.\s*(.*)$")
     sheets, titles = {}, {}
     part = None
@@ -60,6 +69,9 @@ def read_goal_index(guide, goal):
                 titles[part] = title
             elif line.strip() == "* Side sheets":
                 part = "Side sheets"
+            elif named and line.strip() in named:
+                part = named[line.strip()]
+                titles[part] = line.strip().removeprefix(f"* {goal}: ")
             continue
         match = LINK.match(line)
         if not match or not part:

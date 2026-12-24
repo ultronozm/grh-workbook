@@ -17,6 +17,9 @@ step emacs -Q --batch -l "$TEX_SITE_ENGINE/tex2html.el" \
 step env PYTHONHASHSEED=0 python3 scripts/make-artin-flowchart.py
 step emacs -Q --batch -l "$TEX_SITE_ENGINE/tex2html.el" \
      --eval '(progn (setq org-html-validation-link nil org-html-postamble nil) (find-file "artin-flowchart.org") (org-html-export-to-html))'
+step env PYTHONHASHSEED=0 python3 scripts/make-qrh-flowchart.py
+step emacs -Q --batch -l "$TEX_SITE_ENGINE/tex2html.el" \
+     --eval '(progn (setq org-html-validation-link nil org-html-postamble nil) (find-file "qrh-flowchart.org") (org-html-export-to-html))'
 step python3 scripts/grh-book.py
 # Withdrawn sheets keep their URLs: a short page links to the index.
 step python3 scripts/make-withdrawn.py --site .

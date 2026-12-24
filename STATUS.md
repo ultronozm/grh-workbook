@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Three applications of the Euclidean geometry of tensors (24 Dec)
+
+New side sheets: X7, One price for many cuts (the grid state sum is in VNP and not in VP, quoting the Euclidean prices in \(\mathbb{R}^e\)); X8, Nine fourths from polynomial multiplication (\(\omega\le9/4\) over \(\mathbb{C}\)); X9, A character table on a rectangle (the price test that tells the Fourier transform from sparse matrices).  The RH area now has a Map.  Writing passes on ART 7–24.
+
 #### Reading routes after a fresh read (24 Dec)
 
 ERH 13 and 27: why a cover frees a power leg, the chain from a pressure bound to a copy, and a new problem deducing the sensor form of the copy lemma.  ERH 34–37: why the trivial bound never contradicts the recovery bound, and what the choice of \(\kappa\) balances.  ERH 12, 18, 19: what replaces the minor for tensors, the activation inequality as a product formula, and fewer restatements.  Five tags for restated results that are now sentences were retired.

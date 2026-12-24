@@ -1,0 +1,869 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[x2-]{20261214T020000--three-wires-or-one-label__workbook}
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20261214T070000\endcsname
+  \chapnumber{20261214T070000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\VP}{\mathrm{VP}}
+\newcommand{\VNP}{\mathrm{VNP}}
+\newcommand{\soft}{\operatorname{soft}}
+\newcommand{\rank}{\operatorname{rank}}
+\setlength{\emergencystretch}{2em}
+
+\title{One price for many cuts}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+From Chapter~\ref{ts-chap} we use tensors over a set, restrictions,
+tensor products, pushforwards, direct sums, wires and the soft
+maximum (Definitions~\ref{ts-def:xtensor}--\ref{ts-def:directsum}
+and~\ref{ts-def:width}).  From Chapter~\ref{gt-chap} we use
+geometric tensor functionals (Definition~\ref{gt-def:gtf}), the
+value of a shared label (Problem~\ref{gt-pr:ghz-value}), the value
+at one point (Problem~\ref{gt-pr:one-point}), the movement bound
+(Problem~\ref{gt-pr:movement}), the folding bound
+(Problem~\ref{gt-pr:folding}), the rank of a tensor on two points
+(Definition~\ref{gt-def:two-points}) and the value on two points
+(Theorem~\ref{gt-thm:two-points}).  From Chapter~\ref{x2-chap} we
+use cut ranks (Definition~\ref{x2-def:cut},
+Problems~\ref{x2-pr:blocks} and~\ref{x2-pr:wire}).  We use
+\(\E\exp(t\xi)=\exp(t^2/2)\) for a standard normal random variable
+\(\xi\) and real \(t\).  We quote the existence, over every field,
+of geometric tensor functionals on \(\R^e\)
+(Definition~\ref{def:gtf-e}, Theorem~\ref{thm:prices-e}).
+Throughout, \(F\) is a field and \([q]:=\{1,\dots,q\}\).
+
+A family in Valiant's class \(\VNP\) is a sum of exponentially many
+terms computed by small circuits; a family in \(\VP\) is computed by
+small circuits itself (Definition~\ref{def:classes},
+\cite{Valiant}).  We show that the state sum of the \(n\times n\)
+grid with \(n\) states on each edge is in \(\VNP\) and not in
+\(\VP\), over every field (Corollary~\ref{cor:vp-vnp}).  The
+coefficients of the state sum of a graph form a tensor product of
+wires, one for each edge.  If the graph has \(d\) vertices and a
+circuit of size \(s\) computes the state sum, then this tensor is a
+sum of at most \(2^d\) terms, each of rank at most \((d+1)^2s\) across
+its own cut of the vertices into two parts of at least \(d/3\) vertices
+(Theorem~\ref{thm:balanced}).  The cut depends on the term, and a
+term of rank \(1\) across one cut can have large rank across another
+(Problem~\ref{pr:wires}).  Instead of a rank we use a geometric
+tensor functional \(p\) on \(\R^e\) (Definition~\ref{def:gtf-e}),
+where \(e\) is the number of edges, and place the two ends of each
+edge at opposite unit vectors on its own axis.  Let \(q\) be the
+number of states on each edge.  If the cut of a term crosses \(b\)
+edges and \(\log((d+1)^2s)<\sqrt{b}\,\log q\), then \(p\) is smaller
+on that term than on the whole tensor (Problem~\ref{pr:summand}).
+Since \(p\) on a sum of \(L\) terms exceeds its largest value on a
+term by at most a multiple of \(\log L\), this bounds \(s\) from
+below (Theorem~\ref{thm:one-cut}).
+
+The workbook proves the existence of \(p\)
+(Theorem~\ref{thm:prices-e}, quoted from
+\cite[Theorem~1.1]{Euclidean}) only for \(e=2\), over
+\(\overline{\mathbb{Q}}\) and over number fields (Chapter~\ref{gt-chap}, after
+Definition~\ref{gt-def:gtf}).  With the two ends of each edge at
+opposite points of the unit circle instead, the same argument gives
+no bound stronger than \(s\ge q^8/(d+1)^2\), for a grid of any side
+(Problem~\ref{pr:back-plane}); for \(q=n\) this bound is at most
+\(n^8\).  We follow \cite[\S\S3--4]{Paths}, which also treats border
+circuits and states the lower bound \(n^{c(\log n)^{1/12}}\), for
+some \(c>0\), on the circuit size of the grid's state sum
+\cite[Theorem~1.1, p.~2]{Paths}.  Theorem~\ref{thm:grid} gives
+\(n^{c(\log n)^{a/2}}\) for every \(a<1/3\)
+(Problem~\ref{pr:back-rate}).
+
+\section{Valiant's classes and the grid}\label{sec:target}
+
+This section defines circuits, the classes \(\VP_F\) and \(\VNP_F\)
+and the state sum of a graph, and states the lower bound for the
+grid.
+
+\begin{definition}\label{def:circuit}
+  Let \(x_1,\dots,x_N\) be variables.  An \emph{arithmetic circuit}
+  of \emph{size} \(s\ge0\) over \(F\) is a list of polynomials
+  \(g_1,\dots,g_s\in F[x_1,\dots,x_N]\), its \emph{gates}, such that
+  each \(g_i\) is the sum, the difference or the product of two
+  \emph{inputs}, each of which is a variable, an element of \(F\) or
+  a gate \(g_j\) with \(j<i\).  The circuit \emph{computes} a
+  polynomial \(f\) if \(f\) is one of its gates, a variable or an
+  element of \(F\).  The \emph{circuit size} of \(f\) is the least
+  \(s\) such that a circuit of size \(s\) computes \(f\); thus
+  variables and constants have circuit size \(0\).
+\end{definition}
+
+\begin{definition}\label{def:classes}
+  A \emph{p-family} over \(F\) is a sequence \((f_n)_{n\ge1}\), with
+  \(f_n\) a polynomial over \(F\) in a finite set of variables that
+  may depend on \(n\), such that for some constant \(\gamma\) the
+  number of variables and the total degree of \(f_n\) are at most
+  \(n^{\gamma}\) for all large \(n\)
+  \cite[p.~1 and \S2, pp.~4--5]{Paths}.
+  \begin{itemize}
+  \item The class \(\VP_F\) is the set of p-families \((f_n)\) over
+    \(F\) such that for some constant \(\gamma'\) the circuit size of
+    \(f_n\) is at most \(n^{\gamma'}\) for all large \(n\).
+  \item The class \(\VNP_F\) is the set of p-families \((f_n)\) over
+    \(F\) of the form
+    \[
+      f_n=\sum_{y\in\{0,1\}^{m(n)}}g_n(\,\cdot\,,y),
+    \]
+    where \((g_n)\in\VP_F\), the polynomial \(g_n\) has the variables
+    of \(f_n\) and \(m(n)\) further variables, \(g_n(\,\cdot\,,y)\)
+    is \(g_n\) with the entries of \(y\) substituted for the latter, and
+    \(m(n)\le n^{\gamma''}\) for some constant \(\gamma''\) and all
+    large \(n\).
+  \end{itemize}
+\end{definition}
+
+Taking \(m(n)=0\) gives \(\VP_F\subseteq\VNP_F\).
+
+\begin{definition}\label{def:state-sum}
+  Let \(G=(V,E)\) be a finite graph without loops or multiple edges.
+  Write \(E(v)\) for the set of edges at \(v\in V\).  Let \(q\ge1\)
+  be an integer.  A \emph{state} of an edge is an element of
+  \([q]\).  Take one variable \(X_{v,\alpha}\) for each \(v\in V\)
+  and each \(\alpha\in[q]^{E(v)}\).  The \emph{state sum} of \(G\)
+  with \(q\) states is \cite[(1.1), p.~2]{Paths}
+  \[
+    Z_{G,q}:=\sum_{a\in[q]^E}\ \prod_{v\in V}X_{v,a|_{E(v)}} .
+  \]
+  For \(n\ge1\), the \emph{grid} \(G_n\) has vertex set \([n]^2\)
+  and an edge between each two vertices at Euclidean distance \(1\).
+\end{definition}
+
+\begin{example}\label{eg:four-sum}
+  The grid \(G_2\) is the 4-cycle \(v_0v_1v_2v_3\), where
+  \(v_0,\dots,v_3\) are \((1,1),(2,1),(2,2),(1,2)\).  Write \(k_i\)
+  for the edge from \(v_i\) to \(v_{i+1}\), with indices modulo
+  \(4\), and \(M_i\) for the \(q\times q\) matrix with entries
+  \(M_i[a,a']:=X_{v_i,\alpha}\), where \(\alpha(k_{i-1})=a\) and
+  \(\alpha(k_i)=a'\).  Then
+  \(Z_{G_2,q}=\operatorname{tr}(M_0M_1M_2M_3)\).
+\end{example}
+
+The grid \(G_n\) has \(n^2\) vertices, each on at most four of its
+\(2n(n-1)\) edges.  Hence \(Z_{G_n,n}\) has degree \(n^2\) and at
+most \(n^2\cdot n^4\) variables, and \((Z_{G_n,n})_{n\ge1}\) is a
+p-family.
+
+\begin{problem}\label{pr:vnp}
+  Show that \((Z_{G_n,n})_{n\ge1}\in\VNP_F\), with
+  \(m(n)=2n(n-1)\lceil\log_2n\rceil\): one block of
+  \(\lceil\log_2n\rceil\) entries of \(y\) for each edge.  For
+  \(n=3\) each block has two entries; choose \(g_3\) so that
+  \(g_3(\,\cdot\,,y)=0\) whenever some block of \(y\) equals
+  \((1,1)\).
+\end{problem}
+
+The following bound is a form of \cite[Theorem~4.1, p.~8]{Paths} for
+circuits, for all \(r\) and \(q\) and with explicit constants.
+Sections~\ref{sec:slots}--\ref{sec:grid} prove it from
+Theorem~\ref{thm:prices-e} and deduce Corollary~\ref{cor:vp-vnp}
+from it.
+
+\begin{theorem}\label{thm:grid}
+  Let \(r\ge2\) and \(q\ge2\) be integers.  Write \(d:=r^2\),
+  \(e:=2r(r-1)\), \(b:=\lceil r/3\rceil\) and
+  \[
+    c_r:=2\,(2ed\log 2)^{1/2}\,(\pi\log(2e))^{1/4}.
+  \]
+  Every arithmetic circuit over \(F\) that computes \(Z_{G_r,q}\) has
+  size \(s\) with
+  \[
+    \log\bigl((d+1)^2s\bigr)\ \ge\ \sqrt{b}\,\log q-c_r\sqrt{\log q}.
+  \]
+  For example \(c_2=15.06\).
+\end{theorem}
+
+\begin{corollary}\label{cor:vp-vnp}
+  For every integer \(h\ge1\), the circuit size of \(Z_{G_n,n}\) over
+  \(F\) exceeds \(n^h\) for all large \(n\).  Hence
+  \((Z_{G_n,n})_{n\ge1}\in\VNP_F\setminus\VP_F\).
+\end{corollary}
+
+\section{Coefficient tensors and cuts}\label{sec:slots}
+
+We arrange the coefficients of a polynomial in the variables
+\(X_{v,\alpha}\) in a tensor with one factor for each end of each
+edge, and compute the ranks of this tensor for the state sum
+(Problem~\ref{pr:wires}).  From now on \(G=(V,E)\) is a graph as in
+Definition~\ref{def:state-sum} in which every vertex lies on an
+edge, and \(d:=\lvert V\rvert\), \(e:=\lvert E\rvert\).
+
+\begin{definition}\label{def:slot}
+  A \emph{flag} of \(G\) is a pair \((v,k)\) with \(k\in E\) and
+  \(v\) an end of \(k\).  Write \(\Phi_G\) for the set of flags, so
+  that \(\lvert\Phi_G\rvert=2e\), and \(\Phi_U\) for the set of flags
+  \((v,k)\) with \(v\in U\), for \(U\subseteq V\).  For a family
+  \(\alpha=(\alpha_v)_{v\in U}\) with \(\alpha_v\in[q]^{E(v)}\), write
+  \(X^{\alpha}:=\prod_{v\in U}X_{v,\alpha_v}\).  Let \(f\) be a
+  polynomial over \(F\) in the variables \(X_{v,\alpha}\), and write
+  \(c_f(\mu)\) for the coefficient of a monomial \(\mu\) in \(f\).
+  The \emph{coefficient tensor} of \(f\) on \(U\) is the
+  \(\Phi_G\)-tensor over \(F\) with support \(\Phi_U\), module
+  \(F^q\) at each flag and element
+  \[
+    A_U(f):=\sum_{\alpha=(\alpha_v)_{v\in U}}c_f(X^{\alpha})
+    \bigotimes_{(v,k)\in\Phi_U}e_{\alpha_v(k)} .
+  \]
+  Write \(A(f):=A_V(f)\).
+
+  Let \(\varnothing\ne C\subsetneq V\), and let \(T\) be a
+  \(\Phi_G\)-tensor over \(F\) with support \(\Phi_G\).  Write
+  \(\chi_C\colon\Phi_G\to\{1,2\}\) for the map sending \(\Phi_C\) to
+  \(1\) and the other flags to \(2\).  The \emph{rank of \(T\)
+    across \(C\)}, written \(\rank_CT\), is the rank of the tensor
+  \((\chi_C)_*T\) on two points
+  (Definition~\ref{gt-def:two-points}).  Write \(\partial C\) for
+  the set of edges with exactly one end in \(C\).
+\end{definition}
+
+In bases of the modules, \(\rank_CT\) is the rank of the matrix of
+coefficients of \(T\) with rows indexed by the basis indices at the
+flags in \(\Phi_C\) and columns by those at the other flags.  It is
+the cut rank of Definition~\ref{x2-def:cut} for the cut \((\Phi_C,\Phi_G\setminus\Phi_C)\), with \(\Phi_G\) in
+place of a subset of the plane.  Problems~\ref{x2-pr:blocks}
+and~\ref{x2-pr:wire} hold here with the same proofs: cut rank is
+multiplicative on tensor products, and on a wire
+of size \(q\) it is \(q\) if the cut separates the two points of the
+wire and \(1\) otherwise.
+
+\begin{example}\label{eg:four-slot}
+  The 4-cycle of Example~\ref{eg:four-sum} has eight flags.  For
+  \(\beta\colon\Phi_{G_2}\to[q]\), the coefficient of
+  \(A(Z_{G_2,q})\) at \(\bigotimes_{(v,k)}e_{\beta(v,k)}\) is \(1\)
+  if \(\beta(v_i,k_i)=\beta(v_{i+1},k_i)\) for every \(i\), and \(0\)
+  otherwise.  For \(q=2\) there are \(16\) nonzero coefficients among
+  \(256\).
+\end{example}
+
+\begin{problem}\label{pr:wires}
+  \begin{enumerate}
+  \item[(i)] Show that \cite[\S3, pp.~5--6]{Paths}
+    \[
+      A(Z_{G,q})\cong\bigotimes_{k\in E}\GHZ_{\Phi(k)}(q),
+    \]
+    where \(\Phi(k)\) is the set of the two flags \((v,k)\).  Deduce
+    that \(\rank_CA(Z_{G,q})=q^{\lvert\partial C\rvert}\) for every
+    \(\varnothing\ne C\subsetneq V\).
+  \item[(ii)] For the 4-cycle with \(q=2\), the rank of
+    \(A(Z_{G_2,2})\) is thus \(4\) across \(\{v_0,v_1\}\) and \(16\)
+    across \(\{v_0,v_2\}\).  Give a \(\Phi_{G_2}\)-tensor with module
+    \(F^2\) at each flag that has rank \(1\) across \(\{v_0,v_1\}\)
+    and rank \(16\) across \(\{v_0,v_2\}\).
+  \end{enumerate}
+\end{problem}
+
+\section{Prices on \texorpdfstring{\(\R^e\)}{R\textasciicircum e}}\label{sec:prices}
+
+Suppose \(A(Z_{G,q})=T_1+\dots+T_L\).  If every \(T_i\) has rank at
+most \(R\) across one set \(C\), then
+\(q^{\lvert\partial C\rvert}\le LR\), since the rank of a sum is at
+most the sum of the ranks.  In Theorem~\ref{thm:balanced} the set
+\(C\) depends on \(i\), and by Problem~\ref{pr:wires} a term of rank
+\(1\) across one set can have rank \(16\) across another.  We
+therefore replace the rank by a functional on \(\R^e\)-tensors.
+This section defines it and quotes its existence.
+
+\begin{definition}\label{def:delta}
+  Let \(e\ge1\) be an integer, and let \(Y\) be a random vector in
+  \(\R^e\) with density
+  \((2\pi)^{-e/2}\exp(-\lvert z\rvert^2/2)\).  For a nonempty finite
+  \(S\subset\R^e\), the \emph{Gaussian width} of \(S\) is
+  \cite[p.~1]{Euclidean}
+  \[
+    \delta(S):=\sqrt{2\pi}\;\E\max_{x\in S}x\cdot Y .
+  \]
+  Write \(\varepsilon_1,\dots,\varepsilon_e\) for the standard basis
+  of \(\R^e\) and
+  \(\delta_e:=\delta(\{\pm\varepsilon_1,\dots,\pm\varepsilon_e\})\).
+\end{definition}
+
+Since \(\max_{x\in S}x\cdot Y\ge x_0\cdot Y\) for each \(x_0\in S\)
+and \(\E(x_0\cdot Y)=0\), we have \(\delta(S)\ge0\).  Recall the
+width \(W(S)\) of a finite nonempty \(S\subset\R^2\)
+(Definition~\ref{ts-def:width}).
+
+\begin{problem}\label{pr:delta}
+  \begin{enumerate}
+  \item[(i)] For \(x,y\in\R^e\), show that
+    \(\delta(\{x,y\})=\lvert x-y\rvert\).
+  \item[(ii)] For nonempty finite \(S\subset\R^2\), show that
+    \(\delta(S)=W(S)\).  For
+    \(S=\{\pm\varepsilon_1,\pm\varepsilon_2\}\) both equal
+    \(2\sqrt{2}\).
+  \end{enumerate}
+\end{problem}
+
+\begin{definition}\label{def:gtf-e}
+  A \emph{geometric tensor functional on \(\R^e\) over \(F\)} is a
+  function \(p\) on \(\R^e\)-tensors over \(F\), with values in
+  \(\R\cup\{-\infty\}\), satisfying the conditions of
+  Definition~\ref{gt-def:gtf} with \(\R^e\) in place of \(\R^2\) and
+  \(\delta\) in place of \(W\).  Thus for all \(\R^e\)-tensors
+  \(T,T'\) over \(F\):
+  \begin{itemize}
+  \item[(G1)] \(p(T)=-\infty\) if and only if \(T=0\).
+  \item[(G2)] \(p(T')=p(T)\) whenever \(T'\cong T\).
+  \item[(G3)] \(p(T\otimes T')=p(T)+p(T')\).
+  \item[(G4)] For every integer \(n\ge1\), all \(\R^e\)-tensors
+    \(T^{(1)},\dots,T^{(n)}\) over \(F\) and every finite nonempty
+    \(S\subset\R^e\) containing their supports,
+    \[
+      p\Bigl(\bigoplus_S T^{(j)}\Bigr)
+      =\soft_{\delta(S)}\bigl(p(T^{(1)}),\dots,p(T^{(n)})\bigr).
+    \]
+  \item[(G5)] \(p(T')\le p(T)\) whenever \(T'\) is a restriction of
+    \(T\).
+  \item[(G6)] \(p((d_a)_*T)=a\,p(T)\) for every \(a>0\), where
+    \(d_a(x):=ax\).
+  \end{itemize}
+\end{definition}
+
+The following is \cite[Theorem~1.1]{Euclidean} for the Hilbert space
+\(\R^e\), with values multiplied by \(\log 2\): item~2 there, with
+\cite[\S\S2.1--2.2]{Euclidean}, gives (G1)--(G5), and item~3 gives
+(G6).  For \(e=2\) it is Theorem~\ref{x2-thm:prices}, by
+Problem~\ref{pr:delta}.
+
+\begin{theorem}\label{thm:prices-e}
+  For every field \(F\) and every integer \(e\ge1\) there exists a
+  geometric tensor functional on \(\R^e\) over \(F\).
+\end{theorem}
+
+Fix such a functional \(p\).  Following \cite[\S1]{Euclidean}, we
+call \(p(T)\) the \emph{price} of \(T\).  The proofs of
+Problems~\ref{gt-pr:ghz-value}, \ref{gt-pr:one-point},
+\ref{gt-pr:movement} and~\ref{gt-pr:folding} and of
+Theorem~\ref{gt-thm:two-points} use only (G1)--(G5) and
+\(W(\{x,y\})=\lvert x-y\rvert\).  Hence, by Problem~\ref{pr:delta},
+these results hold for \(p\) with \(\delta\) in place of \(W\), in
+the following forms.
+\begin{itemize}
+\item For finite nonempty \(S\subset\R^e\) and an integer \(m\ge1\),
+  \begin{equation}\label{eq:ghz}
+    p(\GHZ_S(m))=\delta(S)\log m .
+  \end{equation}
+\item For \(\R^e\)-tensors \(T_1,\dots,T_L\) over \(F\) with the same
+  support and modules, and finite nonempty \(S\subset\R^e\)
+  containing that support,
+  \begin{equation}\label{eq:folding}
+    p\Bigl(\sum_{i=1}^LT_i\Bigr)\le\max_ip(T_i)+\delta(S)\log L .
+  \end{equation}
+\item For a finite set \(I\), a nonzero \(I\)-tensor \(t\) over \(F\)
+  with support \(I\) and modules of ranks \(m_i\), and maps
+  \(\sigma,\rho\colon I\to\R^e\),
+  \begin{equation}\label{eq:movement}
+    \lvert p(\sigma_*t)-p(\rho_*t)\rvert
+    \le\sum_{i\in I}\lvert\sigma(i)-\rho(i)\rvert\log m_i .
+  \end{equation}
+\item For a nonzero matrix \(M\) over \(F\) and
+  \(\iota\colon\{1,2\}\to\R^e\) with \(\iota(1)=x\) and
+  \(\iota(2)=y\),
+  \begin{equation}\label{eq:two-points}
+    p(\iota_*M)=\lvert x-y\rvert\log\rank M .
+  \end{equation}
+  For \(x=y\) both sides are \(0\) (Problem~\ref{gt-pr:one-point}).
+\end{itemize}
+
+\begin{problem}\label{pr:gauss}
+  Let \(N\ge2\), and let \(\xi_1,\dots,\xi_N\) be standard normal
+  random variables, not necessarily independent.  Show that
+  \(\E\max_i\xi_i\le\sqrt{2\log N}\).  Deduce that
+  \(\delta_e\le2\sqrt{\pi\log(2e)}\); for \(e=4\) this bound is
+  \(5.112\).
+\end{problem}
+
+\section{Terminals and two hubs}\label{sec:hubs}
+
+We place the flags at points of \(\R^e\) by a map \(\tau\)
+(Definition~\ref{def:terminals}) such that
+\(p(\tau_*A(Z_{G,q}))=2e\log q\) and \(p(\tau_*T)\le2e\log q\) for
+every tensor \(T\) with module \(F^q\) at each flag
+(\eqref{eq:full} and Problem~\ref{pr:hubs}).  We bound the price of
+a tensor of rank at most \(R\) across \(C\) by moving its flags to
+two points; the bound is below \(2e\log q\) when
+\(\log R<\sqrt{\lvert\partial C\rvert}\,\log q\)
+(Problem~\ref{pr:summand}).  Fix \(q\ge2\).
+
+\begin{definition}\label{def:terminals}
+  Fix a bijection from \(E\) to \(\{1,\dots,e\}\), and write
+  \(\varepsilon_k\) for the standard basis vector of \(\R^e\) with
+  the index of \(k\in E\).  Order the two ends of each edge, and
+  write \(k=(u,v)\) for the edge with first end \(u\) and second end
+  \(v\).  Define \(\tau\colon\Phi_G\to\R^e\) by
+  \cite[\S3, p.~7]{Paths}
+  \[
+    \tau(u,k):=\varepsilon_k,\qquad\tau(v,k):=-\varepsilon_k
+    \qquad(k=(u,v)\in E).
+  \]
+  The \emph{terminals} are the \(2e\) points \(\pm\varepsilon_k\).
+  For \(C\subseteq V\) write
+  \[
+    a_C:=\sum_{\phi\in\Phi_C}\tau(\phi)\in\R^e .
+  \]
+\end{definition}
+
+\begin{example}\label{eg:terminals}
+  For the 4-cycle take \(k_i=(v_i,v_{i+1})\) and write
+  \(\varepsilon_i:=\varepsilon_{k_i}\) for \(i=0,\dots,3\).  Then
+  \(\tau\) sends the flags \((v_0,k_0)\) and \((v_0,k_3)\) of
+  \(v_0\) to \(\varepsilon_0\) and \(-\varepsilon_3\), so
+  \(a_{\{v_0\}}=\varepsilon_0-\varepsilon_3\).  Similarly
+  \(a_{\{v_0,v_1\}}=\varepsilon_1-\varepsilon_3\).
+\end{example}
+
+The map \(\tau\) is injective.  By Problem~\ref{pr:wires},
+\(\tau_*A(Z_{G,q})\) is isomorphic to the tensor product over \(k\in E\) of
+the wires \(\GHZ_{\{\varepsilon_k,-\varepsilon_k\}}(q)\).  Hence by
+(G2), (G3), \eqref{eq:ghz} and Problem~\ref{pr:delta},
+\begin{equation}\label{eq:full}
+  p\bigl(\tau_*A(Z_{G,q})\bigr)=2e\log q .
+\end{equation}
+
+\begin{problem}\label{pr:resultant}
+  Show that \(\lvert a_C\rvert^2=\lvert\partial C\rvert\) for every
+  \(C\subseteq V\) \cite[(3.3)]{Paths}.  For the 4-cycle,
+  \(\lvert a_{\{v_0,v_1\}}\rvert^2=2\) and
+  \(\lvert a_{\{v_0,v_2\}}\rvert^2=4\).
+\end{problem}
+
+In the next problem we call \(z_1\) and \(z_2\) the \emph{hubs};
+\cite[pp.~6--7]{Paths} calls them auxiliary or supply sites.
+
+\begin{problem}\label{pr:hubs}
+  Let \(T\) be a \(\Phi_G\)-tensor over \(F\) with support \(\Phi_G\)
+  and module \(F^q\) at each flag.  Let \(\varnothing\ne C\subsetneq V\)
+  and let \(R\ge1\) be an integer with \(\rank_CT\le R\).  Show that
+  for all \(z_1,z_2\in\R^e\),
+  \[
+    p(\tau_*T)\le\Bigl(\sum_{\phi\in\Phi_C}\lvert z_1-\tau(\phi)\rvert
+    +\sum_{\phi\in\Phi_G\setminus\Phi_C}\lvert z_2-\tau(\phi)\rvert\Bigr)\log q
+    +\lvert z_1-z_2\rvert\log R .
+  \]
+  For \(z_1=z_2=0\) the right side is \(2e\log q\).
+\end{problem}
+
+\begin{problem}\label{pr:first-order}
+  For a unit vector \(\omega\in\R^e\) and \(z\in\R^e\), show that
+  \(\lvert z-\omega\rvert\le1-z\cdot\omega+\tfrac12\lvert z\rvert^2\).
+  Deduce that \cite[(3.4)]{Paths}
+  \[
+    \sum_{\phi\in\Phi_C}\bigl(\lvert z-\tau(\phi)\rvert-1\bigr)
+    \le-z\cdot a_C+\tfrac12\lvert z\rvert^2\,\lvert\Phi_C\rvert .
+  \]
+  For the 4-cycle, \(C=\{v_0,v_1\}\) and \(z=a_C/16\), the left side
+  is \(-0.1130\) and the right side is \(-0.1094\).
+\end{problem}
+
+\section{One cut for each term}\label{sec:one-cut}
+
+We choose the hubs in Problem~\ref{pr:hubs} and combine the
+resulting bound with the folding bound \eqref{eq:folding}.
+
+\begin{problem}\label{pr:summand}
+  Let \(T\), \(C\) and \(R\) be as in Problem~\ref{pr:hubs}.  Let
+  \(b\ge1\) be an integer with \(\lvert\partial C\rvert\ge b\), and
+  suppose that \(\Delta:=\sqrt{b}\,\log q-\log R\) is positive.  Show
+  that
+  \[
+    p(\tau_*T)\le2e\log q-\frac{\Delta^2}{4e\log q}.
+  \]
+\end{problem}
+
+Problem~\ref{pr:summand}, the folding bound \eqref{eq:folding} on
+the set of terminals and \eqref{eq:full} give the following result,
+which is a form of \cite[Lemma~3.2, p.~7]{Paths} with explicit
+constants.
+
+\begin{theorem}\label{thm:one-cut}
+  Let \(G\) be a finite graph with \(e\ge1\) edges, without loops,
+  multiple edges or isolated vertices.  Let \(q\ge2\) and
+  \(L,R,b\ge1\) be integers.  Suppose that
+  \(A(Z_{G,q})=T_1+\dots+T_L\), where each \(T_i\) is a
+  \(\Phi_G\)-tensor over \(F\) with support \(\Phi_G\) and module
+  \(F^q\) at each flag, and \(\rank_{C_i}T_i\le R\) for some
+  \(\varnothing\ne C_i\subsetneq V\) with
+  \(\lvert\partial C_i\rvert\ge b\).  Then
+  \[
+    \sqrt{b}\,\log q\le\log R+2\sqrt{e\,\delta_e\log L\cdot\log q}.
+  \]
+\end{theorem}
+
+\begin{problem}\label{pr:one-cut}
+  Let \(G\) be the 4-cycle.  Suppose that
+  \(A(Z_{G,q})=\sum_CT_C\), the sum over the six sets \(C\subset V\)
+  with \(\lvert C\rvert=2\), where each \(T_C\) is as in
+  Theorem~\ref{thm:one-cut} with \(\rank_CT_C\le R\).  Show that
+  \(R\ge q^{0.8}\) whenever \(\log q\ge400\).
+\end{problem}
+
+\section{Circuits give balanced cuts}\label{sec:circuits}
+
+We turn a circuit for a polynomial \(f\) into a decomposition of
+\(A(f)\) to which Theorem~\ref{thm:one-cut} applies.  The
+decomposition is of the kind used by Valiant, Skyum, Berkowitz and
+Rackoff \cite{VSBR}; we follow \cite[Lemma~4.2, pp.~8--9]{Paths}.  Throughout
+this section \(d\ge3\), and \([f]_j\) denotes the homogeneous
+component of degree \(j\) of a polynomial \(f\).
+
+\begin{definition}\label{def:labeled}
+  A \emph{labeled circuit} of degree \(d\) is a circuit
+  \(g_1,\dots,g_s\) with a \emph{label} \(j_i\in\{0,\dots,d\}\) for
+  each gate \(g_i\) such that the following conditions hold.  Here
+  an input that is a gate \(g_{i'}\) has label \(j_{i'}\), a variable
+  has label \(1\), an element of \(F\setminus\{0\}\) has label \(0\), and the input
+  \(0\) may be given any label.
+  \begin{itemize}
+  \item Each gate \(g_i\) is \(0\) or homogeneous of degree \(j_i\).
+  \item If \(g_i\) is a sum or a difference, both inputs have label
+    \(j_i\).
+  \item If \(g_i\) is a product, the labels of its inputs have sum
+    \(j_i\).
+  \end{itemize}
+\end{definition}
+
+\begin{example}\label{eg:labeled}
+  The circuit \(g_1=x_1x_2\), \(g_2=x_3x_4\), \(g_3=g_1g_2\) is
+  labeled of degree \(4\), with labels \(2,2,4\).
+\end{example}
+
+\begin{problem}\label{pr:homogenize}
+  If \(f\) has circuit size \(s\), show that a labeled circuit of
+  degree \(d\) and size at most \((d+1)^2s\) computes \([f]_d\).
+  For \(d=4\), the components of degrees \(0,\dots,4\) of a product
+  \(gh\) are computed from those of \(g\) and \(h\) by at most \(25\)
+  gates.
+\end{problem}
+
+\begin{problem}\label{pr:multipliers}
+  Let \(g_1,\dots,g_s\) be a labeled circuit of degree \(d\) with
+  labels \(j_i\) that computes a homogeneous polynomial \(f\) of
+  degree \(d\).  Show that
+  \[
+    f=\sum_{i\in I}Q_ig_i ,
+  \]
+  where \(I\) is a set of indices \(i\) with \(d/3<j_i\le2d/3\), and
+  each \(Q_i\) is \(0\) or homogeneous of degree \(d-j_i\).  In
+  Example~\ref{eg:labeled} one can take \(I=\{1\}\) and
+  \(Q_1=x_3x_4\).
+\end{problem}
+
+For \(U\subseteq V\), \(T'\in\bigotimes_{\phi\in\Phi_U}F^q\) and
+\(T''\in\bigotimes_{\phi\in\Phi_{V\setminus U}}F^q\), write
+\(T'\cdot T''\) for the image of \(T'\otimes T''\) under the
+regrouping
+\(\bigl(\bigotimes_{\Phi_U}F^q\bigr)\otimes
+\bigl(\bigotimes_{\Phi_{V\setminus U}}F^q\bigr)
+\to\bigotimes_{\Phi_G}F^q\).
+
+\begin{problem}\label{pr:slots}
+  Let \(1\le j\le d-1\).  Let \(P\) and \(Q\) be homogeneous
+  polynomials in the variables \(X_{v,\alpha}\), of degrees \(j\)
+  and \(d-j\).  Show that
+  \[
+    A(QP)=\sum_{U\subseteq V,\ \lvert U\rvert=j}
+    A_U(P)\cdot A_{V\setminus U}(Q),
+  \]
+  and that each term has rank at most \(1\) across \(U\).
+\end{problem}
+
+Since \(A(f)=A([f]_d)\), Problems~\ref{pr:homogenize},
+\ref{pr:multipliers} and~\ref{pr:slots} give the following.
+
+\begin{theorem}\label{thm:balanced}
+  Let \(d\ge3\), and let \(f\) be a polynomial over \(F\) in the
+  variables \(X_{v,\alpha}\), of circuit size \(s\).  Then
+  \[
+    A(f)=\sum_{U\subseteq V,\ d/3<\lvert U\rvert\le2d/3}T_U,
+    \qquad\rank_UT_U\le(d+1)^2s ,
+  \]
+  for some \(\Phi_G\)-tensors \(T_U\) over \(F\) with support
+  \(\Phi_G\) and module \(F^q\) at each flag.  The sum has at most
+  \(2^d\) terms.
+\end{theorem}
+
+\begin{example}\label{eg:four}
+  For \(d=4\) the sets \(U\) in Theorem~\ref{thm:balanced} are the
+  six sets of two vertices.  So a circuit of size \(s\) for the state
+  sum of the 4-cycle gives the decomposition of
+  Problem~\ref{pr:one-cut} with \(R=25s\), and \(25s\ge q^{0.8}\)
+  whenever \(\log q\ge400\).
+\end{example}
+
+\section{The grid}\label{sec:grid}
+
+We bound \(\lvert\partial C\rvert\) from below in the grid, prove
+Theorem~\ref{thm:grid} and deduce Corollary~\ref{cor:vp-vnp}.
+
+\begin{problem}\label{pr:isoperimetry}
+  Let \(r\ge2\), and let \(C\) be a set of vertices of \(G_r\) such
+  that \(C\) and its complement each have at least \(r^2/3\)
+  elements.  Show that \(\lvert\partial C\rvert\ge\lceil r/3\rceil\)
+  \cite[p.~9]{Paths}.
+\end{problem}
+
+Theorem~\ref{thm:balanced}, Problem~\ref{pr:isoperimetry},
+Theorem~\ref{thm:one-cut} with \(b=\lceil r/3\rceil\),
+\(R=(d+1)^2s\) and \(L\le2^d\), and Problem~\ref{pr:gauss} prove
+Theorem~\ref{thm:grid}.
+
+\begin{problem}\label{pr:subgrid}
+  \begin{enumerate}
+  \item[(i)] For \(2\le r\le n\), show that substituting \(0\),
+    \(1\) or a variable for each variable of \(Z_{G_n,n}\) gives
+    \(Z_{G_r,n}\) \cite[\S2, p.~5]{Paths}.  Deduce that the circuit
+    size of \(Z_{G_r,n}\) is at most that of \(Z_{G_n,n}\).
+  \item[(ii)] Take \(r=3(h+2)^2\) in Theorem~\ref{thm:grid} and
+    prove Corollary~\ref{cor:vp-vnp}.
+  \end{enumerate}
+\end{problem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{ComparatorChallenges/VPVNP.lean}{35}{\nolinkurl{IsVP}}
+  and
+  \leansrc{ComparatorChallenges/VPVNP.lean}{39}{\nolinkurl{IsVNP}}
+  define the classes of Definition~\ref{def:classes}.  The terminals
+  of Definition~\ref{def:terminals} are
+  \leansrc{OAI/Hierarchy/OrthogonalCutLoad.lean}{18}{\nolinkurl{orthogonalSite}},
+  Problem~\ref{pr:resultant} is
+  \leansrc{OAI/Hierarchy/OrthogonalCutLoad.lean}{47}{\nolinkurl{norm_orthogonal_cut}},
+  and Problem~\ref{pr:isoperimetry} is
+  \leansrc{OAI/Hierarchy/GridBalancedCuts.lean}{65}{\nolinkurl{balanced_cut}}.
+  The theorem
+  \leansrc{OAI/Hierarchy/ForcedRankSums.lean}{18}{\nolinkurl{hard_load_le_of_rankSumsOn}}
+  is the analogue of Theorem~\ref{thm:one-cut} for tensors in the
+  Zariski closure of the set of such sums, with binary logarithms,
+  \(\log_2(R+2)\) in place of \(\log R\) and an arbitrary positive
+  constant added to \(\delta_e\log_2L\).
+  For each exponent \(h\),
+  \leansrc{OAI/Hierarchy/FixedGridCircuit.lean}{16}{\nolinkurl{fixed_grid_hard}}
+  uses the grid of side \(3(h+3)^2\), and
+  \leansrc{OAI/Hierarchy/FixedGridCircuit.lean}{66}{\nolinkurl{grid_witness_of_flats}}
+  deduces Corollary~\ref{cor:vp-vnp} from prices on \(\R^e\) for
+  every \(e\) over the algebraic closure of the prime field.
+  \leansrc{OAI/Hierarchy/SeparationFromFlats.lean}{15}{\nolinkurl{separations_of_prime_flats}}
+  assumes prices on \(\R^e\) for every \(e\) over the prime fields,
+  which
+  \leansrc{OAI/Hierarchy/PrimeFlats.lean}{15}{\nolinkurl{prime_flats}}
+  proves; it deduces from them the prices over the algebraic closure,
+  and then \(\VP_F\ne\VNP_F\) from the grid.  The Lean proof of
+  \leansrc{OAI/Hierarchy/Strict.lean}{9}{\nolinkurl{strict_inclusions}}
+  takes \(\VP_F\ne\VNP_F\) from a different argument.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Theorems~\ref{thm:one-cut}, \ref{thm:balanced}
+and~\ref{thm:grid}.  Attempt these problems without consulting the
+chapter.
+
+\begin{problem}\label{pr:back-hub}
+  \emph{Reconstruct.}  You may look up the definition of the
+  terminals.  From the value on two points \eqref{eq:two-points},
+  the movement bound \eqref{eq:movement} and the folding bound
+  \eqref{eq:folding}, reconstruct the proof of
+  Theorem~\ref{thm:one-cut}.  Which steps produce \(\sqrt{b}\) and
+  the factor \(e\)?
+\end{problem}
+
+\begin{problem}\label{pr:back-scale}
+  \emph{Why this way?}  Take \(r=q=n\) in Theorem~\ref{thm:grid}.
+  Show that the right side is negative for all large \(n\).  Which
+  factor of \(c_n\) is too large, and why does
+  Problem~\ref{pr:subgrid} use a grid whose side is independent of
+  \(n\)?
+\end{problem}
+
+\begin{problem}\label{pr:back-rate}
+  \emph{Vary it.}  Take \(q=n\) and \(r=\lfloor(\log n)^{a}\rfloor\),
+  with \(a>0\), in Theorem~\ref{thm:grid}.  For \(a<1/3\), show that
+  \(Z_{G_n,n}\) has circuit size at least
+  \(n^{c(\log n)^{a/2}}\) for some \(c>0\) and all large \(n\); for
+  \(a=1/6\) this is the bound of \cite[Theorem~1.1, p.~2]{Paths} for
+  circuits.  For \(a\ge1/3\), which term of the right side is larger
+  for large \(n\)?
+\end{problem}
+
+\begin{problem}\label{pr:back-path}
+  \emph{Vary it.}  Let \(P_d\) be the path on \(d\ge3\) vertices.
+  For \(d=3\), with vertex variables \(x_i\), \(Y_{ij}\), \(z_j\),
+  its state sum is \(\sum_{i,j=1}^qx_iY_{ij}z_j\)
+  \cite[p.~2]{Paths}.  Show that \(Z_{P_d,q}\) has circuit size at
+  most \(2dq^2\), and find \(C\) with
+  \(d/3<\lvert C\rvert\le2d/3\) and \(\lvert\partial C\rvert=1\).
+  Which step of the proof of Theorem~\ref{thm:grid} has no analogue
+  for \(P_d\)?
+\end{problem}
+
+The next problem uses the Steinitz lemma \cite{GS}: if
+\(w_1,\dots,w_n\in\R^2\) satisfy \(\lvert w_i\rvert\le1\) and
+\(\sum_iw_i=0\), then for some ordering every partial sum has norm
+at most \(2\).
+
+\begin{problem}\label{pr:back-plane}
+  \emph{Why this way?}  Place the terminals in \(\R^2\) instead: for
+  each edge \(k=(u,v)\) choose a unit vector \(\omega_k\in\R^2\), put
+  \(\tau'(u,k):=\omega_k\) and \(\tau'(v,k):=-\omega_k\), and write
+  \(a'_C:=\sum_{\phi\in\Phi_C}\tau'(\phi)\).  For a geometric tensor
+  functional on \(\R^2\), Problem~\ref{pr:hubs} holds for \(\tau'\)
+  with the same proof.
+  \begin{enumerate}
+  \item[(i)] Show that the right side of its bound is at least
+    \(\bigl(2e-\lvert z_1-z_2\rvert\,\lvert a'_C\rvert\bigr)\log q
+    +\lvert z_1-z_2\rvert\log R\).
+  \item[(ii)] If every vertex lies on at most four edges, show that
+    some \(C\) with \(d/3<\lvert C\rvert\le2d/3\) has
+    \(\lvert a'_C\rvert\le8\).  For this \(C\) and \(R\ge q^8\),
+    which step of the proof of Theorem~\ref{thm:one-cut} fails?
+  \end{enumerate}
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:target}}
+\begin{description}
+\item[\ref{pr:vnp}] Encode the states by distinct blocks.  At each
+  vertex \(v\), multiply \(X_{v,\alpha}\) by a product of entries
+  \(y_i\) and complements \(1-y_i\) that equals \(1\) exactly when
+  the blocks of the edges at \(v\) encode \(\alpha\); sum over
+  \(\alpha\).
+\end{description}
+
+\subsection*{\S\ref{sec:slots}}
+\begin{description}
+\item[\ref{pr:wires}] (i) Generalize Example~\ref{eg:four-slot}, then
+  use multiplicativity of the rank across \(C\).  (ii) Take a tensor
+  product of two tensors, one on the flags of \(v_0\) and \(v_1\),
+  the other on the flags of \(v_2\) and \(v_3\).
+\end{description}
+
+\subsection*{\S\ref{sec:prices}}
+\begin{description}
+\item[\ref{pr:delta}] (i) Subtract \(x\cdot Y\), which has mean
+  \(0\).  (ii) Use polar coordinates and
+  \(\int_0^{\infty} t^2\exp(-t^2/2)\,dt=\sqrt{\pi/2}\).
+\item[\ref{pr:gauss}] Apply Jensen's inequality to
+  \(\exp(t\max_i\xi_i)\), bound it by \(\sum_i\exp(t\xi_i)\), and
+  take \(t=\sqrt{2\log N}\).
+\end{description}
+
+\subsection*{\S\ref{sec:hubs}}
+\begin{description}
+\item[\ref{pr:resultant}] The two flags of an edge with both ends in
+  \(C\) cancel.
+\item[\ref{pr:hubs}] Let \(\rho\) send the flags in \(\Phi_C\) to
+  \(z_1\) and the others to \(z_2\).  Bound \(p(\rho_*T)\) by
+  \eqref{eq:two-points}, then move each flag to its terminal by
+  \eqref{eq:movement}.
+\item[\ref{pr:first-order}] Both sides of the first inequality are
+  nonnegative; square them.
+\end{description}
+
+\subsection*{\S\ref{sec:one-cut}}
+\begin{description}
+\item[\ref{pr:summand}] Take \(z_2=0\) and
+  \(z_1=\lambda a_C/\lvert a_C\rvert\) with \(\lambda\ge0\), use
+  \(\lvert\Phi_C\rvert\le2e\), and choose
+  \(\lambda=\Delta/(2e\log q)\).
+\item[\ref{pr:one-cut}] Here \(b=2\), \(e=4\) and \(L=6\); bound
+  \(\delta_4\) by Problem~\ref{pr:gauss}.
+\end{description}
+
+\subsection*{\S\ref{sec:circuits}}
+\begin{description}
+\item[\ref{pr:homogenize}] Replace each gate by its components of
+  degrees \(0,\dots,d\).  The component of degree \(j\) of a product
+  is a sum of \(j+1\) products, and \(\sum_{j=0}^d(2j+1)=(d+1)^2\).
+\item[\ref{pr:multipliers}] Start from the gate \(f\) with
+  multiplier \(1\).  At a sum, treat both inputs.  At a product with
+  label greater than \(2d/3\), pass the multiplier times one input
+  to the other input, the one of larger label.  Stop at a gate once
+  its label is at most \(2d/3\).  An input with label at least
+  \(2\) is a gate or \(0\).
+\item[\ref{pr:slots}] A monomial \(X^{\alpha}\) with \(\alpha\)
+  indexed by \(V\) is a monomial of \(P\) times a monomial of \(Q\)
+  in exactly one way for each choice of the \(j\) vertices whose
+  variables come from \(P\).
+\end{description}
+
+\subsection*{\S\ref{sec:grid}}
+\begin{description}
+\item[\ref{pr:isoperimetry}] A row that meets \(C\) and its
+  complement contains an edge of \(\partial C\).  If fewer than
+  \(r/3\) rows do, find one row inside \(C\) and one outside, and
+  use the columns.
+\item[\ref{pr:subgrid}] (i) Substitute so that only the state \(1\)
+  remains on every edge outside the subgrid.  (ii) Here
+  \(\sqrt{b}=h+2\), and \(c_r\) does not depend on \(n\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-hub}] Move the flags of each term to two hubs,
+  one displaced from \(0\) by \(\lambda\) along \(a_C\).  The saving
+  is \(\lambda\lvert a_C\rvert\log q\), the loss is at most
+  \(\lambda^2e\log q+\lambda\log R\), and folding adds
+  \(\delta_e\log L\).
+\item[\ref{pr:back-scale}] Compare \(\sqrt{n/3}\,\log n\) with
+  \(c_n\sqrt{\log n}\), where \(c_n\) contains \((ed)^{1/2}\) and
+  \(d\log 2\) bounds \(\log L\).
+\item[\ref{pr:back-rate}] Bound \(c_r\) by a constant times
+  \(r^2(\log r)^{1/4}\), compare \(\sqrt{r}\,\log n\) with
+  \(r^2(\log r)^{1/4}\sqrt{\log n}\), then restrict the grid
+  \(G_n\) to \(G_r\).
+\item[\ref{pr:back-path}] Multiply a row vector by one matrix for
+  each inner vertex.  Then find what Theorem~\ref{thm:one-cut} gives
+  for \(b=1\).
+\item[\ref{pr:back-plane}] (i) Use
+  \(\lvert z-\omega\rvert\ge1-z\cdot\omega\) for a unit vector
+  \(\omega\), and
+  \(a'_{V\setminus C}=-a'_C\).  (ii) Order the vectors
+  \(a'_{\{v\}}/4\) by the Steinitz lemma and take the first
+  \(\lfloor2d/3\rfloor\) vertices.
+\end{description}
+
+\begin{thebibliography}{Euclidean}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[GS]{GS} V.~S.~Grinberg and S.~V.~Sevast'yanov, Value of the Steinitz constant, \emph{Funktsional. Anal. i Prilozhen.} \textbf{14} (1980), no.~2, 56--57; English translation in \emph{Funct. Anal. Appl.} \textbf{14} (1980), 125--126.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying \cite{Paths}, \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Paths]{Paths} OpenAI, \emph{Paths, trees and grids separate Valiant's hierarchy}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[Valiant]{Valiant} L.~G.~Valiant, Completeness classes in algebra, \emph{Proc.\ 11th ACM Symposium on Theory of Computing} (1979), 249--261.
+\bibitem[VSBR]{VSBR} L.~G.~Valiant, S.~Skyum, S.~Berkowitz and C.~Rackoff, Fast parallel computation of polynomials using few processors, \emph{SIAM J. Comput.} \textbf{12} (1983), no.~4, 641--644.
+\end{thebibliography}
+
+\end{document}
