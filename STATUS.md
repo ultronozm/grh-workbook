@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Writing passes on GRH Part VII and ABC 5–34 (24 Dec)
+
+GRH Part VII (Theorem B) and ABC 5–34 were rewritten sentence by sentence for clarity and brevity; every edit touching a statement was checked against the sheets and sources (one ABC opening question had the direction of an inequality wrong and now has it right).
+
 #### Loose ends from the writing passes (24 Dec)
 
 Each writing pass left a list of points it could not fix without touching mathematics or structure.  Those that could be settled with certainty from the sources were fixed: loose sentences made literal and true (one false closing claim in TEN 24 now has its missing hypothesis), statements moved before the problems that use them, prose definitions put in definition environments, proof sketches moved out of Facts, letter clashes within sheets resolved, and pinpoints added where a copy could be checked.  The rest are listed in the logs for later.
