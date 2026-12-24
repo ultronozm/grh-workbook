@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Zhuang's second version (24 Dec)
+
+Zhuang's second version (commit 72c2dc6) changes the statements the RH area cites and their numbering.  The area keeps citing the first version (commit f35fdb9), whose statements and Lean links remain valid; the bibliographies, the goal page and the attribution links now say so.
+
 #### Two more reading routes (24 Dec)
 
 ERH 1 now states the chain from S1–S4 to ERH with where each is proved, and why the required excess sits just above \(X^{-1/2}\); ERH 8 gives the correct reason one band must serve all dilations; ERH 9 has a worked case: a hypothetical zero at \(3/4\) producing an excess of inert primes.  TEN 1–5 carry two running examples from ERH 2 (shared labels on a triangle, a matrix on two points), TEN 1's plan lists every rule evaluated on them, and TEN 1 states the definition at a finite place.
