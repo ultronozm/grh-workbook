@@ -256,9 +256,6 @@ def check_sheet(path, read_source, erh, revision):
                 continue
             if shown in EXTERNAL_DECLARATIONS.get(sheet_id, ()):
                 warnings.append(diagnostic(match.start(), f"warning: external Lean declaration {shown}"))
-            elif sheet_id == "20270120T040000" and match[1] == "texttt" and shown == "primeCut":
-                # The draft names Disk.primeCut (PrimeBound.lean:106) in plain text.
-                warnings.append(diagnostic(match.start(), f"warning: unlinked Lean reference {shown}"))
             elif shown.endswith(".lean") or re.fullmatch(NAME, shown.removeprefix(".")):
                 errors.append(diagnostic(match.start(), f"unlinked Lean reference {shown}"))
     return counts, errors, warnings

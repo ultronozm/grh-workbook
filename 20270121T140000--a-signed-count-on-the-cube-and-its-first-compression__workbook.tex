@@ -3,18 +3,16 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{xr-hyper}
 \usepackage[hidelinks]{hyperref}
-% Adapted into exercises from Siyuan Zhuang, An elementary bound for
+% Adapted into exercises from Siyuan Zhuang, A constructive bound for
 % weighted prime sums in the tensor proof of the Riemann hypothesis
 % (https://github.com/suquark/understanding-rh), under CC BY 4.0
 % (https://creativecommons.org/licenses/by/4.0/).
 %
-% Pinpoints in [Z] are those of commit f35fdb9.  Each citation carries
-% a comment "Z:LABEL FILE:LINE" with the TeX label and the line in
-% paper/source/FILE at that commit.
+% Pinpoints in [Z] are those of commit 72c2dc6 (printed numbers of the
+% 179-page PDF).  Each citation carries a comment "Z:LABEL FILE:LINE"
+% with the TeX label and the line in paper/source/FILE at that commit.
 \externaldocument[zo1-]{20270121T010000--theorem-o-no-short-signed-approximation-of-the-diagonal__workbook}
-\externaldocument[zo7-]{20270121T070000--a-certificate-for-a-disk__workbook}
 \externaldocument[zo10-]{20270121T100000--records-and-balanced-assemblies__workbook}
-\externaldocument[zo12-]{20270121T120000--a-product-with-cancellation__workbook}
 \externaldocument[zo13-]{20270121T130000--a-circuit-with-guessed-bits-is-a-panel__workbook}
 \externaldocument[zo15-]{20270121T150000--summing-inside-the-groups__workbook}
 \externaldocument[zo16-]{20270121T160000--the-second-compression__workbook}
@@ -36,27 +34,23 @@
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
 \theoremstyle{definition}
 \newtheorem{example}{Example}[section]
 \theoremstyle{remark}
 \newtheorem*{leanremark}{In the Lean formalization}
-\newcommand{\leansrc}[3]{\href{https://github.com/suquark/understanding-rh/blob/f35fdb9/#1\#L#2}{#3}}
+\newcommand{\leansrc}[3]{\href{https://github.com/suquark/understanding-rh/blob/72c2dc6/#1\#L#2}{#3}}
 
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\one}{\mathbf{1}}
 \newcommand{\bits}{\{0,1\}}
-\newcommand{\St}{\mathrm{S}}
 \newcommand{\cb}{\mathbf{c}}
-\newcommand{\zero}{\mathbf{0}}
-\newcommand{\Ms}{\mathcal{M}}
 \newcommand{\Ac}{\mathcal{A}}
-\newcommand{\soc}{\mathrm{soc}}
-\newcommand{\cab}{\mathrm{cab}}
-\newcommand{\rt}{\mathrm{root}}
-\newcommand{\tst}{\mathrm{test}}
+\newcommand{\Qc}{\mathcal{Q}}
+\newcommand{\Rc}{\mathcal{R}}
 \setlength{\emergencystretch}{2em}
 
-\title{A signed count on the cube and its first compression}
+\title{A signed count on the cube and permitted addresses}
 \author{}
 \date{}
 
@@ -65,700 +59,488 @@
 \refstepcounter{chap}\label{chap}
 
 \paragraph{Prerequisites.}
-Chapter~\ref{zo10-chap} (records, the record property and the
-statement of Lemma~\ref{zo10-lem:compression}, which is proved in
-Chapters~\ref{zo10-chap}--\ref{zo12-chap}) and
-Chapter~\ref{zo13-chap} (circuits and
-Proposition~\ref{zo13-prop:circuit}).  From Chapter~\ref{zo1-chap} we
-use the assertion \(\St_{D,R}(n)\) (Definition~\ref{zo1-def:layer}),
-the relation \(y\simeq_{\epsilon}y'\), which means
-\(y-y'\in2\Z+[-\epsilon,\epsilon]\), and
-Problem~\ref{zo1-pr:near}.
-
-Throughout,
+Circuits, the bits they compute and the value of a circuit with two
+outputs (Definition~\ref{zo13-def:circuit} and the text after it).
+From Chapter~\ref{zo1-chap} we use passing lengths
+(Definition~\ref{zo1-def:passes}) and the relation
+\(y\simeq_{\epsilon}y'\), which means
+\(y-y'\in2\Z+[-\epsilon,\epsilon]\); from
+Lemma~\ref{zo10-lem:compression}, only its integers
+\(D_{\square},R_{\square}\).  In this chapter and the next four the
+integers
 \[
-  G:=10^{900},\qquad A_0:=10^{1000},\qquad m:=10^{1400},\qquad
-  c:=10^{30}.
+  \mu:=10^{1400},\qquad\beta:=10^{1000},\qquad\delta:=10^{900}
 \]
-From this chapter on, the positive integer \(m\) of
-Lemma~\ref{zo10-lem:compression} has this value; it determines the
-integers \(F_0,D_{\square},R_{\square}\) of that lemma.  We fix an
-integer \(\sigma\ge1\), the stride.  For an integer \(T\ge1\) we write
-\begin{gather*}
-  h:=2^T,\qquad \ell:=h^{10^6},\qquad N:=2^{\ell},\qquad
-  \Lambda:=h^{A_0},\\
-  z_1:=A_0+10^{10},\qquad S_1:=Nh^{z_1}.
-\end{gather*}
-As in Chapter~\ref{zo10-chap}, the integers of the first display and
-\(\sigma\) are \emph{fixed}, and a statement holds \emph{for
-  \(T\ggg1\)} if it holds for every \(T\) at least a threshold that
-depends only on the fixed integers.  In \(O(\cdot)\) the implied
-constant depends only on the fixed integers.  The letter \(i\) denotes
-an integer with \(0\le i\le N^2\); the index of a round, written \(i\)
-in Chapter~\ref{zo10-chap}, is written \(\iota\).  A \emph{multiset}
-of elements of a finite set \(\mathcal{R}\) is a function
-\(\Ms\colon\mathcal{R}\to\Z_{\ge0}\); its \emph{size} is
-\(\lvert\Ms\rvert:=\sum_r\Ms(r)\), and a sum or product over
-\(r\in\Ms\) takes each \(r\) with multiplicity \(\Ms(r)\).
+and an integer \(b\ge1\) are \emph{fixed}, and a statement holds
+\emph{for \(T\ggg1\)} if it holds for every integer \(T\) at least a
+threshold that depends only on the fixed integers.  From this chapter
+on, \(n\) denotes the length of the words on the cables of a cube,
+not the length of Chapter~\ref{zo1-chap}.  For a condition
+\(\mathcal{C}\) we write \(\one_{\mathcal{C}}\) for the number that is
+\(1\) when \(\mathcal{C}\) holds and \(0\) otherwise.
 
-The proof of Theorem~\ref{zo1-thm:obstruction} ends with three real
-functions \(F,A,B\) of an input \(x\) such that
-\(F(x)\simeq_{1/4}A(x)\) and \(A(x)\simeq_{1/4}B(x)\) for every \(x\)
-and \(F(x)=1+B(x)\) for one \(x\), which
-Lemma~\ref{zo1-lem:parity} excludes.  This chapter defines \(F\),
-the \emph{host count} (Definition~\ref{def:host}).  It is a sum of
-\((N^2+1)2^{N\ell\Lambda/2}\) products of \(N\) numbers in
-\(\{0,1,-1\}\), with powers of two as coefficients.  A count of rows
-(Definition~\ref{def:row}) is a sum over multisets of
-\emph{rows}, each row with a sign and a power of two; the set of rows
-does not depend on \(x\), and \(x\) occurs only in upper bounds for
-totals over the multiset.  Is \(F(x)\), up to \(\simeq_{1/4}\), a
-count over multisets of at most \(S_1h\) rows?
-Proposition~\ref{prop:first} says that it is, if
-\(\St_{D_{\square},R_{\square}}\) holds at the \(T\) lengths of
-Lemma~\ref{zo10-lem:compression}.  The functions \(A\) and \(B\) are
-sums of this kind (Section~\ref{sec:rows}), and
-Proposition~\ref{prop:two} states what
-Chapters~\ref{chap}--\ref{zo16-chap} prove about them.  We follow
-\cite[\S\S4.5.1--4.5.2]{Z}. % Z:sec:recut gap-recut.tex:1--105
+The proof of Theorem~\ref{zo1-thm:obstruction} ends by comparing two
+signed counts on the \(N=2^{\ell}\) addresses of a cube, each address
+\(p\) holding one input bit \(x_p\).  The first, the \emph{host count}
+\(F_f(x)\) (Definition~\ref{def:host}), multiplies a table \(f\),
+computed by a circuit with at most \(2n^6\) gates, over the sites of
+the cube and sums over the words on its cables.  The second, the \emph{address count}
+\(V_{\Ac}(x)\) (Definition~\ref{def:address-count}), sums over rows
+placed in slots; a slot counts only when every word on a certain list
+of \(\ell\)-bit words lies in a set \(\Ac\) of \emph{permitted
+  addresses}, and the rule does not involve \(f\).
+Proposition~\ref{prop:addresses} says that for every allowed table
+\(f\) one set \(\Ac_f\) gives \(F_f(x)\simeq_{1/4}V_{\Ac_f}(x)\) at
+every input \(x\).  Its new idea is that one set of addresses can
+encode a whole circuit (Lemma~\ref{lem:permitted}); Chapters
+\ref{zo15-chap} and~\ref{zo16-chap} prove the rest
+(Proposition~\ref{prop:rows}).  We follow \cite[\S15.4]{Z}. % Z:sec:recut gap-recut.tex:1--87, 408--449 (printed p. 133)
 
-\section{The host count}\label{sec:host}
+\section{Addresses, sites and cables}\label{sec:host}
 
-This section defines the function \(F\).
+This section defines the cube, its cables and the host count.  Let
+\(\ell\ge3\) and \(n\ge1\) be integers and put \(N:=2^{\ell}\).  An
+\emph{address} is a word \(p\in\bits^{\ell}\), read as the integer
+\(\sum_jp_j2^j\) in \([0,N)\); bit \(j\) of \(p\) is \(p_j\), counted
+from the low bit \(j=0\).  A \emph{site} is a pair \(s=(p,j)\) of an
+address and an integer \(0\le j<\ell\).  Put the \(N\ell\) sites on
+one cycle in lexicographic order: the successor of \((p,j)\) is
+\((p,j+1)\) if \(j<\ell-1\), and \((p+1,0)\) if \(j=\ell-1\), with
+\(p+1\) read modulo \(N\).  The \emph{edges} of the cube are the
+\(N\ell\) pairs of consecutive sites on the cycle and the pairs
+\(\{(p,j),(p',j)\}\) of sites whose addresses differ exactly in
+bit~\(j\).  Thus each site has three neighbors: its predecessor and
+its successor on the cycle, and the site across bit \(j\).
+
+A \emph{cable assignment} \(\cb\) gives, for each edge and each of its
+two ends \(s\), a word of \(n\) bits \emph{read at \(s\)}, such that
+the word read at one end is the word read at the other end in reverse
+order.  At a site \(s\) we write \(\cb_s\) for the triple of the words
+read at \(s\) on the edges to the predecessor, the successor and the
+site across bit \(j\), in this order.  For an input
+\(x=(x_p)_p\in\bits^N\) and a site \(s=(p,j)\) put \(\xi_s:=x_p\) if
+\(j=0\) and \(\xi_s:=0\) otherwise.  These definitions are those of
+\cite[\S15.4]{Z}. % Z:sec:recut gap-recut.tex:6--15, 49--51
+
+\begin{example}\label{eg:neighbors}
+  % Z:ex:neighbours gap-recut.tex:17 (printed Example 85)
+  Take \(\ell=n=4\), as in \cite[Example~85]{Z}.  The neighbors of
+  \((0101,1)\) are \((0101,0)\) and \((0101,2)\) on the cycle and
+  \((0111,1)\) across bit \(1\).  The neighbors of \((0101,0)\) are
+  \((0100,3)\) and \((0101,1)\) on the cycle and \((0100,0)\) across
+  bit \(0\).  If the word \(1010\) is read at one end of an edge, the
+  word \(0101\) is read at the other end.
+\end{example}
+
+\begin{problem}\label{pr:cable-count}
+  Show that the three neighbors of every site are distinct and that
+  the cube has \(3N\ell/2\) edges.  Deduce that a cable assignment is
+  determined by \(3N\ell n/2\) freely chosen bits.
+\end{problem}
+
+From now on let \(T\ge1\) be an integer and
+\[
+  h:=2^T,\qquad \ell:=h^{10^6},\qquad N=2^{\ell},\qquad n:=h^{\beta}.
+\]
+The \emph{header} of a site \(s=(p,j)\) for a bit \(\xi\), an integer
+\(0\le I\le N^2\) and a bit \(\sigma\) is the word formed by the
+\(\ell\) bits of \(p\), the binary digits of \(j\), the bit \(\xi\),
+the \(2\ell+1\) binary digits of \(I\) and the bit \(\sigma\).
 
 \begin{definition}\label{def:host}
-  % Z:eq:host gap-recut.tex:13 (printed (25)), text at 5--19; [Z]
-  % writes n for Lambda and D for N^2.
-  A \emph{site} is an element \(p\) of \(\bits^{\ell}\); there are
-  \(N\) sites.  We write \(\zero\) for the site \((0,\dots,0)\) and,
-  for \(0\le d<\ell\), \(p^{(d)}\) for the site that differs from
-  \(p\) in the bit number \(d\) and in no other bit.  The unordered
-  pair \(\{p,p^{(d)}\}\) is a \emph{cable}, the cable number \(d\) at
-  \(p\) and at \(p^{(d)}\).  A \emph{cable assignment} is a family
-  \(\cb=(\cb_p)_p\) of words
-  \(\cb_p=(c_{p,d,s})_{0\le d<\ell,\ 0\le s<\Lambda}\in\bits^{\ell\Lambda}\),
-  one for each site, such that
-  \begin{equation}\label{eq:reverse}
-    c_{p,d,s}=c_{p^{(d)},d,\Lambda-1-s}
-    \qquad\text{for all }p,d,s.
-  \end{equation}
-  We call \(s\) the \emph{position} of the bit \(c_{p,d,s}\) on the
-  cable number \(d\) as read at \(p\).  An \emph{input} is a family
-  \(x=(x_p)_p\) of bits, one for each site.
-
-  A \emph{local table} is a function \(f(p,\xi,i,y)\in\{0,1,-1\}\) of
-  a site \(p\), a bit \(\xi\), an integer \(0\le i\le N^2\) and a
-  word \(y\in\bits^{\ell\Lambda}\), such that some circuit
-  (Definition~\ref{zo13-def:circuit}) without guessed bits, with
-  ordinary gates only and of size at most \(h^{100A_0}\), has the
-  value \(f(p,\xi,i,y)\) at the following inputs, in this order: the
-  \(\ell\) bits of \(p\), the bit \(\xi\), the \(2\ell+1\) binary
-  digits of \(i\) and the bits of \(y\).  The \emph{host
-    count} of \(f\) is the function of the input
+  % Z:eq:host gap-recut.tex:59 (printed (160)), text at 49--62;
+  % [Z] allows n^6 gates for each of the two output bits.
+  An \emph{allowed table} is a function
+  \(f(s,\xi,I,\sigma,\cb)\in\{0,1,-1\}\) of a site \(s\), a bit
+  \(\xi\), an integer \(0\le I\le N^2\), a bit \(\sigma\) and a triple
+  \(\cb\) of words of \(n\) bits, such that some circuit
+  (Definition~\ref{zo13-def:circuit}) with at most \(2n^6\) gates,
+  each of fan-in at most four, and two outputs computes \(f\) as a
+  function of its inputs: the bits of the header of \(s\) for
+  \(\xi,I,\sigma\), followed by the \(3n\) bits of \(\cb\).  The
+  \emph{host count} of \(f\) is the function of the input
+  \(x\in\bits^N\)
   \begin{equation}\label{eq:host}
-    F(x):=\sum_{i=0}^{N^2}2^{-i}\sum_{\cb}\ \prod_{p}
-    f(p,x_p,i,\cb_p),
+    F_f(x):=\sum_{I=0}^{N^2}2^{-I}\sum_{\sigma\in\bits}\sum_{\cb}\
+    \prod_sf(s,\xi_s,I,\sigma,\cb_s),
   \end{equation}
-  where \(\cb\) runs over the cable assignments and \(p\) over the
+  where \(\cb\) runs over the cable assignments and \(s\) over the
   sites.
 \end{definition}
 
-By \eqref{eq:reverse} the \(\Lambda\) bits of a cable are read in
-opposite orders at its two ends, and a cable assignment is a choice
-of \(\Lambda\) bits for each of the \(N\ell/2\) cables.  Since a
-circuit without guessed bits has the value
-\(\one_{\mathrm{accept}=1}(-1)^{\mathrm{sign}}\), a local table is
-given by the two signals accept and sign of its circuit.
+The integer \(I\) and the bit \(\sigma\) are common to all sites.
+The input enters only through the bits \(\xi_{(p,0)}=x_p\).
 
-\begin{problem}\label{pr:two-sites}
-  In this problem only, replace the cube by \(\bits\), so that there
-  are two sites \(0,1\) and one cable, replace \(\Lambda\) by \(1\)
-  and let \(i\) run over \(\{0,\dots,4\}\).  A cable assignment is
-  then one bit \(y\), and
-  \(F(x)=\sum_{i=0}^{4}2^{-i}\sum_{y\in\bits}f(0,x_0,i,y)\,f(1,x_1,i,y)\).
-  Show that \(F(x)=2\) for every \(x\) when
-  \(f(p,\xi,i,y)=\one_{i=0}\), and that \(F(x)=0\) for every \(x\)
-  when \(f(p,\xi,i,y)=\one_{i=0}(-1)^{py}\).
+\begin{problem}\label{pr:unit}
+  Let \(f(s,\xi,I,\sigma,\cb)\) be \(1\) if \(\sigma=1\), \(I=0\)
+  and the three words of \(\cb\) are zero, and \(0\) otherwise.
+  \begin{enumerate}
+  \item[(a)] Show that \(F_f(x)=1\) for every \(x\).
+  \item[(b)] Show that \(f\) is an allowed table for \(T\ggg1\).
+  \end{enumerate}
 \end{problem}
 
 \begin{problem}\label{pr:inputs}
   Show that \(2\ell+1\) binary digits suffice to write every integer
-  \(0\le i\le N^2\) and that \(2\ell\) do not, and that the circuit of
-  a local table has \(\ell\Lambda+3\ell+2\) inputs.
+  \(0\le I\le N^2\) and that \(2\ell\) do not.  Show that the header of
+  a site has \(3\ell+\log_2\ell+3\) bits, so that the circuit of an
+  allowed table has \(3\ell+\log_2\ell+3+3n\) inputs.
 \end{problem}
 
-\section{Counts of rows}\label{sec:rows}
+\section{Permitted addresses}\label{sec:rows}
 
-This section defines row formats and their counts, the functions
-with which \(F\) is compared.
+This section shows that a set of words can encode the computation of
+a circuit: the words on a list built from an input \(z\) and proposed
+values of all gates lie in the set exactly when the proposed values
+are the true ones and the circuit accepts \(z\)
+(Lemma~\ref{lem:permitted}).  Here a gate may have fan-in up to
+\(w_*\), far more than the four of
+Proposition~\ref{zo13-prop:circuit}.  In this section
+\(\lambda,k,w_*\ge1\) are any integers; Section~\ref{sec:statement}
+fixes them.
 
-\begin{definition}\label{def:row}
-  % Z:eq:row gap-recut.tex:33 (printed (26)), text at 31--36; [Z]
-  % writes (u,a) for (alpha,q) and b(u) for lambda(alpha).
-  A \emph{row format} consists of the following data:
-  \begin{itemize}
-  \item a finite set of \emph{addresses}, and for each address
-    \(\alpha\) an integer \(\lambda(\alpha)\ge0\), its \emph{limit};
-  \item a finite set of \emph{rows}, and for each row \(r\) a
-    \emph{sign} \(\omega(r)\in\{0,1,-1\}\), an \emph{exponent}
-    \(e(r)\in\Z\) and a finite list of pairs \((\alpha,q)\) of an
-    address \(\alpha\) and an integer \(q\);
-  \item for each site \(p\) and bit \(\xi\) a finite list of such
-    pairs, the \emph{exterior list} of \((p,\xi)\);
-  \item an integer \(\ge0\), the \emph{cap}.
-  \end{itemize}
-  The \emph{amount} \(q_r(\alpha)\) of a row \(r\) at an address
-  \(\alpha\) is the sum of the integers \(q\) over the pairs
-  \((\alpha,q)\) of its list with this \(\alpha\); the amount
-  \(q_{p,\xi}(\alpha)\) of an exterior list is defined in the same
-  way.  A multiset \(\Ms\) of rows is \emph{valid at} an input \(x\)
-  if
+\begin{definition}\label{def:permitted}
+  % Z:sec:recut gap-recut.tex:416--429
+  Let \(C\) be a circuit (Definition~\ref{zo13-def:circuit}) with
+  inputs \(z_0,\dots,z_{\lambda-1}\), exactly \(k\) gates, each of
+  fan-in at most \(w_*\), and one output, gate \(k\).  For
+  \(z\in\bits^{\lambda}\) write \(C(z)\) for the bit of gate \(k\) at
+  \(z\); the circuit \emph{accepts} \(z\) if \(C(z)=1\).
   \begin{enumerate}
-  \item[(a)] \(\lvert\Ms\rvert\) is at most the cap,
-  \item[(b)] \(-N^2\le\sum_{r\in\Ms}e(r)\le0\), and
-  \item[(c)]
-    \(\sum_{r\in\Ms}q_r(\alpha)+\sum_{p}q_{p,x_p}(\alpha)\le\lambda(\alpha)\)
-    for every address \(\alpha\), where \(p\) runs over the sites.
+  \item[(a)] A \emph{gate-word list} is a family
+    \(u=(u_1,\dots,u_k)\) of words \(u_g\in\bits^{w_*}\).  The
+    \emph{true} list \(u^C(z)\) at \(z\) has as \(u_g\) the bits at
+    \(z\) of the \(r_g\) signals of the list of gate \(g\), in order,
+    followed by \(w_*-r_g\) zeros.
+  \item[(b)] The \emph{address list} \(\Qc(z,u)\) consists of the
+    tuples
+    \[
+      (0,g,u_g,\nu,z_{\nu})\quad(1\le g\le k,\ 0\le\nu<\lambda),
+      \qquad
+      (1,g,u_g,g',u_{g'})\quad(1\le g'\le g\le k).
+    \]
+  \item[(c)] The \emph{permitted set} of \(C\) is
+    \[
+      \Ac_C:=\bigcup_{z:\,C(z)=1}\Qc\bigl(z,u^C(z)\bigr).
+    \]
   \end{enumerate}
-  The \emph{count} of the format is the function of the input
-  \begin{equation}\label{eq:row}
-    x\longmapsto\sum_{\Ms\text{ valid at }x}
-    2^{\sum_{r\in\Ms}e(r)}\prod_{r\in\Ms}\omega(r).
-  \end{equation}
+  When \(1+2\lceil\log_2(k+\lambda)\rceil+2w_*\le\ell\), each tuple is
+  written as a word of exactly \(\ell\) bits: its first entry; then
+  \(g\) and the fourth entry in binary with
+  \(\lceil\log_2(k+\lambda)\rceil\) digits each; then \(u_g\); then
+  \(z_{\nu}\) followed by \(w_*-1\) zeros, or \(u_{g'}\); then zeros.
+  This rule is injective, so \(\Qc(z,u)\) is a list of \(\ell\)-bit
+  words and \(\Ac_C\subseteq\bits^{\ell}\).
 \end{definition}
 
-The sum \eqref{eq:row} is finite by (a), and the input occurs only
-in (c), through the exterior lists.
+The first entry of a tuple tells its two kinds apart.  The list
+\(\Qc(z,u)\) has \(k\lambda+k(k+1)/2\) members, and it pairs each gate
+word with every bit of \(z\), with every earlier gate word and with
+itself.
 
-\begin{example}\label{eg:rows}
-  % Z:ex:rows gap-diagonal.tex:16 (printed Example 19);
-  % Z:fig:countcheck gap-diagonal.tex:29 (printed Figure 14)
-  The following format is that of \cite[Example~19]{Z}.  There is one
-  address \(\alpha\), with limit \(4\), and the cap is \(2\).  The
-  exterior lists of \((\zero,0)\) and of \((\zero,1)\) are
-  \(((\alpha,1))\), and the other exterior lists are empty.  There
-  are two rows:
+\begin{lemma}\label{lem:permitted}
+  % Z:sec:recut gap-recut.tex:430--441
+  For every \(z\in\bits^{\lambda}\),
   \[
-    \begin{array}{c|ccc}
-      \text{row}&\text{sign}&\text{exponent}&\text{list}\\\hline
-      \mathsf{a}&1&0&((\alpha,2))\\
-      \mathsf{b}&-1&-1&((\alpha,1))
-    \end{array}
+    \sum_u\ \prod_{\alpha\in\Qc(z,u)}\one_{\alpha\in\Ac_C}
+    =\one_{C(z)=1},
   \]
-  Write a multiset as the list of its rows in the order
-  \(\mathsf{a}<\mathsf{b}\), each row repeated according to its
-  multiplicity.  The multisets of size at most \(2\) are
-  \[
-    (\,),\quad(\mathsf{a}),\quad(\mathsf{b}),\quad
-    (\mathsf{a},\mathsf{a}),\quad(\mathsf{a},\mathsf{b}),\quad
-    (\mathsf{b},\mathsf{b}).
-  \]
-  For \((\mathsf{a},\mathsf{b})\) the total in (c) is \(2+1+1=4\le4\),
-  the sum of the exponents is \(-1\) and the product of the signs is
-  \(-1\), so this multiset is valid at every \(x\), with term
-  \(-\tfrac12\).  The empty multiset is valid, with term \(1\).
+  the sum over all gate-word lists \(u\).  If \(C(z)=1\), the only
+  list with a nonzero term is \(u^C(z)\).
+\end{lemma}
+
+\begin{example}\label{eg:permitted}
+  Take \(\lambda=k=w_*=2\).  Gate \(1\) has the list \((z_0,z_1)\) and
+  the table \(y_1y_2\mapsto y_1\oplus y_2\); gate \(2\) has the list
+  \((1)\) and the table \(y\mapsto1-y\).  Thus \(C(z)=1\) exactly for
+  \(z=00\) and \(z=11\), and the true lists there are
+  \((u_1,u_2)=(00,00)\) and \((11,00)\).  The permitted set \(\Ac_C\)
+  has \(13\) members: the list of \(z=00\) has seven distinct tuples,
+  the list of \(z=11\) has seven, and \((1,2,00,2,00)\) is on both.
 \end{example}
 
-\begin{problem}\label{pr:rows}
-  In Example~\ref{eg:rows} show that the count is
-  \(1+1-\tfrac12-\tfrac12+\tfrac14=\tfrac54\) at every input.  Which
-  of the six multisets is not valid, and which condition fails?
-  Explain why \((\mathsf{b},\mathsf{a})\) does not give a sixth term,
-  and why exchanging the two copies of \(\mathsf{b}\) in
-  \((\mathsf{b},\mathsf{b})\) does not give a second term
-  \(\tfrac14\).
+\begin{problem}\label{pr:permitted-toy}
+  In Example~\ref{eg:permitted}, list the \(13\) members of \(\Ac_C\).
+  For \(z=01\), show that both tuples \((0,2,00,\nu,z_{\nu})\) lie
+  in \(\Ac_C\), but that no word \(u_1\) has both \((0,1,u_1,0,0)\) and
+  \((0,1,u_1,1,1)\) in \(\Ac_C\).  Check Lemma~\ref{lem:permitted} at
+  the four inputs.
 \end{problem}
 
-Problem~\ref{pr:equality} shows how a format with limits \(0\)
-imposes an equality or an upper bound by an arbitrary integer.
-
-\begin{problem}\label{pr:equality}
-  In a row format let \(\alpha^+,\alpha^-\) be two addresses with
-  limit \(0\) and let \(\tau\) be an integer.  Suppose that
-  \(q_r(\alpha^-)=-q_r(\alpha^+)\) for every row \(r\), and that the
-  amounts of the exterior lists of \((\zero,0)\) and \((\zero,1)\)
-  are \(-\tau\) at \(\alpha^+\) and \(\tau\) at \(\alpha^-\), while
-  the other exterior lists have amount \(0\) at both addresses.
-  \begin{enumerate}
-  \item[(a)] Show that a multiset \(\Ms\) satisfies (c) at
-    \(\alpha^+\) if and only if
-    \(\sum_{r\in\Ms}q_r(\alpha^+)\le\tau\).
-  \item[(b)] Show that \(\Ms\) satisfies (c) at \(\alpha^+\) and at
-    \(\alpha^-\) if and only if
-    \(\sum_{r\in\Ms}q_r(\alpha^+)=\tau\).
-  \end{enumerate}
+\begin{problem}\label{pr:permitted-forward}
+  Show that if \(C(z)=1\), the list \(u^C(z)\) has the term \(1\) in
+  Lemma~\ref{lem:permitted}.
 \end{problem}
 
-Chapter~\ref{zo18-chap} constructs a local table whose circuit reads
-a row format from the input and evaluates its count.  This requires a
-bound for the size of the format, in the following sense.  Of the cap
-only the binary digits are counted (Problem~\ref{pr:cap}).
-
-\begin{definition}\label{def:description}
-  % Z:sec:recut gap-recut.tex:38 (the paragraph after (26))
-  Let \(\kappa,\kappa'\ge1\) be integers.  A row format has a
-  \emph{description with bound \(h^{\kappa}\) and lookups of
-    \(h^{\kappa'}\) bits} if the following conditions hold.
-  \begin{enumerate}
-  \item[(1)] The rows are binary words of one length, and so are the
-    addresses.  Each list of pairs is written as a binary word of one
-    length, with a fixed number of entries, a fixed blank entry and
-    the amounts in a signed binary notation of fixed length; the
-    exponent of a row is written in the same notation.  Each of these
-    lengths, the number of binary digits of each limit and the number
-    of binary digits of the cap are at most \(h^{\kappa}\).
-  \item[(2)] There are circuits without guessed bits, each of size at
-    most \(h^{\kappa}\) and with gates of arity at most
-    \(h^{\kappa'}\), that compute: from a word of the length of a
-    row, whether it is a row and, if it is, its sign, its exponent
-    and its list; from a site and a bit, the exterior list; from an
-    address, its limit.  Here a circuit has an ordered list of
-    signals in place of accept and sign, and \emph{computes} the
-    function from the inputs to the bits of these signals.
-  \end{enumerate}
-\end{definition}
-
-\begin{problem}\label{pr:cap}
-  Show that the integer \(S_1h=Nh^{z_1+1}\), the cap of the format of
-  Section~\ref{sec:one}, has \(\ell+(z_1+1)T+1\le2\ell\) binary digits.
+\begin{problem}\label{pr:permitted-converse}
+  Let \(z\in\bits^{\lambda}\) and let \(u\) be a gate-word list with
+  \(\Qc(z,u)\subseteq\Ac_C\).  Show by induction on \(g\) that
+  \(u_g\) is the true gate word of gate \(g\) at \(z\), and then that
+  \(C(z)=1\).  Deduce Lemma~\ref{lem:permitted}.
 \end{problem}
 
 \section{The statement}\label{sec:statement}
 
-This section states the result of
-Chapters~\ref{chap}--\ref{zo16-chap}.  For \(t\in\{100,10000\}\) and
-an integer \(0\le\iota<T\) write
+This section defines the address count and states the result of
+Chapters~\ref{chap}--\ref{zo16-chap}.  Put
 \[
-  k_{t,\iota}:=D_{\square}\sigma
-  \Bigl\lfloor\frac{2h^{t+1}4096^{\iota}}{F_0D_{\square}\sigma}\Bigr\rfloor .
+  L_*:=n/h^{\delta/10},\qquad k:=h^{10^{700}},\qquad w_*:=h^{30000};
 \]
-For each \(t\) these are the \(T\) lengths in the hypothesis of
-Lemma~\ref{zo10-lem:compression}.
+these are integers, and \(k,w_*\) are the values of
+\cite[\S15.4]{Z}. % Z:sec:recut gap-recut.tex:397, 418--420, 452
+The rows of the address count are words that carry their own sign,
+exponent and contributions to named sums, in fixed positions.  The
+size bounds in the following definition are those that the host table
+of Chapter~\ref{zo18-chap} uses.  Write \(\varepsilon(a)\in\bits\) for
+the last bit of a word \(a\).
 
-\begin{proposition}\label{prop:two}
-  % Z:prop:smallprogram gap-recut.tex:40 (printed Proposition 17)
-  For \(T\ggg1\) the following holds.  Assume
-  \(\St_{D_{\square},R_{\square}}(k_{t,\iota})\) for \(t=100\) and
-  \(t=10000\) and every \(0\le\iota<T\).  Then for every local table
-  \(f\), with host count \(F\), there are two row formats, with counts
-  \(A\) and \(B\), such that
-  \[
-    F(x)\simeq_{1/4}A(x)\qquad\text{and}\qquad A(x)\simeq_{1/4}B(x)
-    \qquad\text{for every input }x,
-  \]
-  and such that the format of \(B\) has cap at most
-  \(Nh^{A_0-G/2+1}\) and a description with bound \(h^{c}\) and
-  lookups of \(h^{20000}\) bits.
-\end{proposition}
-
-The proposition is \cite[Proposition~17]{Z}. % Z:prop:smallprogram gap-recut.tex:40
-The two formats depend
-on \(f\) and not on \(x\).  This chapter constructs the first and
-proves \(F(x)\simeq_{1/4}A(x)\) (Proposition~\ref{prop:first}), using
-the lengths \(k_{100,\iota}\) only; Chapters~\ref{zo15-chap}
-and~\ref{zo16-chap} construct the second.
-
-\section{The first compression}\label{sec:compress}
-
-Fix a local table \(f\).  This section applies
-Lemma~\ref{zo10-lem:compression} to each of the products in
-\eqref{eq:host}.  By Proposition~\ref{zo13-prop:circuit}, a circuit of
-size \(P\) with at least one input and gates of arity at most
-\(\rho\), \(\rho\ge2\), has a panel with one terminal for each input,
-numbered in the order of the inputs, with at most \(23P^2\) vertices
-and width at most \(2\rho\).  The value of the panel
-(Definition~\ref{zo7-def:panel}) at the bits displayed at the
-terminals is the value of the circuit at these inputs.  We write
-\(\Pi\) for the panel of the circuit of \(f\).  By
-Problem~\ref{pr:inputs} its terminals are numbered as follows: the
-terminals \(0,\dots,3\ell+1\), the \emph{header terminals}, display
-the bits of \(p\), then \(\xi\), then the digits of \(i\); the
-terminal \(3\ell+2+d\Lambda+s\), the \emph{cable terminal}
-\((d,s)\), displays the bit of \(y\) at position \(s\) of the cable
-number \(d\).  Thus
-\[
-  f(p,\xi,i,y)=\Pi(p,\xi,i,y),
-\]
-where the right side is the value of \(\Pi\) at these
-\(\ell\Lambda+3\ell+2\) bits.
-
-\begin{problem}\label{pr:library}
-  Show that the panel \(\Pi\) has at most \(h^{300A_0}\) vertices,
-  that \(h^{300A_0}\le h^m\), and that the width of \(\Pi\) is at most
-  \(4\le h^{100}\).
-\end{problem}
-
-\begin{problem}\label{pr:S1}
-  Show that \(N(\ell\Lambda+3\ell+2)\le S_1\).
-\end{problem}
-
-Recall from Chapter~\ref{zo10-chap} that a record
-(Definition~\ref{zo10-def:record}) has a name; at each of its ports
-\(0,1,2,3\) a socket, which is an ordered pair of words; a weight in
-\(\{0,1,-1\}\); possibly a \emph{mark}, which is the number of a
-terminal, together with a bit; and integer amounts at finitely many
-addresses.
-A record with a mark is a \emph{terminal record}, and one with the
-mark \(0\) is a \emph{root}.  An \emph{assembly} is a multiset of
-records; it is \emph{balanced} if every ordered pair
-\((\varsigma,\varsigma')\) occurs as a socket as often as
-\((\varsigma',\varsigma)\).  By
-Problem~\ref{pr:library} the set \(\{\Pi\}\) is a library as in
-Lemma~\ref{zo10-lem:compression} with \(t=100\).  Assume
-\(\St_{D_{\square},R_{\square}}(k_{100,\iota})\) for every
-\(0\le\iota<T\).  For \(T\ggg1\) the lemma, with \(z=z_1\), gives the
-following objects, chosen without reference to any input.
-\begin{enumerate}
-\item[(C1)] A finite list of records for \(\Pi\) with the record
-  property (Definition~\ref{zo10-def:record-property}): in every
-  nonempty balanced assembly of records of the list with at most one
-  root, the sockets at the ports are pairwise distinct, and joining
-  each port to the port with the reverse socket, a port whose socket
-  is a pair of equal words being a stub, gives a panel graph with the
-  terminals of \(\Pi\).  In particular such an assembly contains
-  exactly one record with each mark, the socket at port \(0\) of that
-  record is a pair of equal words, and no record occurs twice
-  (Problem~\ref{zo10-pr:once}).  The names of the records and the
-  members of their sockets are words of at most \(h^{120}\) bits,
-  and the list has at most \(2^{h^{120}}\) records
-  (Problem~\ref{zo12-pr:finish} with \(t=100\)).
-\item[(C2)] An address, the \emph{exponent address}; we write
-  \(e(\varrho)\) for the amount of a record \(\varrho\) there.  A
-  finite list \(\Theta\) of \(O(T)\) \emph{tests}
-  \(\tau=(\alpha_{\tau},\varepsilon_{\tau},\lambda_{\tau})\), each
-  consisting of an address, an element of \(\{0,1,-1\}\) and an
-  integer; we write \(q_{\tau}(\varrho)\) for the amount of
-  \(\varrho\) at \(\alpha_{\tau}\).
-\end{enumerate}
-Let \(\eta^{(p)}\in\bits^{\ell\Lambda+3\ell+2}\), for each site \(p\),
-be a choice of bits for the terminals of a copy of \(\Pi\), and let
-\(j\le0\) be an integer.  A family \((\Ac_p)_p\) of assemblies of
-records of the list is \emph{accepted} at \((\eta^{(p)})_p\) and \(j\)
-if each \(\Ac_p\) is balanced and has exactly one root, for each
-mark \(k\) exactly one record of \(\Ac_p\) has the mark \(k\) and its
-bit is the bit number \(k\) of \(\eta^{(p)}\), and
-\begin{equation}\label{eq:tests}
-  \sum_{p}\sum_{\varrho\in\Ac_p}q_{\tau}(\varrho)
-  +\varepsilon_{\tau}\,j\le\lambda_{\tau}
-  \qquad\text{for every }\tau\in\Theta.
-\end{equation}
-\begin{enumerate}
-\item[(C3)] Since the \(N\) copies of \(\Pi\) have at most \(S_1\)
-  terminals in all (Problem~\ref{pr:S1}),
-  \begin{equation}\label{eq:compressed}
-    2^{j}\prod_{p}\Pi(\eta^{(p)})\ \simeq_{2^{-S_1h}}\
-    \sum_{(\Ac_p)_p}2^{\,j+\sum_p\sum_{\varrho\in\Ac_p}e(\varrho)}
-    \prod_{p}\prod_{\varrho\in\Ac_p}(\text{weight of }\varrho),
-  \end{equation}
-  the sum running over the accepted families.
-\item[(C4)] Every accepted family has at most \(S_1h\) records in
-  all and satisfies
-  \(-N^2\le j+\sum_p\sum_{\varrho\in\Ac_p}e(\varrho)\le0\).
-\end{enumerate}
-
-\begin{problem}\label{pr:cases}
-  Show that the number of pairs \((i,\cb)\) of an integer
-  \(0\le i\le N^2\) and a cable assignment \(\cb\) is
-  \((N^2+1)2^{N\ell\Lambda/2}\le2^{S_1}\).  Deduce from (C3) with
-  \(\eta^{(p)}=(p,x_p,i,\cb_p)\) and \(j=-i\) that for every input
-  \(x\)
-  \begin{equation}\label{eq:first-sum}
-    F(x)\ \simeq_{1/4}\ \sum_{i=0}^{N^2}\ \sum_{\cb}\ \sum_{(\Ac_p)_p}
-    2^{\,-i+\sum_p\sum_{\varrho\in\Ac_p}e(\varrho)}
-    \prod_{p}\prod_{\varrho\in\Ac_p}(\text{weight of }\varrho),
-  \end{equation}
-  where the inner sum runs over the families accepted at
-  \(((p,x_p,i,\cb_p))_p\) and \(j=-i\).
-\end{problem}
-
-\section{One multiset for all sites}\label{sec:one}
-
-This section writes the right side of \eqref{eq:first-sum} as the
-count of one row format.  A row is a record with a \emph{header}
-\((p,\xi,i)\); the conditions that the header bit is \(x_p\), that
-\(i\) is the same at all sites and that the two ends of a cable
-display the same bits are imposed by conditions (c) of
-Definition~\ref{def:row}.
-
-\begin{definition}\label{def:first-format}
-  % Z:sec:recut gap-recut.tex:78--96 (printed 4.5.2)
-  Keep \(f\), \(\Pi\) and (C1)--(C4).  A \emph{header} is a triple
-  \(H=(p,\xi,i)\) of a site, a bit and an integer \(0\le i\le N^2\);
-  its \(3\ell+2\) bits are the bits of \(p\), the bit \(\xi\) and the
-  digits of \(i\), numbered as the header terminals.  The \emph{first
-    format} of \(f\) is the following row format.
-
-  \emph{Rows.}  The pairs \(r=(\varrho,H)\) of a record \(\varrho\)
-  of the list (C1) and a header \(H=(p,\xi,i)\) such that, if
-  \(\varrho\) is a terminal record, then its socket at port \(0\) is
-  a pair of equal words and, if its mark \(k\) is that of a header
-  terminal, its bit is the bit number \(k\) of \(H\).  The sign
-  \(\omega(r)\) is the weight of \(\varrho\).  We call \(r\) a
-  \emph{root row} if \(\varrho\) is a root.  The exponent is
-  \(e(r):=e(\varrho)-i\) if \(r\) is a root row with
-  \(p=\zero\), and \(e(r):=e(\varrho)\) otherwise.
-
-  \emph{Addresses and lists.}  The addresses are the tuples that
-  occur in the pairs below, and all limits are \(0\).  The list of
-  \(r=(\varrho,H)\) consists of the following pairs.
+\begin{definition}\label{def:row}
+  % Z:sec:recut gap-recut.tex:394--414, 453--470; Z:eq:row
+  % gap-recut.tex:387 (printed (164))
+  A \emph{row format} consists of the following data:
   \begin{itemize}
-  \item For each port of \(\varrho\) whose socket
-    \((\varsigma,\varsigma')\) has \(\varsigma\ne\varsigma'\): the
-    pair \((\alpha,1)\) and the pair \((\alpha',-1)\), where
-    \(\alpha:=(\soc,(\varsigma,H),(\varsigma',H))\) and
-    \(\alpha':=(\soc,(\varsigma',H),(\varsigma,H))\).
-  \item If \(\varrho\) has the mark of the cable terminal \((d,s)\)
-    and the bit \(b\): for its port \(0\), the pairs \((\alpha,1)\)
-    and \((\alpha',-1)\), where
-    \[
-      \alpha:=\bigl(\cab,(p,d,s,b,i),(p^{(d)},d,\Lambda-1-s,b,i)\bigr)
-    \]
-    and \(\alpha'\) is obtained from \(\alpha\) by exchanging the two
-    quintuples.
-  \item If \(r\) is a root row: \(((\rt,p,\xi,+),1)\) and
-    \(((\rt,p,\xi,-),-1)\).
-  \item For each \(\tau\in\Theta\): the pair
-    \(((\tst,\tau),q_{\tau}(\varrho))\) and, if \(r\) is a root row
-    with \(p=\zero\), also \(((\tst,\tau),-\varepsilon_{\tau}i)\).
+  \item an integer \(\lambda_0\ge1\) and a set
+    \(\Rc\subseteq\bits^{\lambda_0}\) of \emph{row names} that contains
+    the \emph{blank} name \(0\cdots0\); names are compared as
+    integers;
+  \item for each name \(r\), a \emph{sign} \(\omega(r)\in\{1,-1\}\),
+    an \emph{exponent} \(e(r)\in\Z\) and a list of
+    \emph{contributions}, each a pair \((a,q)\) of a word \(a\), the
+    name of a \emph{sum} with \emph{bound} \(\varepsilon(a)\), and an
+    integer \(q\);
+  \item for each address \(p\), bit \(\xi\) and integer
+    \(0\le i\le N^2\), a list of contributions of the \emph{header}
+    \((p,\xi,i)\);
   \end{itemize}
-
-  \emph{Exterior lists.}  The list of \((p,\xi)\) consists of the
-  pairs \(((\rt,p,\xi,+),-1)\) and \(((\rt,p,\xi,-),1)\) and, if
-  \(p=\zero\), of the pair \(((\tst,\tau),-\lambda_{\tau})\) for
-  each \(\tau\in\Theta\).
-
-  \emph{Cap.}  \(S_1h\).
+  such that the following conditions hold.
+  \begin{enumerate}
+  \item[(R1)] \(\lambda_0+3\ell+3<k\).
+  \item[(R2)] The blank name has sign \(1\), exponent \(0\) and no
+    contributions, and \(\lvert e(r)\rvert\le N^2\) for every name.
+  \item[(R3)] Every list of contributions has at most
+    \(h^{10^{600}}\) members, each written in at most
+    \(h^{10^{610}}\) bits.
+  \item[(R4)] The bits of a name \(r\) in fixed positions, the same
+    for all names, are: one bit equal to \(1\) exactly when
+    \(\omega(r)=-1\); the exponent \(e(r)\) in a fixed signed binary
+    notation; and the contributions of \(r\), padded with zero entries
+    to \(h^{10^{600}}\) entries of \(h^{10^{610}}\) bits.
+  \item[(R5)] A circuit with at most \(n^2\) gates, each of fan-in at
+    most four, decides from the \(\lambda_0\) bits of a word whether
+    it is a row name, and another computes from the bits of \(p\),
+    \(\xi\) and \(i\) the contributions of the header \((p,\xi,i)\),
+    padded as in (R4).
+  \end{enumerate}
+  Let \(x\in\bits^N\) and \(0\le i\le N^2\).  A \emph{filling} is a
+  family \((r_{p,t})\) of names, one for each address \(p\) and
+  \(1\le t\le L_*\); the pair \((p,t)\) is an \emph{ordinary slot}.
+  Each address \(p\) also has a \emph{header slot}, which holds the
+  header \((p,x_p,i)\).  The \emph{slot word} of the ordinary slot
+  \((p,t)\) is \((0,r_{p,t},p,x_p,i)\) and that of the header slot of
+  \(p\) is \((1,0\cdots0,p,x_p,i)\), with \(i\) in \(2\ell+1\) binary
+  digits; both are words of length \(\lambda:=\lambda_0+3\ell+3\).
+  The filling \emph{passes the tests} at \((x,i)\) if:
+  \begin{enumerate}
+  \item[(T1)] the names \(r_{p,t}\) are nondecreasing when the
+    ordinary slots are ordered by \(p\) and then by \(t\);
+  \item[(T2)] for every name \(a\) of a sum, the sum of the integers
+    \(q\) over the contributions \((a,q)\) of all names \(r_{p,t}\) and
+    of all headers \((p,x_p,i)\) is at most \(\varepsilon(a)\);
+  \item[(T3)] \(\sum_{p,t}e(r_{p,t})=-i\).
+  \end{enumerate}
+  The \emph{sign} of a filling \(\mathbf{r}=(r_{p,t})\) is
+  \(\omega(\mathbf{r}):=\prod_{p,t}\omega(r_{p,t})\).
 \end{definition}
 
-By (C1) the condition on port \(0\) excludes no record of a balanced
-assembly with at most one root.  With it, port \(0\) of a row whose
-record has the mark of a cable terminal has addresses of the kind
-\(\cab\) only.
+By (R1) a slot word has fewer than \(k\) bits.
 
-\begin{example}\label{eg:cable-socket}
-  Let \(\varrho\) be a record with the mark of the cable terminal
-  \((0,0)\) and the bit \(1\).  The row \((\varrho,(\zero,\xi,5))\)
-  has amount \(1\) at the address
+\begin{definition}\label{def:address-count}
+  % Z:sec:recut gap-recut.tex:443--449
+  Fix a row format, and take \(\lambda,k,w_*\) of this section in
+  Definition~\ref{def:permitted}, so that \(\Qc(z,u)\) is defined for
+  every slot word \(z\) and every gate-word list \(u\).  For
+  \(\Ac\subseteq\bits^{\ell}\) and \(x\in\bits^N\) put
   \[
-    \bigl(\cab,(\zero,0,0,1,5),(\zero^{(0)},0,\Lambda-1,1,5)\bigr).
+    V_{\Ac}(x):=\sum_{i=0}^{N^2}2^{-i}\sum_{\mathbf{r}}
+    \omega(\mathbf{r})\prod_{\tau}\ \sum_{u}\
+    \prod_{\alpha\in\Qc(z_{\tau},u)}\one_{\alpha\in\Ac},
   \]
-  A row \((\varrho',(p',\xi',i'))\) has amount \(-1\) at
-  the displayed address exactly when \(p'=\zero^{(0)}\), \(i'=5\)
-  and \(\varrho'\) has the mark of the cable terminal
-  \((0,\Lambda-1)\) and the bit \(1\).  The bits \(\xi\) and
-  \(\xi'\) are not compared.
-\end{example}
+  where \(\mathbf{r}\) runs over the fillings that pass the tests at
+  \((x,i)\), \(\tau\) runs over the \(N(L_*+1)\) slots, \(z_{\tau}\)
+  is the slot word of \(\tau\), and \(u\) runs over the gate-word
+  lists.
+\end{definition}
 
-In Problems~\ref{pr:header}--\ref{pr:minus-i}, \(x\) is an input and
-\(\Ms\) is a multiset of rows of the first format that satisfies
-condition (c) of Definition~\ref{def:row} at \(x\).  For a header
-\(H\) we denote by \(\Ms_H\) the assembly in which a record
-\(\varrho\) has the multiplicity \(\Ms((\varrho,H))\).
+Expanding the product over \(\tau\) gives a sum over a choice of one
+gate-word list for each slot.  The rule does not involve any table
+\(f\); it depends on \(\Ac\), and on \(x\) through the headers.
+The statement of \cite[Proposition~86]{Z} calls it ``a rule
+\(V_{\Ac}(x)\) for counting with a set \(\Ac\)'', and its proof defines
+it. % Z:sec:recut gap-recut.tex:82--84, 443--449
 
-\begin{problem}\label{pr:header}
-  \begin{enumerate}
-  \item[(a)] Let \(\alpha,\alpha'\) be two addresses of the kind
-    \(\soc\), or two of the kind \(\cab\), obtained from each other
-    by exchanging their last two members.  Show that
-    \(\sum_{r\in\Ms}q_r(\alpha)=0\).
-  \item[(b)] Deduce that \(\Ms_H\) is a balanced assembly for every
-    header \(H\), and that for every site \(p\) and bit \(\xi\) the
-    number of root rows of \(\Ms\) whose header begins with
-    \((p,\xi)\) is \(\one_{\xi=x_p}\).
-  \end{enumerate}
+\begin{problem}\label{pr:address-length}
+  Show that \(1+2\lceil\log_2(k+\lambda)\rceil+2w_*\le\ell\) for
+  \(T\ggg1\), so that \(\Qc(z,u)\) is a list of \(\ell\)-bit words,
+  and that a slot word together with one gate-word list has fewer
+  than \(h^{10^{710}}\) bits.
 \end{problem}
 
-\begin{problem}\label{pr:root}
-  Show that for every site \(p\) there is exactly one integer \(i_p\)
-  such that the assembly \(\Ms_{(p,x_p,i_p)}\) is not empty, that
-  \(\Ms_{(p,\xi,i)}\) is empty for all other \((\xi,i)\), and that
-  \(\Ms_{(p,x_p,i_p)}\) contains exactly one record with each mark,
-  the bits of the records with the marks \(0,\dots,3\ell+1\) being
-  the bits of \((p,x_p,i_p)\).
+\begin{problem}\label{pr:extreme-sets}
+  Show that \(V_{\varnothing}(x)=0\), and that
+  \(V_{\bits^{\ell}}(x)\) is \(2^{kw_*N(L_*+1)}\) times the sum over
+  \(i\) of \(2^{-i}\) times the sum of the signs of the fillings that
+  pass the tests at \((x,i)\).
 \end{problem}
 
-By Problem~\ref{pr:root} the assembly
-\(\Ac_p:=\Ms_{(p,x_p,i_p)}\) has exactly one record with the mark of
-the cable terminal \((d,s)\); we denote its bit by \(c_{p,d,s}\).
+The following proposition is \cite[Proposition~86]{Z}. % Z:prop:smallprogram gap-recut.tex:78 (printed Proposition 86, p. 134)
 
-\begin{problem}\label{pr:cable}
-  Show that \(i_{p^{(d)}}=i_p\) and
-  \(c_{p,d,s}=c_{p^{(d)},d,\Lambda-1-s}\) for all \(p,d,s\).  Deduce
-  that the integers \(i_p\) are equal to one integer \(i\) and that
-  \(\cb:=((c_{p,d,s})_{d,s})_p\) is a cable assignment.
-\end{problem}
-
-\begin{problem}\label{pr:minus-i}
-  With \(i\) as in Problem~\ref{pr:cable}, show that
+\begin{proposition}\label{prop:addresses}
+  Let \(b\) be the fixed integer, put \(a:=2^{\mu+1}\), and suppose
+  that every positive multiple of \(b\) passes
+  (Definition~\ref{zo1-def:passes}) for the integers
+  \((D_{\square},R_{\square})\) of Lemma~\ref{zo10-lem:compression}
+  with this \(a\).  For \(T\ggg1\) there is a row format, not depending
+  on \(f\) or on \(x\), such that for every allowed table \(f\) there
+  is a set \(\Ac_f\subseteq\bits^{\ell}\) with
   \[
-    \sum_{r\in\Ms}e(r)=-i+\sum_{p}\sum_{\varrho\in\Ac_p}e(\varrho),
+    F_f(x)\simeq_{1/4}V_{\Ac_f}(x)\qquad\text{for every }x\in\bits^N.
   \]
-  and that condition (c) at the addresses \((\tst,\tau)\) is
-  \eqref{eq:tests} with \(j=-i\).  Which sum of exponents would
-  result if every root row, and not only the root row with
-  \(p=\zero\), had the exponent \(e(\varrho)-i\)?
-\end{problem}
-
-\begin{problem}\label{pr:bijection}
-  Let \(x\) be an input.  To an integer \(0\le i\le N^2\), a cable
-  assignment \(\cb\) and a family \((\Ac_p)_p\) accepted at
-  \(((p,x_p,i,\cb_p))_p\) and \(j=-i\), assign the multiset of the
-  rows \((\varrho,(p,x_p,i))\) with \(\varrho\in\Ac_p\).  Show that
-  this is a bijection from the set of such triples onto the set of
-  multisets of rows of the first format that are valid at \(x\), and
-  that the term of a triple in \eqref{eq:first-sum} equals the term
-  of its multiset in \eqref{eq:row}, also when the term is \(0\).
-\end{problem}
-
-Problems~\ref{pr:cases} and~\ref{pr:bijection} give the following.
-
-\begin{proposition}\label{prop:first}
-  % Z:prop:smallprogram gap-recut.tex:69--96
-  For \(T\ggg1\) the following holds.  Assume
-  \(\St_{D_{\square},R_{\square}}(k_{100,\iota})\) for every
-  \(0\le\iota<T\).  Then for every local table \(f\), with host count
-  \(F\), the count \(A\) of the first format of \(f\) satisfies
-  \(F(x)\simeq_{1/4}A(x)\) for every input \(x\).  The cap of the
-  first format is \(S_1h\), and every multiset \(\Ms\) valid at an
-  input is a set of rows such that, for each site \(p\) and each
-  \(0\le k<\ell\Lambda+3\ell+2\), exactly one row
-  \((\varrho,(p,\xi,i))\) of \(\Ms\) has a record \(\varrho\) with
-  the mark \(k\).
 \end{proposition}
 
-Chapter~\ref{zo18-chap} divides the rows of a multiset equally among
-the \(N\) sites and writes, on each cable, a verification of the rows
-of its two ends.  The cap of the first format is too large for this,
-which is why Proposition~\ref{prop:two} has a second format.
+The set \(\Ac_f\) depends on \(f\) and not on \(x\).  The next
+proposition reduces Proposition~\ref{prop:addresses} to a statement
+about slot words; Chapters~\ref{zo15-chap} and~\ref{zo16-chap} prove
+it, following \cite[\S15.4]{Z}. % Z:sec:recut gap-recut.tex:89--420, 451--470
 
-\begin{problem}\label{pr:too-many}
-  Show that \(S_1h/N=\Lambda h^{10^{10}+1}\), more than the number
-  \(\Lambda\) of bits of a cable, and that the corresponding number
-  for the cap of \(B\) in Proposition~\ref{prop:two} is at most
-  \(\Lambda h^{-(G/2-1)}\).
+\begin{proposition}\label{prop:rows}
+  Under the hypotheses of Proposition~\ref{prop:addresses}, for
+  \(T\ggg1\) there is a row format, not depending on \(f\) or on
+  \(x\), such that for every allowed table \(f\) there is a circuit
+  \(C_f\) with inputs the \(\lambda\) bits of a slot word, exactly
+  \(k\) gates, each of fan-in at most \(w_*\), and one output, gate
+  \(k\), with
+  \[
+    F_f(x)\simeq_{1/4}\sum_{i=0}^{N^2}2^{-i}\sum_{\mathbf{r}}
+    \omega(\mathbf{r})\qquad\text{for every }x\in\bits^N,
+  \]
+  where \(\mathbf{r}\) runs over the fillings that pass the tests at \((x,i)\)
+  and satisfy \(C_f(z_{\tau})=1\) for every slot \(\tau\).
+\end{proposition}
+
+\begin{problem}\label{pr:addresses-proof}
+  Deduce Proposition~\ref{prop:addresses} from
+  Proposition~\ref{prop:rows} and Lemma~\ref{lem:permitted}, with
+  \(\Ac_f:=\Ac_{C_f}\).  Why does one set \(\Ac_f\) serve for every
+  input \(x\)?
 \end{problem}
 
 \begin{leanremark}
-  In the Lean files of the repository \cite{Z}, with other budgets,
-  \leansrc{RH/Tensor/Separation/Soup.lean}{68}{\nolinkurl{Soup}} is a
-  row format, with limits equal to \(0\) or \(1\) and with a key for
-  each row, which Definition~\ref{def:row} does not have.
-  \leansrc{RH/Tensor/Separation/Soup.lean}{100}{\nolinkurl{Soup.Valid}}
-  is validity at an input and
-  \leansrc{RH/Tensor/Separation/Soup.lean}{114}{\nolinkurl{Soup.val}}
-  is the count \eqref{eq:row}.
-  \leansrc{RH/Tensor/Separation/Soup.lean}{184}{\nolinkurl{Host}} is
-  a table with integer values, which reads besides \(i\) one further
-  bit, and
-  \leansrc{RH/Tensor/Separation/Soup.lean}{193}{\nolinkurl{Host.val}}
-  is the sum \eqref{eq:host} over that bit as well.  The statement
-  \leansrc{RH/Tensor/Diagonal/Final.lean}{35}{\nolinkurl{CompressionImpliesPhaseA}}
-  says that
-  \leansrc{RH/Tensor/Diagonal/Final.lean}{22}{\nolinkurl{HostCut}},
-  a compression of one panel with \(z=A_0+10^{10}\) and \(t=100\),
-  gives for every table satisfying
-  \leansrc{RH/Tensor/Simulation/Host.lean}{59}{\nolinkurl{Host.Fast}}
-  a format \(A\) with \(F(x)\simeq_{1/4}A(x)\) for every \(x\); it
-  is proved as
-  \leansrc{RH/Tensor/Simulation/PhaseA.lean}{121}{\nolinkurl{CompressionImpliesPhaseA.paired_calls}},
-  under the hypothesis
-  \leansrc{RH/Tensor/Diagonal/MesoSpec.lean}{86}{\nolinkurl{HasMeso}}.
+  The host count is
+  \leansrc{RH/Tensor/Simulation/RingSpec.lean}{48}{\nolinkurl{RingHost.Table.val}},
+  with the reversed reading of a cable in
+  \leansrc{RH/Tensor/Simulation/RingSpec.lean}{23}{\nolinkurl{RingHost.Paired}}
+  and the bits \(\xi_s\) in
+  \leansrc{RH/Tensor/Simulation/RingSpec.lean}{31}{\nolinkurl{RingHost.input}};
+  the condition
+  \leansrc{RH/Tensor/Simulation/RingSpec.lean}{41}{\nolinkurl{RingHost.Table.Fast}}
+  bounds the table by a description of its digits rather than by a
+  circuit.
+  \leansrc{RH/Tensor/Grammar/DSLLift.lean}{277}{\nolinkurl{JointPairs.realize_gates}}
+  is Lemma~\ref{lem:permitted}: for a property decided by \(k\) gates
+  there are a set of words and a map \(H\) such that all requests
+  \leansrc{RH/Tensor/Grammar/DSLLift.lean}{260}{\nolinkurl{JointPairs.request}}
+  of an input \(x\) and a list \(y\) lie in the set if and only if
+  \(x\) has the property and \(y=H(x)\).  The inner sum of the address
+  count at fixed \(i\) is
+  \leansrc{RH/Tensor/Simulation/HostPacket.lean}{197}{\nolinkurl{Host.scoreAt}},
+  with the tests in
+  \leansrc{RH/Tensor/Simulation/HostPacket.lean}{192}{\nolinkurl{Host.AdmissibleAt}}
+  (permitted requests, sorted ordinary names, and each sum at most a
+  bound read from its name), and the address count is
+  \leansrc{RH/Tensor/Simulation/RingCount.lean}{126}{\nolinkurl{RingHost.reading}}.
+  \leansrc{RH/Tensor/Regroup/Failure.lean}{106}{\nolinkurl{Grammar.Mark.uniform_listing}}
+  is Proposition~\ref{prop:addresses}, with an explicit error in place
+  of \(1/4\); it combines
+  \leansrc{RH/Tensor/Regroup/Failure.lean}{50}{\nolinkurl{Grammar.Mark.sharp_listing}}
+  with
+  \leansrc{RH/Tensor/Simulation/RingCount.lean}{131}{\nolinkurl{RingHost.public_input}}.
 \end{leanremark}
 
 \section{Looking back}\label{sec:back}
 
-Recall the host count (Definition~\ref{def:host}), row formats and
-their counts (Definition~\ref{def:row}), the first format
-(Definition~\ref{def:first-format}) and
-Proposition~\ref{prop:first}.
-Attempt these problems without consulting the chapter.
+Recall the host count (Definition~\ref{def:host}), permitted sets
+(Definition~\ref{def:permitted}), the address count
+(Definition~\ref{def:address-count}) and
+Proposition~\ref{prop:addresses}.  Attempt these problems without
+consulting the chapter.
 
-\begin{problem}\label{pr:back-first-count}
-  \emph{Reconstruct.}  Outline the proof of
-  Proposition~\ref{prop:first} from the compression of a product of
-  \(N\) copies of one panel (Lemma~\ref{zo10-lem:compression}).  Say
-  what a row is, which condition (c) holds at each of the four kinds
-  of address, and which of them replace the sums over \(i\) and over
-  the cable assignments, and why the total error is below
-  \(\tfrac14\).  You may look up the definition of an accepted family.
+\begin{problem}\label{pr:back-addresses}
+  \emph{Reconstruct.}  Prove Lemma~\ref{lem:permitted}.  You may look
+  up Definition~\ref{def:permitted}.
 \end{problem}
 
-\begin{problem}\label{pr:back-stamp}
-  \emph{Why this way?}  In the first format the bit \(\xi\) of a
-  header is compared with \(x_p\) through the number of root rows and
-  the exterior list of \((p,x_p)\).  Why can the comparison not be
-  made a condition for a pair \((\varrho,H)\) to be a row, as the
-  comparison of the header terminals with \(H\) is?
+\begin{problem}\label{pr:back-earlier-words}
+  \emph{Why this way?}  Where does the proof of
+  Lemma~\ref{lem:permitted} use that a gate word lists the values of
+  \emph{all} inputs of its gate, where the pairs of a gate word with
+  earlier gate words, and where the pair of a gate word with itself?
 \end{problem}
 
 \section*{Hints}
 
 \subsection*{\S\ref{sec:host}}
 \begin{description}
-\item[\ref{pr:two-sites}] Only \(i=0\) contributes; in the second
-  case the factors are \(1\) and \((-1)^{y}\).
+\item[\ref{pr:cable-count}] The neighbors on the cycle have bit
+  positions \(j\pm1\) modulo \(\ell\), and \(\ell\ge3\).  Each site
+  is on two edges of the cycle and on one edge across a bit.
+\item[\ref{pr:unit}] For (a), only \(I=0\), \(\sigma=1\) and the zero
+  cable assignment contribute.  For (b), gates of fan-in four can test
+  whether \(m\) bits are all zero with fewer than \(m\) gates, and the
+  second output can be a gate with a constant table.
 \item[\ref{pr:inputs}] The largest integer with \(2\ell\) binary
-  digits is \(2^{2\ell}-1=N^2-1\).
+  digits is \(2^{2\ell}-1=N^2-1\).  Since \(\ell=2^{10^6T}\), an
+  integer \(0\le j<\ell\) has \(\log_2\ell\) binary digits.
 \end{description}
 
 \subsection*{\S\ref{sec:rows}}
 \begin{description}
-\item[\ref{pr:rows}] Compute the total in (c) for each list.  A
-  multiset is a function on the set of rows.
-\item[\ref{pr:equality}] Insert the exterior amounts \(-\tau\) and
-  \(\tau\) into (c).
-\item[\ref{pr:cap}] \(S_1h=2^{\ell+(z_1+1)T}\), and
-  \((z_1+1)T+1\le2^{10^6T}\).
+\item[\ref{pr:permitted-toy}] The tuple \((0,2,00,0,0)\) comes from
+  \(z=00\) and \((0,2,00,1,1)\) from \(z=11\).
+\item[\ref{pr:permitted-forward}] Every tuple of
+  \(\Qc(z,u^C(z))\) lies in the union that defines \(\Ac_C\).
+\item[\ref{pr:permitted-converse}] A tuple \((0,g,u_g,\nu,z_{\nu})\)
+  in \(\Ac_C\) comes from an accepted input \(z'\) with the same
+  \(u_g\) and \(z'_{\nu}=z_{\nu}\).  A tuple
+  \((1,g,u_g,g',u_{g'})\) with \(g'<g\) fixes the bit of gate \(g'\),
+  which is a function of \(u_{g'}\) alone.  The tuple
+  \((1,g,u_g,g,u_g)\) fixes the padding, and for \(g=k\) gives
+  acceptance.
 \end{description}
 
-\subsection*{\S\ref{sec:compress}}
+\subsection*{\S\ref{sec:statement}}
 \begin{description}
-\item[\ref{pr:library}] Take \(P\le h^{100A_0}\) and \(\rho=2\) in
-  the bounds \(23P^2\) and \(2\rho\).
-\item[\ref{pr:S1}] \(\ell\Lambda=h^{A_0+10^6}\) and
-  \(3\ell+2\le\ell\Lambda\).
-\item[\ref{pr:cases}] \(N^2+1\le2^{2\ell+1}\) and
-  \(2\ell+1\le N\ell\Lambda/2\le S_1/2\).  Apply
-  Problem~\ref{zo1-pr:near} to the sum of at most \(2^{S_1}\)
-  relations \eqref{eq:compressed}, one for each pair \((i,\cb)\).
-\end{description}
-
-\subsection*{\S\ref{sec:one}}
-\begin{description}
-\item[\ref{pr:header}] Condition (c) at \(\alpha\) and at
-  \(\alpha'\) bounds a number and its negative by \(0\).  For the
-  roots do the same at \((\rt,p,\xi,+)\) and \((\rt,p,\xi,-)\).
-\item[\ref{pr:root}] By (C1) a nonempty balanced assembly with at
-  most one root has a root; count roots by
-  Problem~\ref{pr:header}(b).
-\item[\ref{pr:cable}] The row with the cable terminal \((d,s)\) at
-  \(p\) has amount \(1\) at an address of the kind \(\cab\); find the
-  row with amount \(-1\) there, as in Example~\ref{eg:cable-socket}.
-  Any two sites are joined by a path of cables.
-\item[\ref{pr:minus-i}] There is exactly one root row with
-  \(p=\zero\), and there are \(N\) root rows.
-\item[\ref{pr:bijection}] Use
-  Problems~\ref{pr:root}--\ref{pr:minus-i}: the headers give \(i\),
-  the cable terminals give \(\cb\).  Conditions (a) and (b) of
-  Definition~\ref{def:row} follow from (C4).
-\item[\ref{pr:too-many}] \(S_1=Nh^{A_0+10^{10}}\) and
-  \(\Lambda=h^{A_0}\).
+\item[\ref{pr:address-length}] \(k+\lambda<2k\) by (R1), and
+  \(\log_2k=10^{700}T\), while \(\ell=h^{10^6}\) and
+  \(w_*=h^{30000}\).  A gate-word list has \(kw_*\) bits.
+\item[\ref{pr:extreme-sets}] Every address list is nonempty; when
+  every word is permitted, every gate-word list contributes \(1\).
+\item[\ref{pr:addresses-proof}] Apply Lemma~\ref{lem:permitted} to
+  the inner sum over \(u\) at each slot.  The bit \(x_p\) is part of
+  the slot word, hence an input of \(C_f\).
 \end{description}
 
 \subsection*{\S\ref{sec:back}}
 \begin{description}
-\item[\ref{pr:back-first-count}] A panel for the table and one list
-  of records for it, one approximation for each pair \((i,\cb)\),
-  then headers; the addresses of the kinds \(\soc\), \(\cab\),
-  \(\rt\) give balance, equal bits and equal \(i\) on a cable, and
-  one root with the bit \(x_p\) at each site; the kind \(\tst\)
-  gives \eqref{eq:tests}.
-\item[\ref{pr:back-stamp}] The rows are chosen before the input, and
-  Definition~\ref{def:row} lets the input enter in one place only.
+\item[\ref{pr:back-addresses}] The forward direction is the
+  definition.  For the converse go through the gates in order and
+  compare each tuple with the accepted input that supplies it.
+\item[\ref{pr:back-earlier-words}] The bit of gate \(g'\) must be a
+  function of \(u_{g'}\) alone; padding and acceptance are properties
+  of one word.
 \end{description}
 
 \begin{thebibliography}{Z}
-\bibitem[Z]{Z} S. Zhuang, \emph{An elementary bound for weighted prime sums in the tensor proof of the Riemann hypothesis}, first version, 2026, \url{https://github.com/suquark/understanding-rh/tree/f35fdb9}, commit \texttt{f35fdb9}.  The second version, \emph{A constructive bound for weighted prime sums in the tensor proof of the Riemann hypothesis} (commit \texttt{72c2dc6}), changes the statements cited here and their numbering.
+\bibitem[Z]{Z} S.~Zhuang, \emph{A constructive bound for weighted prime sums in the tensor proof of the Riemann hypothesis}, version~2, 2026, \url{https://github.com/suquark/understanding-rh/tree/72c2dc6}, commit \texttt{72c2dc6}.
 \end{thebibliography}
 
 \end{document}

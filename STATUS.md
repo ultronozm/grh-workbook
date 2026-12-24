@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### The RH area on Zhuang's second version (24 Dec)
+
+The RH area now follows the second version of Zhuang's paper (commit 72c2dc6).  Theorem T is its Theorem 2, which bounds the logarithmic length of the exceptional dilations; RQ 1–7 are rewritten for it.  The excerpt has five sheets (RQ 8–12; RQ 9 and RQ 10 are new) and still ends at the margin on four sites, a first step of the proof of Theorem T.  Theorem O (OB 1) has two parts, v2's "no length passes" and the approximation form that TEN 37 recalls; its proof uses two lemmas of RQ 9–10, and the sheet "Precision along a branch" is withdrawn, so the Part has 18 sheets.  Guide, goal page, Map and TEN 37–38 cite v2.
+
 #### Zhuang's second version (24 Dec)
 
 Zhuang's second version (commit 72c2dc6) changes the statements the RH area cites and their numbering.  The area keeps citing the first version (commit f35fdb9), whose statements and Lean links remain valid; the bibliographies, the goal page and the attribution links now say so.

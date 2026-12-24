@@ -3,25 +3,23 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{xr-hyper}
 \usepackage[hidelinks]{hyperref}
-% Adapted into exercises from Siyuan Zhuang, An elementary bound for
+% Adapted into exercises from Siyuan Zhuang, A constructive bound for
 % weighted prime sums in the tensor proof of the Riemann hypothesis
 % (https://github.com/suquark/understanding-rh), under CC BY 4.0
 % (https://creativecommons.org/licenses/by/4.0/).
 %
-% Pinpoints in [Z] are those of commit f35fdb9.  Each citation carries
-% a comment "Z:LABEL FILE:LINE" with the TeX label and the line in
-% paper/source/FILE at that commit.
+% Pinpoints in [Z] are those of commit 72c2dc6 (printed numbers of the
+% 179-page PDF).  Each citation carries a comment "Z:LABEL FILE:LINE"
+% with the TeX label and the line in paper/source/FILE at that commit.
+\externaldocument[zpd-]{20270120T103000--integer-division-in-several-coordinates__workbook}
+\externaldocument[zpr-]{20270120T106000--from-one-passing-length-to-all-large-lengths__workbook}
 \externaldocument[zo1-]{20270121T010000--theorem-o-no-short-signed-approximation-of-the-diagonal__workbook}
-\externaldocument[zo2-]{20270121T020000--networks-and-two-chords-that-cross__workbook}
 \externaldocument[zo3-]{20270121T030000--the-weight-of-the-chords__workbook}
-\externaldocument[zo4-]{20270121T040000--precision-along-a-branch__workbook}
-\externaldocument[zo5-]{20270121T050000--noncrossing-chords-give-a-tree__workbook}
 \externaldocument[zo6-]{20270121T060000--exact-entries-from-two-digit-tables__workbook}
-\externaldocument[zo7-]{20270121T070000--a-certificate-for-a-disk__workbook}
-\externaldocument[zo8-]{20270121T080000--neighbors-after-joining-panels__workbook}
 \externaldocument[zo9-]{20270121T090000--a-partition-with-few-cut-ports__workbook}
 \externaldocument[zo10-]{20270121T100000--records-and-balanced-assemblies__workbook}
-\externaldocument[zo12-]{20270121T120000--a-product-with-cancellation__workbook}
+\externaldocument[zo11-]{20270121T110000--one-round-of-replacement__workbook}
+\externaldocument[zo13-]{20270121T130000--a-circuit-with-guessed-bits-is-a-panel__workbook}
 \externaldocument[zo14-]{20270121T140000--a-signed-count-on-the-cube-and-its-first-compression__workbook}
 \externaldocument[zo15-]{20270121T150000--summing-inside-the-groups__workbook}
 \externaldocument[zo16-]{20270121T160000--the-second-compression__workbook}
@@ -47,13 +45,17 @@
 \newtheorem{example}{Example}[section]
 \theoremstyle{remark}
 \newtheorem*{leanremark}{In the Lean formalization}
-\newcommand{\leansrc}[3]{\href{https://github.com/suquark/understanding-rh/blob/f35fdb9/#1\#L#2}{#3}}
+\newcommand{\leansrc}[3]{\href{https://github.com/suquark/understanding-rh/blob/72c2dc6/#1\#L#2}{#3}}
 
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\St}{\mathrm{S}}
 \newcommand{\Kf}{\mathsf{K}}
+\newcommand{\Ac}{\mathcal{A}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\bits}{\{0,1\}}
 \newcommand{\Dsq}{D_{\square}}
 \newcommand{\Rsq}{R_{\square}}
+\newcommand{\rsq}{r_{\square}}
 \setlength{\emergencystretch}{2em}
 
 \title{The constants and the proof of Theorem O}
@@ -65,297 +67,211 @@
 \refstepcounter{chap}\label{chap}
 
 \paragraph{Prerequisites.}
-The assertion \(\St_{D,R}(n)\) (Definition~\ref{zo1-def:layer}),
-Theorem~\ref{zo1-thm:obstruction} and Lemma~\ref{zo1-lem:parity};
-the statements of the Replacement lemma
-(Lemma~\ref{zo6-lem:replacement}), of the Compression lemma
-(Lemma~\ref{zo10-lem:compression}), of the two approximations
-(Proposition~\ref{zo14-prop:two}) and of Lemma~\ref{zo18-lem:host}.
-What we use of each is recalled where it is used.  The letter \(i\)
-denotes the number of a round, \(0\le i<T\), as in
-Chapter~\ref{zo10-chap}; Chapters~\ref{zo14-chap}--\ref{zo16-chap}
-write it \(\iota\).
+Passing lengths (Definition~\ref{zo1-def:passes}),
+Theorem~\ref{zo1-thm:obstruction}, Lemma~\ref{zo1-lem:parity} and
+Proposition~\ref{zo1-prop:multiples}; the constants of
+Chapters~\ref{zo3-chap}, \ref{zo6-chap}, \ref{zo9-chap}
+and~\ref{zo10-chap}; the statements of
+Proposition~\ref{zo14-prop:addresses} and of
+Lemma~\ref{zo18-lem:host}.  What we use of each is recalled where it
+is used.  As in Chapter~\ref{zo14-chap}, \(\mu:=10^{1400}\),
+\(\beta:=10^{1000}\), \(\delta:=10^{900}\), \(h:=2^T\),
+\(\ell:=h^{10^6}\), \(N:=2^{\ell}\) and \(n:=h^{\beta}\).
 
-Theorem~\ref{zo1-thm:obstruction} asserts that there are integers
-\(D,R\ge1\) such that for every stride \(\sigma\ge1\) and every start
-\(a_0\ge1\) some \(a\ge a_0\) has \(\St_{D,R}(D\sigma a)\) false.
-The preceding chapters prove statements with many constants, each
-valid for \(T\) large.  This chapter chooses the constants in an order
-in which no choice depends on a later one
-(Section~\ref{sec:order}), so that \(D\) and \(R\) are fixed before
-\(\sigma\) and \(a_0\).  It names, for each \(\sigma,a_0\) and each
-large \(T\), a list of \(2T\) integers \(a\ge a_0\)
-(Section~\ref{sec:list}), and says what ``large'' means
-(Section~\ref{sec:thresholds}).  It then derives a contradiction from
-the assumption that \(\St_{D,R}(D\sigma a)\) holds for every \(a\) on the
-list (Section~\ref{sec:proof}).  The contradiction is that of
-Lemma~\ref{zo1-lem:parity}: Proposition~\ref{zo14-prop:two} gives
-functions \(F,A,B\) with \(F(x)\simeq_{1/4}A(x)\) and
-\(A(x)\simeq_{1/4}B(x)\) for every \(x\), and
-Lemma~\ref{zo18-lem:host} gives an \(x\) with \(F(x)=1+B(x)\).
+Theorem~\ref{zo1-thm:obstruction} follows from part~(a) for one pair
+\((D_0,R_0)\) by Problems~\ref{zo1-pr:monotone}
+and~\ref{zo1-pr:approx}.  This chapter names the pair
+(Theorem~\ref{thm:list}) and proves part~(a) for it, by contradiction
+from a length \(b\) that passes for \((D_0,R_0)\).  The preceding
+chapters prove statements with many constants, each valid for \(T\)
+large.  Section~\ref{sec:order} lists the choices in an order in which
+no choice depends on a later one, and Section~\ref{sec:thresholds}
+says what ``large'' means.  The contradiction (Section~\ref{sec:proof})
+is that of Lemma~\ref{zo1-lem:parity}: at one input \(x\),
+Proposition~\ref{zo14-prop:addresses} gives
+\(F_f(x)\simeq_{1/4}V_{\Ac_f}(x)\) and Lemma~\ref{zo18-lem:host} gives
+\(F_f(x)=1+V_{\Ac_f}(x)\).
 
 \section{The order of the choices}\label{sec:order}
 
-Is the choice of the constants circular?  The integers \(D,R\) of the
-theorem are the parameters of the assumption \(\St_{D,R}\), from which
-the count \(B\) is built, and \(B\) determines the input \(x\) at which the
+Is the choice of the constants circular?  The pair \((D_0,R_0)\) is
+the parameter of the assumption that \(b\) passes, from which the set
+\(\Ac_f\) is built, and \(\Ac_f\) determines the input at which the
 contradiction occurs.  This section lists the choices in the order in
-which they are made and checks that each depends only on earlier
-ones.
+which they are made.
 
-For an integer \(a\ge1\) recall from Lemma~\ref{zo9-lem:partition}
-the integers
+For an integer \(a\ge1\) recall from Lemma~\ref{zo9-lem:partition} the
+integers
 \[
   j(a):=\lfloor\log_2(8a)\rfloor+1,\qquad
   \Kf(a):=(8a+1)\cdot33^{128\,j(a)}.
 \]
 The choices are the following
-\cite[\S4.6, proof of Theorem~11]{Z}. % Z:sec:diagonal gap-diagonal.tex:172--200
+\cite[\S15.5, proof of Theorem~21]{Z}. % Z:th:side-obstruction gap-diagonal.tex:133--163
 \begin{equation}\label{eq:order}
   \begin{array}{rll}
     \text{step}&\text{chosen}&\text{value}\\\hline
-    1&G,\ A_0,\ m,\ c,\ c_1&10^{900},\ 10^{1000},\ 10^{1400},\ 10^{30},\ 10^{14}\\
-    2&a_*,\ K&2^{m+1},\ \Kf(12a_*)\\
-    3&q_*,\ M,\ C&4a_*(K+1),\ 12000K+3,\ 12000K(K+1)\\
-               &B_*,\ L_*,\ H_*&96a_*Kq_*^K,\ 8B_*(C+2),\ 2B_*L_*\\
+    1&\mu,\ \beta,\ \delta&10^{1400},\ 10^{1000},\ 10^{900}\\
+    2&a,\ K&2^{\mu+1},\ \Kf(12a)\\
+    3&Q_0,\ B,\ C&4a(K+1),\ 48aKQ_0^K,\ 12000K(K+1)\\
+               &J,\ M&16B(C+2),\ 12000K+3\\
     4&N_0,\ F_0,\ \gamma,\ d_0&4K,\ N_0^2+2,\ 4N_0^3,\ \gamma F_0+1\\
-    5&\Dsq,\ \Rsq&2\gamma+2,\ 2F_0(2K+2H_*+1+4d_0)\\
-    6&\sigma,\ a_0&\text{arbitrary integers }\ge1\\
-    7&T&\text{any integer }\ge T_0(\sigma,a_0)\\
-               &h,\ \ell,\ N,\ \Lambda&2^T,\ h^{10^6},\ 2^{\ell},\ h^{A_0}\\
-    8&\text{the list }(a_{t,i})&\text{below}\\
-    9&\text{the local table }f&\text{the host lemma}\\
-    10&\text{the terms of }\St_{\Dsq,\Rsq}&\text{assumed at the lengths }\Dsq\sigma a_{t,i}\\
-    11&\text{the counts }A,\ B&\text{the two approximations}\\
-    12&\text{the input }x&\text{the host lemma}
+    5&\Dsq,\ \rsq,\ \Rsq&2\gamma+2,\ 2F_0(2J+2N_0+K+d_0+1),\ 2\rsq+8\\
+    6&D_0,\ R_0&4\Dsq,\ 32\Dsq(\Rsq+9)+6\\
+    7&D,\ R&2D_0,\ R_0+5\\
+    8&b&\text{a length that passes for }(D_0,R_0)\\
+    9&T&\text{any integer }\ge T_0(b)\\
+               &h,\ \ell,\ N,\ n&2^T,\ h^{10^6},\ 2^{\ell},\ h^{\beta}\\
+    10&\text{the rule }V_{\Ac}&\text{the address count of one row format}\\
+    11&\text{the table }f&\text{an allowed table, built from the rule}\\
+    12&\text{passing lists, rounds}&\text{at the multiples of }b\\
+    13&\text{the set }\Ac_f,\ \text{the input }x&\text{built from }f\text{ and the passing lists};\quad x=\one_{\Ac_f}
   \end{array}
 \end{equation}
-The list of step~8 is \eqref{eq:list}; the local table of step~9 and
-the input of step~12 are those of Lemma~\ref{zo18-lem:host}, and
-the counts of step~11 are those of Proposition~\ref{zo14-prop:two}.
-Steps~2 and~3 are \eqref{zo10-eq:constants}; the integers of
-step~4 and \(\Dsq\) are those of Chapters~\ref{zo2-chap}
-and~\ref{zo3-chap}, and \(\Rsq\) is that of Chapter~\ref{zo4-chap}.
-The integers
-\(G,A_0,c,c_1\) are used only from step~7 on: in \(\Lambda\), in the
-threshold \(T_0(\sigma,a_0)\), and in the sizes of cables, rows and
-descriptions in Chapters~\ref{zo14-chap}--\ref{zo18-chap}.  The
-threshold \(T_0(\sigma,a_0)\) is defined in
-Section~\ref{sec:thresholds}.
+Steps~2 and~3 are the constants of Lemma~\ref{zo10-lem:compression}
+(display~\eqref{zo10-eq:shrinkparams}), with \(M\) that of
+Chapter~\ref{zo6-chap}; the integers of step~4 and \(\Dsq\) are those
+of Chapter~\ref{zo3-chap}, and \(\rsq,\Rsq\) those of
+Lemma~\ref{zo6-lem:replacement}.  The rule of step~10 is the address
+count of the row format of Proposition~\ref{zo14-prop:addresses}; it
+depends on \(T\), on \(b\) and on the integers of step~1 only.  The
+table of step~11 is that of Lemma~\ref{zo18-lem:host} for this row
+format.  The passing lists of
+step~12 are those of Proposition~\ref{zo1-prop:multiples} at the
+multiples of \(b\), and the rounds and rows are those of the proof of
+Proposition~\ref{zo14-prop:addresses} for this \(f\), which gives the
+set \(\Ac_f\) of step~13.  The threshold
+\(T_0(b)\) is the subject of Section~\ref{sec:thresholds}.
 
 \begin{problem}\label{pr:j}
-  Show that \(j(12a_*)=m+8\), so that
-  \(K=(96a_*+1)\cdot33^{128(m+8)}\).
+  Show that \(j(12a)=\mu+8\), so that
+  \(K=(96a+1)\cdot33^{128(\mu+8)}\).
 \end{problem}
 
 The next two problems estimate \(K\), \(\Dsq\) and \(\Rsq\).
 
 \begin{problem}\label{pr:K}
-  Show that \(\log_2K=\log_2(96a_*+1)+128(m+8)\log_2 33\), and
-  deduce that \(646m<\log_2K<647m\) for \(m=10^{1400}\).
+  Show that \(\log_2K=\log_2(96a+1)+128(\mu+8)\log_233\), and deduce
+  that \(646\mu<\log_2K<647\mu\).
 \end{problem}
 
-By Problem~\ref{pr:D} below, every length \(n=\Dsq\sigma a\) to
-which the theorem applies is greater than \(2^{10^{1403}}\).  The
-two applications of Theorem~\ref{zo1-thm:obstruction} described in
-Section~\ref{zo1-sec:uses} use only that \(D\) and \(R\) are
-integers chosen before the stride.
-
 \begin{problem}\label{pr:D}
-  Show that \(\Dsq=512K^3+2\) and that
-  \(\Rsq>H_*>q_*^{2K}>2^K\).  Deduce that
+  Show that \(\Dsq=512K^3+2\) and that \(\Rsq>Q_0^K>2^K\).  Deduce that
   \(\log_2\Dsq>10^{1403}\) and \(\log_2\log_2\Rsq>10^{1402}\).
 \end{problem}
 
 \begin{problem}\label{pr:independent}
-  The Compression lemma (Lemma~\ref{zo10-lem:compression}) has
-  parameters \(m,t,z,\sigma\); it assumes \(\St_{D,R}\) at certain
-  lengths, where \(D\) and \(R\) are computed from \(m\) by steps~2--5
-  of \eqref{eq:order}.  Proposition~\ref{zo14-prop:two} applies it
-  twice, with \((t,z)=(100,A_0+10^{10})\) and with
-  \((t,z)=(10000,A_0-G/2)\), and the same \(m\) and \(\sigma\).  Check
-  in \eqref{eq:order} that the two applications assume \(\St_{D,R}\)
-  with the same pair \((D,R)=(\Dsq,\Rsq)\), and that this pair does
-  not depend on \(G\), \(A_0\), \(c\), \(c_1\), \(\sigma\), \(a_0\)
-  or \(T\).
+  Lemma~\ref{zo10-lem:compression} assumes that every positive multiple
+  of \(b\) passes for \((\Dsq,\Rsq)\), with \(\Dsq,\Rsq\) computed from
+  \(a\) by steps~2--5 of \eqref{eq:order}, and
+  Proposition~\ref{zo14-prop:addresses} applies it in each of \(T\)
+  rounds with \(a=2^{\mu+1}\).  Check in \eqref{eq:order} that every
+  round assumes passing for the same pair \((\Dsq,\Rsq)\), and that
+  \(\Dsq\), \(\Rsq\), \(D_0\), \(R_0\), \(D\) and \(R\) depend on
+  \(\mu\) only, not on \(\beta\), \(\delta\), \(b\) or \(T\).
 \end{problem}
 
-\section{The list}\label{sec:list}
+\section{The constants}\label{sec:list}
 
-This section names the lengths at which \(\St_{\Dsq,\Rsq}\) is
-assumed and states the theorem in the form in which it is proved.
-For integers \(\sigma,T\ge1\), with \(h=2^T\), put
-\begin{equation}\label{eq:list}
-  % Z:eq:gap-list gap-diagonal.tex:194 (printed (32))
-  a_{t,i}:=\Bigl\lfloor\frac{2\cdot4096^i\,h^{t+1}}{F_0\Dsq\sigma}
-  \Bigr\rfloor,
-  \qquad t\in\{100,10000\},\quad 0\le i<T.
-\end{equation}
-This is the list of \cite[\S4.6, (32)]{Z}. % Z:eq:gap-list gap-diagonal.tex:194
+This section states part~(a) of Theorem~\ref{zo1-thm:obstruction}
+with its constants.
 
 \begin{theorem}\label{thm:list}
-  % Z:th:side-obstruction four-gap.tex:101 (printed Theorem 11); proof at gap-diagonal.tex:172--234
-  Let \(\Dsq,\Rsq\) be the integers of \eqref{eq:order}.  For all
-  integers \(\sigma,a_0\ge1\) there is an integer \(T_0(\sigma,a_0)\)
-  such that for every integer \(T\ge T_0(\sigma,a_0)\) the \(2T\)
-  integers \(a_{t,i}\) of \eqref{eq:list} are distinct and at least
-  \(a_0\), and the assertion
-  \(\St_{\Dsq,\Rsq}(\Dsq\sigma a_{t,i})\) is false for at least one
-  of them.
+  % Z:th:side-obstruction four-gap.tex:115 (printed Theorem 21); eq:gap-list gap-diagonal.tex:144 (printed (166)); proof gap-diagonal.tex:133--170
+  Let \(a:=2^{\mu+1}\) and \(K:=\Kf(12a)\); let \(Q_0,B,C,J\) be as in
+  \eqref{zo10-eq:shrinkparams}, let \(N_0,F_0,\gamma,d_0,\Dsq\) be as in
+  Chapter~\ref{zo3-chap}, and put
+  \(\rsq:=2F_0(2J+2N_0+K+d_0+1)\), \(\Rsq:=2\rsq+8\),
+  \[
+    D_0:=4\Dsq,\qquad R_0:=32\Dsq(\Rsq+9)+6.
+  \]
+  Then no length \(n'\ge1\) passes for \((D_0,R_0)\).
 \end{theorem}
 
-Theorem~\ref{thm:list} is \cite[\S4.1, Theorem~11]{Z} % Z:th:side-obstruction four-gap.tex:101
-with the list
-made explicit; Section~\ref{sec:proof} proves it and deduces
-Theorem~\ref{zo1-thm:obstruction}.
-
-Recall where the list comes from.  For an integer \(w\), called a
-\emph{width}, write \(a(w):=\lfloor w/(F_0\Dsq\sigma)\rfloor\) and
-\(k(w):=\Dsq\sigma\,a(w)\), as in \eqref{zo3-eq:blocks}, where
-\(k(w)\) is written \(k\).  The Replacement lemma
-(Lemma~\ref{zo6-lem:replacement}), applied to networks of width
-\(w\), assumes \(\St_{\Dsq,\Rsq}(k(w))\), at this one length.  The
-Compression lemma with parameters \(t,z,\sigma\)
-(Lemma~\ref{zo10-lem:compression}) has \(T\) rounds, numbered
-\(0\le i<T\), and in round \(i\) it applies the Replacement lemma at
-the width
-\begin{equation}\label{eq:width}
-  W_{t,i}:=2\cdot4096^i\,h^{t+1},
-\end{equation}
-which Chapter~\ref{zo10-chap} writes \(W_i\).  Thus
-\(a_{t,i}=a(W_{t,i})\).
-
-\begin{problem}\label{pr:start}
-  Suppose that \(2h^{101}\ge(a_0+1)F_0\Dsq\sigma\).  Show that for
-  every \(w\ge2h^{101}\) we have \(a(w)\ge a_0\) and
-  \[
-    F_0\,k(w)\le w<2F_0\,k(w),
-  \]
-  so that the length \(k(w)\) is a positive multiple of \(\Dsq\sigma\)
-  between \(w/(2F_0)\) and \(w/F_0\).
-\end{problem}
-
-\begin{problem}\label{pr:lengths}
-  Suppose that \(2h^{101}\ge(a_0+1)F_0\Dsq\sigma\).  Show that the
-  \(T\) integers \(a_{t,i}\) with a given \(t\) are distinct, that
-  \(W_{10000,0}\ge4096\,W_{100,T-1}\), and deduce that the \(2T\)
-  integers \(a_{t,i}\) are distinct.
-\end{problem}
+Theorem~\ref{thm:list} is \cite[\S5.2, Theorem~21]{Z}, % Z:th:side-obstruction four-gap.tex:115
+with the constants of \cite[(166)]{Z}; % Z:eq:gap-list gap-diagonal.tex:144
+Section~\ref{sec:proof} proves it.  The pair \((D_0,R_0)\) is the
+pair \((4e,8Ae(c+2A+1)+A+2)\) of
+Corollary~\ref{zpr-cor:equal-blocks} at \(A=4\), \(e=\Dsq\),
+\(c=\Rsq\), which Proposition~\ref{zo1-prop:multiples} uses to pass
+from \(b\) to its multiples.
 
 \section{The thresholds}\label{sec:thresholds}
 
-How large must \(T\) be?  This section defines \(T_0(\sigma,a_0)\)
-and shows that, for the constants of \eqref{eq:order}, it is greater
-than \(3\cdot10^{1401}\).
+How large must \(T\) be?  The thresholds on the width \(w\) in
+Lemma~\ref{zo6-lem:replacement} depend on \(K\) and \(J\) only.  Those
+in Lemma~\ref{zo10-lem:compression} depend also on \(b\), through the
+condition \(W\ge F_0\Dsq b\) on the width \(W\) of a round, under which
+Problem~\ref{zo3-pr:block} gives a length \(k\), a positive multiple of
+\(b\) with \(F_0k\le W<2F_0k\).  So \(T\) is chosen after \(b\).  In
+the proof of Proposition~\ref{zo14-prop:addresses} the round
+\(i\in\{0,\dots,T-1\}\) has the width \(W=2w_i\) with
+\(w_i=4096^ih^{101}\) before the cables are joined and
+\(w_i=4096^ih^{10001}\) after
+\cite[\S15.4]{Z}. % Z:sec:recut gap-recut.tex:106--111
+We define \(T_0(b)\) as the least integer \(T_0\ge1\) such that every
+\(T\ge T_0\) satisfies \(2h^{101}\ge F_0\Dsq b\) and is at least the
+thresholds of Proposition~\ref{zo14-prop:addresses} and of
+Lemma~\ref{zo18-lem:host}.  The threshold of
+Lemma~\ref{zo18-lem:host} depends on no constant of steps~2--8.
 
-We define \(T_0(\sigma,a_0)\) as the least integer \(T_0\ge1\) such
-that every integer \(T\ge T_0\), with \(h=2^T\),
-satisfies the following three conditions:
-\begin{enumerate}
-\item[(T1)] \(2h^{101}\ge(a_0+1)F_0\Dsq\sigma\);
-\item[(T2)] \(T\) is at least the threshold of
-  Proposition~\ref{zo14-prop:two} for the stride \(\sigma\);
-\item[(T3)] \(T\) is at least the threshold of
-  Lemma~\ref{zo18-lem:host}.
-\end{enumerate}
-The thresholds in (T2) and (T3) are those implicit in ``for
-\(T\ggg1\)'' in the two statements.  That of (T3) depends on
-\(G,A_0,c\) only.  That of (T2) depends on \(\sigma\) and on the
-constants of steps~1--5; it is determined by the following requirements
-\cite[\S4.6, proof of Theorem~11]{Z}. % Z:sec:diagonal gap-diagonal.tex:198--221
-First, the Replacement lemma holds for networks of width
-\(w\ge w_{\min}\), where
-\begin{equation}\label{eq:wmin}
-  \begin{gathered}
-    w_{\min}:=\max\bigl(F_0\Dsq\sigma,\ \Dsq r_0(2\lambda_0+1),\
-    4M+4\bigr),\\
-    r_0:=8K,\qquad
-    \lambda_0:=\bigl\lceil\log_2\bigl(2r_0\Dsq(K+d_0)+1\bigr)\bigr\rceil
-  \end{gathered}
-\end{equation}
-(Lemma~\ref{zo6-lem:replacement}, where it is written
-\(w_{\min}(K,\sigma)\); the second term comes from
-Problem~\ref{zo5-pr:how-many} and the third from
-Problem~\ref{zo6-pr:count}), and every width \(W_{t,i}\) must be at
-least \(w_{\min}\) (Problem~\ref{zo10-pr:lengths}).  Second,
-Chapters~\ref{zo10-chap}--\ref{zo16-chap} require finitely many
-inequalities ``for \(T\ggg1\)''.  Each compares two fixed
-powers of \(h\) (as in Problem~\ref{zo15-pr:K-power}), or a fixed
-polynomial in \(T\) with a positive power of \(h\), or a fixed power
-of \(h\) with \(N\) (as in Problem~\ref{zo12-pr:exponent}); here
-``fixed'' means computed from \(\sigma\) and the constants of
-steps~1--5, as in Chapter~\ref{zo14-chap}.  Those that involve the
-round \(i\) hold for all \(0\le i<T\) at once by \(a_*^T=h^{m+1}\)
-(Problem~\ref{zo10-pr:powers}) and by the next problem.
+\begin{problem}\label{pr:start}
+  Let \(T\ge T_0(b)\).  Show that every width \(W=2w_i\) of the rounds
+  satisfies \(W\ge F_0\Dsq b\), so that Problem~\ref{zo3-pr:block}
+  applies in every round.
+\end{problem}
+
+The conditions ``for \(T\ggg1\)'' in Chapters~\ref{zo14-chap}--\ref{zo16-chap}
+compare fixed powers of \(h\), a power of \(T\) with a positive power
+of \(h\), or a power of \(h\) with \(N\); those that involve the round
+\(i\) hold for all \(0\le i<T\) at once by the next problem.
 
 \begin{problem}\label{pr:uniform}
   Show that \(4096^i<h^{12}\) and \(12^i<h^4\) for \(0\le i<T\), and
-  deduce that \(2h^{t+1}\le W_{t,i}<2h^{t+13}\) for every width
-  \eqref{eq:width}.
-\end{problem}
-
-\begin{problem}\label{pr:trees}
-  Consider the three terms of \(w_{\min}\) in \eqref{eq:wmin}.
-  \begin{enumerate}
-  \item[(a)] For \(K=1\) in steps~3--5 of \eqref{eq:order} and in
-    \eqref{eq:wmin}, the three terms are \(9252\sigma\), \(217936\)
-    and \(48016\) (Example~\ref{zo5-eg:threshold} and
-    Problem~\ref{zo6-pr:toy-R}).  Show that the first term is then
-    the largest if and only if \(\sigma\ge24\).
-  \item[(b)] Show that \(\lambda_0\le27+9\log_2K\) for every
-    \(K\ge1\), and deduce that for \(K\ge128\) the first term is the
-    largest for every \(\sigma\ge1\).
-  \item[(c)] Deduce that, for the constants of \eqref{eq:order},
-    condition (T1) implies \(W_{t,i}\ge w_{\min}\) for every width
-    \eqref{eq:width}.
-  \end{enumerate}
-\end{problem}
-
-\begin{problem}\label{pr:scale}
-  Show that \(F_0\Dsq>2^{13}K^5\), and deduce from (T1) and
-  Problem~\ref{pr:K} that \(T_0(\sigma,a_0)>3\cdot10^{1401}\) for
-  all \(\sigma,a_0\ge1\).
+  deduce that \(w_i<h^{113}\) before the joining and \(w_i<h^{10013}\)
+  after it.
 \end{problem}
 
 \section{The proof}\label{sec:proof}
 
 This section proves Theorem~\ref{thm:list} and deduces
-Theorem~\ref{zo1-thm:obstruction}.  We recall the two statements
-that the proof combines, with \(J:=h^{A_0-G/2+1}\) and \(U:=h^c\).
-An \emph{input} is a function \(x\) from \(\{0,1\}^{\ell}\) to
-\(\{0,1\}\).  A local table \(f\) has a host count \(F\)
-(Definition~\ref{zo14-def:host}), a real function on the set of
-inputs.  A \emph{short format} is a row format with cap at most
-\(NJ\) and a description with bound \(U\) and lookups of
-\(h^{20000}\) bits (Section~\ref{zo18-sec:statement}); it has a count
-\(B\), a real function on the set of inputs.
+Theorem~\ref{zo1-thm:obstruction}.  We recall the four statements that
+the proof combines.  For \(\Ac\subseteq\bits^{\ell}\), an input
+\(x\in\bits^N\) and an allowed table \(f\), the host count \(F_f(x)\)
+and the address count \(V_{\Ac}(x)\) are those of
+Definitions~\ref{zo14-def:host} and~\ref{zo14-def:address-count}; for
+real \(y,y'\) and \(\epsilon\ge0\), \(y\simeq_{\epsilon} y'\) means
+\(y-y'\in2\Z+[-\epsilon,\epsilon]\).
 \begin{enumerate}
-\item[(P)] (Proposition~\ref{zo14-prop:two}.)  Let \(\sigma\ge1\) and
-  let \(T\) be at least the threshold of (T2).  Assume
-  \(\St_{\Dsq,\Rsq}(\Dsq\sigma a_{t,i})\) for all
-  \(t\in\{100,10000\}\) and \(0\le i<T\).  Then for every local table
-  \(f\) there are a row format with count \(A\) and a short format
-  with count \(B\) such that
-  \[
-    F(x)\simeq_{1/4}A(x)\quad\text{and}\quad A(x)\simeq_{1/4}B(x)
-    \qquad\text{for every input }x.
-  \]
-\item[(H)] (Lemma~\ref{zo18-lem:host}.)  Let \(T\) be at least the
-  threshold of (T3).  Then there is a local table \(f\) such that for
-  every short format, with count \(B\), there is an input \(x\) with
-  \(F(x)=1+B(x)\).
+\item[(M)] (Proposition~\ref{zo1-prop:multiples}.)  If \(b\) passes
+  for \((4\Dsq,32\Dsq(\Rsq+9)+6)\), then every positive multiple of
+  \(b\) passes for \((\Dsq,\Rsq)\).
+\item[(A)] (Proposition~\ref{zo14-prop:addresses}.)  Suppose that
+  every positive multiple of \(b\) passes for \((\Dsq,\Rsq)\).  For
+  \(T\ggg1\), in terms of \(b\), there is a rule \(V_{\Ac}\), not
+  depending on any table or input, such that for every allowed table
+  \(f\) there is a set \(\Ac_f\subseteq\bits^{\ell}\) with
+  \(F_f(x)\simeq_{1/4}V_{\Ac_f}(x)\) for every \(x\in\bits^N\).
+\item[(H)] (Lemma~\ref{zo18-lem:host}.)  For \(T\ggg1\) and a
+  row format (Definition~\ref{zo14-def:row}) there is an
+  allowed table \(f\) with \(F_f(x)=1+V_{\Ac(x)}(x)\) for every
+  \(x\in\bits^N\), where \(\Ac(x):=\{p:x_p=1\}\).
+\item[(P)] (Lemma~\ref{zo1-lem:parity}.)  If \(y\simeq_{\epsilon} y'\)
+  and \(y=1+y'\), then \(\epsilon\ge1\).
 \end{enumerate}
-In (P) the formats are constructed from \(f\) and from the terms of
-the assumed assertions, and they do not depend on \(x\).  In (H) the
-local table depends on \(T\) only.
+In (H) the table depends on \(T\) and on the rule of (A); in (A) the
+set \(\Ac_f\) depends on \(f\) and on the passing lists, but not on
+\(x\).  The rule of (A) is the address count of the row format of
+Section~\ref{zo16-sec:count}, which satisfies condition (R5) of
+Definition~\ref{zo14-def:row} by Problem~\ref{zo16-pr:slot-size}(c).
 
 \begin{problem}\label{pr:f-first}
-  In \eqref{eq:order} the local table is chosen at step~9 and the
-  count \(B\) at step~11.  Suppose that (H) were replaced by the
-  weaker statement ``for every short format, with count \(B\), there
-  are a local table \(f\) and an input \(x\) with \(F(x)=1+B(x)\)''.
-  Explain why (P) and this statement cannot be applied one after the
-  other to produce \(f\), \(B\) and \(x\) with both conclusions.
+  In \eqref{eq:order} the table \(f\) is chosen at step~11 and the set
+  \(\Ac_f\) at step~13.  Suppose that (H) were replaced by the weaker
+  statement ``for every \(\Ac\subseteq\bits^{\ell}\) there is an
+  allowed table \(f\) with \(F_f(\one_{\Ac})=1+V_{\Ac}(\one_{\Ac})\)''.
+  Explain why (A) and this statement cannot be applied one after the
+  other to produce \(f\), \(\Ac_f\) and \(x\) with both conclusions.
 \end{problem}
 
 \begin{problem}\label{pr:proof}
@@ -363,203 +279,157 @@ local table depends on \(T\) only.
 \end{problem}
 
 \begin{problem}\label{pr:deduce}
-  Deduce Theorem~\ref{zo1-thm:obstruction} from
-  Theorem~\ref{thm:list}, with \(D=\Dsq\) and \(R=\Rsq\).  Check
-  each requirement of the statement: that \(D,R\ge1\) are chosen
-  before \(\sigma\) and \(a_0\), that \(a\ge a_0\), and that the
-  length \(D\sigma a\) is a positive multiple of \(D\), as
-  Definition~\ref{zo1-def:layer} requires.
-\end{problem}
-
-The proof shows that the \(2T\) assertions do not all hold.  It does
-not determine one that fails: each assertion is used in a different
-step of the construction of \(A\) and \(B\), as the next problem
-makes precise.
-
-\begin{problem}\label{pr:which}
-  Let \(T\ge T_0(\sigma,a_0)\), and suppose that
-  \(\St_{\Dsq,\Rsq}(\Dsq\sigma a_{t,i})\) holds for every pair
-  \((t,i)\) except one pair \((t',i')\).  The proof of
-  Problem~\ref{pr:proof} then cannot apply the Replacement lemma at
-  one width.  In which of the two applications of the Compression
-  lemma is this width used, in which round, and what is the width,
-  when \((t',i')=(100,3)\) and when \((t',i')=(10000,0)\)?
-  Show that for \((t',i')=(100,3)\) neither \(A\) nor \(B\) is
-  constructed, and that for \((t',i')=(10000,0)\) the relation
-  \(F\simeq_{1/4}A\) is obtained and \(B\) is not constructed.
+  Deduce Theorem~\ref{zo1-thm:obstruction}, parts~(a) and~(b), with
+  \((D,R)=(2D_0,R_0+5)\).  Check that \(D\) and \(R\) are integers
+  \(\ge1\) chosen before any length.
 \end{problem}
 
 \section{What was used}\label{sec:used}
 
-The proof of Theorem~\ref{zo1-thm:obstruction} in this Part uses
-finite sums, binary digits of integers and comparisons of powers of
-\(2\).  It uses two facts about drawings in the plane, both cited in
-Chapter~\ref{zo7-chap}: Euler's formula for a connected graph and
-the separation of the plane by a simple closed polygon.  It also
-uses, in Chapter~\ref{zo8-chap} and without proof, a description of a
-neighborhood of a tree in a drawing
-(Proposition~\ref{zo8-prop:neighborhood}).  It uses no limit, no
-integral and no estimate for prime numbers.  Four bounds on sizes of
-circuits and descriptions are stated with their comparisons of
-exponents and cited from \cite{Z} without a count gate by gate: the
-size of the certificate of a partition (Chapter~\ref{zo9-chap}), the
-descriptions of the two counts (Chapters~\ref{zo15-chap}
-and~\ref{zo16-chap}), the size of the group panels
-(Chapter~\ref{zo15-chap}), and the sizes of
-Proposition~\ref{zo18-prop:sizes}.
+The proof of Theorem~\ref{zo1-thm:obstruction} in this Part uses finite
+sums, binary digits of integers and comparisons of powers of \(2\),
+and two lemmas on integer vectors: Lemma~\ref{zpd-lem:finite-lift} and
+Corollary~\ref{zpr-cor:equal-blocks}, proved in
+Chapters~\ref{zpd-chap} and~\ref{zpr-chap}.  It uses one fact about
+drawings in the plane, cited in Chapter~\ref{zo13-chap}: Euler's
+formula, with the face cycles as the faces.  It uses no limit, no
+integral and no estimate for prime numbers.  Three bounds are stated
+with their comparisons of exponents and cited from \cite{Z} without a
+count gate by gate or field by field: the bit length
+\(h^{200}\) of a proposed label with its neighbors
+(Chapter~\ref{zo15-chap}), % Z:sec:recut gap-recut.tex:259--271
+the size of the slot test (Proposition~\ref{zo16-prop:describe}), % Z:sec:recut gap-recut.tex:451--470
+and the gate count of the table of Lemma~\ref{zo18-lem:host}
+(Proposition~\ref{zo18-prop:sizes}). % Z:sec:diagonal gap-diagonal.tex:119--129
+The revisions in the version of \cite{Z} that we follow have not yet
+had a complete human review \cite[p.~179]{Z}. % Z:literature.tex:26--28
 
 \begin{leanremark}
   In the Lean files of the repository \cite{Z},
-  \leansrc{RH/Tensor/Diagonal/Scale.lean}{28}{\nolinkurl{peak}},
-  \leansrc{RH/Tensor/Diagonal/Scale.lean}{31}{\nolinkurl{gap}} and
-  \leansrc{RH/Tensor/Grammar/GrammarSpec.lean}{105}{\nolinkurl{cutSize}}
-  are \(A_0\), \(G\) and \(m\).  The integer
-  \leansrc{RH/Prices/Height/Inputs.lean}{47}{\nolinkurl{inputD}}
-  is \(\Dsq\): it is
-  \leansrc{RH/Tensor/Planar/PatchCrossing.lean}{60}{\nolinkurl{branchDenom}}
-  at \(N_0=4K\), with \(K\) given by
+  \leansrc{RH/Tensor/Grammar/GrammarSpec.lean}{67}{\nolinkurl{cutSize}}
+  is \(\mu\), and
   \leansrc{RH/Tensor/Separation/SeparatorConstruction.lean}{112}{\nolinkurl{cutCap}}
-  at \(12a_*\).  The integer
-  \leansrc{RH/Prices/Height/Inputs.lean}{48}{\nolinkurl{inputR}} is
-  \(\Rsq\): it is
-  \leansrc{RH/Tensor/Planar/PatchFinish.lean}{225}{\nolinkurl{Patch.required}}
-  at \(K\) and at the integer
-  \leansrc{RH/Tensor/Grammar/GrammarExpand.lean}{79}{\nolinkurl{H}}
-  of
-  \leansrc{RH/Tensor/Grammar/GrammarStep.lean}{679}{\nolinkurl{window}},
-  which is \(H_*\).  The integers
-  \leansrc{RH/Tensor/Grammar/GrammarStep.lean}{722}{\nolinkurl{wireBlocks}}
-  are the \(a_{t,i}\) of \eqref{eq:list},
-  \leansrc{RH/Tensor/Grammar/GrammarStep.lean}{725}{\nolinkurl{trialScale}}
-  is one value of \(T\), computed from \(m\), \(\sigma\) and \(a_0\),
+  is \(\Kf\), with
+  \leansrc{RH/Tensor/Separation/SeparatorConstruction.lean}{110}{\nolinkurl{roundsBits}}
+  in the role of \(j\).  The integer
+  \leansrc{RH/Prices/Height/Inputs.lean}{13}{\nolinkurl{baseD}} is
+  \(\Dsq\): it is
+  \leansrc{RH/Tensor/Planar/PatchCrossing.lean}{59}{\nolinkurl{branchDenom}}
+  at \(N_0=4K\), which is \(2\cdot4N_0^3+2\), with
+  \(K=\Kf(12\cdot2^{\mu+1})\).  The integer
+  \leansrc{RH/Prices/Height/Inputs.lean}{14}{\nolinkurl{baseR}},
+  defined by
+  \leansrc{RH/Tensor/Grammar/GrammarStep.lean}{375}{\nolinkurl{needed}},
+  has the role of \(\rsq\).  The theorem
+  \leansrc{RH/Prices/Height/Inputs.lean}{23}{\nolinkurl{inputNoLength}}
+  states that no length \(n'\ge1\) passes for the pair
+  \((4\cdot\Dsq,\,R')\) with
+  \(R'=\operatorname{rate}(\Dsq,\rsq)+\operatorname{rate}(\Dsq,\rsq)+8\), in the
+  form of Problem~\ref{zo1-pr:forms}
+  (\leansrc{RH/Tensor/Repeat/Multiples.lean}{15}{\nolinkurl{Side.Passes}}),
   and
-  \leansrc{RH/Prices/Height/Inputs.lean}{27}{\nolinkurl{trialBlocks}}
-  is the list at that scale.  The statements
-  \leansrc{RH/Tensor/Diagonal/Final.lean}{22}{\nolinkurl{HostCut}}
+  \leansrc{RH/Tensor/Repeat/Multiples.lean}{84}{\nolinkurl{height_eq}}
+  writes \(R'\) as \(32\cdot\Dsq\cdot(2\,\rsq+8+9)+6\);
+  this is Theorem~\ref{thm:list} with \(\Rsq=2\,\rsq+8\).
+  \leansrc{RH/Tensor/Repeat/Multiples.lean}{20}{\nolinkurl{Side.multiple}}
+  is (M).  The Lean proof of
+  \leansrc{RH/Prices/Height/Inputs.lean}{23}{\nolinkurl{inputNoLength}}
+  does not follow Section~\ref{sec:proof}: through
+  \leansrc{RH/Tensor/Repeat/Multiples.lean}{91}{\nolinkurl{Side.never}}
+  it derives the theorem from
+  \leansrc{RH/Tensor/Regroup/Failure.lean}{155}{\nolinkurl{Grammar.Mark.failures}},
+  a statement about strides and starts
+  (\leansrc{RH/Tensor/Comparison/Square.lean}{100}{\nolinkurl{Square.Failures}}).
+  The host of (H) is
+  \leansrc{RH/Tensor/Simulation/RingCount.lean}{148}{\nolinkurl{RingHost.assemble_gates}},
   and
-  \leansrc{RH/Tensor/Diagonal/Final.lean}{27}{\nolinkurl{PacketCut}}
-  are the conclusions of the two applications of the Compression
-  lemma,
-  \leansrc{RH/Tensor/Diagonal/Final.lean}{32}{\nolinkurl{TwoCuts}}
-  asserts both at one scale, and
-  \leansrc{RH/Tensor/Grammar/GrammarStep.lean}{729}{\nolinkurl{Patch.Ready.twoCuts}}
-  derives it from the assertions \(\St\) at the lengths of the list
-  that are at least the start.  With
-  \leansrc{RH/Tensor/Diagonal/Final.lean}{35}{\nolinkurl{CompressionImpliesPhaseA}}
-  for the relation \(F\simeq_{1/4}A\), the theorems
-  \leansrc{RH/Tensor/Diagonal/Final.lean}{40}{\nolinkurl{NoCrossing.at_scale}}
-  and
-  \leansrc{RH/Tensor/Diagonal/Final.lean}{50}{\nolinkurl{NoCrossing.of_two_cuts}}
-  are the argument of Problem~\ref{pr:proof}, in the same order:
-  the host, then \(A\), then \(B\), then \(x\).  The private theorem
-  \leansrc{RH/Prices/Height/Inputs.lean}{32}{\nolinkurl{noCrossing}}
-  combines them into the statement of Theorem~\ref{thm:list} at the
-  one scale
-  \leansrc{RH/Tensor/Grammar/GrammarStep.lean}{725}{\nolinkurl{trialScale}},
-  not at every \(T\) beyond a
-  threshold.
+  \leansrc{RH/Tensor/Diagonal/Near.lean}{100}{\nolinkurl{Near.diag}}
+  is (P).
 \end{leanremark}
 
 \section{Looking back}\label{sec:back}
 
-Recall Theorem~\ref{thm:list}, the order of the choices
-\eqref{eq:order} and the list \eqref{eq:list}.
-Attempt these problems without consulting the chapter.
+Recall Theorem~\ref{thm:list} and the order of the choices
+\eqref{eq:order}.  Attempt these problems without consulting the
+chapter.
 
 \begin{problem}\label{pr:back-six-items}
   \emph{Reconstruct.}  Outline the proof of
   Theorem~\ref{zo1-thm:obstruction} along the six steps of
   Section~\ref{zo1-sec:plan}: for each step say in one sentence what
   the statement proved there supplies to the next step, and at which
-  step the assertions \(\St_{D,R}\) are used.  You may look up the
-  definitions of a network, a panel, a record and a row format.
+  steps the passing lists are used.  You may look up the definitions
+  of a network, a panel, a record and a row format.
 \end{problem}
 
 \begin{problem}\label{pr:back-exact}
-  \emph{Why this way?}  The Replacement lemma is an equality, and
-  the Compression lemma is only a relation \(\simeq_{\epsilon}\).
-  If the replacement of one part had an error of absolute value
-  \(2^{-m'}\), by what could the other parts of a product multiply
-  it?  Why does no such multiplication follow the two compressions?
+  \emph{Why this way?}  The Replacement lemma is an equality, and the
+  Compression lemma is only a relation \(\simeq_{\epsilon}\).  If the
+  replacement of one part had an error of absolute value \(2^{-m'}\),
+  by what could the other parts of a product multiply it?  Why does no
+  such multiplication follow the \(T\) rounds of the Compression
+  lemma?
 \end{problem}
 
 \begin{problem}\label{pr:back-rows}
-  \emph{Why this way?}  Order the three numbers
-  \(h^{A_0+10^{10}+1}\), \(h^{A_0}\) and \(h^{A_0-G/2+1}\), and say
-  what each counts at one site of the cube.  Which inequality between
-  two of them does Lemma~\ref{zo18-lem:host} need, and why does the
-  count \(A\) not satisfy it?
+  \emph{Why this way?}  Order the three numbers \(P_*:=Nn/h^{\delta}\),
+  \(P_T:=Nn/h^{\delta/2}\) and \(Nh^{10^{10}+2}n\), and say what each
+  bounds in the proof of Proposition~\ref{zo14-prop:addresses}.  Which
+  inequality between two of them makes the descriptions of the
+  exterior data negligible?
 \end{problem}
 
 \section*{Hints}
 
 \subsection*{\S\ref{sec:order}}
 \begin{description}
-\item[\ref{pr:j}] Write \(8\cdot12a_*=3\cdot2^{m+6}\).
-\item[\ref{pr:K}] Use \(5.04<\log_2 33<5.045\) and
-  \(m+7<\log_2(96a_*+1)<m+8\); the terms that do not contain \(m\)
-  are small compared with \(m\).
+\item[\ref{pr:j}] Write \(8\cdot12a=3\cdot2^{\mu+6}\).
+\item[\ref{pr:K}] Use \(5.04<\log_233<5.045\) and
+  \(\mu+7<\log_2(96a+1)<\mu+8\); the terms that do not contain \(\mu\)
+  are small compared with \(\mu\).
 \item[\ref{pr:D}] Substitute steps~4 and~5.  For \(\Rsq\) keep only
-  the term \(2H_*\), and in \(H_*=2B_*L_*\) use \(L_*\ge B_*\ge
-  q_*^K\).  Then apply Problem~\ref{pr:K} to \(3\log_2K\) and to
+  the term \(8F_0J\) of \(2\rsq\), and use \(J>B>Q_0^K\) and
+  \(Q_0>2\).  Then apply Problem~\ref{pr:K} to \(3\log_2K\) and to
   \(\log_2K\).
 \item[\ref{pr:independent}] Follow the dependence of each of
-  steps~2--5 back to step~1.
-\end{description}
-
-\subsection*{\S\ref{sec:list}}
-\begin{description}
-\item[\ref{pr:start}] From \(a(w)\ge1\) get
-  \(a(w)+1\le2a(w)\), and use
-  \(a(w)\le w/(F_0\Dsq\sigma)<a(w)+1\).
-\item[\ref{pr:lengths}] Use \(4096^{T-1}<h^{12}\), and show that
-  \(a(4096w)\ge4096\,a(w)>a(w)\) when \(a(w)\ge1\).
+  steps~2--7 back to step~1.
 \end{description}
 
 \subsection*{\S\ref{sec:thresholds}}
 \begin{description}
-\item[\ref{pr:uniform}] Write \(4096=2^{12}\) and \(12<2^4\), and
-  recall \(h=2^T\).
-\item[\ref{pr:trees}] For (b), bound \(2r_0\Dsq(K+d_0)+1\) by
-  \(2^{26}K^9\) using \(\Dsq\le514K^3\) and \(K+d_0\le4610K^5\),
-  then compare \(8K(2\lambda_0+1)\) with \(F_0\ge16K^2\) and
-  \(4M+4=48000K+16\) with \(F_0\Dsq\).  For (c), (T1) gives
-  \(2h^{101}\ge2F_0\Dsq\sigma\).
-\item[\ref{pr:scale}] Take base two logarithms in (T1) with
-  \(\sigma=a_0=1\), which is the weakest case.
+\item[\ref{pr:start}] The smallest width is \(2w_0=2h^{101}\).
+\item[\ref{pr:uniform}] Write \(4096=2^{12}\) and \(12<2^4\), and recall
+  \(h=2^T\).
 \end{description}
 
 \subsection*{\S\ref{sec:proof}}
 \begin{description}
-\item[\ref{pr:f-first}] The format produced by (P) depends on \(f\).
-\item[\ref{pr:proof}] Take \(f\) from (H), then \(A,B\) from (P) for
-  this \(f\), then \(x\) from (H) for this \(B\), and apply
-  Lemma~\ref{zo1-lem:parity} with \(\mathcal{X}\) the set of inputs.
-  Conditions (T2) and (T3) allow these steps; (T1) with
-  Problems~\ref{pr:start} and~\ref{pr:lengths} gives the first two
-  assertions of the theorem.
-\item[\ref{pr:deduce}] Take \(T:=T_0(\sigma,a_0)\) and \(a\) a member
-  of the list at which the assertion is false.
-\item[\ref{pr:which}] Round \(i\) of the Compression lemma with
-  parameter \(t\) uses the width \(W_{t,i}\).  The application with
-  \(t=100\) gives the first format, whose count is \(A\), and the
-  application with \(t=10000\) compresses group panels built from
-  that format (Chapters~\ref{zo15-chap} and~\ref{zo16-chap}).
+\item[\ref{pr:f-first}] The set produced by (A) depends on \(f\).
+\item[\ref{pr:proof}] Suppose \(b\) passes for \((D_0,R_0)\); apply (M),
+  take \(T\ge T_0(b)\), then the rule of (A), then \(f\) from (H), then
+  \(\Ac_f\) from (A) for this \(f\), and compare at
+  \(x:=\one_{\Ac_f}\), where \(\Ac(x)=\Ac_f\).  Apply (P) with
+  \(\epsilon=1/4\).
+\item[\ref{pr:deduce}] Theorem~\ref{thm:list} is part~(a) for
+  \((D_0,R_0)\).
 \end{description}
 
 \subsection*{\S\ref{sec:back}}
 \begin{description}
-\item[\ref{pr:back-six-items}] Go from networks to cuts, to products
-  of parts, to the two counts, to the stored description, to parity.
+\item[\ref{pr:back-six-items}] Go from one passing length to all its
+  multiples, to exact sums over trees, to partitions, to rounds of
+  compression, to permitted addresses, to the diagonal input and
+  parity.
 \item[\ref{pr:back-exact}] Think of a factor \(2^{m'}\) from another
-  part, then of what is done with \(F\), \(A\) and \(B\) after the
-  compressions.
-\item[\ref{pr:back-rows}] Divide the caps of the two counts by the
-  number of sites, and compare with the number of bits of a cable.
+  part, then of what is done with \(F_f(x)\) and \(V_{\Ac_f}(x)\) after
+  the rounds.
+\item[\ref{pr:back-rows}] The first bounds the reports after the
+  joining, the second the interior records after the last round, the
+  third the volume at the joining; compare \(P_*\) with \(P_T\).
 \end{description}
 
 \begin{thebibliography}{Z}
-\bibitem[Z]{Z} S. Zhuang, \emph{An elementary bound for weighted prime sums in the tensor proof of the Riemann hypothesis}, first version, 2026, \url{https://github.com/suquark/understanding-rh/tree/f35fdb9}, commit \texttt{f35fdb9}.  The second version, \emph{A constructive bound for weighted prime sums in the tensor proof of the Riemann hypothesis} (commit \texttt{72c2dc6}), changes the statements cited here and their numbering.
+\bibitem[Z]{Z} S.~Zhuang, \emph{A constructive bound for weighted prime sums in the tensor proof of the Riemann hypothesis}, version~2, 2026, \url{https://github.com/suquark/understanding-rh/tree/72c2dc6}, commit \texttt{72c2dc6}.
 \end{thebibliography}
 
 \end{document}

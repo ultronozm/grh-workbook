@@ -1,0 +1,737 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+% Adapted into exercises from Siyuan Zhuang, A constructive bound for
+% weighted prime sums in the tensor proof of the Riemann hypothesis,
+% version 2 (https://github.com/suquark/understanding-rh/tree/72c2dc6),
+% under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+%
+% Pinpoints in [Z] are those of commit 72c2dc6 (printed numbers of the
+% 179-page PDF).  Each citation carries a comment "Z:LABEL FILE:LINE"
+% with the TeX label and the line in paper/source/FILE at that commit.
+\externaldocument[zp1-]{20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook}
+\externaldocument[zpd-]{20270120T103000--integer-division-in-several-coordinates__workbook}
+\externaldocument[zp2-]{20270120T110000--prices-from-a-failed-comparison__workbook}
+\externaldocument[zp3-]{20270120T120000--three-pairings-of-four-sites__workbook}
+\externaldocument[zo1-]{20270121T010000--theorem-o-no-short-signed-approximation-of-the-diagonal__workbook}
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270120T106000\endcsname
+  \chapnumber{20270120T106000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/suquark/understanding-rh/blob/72c2dc6/#1\#L#2}{#3}}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cmp}{\sqsubseteq}
+\setlength{\emergencystretch}{2em}
+
+\title{From one passing length to all large lengths}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+From Chapter~\ref{zp1-chap}: tensors on a nonempty finite set \(S\) of
+sites over \(\Q\) or a finite field, their formats, products and
+groupings; local maps (Definition~\ref{zp1-def:restriction}) and
+binary images (Definition~\ref{zp1-def:binary}); supply lists
+(Definition~\ref{zp1-def:supply}); forms, their heights and the test
+of length \(N\) at precision \((c,e)\)
+(Definition~\ref{zp1-def:test}); the comparison \(\cmp\)
+(Definition~\ref{zp1-def:comparison}); and
+Problems~\ref{zp1-pr:trivial}, \ref{zp1-pr:profiles}
+and~\ref{zp1-pr:sum}.  From Chapter~\ref{zpd-chap}:
+Example~\ref{zpd-eg:lift} and Corollary~\ref{zpd-cor:telescope},
+whose statement is recalled in Section~\ref{sec:repeat}.  For
+\(v\in\R^d\) write \(\lVert v\rVert_1:=\sum_j\lvert v_j\rvert\) and
+\(\lVert v\rVert_{\infty}:=\max_j\lvert v_j\rvert\), and for
+\(f\in\Z^d\) write \(f\cdot v:=\sum_jf_jv_j\).  Write
+\(\delta_1,\dots,\delta_d\) for the coordinate vectors of \(\Z^d\).
+
+This chapter continues the excerpt of Chapter~\ref{zp1-chap}.  Let
+\(x\) be a tensor and \(U,V\) supply lists with \(x\cmp U\) and
+\(U\cmp V\).  By Definition~\ref{zp1-def:comparison}, at each
+precision some length has a passing test for \(x\) against \(U\), and
+for each member of \(U\) some length has a passing test against
+\(V\).  A proof of \(x\cmp V\) needs such tests for \(x\) and for
+products of members of \(U\) at one common length.  The products of
+the members of a passing test need not form a passing test for the
+product of the targets: a form on a product of two blocks can be the
+product of a coordinate form on one block and a form on the other
+whose coefficients are as large as the bound for the two blocks
+together (Section~\ref{sec:repeat-fails}).  This chapter proves that
+passing tests for the blocks give a passing test for their product if
+the list also contains the products in which coordinate vectors
+replace the columns of a few blocks (Lemma~\ref{lem:repeat},
+\cite[\S4.1, Lemma~11]{Z}).
+% Z:lem:repeat comparisons.tex:131
+It deduces tests at all large lengths for products of finitely many
+supplied tensors (Lemma~\ref{lem:all-lengths}), and from them that
+\(\cmp\) is transitive and compatible with products, groupings and
+unions (Theorem~\ref{thm:closure}).
+Chapters~\ref{zp2-chap} and~\ref{zp3-chap} use
+Theorem~\ref{thm:closure}, and Chapter~\ref{zo1-chap} uses
+Corollary~\ref{cor:equal-blocks}.
+
+\section{Two copies of a passing list}\label{sec:repeat-fails}
+
+This section gives a list that passes for a vector \(X\) and whose
+square fails for two copies of \(X\), and shows that the failure
+disappears when products with coordinate vectors are added to the
+list.
+
+Let \(X,Y_1,\dots,Y_m\in\Z^d\) and let \(b\ge0\) be an integer.  The
+list \(Y_1,\dots,Y_m\) \emph{passes for \(X\) at height \(b\)} if every
+\(f\in\Z^d\) with \(\lVert f\rVert_{\infty}\le2^b\) and
+\(f\cdot Y_i=0\) for all \(i\) satisfies \(f\cdot X=0\).
+
+For \(u\in\Q^{d}\) and \(v\in\Q^{d'}\) write \(u\otimes v\) for the
+vector with entries \((u\otimes v)(i,j):=u_iv_j\), indexed by the
+pairs \((i,j)\) with \(1\le i\le d\) and \(1\le j\le d'\).  An
+\emph{integer form} on such vectors is a function
+\(f(W):=\sum_{i,j}f_{ij}W(i,j)\) with \(f_{ij}\in\Z\); write
+\(\lVert f\rVert_{\infty}:=\max\lvert f_{ij}\rvert\).  The definition
+of passing applies with \(f(W)\) in place of \(f\cdot X\).
+
+\begin{example}\label{eg:two-copies}
+  % Z:ex:test-height comparisons.tex:112 (there with X=(1,0), value 4)
+  Let \(X:=(1,1)\) and \(Y:=(1,4)\) in \(\Z^2\), as in
+  Example~\ref{zpd-eg:lift}.  Every \(f\in\Z^2\) with \(f\cdot Y=0\)
+  has \(f_1=-4f_2\), so \(\lVert f\rVert_{\infty}\le2\) forces \(f=0\):
+  the list \(\{Y\}\) passes for \(X\) at height \(1\), although \(X\)
+  is not a rational multiple of \(Y\).  Write \((4,-1)\otimes(1,0)\)
+  for the integer form on \(\Z^2\otimes\Z^2\) with \(f_{11}=4\),
+  \(f_{21}=-1\) and \(f_{12}=f_{22}=0\); its value at \(u\otimes v\) is
+  \((4u_1-u_2)v_1\).
+\end{example}
+
+\begin{problem}\label{pr:two-copies}
+  Let \(X,Y\) be as in Example~\ref{eg:two-copies}.
+  \begin{enumerate}
+  \item[(a)] Show that the form \((4,-1)\otimes(1,0)\) vanishes at
+    \(Y\otimes Y\) and takes the value \(3\) at \(X\otimes X\).  Thus
+    the list \(\{Y\otimes Y\}\) does not pass for \(X\otimes X\) at
+    height \(2\).
+  \item[(b)] Show that the integer forms vanishing at
+    \(Y\otimes Y\), \(Y\otimes\delta_1\), \(Y\otimes\delta_2\),
+    \(\delta_1\otimes Y\) and \(\delta_2\otimes Y\) are the integer
+    multiples of the form with
+    \((f_{11},f_{12},f_{21},f_{22})=(16,-4,-4,1)\), whose value at
+    \(X\otimes X\) is \(9\).  Deduce that this list of five vectors
+    passes for \(X\otimes X\) at height \(3\) and not at height \(4\).
+  \end{enumerate}
+\end{problem}
+
+\section{Repeating a test}\label{sec:repeat}
+
+This section proves Lemma~\ref{lem:repeat}: from a list that passes
+for each of several blocks it obtains a list that passes for their
+product, at a smaller height per unit of length.
+
+Fix integers \(A,c,e\ge1\) and put
+\begin{equation}\label{eq:constants}
+  r:=8Ae,\qquad c':=r(c+2A+1)+A+2 .
+\end{equation}
+Fix an integer \(k\ge1\).  For each \(\beta\in\{1,\dots,k\}\), the
+\emph{block} \(\beta\) consists of integers \(L_{\beta}\ge1\), its
+\emph{length}, and \(d_{\beta},m_{\beta}\ge1\), and of vectors
+\(X_{\beta}\), its \emph{target}, and
+\(Y_{\beta,1},\dots,Y_{\beta,m_{\beta}}\), its \emph{columns}, in
+\(\Z^{d_{\beta}}\), such that
+\begin{equation}\label{eq:block-test}
+  \begin{gathered}
+    d_{\beta}\le2^{AL_{\beta}},\qquad
+    \lVert Y_{\beta,i}\rVert_{\infty}\le2^{AL_{\beta}}\quad(1\le i\le m_{\beta}),\\
+    \text{the columns pass for \(X_{\beta}\) at height \(c'L_{\beta}\).}
+  \end{gathered}
+\end{equation}
+Put
+\[
+  N:=\sum_{\beta=1}^kL_{\beta},\qquad M:=\prod_{\beta=1}^km_{\beta}.
+\]
+For \(W_{\beta}\in\Q^{d_{\beta}}\) the \emph{product}
+\(W_1\otimes\dots\otimes W_k\) is the vector with entries
+\(\prod_{\beta}W_{\beta}(t_{\beta})\), indexed by the tuples
+\(t=(t_1,\dots,t_k)\) with \(1\le t_{\beta}\le d_{\beta}\).  Integer
+forms \(f(W)=\sum_tf_tW(t)\) on such vectors, their norm
+\(\lVert f\rVert_{\infty}\) and passing at a height are defined as in
+Section~\ref{sec:repeat-fails}.  The value of a form at a product is
+linear in each factor.
+
+\begin{problem}\label{pr:zero-columns}
+  Let \(\beta\) be a block.
+  \begin{enumerate}
+  \item[(a)] Show that if \(X_{\beta}\ne0\), then some column of the
+    block is nonzero.
+  \item[(b)] Show that if exactly one column \(Y\) of the block is
+    nonzero, then \(X_{\beta}\) is a rational multiple of \(Y\).
+  \end{enumerate}
+\end{problem}
+
+If some target \(X_{\beta}\) is zero, then
+\(X_1\otimes\dots\otimes X_k=0\) and the empty list passes for it at
+every height.  Assume from now on that every target is nonzero, and
+discard the zero columns of each block.  This does not change
+\eqref{eq:block-test} and does not increase \(M\), and every block
+keeps a column by Problem~\ref{pr:zero-columns}(a).  A block
+\(\beta\) is \emph{simple} if \(m_{\beta}=1\); then
+\(X_{\beta}=\lambda_{\beta}Y_{\beta,1}\) for some
+\(\lambda_{\beta}\in\Q\), by Problem~\ref{pr:zero-columns}(b).
+
+A \emph{marked product} is a product \(W_1\otimes\dots\otimes W_k\)
+given with a set \(B\) of blocks that are not simple, the
+\emph{marked} blocks, such that
+\[
+  \sum_{\beta\in B}L_{\beta}\le\frac{N}{r},
+\]
+\(W_{\beta}\) is a coordinate vector of \(\Z^{d_{\beta}}\) for
+\(\beta\in B\), and \(W_{\beta}\) is a column of block \(\beta\) for
+\(\beta\notin B\).
+
+\begin{problem}\label{pr:marked-count}
+  Show that there are at most \(M^22^{N/(8e)}\) marked products.
+\end{problem}
+
+Corollary~\ref{zpd-cor:telescope} states the following.  Let
+\(d,m,\sigma\ge1\) and \(h\ge2\) be integers, and let
+\(X,Y_1,\dots,Y_m\in\Z^d\) have \(\lVert X\rVert_1\le\sigma\) and
+\(\lVert Y_i\rVert_1\le\sigma\) for all \(i\).  Suppose that every
+\(f\in\Z^d\) with \(\lVert f\rVert_{\infty}<h\) and \(f\cdot Y_i=0\)
+for all \(i\) satisfies \(f\cdot X=0\).  Then
+\(X=U_1+\dots+U_{h\sigma}\) with \(U_a\in\Z^d\), and for each \(a\)
+there is \(V_a\in\Q^d\) such that \(V_a-U_a\) is a rational linear
+combination of \(Y_1,\dots,Y_m\) and
+\(\lVert V_a\rVert_1\le(1+2d)/h\).
+
+\begin{problem}\label{pr:repeat-telescope}
+  Let \(\beta\) be a block that is not simple.  Show that
+  Corollary~\ref{zpd-cor:telescope} applies to \(X_{\beta}\) and the
+  columns of block \(\beta\) with \(h:=2^{c'L_{\beta}}\), and that
+  the vectors \(V_a\) it gives satisfy
+  \[
+    \lVert V_a\rVert_1\le2^{-r(c+2A+1)L_{\beta}} .
+  \]
+\end{problem}
+
+For each block \(\beta\) that is not simple, fix vectors
+\(U_{\beta,a}\in\Z^{d_{\beta}}\) and \(V_{\beta,a}\in\Q^{d_{\beta}}\),
+\(1\le a\le P_{\beta}\), as in Problem~\ref{pr:repeat-telescope}.
+Thus \(P_{\beta}\) is the number of vectors given by
+Corollary~\ref{zpd-cor:telescope}, the \(U_{\beta,a}\) have sum
+\(X_{\beta}\), each
+\(V_{\beta,a}-U_{\beta,a}\) is a rational linear combination of the
+columns of block \(\beta\), and
+\(\lVert V_{\beta,a}\rVert_1\le2^{-r(c+2A+1)L_{\beta}}\).
+
+A \emph{mixed product} is a product \(W_1\otimes\dots\otimes W_k\)
+given with a set \(B\) of blocks that are not simple, such that
+\(W_{\beta}\) is one of the vectors \(U_{\beta,a}\) for \(\beta\in B\)
+and a column of block \(\beta\) for \(\beta\notin B\).  Its
+\emph{weight} is \(J:=\sum_{\beta\in B}L_{\beta}\).
+
+In the next three problems \(f\) is an integer form with
+\(\lVert f\rVert_{\infty}\le2^{cN}\) that vanishes at every marked
+product and does not vanish at \(X_1\otimes\dots\otimes X_k\).  The
+problems show that no such form exists.
+
+\begin{problem}\label{pr:minimal}
+  \begin{enumerate}
+  \item[(a)] Show that \(f\) is nonzero at some mixed product.
+  \item[(b)] Let \(W\) be a mixed product of the least weight \(J\)
+    among those at which \(f\) is nonzero.  Show that \(rJ>N\).
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:replace}
+  Let \(W\), with the set \(B\), be as in
+  Problem~\ref{pr:minimal}(b), and let \(W'\) be the product obtained
+  from \(W\) by replacing the factor \(U_{\beta,a}\) by
+  \(V_{\beta,a}\) for every \(\beta\in B\).  Show that
+  \(f(W')=f(W)\).
+\end{problem}
+
+\begin{problem}\label{pr:repeat-bound}
+  With \(W'\) and \(J\) as in Problem~\ref{pr:replace}, show that
+  \[
+    \lvert f(W')\rvert\le2^{cN+2A(N-J)-r(c+2A+1)J}<1,
+  \]
+  and deduce that the marked products pass for
+  \(X_1\otimes\dots\otimes X_k\) at height \(cN\).
+\end{problem}
+
+Problems~\ref{pr:zero-columns}--\ref{pr:repeat-bound} give the
+following, which is \cite[\S4.1, Lemma~11]{Z} with the height
+\(cT\) of that lemma taken at \(T=N\).
+% Z:lem:repeat comparisons.tex:131 (proof 144--186)
+
+\begin{lemma}[Repeated tests]\label{lem:repeat}
+  Let \(A,c,e\ge1\) be integers, \(r:=8Ae\) and
+  \(c':=r(c+2A+1)+A+2\).  For \(\beta=1,\dots,k\) let
+  \(L_{\beta},d_{\beta},m_{\beta}\ge1\) be integers with
+  \(d_{\beta}\le2^{AL_{\beta}}\), and let
+  \(X_{\beta},Y_{\beta,1},\dots,Y_{\beta,m_{\beta}}\in\Z^{d_{\beta}}\)
+  with \(\lVert Y_{\beta,i}\rVert_{\infty}\le2^{AL_{\beta}}\) for all
+  \(i\).  Suppose that for each \(\beta\) every
+  \(f\in\Z^{d_{\beta}}\) with
+  \(\lVert f\rVert_{\infty}\le2^{c'L_{\beta}}\) and
+  \(f\cdot Y_{\beta,i}=0\) for all \(i\) satisfies
+  \(f\cdot X_{\beta}=0\).  Put \(N:=\sum_{\beta}L_{\beta}\) and
+  \(M:=\prod_{\beta}m_{\beta}\).  Then there is a list of at most
+  \(M^22^{N/(8e)}\) products \(W_1\otimes\dots\otimes W_k\) with the
+  following properties.
+  \begin{itemize}
+  \item Each \(W_{\beta}\) is one of the vectors \(Y_{\beta,i}\) or a
+    coordinate vector of \(\Z^{d_{\beta}}\), and in each product the
+    blocks \(\beta\) for which \(W_{\beta}\) is taken as a coordinate
+    vector have total length at most \(N/r\).
+  \item Every integer form \(f\) with
+    \(\lVert f\rVert_{\infty}\le2^{cN}\) that vanishes at every
+    member of the list vanishes at \(X_1\otimes\dots\otimes X_k\).
+  \end{itemize}
+\end{lemma}
+
+\begin{problem}\label{pr:identical-blocks}
+  Suppose that the \(k\) blocks are equal, with length \(L\), columns
+  \(Y_1,\dots,Y_m\) and \(m\le2^{L/(4e)}\).  Show that the list of
+  Lemma~\ref{lem:repeat} has at most \(2^{kL/e}\) members, and that
+  each member has at most \(\lfloor k/r\rfloor\) coordinate vectors
+  among its factors.  Show that \(c'=32e(c+9)+6\) if \(A=4\).
+\end{problem}
+
+Lemma~\ref{lem:repeat} and Problem~\ref{pr:identical-blocks} give the
+case of equal blocks, which is the last sentence of
+\cite[\S4.1, Lemma~11]{Z}.
+% Z:lem:repeat comparisons.tex:141--143
+
+\begin{corollary}[Equal blocks]\label{cor:equal-blocks}
+  Let \(A,c,e,L\ge1\) be integers, \(r:=8Ae\) and
+  \(c':=r(c+2A+1)+A+2\).  Let \(X,Y_1,\dots,Y_m\in\Z^d\) with
+  \(d\le2^{AL}\), \(\lVert Y_i\rVert_{\infty}\le2^{AL}\) for all \(i\)
+  and \(m\le2^{L/(4e)}\), and suppose that every \(f\in\Z^d\) with
+  \(\lVert f\rVert_{\infty}\le2^{c'L}\) and \(f\cdot Y_i=0\) for all
+  \(i\) satisfies \(f\cdot X=0\).  Let \(k\ge1\) be an integer.  Then
+  there is a list of at most \(2^{kL/e}\) products
+  \(W_1\otimes\dots\otimes W_k\), each \(W_j\) one of the vectors
+  \(Y_i\) or a coordinate vector of \(\Z^d\), with at most
+  \(\lfloor k/r\rfloor\) coordinate vectors among the factors of each
+  product, such that every integer form \(f\) on \((\Z^d)^{\otimes k}\)
+  with \(\lVert f\rVert_{\infty}\le2^{ckL}\) that vanishes at every
+  member of the list vanishes at \(X^{\otimes k}\).
+\end{corollary}
+
+\section{All large lengths}\label{sec:words}
+
+This section applies Lemma~\ref{lem:repeat} to a product of tensors,
+each supplied by a list, and obtains passing tests at every large
+length (Lemma~\ref{lem:all-lengths}).
+
+Let \((I_s)_{s\in S}\) be a format with \(d\) entries, that is,
+\(d=\prod_{s}\lvert I_s\rvert\).  After a numbering of its indices by
+\(1,\dots,d\), a tensor with integer entries in this format is a
+vector in \(\Z^d\), the product of two tensors is the product
+\(\otimes\) of Section~\ref{sec:repeat}, and over \(\Q\) a form of
+height at most \(b\) is an integer form \(f\) with
+\(\lVert f\rVert_{\infty}\le2^b\).  For an index \(t\) of the format
+write \(\delta_t\) for the tensor with entry \(1\) at \(t\) and \(0\)
+elsewhere.  A \emph{binary map} from a format \((J_s)\) to a format
+\((I_s)\) is a tensor product \(\bigotimes_{s\in S}g_s\) of local maps
+whose matrices have entries in \(\{0,1\}\); the binary images of a
+tensor \(z\) are the tensors \(B(z)\) with \(B\) a binary map.
+
+Lemma~\ref{lem:repeat} gives lists that contain coordinate vectors.
+The next problem shows that these are binary images, up to a scalar.
+
+\begin{problem}\label{pr:coordinates-images}
+  Let \(z\) be a nonzero tensor on \(S\) and \(t\) an index of a
+  format \((I_s)\).  Show that some nonzero scalar multiple of
+  \(\delta_t\) is a binary image of \(z\).
+\end{problem}
+
+Let \(y_1,\dots,y_n\) be nonzero tensors on \(S\) and
+\(V_1,\dots,V_n\) supply lists on \(S\) with \(y_i\cmp V_i\) for
+each \(i\), and let \(c,e\ge1\) be integers.  A \emph{word of length
+  \(N\)} is a product \(w=y_{i_1}y_{i_2}\cdots y_{i_N}\) with
+\(1\le i_{\nu}\le n\); write \(N_i\) for the number of \(\nu\) with
+\(i_{\nu}=i\).
+
+Suppose first that the field is \(\Q\).  Multiply each \(y_i\) and
+each member of each \(V_i\) by a positive integer so that all their
+entries are integers.  A passing test remains a passing test when its
+target and the members of its list are multiplied by nonzero scalars,
+and a scalar multiple of a binary image of \(z\) is a binary image of
+a scalar multiple of \(z\); so neither the hypothesis
+\(y_i\cmp V_i\) nor the conclusion of Lemma~\ref{lem:all-lengths}
+changes.
+
+Choose an integer \(A\ge1\) such that \(2^A\) is at least the number
+of entries of each \(y_i\) and at least \(\lVert v\rVert_1\) for each
+member \(v\) of each \(V_i\).  Define \(r\) and \(c'\) by
+\eqref{eq:constants}.  For each \(i\) fix a length \(L_i\ge1\) and a
+passing test \(Y_{i,1},\dots,Y_{i,m_i}\) of length \(L_i\) for \(y_i\)
+against \(V_i\) at precision \((c',4e)\).  The order of the choices
+is \(A\), then \(c'\), then the \(L_i\).
+
+Given a word \(w\) of length \(N\), write \(N_i=q_iL_i+j_i\) with
+integers \(q_i\ge0\) and \(0\le j_i<L_i\), and form the following
+blocks.
+\begin{itemize}
+\item For each \(i\), \(q_i\) \emph{full blocks}, each of length
+  \(L_i\), with target \(y_i^{L_i}\) and columns
+  \(Y_{i,1},\dots,Y_{i,m_i}\).
+\item For each \(i\) with \(j_i\ge1\), one \emph{remainder block} of
+  length \(j_i\), with target \(y_i^{j_i}\) and with columns all the
+  tensors \(\delta_t\) in the format of \(y_i^{j_i}\).
+\end{itemize}
+
+\begin{problem}\label{pr:word-blocks}
+  Show that every full block and every remainder block satisfies
+  \eqref{eq:block-test}, that the lengths of the blocks add up to
+  \(N\), and that the product of their targets is obtained from \(w\)
+  by a bijection of the index set at each site.
+\end{problem}
+
+\begin{problem}\label{pr:words}
+  Put \(\Lambda:=L_1+\dots+L_n\).
+  \begin{enumerate}
+  \item[(a)] Show that the list which Lemma~\ref{lem:repeat} gives
+    for the blocks of \(w\) has at most
+    \(2^{5N/(8e)+2A\Lambda}\) members, and hence at most \(2^{N/e}\)
+    if
+    \begin{equation}\label{eq:threshold}
+      N\ge N_0:=\Bigl\lceil\frac{16}{3}\,eA\Lambda\Bigr\rceil .
+    \end{equation}
+  \item[(b)] Show that, after the bijections of
+    Problem~\ref{pr:word-blocks}, each member of that list is a
+    nonzero scalar multiple of a binary image of a product
+    \(z_1\cdots z_N\) with \(z_{\nu}\) a member of \(V_{i_{\nu}}\).
+    Deduce Lemma~\ref{lem:all-lengths} over \(\Q\).
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:words-field}
+  Prove Lemma~\ref{lem:all-lengths} over a finite field, with \(A\)
+  such that \(2^A\) is at least the number of entries of each
+  \(y_i\), with passing tests at precision \((1,4e)\), and with
+  \(N_0\) as in \eqref{eq:threshold}.
+\end{problem}
+
+Problems~\ref{pr:coordinates-images}--\ref{pr:words-field} give the
+following.  It is the first assertion of
+\cite[\S4.1, Lemma~12]{Z} for letters of length one; the proof there
+goes by induction on the number of letters, and the proof here
+applies Lemma~\ref{lem:repeat} once to the whole word.
+% Z:lem:all-lengths comparisons.tex:188 (statement 188--200, proof 201--270)
+
+\begin{lemma}[All large lengths]\label{lem:all-lengths}
+  Let \(y_1,\dots,y_n\) be nonzero tensors on \(S\) and
+  \(V_1,\dots,V_n\) supply lists on \(S\) with \(y_i\cmp V_i\) for
+  each \(i\).  For all integers \(c,e\ge1\) there is an integer
+  \(N_0\) with the following property.  For every \(N\ge N_0\) and
+  every word \(w=y_{i_1}\cdots y_{i_N}\) there is a list of at most
+  \(2^{N/e}\) tensors in the format of \(w\), each a binary image of a
+  product \(z_1\cdots z_N\) with \(z_{\nu}\) a member of
+  \(V_{i_{\nu}}\), such that every form allowed at height
+  \(cN\) that vanishes at every member of the list vanishes at \(w\).
+\end{lemma}
+
+\section{Composition and the closure rules}\label{sec:composition}
+
+This section proves that the comparison is transitive
+(Lemma~\ref{lem:substitution}) and collects the rules by which
+comparisons are combined (Theorem~\ref{thm:closure}).
+
+The composite of two binary maps need not be a binary map, since a
+product of two matrices with entries in \(\{0,1\}\) can have larger
+entries.  The next two problems bound the number of binary maps
+needed to express a composite, and the height of a form composed
+with a binary map.
+
+\begin{problem}\label{pr:compose-count}
+  Let \(G\ge0\) be an integer.
+  \begin{enumerate}
+  \item[(a)] Let \(B\) and \(C\) be matrices with entries in
+    \(\{0,1\}\) such that \(B\) has at most \(2^G\) columns and \(BC\)
+    is defined.  Show that \(BC=\sum_{t=0}^{G}2^tE_t\) for matrices
+    \(E_t\) with entries in \(\{0,1\}\).
+  \item[(b)] Let \(B\) and \(C\) be binary maps such that \(B\circ C\)
+    is defined and each index set of the format between them has at
+    most \(2^G\) elements.  Show that \(B\circ C\) is a linear
+    combination, with integer coefficients, of at most
+    \((G+1)^{\lvert S\rvert}\) binary maps.
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:pullback}
+  Let \(B\) be a binary map into a format with at most \(2^G\)
+  entries, and let \(f\) be an integer form on that format with
+  \(\lVert f\rVert_{\infty}\le2^H\).  Show that \(f\circ B\) is an
+  integer form with \(\lVert f\circ B\rVert_{\infty}\le2^{H+G}\).
+\end{problem}
+
+Let \(x\) be a nonzero tensor on \(S\) and \(U,V\) supply lists on
+\(S\) with \(x\cmp U\) and \(U\cmp V\), and let \(c,e\ge1\) be
+integers.  Choose an integer \(g\ge1\) such that \(2^g\) is at least
+the number of entries of \(x\) and of each member of \(U\).  Apply
+Lemma~\ref{lem:all-lengths} twice: to the tensor \(x\) with the
+supply list \(U\) at precision \((c,4e)\), and to the nonzero members
+of \(U\), each with the supply list \(V\), at precision
+\((c+g,2e)\).  Let \(N_1\) be the larger of the two integers \(N_0\)
+that these applications give.  The following hold for every
+\(N\ge N_1\).
+\begin{itemize}
+\item There is a list of at most \(2^{N/(4e)}\) pairs \((B,u)\) of a product
+  \(u\) of \(N\) nonzero members of \(U\) and a binary map \(B\) into
+  the format of \(x^N\), such that every form allowed at height
+  \(cN\) that vanishes at every \(B(u)\) vanishes at \(x^N\).
+\item For each product \(u\) of \(N\) nonzero members of \(U\) there
+  is a list of at most \(2^{N/(2e)}\) pairs \((C,z)\) of a product \(z\) of
+  \(N\) members of \(V\) and a binary map \(C\) into the format of
+  \(u\), such that every form allowed at height \((c+g)N\)
+  that vanishes at every \(C(z)\) vanishes at \(u\).
+\end{itemize}
+In the first list the pairs with \(u=0\) have been omitted, which
+does not change the forms that vanish on it.
+
+\begin{problem}\label{pr:composition}
+  For \(N\ge N_1\), a pair \((B,u)\) of the first list and a pair
+  \((C,z)\) of the second list for \(u\), write \(B\circ C\) as a
+  combination of binary maps \(E\) as in
+  Problem~\ref{pr:compose-count}(b).  Show that for \(N\) large the
+  tensors \(E(z)\) so obtained form a passing test of length \(N\) for
+  \(x\) against \(V\) at precision \((c,e)\).
+\end{problem}
+
+Problems~\ref{pr:compose-count}--\ref{pr:composition} give the
+following \cite[\S4.2, Lemma~13]{Z}; for \(x=0\) the empty list
+passes.
+% Z:lem:substitution substitution.tex:3 (proof 10--33)
+
+\begin{lemma}[Composition]\label{lem:substitution}
+  Let \(x\) be a tensor on \(S\) and \(U,V\) supply lists on \(S\).
+  If \(x\cmp U\) and \(U\cmp V\), then \(x\cmp V\).
+\end{lemma}
+
+\begin{problem}\label{pr:products}
+  Let \(U,V,W\) be supply lists on \(S\) with \(U\cmp V\).
+  \begin{enumerate}
+  \item[(a)] Show that \(UW\cmp VW\).
+  \item[(b)] Show that \(\varphi(U)\cmp\varphi(V)\) for every map
+    \(\varphi\colon S\to S'\) to a nonempty finite set.
+  \end{enumerate}
+\end{problem}
+
+Problems~\ref{zp1-pr:profiles}(b), \ref{zp1-pr:sum}
+and~\ref{pr:products} and Lemma~\ref{lem:substitution} give parts
+(i)--(v) of the following rules
+\cite[\S4.2, p.~18; \S4.3, p.~19; \S4.5, p.~25]{Z}.
+% Z:sec:substitution substitution.tex:35--50; Z:par:cost-of-sum addition.tex:19--39; Z:sec:fees fees.tex:19--22
+Part (vi) holds because Definition~\ref{zp1-def:comparison} treats the
+members of the left side one at a time, and because a test against
+\(V\) is a test against every list that contains \(V\).  In (ii),
+\(\Delta\) is the common bit on \(S\) of Chapter~\ref{zp1-chap}.
+
+\begin{theorem}[Closure rules]\label{thm:closure}
+  Let \(U,U',V,V',W\) be supply lists on \(S\).
+  \begin{enumerate}
+  \item[(i)] If every member of \(U\) is a restriction of a member of
+    \(V\), then \(U\cmp V\).
+  \item[(ii)] If \(A,B\) are tensors on \(S\) in one format with
+    \(A+B\ne0\), then \(A+B\cmp\{A\Delta,B\Delta\}\).
+  \item[(iii)] If \(U\cmp V\) and \(\varphi\colon S\to S'\) is a map
+    to a nonempty finite set, then \(\varphi(U)\cmp\varphi(V)\).
+  \item[(iv)] If \(U\cmp V\) and \(V\cmp W\), then \(U\cmp W\).
+  \item[(v)] If \(U\cmp V\), then \(UW\cmp VW\).
+  \item[(vi)] If \(U\cmp W\) and \(U'\cmp W\), then
+    \(U\cup U'\cmp W\).  If \(U\cmp V\) and \(V\) is a sublist of
+    \(V'\), then \(U\cmp V'\).
+  \end{enumerate}
+\end{theorem}
+
+\begin{leanremark}
+  The Lean development accompanying \cite{Z} proves
+  Corollary~\ref{cor:equal-blocks}, with the \(k\) blocks indexed by
+  a finite type and the hypothesis \(m^{4e}\le2^L\), as
+  \leansrc{RH/Tensor/Repeat/Repeat.lean}{27}{\nolinkurl{TensorBlocks.repeat_products}};
+  the constant \(c'\) is
+  \leansrc{RH/Tensor/Repeat/Repeat.lean}{23}{\nolinkurl{large}},
+  and
+  \leansrc{RH/Tensor/Repeat/ProductCount.lean}{12}{\nolinkurl{allowed}}
+  says that a product has at most \(\lfloor k/(8Ae)\rfloor\)
+  coordinate vectors among its factors.  It does not state
+  Lemma~\ref{lem:repeat} for blocks of different lengths, and it does
+  not state Lemma~\ref{lem:all-lengths} in the form given here.  In
+  its place,
+  \leansrc{RH/Tensor/Comparison/Uniform.lean}{13}{\nolinkurl{CertifiedSpan}}
+  asserts, for every \(\eta>0\), tests of \(x^n\) at every height
+  \(H\ge0\) by at most \(2^{\eta(H+n)+C}\) products of members of one
+  finite list, with \(C\) independent of \(n\) and \(H\); the proof
+  of \cite[\S4.1, Lemma~12]{Z} establishes this form.
+  \leansrc{RH/Tensor/Comparison/Uniform.lean}{32}{\nolinkurl{CertifiedSpan.of_blocks}}
+  obtains it from tests at the large multiples of one length.
+  Composition is
+  \leansrc{RH/Tensor/Comparison/Aggregate.lean}{77}{\nolinkurl{CertifiedSpan.substitute}},
+  and
+  \leansrc{RH/Tensor/Comparison/Composition.lean}{20}{\nolinkurl{CertifiedOrder.map}},
+  \leansrc{RH/Tensor/Comparison/Composition.lean}{90}{\nolinkurl{CertifiedOrder.trans}},
+  \leansrc{RH/Tensor/Comparison/Composition.lean}{100}{\nolinkurl{CertifiedOrder.mul_right}}
+  and
+  \leansrc{RH/Tensor/Comparison/Composition.lean}{110}{\nolinkurl{CertifiedOrder.union}}
+  are parts (iii), (iv), (v) and (vi) of Theorem~\ref{thm:closure}
+  for the comparison
+  \leansrc{RH/Tensor/Comparison/Composition.lean}{15}{\nolinkurl{CertifiedOrder}},
+  whose definition includes groupings, powers and an auxiliary
+  factor.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the lemma on repeated tests (Lemma~\ref{lem:repeat}), its case
+of equal blocks (Corollary~\ref{cor:equal-blocks}), the tests at all
+large lengths (Lemma~\ref{lem:all-lengths}) and the closure rules
+(Theorem~\ref{thm:closure}).  Attempt these problems without
+consulting the chapter.
+
+\begin{problem}\label{pr:back-repeat}
+  \emph{Reconstruct.}  Outline the proof of Lemma~\ref{lem:repeat}.
+  What does the telescoped division
+  (Corollary~\ref{zpd-cor:telescope}) supply in each block, why is a
+  mixed product of least weight chosen, and which two inequalities
+  use \(r=8Ae\)?
+\end{problem}
+
+\begin{problem}\label{pr:back-marks}
+  \emph{Why this way?}  Remove the marked products with a nonempty
+  set of marked blocks from the list of Lemma~\ref{lem:repeat}, so
+  that only products of columns remain.  Which step of the proof
+  fails?  Which members of the list of
+  Problem~\ref{pr:two-copies}(b) correspond to the removed products?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:repeat-fails}}
+\begin{description}
+\item[\ref{pr:two-copies}] (b) Vanishing at \(Y\otimes\delta_j\)
+  and at \(\delta_j\otimes Y\) gives four linear equations.  Solve
+  them for \(f_{11},f_{12},f_{21}\) in terms of \(f_{22}\).
+\end{description}
+
+\subsection*{\S\ref{sec:repeat}}
+\begin{description}
+\item[\ref{pr:zero-columns}] (a) A coordinate form vanishes at the
+  zero columns.  (b) The forms \(Y(j)\delta_i-Y(i)\delta_j\) vanish
+  at \(Y\) and have coefficients at most \(2^{AL_{\beta}}\) in
+  absolute value.  Choose \(j\) with \(Y(j)\ne0\).
+\item[\ref{pr:marked-count}] In a block that is not simple, choose
+  a column or a mark; \(m+1\le m^2\) for \(m\ge2\).  The marked
+  blocks then receive at most
+  \(\prod_{\beta\in B}d_{\beta}\le2^{AN/r}\) coordinate vectors.
+\item[\ref{pr:repeat-telescope}] Take for \(\sigma\) any common
+  bound for the norms \(\lVert\cdot\rVert_1\) of \(X_{\beta}\) and
+  the columns.  Then use \(1+2d_{\beta}\le2^{AL_{\beta}+2}\) and
+  \(c'L_{\beta}\ge r(c+2A+1)L_{\beta}+AL_{\beta}+2\).
+\item[\ref{pr:minimal}] (a) Expand \(X_{\beta}=\sum_aU_{\beta,a}\) in
+  the blocks that are not simple and
+  \(X_{\beta}=\lambda_{\beta}Y_{\beta,1}\) in the simple ones.
+  (b) If \(rJ\le N\), expand each factor \(U_{\beta,a}\) of \(W\) in
+  coordinate vectors.
+\item[\ref{pr:replace}] Write \(V_{\beta,a}=U_{\beta,a}+D_{\beta}\)
+  and expand \(W'\).  A term that contains some \(D_{\beta}\) is a
+  rational combination of mixed products of weight less than \(J\).
+\item[\ref{pr:repeat-bound}] A form satisfies
+  \(\lvert f(W_1\otimes\dots\otimes W_k)\rvert\le
+  \lVert f\rVert_{\infty}\prod_{\beta}\lVert W_{\beta}\rVert_1\), and
+  a column \(Y\) of block \(\beta\) has
+  \(\lVert Y\rVert_1\le d_{\beta}\lVert Y\rVert_{\infty}\).  Use
+  \(rJ>N\).  The value \(f(W)\) is a nonzero integer.
+\item[\ref{pr:identical-blocks}] Here \(M=m^k\), and \(j\) marked
+  blocks have total length \(jL\).
+\end{description}
+
+\subsection*{\S\ref{sec:words}}
+\begin{description}
+\item[\ref{pr:coordinates-images}] Choose an index \(u\) with
+  \(z(u)\ne0\).  At each site \(s\) send the basis vector of \(u_s\)
+  to that of \(t_s\) and the other basis vectors to \(0\).
+\item[\ref{pr:word-blocks}] An entry of a binary image of \(z\) is a
+  sum of entries of \(z\) over a set of indices, and the norm
+  \(\lVert\cdot\rVert_1\) of a product is the product of the norms.
+  For a full block, passing at precision \((c',4e)\) is the last
+  condition of \eqref{eq:block-test}.  For a remainder block, a form
+  that vanishes at every \(\delta_t\) is zero.
+\item[\ref{pr:words}] (a) The full blocks of \(y_i\) contribute
+  \(m_i^{q_i}\le2^{q_iL_i/(4e)}\) to \(M\) and a remainder block at
+  most \(2^{Aj_i}\).  (b) A product of binary images is a binary
+  image of the product.  Use Problem~\ref{pr:coordinates-images}
+  with \(z\) a power of a nonzero member of \(V_i\).
+\item[\ref{pr:words-field}] Over a finite field a passing list spans
+  its target.  Take all products of columns of the blocks; products
+  of spanning lists span the product of the targets, and their
+  number is \(M\).  Then argue as in Problem~\ref{pr:words}.
+\end{description}
+
+\subsection*{\S\ref{sec:composition}}
+\begin{description}
+\item[\ref{pr:compose-count}] (a) An entry of \(BC\) counts the
+  values of the index of summation at which both factors are \(1\);
+  write it in binary.  (b) Apply (a) at each site and expand the
+  tensor product.
+\item[\ref{pr:pullback}] A coefficient of \(f\circ B\) is a sum of
+  coefficients of \(f\) over a set of entries of the target format.
+\item[\ref{pr:composition}] A product of \(N\) members of \(U\) has
+  index sets with at most \(2^{gN}\) elements, and \(x^N\) has at
+  most \(2^{gN}\) entries.  Count
+  \(2^{N/(4e)}\cdot2^{N/(2e)}\cdot(gN+1)^{\lvert S\rvert}\).  If
+  \(f\) is allowed at height \(cN\) and vanishes at every \(E(z)\),
+  apply the second list to \(f\circ B\) and then the first list to
+  \(f\).
+\item[\ref{pr:products}] (a) Every member \(y\) of \(W\) satisfies
+  \(y\cmp W\) by Problem~\ref{zp1-pr:trivial}.  For a member \(x\) of
+  \(U\), apply Lemma~\ref{lem:all-lengths} to the word
+  \(xyxy\cdots\) of length \(2N\) at precision \((c,2e)\); a zero
+  product passes with the empty list.
+  (b) Group every member of a passing test; a tensor product of
+  matrices with entries in \(\{0,1\}\) has entries in \(\{0,1\}\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-repeat}] Each target is a sum of integer vectors,
+  each equal, up to a combination of columns, to a vector of small
+  norm.  The differences have smaller weight.  The count of the
+  coordinate vectors uses a weight at most \(N/r\), and the bound for
+  the value uses a weight greater than \(N/r\).
+\item[\ref{pr:back-marks}] The case \(rJ\le N\) of
+  Problem~\ref{pr:minimal}(b).  Compare with
+  Problem~\ref{pr:two-copies}(a).
+\end{description}
+
+\begin{thebibliography}{Z}
+\bibitem[Z]{Z} S.~Zhuang, \emph{A constructive bound for weighted prime sums in the tensor proof of the Riemann hypothesis}, version~2, 2026, \url{https://github.com/suquark/understanding-rh/tree/72c2dc6}, commit \texttt{72c2dc6}.
+\end{thebibliography}
+
+\end{document}

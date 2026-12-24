@@ -4,9 +4,10 @@
 For each line STEM <TAB> TITLE [<TAB> AREA] of scripts/withdrawn.tsv,
 write DIR/STEM.html, a short page saying that the sheet was withdrawn and
 linking to the area's guide and to the frozen snapshot of the earlier
-collection, and remove DIR/STEM.pdf and DIR/STEM.aux, which a build may
-have carried forward from an earlier deploy.  AREA is "grh" (the default)
-or "artin".
+collection (for "qrh", to the source at the last commit before the
+rewrite), and remove DIR/STEM.pdf and DIR/STEM.aux, which a build may have
+carried forward from an earlier deploy.  AREA is "grh" (the default),
+"artin" or "qrh".
 
 Usage, from the repository root:  scripts/make-withdrawn.py --site DIR
 """
@@ -31,12 +32,15 @@ PAGE = """<!DOCTYPE html>
 <h1 class="title">{title}</h1>
 <p>This sheet was withdrawn on {date}, when {why}.  The present sheets are
 listed in the <a href="{guide}">{guide_name}</a>.</p>
-<p>See <a href="{snapshot}/{stem}.html">the sheet as it stood on {before}</a>,
-in a snapshot of the earlier collection that is not maintained.  Its sources are kept in the
-repository under the tag <a href="{repo}/tree/{tag}"><code>{tag}</code></a>.</p>
+{kept}
 </body>
 </html>
 """
+SNAPSHOT = """<p>See <a href="{snapshot}/{stem}.html">the sheet as it stood on {before}</a>,
+in a snapshot of the earlier collection that is not maintained.  Its sources are kept in the
+repository under the tag <a href="{repo}/tree/{tag}"><code>{tag}</code></a>.</p>"""
+SOURCE = """<p>Its source is kept in the repository at commit
+<a href="{repo}/blob/{commit}/{stem}.tex"><code>{commit}</code></a>.</p>"""
 AREAS = {
     "grh": dict(date="26 November 2026", before="25 November 2026",
                 why="the workbook was rebuilt around the rewritten Lean proof",
@@ -46,6 +50,9 @@ AREAS = {
                   why="the Artin sheets were rebuilt around L. Sernau's rewriting of the Lean proof",
                   guide="artin.html", guide_name="Artin guide",
                   snapshot="artin-original-route", tag="artin-original-route"),
+    "qrh": dict(date="24 December 2026", commit="4e06fc8",
+                why="the RH sheets were rewritten on the second version of Zhuang's paper",
+                guide="qrh.html", guide_name="RH guide"),
 }
 
 
@@ -67,8 +74,9 @@ def main():
                 p = os.path.join(site, stem + ext)
                 if os.path.exists(p):
                     os.remove(p)
+            kept = (SNAPSHOT if "snapshot" in area else SOURCE).format(repo=REPO, stem=stem, **area)
             with open(os.path.join(site, stem + ".html"), "w", encoding="utf-8") as out:
-                out.write(PAGE.format(title=html.escape(title), repo=REPO, stem=stem, **area))
+                out.write(PAGE.format(title=html.escape(title), stem=stem, kept=kept, **area))
             n += 1
     print(f"make-withdrawn: wrote {n} pages")
 

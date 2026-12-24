@@ -6,20 +6,21 @@ like scripts/make-artin-flowchart.py.
 
 The upper band is the chain of statements, in two groups.  The first is
 Part I: Theorem T and the functional equation give RH.  The second, in a
-band of its own, is the excerpt from the proof of Theorem T' with Theorem O,
-on which the excerpt rests.  Each step is a group of chapters: arrows point
-from the statements it assumes to those it proves.  Statements that no step
-proves and that are not cited are dashed, and each box links to its
-statement.  A dotted line, not an arrow, marks where the excerpt sits in
-the proof of Theorem T'.
+band of its own, is the excerpt from the proof of Theorem T with Theorem O,
+on which the excerpt rests; the proof of Theorem O uses two lemmas of the
+excerpt (RQ 9-10).  Each step is a group of chapters: arrows point from the
+statements it assumes to those it proves.  Statements that no step proves
+and that are not cited are dashed, and each box links to its statement.  A
+dotted line, not an arrow, marks where the excerpt sits in the proof of
+Theorem T.
 
 The lower band has the sheets of the guide, one column per Part (Theorem O
 in two).  A reference to an earlier sheet is a use; a reference to a later
 one is a pointer ahead and is dropped, as are arrows implied by other
 arrows.  Three exceptions, forced by the sheets: the excerpt cites Part I
-only to say what it is an excerpt of; RQ 10 uses the statement of Theorem O
-from OB 1, which comes later in the guide; and OB 1 cites RQ 10 and the ERH
-sheets TEN 37-38 only to say where Theorem O is used.
+only to say what it is an excerpt of; RQ 12 uses the statement of Theorem
+O from OB 1, which comes later in the guide; and OB 1 cites RQ 12 and the
+ERH sheets TEN 37-38 only to say where Theorem O is used.
 
 Run from the workbook root.  The after hook exports qrh-flowchart.org to
 HTML.
@@ -46,41 +47,47 @@ LH, PAD, LANE, MARGIN, GAP, WIDTH = ERH.LH, ERH.PAD, ERH.LANE, ERH.MARGIN, ERH.G
 wrap, assign_lanes, svg_path = ERH.wrap, ERH.assign_lanes, ERH.svg_path
 
 # The statements of the chain: home sheet, label there, text of the box.
-# lem:replacement is stated twice (RQ 9 and OB 6), so statements are found
-# at their homes, as in the ERH map.
+# Statements are found at their homes, as in the ERH map.
 SINK = "RH"
 STATEMENTS = {
     "RH": ("20270120T010000", "thm:rh", "The Riemann hypothesis for ζ"),
-    "T": ("20270120T010000", "thm:test", "Theorem T: the finite test on prime masses"),
-    "TP": ("20270120T020000", "thm:test-printed", "Theorem T′: the test as printed in [Z]"),
+    "T": ("20270120T010000", "thm:test",
+          "Theorem T: the exceptional dilations have bounded logarithmic length"),
     "FE": ("20270120T070000", "fact:functional", "The functional equation of ζ"),
     "M": ("20270120T120000", "prop:margin", "A margin 1/D between the pairings of four sites"),
-    "CL": ("20270120T100000", "thm:closure",
-           "Closure rules of the comparison ((iv) quoted from [Z])"),
+    "CL": ("20270120T106000", "thm:closure", "Closure rules of the comparison"),
+    "FL": ("20270120T103000", "lem:finite-lift", "Integer division in several coordinates"),
+    "RP": ("20270120T106000", "lem:repeat",
+           "Repeated tests: passing tests for blocks give a test for their product"),
     "O": ("20270121T010000", "thm:obstruction",
-          "Theorem O: no short signed approximation of the diagonal"),
+          "Theorem O: few side tables do not determine the crossing count"),
+    "MUL": ("20270121T010000", "prop:multiples",
+            "One passing length gives all its multiples"),
     "REP": ("20270121T060000", "lem:replacement", "Replacement in a disk"),
     "PAR": ("20270121T090000", "lem:partition", "A partition with a unique certificate"),
     "COM": ("20270121T100000", "lem:compression", "Compression of a product of panels"),
-    "TWO": ("20270121T140000", "prop:two", "Two approximations of a count on the cube"),
-    "HOST": ("20270121T180000", "lem:host", "A count that contains every shorter count"),
+    "ADR": ("20270121T140000", "prop:addresses",
+            "A host count approximated by a count with permitted addresses"),
+    "HOST": ("20270121T180000", "lem:host", "A count with permissions read from the input"),
 }
 # Each step: its caption, the statements it assumes, the statements it
 # proves.  A step that assumes no statement of the chain has its caption
 # below its target.
 STEPS = (
     ("RQ 1–7", ("T", "FE"), ("RH",)),
-    ("RQ 2", ("TP",), ("T",)),
-    ("RQ 8–10", ("O", "CL"), ("M",)),
-    ("OB 19", ("TWO", "HOST"), ("O",)),
-    ("OB 13–16", ("COM", "PAR"), ("TWO",)),
-    ("OB 17–18", (), ("HOST",)),
-    ("OB 10–12", ("REP", "PAR"), ("COM",)),
-    ("OB 7–9", (), ("PAR",)),
-    ("OB 2–6", (), ("REP",)),
+    ("RQ 11–12", ("O", "CL"), ("M",)),
+    ("OB 18", ("MUL", "ADR", "HOST"), ("O",)),
+    ("OB 1", ("RP",), ("MUL",)),
+    ("OB 12–15", ("COM", "PAR"), ("ADR",)),
+    ("OB 16–17", (), ("HOST",)),
+    ("OB 9–11", ("REP", "PAR"), ("COM",)),
+    ("OB 6–8", (), ("PAR",)),
+    ("OB 2–5", ("FL",), ("REP",)),
+    ("RQ 10", ("FL",), ("RP", "CL")),
+    ("RQ 9", (), ("FL",)),
 )
-# The functional equation is a cited Fact (RQ 7).  Theorem T' (deferred to
-# [Z]) and the closure rules (transitivity quoted from [Z]) are dashed.
+# The functional equation is a cited Fact (RQ 7).  Theorem T, whose proof
+# occupies most of [Z], is dashed.
 CITED = {"FE"}
 PROVED = {s for _, _, proves in STEPS for s in proves} | CITED
 # Rows of statements, top to bottom, at columns of a grid of seven (None:
@@ -88,18 +95,18 @@ PROVED = {s for _, _, proves in STEPS for s in proves} | CITED
 ROWS = (
     (("RH", None),),
     (("T", 1.5), ("FE", 4.5)),
-    (("TP", 1.5),),
     (("M", None),),
-    (("O", 2), ("CL", 4.5)),
-    (("TWO", 1), ("HOST", 3.5)),
-    (("COM", .5),),
+    (("O", 2), ("CL", 5)),
+    (("ADR", .5), ("HOST", 2.5), ("MUL", 4)),
+    (("COM", .5), ("RP", 5.5)),
     (("REP", 0), ("PAR", 2)),
+    (("FL", 3),),
 )
-DETACHED = 3
-DETACHED_TITLE = "An excerpt from the proof of Theorem T, and Theorem O"
+DETACHED = 2
+DETACHED_TITLE = "An excerpt from the proof of Theorem T, and the proof of Theorem O"
 # The dotted line from the excerpt to the statement whose proof contains it.
-EXCERPT = ("M", "TP",
-           "an excerpt from the proof of Theorem T′ ([Z], §§2–9; not on the sheets)")
+EXCERPT = ("M", "T",
+           "an excerpt from the proof of Theorem T ([Z], §§2–16; the rest is not on the sheets)")
 GRID = 7
 STATEMENT_GAP = 16
 ROW_GAP = 46
@@ -109,11 +116,13 @@ COLUMNS = (("I",), ("Excerpt",), ("O",))
 SPLIT = {"O": 2}
 HEADINGS = {"Excerpt": "An excerpt from the price machinery", "O": "Theorem O"}
 # Uses read from the sheets that are not drawn: (citing Part, cited Part).
-# The excerpt cites Part I to say what it is an excerpt of; Theorem O can
-# be read by itself, and OB 1 cites RQ 10 only to say where it is used.
-IGNORED = {("Excerpt", "I"), ("O", "I"), ("O", "Excerpt")}
+# The excerpt cites Part I to say what it is an excerpt of.
+IGNORED = {("Excerpt", "I")}
+# Uses between single sheets that are not drawn: OB 1 cites RQ 12 only to
+# say where Theorem O is used.
+IGNORED_SHEETS = {("20270121T010000", "20270120T120000")}
 # Uses of a later sheet that are drawn: (citing sheet, cited sheet).
-# RQ 10 uses the statement of Theorem O from OB 1.
+# RQ 12 uses the statement of Theorem O from OB 1.
 AHEAD = {("20270120T120000", "20270121T010000")}
 
 
@@ -132,7 +141,7 @@ def find_statements(sheets):
 
 def read_uses(sheets):
     """Uses between sheets: references to earlier sheets of the guide,
-    without IGNORED and with AHEAD."""
+    without IGNORED and IGNORED_SHEETS and with AHEAD."""
     rank = {i: k for k, i in enumerate(sheets)}
     uses = {}
     for i, s in sheets.items():
@@ -142,6 +151,7 @@ def read_uses(sheets):
         cited = {targets[key] for key in references(src)} & sheets.keys()
         uses[i] = {j for j in cited - {i}
                    if (s.part, sheets[j].part) not in IGNORED
+                   and (i, j) not in IGNORED_SHEETS
                    and (rank[j] < rank[i] or (i, j) in AHEAD)}
     return uses
 
@@ -480,13 +490,13 @@ def render_page(svg):
 <figure class="fc-fig erh-map qrh-map" tabindex="0">
 {svg}
 <figcaption>In the upper band, arrows point from the statements that a group
-of chapters assumes to the statements it proves.  The dashed boxes are not
-proved on the sheets: Theorem T′, the form of the test that [Z] proves (its
-proof occupies most of [Z]), from which RQ 2 deduces Theorem T, the statement
-Part I assumes; and the transitivity of the comparison.  The lower group is an
-excerpt from the proof of Theorem T together with the proof of Theorem O, on
-which the excerpt rests; the dotted line marks where the excerpt sits, not a
-deduction.  A group of chapters that assumes no statement of the chain is
+of chapters assumes to the statements it proves.  The dashed box is not
+proved on the sheets: Theorem T, the statement Part I assumes, which is
+Theorem 2 of [Z]; its proof occupies most of [Z].  The lower group is an
+excerpt from the proof of Theorem T, which ends at the margin on four sites,
+together with the proof of Theorem O, on which the excerpt rests and which
+uses two lemmas of the excerpt; the dotted line marks where the excerpt sits,
+not a deduction.  A group of chapters that assumes no statement of the chain is
 named below the statement it proves.  The functional equation of ζ is cited.
 In the lower band, arrows
 point from a sheet to a later sheet that cites it, omitting those implied by

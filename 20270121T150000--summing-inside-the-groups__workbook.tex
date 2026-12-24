@@ -3,20 +3,25 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{xr-hyper}
 \usepackage[hidelinks]{hyperref}
-% Adapted into exercises from Siyuan Zhuang, An elementary bound for
+% Adapted into exercises from Siyuan Zhuang, A constructive bound for
 % weighted prime sums in the tensor proof of the Riemann hypothesis
 % (https://github.com/suquark/understanding-rh), under CC BY 4.0
 % (https://creativecommons.org/licenses/by/4.0/).
 %
-% Pinpoints in [Z] are those of commit f35fdb9.  Each citation carries
-% a comment "Z:LABEL FILE:LINE" with the TeX label and the line in
-% paper/source/FILE at that commit.
+% Pinpoints in [Z] are those of commit 72c2dc6 (printed numbers of the
+% 179-page PDF).  Each citation carries a comment "Z:LABEL FILE:LINE"
+% with the TeX label and the line in paper/source/FILE at that commit.
+\externaldocument[zo1-]{20270121T010000--theorem-o-no-short-signed-approximation-of-the-diagonal__workbook}
+\externaldocument[zo7-]{20270121T070000--a-certificate-for-a-disk__workbook}
 \externaldocument[zo8-]{20270121T080000--neighbors-after-joining-panels__workbook}
 \externaldocument[zo9-]{20270121T090000--a-partition-with-few-cut-ports__workbook}
 \externaldocument[zo10-]{20270121T100000--records-and-balanced-assemblies__workbook}
+\externaldocument[zo11-]{20270121T110000--one-round-of-replacement__workbook}
+\externaldocument[zo12-]{20270121T120000--a-product-with-cancellation__workbook}
 \externaldocument[zo13-]{20270121T130000--a-circuit-with-guessed-bits-is-a-panel__workbook}
 \externaldocument[zo14-]{20270121T140000--a-signed-count-on-the-cube-and-its-first-compression__workbook}
 \externaldocument[zo16-]{20270121T160000--the-second-compression__workbook}
+\externaldocument[zo19-]{20270121T190000--the-constants-and-the-proof-of-theorem-o__workbook}
 
 \newcounter{chap}
 \input{chapters}
@@ -34,27 +39,17 @@
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
-\theoremstyle{definition}
-\newtheorem{example}{Example}[section]
 \theoremstyle{remark}
 \newtheorem*{leanremark}{In the Lean formalization}
-\newcommand{\leansrc}[3]{\href{https://github.com/suquark/understanding-rh/blob/f35fdb9/#1\#L#2}{#3}}
+\newcommand{\leansrc}[3]{\href{https://github.com/suquark/understanding-rh/blob/72c2dc6/#1\#L#2}{#3}}
 
-\newcommand{\Z}{\mathbb{Z}}
 \newcommand{\bits}{\{0,1\}}
-\newcommand{\St}{\mathrm{S}}
 \newcommand{\Kp}{\mathsf{K}}
-\newcommand{\Ms}{\mathcal{M}}
-\newcommand{\Gc}{\mathcal{G}}
-\newcommand{\Grp}{\operatorname{Grp}}
-\newcommand{\supp}{\operatorname{supp}}
-\newcommand{\Wp}{W_{\mathrm{pkt}}}
-\newcommand{\cut}{c_{\mathrm{cut}}}
-\newcommand{\kc}{\kappa_{\#}}
-\newcommand{\ke}{\kappa_{e}}
+\newcommand{\cb}{\mathbf{c}}
+\newcommand{\Lc}{\mathcal{L}}
 \setlength{\emergencystretch}{2em}
 
-\title{Summing inside the groups}
+\title{The first rounds and the regrouping}
 \author{}
 \date{}
 
@@ -63,689 +58,734 @@
 \refstepcounter{chap}\label{chap}
 
 \paragraph{Prerequisites.}
-Chapter~\ref{zo14-chap}, in particular row formats and their counts
-(Definition~\ref{zo14-def:row}), descriptions
-(Definition~\ref{zo14-def:description}), the first format
-(Definition~\ref{zo14-def:first-format}) and
-Proposition~\ref{zo14-prop:first}.  From Chapter~\ref{zo8-chap} we use
-bundles and Proposition~\ref{zo8-prop:adjacent}, from
-Chapter~\ref{zo9-chap} the statement of
-Lemma~\ref{zo9-lem:partition}, and from Chapter~\ref{zo13-chap}
-Proposition~\ref{zo13-prop:circuit}.
-
-We keep the notation of Chapter~\ref{zo14-chap}: the fixed integers
-\(G=10^{900}\), \(A_0=10^{1000}\), \(m=10^{1400}\) and the stride
-\(\sigma\); the integer \(T\ge1\) and \(h=2^T\), \(\ell=h^{10^6}\),
-\(N=2^{\ell}\), \(\Lambda=h^{A_0}\), \(S_1=Nh^{A_0+10^{10}}\); the
-meaning of ``for \(T\ggg1\)'' and of \(O(\cdot)\); sites \(p\),
-inputs \(x\) and multisets.  In addition
+Chapter~\ref{zo14-chap}, whose notation we keep: the fixed integers
+\(\mu=10^{1400}\), \(\beta=10^{1000}\), \(\delta=10^{900}\) and
+\(b\ge1\); the integer \(T\) and \(h=2^T\), \(\ell=h^{10^6}\),
+\(N=2^{\ell}\), \(n=h^{\beta}\); addresses \(p\), sites \(s=(p,j)\),
+the edges of the cube, the bit \(\xi_s\), the header of \(s\) for
+\(\xi,I,\sigma\), which we write \((s,\xi,I,\sigma)\), cable
+assignments \(\cb\) and the triple \(\cb_s\) of the words read at
+\(s\); allowed tables \(f\) and the host count \(F_f\)
+(Definition~\ref{zo14-def:host}).  We write
+\(r:=3\ell+\log_2\ell+3\) for the number of bits of a header
+(Problem~\ref{zo14-pr:inputs}) and put
 \[
-  c_1:=10^{14},\qquad \Wp:=h^{c_1+10},\qquad U_1:=h^{10^{10}},\qquad
-  U':=h^{4000G},
+  P_*:=Nn/h^{\delta},\qquad P_T:=Nn/h^{\delta/2}.
 \]
-and, for an integer \(a\ge1\), as in Lemma~\ref{zo9-lem:partition},
+From Chapter~\ref{zo10-chap} we
+use records, the record property
+(Definition~\ref{zo10-def:record-property}), inputs to a round
+(Definition~\ref{zo10-def:invariants}) and the statement of
+Lemma~\ref{zo10-lem:compression}; from Chapter~\ref{zo8-chap}, graphs
+with ports, the defect \(\theta\) and bundles; from
+Chapter~\ref{zo9-chap}, the statement of
+Lemma~\ref{zo9-lem:partition} and
+\(\Kp(a)=(8a+1)\cdot33^{128j(a)}\) with
+\(j(a)=\lfloor\log_2(8a)\rfloor+1\); from Chapter~\ref{zo13-chap},
+Proposition~\ref{zo13-prop:circuit}.  The relation
+\(y\simeq_{\epsilon}y'\) is defined before
+Problem~\ref{zo1-pr:near}.
+
+As in Proposition~\ref{zo14-prop:addresses} we put \(a:=2^{\mu+1}\)
+and \(K:=\Kp(12a)\), and we assume that every positive multiple of
+\(b\) passes for the pair \((D_{\square},R_{\square})\) of
+Lemma~\ref{zo10-lem:compression}.  All these quantities are
+\emph{fixed}.  ``For \(T\ggg1\)'' means: for every \(T\) that is
+large in terms of the fixed quantities, and \(A=O(B)\) means
+\(\lvert A\rvert\le cB\) with \(c\) fixed.  Every statement of this
+chapter is for \(T\ggg1\), for an allowed table \(f\) and for an
+input \(x\in\bits^N\).
+
+This chapter and Chapter~\ref{zo16-chap} prove
+Proposition~\ref{zo14-prop:rows}.  The host count \(F_f(x)\) is a sum
+over \(I\), \(\sigma\) and the cable assignments \(\cb\) of a product
+over the \(N\ell\) sites.  Each factor is computed by a panel
+(Proposition~\ref{zo13-prop:circuit}), and \(T\) applications of
+Lemma~\ref{zo10-lem:compression}, called \emph{rounds}, are to divide
+the volume of these panels by \(h^{\mu}\), to at most \(P_T\).  The
+\(3N\ell n\) cable bits are displayed at terminals of the panels,
+and a round requires the terminals to be few compared with the
+volume \eqref{zo10-eq:compressed}; the final volume \(P_T\) is less
+than \(3N\ell n\).  The rounds are therefore
+interrupted after \(q\) of them, with \(q\) defined in
+Section~\ref{sec:groups}, at an error at most \(\tfrac18\)
+(Proposition~\ref{prop:first-rounds}).  Then the terminals at the two
+ends of each cable are joined in pairs.
+Lemma~\ref{zo9-lem:partition} divides the joined graph into parts
+with few cut ports, each part of defect \(0\) becomes a group with
+one terminal, and at most \(P_*\) vertices carry a
+\emph{report} that is checked outside the groups
+(Proposition~\ref{prop:net}).  The sum over the new groups equals the
+sum after \(q\) rounds (Proposition~\ref{prop:summary}).  We follow
+\cite[\S15.4, proof of Proposition~86]{Z}. % Z:prop:smallprogram gap-recut.tex:89--315
+
+\section{The rounds before joining}\label{sec:groups}
+
+This section applies \(q\) rounds to the panels of the sites and
+bounds the error (Proposition~\ref{prop:first-rounds}).
+
+\emph{Volumes and widths.}
+% Z:prop:smallprogram gap-recut.tex:90--111
+For \(0\le i\le T\) put
 \[
-  \Kp(a):=(8a+1)\cdot33^{128j(a)},\qquad
-  j(a):=\lfloor\log_2(8a)\rfloor+1 .
+  P_i:=2^{\mu(T-i)}P_T,\qquad\text{so that}\qquad
+  P_0=h^{\mu}P_T,\quad P_i=2^{\mu}P_{i+1}.
 \]
+We denote by \(q\) the largest integer \(i\) with \(0\le i\le T\) and
+\(P_i\ge Nh^{10^{10}+1}n\); it exists because
+\(P_0\ge Nh^{10^{10}+1}n\).  The \emph{widths} are
+\[
+  w_i:=4096^{i}h^{101}\quad(0\le i<q),\qquad
+  w_i:=4096^{i}h^{10001}\quad(q\le i\le T).
+\]
+\emph{Round \(i\)}, for \(0\le i<T\), is the application of
+Lemma~\ref{zo10-lem:compression} at the width \(w_i\) with the volume
+bound \(V=2P_i\).  By part (ii) of the lemma every term that the
+round retains has volume at most \(V/a=P_{i+1}\).  Half of the bound
+\(2P_i\) is reserved for the vertices whose waiting times are raised
+because they carry reports; there are none before round \(q\).
 
-Throughout the chapter \(f\) is a local table
-(Definition~\ref{zo14-def:host}), \(T\ggg1\), and the assertions
-\(\St_{D_{\square},R_{\square}}(k_{100,\iota})\), \(0\le\iota<T\), of
-Proposition~\ref{zo14-prop:first} are assumed, so that the first
-format of \(f\) is defined; \(A\) is its count.
-
-The cap of the first format is \(S_1h=h^{A_0+10^{10}+1}N\), more than
-\(\Lambda\) rows for each of the \(N\) sites
-(Problem~\ref{zo14-pr:too-many}).  To obtain a count with fewer rows,
-Chapter~\ref{zo16-chap} applies Lemma~\ref{zo10-lem:compression} a
-second time, to products of values of panels.  For this the
-terminals of the panels in one product must number at most
-\(Nh^{A_0-G/2}\).  This chapter writes \(A\) as a sum of such
-products (Proposition~\ref{prop:summary}).  The rows of a valid
-multiset are divided into \emph{groups}, and the terminals of the
-panel of a group display the totals of the amounts of its rows.  How
-many of these totals are not zero?  At most \(2Nh^{A_0-G}\), over all
-groups together (Problem~\ref{pr:packets}), because the amounts
-at an address from the two ends of an edge inside a group cancel.  We
-follow \cite[\S\S4.5.2--4.5.3]{Z}. % Z:sec:recut gap-recut.tex:98--214
-
-\section{Groups}\label{sec:groups}
-
-This section attaches to each row of a valid multiset the name of a
-group, in exactly one way, without changing the count.
-
-Let \(\Ms\) be a multiset of rows of the first format that is valid
-at an input \(x\).  By Proposition~\ref{zo14-prop:first} it is a set
-of rows containing, for each site and each mark, exactly one row
-whose record has that mark.  Each row \((\varrho,H)\) has four ports,
-those of \(\varrho\).  We say that a port \emph{carries} the address
-\(\alpha\) if the pairs \((\alpha,1)\) and \((\alpha',-1)\) of the kind
-\(\mathrm{soc}\) or \(\mathrm{cab}\) are in the list of its row for
-this port (Definition~\ref{zo14-def:first-format}); a port that
-carries no address is a \emph{stub}.  By
-Problem~\ref{zo14-pr:header}(a), property (C1) of
-Section~\ref{zo14-sec:compress} and
-Proposition~\ref{zo14-prop:first}, for each port of \(\Ms\) that
-carries an address \(\alpha\) there is exactly one port
-of \(\Ms\) that carries \(\alpha'\), its \emph{mate}.  The
-\emph{joined graph} of \(\Ms\) has the rows of \(\Ms\) as vertices,
-each with its four ports, and an edge between each port that carries
-an address and its mate.  The \emph{name} of a vertex is the row
-itself, written as a binary word: we fix an injective encoding of the
-records of the list (C1) by binary words of one length \(b_0\), and
-write \((\varrho,H)\) as the word of \(\varrho\) followed by the
-\(3\ell+2\) bits of \(H\).  Thus every name has \(b':=b_0+3\ell+2\)
-bits.  By (C1) of Section~\ref{zo14-sec:compress} the list has at most
-\(2^{h^{120}}\) records, and we choose the encoding with
-\(b_0\le h^{120}\).
-
-\begin{problem}\label{pr:bundles}
-  Show that the rows of \(\Ms\) with a given site \(p\), with the
-  edges between them, form a panel graph with the terminals of
-  \(\Pi\) (property (C1)), in which the cable terminals
-  \((d,0),\dots,(d,\Lambda-1)\) are consecutive on the boundary, and
-  that the \(\Lambda\) edges between the sites \(p\) and \(p^{(d)}\)
-  form a bundle (Definition~\ref{zo8-def:bundle}).  Deduce that the
-  joined graph is connected, that it
-  is obtained from \(N\) panels by adding \(N\ell/2\) bundles, and
-  that every family \(\mathcal{P}\) of pairwise disjoint nonempty
-  connected sets of its vertices has at most
-  \(16(\lvert\mathcal{P}\rvert+N\ell)\) ordered pairs of distinct
-  members joined by an edge.
+\begin{problem}\label{pr:q}
+  Show that \(0<q<T\) and that \(P_q\le Nh^{10^{10}+2}n\).
 \end{problem}
 
-By Problem~\ref{pr:bundles} the joined graph satisfies the hypothesis
-(H) of Lemma~\ref{zo9-lem:partition} with \(g=N\ell\) (the number of
-bundles is \(N\ell/2\); we use the larger number to avoid the
-fraction).  We apply that lemma with
+\begin{problem}\label{pr:widths}
+  Show that \(4096^T=h^{12}\), and deduce that \(w_i\le h^{113}\) for
+  \(i<q\) and \(w_i\le h^{10013}\) for \(q\le i\le T\).
+\end{problem}
+
+\emph{The panel of a site.}
+% Z:prop:smallprogram gap-recut.tex:113--128
+By Definition~\ref{zo14-def:host} the table \(f\) is computed by a
+circuit with at most \(2n^6\) gates of fan-in at most four and two
+outputs.  Its inputs are the \(r\) bits of the header
+\((s,\xi,I,\sigma)\) followed by the \(3n\) bits of the three words
+of \(\cb\), and \(r+3n\le4n\).  Proposition~\ref{zo13-prop:circuit}
+gives a panel with \(r+3n\) terminals, in the order of the inputs on
+its terminal path, with \(O(n^{12})\) vertices and width \(8\), so
+that its vertices have \(O(n^{12})\le2^{w_0}\) states in all.  For each assignment of bits to the terminals the panel has
+exactly one compatible choice of states, and the product of its
+weights is the value of
+\(f\) at the displayed header and words.  The site is among the input
+bits, so one panel serves at all sites.
+
+\emph{The starting list.}
+% Z:prop:smallprogram gap-recut.tex:130--140
+By Proposition~\ref{zo10-prop:presentation} the panel has a list of
+records whose balanced multisets with one root are the compatible
+choices of states.  In the \emph{starting list} \(\Lc_0\) a term is a
+family of groups, one for each site \(s\); the sites index the lists
+of Definition~\ref{zo10-def:invariants}(a), and in \(\Lc_0\) the list
+of every site is this list of records.  The group of \(s\) is a
+balanced multiset with one root of records of the panel; every
+waiting time is \(0\); no vertex carries a report; the exterior
+contribution to the exponent is \(-I\), and every contribution of a
+vertex to a column is \(0\).  For \(0\le i<q\) we denote
+by \(\Lc_{i+1}\) the list that round \(i\) gives from \(\Lc_i\).
+Chapter~\ref{zo11-chap} constructs each list \(\mathcal{R}'_{\iota}\) of
+Lemma~\ref{zo10-lem:compression} from \(\mathcal{R}_{\iota}\), \(t_{\iota}\)
+and the parameters of the round alone, and in \(\Lc_0\) all sites have
+the same list and \(r+3n\) terminals; so all sites have the same list
+after every round, and \(\Lc_i\) is that list.  The
+round keeps the terminals and the edges of the terminal paths.
+
+For an integer \(0\le I\le N^2\), a bit \(\sigma\), a cable
+assignment \(\cb\) and \(0\le i\le q\) we denote by
 \[
-  a:=h^{2G}.
+  Z_i(I,\sigma,\cb;x)
 \]
-It gives a partition of the vertices into connected \emph{parts},
-each with at most \(\Kp(a)\) vertices and named by the name of one
-of its vertices, such that the number \(\cut\) of ports on edges
-between different parts satisfies
-\begin{equation}\label{eq:cut}
-  a\,\cut\le n+\Kp(a)\,g,
-\end{equation}
-where \(n\) is the number of vertices; the number of parts is at most
-\(1+\cut\) (Problem~\ref{zo9-pr:parts}(a)).  It also gives a set of
-\emph{labels} and a \emph{local check}, depending only on \(a\) and
-\(b'\).  The label of a vertex contains its name.  The check at a
-vertex reads the label of the vertex, the labels of the vertices at
-the other ends of its four ports, and the numbers of the ports met
-there.  Exactly one
-labeling of the joined graph passes the check at every vertex, and
-the label of a vertex in that labeling contains the name of its
-part as the name that Definition~\ref{zo9-def:certificate} writes
-\(N_{\rho}\), for \(\rho=128j(a)+1\) (Problem~\ref{zo9-pr:induction}).
+the sum of the weights of the terms of \(\Lc_i\) that pass the tests
+of the rounds before round \(i\) and whose terminals display, at each
+site \(s\), the header \((s,\xi_s,I,\sigma)\) and the three words of
+\(\cb_s\).  Thus
+\[
+  Z_0(I,\sigma,\cb;x)=2^{-I}\prod_sf(s,\xi_s,I,\sigma,\cb_s),
+  \qquad
+  F_f(x)=\sum_{I,\sigma,\cb}Z_0(I,\sigma,\cb;x).
+\]
 
-\begin{definition}\label{def:labeled}
-  % Z:sec:recut gap-recut.tex:98--105
-  The \emph{labeled format} of \(f\) is the following row format.  A
-  row is a tuple
-  \[
-    \tilde{r}=\bigl(r,\theta,(r_k,\theta_k,k'_k)_{0\le k\le3}\bigr)
-  \]
-  of a row \(r\) of the first format, a label \(\theta\) that
-  contains the name \(r\) and, for each port \(k\) of \(r\), a row
-  \(r_k\) of the first format, a label \(\theta_k\) that contains the
-  name \(r_k\) and a port number \(k'_k\), such that the following
-  conditions hold.
+\begin{problem}\label{pr:initial-volume}
   \begin{enumerate}
-  \item[(L1)] If the port \(k\) of \(r\) carries an address
-    \(\alpha\), then the port \(k'_k\) of \(r_k\) carries
-    \(\alpha'\).  If the port \(k\) is a stub, then
-    \((r_k,\theta_k,k'_k)=(r,\theta,k)\).
-  \item[(L2)] The local check passes at a vertex with label
-    \(\theta\) whose port \(k\), for each \(k\), meets the port
-    \(k'_k\) of a vertex with label \(\theta_k\).
-  \end{enumerate}
-  The sign and the exponent of \(\tilde{r}\) are those of \(r\).  Its
-  list is that of \(r\), except that for each port \(k\) that carries
-  an address \(\alpha\) the pairs \((\alpha,1)\) and \((\alpha',-1)\)
-  are replaced by \((\tilde{\alpha},1)\) and \((\tilde{\alpha}',-1)\),
-  where
-  \[
-    \tilde{\alpha}:=\bigl(\alpha,(r,\theta,k),(r_k,\theta_k,k'_k)\bigr),
-    \qquad
-    \tilde{\alpha}':=\bigl(\alpha',(r_k,\theta_k,k'_k),(r,\theta,k)\bigr).
-  \]
-  The limits are \(0\), and the exterior lists and the cap are those
-  of the first format.  The \emph{part name} of \(\tilde{r}\) is the
-  name \(N_{\rho}\) in \(\theta\), with \(\rho=128j(a)+1\).
-\end{definition}
-
-\begin{problem}\label{pr:extend}
-  Let \(\tilde{\Ms}\) be a multiset of rows of the labeled format
-  that satisfies condition (c) of Definition~\ref{zo14-def:row} at an
-  input \(x\), and let \(\Ms\) be the multiset of rows of the first
-  format in which \(r\) has the multiplicity
-  \(\sum\tilde{\Ms}(\tilde{r})\), the sum over the rows \(\tilde{r}\)
-  with first member \(r\).
-  \begin{enumerate}
-  \item[(a)] Show that \(\Ms\) satisfies (c) at \(x\).  Deduce that if
-    \(\tilde{\Ms}\) is valid at \(x\), then \(\Ms\) is valid at
-    \(x\) and each row of \(\Ms\) is the first member of exactly one
-    row of \(\tilde{\Ms}\).
-  \item[(b)] Let \(\tilde{\Ms}\) be valid at \(x\).  Show that for
-    each \(\tilde{r}\in\tilde{\Ms}\) and each port \(k\) that carries
-    an address, the mate of that port in the joined graph of \(\Ms\)
-    is the port \(k'_k\) of \(r_k\), and that the row of
-    \(\tilde{\Ms}\) with first member \(r_k\) has the label
-    \(\theta_k\).
-  \item[(c)] Deduce that \(\tilde{\Ms}\mapsto\Ms\) is a bijection
-    from the multisets of the labeled format valid at \(x\) onto
-    those of the first format valid at \(x\), and that the count of
-    the labeled format is \(A\).
+  \item[(a)] Show that every term of \(\Lc_0\) has at most \(P_0\)
+    vertices.
+  \item[(b)] Show that for \(0\le i\le q\) every balanced multiset
+    with exactly one root of the records of the list of one site in
+    \(\Lc_i\) has at most \(12^ih^{\mu}\le h^{\mu+4}\) vertices; in
+    particular so has every group of a term of \(\Lc_i\).
   \end{enumerate}
 \end{problem}
 
-From here on a \emph{row} is a row of the labeled format, an
-\emph{address} is an address of the labeled format, and \(\Ms\)
-denotes a multiset of rows.  For a part name \(P\), the \emph{group}
-\(\Ms_P\) of \(P\) in \(\Ms\) is the multiset of the rows of \(\Ms\)
-with part name \(P\).  If \(\Ms\) is valid at an input, its joined
-graph, its parts and its cut ports are those of the multiset of the
-first members of its rows (Problem~\ref{pr:extend}(a)).  By
-Problem~\ref{pr:extend} the nonempty groups of such an \(\Ms\) are
-the parts of the partition of its joined graph; in particular each
-has at most \(\Kp(h^{2G})\) rows.  A port \(k\) of a row \(\tilde{r}\)
-\emph{carries} \(\tilde{\alpha}\) if the port \(k\) of its first
-member carries \(\alpha\), and \(\tilde{\alpha}\) is as in
-Definition~\ref{def:labeled}.
+A round adds three columns to the records, written
+\(\mathsf{v},\mathsf{d},\mathsf{e}'\) in
+Lemma~\ref{zo10-lem:compression}, and \(\mathsf{e}'\) is the new
+exponent column.  By part (iv) of that lemma the contribution of a
+new record to a column is, up to sign, the sum of at most \(K\)
+contributions of old records, to that column or to the old exponent
+column, and of an integer of absolute value \(O(w_i)\).
 
-Chapter~\ref{zo16-chap} needs a bound for the size of the labeled
-format.  We state it without proof.
+\begin{problem}\label{pr:protected}
+  \begin{enumerate}
+  \item[(a)] The terms of \(\Lc_i\) have \(s_*=N\ell(3n+r)\)
+    terminals.  Show that \(4aKs_*\le P_q\), and deduce that
+    \eqref{zo10-eq:compressed} holds with \(V=2P_i\) for the terms of
+    \(\Lc_i\), for every \(i<q\).
+  \item[(b)] Show that for \(i\le T\) every contribution of a vertex
+    after \(i\) rounds has absolute value at most
+    \(h^{c}\) with \(c\) fixed, and that the contributions of one
+    vertex to all columns take \(O(T^2)\) bits.
+  \item[(c)] Show that for \(i<q\) the list of each site in \(\Lc_i\)
+    has at most \(2^{T^3}\) profiles, and that
+    \(c_{\star}\bigl(T^3+(\log_2(h^{\mu+4}+2))^2\bigr)\le w_i\), with
+    \(c_{\star}\) the integer of Lemma~\ref{zo10-lem:compression}.
+  \end{enumerate}
+\end{problem}
 
-\begin{proposition}\label{prop:describe-A}
-  % Z:sec:recut gap-recut.tex:122--143 (U there is U_1 here)
-  For \(T\ggg1\) the labeled format has a description with bound
-  \(h^{c_1}\) and lookups of \(h^{200}\) bits.
+By Problems~\ref{zo10-pr:start}, \ref{pr:initial-volume}
+and~\ref{pr:protected}, and by part (iii) of
+Lemma~\ref{zo10-lem:compression} with \(w_{i+1}=4096w_i\) for
+\(i+1<q\), for every \(i<q\) the list \(\Lc_i\), with the displayed
+bits fixed, is an input to a round at the width \(w_i\) with the
+volume bound \(2P_i\), the profile length \(T^3\) and the group size
+\(h^{\mu+4}\) (Definition~\ref{zo10-def:invariants}), and it
+satisfies the hypothesis
+\(c_{\star}\bigl(\varpi+(\log_2(n_0+2))^2\bigr)\le w\) of the lemma.
+Lemma~\ref{zo10-lem:compression}(i) compares \(Z_{i+1}\) with
+\(Z_i\), with an error \(2^{-4P_i}\) modulo \(2\).
+
+\begin{proposition}\label{prop:first-rounds}
+  % Z:prop:smallprogram gap-recut.tex:142--152
+  For \(T\ggg1\),
+  \[
+    F_f(x)\simeq_{1/8}\sum_{I,\sigma,\cb}Z_q(I,\sigma,\cb;x),
+  \]
+  the sum over the integers \(0\le I\le N^2\), the bits \(\sigma\)
+  and the cable assignments \(\cb\).
 \end{proposition}
 
-This is \cite[\S4.5.2, last two paragraphs]{Z}, % Z:sec:recut gap-recut.tex:122--143
-where the circuits of
-Definition~\ref{zo14-def:description} are shown to need at most
-\(U_1^{20}\) gates and wires.  In that count, a record is specified
-by \(b_0\le h^{120}\) bits; each bit of the data of a record is the
-output of one gate that reads the record; the names of the vertices
-have at most \(U_1\) bits; and by Lemma~\ref{zo9-lem:partition} the
-labels and the local check take \(O(b_*^4)\) bits and Boolean
-operations, where
-\(b_*:=b'+\lceil\log_2(a+2)\rceil+1\).  We have not counted the gates
-ourselves; Problem~\ref{pr:describe-A} compares the exponents.  We use
-Proposition~\ref{prop:describe-A} in the following form: a part name
-and an address are binary words of at most \(h^{c_1}\) bits, the list
-of a row has at most \(h^{c_1}\) pairs, and each amount in it and
-the exponent of the row have absolute value less than
-\(2^{h^{c_1}}\).
-
-From here on the \emph{addresses} of the labeled format are all
-binary words of the length that this description gives to an address,
-and a \emph{part name} is any binary word of \(b'\) bits.  A word
-that occurs in no list has limit \(0\) and amount \(0\) in every
-list, so the count \(A\) and Problem~\ref{pr:extend} are not affected.
-
-\begin{problem}\label{pr:describe-A}
-  Show that \(b'\le h^{120}+3\ell+2\), that \(b_*\le U_1\) for every
-  \(T\ge1\), and that \(U_1^{20}=h^{2\cdot10^{11}}<h^{c_1}\).
+\begin{problem}\label{pr:first-error}
+  Prove Proposition~\ref{prop:first-rounds}.
 \end{problem}
 
-\section{What crosses a boundary}\label{sec:net}
+\section{Joining the cables}\label{sec:net}
 
-This section counts the addresses at which the rows of a group have a
-total amount different from \(0\).
+The rounds cannot go on to \(i=T\) with the cable bits at terminals:
+\eqref{zo10-eq:compressed} requires \(4aKs_*\le2P_i\), and \(2P_T\)
+is less than the number \(3N\ell n\) of these terminals.  This
+section joins the two ends of each cable,
+so that the cable bits are no longer displayed at terminals, and cuts
+the joined graph into parts.  It shows that the new groups and the
+reports number at most \(P_*\) (Proposition~\ref{prop:net}).  In this
+chapter a \emph{terminal} of a group is a vertex whose record has a
+display; its port \(0\) is a stub, because the graph of a group is a
+panel graph (condition (R2) of
+Definition~\ref{zo10-def:record-property}).
 
-For a multiset \(\Gc\) of rows and an address \(\alpha\) write
+\begin{definition}\label{def:labeled}
+  % Z:prop:smallprogram gap-recut.tex:154--160
+  Let \(\mathfrak{m}\) be a term of \(\Lc_q\) for some \(I\),
+  \(\sigma\) and \(\cb\).
+  \begin{enumerate}
+  \item[(a)] The \emph{name} of a vertex of the group of the site
+    \(s\) is the pair \((s,\alpha)\), where \(\alpha\) is the number
+    of its record in a numbering of the records of the list of \(s\)
+    in \(\Lc_q\) by \(0,1,2,\dots\), fixed once.  Names are compared
+    first by \(s=(p,j)\), lexicographically, then by \(\alpha\).
+  \item[(b)] The \emph{joined graph} of \(\mathfrak{m}\) is the graph
+    with ports (Definition~\ref{zo8-def:ports}) with the following
+    vertices and edges.  Its vertices are the vertices of all groups
+    of \(\mathfrak{m}\), each with its four ports.  Its edges are the
+    edges of the groups and, for each edge \(\{s,s'\}\) of the cube
+    and each \(0\le t<n\), one edge: it joins port \(0\) of the
+    terminal that displays bit \(t\) of the word of \(\{s,s'\}\) read
+    at \(s\) to port \(0\) of the terminal that displays bit
+    \(n-1-t\) of the word read at \(s'\).
+  \end{enumerate}
+\end{definition}
+
+The names of the vertices of \(\mathfrak{m}\) are distinct, by the
+record property.  The list of \(s\) has at most
+\(2^{(K+1)\cdot4096\,w_{q-1}}\) records
+(Lemma~\ref{zo10-lem:compression}(iii)), so \(\alpha\) is written in
+\((K+1)\cdot4096\,w_{q-1}\le h^{115}\) bits
+(Problem~\ref{pr:widths}).
+The words read at the two ends of an edge of the cube are the
+reverses of each other (Section~\ref{zo14-sec:host}), so the two
+terminals joined by an edge of (b) display the same bit.  The \(n\)
+edges of (b) for one edge of the cube form a bundle (Definition~\ref{zo8-def:bundle}).
+
+\begin{problem}\label{pr:bundles}
+  % Z:prop:smallprogram gap-recut.tex:160--162
+  Show that the joined graph is connected and that its defect is at
+  most \(1+N\ell/2\le N\ell\).
+\end{problem}
+
+\emph{The partition.}
+% Z:prop:smallprogram gap-recut.tex:164--178
+Put
 \[
-  \delta_{\Gc}(\alpha):=\sum_{r\in\Gc}q_r(\alpha),
-  \qquad
-  \supp\delta_{\Gc}:=\{\alpha:\ \delta_{\Gc}(\alpha)\ne0\}.
+  a':=h^{2\delta},\qquad K':=\Kp(a').
 \]
-We call \(\delta_{\Gc}(\alpha)\) the \emph{net amount} of \(\Gc\) at
-\(\alpha\).  The exterior lists are not included.  For a group we
-write \(\delta_P:=\delta_{\Ms_P}\).
+The joined graph has at most \(P_q\) vertices, because
+\(\mathfrak{m}\) has volume at most \(P_q\) and every vertex has
+volume at least \(1\).  By Problem~\ref{pr:bundles},
+Lemma~\ref{zo9-lem:partition} applies to it with \(a'\) and
+\(g=N\ell\).  The lemma gives a partition of its vertices into
+connected \emph{parts} of at most \(K'\) vertices, each named by one
+of its vertices, such that the number \(c'\) of \emph{cut ports},
+the ports on edges between different parts, satisfies
+\begin{equation}\label{eq:crossport}
+  c'\le\frac{P_q+K'N\ell}{a'} .
+\end{equation}
 
 \begin{problem}\label{pr:K-power}
   Lemma~\ref{zo9-lem:partition} includes the bound
   \(\Kp(a)\le(8a+1)(16a)^{768}\).  Deduce that
-  \(\Kp(h^{2G})\le9\cdot2^{3072}h^{1538G}\le h^{2000G}\).
+  \(K'\le h^{769(2\delta+4)}\le h^{10^{950}}\).
 \end{problem}
 
 \begin{problem}\label{pr:cut}
-  Let \(\Ms\) be valid at an input.  Show that the partition of its
-  joined graph satisfies
+  % Z:eq:crossport gap-recut.tex:168--172
+  Show that
   \[
-    \cut\le\frac{S_1h+\Kp(h^{2G})N\ell}{h^{2G}}
-    \le N\bigl(h^{A_0+10^{10}+1-2G}+h^{1998G+10^6}\bigr),
+    c'\le P_*\bigl(h^{10^{10}+2-\delta}+h^{-\delta}\bigr)
+    \le P_*\,h^{-\delta/2}.
   \]
-  and that both exponents of \(h\) on the right are integers less
-  than \(A_0-G-2\).
 \end{problem}
 
-\begin{problem}\label{pr:cancel}
-  Let \(\Ms\) be valid at an input, and let an edge of its joined
-  graph join two ports of rows of one group \(\Ms_P\), the first
-  port carrying the address \(\tilde{\alpha}\).
-  \begin{enumerate}
-  \item[(a)] Show that
-    \(\delta_P(\tilde{\alpha})=\delta_P(\tilde{\alpha}')=0\).
-  \item[(b)] Show that if instead the edge joins a port of a row of
-    \(\Ms_P\) carrying \(\tilde{\alpha}\) to a port of a row of
-    \(\Ms_{P'}\), \(P'\ne P\), then \(\delta_P(\tilde{\alpha})=1\)
-    and \(\delta_{P'}(\tilde{\alpha})=-1\).
-  \end{enumerate}
+\emph{The new groups.}
+% Z:prop:smallprogram gap-recut.tex:173--194
+Cut every edge between different parts; its two ports become stubs.
+In each part take the least cut port, comparing first the names of
+the vertices and then the port numbers.  Its vertex is the
+\emph{root} of the part, and the ports of all vertices of the part
+are renumbered by one rotation, the same at every vertex, after which
+this port is port \(0\).  A part is \emph{ordinary} if the graph on
+its vertices, after the cut, has defect \(0\), and
+\emph{exceptional} otherwise.  An ordinary part is one \emph{new
+  group}.  Its only terminal is its root, which displays the bit
+\(0\).  Each vertex of an
+exceptional part is a new group by itself, with four stubs; it is its
+own root and terminal.  The
+\emph{name} of the new group of an ordinary part is the name of the
+part; the new group of a vertex of an exceptional part is named by
+the name of the part followed by the name of the vertex.
+
+A vertex of the joined graph \emph{carries a report} if it is the
+root of a part, a terminal that displays a bit of a header, an
+endpoint of a cut edge, or a vertex of an exceptional part.
+Section~\ref{sec:ranks} says what a report contains.
+
+\begin{problem}\label{pr:exceptional}
+  Show that there are at most \(N\ell\) exceptional parts.
 \end{problem}
 
 \begin{problem}\label{pr:net}
-  Let \(\Ms\) be valid at an input.  Show that every address in
-  \(\operatorname{supp}\delta_P\) is \(\tilde{\alpha}\) or
-  \(\tilde{\alpha}'\) for a cut port of a row of \(\Ms_P\) that
-  carries \(\tilde{\alpha}\), an address \((\mathrm{test},\tau)\), or
-  an address \((\mathrm{root},p,\xi,\pm)\) of a root row of \(\Ms_P\);
-  that the addresses \((\mathrm{test},\tau)\) number \(O(T)\); and
-  that the root rows have \(2N\) such addresses in all.  Deduce that
-  \[
-    \sum_{P}\bigl(1+\lvert\supp\delta_P\rvert\bigr)
-    \le(1+\cut)\bigl(1+O(T)\bigr)+2\cut+2N,
-  \]
-  the sum over the names of the nonempty groups, and that the right
-  side is at most \(Nh^{A_0-G}\) for \(T\ggg1\).
+  \begin{enumerate}
+  \item[(a)] Show that \(N\ell>K'\), and deduce that every part
+    contains a cut port.
+  \item[(b)] Show that there are at most \(c'+K'N\ell\) new groups
+    and at most \(2c'+N\ell r+K'N\ell\) vertices that carry a report.
+  \item[(c)] Show that \(2c'+N\ell r+K'N\ell\le P_*\).
+  \end{enumerate}
 \end{problem}
 
-Problems~\ref{pr:cut}--\ref{pr:net} give the following.
+Problems~\ref{pr:cut} and~\ref{pr:net} give the following.
 
 \begin{proposition}\label{prop:net}
-  % Z:eq:crossport gap-recut.tex:110 (printed (27));
-  % Z:eq:net gap-recut.tex:112 (printed (28))
-  For \(T\ggg1\), every multiset \(\Ms\) of rows that is valid at an
-  input satisfies
-  \[
-    \sum_{P}\bigl(1+\lvert\supp\delta_P\rvert\bigr)\le Nh^{A_0-G},
-  \]
-  the sum over the names \(P\) of the nonempty groups of \(\Ms\).
+  % Z:eq:net gap-recut.tex:184--191
+  For \(T\ggg1\) and every term of \(\Lc_q\), the number of new
+  groups and the number of vertices that carry a report are each at
+  most
+  \begin{equation}\label{eq:net}
+    2c'+N\ell r+K'N\ell\le P_* .
+  \end{equation}
 \end{proposition}
 
-The bound is \cite[(27), (28)]{Z}. % Z:eq:crossport gap-recut.tex:110, eq:net gap-recut.tex:112
-It counts only the addresses at which the amounts of a group do not
-cancel.
+The bounds \eqref{eq:crossport} and \eqref{eq:net} are
+\cite[(161), (162)]{Z}. % Z:eq:crossport gap-recut.tex:168; Z:eq:net gap-recut.tex:189
 
-\section{Packets and group panels}\label{sec:packets}
+\section{Ranks and the checks}\label{sec:ranks}
 
-This section encodes the nonzero totals of a group as a list of
-packets.  For each length \(\nu\) of the list it constructs a panel
-whose value at a list is the sum of the products of the signs over
-the multisets of rows with that list
-(Proposition~\ref{prop:group-panel}).
+The records of the new groups are to have width \(w_q\le h^{10013}\),
+but the name \((s,\alpha)\) of a vertex contains a site, of more than
+\(\ell=h^{10^6}\) bits.  This section replaces the sites by short
+\emph{ranks} inside each part and states four checks on the reports
+under which the ranks determine the sites.
 
-Besides the net amounts, two totals of a group are used outside
-it: its number of rows, for condition (a) of
-Definition~\ref{zo14-def:row}, and the sum of its exponents, for
-condition (b) and for the term in \eqref{zo14-eq:row}.  Let \(\kappa_{\#}\) and
-\(\kappa_e\), the \emph{count symbol} and the \emph{exponent symbol},
-be two symbols that are not addresses, and fix a total
-order on the set of addresses together with \(\kc,\ke\) in which
-\(\kc<\ke<\alpha\) for every address \(\alpha\).  For a multiset
-\(\Gc\) of rows, write \(\Delta_{\Gc}\) for the function that extends
-\(\delta_{\Gc}\) by
-\[
-  \Delta_{\Gc}(\kc):=\lvert\Gc\rvert,\qquad
-  \Delta_{\Gc}(\ke):=\sum_{r\in\Gc}e(r).
-\]
+\emph{Ranks.}
+% Z:prop:smallprogram gap-recut.tex:196--215
+The partition of Lemma~\ref{zo9-lem:partition} is given by the
+labels of part (c) of that lemma.  Across a cut edge the check at one
+endpoint reads from the label of the other only its name and, for
+each round of the lemma, a name, a load and a status; these entries
+are the \emph{history} of the other endpoint.  The lemma is applied
+with \(a'\), so a history covers
+\(128\,j(a')=128(2\delta T+4)\) rounds and names one vertex in
+each.  The \emph{rank list} of a part is the
+increasing list of the following sites: the sites of the vertices of
+the part; the three neighbors of each of these sites; the sites of
+the vertices named in the histories of the two endpoints of each cut
+edge of the part.  The \emph{rank} of a site of this list is its
+position, counted from \(0\).  Inside the part the name
+\((s,\alpha)\) of a vertex is replaced by the pair of the rank of
+\(s\) and \(\alpha\).  Each vertex of the part also carries the
+\emph{neighbor triple} of its site \(s\): the ranks of the three
+neighbors of \(s\), in the order predecessor, successor, bit flip.
+An edge of the part inside one site joins two vertices with the same
+rank and the same triple.  At an edge of a cable, each end has the
+rank of the other end at the corresponding position of its triple.
 
-\begin{definition}\label{def:packet}
-  % Z:sec:recut gap-recut.tex:154--163 ([Z] writes W_0 for W_pkt and
-  % "key" for the part name)
-  A \emph{packet} is a triple \((P,\alpha,q)\) of a part name \(P\),
-  an element \(\alpha\) of the set of addresses together with
-  \(\kc,\ke\), and an integer \(q\ne0\) with
-  \(\lvert q\rvert<2^{2h^{c_1}}\).  Its \emph{word} is the binary
-  word of exactly \(\Wp\) bits that consists of \(P\), \(\alpha\) and
-  \(q\) in three fields of fixed lengths, with \(q\) in a signed
-  binary notation in which each integer has one notation, and of
-  zeros in the remaining positions.  A word of \(\Wp\) bits is
-  \emph{well formed} if it is the word of a packet.  Let \(\Gc\) be a
-  nonempty multiset of at most \(\Kp(h^{2G})\) rows that all have the
-  part name \(P\).  The \emph{packet list} of \(\Gc\) is the list of
-  the words of the packets
-  \[
-    \bigl(P,\alpha,\Delta_{\Gc}(\alpha)\bigr),\qquad
-    \Delta_{\Gc}(\alpha)\ne0,
-  \]
-  in increasing order of \(\alpha\).
-\end{definition}
-
-The three fields fit into \(\Wp\) bits for \(T\ggg1\): by the form of
-Proposition~\ref{prop:describe-A} stated after it and by
-Problem~\ref{pr:K-power}, \(P\) and \(\alpha\) have at most
-\(h^{c_1}\) bits each and
-\(\lvert\Delta_{\Gc}(\alpha)\rvert<h^{2000G}h^{c_1}2^{h^{c_1}}<2^{2h^{c_1}}\),
-also for \(\alpha=\kc\) and \(\alpha=\ke\).
-
-\begin{example}\label{eg:packets}
-  Let \(\mathsf{a},\mathsf{b}\) be two rows with the part name \(P\),
-  with the signs \(1,-1\) and the exponents \(0,-1\), and suppose
-  that for two addresses \(\tilde{\alpha},\tilde{\alpha}'\) the
-  amounts of \(\mathsf{a}\) are \(1\) at \(\tilde{\alpha}\) and
-  \(-1\) at \(\tilde{\alpha}'\), those of \(\mathsf{b}\) are \(-1\)
-  at \(\tilde{\alpha}\) and \(1\) at \(\tilde{\alpha}'\), and both
-  have amount \(0\) at every other address, as for the two ends of
-  one edge.  For \(\Gc=(\mathsf{a},\mathsf{b})\) the net amounts are
-  \(1-1=0\) at both addresses, \(\Delta_{\Gc}(\kc)=2\) and
-  \(\Delta_{\Gc}(\ke)=-1\), so the packet list is
-  \[
-    \bigl((P,\kc,2),\ (P,\ke,-1)\bigr).
-  \]
-  For \(\Gc=(\mathsf{a},\mathsf{b},\mathsf{b})\) the net amounts are
-  \(1-2=-1\) at \(\tilde{\alpha}\) and \(1\) at \(\tilde{\alpha}'\), and
-  the packet list has four packets.
-\end{example}
-
-\begin{problem}\label{pr:nonempty}
-  Show that the packet list of \(\Gc\) in
-  Definition~\ref{def:packet} is not empty and that \(\Gc\)
-  determines it.  Which nonempty multisets \(\Gc\) would have an
-  empty list if the packet at \(\kc\) were omitted?
-\end{problem}
-
-\begin{problem}\label{pr:packets}
-  Let \(T\ggg1\) and let \(\Ms\) be valid at an input.  Show that the
-  packet lists of the nonempty groups of \(\Ms\) have at most
-  \(2Nh^{A_0-G}\) packets in all, and that each has at most
-  \(h^{2000G}h^{c_1}+2\le h^{3000G}\) packets.
-\end{problem}
-
-\begin{definition}\label{def:group}
-  % Z:sec:recut gap-recut.tex:173--182 ([Z] writes r for nu and
-  % U_r(y) for Grp_nu(y))
-  Let \(1\le\nu\le h^{3000G}\) be an integer and let
-  \(y=(y_1,\dots,y_{\nu})\) be a list of \(\nu\) words of \(\Wp\)
-  bits.  We define
-  \[
-    \Grp_{\nu}(y):=\sum_{\Gc}\ \prod_{r\in\Gc}\omega(r),
-  \]
-  the sum over the nonempty multisets \(\Gc\) of at most
-  \(\Kp(h^{2G})\) rows with a common part name whose packet list is
-  \(y\).  A \emph{group panel} of length \(\nu\) is a panel with
-  \(\nu\Wp\) terminals, displaying the bits of \(y_1,\dots,y_{\nu}\)
-  in this order, whose value at \(y\) is \(\Grp_{\nu}(y)\) for every
-  \(y\).
-\end{definition}
-
-The multisets \(\Gc\) in this sum need not be groups of a valid
-multiset: no condition (c) is imposed, and the rows at the other ends
-of the ports of \(\Gc\) are not looked at.  In
-Example~\ref{eg:packets}, if \(\mathsf{a},\mathsf{b}\) are the only
-rows with the part name \(P\), then the only multiset with the packet
-list \(y=((P,\kc,2),(P,\ke,-1))\) is \((\mathsf{a},\mathsf{b})\), and
-\(\Grp_2(y)=1\cdot(-1)=-1\).
-
-A group panel is obtained from a circuit by
-Proposition~\ref{zo13-prop:circuit}.  The circuit has the
-\(\nu\Wp\) bits of \(y\) as inputs.  Its guessed bits form
-\(\Kp(h^{2G})\) words, each of the length of a row with one more bit
-that marks a \emph{blank}.  Its bit accept is \(1\) if and only if
-the following conditions hold: the guessed words that are not blank are
-rows; the
-list of guessed words is nondecreasing, the blanks being equal to
-one fixed word larger than every row; at least one guessed word is
-not blank; the rows among them have a common part name; the packet
-list of the multiset of these rows, computed by adding the amounts
-at each address, is \(y\); and the product of their signs is not
-\(0\).  Its bit sign is \(1\) if and only if that product is \(-1\).
-
-\begin{problem}\label{pr:group-circuit}
-  Show that each nonempty multiset of at most \(\Kp(h^{2G})\) rows is
-  the multiset of the nonblank words of exactly one nondecreasing
-  list of \(\Kp(h^{2G})\) guessed words, and deduce that the value of
-  the circuit at \(y\) is \(\Grp_{\nu}(y)\).  In
-  Example~\ref{eg:packets}, with \(\mathsf{a},\mathsf{b}\) the only
-  rows with the part name \(P\), which value would the circuit have
-  at \(y=((P,\kc,2),(P,\ke,-1))\) if the blanks had to be last and
-  the rows before them could be guessed in any order?
-\end{problem}
-
-\begin{proposition}\label{prop:group-panel}
-  % Z:sec:recut gap-recut.tex:184--195
-  For \(T\ggg1\) and every \(1\le\nu\le h^{3000G}\) there is a group
-  panel of length \(\nu\) with at most \(h^m\) vertices and width at
-  most \(h^{10000}\).
-\end{proposition}
-
-By \cite[\S4.5.3]{Z} % Z:sec:recut gap-recut.tex:184--195
-the circuit above can be built with size at most
-\(2(U')^{10}\) and gates of arity at most \(h^{200}\): the rows, the
-pairs of their lists and the bits of \(y\) number at most \(U'\)
-each, and sorting the pairs by address by comparing every two of
-them, adding and comparing with \(y\) take fewer than \((U')^{10}\)
-gates and wires.  We have not counted these gates ourselves.
-Problem~\ref{pr:group-size} deduces the proposition from this bound.
-
-\begin{problem}\label{pr:group-size}
-  Show that \(3000G+c_1+10<4000G\), so that \(\nu\Wp\le U'\) for
-  \(\nu\le h^{3000G}\), and that \(120000G<m\).  Deduce from
-  Proposition~\ref{zo13-prop:circuit} that for \(T\ggg1\) the panel
-  of a circuit of size at most \(2(U')^{10}\) with gates of arity at
-  most \(h^{200}\) has at most \((U')^{30}\le h^m\) vertices and
-  width at most \(h^{10000}\).
-\end{problem}
-
-\section{\texorpdfstring{\(A\)}{A} as a sum of products}\label{sec:summary}
-
-This section writes \(A(x)\) as a sum, over lists of packets, of
-products of values of group panels.
-
-\begin{definition}\label{def:proposal}
-  % Z:sec:recut gap-recut.tex:197--204
-  A \emph{proposal} \(\Upsilon\) consists of a finite set of part
-  names and, for each part name \(P\) of the set, an integer
-  \(1\le\nu_P\le h^{3000G}\) and
-  a list \(y_P\) of \(\nu_P\) well formed words, each the word of a
-  packet with part name \(P\), such that
-  \(\sum_P\nu_P\le2Nh^{A_0-G}\).  For \(\alpha\) an address or one of
-  \(\kc,\ke\), write \(Q_{\Upsilon}(\alpha)\) for the sum of the integers
-  \(q\) over all packets \((P,\alpha,q)\) of \(\Upsilon\) with this
-  \(\alpha\), and \(j_{\Upsilon}:=Q_{\Upsilon}(\ke)\).  The proposal \emph{passes} at
-  an input \(x\) if
+\begin{problem}\label{pr:rank-order}
   \begin{enumerate}
-  \item[(a)] \(Q_{\Upsilon}(\kc)\le S_1h\),
-  \item[(b)] \(-N^2\le j_{\Upsilon}\le0\), and
-  \item[(c)] \(Q_{\Upsilon}(\alpha)+\sum_pq_{p,x_p}(\alpha)\le0\) for every
-    address \(\alpha\), where \(p\) runs over the sites.
+  \item[(a)] Show that two vertices of a part are in the same order
+    by their names \((s,\alpha)\) and by their pairs of rank and
+    \(\alpha\).
+  \item[(b)] Show that a rank list has \(O(K'T)\) sites, and that a
+    rank takes at most \(10^{951}T\) bits.
   \end{enumerate}
-\end{definition}
-
-No condition is imposed on the order of the packets in a list
-\(y_P\) or on repeated addresses in it.  The empty set of part names
-is a proposal, with \(Q_{\Upsilon}=0\).
-
-\begin{problem}\label{pr:split}
-  Let \(T\ggg1\) and let \(\Ms\) be valid at an input \(x\).  Show
-  that the packet lists \(y_P\) of the nonempty groups \(\Ms_P\) of
-  \(\Ms\) form a proposal \(\Upsilon\) with
-  \(Q_{\Upsilon}(\alpha)=\sum_{r\in\Ms}q_r(\alpha)\),
-  \(Q_{\Upsilon}(\kc)=\lvert\Ms\rvert\) and \(j_{\Upsilon}=\sum_{r\in\Ms}e(r)\), that
-  \(\Upsilon\) passes at \(x\), and that each \(\Ms_P\) is one of the
-  multisets in the sum that defines \(\Grp_{\nu_P}(y_P)\).
 \end{problem}
 
-\begin{problem}\label{pr:union}
-  Let \(\Upsilon\) be a proposal that passes at an input \(x\) and, for each
-  part name \(P\) of \(\Upsilon\), let \(\Gc_P\) be one of the multisets in
-  the sum that defines \(\Grp_{\nu_P}(y_P)\).  Show that the sum
-  \(\Ms\) of the multisets \(\Gc_P\), taken pointwise as a sum of
-  functions on the set of rows, is valid at \(x\), that its
-  nonempty groups are the \(\Gc_P\), and that the proposal that
-  Problem~\ref{pr:split} assigns to \(\Ms\) is \(\Upsilon\).
+\emph{Reports.}
+% Z:prop:smallprogram gap-recut.tex:217--257
+The \emph{report} of a vertex \(v\) that carries one consists of the
+name of its new group, the name \((s,\alpha)\) of \(v\) and,
+according to the reason for the report, the following.  At an
+endpoint of a cut edge: the port, the sockets of the record
+\(\alpha\), each member written as its number in a numbering, fixed
+once, of the members of the sockets of the records of \(\Lc_q\), and
+the histories of both endpoints.  At a terminal of a
+header: its index on the terminal path and its bit, and, at the
+terminal that displays the bit \(\xi\) of the header, a pair
+\((I_s,\sigma_s)\) of an integer \(0\le I_s\le N^2\) and a bit, the
+\emph{claimed pair} of \(s\).  In an
+exceptional part: the names of the four neighbors of \(v\) with the
+ports at which they are met, and the labels of \(v\) and of these
+neighbors, described after the checks.  The report also contains
+the length of
+the rank list of the part and the \emph{rank claims} of \(v\): the
+pair of a rank and a site for each site named in the report and for
+the three neighbors of \(s\).  A family of reports is
+\emph{permitted at \(x\)} if it passes the following four checks.
+\begin{enumerate}
+\item[(1)] \emph{Cuts.}  In each part the root is at the least cut
+  port: its report is compared with the report of every cut port of
+  the part.  The reports of the
+  two endpoints of each cut edge, with ranks translated into sites,
+  agree: the same two histories; reversed sockets for an edge inside
+  a site; equal bits and
+  indices \(t\) and \(n-1-t\) of one cable for an edge of
+  Definition~\ref{def:labeled}(b); and different names of parts.
+\item[(2)] \emph{Ranks.}  For each part the rank claims of its
+  reports have one length \(L\), ranks in \(\{0,\dots,L-1\}\), and
+  are the pairs \((\rho,s_{\rho})\) of one strictly increasing list
+  of sites \(s_0<\dots<s_{L-1}\).
+\item[(3)] \emph{Headers.}  At each site \(s\) the reported header
+  bits, with their indices, are the bits of the header
+  \((s,\xi_s,I_s,\sigma_s)\), each index once, where
+  \((I_s,\sigma_s)\) is the claimed pair of \(s\), \(\xi_s=x_p\) if
+  \(s=(p,0)\) and \(\xi_s=0\) otherwise.  The pairs
+  \((I_s,\sigma_s)\) are the same
+  at all \(N\ell\) sites (Problem~\ref{pr:headers}); we write
+  \((I,\sigma)\) for this pair.  The exterior contribution \(-I\) to
+  the exponent is counted once, at the least site \(s_0\).
+\item[(4)] \emph{Defect.}  For an exceptional part the reported
+  neighbors and labels agree at the two ends of every edge, the
+  reported labels pass at every vertex the checks of labels
+  described below, with the histories read from the reports and with
+  a positive defect at the root in place of \(0\), the graph that they
+  describe is connected, and its defect is positive.
+\end{enumerate}
+Only check (3) involves \(x\).
+
+Inside an ordinary part, the check of
+Lemma~\ref{zo9-lem:partition}(c) at every vertex, which at a cut port
+reads the history of the other endpoint from the local report, and
+the conditions that the part is connected,
+that its defect is \(0\) and that its root is at its least cut port
+are imposed by labels compared at neighboring vertices: the labels of
+Lemma~\ref{zo9-lem:partition}(c), the tree and
+face labels of Chapter~\ref{zo7-chap}, with the subtotals of
+conditions (T4) and (S1) there, which at the root are the number of
+vertices, the number of face cycles and twice the number of edges.
+These
+labels are determined by the part.  They consist of a bounded number
+of record names, of at most \(h^{115}\) bits each, and of \(O(T)\)
+ranks, names inside the part and loads of \(O(T)\) bits each.  We use
+the following count from \cite[\S15.4]{Z} % Z:prop:smallprogram gap-recut.tex:259--271
+without proof; Section~\ref{zo19-sec:used} lists it.
+\begin{quote}
+  For \(T\ggg1\) the label of a vertex of a part, together with the
+  labels of its four neighbors and the ports at which they are met,
+  takes at most \(h^{200}\) bits.
+\end{quote}
+
+Check (2) translates only the ranks that occur in reports.  The next
+problem shows that these are all the ranks that occur at vertices.
+
+\begin{problem}\label{pr:unreported}
+  % Z:prop:smallprogram gap-recut.tex:233--242
+  Let \(\rho\) be a rank and \(\tau\) a triple of ranks, and let
+  \(U\) be the set of the vertices of one part that have the rank
+  \(\rho\) and the neighbor triple \(\tau\).  Suppose that no vertex
+  of \(U\) carries a report.  Show that the records of the vertices
+  of \(U\) in \(\Lc_q\) form a balanced multiset without root, and
+  deduce that \(U\) is empty.
 \end{problem}
 
-The part names of a proposal form a set, not a list, so the following
-sum has no factor for the number of their orders.
-Problems~\ref{pr:extend}(c), \ref{pr:split} and~\ref{pr:union} give
-the following.
+\begin{problem}\label{pr:headers}
+  % Z:prop:smallprogram gap-recut.tex:243--249
+  For a pair \((I',\sigma')\) let \(m(I',\sigma')\) be the
+  number of sites \(s\) with \((I_s,\sigma_s)=(I',\sigma')\), minus
+  \(N\ell\) if \((I',\sigma')=(I_{s_0},\sigma_{s_0})\).  Show that
+  \(m(I',\sigma')=0\) for all pairs \((I',\sigma')\) if and only if
+  the pairs \((I_s,\sigma_s)\) are the same at all sites.
+\end{problem}
+
+\section{The regrouping is exact}\label{sec:summary}
+
+This section writes the sum of Proposition~\ref{prop:first-rounds} as
+a sum over the new groups (Proposition~\ref{prop:summary}).
+
+\emph{New records.}
+% Z:prop:smallprogram gap-recut.tex:285--302
+The \emph{new record} of a vertex \(v\) of an ordinary part consists
+of the label of \(v\), the labels of its four neighbors in the part
+with the ports at which they are met, and, if \(v\) carries a report,
+the \emph{local report}: the report of \(v\) with every site replaced
+by its rank, without its claimed pair and without the labels of an
+exceptional part.  At a stub the label of
+\(v\) and the port are repeated.
+The label of \(v\) contains its record \(\alpha\) in \(\Lc_q\), and
+the new record has the sign and the contributions of \(\alpha\).  Its
+sockets are the four pairs of the label and port of \(v\) with the
+label and port of the neighbor.  The new record of a vertex of an
+exceptional part has four stubs, and its local report contains the
+ranks, names and ports of its four neighbors.
+
+\begin{problem}\label{pr:local-report}
+  \begin{enumerate}
+  \item[(a)] Show that a local report takes at most \(h^{116}\) bits.
+  \item[(b)] Deduce from the count quoted in Section~\ref{sec:ranks}
+    that a new record takes at most \(h^{201}\) bits, which is less
+    than \(w_q\).
+  \end{enumerate}
+\end{problem}
+
+\emph{Exterior data} \(E\) consist of a finite set of names of new
+groups and, for each of these names, a multiset of reports.  They are
+\emph{permitted at \(x\)} if the family of all their reports is.  The
+exterior data of a term \(\mathfrak{m}\) of \(\Lc_q\) consist of the
+names of its new groups, each with the reports of its vertices.  We
+write \(M_E\) for the family, indexed by the names of \(E\), of the
+multisets of the local reports.  A \emph{regrouped term at \(E\)} is
+a family, indexed by the names of \(E\), of nonempty balanced
+multisets of new records with one root each, in which the multiset of
+the local reports of each group is the one given by \(M_E\).  Its
+exponent \(j_q\) is the sum of the exponent contributions of its
+records and of \(-I\), with \(I\) as in check (3).  It \emph{passes
+  the earlier tests} if its columns pass the tests of the rounds
+before round \(q\).
+
+\begin{problem}\label{pr:reversible}
+  % Z:prop:smallprogram gap-recut.tex:273--283
+  \begin{enumerate}
+  \item[(a)] Show that a term \(\mathfrak{m}\) of \(\Lc_q\)
+    determines its exterior data \(E\), which are permitted at
+    \(x\), and one regrouped term at \(E\), with the same signs and
+    the same contributions.
+  \item[(b)] Let \(E\) be permitted at \(x\).  Show that every
+    regrouped term at \(E\) comes as in (a) from exactly one triple
+    \((I,\sigma,\cb)\) and one term \(\mathfrak{m}\) of \(\Lc_q\)
+    whose terminals display the headers \((s,\xi_s,I,\sigma)\) and
+    the words \(\cb_s\).
+  \end{enumerate}
+\end{problem}
+
+Problem~\ref{pr:reversible} gives the following.
 
 \begin{proposition}\label{prop:summary}
-  % Z:eq:summaryprod gap-recut.tex:206 (printed (29)), text 197--214
-  For \(T\ggg1\) and every input \(x\),
+  % Z:eq:summaryprod gap-recut.tex:303--315 (printed (163))
+  For \(T\ggg1\),
   \begin{equation}\label{eq:summaryprod}
-    A(x)=\sum_{\Upsilon}2^{j_{\Upsilon}}\prod_{P}\Grp_{\nu_P}(y_P),
+    \sum_{I,\sigma,\cb}Z_q(I,\sigma,\cb;x)
+    =\sum_{E}\ \sum_{\mathfrak{g}}2^{j_q}\prod_v\omega_v ,
   \end{equation}
-  the sum over the proposals \(\Upsilon\) that pass at \(x\) and the product
-  over the part names of \(\Upsilon\).
+  where \(E\) runs over the exterior data that are permitted at
+  \(x\), \(\mathfrak{g}\) over the regrouped terms at \(E\) that pass
+  the earlier tests, and \(v\) over the vertices of
+  \(\mathfrak{g}\), with \(\omega_v\) the sign of the record of
+  \(v\).
 \end{proposition}
 
-This is \cite[(29)]{Z}. % Z:eq:summaryprod gap-recut.tex:206
-A proposal that passes at \(x\) can have a
-product equal to \(0\), because the signed terms of a factor cancel
-or because a factor is an empty sum.
-
-\begin{problem}\label{pr:zero-proposal}
-  In Example~\ref{eg:packets} let \(y_P\) be the list
-  \(((P,\ke,-1),(P,\kc,2))\), and let \(y'_P\) be the list
-  \(((P,\kc,1),(P,\kc,1),(P,\ke,-1))\).  Show that
-  \(\Grp_2(y_P)=\Grp_3(y'_P)=0\), although
-  \(Q_{\Upsilon}(\kc)=2\) and \(j_{\Upsilon}=-1\) for the proposal with the one part
-  name \(P\) and either list.
-\end{problem}
+This is \cite[(163)]{Z}. % Z:eq:summaryprod gap-recut.tex:307
+A local report that occurs several times in a group is counted with
+its multiplicity in \(M_E\); no bijection between equal reports is
+chosen.
 
 \begin{leanremark}
-  In the Lean files of the repository \cite{Z}, with other budgets, in
-  \leansrc{RH/Tensor/Separation/Soup.lean}{68}{\nolinkurl{Soup}} each
-  row has a key, the counterpart of the part name;
-  \leansrc{RH/Tensor/Separation/Soup.lean}{121}{\nolinkurl{Soup.group}}
-  is the group of a key and
-  \leansrc{RH/Tensor/Separation/Soup.lean}{125}{\nolinkurl{Soup.sparsity}}
-  is \(\sum_P\lvert\supp\delta_P\rvert\).  The condition
-  \leansrc{RH/Tensor/Separation/Soup.lean}{128}{\nolinkurl{Soup.SmallA}}
-  on a format contains the bound \(Nh^{A_0-G}\) for the latter, as in
-  Proposition~\ref{prop:net}, and the bound \(h^{10^{950}}\) for the
-  number of rows of a group, in place of \(\Kp(h^{2G})\).
-  \leansrc{RH/Tensor/Simulation/PhaseBProfile.lean}{331}{\nolinkurl{Recut.Starter.factor}}
-  is the counterpart of \(\Grp_{\nu}(y)\) and
-  \leansrc{RH/Tensor/Simulation/PhaseBProfile.lean}{350}{\nolinkurl{Recut.Starter.val_eq}}
-  that of \eqref{eq:summaryprod}, the sum running over the sets of
-  packet lists that satisfy
-  \leansrc{RH/Tensor/Simulation/PhaseBProfile.lean}{203}{\nolinkurl{Recut.Starter.Allowed}}.
-  The Lean format has an address for the exponent and none for the
-  number of rows:
-  \leansrc{RH/Tensor/Simulation/PhaseBProfile.lean}{176}{\nolinkurl{Recut.Starter.load_pos}}
-  shows instead that a nonempty multiset of rows has a nonzero net
-  amount whenever some multiset is valid.
+  In the Lean files of the repository \cite{Z},
+  \leansrc{RH/Tensor/Regroup/Schedule.lean}{16}{\nolinkurl{first}}
+  and
+  \leansrc{RH/Tensor/Regroup/Schedule.lean}{17}{\nolinkurl{last}}
+  are the exponents \(\beta+10^{10}\) and \(\beta-\delta/2\), and
+  \leansrc{RH/Tensor/Regroup/Round.lean}{333}{\nolinkurl{capacity}}
+  at the second of these exponents and the round \(i\) is
+  \(2^{m(T-i)}Nh^{\beta-\delta/2}\), which is \(P_i\) for \(m=\mu\).
+  Two hypotheses of
+  \leansrc{RH/Tensor/Regroup/Failure.lean}{50}{\nolinkurl{sharp_listing}}
+  are the inequalities
+  \(Nh^{10^{10}+1}n\le P_q\le Nh^{10^{10}+2}n\) of
+  Problem~\ref{pr:q}.
+  \leansrc{RH/Tensor/Planar/CycleCable.lean}{136}{\nolinkurl{joinCables_limited}}
+  states that the graph obtained by joining the cables satisfies the
+  condition
+  \leansrc{RH/Tensor/Planar/Disk.lean}{90}{\nolinkurl{Limited}} with
+  the number of sites as its bound; this condition takes the place of
+  the bound \(\theta\le N\ell\) of Problem~\ref{pr:bundles}.
+  \leansrc{RH/Tensor/Diagonal/MesoSpec.lean}{15}{\nolinkurl{mesoShrink}}
+  is \(a'=h^{2\delta}\), and
+  \leansrc{RH/Tensor/Diagonal/MesoSpec.lean}{17}{\nolinkurl{mesoSize}}
+  is \(h^{10^{950}}\), in place of \(K'\).  One field of
+  \leansrc{RH/Tensor/Regroup/Regions.lean}{43}{\nolinkurl{Bounds}}
+  is the inequality \(a'c'\le\nu+h^{10^{950}}N\ell\) for a graph
+  with \(\nu\) vertices, and
+  \leansrc{RH/Tensor/Regroup/Regions.lean}{60}{\nolinkurl{Bounds.cross_le}}
+  deduces \(c'\le Nh^{\beta-3\delta/2}\) when
+  \(\nu\le Nh^{\beta+\delta/4}\).
 \end{leanremark}
 
 \section{Looking back}\label{sec:back}
 
-Recall the labeled format (Definition~\ref{def:labeled}), the bound
-for net amounts (Proposition~\ref{prop:net}), packets and group
-panels (Definitions~\ref{def:packet} and~\ref{def:group}) and
+Recall the choice of \(q\) and
+Proposition~\ref{prop:first-rounds}, the joined graph
+(Definition~\ref{def:labeled}), Proposition~\ref{prop:net} and
 Proposition~\ref{prop:summary}.
 Attempt these problems without consulting the chapter.
 
 \begin{problem}\label{pr:back-summary}
   \emph{Reconstruct.}  Outline the proof of
-  Proposition~\ref{prop:summary}: what a proposal records about a
-  valid multiset, why the conditions for validity can be read from
-  the proposal, and why each valid multiset is counted exactly once
-  on the right side.  You may look up the definitions of a packet and
-  of \(\Grp_{\nu}\).
+  Proposition~\ref{prop:summary}: which vertices carry a report and
+  what a report records, how a site is named inside a part, and why
+  a regrouped term whose reports pass the checks comes from exactly
+  one term of the list after \(q\) rounds.  You may look up the four
+  checks.
 \end{problem}
 
-\begin{problem}\label{pr:back-net}
-  \emph{Why this way?}  Suppose that the packet list of a group
-  recorded every pair of the list of each of its rows, without adding
-  the amounts at equal addresses.  A row with four ports that carry
-  addresses has eight such pairs.  For a valid multiset with \(S_1h\)
-  such rows, compare the number of packets with the bound
-  \(2Nh^{A_0-G}\) of Problem~\ref{pr:packets} and with the number
-  \(Nh^{A_0-G/2}\) of terminals allowed in Chapter~\ref{zo16-chap}.
+\begin{problem}\label{pr:back-least-port}
+  \emph{Why this way?}  Lemma~\ref{zo9-lem:partition} names each
+  part by one of its vertices.  The root of a part is instead the
+  vertex of its least cut port.  Which two properties of a root of a
+  group with one terminal does the least cut port supply, and which
+  of them can fail at the vertex that names the part?
 \end{problem}
 
 \section*{Hints}
 
 \subsection*{\S\ref{sec:groups}}
 \begin{description}
-\item[\ref{pr:bundles}] The rows with site \(p\) are the assembly
-  \(\Ms_{(p,x_p,i)}\) of Problem~\ref{zo14-pr:root}; apply (C1).
-  The cable terminal \((d,s)\) has the number \(3\ell+2+d\Lambda+s\)
-  and is joined to the cable terminal \((d,\Lambda-1-s)\) at
-  \(p^{(d)}\).  Then apply Problem~\ref{zo8-pr:pairs}.
-  Proposition~\ref{zo8-prop:adjacent} uses only the properties (E)
-  and (M) of a panel, which hold for a panel graph.
-\item[\ref{pr:extend}] For (a), the totals at the addresses
-  \(\tilde{\alpha}\) with first member \(\alpha\) add up to the total
-  at \(\alpha\).  For (b), a row with a pair \((\tilde{\alpha},-1)\)
-  has \(\tilde{\alpha}\) as its own \(\tilde{\alpha}'\) at some port;
-  read off its three members.  For (c), by (b) and (L2) the labels in
-  \(\tilde{\Ms}\) pass the check at every vertex of the joined graph.
-\item[\ref{pr:describe-A}] Use \(b_0\le h^{120}\).  For \(b_*\) use
-  \(\log_2(h^{2G}+2)\le2GT+1\) and compare each term with
-  \(h^{10^{10}}\).
+\item[\ref{pr:q}] Compare \(P_T\) and \(P_1\) with
+  \(Nh^{10^{10}+1}n\).  For the upper bound use
+  \(P_q=2^{\mu}P_{q+1}\) and \(2^{\mu}\le h\).
+\item[\ref{pr:widths}] \(4096=2^{12}\).
+\item[\ref{pr:initial-volume}] For (a), compare
+  \(N\ell\cdot O(n^{12})\) with \(P_0=Nh^{\mu+\beta-\delta/2}\):
+  \(11\beta+10^6+\delta/2<\mu\).  For (b), start from
+  Proposition~\ref{zo10-prop:presentation} and use part (iii) of
+  Lemma~\ref{zo10-lem:compression} and \(12^T\le16^T\).
+\item[\ref{pr:protected}] For (a), \(r\le n\) and
+  \(P_q\ge Nh^{10^{10}+1}n\); the volume of a term of \(\Lc_i\) is
+  at most \(P_i\).  For (b), a contribution after \(i\) rounds is
+  at most \(K\) times one after \(i-1\) rounds plus \(O(h^{10013})\),
+  and \(K^T\) is a fixed power of \(h\); there are \(O(T)\) columns.
+  For (c), a profile consists of a waiting time at most \(K\), a
+  display of length \(r+3n\) or none, the empty report, and the
+  contributions to at most \(3i\) columns; \(c_{\star}\) is fixed.
+\item[\ref{pr:first-error}] There are at most \(2^{N\ell(3n+r)}\)
+  triples \((I,\sigma,\cb)\), and each of the \(q\le T\) rounds has
+  an error at most \(2^{-4P_q}\) at each triple.  Add the errors by
+  Problem~\ref{zo1-pr:near} and use Problem~\ref{pr:protected}(a).
 \end{description}
 
 \subsection*{\S\ref{sec:net}}
 \begin{description}
-\item[\ref{pr:K-power}] \(8a+1\le9a\) and \(16^{768}=2^{3072}\); then
-  compare \(9\cdot2^{3072}\) with \(h^{462G}\).
-\item[\ref{pr:cut}] In \eqref{eq:cut} take \(n\le S_1h\), the cap,
-  and \(g=N\ell\), and use Problem~\ref{pr:K-power}.  For the
-  exponents compare \(G\) with \(10^{10}+3\) and \(1999G+10^6+2\)
-  with \(A_0\).
-\item[\ref{pr:cancel}] The row at one end has amount \(1\) at
-  \(\tilde{\alpha}\) and \(-1\) at \(\tilde{\alpha}'\); by
-  Problem~\ref{pr:extend}(b) the row at the other end has the
-  opposite amounts.
-\item[\ref{pr:net}] Sort the pairs in the list of a row by kind:
-  ports, tests, roots.  There are \(N\) root rows and at most
-  \(1+\cut\) parts.  By Problem~\ref{pr:cut},
-  \(\cut\le2Nh^{A_0-G-3}\).
+\item[\ref{pr:bundles}] Each group has defect \(0\) and is
+  connected.  Add the \(N\ell\) bundles of the cycle of sites first.
+  All but the last join two components: count the components, the
+  edges and the face cycles when the first edge of such a bundle is
+  added, and apply Lemma~\ref{zo8-lem:bundle} to its other edges.
+  The last bundle of the cycle and the \(N\ell/2\) bundles of the
+  bit flips raise the defect by at most \(1\) each.
+\item[\ref{pr:K-power}] \(8a'+1\le16a'\le h^{2\delta+4}\).
+\item[\ref{pr:cut}] In \eqref{eq:crossport} use
+  Problems~\ref{pr:q} and~\ref{pr:K-power}, and
+  \(K'\ell\le h^{10^{950}+10^6}<n\).
+\item[\ref{pr:exceptional}] Cutting an edge does not raise the
+  defect (Problem~\ref{zo8-pr:delete}), the defect of a graph is the
+  sum of the defects of its components, and it is an integer.
+\item[\ref{pr:net}] For (a), compare \(\ell=h^{10^6}\) with
+  \(\log_2K'\le10^{950}T\); a part without cut port is a component
+  of the joined graph.  For (b), an ordinary part contains a cut
+  port, and an exceptional part has at most \(K'\) vertices; count
+  the roots, the endpoints of cut edges, the \(r\) header terminals
+  of each site and the vertices of exceptional parts.  For (c),
+  \(r\le4\ell\) and \(\beta-\delta>10^{950}+10^6+1\).
 \end{description}
 
-\subsection*{\S\ref{sec:packets}}
+\subsection*{\S\ref{sec:ranks}}
 \begin{description}
-\item[\ref{pr:nonempty}] Look at \(\Delta_{\Gc}(\kc)\).  For the
-  question, change the exponent of \(\mathsf{b}\) to \(0\) in
-  Example~\ref{eg:packets}.
-\item[\ref{pr:packets}] A group has at most
-  \(2+\lvert\supp\delta_P\rvert\) packets; apply
-  Proposition~\ref{prop:net} for the first bound.  For the second,
-  count the pairs in the lists of at most \(h^{2000G}\) rows.
-\item[\ref{pr:group-circuit}] Sort the rows of the multiset and put
-  the blanks last.  For the question, both
-  \((\mathsf{a},\mathsf{b})\) and \((\mathsf{b},\mathsf{a})\),
-  followed by blanks, would be accepted.
-\item[\ref{pr:group-size}] \(c_1+10<G\).  Insert the size
-  \(2(U')^{10}\) and the arity \(h^{200}\) in the bounds \(23P^2\)
-  and \(2\rho\) of Proposition~\ref{zo13-prop:circuit}.
+\item[\ref{pr:rank-order}] For (a), the rank list is increasing.
+  For (b), a part has at most \(K'\) vertices and \(4K'\) cut ports,
+  and each history names \(O(T)\) vertices; then use
+  Problem~\ref{pr:K-power}.
+\item[\ref{pr:unreported}] No vertex of \(U\) is an endpoint of a cut
+  edge, a header terminal or a root.  An edge of the part inside a
+  site joins vertices with the same rank and triple, and undoing a
+  cable edge restores the stub at port \(0\).  The root of the group
+  of a site is the first header terminal.  Conclude with the record
+  property.
+\item[\ref{pr:headers}] Look at \(m(I_{s_0},\sigma_{s_0})\).
 \end{description}
 
 \subsection*{\S\ref{sec:summary}}
 \begin{description}
-\item[\ref{pr:split}] Add \(\Delta_{\Ms_P}\) over the groups.  The
-  two bounds on the numbers of packets are
-  Problem~\ref{pr:packets}, and the bound on the size of a group
-  comes from the partition.
-\item[\ref{pr:union}] Conditions (a)--(c) of
-  Definition~\ref{zo14-def:row} depend only on \(\lvert\Ms\rvert\),
-  \(\sum e(r)\) and the totals \(\sum q_r(\alpha)\); express each by
-  \(Q_{\Upsilon}\).  Every row of \(\Gc_P\) has the part name \(P\).
-\item[\ref{pr:zero-proposal}] The packet list of a multiset is in
-  increasing order of address and contains each address at most
-  once.
+\item[\ref{pr:local-report}] For (a), a local report consists of
+  \(O(T)\) names \((\rho,\alpha)\) of vertices with \(\rho\) a rank,
+  \(O(T)\) further ranks, at most eight socket members, ports, the
+  index of a header bit and the bit, the length of a rank list, and
+  in each history, for each of its \(128\,j(a')\) rounds, a load at
+  most \(K'\) (Problem~\ref{zo9-pr:cap}) and a status
+  (Lemma~\ref{zo9-lem:partition}(c)).  The
+  numbers \(\alpha\) and the socket members take at most
+  \((K+1)\cdot4096\,w_{q-1}+3\le h^{115}\) bits each, and use
+  Problems~\ref{pr:rank-order}(b) and~\ref{pr:K-power}.  For (b),
+  the sockets repeat labels and ports of the quoted count; add the
+  local report and the contributions of \(O(T^2)\) bits
+  (Problem~\ref{pr:protected}(b)), and use \(w_q\ge h^{10001}\).
+\item[\ref{pr:reversible}] For (a), the partition, the roots, the
+  rank lists and the labels are determined by the joined graph.  For
+  (b), restore the cut edges by check (1) and remove the cable edges.
+  By Problem~\ref{pr:unreported} and check (2) every vertex has a
+  site.  At each site the records in \(\Lc_q\) are balanced and, by
+  check (3), have one root, so the record property gives a connected
+  graph with distinct names.  The cable bits give \(\cb\), check (3)
+  gives \((I,\sigma)\), and the verified histories give back the
+  partition.
 \end{description}
 
 \subsection*{\S\ref{sec:back}}
 \begin{description}
-\item[\ref{pr:back-summary}] Group the rows by part name, record the
-  nonzero totals, read the three conditions on them, and recover the
-  groups from the part names on the rows.
-\item[\ref{pr:back-net}] Compare \(8S_1h=8Nh^{A_0+10^{10}+1}\) with
-  the two bounds.
+\item[\ref{pr:back-summary}] Cut edges, headers, roots and
+  exceptional parts are reported; ranks replace sites, and a rank
+  with its triple that occurs at a vertex occurs in a report;
+  undoing the cuts and the cable joins gives sites whose records are
+  balanced with one root.
+\item[\ref{pr:back-least-port}] The terminal of a group needs a stub
+  at port \(0\), and the choice of the root must be verifiable from
+  the reports of the cut ports.
 \end{description}
 
 \begin{thebibliography}{Z}
-\bibitem[Z]{Z} S. Zhuang, \emph{An elementary bound for weighted prime sums in the tensor proof of the Riemann hypothesis}, first version, 2026, \url{https://github.com/suquark/understanding-rh/tree/f35fdb9}, commit \texttt{f35fdb9}.  The second version, \emph{A constructive bound for weighted prime sums in the tensor proof of the Riemann hypothesis} (commit \texttt{72c2dc6}), changes the statements cited here and their numbering.
+\bibitem[Z]{Z} S.~Zhuang, \emph{A constructive bound for weighted prime sums in the tensor proof of the Riemann hypothesis}, version~2, 2026, \url{https://github.com/suquark/understanding-rh/tree/72c2dc6}, commit \texttt{72c2dc6}.
 \end{thebibliography}
 
 \end{document}
