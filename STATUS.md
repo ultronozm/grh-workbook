@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Writing passes on GRH Parts III–VI (24 Dec)
+
+GRH Parts III–VI (divisibility at inert primes, sizes and periods, denominators and congruences, the data) were rewritten sentence by sentence for clarity: openings say what each section does, terms are defined where first used, the black-box sheets state their quoted results with pinpoints, and a few letter clashes within sheets are resolved.  No statement changed.
+
 #### Three applications of the Euclidean geometry of tensors (24 Dec)
 
 New side sheets: X7, One price for many cuts (the grid state sum is in VNP and not in VP, quoting the Euclidean prices in \(\mathbb{R}^e\)); X8, Nine fourths from polynomial multiplication (\(\omega\le9/4\) over \(\mathbb{C}\)); X9, A character table on a rectangle (the price test that tells the Fourier transform from sparse matrices).  The RH area now has a Map.  Writing passes on ART 7–24.
