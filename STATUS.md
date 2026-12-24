@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Side sheets X7–X8 checked against the Lean (24 Dec)
+
+X7's Lean remark now says the Lean's hypothesis covers prices on \(\mathbb{R}^e\) for arbitrarily large \(e\) over each \(\mathbb{Z}/p\); X8's says the Lean's separation step uses \(6M\) copies where the sheet proves \(5M\).  The Elliptic sheets and the other side sheets match their Lean.
+
 #### Artin, abc and RH areas checked against the Lean (24 Dec)
 
 Every Lean-cited statement in ART 1–24 (Sernau's Lean), ABC 1–34 (OpenAI's) and RQ 1–10, OB 1–19 (Zhuang's) was compared with its declaration; none disagrees.  The openings of ART 19, 20 and 23 now state Theorem Tr with its hypothesis of nondecreasing weights, and eight Lean remarks in the abc area say exactly how the Lean differs (ABC 31 had misstated a constant).
