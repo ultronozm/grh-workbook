@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Two corrections checked against the Lean (24 Dec)
+
+GRH 112: the release bound now ends \(\le e_{\mathcal{O}}\,\mathrm{bd}(T)\), as in the Lean; GRH 84: the maps \(\iota_i\) are as in the Lean.  GRH 95's pointer is corrected (its identity is exact).  One-sentence clarifications of "modulus", "strict Selmer group" and "wire".
+
 #### Consistency across each Part (24 Dec)
 
 Each Part was read in order to remove inconsistencies left by independent edits: one object under two names, letters whose meaning drifted between neighboring sheets, recalls that no longer matched their source (for example a lost factor \(\log p\) in an ERH 24 recall, a too-wide strip in ERH 52, an ordinary-floor condition in GRH 58), and guide entries that described earlier versions of their sheets.
