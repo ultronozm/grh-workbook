@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Loose ends from the writing passes (24 Dec)
+
+Each writing pass left a list of points it could not fix without touching mathematics or structure.  Those that could be settled with certainty from the sources were fixed: loose sentences made literal and true (one false closing claim in TEN 24 now has its missing hypothesis), statements moved before the problems that use them, prose definitions put in definition environments, proof sketches moved out of Facts, letter clashes within sheets resolved, and pinpoints added where a copy could be checked.  The rest are listed in the logs for later.
+
 #### Writing passes on GRH Parts III–VI (24 Dec)
 
 GRH Parts III–VI (divisibility at inert primes, sizes and periods, denominators and congruences, the data) were rewritten sentence by sentence for clarity: openings say what each section does, terms are defined where first used, the black-box sheets state their quoted results with pinpoints, and a few letter clashes within sheets are resolved.  No statement changed.
