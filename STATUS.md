@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Every changed statement rechecked (24 Dec)
+
+All 2197 labeled statements reworded since 23 Dec were compared with their earlier text: the mathematics is unchanged or deliberately corrected everywhere except one problem in ERH 27, whose rewording had turned 'there is a linear map' into 'every linear map'; it is restored.
+
 #### Side sheets X7–X8 checked against the Lean (24 Dec)
 
 X7's Lean remark now says the Lean's hypothesis covers prices on \(\mathbb{R}^e\) for arbitrarily large \(e\) over each \(\mathbb{Z}/p\); X8's says the Lean's separation step uses \(6M\) copies where the sheet proves \(5M\).  The Elliptic sheets and the other side sheets match their Lean.
