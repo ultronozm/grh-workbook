@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Two more reading routes (24 Dec)
+
+ERH 1 now states the chain from S1–S4 to ERH with where each is proved, and why the required excess sits just above \(X^{-1/2}\); ERH 8 gives the correct reason one band must serve all dilations; ERH 9 has a worked case: a hypothetical zero at \(3/4\) producing an excess of inert primes.  TEN 1–5 carry two running examples from ERH 2 (shared labels on a triangle, a matrix on two points), TEN 1's plan lists every rule evaluated on them, and TEN 1 states the definition at a finite place.
+
 #### Every changed statement rechecked (24 Dec)
 
 All 2197 labeled statements reworded since 23 Dec were compared with their earlier text: the mathematics is unchanged or deliberately corrected everywhere except one problem in ERH 27, whose rewording had turned 'there is a linear map' into 'every linear map'; it is restored.
