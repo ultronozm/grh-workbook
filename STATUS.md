@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Artin, abc and RH areas checked against the Lean (24 Dec)
+
+Every Lean-cited statement in ART 1–24 (Sernau's Lean), ABC 1–34 (OpenAI's) and RQ 1–10, OB 1–19 (Zhuang's) was compared with its declaration; none disagrees.  The openings of ART 19, 20 and 23 now state Theorem Tr with its hypothesis of nondecreasing weights, and eight Lean remarks in the abc area say exactly how the Lean differs (ABC 31 had misstated a constant).
+
 #### ERH area checked against OpenAI's Lean (24 Dec)
 
 Every Lean-cited statement in ERH 1–58 and TEN 1–38 was compared with its declaration; none disagrees.  Three Lean remarks now say exactly where the Lean differs: ERH 1 (the bounds the Lean's regular data omits) and ERH 18, 36 (the Lean's gain law has \(4e^{-r/2}\) where the sheets prove \(e^{-r/2}\)).
