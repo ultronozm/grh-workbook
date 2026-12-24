@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Writing passes on GRH Parts VIII–IX (24 Dec)
+
+GRH Parts VIII–IX (Theorems A and C) were rewritten sentence by sentence; every edit touching a statement was checked against the sheets and the Lean formalization (18 corrected), and terms used without definition (packing scale, Frobenius substitution, deep rows, projected data, Kummer chart, tied rows, cone vector, row-fixing level) are now defined from the Lean.
+
 #### Writing passes on GRH Part VII and ABC 5–34 (24 Dec)
 
 GRH Part VII (Theorem B) and ABC 5–34 were rewritten sentence by sentence for clarity and brevity; every edit touching a statement was checked against the sheets and sources (one ABC opening question had the direction of an inequality wrong and now has it right).
