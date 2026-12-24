@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### GRH Parts I–VI checked against the Lean (24 Dec)
+
+Every Lean-cited statement in GRH Parts I–VI was compared with its declaration.  In "The bound is attained" a sentence claimed sparsity limits near pairs at every prime; as in the Lean, near pairs occur only at inert primes and none at \(p=d\), and the sheet now says so.  Two Lean remarks were corrected (the hypotheses of IsPolar; standard fillings versus WeylIndex).  GRH 42's quotations of Theorems A, B and C and its final deduction match the Lean.
+
 #### GRH Parts VII–IX checked against the Lean (24 Dec)
 
 Every statement in GRH Parts VII–IX that cites a Lean declaration was compared with it.  One definition differed: the triangle-cost condition in "The cost of a clearing operator" is now the Lean's condition on a module of cocycles, with the Fitting estimate stated as its consequence.  Theorems A, B and C as quoted in GRH 42 match; statements sharper than the Lean are proved on the sheets.  Three line pointers corrected.
