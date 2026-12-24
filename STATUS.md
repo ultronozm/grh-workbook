@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Reading routes after a fresh read (24 Dec)
+
+ERH 13 and 27: why a cover frees a power leg, the chain from a pressure bound to a copy, and a new problem deducing the sensor form of the copy lemma.  ERH 34–37: why the trivial bound never contradicts the recovery bound, and what the choice of \(\kappa\) balances.  ERH 12, 18, 19: what replaces the minor for tensors, the activation inequality as a product formula, and fewer restatements.  Five tags for restated results that are now sentences were retired.
+
 #### RH from a test on primes; writing passes (24 Dec)
 
 New area: the Riemann hypothesis for \(\zeta\) from a test on primes (RQ 1–10), after S. Zhuang, with Theorem O (OB 1–19), and TEN 37–38, a second route to the modular plane through Theorem O.  Writing passes on ERH 38–58 and TEN 10–34 (under amended rules: no net growth beyond a few percent), tightening of the sheets revised tonight, and in the Artin area the profile \(\mathbf{1}_{n;(\mathrm{lo},\mathrm{hi}]}\) is now a slab and ART 15's weights are multipliers.
