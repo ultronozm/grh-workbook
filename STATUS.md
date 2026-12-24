@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Consistency across each Part (24 Dec)
+
+Each Part was read in order to remove inconsistencies left by independent edits: one object under two names, letters whose meaning drifted between neighboring sheets, recalls that no longer matched their source (for example a lost factor \(\log p\) in an ERH 24 recall, a too-wide strip in ERH 52, an ordinary-floor condition in GRH 58), and guide entries that described earlier versions of their sheets.
+
 #### Side sheets and a second check of the writing (24 Dec)
 
 Writing passes on the side sheets X1–X4 and the GRH side series (one false phrasing in X1 corrected); a second sampled check of the overnight writing passes found them better than the first round and fixed fourteen sentences split around a filler verb.
