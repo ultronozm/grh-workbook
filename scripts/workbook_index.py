@@ -22,7 +22,7 @@ def overview_sheet(guide):
 ERH_GUIDE = "20261214T000000--erh-workbook__guide.org"
 ARTIN_GUIDE = "20261231T000000--artin-workbook__guide.org"
 # The ERH Parts after Zhuang's paper, which have a map of their own.
-ZHUANG_PARTS = ("XVIII", "XIX", "XX", "XXI")
+ZHUANG_PARTS = ("XVIII", "XIX", "XX", "XXI", "XXII")
 LINK = re.compile(
     r"^\s*- \[\[file:(?P<id>\d{8}T\d{6})--(?P<slug>[^\]]*?)__workbook\.html\]"
     r"\[(?P<label>[^\]]*)\]\]")

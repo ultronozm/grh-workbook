@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### ERH Part XXII: the upper bound from the counted primes (26 Dec)
+
+Nine new sheets, ZH 36–44, prove Theorem U, the upper bound that Part XXI quoted.  The proof uses Theorem P, the input M and Theorem D as stated in Part XXI, and one more statement about the table, Lemma 70 of Zhuang's paper (Theorem D′), quoted in ZH 42.  Theorem T now rests on four quoted statements: P, D, D′ and the statements of M that Part IV does not prove.  Part XXI, ZH 12 and the map of Parts XVIII–XXII point to the new Part.
+
 #### ERH Part XXI: Theorem T from two bounds (26 Dec)
 
 Five new sheets, ZH 31–35, deduce Theorem T of Part XVIII from a lower bound (Theorem L) and an upper bound (Theorem U) for the rates of finitely many sectors.  Theorem L is proved from statements quoted from Zhuang's paper: Theorem P (prices over \(\mathbb{Q}\), at primes and over \(\mathbb{F}_2\)), Theorem D (the table) and the input M, part of which is proved in Part IV.  Theorem U is quoted; its proof is not yet on the sheets.  ZH 12 and the map of Parts XVIII–XXI point to the new Part.

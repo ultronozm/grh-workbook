@@ -1,0 +1,562 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[a7-]{20261217T070000--how-often-does-a-power-occur__workbook}
+\externaldocument[zt1-]{20270122T010000--prices-at-rational-sites-at-primes-and-modulo-two__workbook}
+\externaldocument[zt2-]{20270122T020000--sectors-rates-and-taps__workbook}
+\externaldocument[zu2-]{20270122T070000--lists-of-masks-and-the-cost-of-a-cut__workbook}
+\externaldocument[zu5-]{20270122T100000--scores-at-fixed-tap-and-row-degrees__workbook}
+\externaldocument[zu8-]{20270122T130000--one-interval-for-all-output-digits__workbook}
+% Adapted into exercises from Siyuan Zhuang, A constructive bound for
+% weighted prime sums in the tensor proof of the Riemann hypothesis,
+% version 2 (https://github.com/suquark/understanding-rh/tree/72c2dc6),
+% under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+%
+% Pinpoints in [Z] are those of commit 72c2dc6 (printed numbers of the
+% 179-page PDF).  Each citation carries a comment "Z:LABEL FILE:LINE"
+% with the TeX label and the line in paper/source/FILE at that commit.
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270122T110000\endcsname
+  \chapnumber{20270122T110000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/suquark/understanding-rh/blob/72c2dc6/#1\#L#2}{#3}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Hc}{\mathcal{H}}
+\newcommand{\Jc}{\mathcal{J}}
+\newcommand{\Lc}{\mathcal{L}}
+\newcommand{\Pc}{\mathcal{P}}
+\newcommand{\Rc}{\mathcal{R}}
+\newcommand{\Rd}{R_{\mathrm{d}}}
+\newcommand{\Mm}{\mathsf{M}}
+\setlength{\emergencystretch}{2em}
+
+\title{Prime mass pays for powers}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+From Chapter~\ref{zu5-chap}: sensors, their crossings, reads and
+references (Definition~\ref{zu5-def:sensor},
+Problems~\ref{zu5-pr:sensor-mask} and~\ref{zu5-pr:reference});
+sensor systems \(\Sigma\) with
+parameters \(c_j\) and \(\varpi_j\), the systems
+\(\Sigma(\vartheta)\), the families \(\Rc(\vartheta)\) and the rates
+\(r_{\vartheta}(A)\) (Definition~\ref{zu5-def:shift},
+Problem~\ref{zu5-pr:score-change}); tag data, the weights \(w_{ip}\)
+and the lifts \(\Sigma_p\) (Definitions~\ref{zu5-def:data}
+and~\ref{zu5-def:weights}); and Proposition~\ref{zu5-prop:local}.
+From Chapter~\ref{zt1-chap}: the norm \(\lVert X\rVert_1\) and the
+width \(W(R)\) (Section~\ref{zt1-sec:placed}), tasks
+(Definition~\ref{zt1-def:task}) and the rules (P2), (P3), (P7) and
+(P10) (Definition~\ref{zt1-def:rules}).  From Chapter~\ref{zt2-chap}:
+sectors and rates (Definition~\ref{zt2-def:sector}), the comparison
+\(\preceq\) (Definition~\ref{zt2-def:preceq}),
+Lemma~\ref{zt2-lem:sector}(ii), Proposition~\ref{zt2-prop:measure}
+and Theorem~\ref{zt2-thm:mask}(c).
+
+Throughout, \(\Sigma\) is a sensor system on a centered table \(T\)
+over \(\Q\), with parameters \(c_j\in\R\) and \(\varpi_j>0\) and with
+tag data for an integer \(m\ge1\): required masses \(\Gamma_j\ge0\),
+a finite nonempty set \(\Pc\) of \(M\) primes, and the weights
+\(w_{ip}\).  The real numbers \(\kappa\ge1\) and \(\mu>0\) are as in
+Chapter~\ref{zu5-chap}, and
+\[
+  \lambda:=\mu/\kappa,\qquad\alpha:=\mu/M .
+\]
+For an assignment \(\ell\) of \(T\) and a sensor \(j\) write
+\[
+  \theta_j(\ell):=\lvert z^{(j)}(\ell)\rvert\,e^{-\Gamma_j-c_j}
+  +e^{-\varpi_j}.
+\]
+
+Proposition~\ref{zu5-prop:local} compares, at one prime \(p\) of
+\(\Pc\), the rates of the lift \(\Sigma_p\) for the local price
+\(P_p\) with the family \(\Rc(0)\).  This chapter combines these
+comparisons over the \(M\) primes by rule (P10), and proves
+\cite[\S13.1, Theorem~71]{Z}:
+% Z:th:finite-activation walk.tex:56--78
+if
+\begin{equation}\label{eq:mass}
+  \theta_j(\ell)<1\qquad\text{for every sensor }j
+  \text{ and every assignment }\ell,
+\end{equation}
+then for small \(\mu\), every \(\varepsilon>0\) and all large
+\(\kappa\),
+\[
+  \Rc(-\alpha)\preceq\Rc(0)+\varepsilon
+\]
+(Theorem~\ref{thm:mass}).  It follows that
+\(\Rc(0)\preceq\Rc(\Delta)+\varepsilon\) for every \(\Delta>0\) and
+all large \(\kappa\) (Corollary~\ref{cor:shift});
+Chapter~\ref{zu8-chap} applies the corollary twice.  The second term
+of \(\theta_j\) is less than \(1\), so \eqref{eq:mass} holds as soon
+as \(\Gamma_j+c_j\) is large in terms of \(\varpi_j\) and of the
+values of \(z^{(j)}\).  A larger required mass \(\Gamma_j\) thus
+permits a smaller \(c_j\), and a negative \(c_j\) if
+\(\Gamma_j-\log\lvert z^{(j)}\rvert\) is large in terms of
+\(\varpi_j\).
+
+\section{A weighted sum of absolute values}\label{sec:sums}
+
+This section bounds the sum of the absolute values of the entries of
+a sector of \(\Sigma\).  When the sector is the target of a task,
+the right side of rule (P10) is the logarithm of this sum times the
+scale of the task.
+
+The degree indices of \(\Sigma\) are, for each sensor \(j\), the
+exponents \(u_{j,1},\dots,u_{j,q_j}\) of its taps and the degree
+\(d_j\) of its row.  With \(u_j:=\sum_iu_{j,i}\), the entry at an
+assignment \(\ell\) is
+\(\prod_j\binom{u_j}{d_j}z^{(j)}(\ell)^{u_j-d_j}\)
+\eqref{zu5-eq:entry}.  To these values of the degree indices we
+attach the \emph{weight}
+\begin{equation}\label{eq:weight}
+  \omega:=\prod_{j}\exp\bigl(-(\Gamma_j+c_j)(u_j-d_j)-\varpi_j\,d_j\bigr).
+\end{equation}
+
+\begin{problem}\label{pr:row-sum}
+  Fix a sensor \(j\), an assignment \(\ell\) and an integer
+  \(u\ge0\), and write \(z:=z^{(j)}(\ell)\).  Show that
+  \[
+    \sum_{d=0}^{u}\Bigl\lvert\binom{u}{d}z^{u-d}\Bigr\rvert\,
+    e^{-(\Gamma_j+c_j)(u-d)-\varpi_jd}=\theta_j(\ell)^u .
+  \]
+\end{problem}
+
+\begin{example}\label{eg:toy-parameters}
+  In Example~\ref{zu5-eg:toy-data} the signal \(x\) has the values
+  \(5\) and \(7\), the short toy sensor has \(\Gamma=0\) and the long
+  one has \(\Gamma=0.24\).  We give both the parameter
+  \(\varpi:=e^{-1}\), the short one
+  \(c:=\log7+1+e^{-1}=3.3137\ldots\) and the long one
+  \(c:=\log7+1+e^{-1}-0.24=3.0737\ldots\), so that
+  \(\Gamma+c=\log7+1+\varpi\) for both.
+\end{example}
+
+\begin{problem}\label{pr:toy-theta}
+  In Example~\ref{eg:toy-parameters}, show that for both sensors
+  \[
+    \theta(7)=(1+\varpi)\,e^{-\varpi}=0.9468\ldots,\qquad
+    \theta(5)=\bigl(1+\tfrac57\varpi\bigr)\,e^{-\varpi}=0.8740\ldots,
+  \]
+  so that \eqref{eq:mass} holds.  For \(x=5\) and \(u=2\), check that
+  the three terms of Problem~\ref{pr:row-sum} are \(0.0330\ldots\),
+  \(0.2518\ldots\) and \(0.4791\ldots\), with the sum
+  \(0.7640\ldots=\theta(5)^2\).
+\end{problem}
+
+\begin{problem}\label{pr:geometric}
+  Assume \eqref{eq:mass}, and put
+  \[
+    C:=\log\sum_{\ell}\prod_{j}\bigl(1-\theta_j(\ell)\bigr)^{-q_j},
+  \]
+  the sum over the assignments of \(T\).  Show that for every
+  \(\beta\ge0\) the sum of \(\lvert\text{entry}\rvert\cdot\omega\) over
+  all indices of the box \(\Sigma^{\le\beta}\) is at most \(e^C\).  In
+  Example~\ref{eg:toy-parameters}, check that this sum is
+  \(7.3024\ldots\) at \(\beta=1\), and that \(e^C=417.03\ldots\) and
+  \(C=6.0331\ldots\)\,.
+\end{problem}
+
+In a sector of \(\Sigma\), write \(U_j\) for the sum of the totals of
+the taps of the sensor \(j\) and \(D_j\) for the total of its row, as
+in Chapter~\ref{zu5-chap}.
+
+\begin{problem}\label{pr:sector-norm}
+  Assume \eqref{eq:mass}.  Let \(A\) be a nonzero sector of
+  \(\Sigma\) with \(N\) copies, and put
+  \[
+    \omega_A:=\prod_{j}\exp\bigl(-(\Gamma_j+c_j)(U_j-D_j)
+    -\varpi_j\,D_j\bigr).
+  \]
+  Show that the product over the \(N\) copies of the weights
+  \eqref{eq:weight} is \(\omega_A\) at every index of \(A\), and
+  deduce that
+  \[
+    \lVert A\rVert_1\,\omega_A\le e^{NC}.
+  \]
+\end{problem}
+
+\section{Scores}\label{sec:scores}
+
+This section expresses \(\omega_A\) through the scores of the sector
+\(A\) in the systems \(\Sigma_p\) and \(\Sigma(-\alpha)\).
+
+Let \(A\) be a nonzero sector of \(\Sigma\).  With the same number of
+copies and the same totals it is a sector of each \(\Sigma_p\) and of
+each \(\Sigma(\vartheta)\).  We denote by \(s_p(A)\) and
+\(s_{\vartheta}(A)\) its scores there.
+
+\begin{problem}\label{pr:mean}
+  Show that for every tap of a sensor \(j\), and for its row, the sum
+  over \(p\in\Pc\) of the amounts by which \(\Sigma_p\) raises the
+  intercept is \(\mu\Gamma_j\).  Deduce that
+  \[
+    \sum_{p\in\Pc}\bigl(s_p(A)-s_0(A)\bigr)
+    =\frac{\mu}{\kappa}\sum_{j}\Gamma_j\,(U_j-D_j).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:weight}
+  Deduce from Problems~\ref{pr:mean} and~\ref{zu5-pr:score-change}(b)
+  that
+  \[
+    \sum_{p\in\Pc}s_p(A)-M\,s_{-\alpha}(A)=-\lambda\log\omega_A .
+  \]
+\end{problem}
+
+\section{The comparison at all primes}\label{sec:joint}
+
+This section applies rule (P10) to a sector and proves
+Theorem~\ref{thm:mass}.
+
+Let \(A\) be a nonzero sector of \(\Sigma\) with \(N\) copies.  Its
+entries are integers, so \((A,\lambda,\Pc)\) is a task
+(Definition~\ref{zt1-def:task}).  For \(p\in\Pc\) we denote by
+\(P_p\) the local price of this task at \(p\), and by
+\[
+  r_p(A):=\frac{P_p(A)+s_p(A)}{N}
+\]
+the rate of \(A\) in \(\Sigma_p\) for \(P_p\).  Rule (P10) for this
+task is the inequality
+\(\sum_{p\in\Pc}\bigl(\Hc(A)-P_p(A)\bigr)\le\lambda\log\lVert A\rVert_1\).
+
+\begin{problem}\label{pr:joint}
+  Assume \eqref{eq:mass}.  Show that the condition
+  \cite[\S13.1, (130)]{Z}
+  % Z:eq:k9-joint walk.tex:229
+  \[
+    M\,r_{-\alpha}(A)\le\sum_{p\in\Pc}r_p(A)+\lambda\,C
+  \]
+  is enforced by the rule (P10) for this task.
+\end{problem}
+
+Let \(\mu_0\) and the numbers \(C_p=(\log p)\,h_p\,(p-1)\,d_p\) be as
+in Proposition~\ref{zu5-prop:local}: for \(0<\mu\le\mu_0\) and every
+\(p\in\Pc\),
+\[
+  R_{P_p}(\Sigma_p)\preceq\Rc(0)+\lambda\,C_p ,
+\]
+for the local price \(P_p\) of every task of scale \(\lambda\) whose
+set of primes contains \(p\).
+
+\begin{problem}\label{pr:theorem}
+  Assume \eqref{eq:mass}, and let \(0<\mu\le\mu_0\) and
+  \(\varepsilon>0\).
+  \begin{enumerate}
+  \item[(a)] Let \(A\) be a nonzero sector of \(\Sigma\).  Show that
+    there are finitely many nonzero sectors \(A'\) of \(\Sigma\), a
+    finite list of rules and a tolerance such that every pricing that
+    satisfies the rules to this tolerance has
+    \[
+      r_{-\alpha}(A)\le\max_{A'}r_0(A')+\frac{\varepsilon}{2}
+      +\frac{\alpha}{\kappa}\Bigl(C+\sum_{p\in\Pc}C_p\Bigr).
+    \]
+  \item[(b)] Deduce Theorem~\ref{thm:mass} below.  In
+    Examples~\ref{zu5-eg:toy-data} and~\ref{eg:toy-parameters} with
+    \(\mu=\tfrac{1}{10}\), check that
+    \(\kappa_1(\varepsilon)=\max(1,\,1.3042\ldots/\varepsilon)\).
+  \end{enumerate}
+\end{problem}
+
+Problems~\ref{pr:row-sum}--\ref{pr:theorem} give the following
+theorem \cite[\S13.1, Theorem~71]{Z}.
+% Z:th:finite-activation walk.tex:56--78, proof walk.tex:191--244
+In \cite{Z} the numbers \(\mu\), \(\vartheta\) and \(\varpi_j\) are
+written \(u\), \(d\) and \(\rho_j\).
+
+\begin{theorem}\label{thm:mass}
+  Let \(\Sigma\) be a sensor system with parameters \(c_j\),
+  \(\varpi_j\) and with tag data, and suppose that \eqref{eq:mass}
+  holds.  Let \(\mu_0\) and \(C_p\) be as in
+  Proposition~\ref{zu5-prop:local} and \(C\) as in
+  Problem~\ref{pr:geometric}.  Let \(0<\mu\le\mu_0\) and
+  \(\alpha:=\mu/M\).  Then for every \(\varepsilon>0\) and every
+  scale
+  \[
+    \kappa\ge\kappa_1(\varepsilon):=
+    \max\Bigl(1,\ \frac{2\alpha}{\varepsilon}
+    \Bigl(C+\sum_{p\in\Pc}C_p\Bigr)\Bigr)
+  \]
+  we have \(\Rc(-\alpha)\preceq\Rc(0)+\varepsilon\).
+\end{theorem}
+
+The number \(\kappa_1(\varepsilon)\) does not depend on the sector
+whose rate is bounded; this is needed, because all sectors are
+sectors of one system at one scale.
+
+\section{A positive shift}\label{sec:positive}
+
+This section deduces from Theorem~\ref{thm:mass} that
+\(\Rc(0)\preceq\Rc(\Delta)+\varepsilon\) for \(\Delta>0\).  Fix the
+data of the theorem, a real number \(\Delta>0\), and put
+\(t:=\alpha/\Delta\).
+
+\begin{problem}\label{pr:affine}
+  \begin{enumerate}
+  \item[(a)] Show that
+    \((1+t)\,r_0(A)=r_{-\alpha}(A)+t\,r_{\Delta}(A)\) for every
+    nonzero sector \(A\) of \(\Sigma\).
+  \item[(b)] Let \(\varepsilon_1>0\) and
+    \(\kappa\ge\kappa_1(\varepsilon_1)\).  Deduce from
+    Theorem~\ref{thm:mass} that for every nonzero sector \(A\) there
+    are a finite list \(\Lc(A)\) of nonzero sectors of \(\Sigma\), a
+    finite list of rules and a tolerance such that every pricing
+    that satisfies the rules to this tolerance has
+    \begin{equation}\label{eq:step}
+      (1+t)\,r_0(A)\le\max_{A'\in\Lc(A)}r_0(A')
+      +2\varepsilon_1+t\,r_{\Delta}(A).
+    \end{equation}
+  \end{enumerate}
+\end{problem}
+
+In \cite[\S13.1]{Z} the inequality \eqref{eq:step} is written
+\((1+t)\Rc(0)\preceq\Rc(0)+t(\Rc(\Delta)+\varepsilon)\), and
+\(\Rc(0)\) is cancelled by Lemma~\ref{zt2-lem:sector}(i).
+% Z:walk.tex:246--257
+That lemma assumes a comparison for every sum of a member of
+\(\Rc(0)\) and a member of \(t\,\Rc(0)\).  In \eqref{eq:step} the two
+members on the left are rates of the same sector \(A\).  We
+therefore apply \eqref{eq:step} repeatedly, to the sectors of
+\(\Lc(A)\), then to the sectors of their lists, and so on.  Each
+application divides by \(1+t\) the amount by which the rates at
+shift \(0\) exceed a number \(a\) (Problem~\ref{pr:fixed-point});
+here \(a\) is \(2\varepsilon_1/t\) plus the largest rate at shift
+\(\Delta\) of the sectors to which \eqref{eq:step} has been applied.
+For this amount to become small, the rates at shift \(0\) must be
+bounded above and \(a\) below; the next problem gives both bounds.
+
+For a sensor \(j\) let \(\Mm_j\) be its mask, with the clauses
+\(F_j\) and \(G_j\), and \(\Rd(\Mm_j)=(f_*'-G_j')\,b_{\kappa}(\xi_j)\)
+its reference (Problems~\ref{zu5-pr:sensor-mask}
+and~\ref{zu5-pr:reference}),
+and let \(w_T\) be the width \(W(R)\) of the set \(R\) of the sites
+of \(T\).  Write \(E\) for the set of assignments of \(T\), and put
+\[
+  B_0:=w_T\log\lvert E\rvert+\sum_{j}\Bigl(\Rd(\Mm_j)
+  +\int(W_j)_+\,d\nu_{\kappa}\Bigr).
+\]
+
+\begin{problem}\label{pr:bounded}
+  \begin{enumerate}
+  \item[(a)] Show that \(T\) is the image of the common index
+    \(D_R(\lvert E\rvert)\) under local maps, and deduce from rules
+    (P2) and (P3), Lemma~\ref{zt2-lem:sector}(ii) and
+    Theorem~\ref{zt2-thm:mask}(c) that \(\Rc(0)\preceq B_0\).
+  \item[(b)] Show that \(T\) is the sector of \(\Sigma\) with one
+    copy and all totals \(0\), so that \(r_{\vartheta}(T)=\Hc(T)\)
+    for every \(\vartheta\).  By rule (P7), \(\Hc(T)\ge0\).
+  \item[(c)] In Example~\ref{zu5-eg:toy-data} at \(\kappa=1/\log2\),
+    check with the values of Example~\ref{zu2-eg:toy-masks} that
+    \(w_T=0\), that \(\int(W_j)_+\,d\nu_{\kappa}\) is
+    \(0.2779\ldots\) for the short sensor and \(0.0642\ldots\) for the
+    long one, and that \(B_0=4.8853\ldots\)\,.
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:fixed-point}
+  Let \(t>0\), let \(a\) be a real number and let
+  \(\bar{r}_0,\dots,\bar{r}_K\) be real numbers with
+  \((1+t)\,\bar{r}_k\le\bar{r}_{k+1}+t\,a\) for \(0\le k<K\).  Show
+  that
+  \[
+    \bar{r}_0-a\le(1+t)^{-K}\,(\bar{r}_K-a).
+  \]
+  For \(t=0.3\), \(a=1.1\) and \(\bar{r}_K=5\), check that this gives
+  \(\bar{r}_0\le1.3828\ldots\) at \(K=10\) and
+  \(\bar{r}_0\le1.1014\ldots\) at \(K=30\).
+\end{problem}
+
+\begin{problem}\label{pr:iterate}
+  Let \(\varepsilon>0\), put \(\varepsilon_1:=t\varepsilon/8\), and
+  let \(\kappa\ge\kappa_1(\varepsilon_1)\).  Let \(A\) be a nonzero
+  sector of \(\Sigma\).  With the lists of
+  Problem~\ref{pr:affine}(b) put \(\Lc_0:=\{A\}\) and
+  \(\Lc_{k+1}:=\bigcup_{A'\in\Lc_k}\Lc(A')\).  Fix \(K\ge1\) and a
+  pricing that satisfies, for every sector \(A'\) of
+  \(\Lc_0\cup\dots\cup\Lc_{K-1}\), the rules of
+  Problem~\ref{pr:affine}(b) to their tolerance.  For this pricing
+  write \(\bar{r}_k\) for the largest \(r_0(A')\) with
+  \(A'\in\Lc_k\), and \(\rho\) for the largest of \(\Hc(T)\) and the
+  numbers \(r_{\Delta}(A')\) with
+  \(A'\in\Lc_0\cup\dots\cup\Lc_{K-1}\).
+  \begin{enumerate}
+  \item[(a)] Show that
+    \(r_0(A)\le\rho+\tfrac{\varepsilon}{4}
+    +(1+t)^{-K}\,(\bar{r}_K-\rho)\).
+  \item[(b)] Using Problem~\ref{pr:bounded}, choose \(K\) in terms
+    of \(\varepsilon\), \(t\) and \(B_0\), and finitely many further
+    rules, such that \(r_0(A)\le\rho+\tfrac{\varepsilon}{2}\).
+    Deduce Corollary~\ref{cor:shift} below.
+  \end{enumerate}
+\end{problem}
+
+Problems~\ref{pr:affine}--\ref{pr:iterate} give the following
+\cite[\S13.1]{Z}.
+% Z:walk.tex:246--259
+
+\begin{corollary}[Positive shift]\label{cor:shift}
+  In the situation of Theorem~\ref{thm:mass}, let \(\Delta>0\) and
+  \(\varepsilon>0\).  Then
+  \[
+    \Rc(0)\preceq\Rc(\Delta)+\varepsilon
+  \]
+  at every scale
+  \(\kappa\ge\kappa_1\bigl(\alpha\varepsilon/(8\Delta)\bigr)\).
+\end{corollary}
+
+\begin{leanremark}
+  In the Lean files of \cite{Z} the bound of
+  Problem~\ref{pr:geometric} is
+  \leansrc{RH/Bounds/PrimePowers/Sensors/SensorMass.lean}{58}{\nolinkurl{Activation.Arch.sensor_mass}},
+  for sensors that may have several decreasing lines.
+  \leansrc{RH/Bounds/PrimePowers/Sector/TermMass.lean}{24}{\nolinkurl{Certified.RationalRead.LocalBound.FiniteDemand.Probe.mass_bound}}
+  is Problem~\ref{pr:sector-norm} combined with
+  Problem~\ref{pr:weight}; its statement differs, in that it is made
+  for an arbitrary array with integer entries and additive scores
+  that satisfies the bound of Problem~\ref{pr:geometric}.  The
+  inequality of Problem~\ref{pr:joint} is
+  \leansrc{RH/Bounds/PrimePowers/Schedule/TermRelay.lean}{67}{\nolinkurl{RampTerminal.payment}}.
+  The identity of Problem~\ref{pr:affine}(a) is
+  \leansrc{RH/Bounds/PrimePowers/Schedule/TermShift.lean}{50}{\nolinkurl{RampTerminal.mix}},
+  and Corollary~\ref{cor:shift} is
+  \leansrc{RH/Bounds/PrimePowers/Schedule/TermClose.lean}{34}{\nolinkurl{RampTerminal.advance}}.
+  The Lean proof of the latter does not use the cancellation of
+  Lemma~\ref{zt2-lem:sector}(i); it combines the identity with an
+  upper bound for the rates at shift \(0\) and with the comparison of
+  Theorem~\ref{thm:mass}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall condition \eqref{eq:mass}, Theorem~\ref{thm:mass} and
+Corollary~\ref{cor:shift}.  Attempt these problems without consulting
+the chapter.
+
+\begin{problem}\label{pr:back-order}
+  \emph{Reconstruct.}  Outline the proof of Theorem~\ref{thm:mass}:
+  the weighted sum that \eqref{eq:mass} makes finite, the task to
+  which rule (P10) is applied, and the origin of the threshold
+  \(\kappa_1(\varepsilon)\).  In which order are \(\mu\),
+  \(\varepsilon\), \(\kappa\), the sector \(A\), the task and the
+  pricing chosen?  You may look up the statement of
+  Proposition~\ref{zu5-prop:local}.
+\end{problem}
+
+\begin{problem}\label{pr:back-ultra}
+  \emph{Vary it.}  Theorem~\ref{a7-thm:activation} is the counterpart
+  of Theorem~\ref{thm:mass} for a pressure that is a function of the
+  intercepts; it bounds partial derivatives of that function at a
+  point of differentiability.  Suppose that the families
+  \(\Rc(\vartheta)\) were replaced by the values \(g(\vartheta)\) of
+  one convex function \(g\) with
+  \(g(-\alpha)\le g(0)+\varepsilon\).  Show in one line that
+  \(g(0)\le g(\Delta)+\varepsilon\Delta/\alpha\).  Which problems of
+  this chapter replace that line, and what do they use in place of
+  the single value \(g(0)\)?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:sums}}
+\begin{description}
+\item[\ref{pr:row-sum}] The binomial theorem for
+  \(\bigl(\lvert z\rvert e^{-\Gamma_j-c_j}+e^{-\varpi_j}\bigr)^u\).
+\item[\ref{pr:toy-theta}] \(7\,e^{-\log7-1-\varpi}=\varpi\,e^{-\varpi}\).
+\item[\ref{pr:geometric}] At a fixed assignment the sum is a product
+  over the sensors.  For one sensor sum first over \(d_j\) by
+  Problem~\ref{pr:row-sum}, then over the \(q_j\) exponents, each by
+  a geometric series.  In the example the sum at \(\beta=1\) is
+  \((1+\theta(5))^2+(1+\theta(7))^2\).
+\item[\ref{pr:sector-norm}] The exponent in \eqref{eq:weight} is
+  additive over the copies.  An index of \(A\) is a word of \(N\)
+  indices of a box \(\Sigma^{\le\beta}\), and different indices are
+  different words; so \(\lVert A\rVert_1\,\omega_A\) is at most the
+  \(N\)-th power of the sum of Problem~\ref{pr:geometric}.
+\end{description}
+
+\subsection*{\S\ref{sec:scores}}
+\begin{description}
+\item[\ref{pr:mean}] Problem~\ref{zu5-pr:weights}; the row is raised
+  by the weight of the last tap.  A tap raised by \(y\) gains the
+  score \(y/\kappa\) per unit and a row raised by \(y\) loses it.
+\item[\ref{pr:weight}] \(M\alpha=\mu\) and \(\lambda=\mu/\kappa\).
+\end{description}
+
+\subsection*{\S\ref{sec:joint}}
+\begin{description}
+\item[\ref{pr:joint}] Bound \(\log\lVert A\rVert_1\) by
+  Problem~\ref{pr:sector-norm}, replace \(\log\omega_A\) by
+  Problem~\ref{pr:weight}, and divide by \(N\).
+\item[\ref{pr:theorem}] For (a), apply
+  Proposition~\ref{zu5-prop:local} to each \(r_p(A)\), for the task
+  \((A,\lambda,\Pc)\), with \(\varepsilon/4\); take the union of the
+  \(M\) answering lists and of the lists of rules, and add rule (P10)
+  for this task.  Then use Problem~\ref{pr:joint} and
+  \(\lambda/M=\alpha/\kappa\).
+\end{description}
+
+\subsection*{\S\ref{sec:positive}}
+\begin{description}
+\item[\ref{pr:affine}] For (a), \(r_{\vartheta}(A)\) is affine in
+  \(\vartheta\), and \(0=\bigl(-\alpha+t\Delta\bigr)/(1+t)\).  For
+  (b), apply the definition of \(\preceq\) with the tolerance
+  \(\varepsilon_1\).
+\item[\ref{pr:bounded}] For (a), use the identity matrix at \(O\) and
+  the matrix of \(f_x\) at each other site \(x\); then add the
+  sensors one at a time, each as a mask on a signal with the read
+  \(0\).  For (c), the references are \(2\log2\) and
+  \(3.1568\ldots\)\,.
+\item[\ref{pr:fixed-point}] Subtract \((1+t)\,a\) from both sides
+  and use induction on \(K\).
+\item[\ref{pr:iterate}] For (a), \eqref{eq:step} gives
+  \((1+t)\,\bar{r}_k\le\bar{r}_{k+1}+t\,(\rho+\varepsilon/4)\); apply
+  Problem~\ref{pr:fixed-point}.  For (b), add rules that give
+  \(\bar{r}_K\le B_0+1\) and \(\Hc(T)\ge-1\), and take \(K\) with
+  \((1+t)^{-K}(B_0+2)\le\varepsilon/4\).  The answering list consists
+  of \(r_{\Delta}(T)\) and the \(r_{\Delta}(A')\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-order}] The threshold makes
+  \(\alpha(C+\sum_pC_p)/\kappa\) at most \(\varepsilon/2\); it is
+  fixed before the sector, and the task and its local prices depend
+  on the sector.
+\item[\ref{pr:back-ultra}] Write \(0\) as a convex combination of
+  \(-\alpha\) and \(\Delta\).  With families the bound for a rate at
+  shift \(0\) involves the rates of other sectors at shift \(0\).
+\end{description}
+
+\begin{thebibliography}{Z}
+\bibitem[Z]{Z} S.~Zhuang, \emph{A constructive bound for weighted prime sums in the tensor proof of the Riemann hypothesis}, version~2, 2026, \url{https://github.com/suquark/understanding-rh/tree/72c2dc6}, commit \texttt{72c2dc6}.
+\end{thebibliography}
+
+\end{document}

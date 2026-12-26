@@ -1,0 +1,731 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[b1-]{20261218T010000--finite-sectors-and-powers__workbook}
+\externaldocument[b2-]{20261218T020000--from-a-band-of-powers-to-a-copy__workbook}
+\externaldocument[zt2-]{20270122T020000--sectors-rates-and-taps__workbook}
+\externaldocument[zt3-]{20270122T030000--the-table-the-list-and-the-proof-of-theorem-t__workbook}
+\externaldocument[zu3-]{20270122T080000--tags-counting-factors-of-p-in-a-product__workbook}
+% Adapted into exercises from Siyuan Zhuang, A constructive bound for
+% weighted prime sums in the tensor proof of the Riemann hypothesis,
+% version 2 (https://github.com/suquark/understanding-rh/tree/72c2dc6),
+% under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+%
+% Pinpoints in [Z] are those of commit 72c2dc6 (printed numbers of the
+% 179-page PDF).  Each citation carries a comment "Z:LABEL FILE:LINE"
+% with the TeX label and the line in paper/source/FILE at that commit.
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270122T070000\endcsname
+  \chapnumber{20270122T070000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/suquark/understanding-rh/blob/72c2dc6/#1\#L#2}{#3}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Hc}{\mathcal{H}}
+\newcommand{\Ac}{\mathcal{A}}
+\newcommand{\Mf}{\mathcal{M}}
+\newcommand{\Ms}{\mathsf{M}}
+\newcommand{\Es}{\mathsf{E}}
+\newcommand{\Rd}{R_{\mathrm{d}}}
+\setlength{\emergencystretch}{2em}
+
+\title{Lists of masks and the cost of a cut}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+From Chapter~\ref{zt2-chap}: families and the relations \(\preceq\),
+\(\simeq\) (Definition~\ref{zt2-def:preceq},
+Problem~\ref{zt2-pr:preceq}); centered tables and signals
+(Definition~\ref{zt2-def:table}); pairs, systems of rows and taps
+and their scale (Definition~\ref{zt2-def:rows}); the tap rules
+(Lemma~\ref{zt2-lem:taps}); the measure \(\nu_{\kappa}\) and the
+function \(b_{\kappa}\) (Proposition~\ref{zt2-prop:measure});
+profiles and reads (Definition~\ref{zt2-def:read}); masks, their
+clauses and profiles (Definition~\ref{zt2-def:mask}); and
+Theorem~\ref{zt2-thm:mask}.  Four statements of
+Chapters~\ref{b1-chap} and~\ref{b2-chap} about profiles and reads are
+recalled where they are used.  As in Chapter~\ref{zt2-chap},
+\(O=(0,0)\), \(D=(1,0)\), a point of \(\R^2\) is \(P=(s,r)\), and
+\(y_+=\max(y,0)\).
+
+Throughout, \(Q\) is one of the prices \(\Hc\), \(P_v\) or \(J_2\),
+and \(R:=R_Q\).  A \emph{system} is a system of rows and taps on a
+centered table over the field of \(Q\), at a scale \(\kappa>0\) that
+is the same for all systems of one statement; for \(Q=P_v\) the
+coefficients of all its polynomial signals are integral at \(v\).
+For a mask \(\Ms\) on a polynomial signal \(z\), with clauses
+\(f_0,\dots,f_l\), pairs \(B_1,\dots,B_l\) and profile \(f\), the
+\emph{reference} of \(\Ms\) is the number
+\[
+  \Rd(\Ms):=\int\Bigl(f_0-f+\sum_{j=1}^{l}(f_j-B_j)\Bigr)\,d\nu_{\kappa}
+\]
+of Theorem~\ref{zt2-thm:mask}.  It does not change when one constant
+is added to all the \(f_j\) and all the \(B_j\), since the integrand
+does not change.  Parts (b) and (c) of that theorem are
+\begin{equation}\label{eq:mask}
+  R(\Ac)+\Rd(\Ms)\ \preceq\ R(\Ac+\Ms)\ \preceq\
+  R(\Ac)+\Rd(\Ms)+\int(f-g)_+\,d\nu_{\kappa},
+\end{equation}
+where the second comparison holds if \(z\) has a read in \(\Ac\) on a
+profile \(g\) with \(f(O)<g(O)\).
+
+The proof of Theorem~U (Theorem~\ref{zt3-thm:upper}) compares systems
+that differ by several masks.  This chapter proves from
+\eqref{eq:mask} the comparisons that it uses
+\cite[\S9.4, (58)--(60); \S11.2]{Z}.
+% Z:eq:split-lists k8masks.tex:218, eq:undo-mask k8masks.tex:238, eq:envelope k8masks.tex:254, cut coefficients.tex:231--260
+\begin{itemize}
+\item If masks with references of sum \(d\) are added one after
+  another to \(\Ac\), giving \(\Ac'\), then
+  \(R(\Ac)+d\preceq R(\Ac')\), and \(R(\Ac')\) is at most \(R(\Ac)+d\)
+  plus the integrals of \eqref{eq:mask}
+  (Proposition~\ref{prop:lists}).
+\item \(R(\Ac+\Ms)\simeq R(\Ac)+\Rd(\Ms)\) if the signal of \(\Ms\)
+  has a read above the profile of \(\Ms\) once further masks, each
+  below a read of its own signal, have been added
+  (Lemma~\ref{lem:soft}).
+\item A signal with such a read is a sum of polynomial signals with
+  taps on prescribed convex profiles (Lemma~\ref{lem:split}), and a
+  product of two such signals has such a read
+  (Lemma~\ref{lem:product}).
+\item For two families of masks on the same signals, each added to
+  \(\Ac\), the rates minus the sum of the references are compared:
+  those of the first family are at most those of the second plus an
+  integral that depends only on the maxima of the profiles of the
+  two families (Proposition~\ref{prop:envelope}).
+\item The cut of an integer signal at \(d>0\), of height \(G\) and
+  slope \(N\) (Definition~\ref{def:cut}), is a mask \(\Ms\) with
+  \(R(\Ac+\Ms)\preceq R(\Ac)+\Rd(\Ms)+4G^2/(Nd^2)\)
+  (Problem~\ref{pr:cut-cost}).
+\end{itemize}
+
+\section{Masks added in order}\label{sec:free}
+
+This section applies \eqref{eq:mask} to each mask of a list in turn.
+
+Let \(\Ms\) be a mask on \(z\) as above.  In
+Definition~\ref{zt2-def:mask} the system \(\Ac+\Ms\) has rows
+\(Z_1,\dots,Z_l\); the polynomial signals
+\[
+  Z_0:=z-\sum_{j=1}^{l}Z_j,\qquad Z_1,\ \dots,\ Z_l
+\]
+are the \emph{shares} of \(\Ms\).  Their sum is \(z\), and the share
+\(Z_j\) \emph{has the clause} \(f_j\).  A tap of a system is a tap of
+every system obtained from it by adding rows and taps, and a free tap
+remains free (Lemma~\ref{zt2-lem:taps}).  So a read in \(\Ac\) is a
+read in \(\Ac+\Ms\).
+
+\begin{problem}\label{pr:mask-read}
+  Show that in \(\Ac+\Ms\) each share \(Z_j\) has taps on the convex
+  profile \(f_j\), and that \(z\) has a read on the profile \(f\) of
+  \(\Ms\).
+\end{problem}
+
+\begin{example}\label{eg:toy-masks}
+  (Toy data.)  Let \(Q\) be \(\Hc\) or one \(P_v\).  Let \(\Ac\) be
+  the centered table with the two assignments \(5\) and \(7\) and
+  \(S_0=\emptyset\), without rows or taps, and let \(x\) be the
+  signal with the values \(5\) and \(7\), as in
+  Problem~\ref{zt2-pr:tap-example}.  The site \(O\) holds \(x\), so
+  \(x\) has a free tap at \((O,0)\) by
+  Lemma~\ref{zt2-lem:taps}(v), and a read on the profile \(0\).
+
+  The \emph{short toy mask} on \(x\) has the clauses
+  \(f_0:=s-\tfrac12\) and \(f_1:=\tfrac32-s\), which are the pairs
+  \((D,-\tfrac12)\) and \(B_1=(-D,\tfrac32)\).  Adding it gives one
+  row \(Z\) at \((-D,\tfrac32)\) and a tap of \(x-Z\) at
+  \((D,-\tfrac12)\).  Its profile is \(\tfrac12-\lvert s-1\rvert\),
+  and \(f_0-f=(2s-2)_+\).  By \eqref{zt2-eq:hinge} with \(w=2D\) and
+  \(\delta=2\), its reference is \(2\,b_{\kappa}(1)\).  The profile is
+  \(-\tfrac12\) at \(O\), so \eqref{eq:mask} holds with \(g=0\), and
+  \[
+    \int\bigl(\tfrac12-\lvert s-1\rvert\bigr)_+\,d\nu_{\kappa}
+    =b_{\kappa}(\tfrac12)-2\,b_{\kappa}(1)+b_{\kappa}(\tfrac32),
+  \]
+  because the integrand is
+  \((s-\tfrac12)_+-2(s-1)_++(s-\tfrac32)_+\).  At
+  \(\kappa=1/\log2\) the reference is \(2\log2=1.3862\ldots\) and the
+  integral is \(0.2779\ldots\)\,.
+
+  The \emph{long toy mask} on \(x\) has the clauses \(s-\tfrac14\)
+  and \(\tfrac5{12}-s\), a row at \((-D,\tfrac5{12})\) and a tap at
+  \((D,-\tfrac14)\).  Its profile is
+  \(\tfrac1{12}-\lvert s-\tfrac13\rvert\), its reference is
+  \(2\,b_{\kappa}(\tfrac13)\), and the integral in \eqref{eq:mask}
+  with \(g=0\) is
+  \(b_{\kappa}(\tfrac14)-2\,b_{\kappa}(\tfrac13)+b_{\kappa}(\tfrac5{12})\).
+  At \(\kappa=1/\log2\) these are \(3.1568\ldots\) and
+  \(0.0642\ldots\)\,.
+\end{example}
+
+Let \(\Ms_1,\dots,\Ms_k\) be masks and write
+\[
+  \Ac_0:=\Ac,\qquad \Ac_i:=\Ac+\Ms_1+\dots+\Ms_i\quad(1\le i\le k).
+\]
+The masks are \emph{added in order} to \(\Ac\) if each \(\Ms_i\) is a
+mask on a polynomial signal \(z_i\) of \(\Ac_{i-1}\) and its rows are
+new indeterminates; the rows of \(\Ms_1,\dots,\Ms_{i-1}\) may occur
+in \(z_i\).  Write \(f_i\) for the profile of \(\Ms_i\) and
+\(d:=\sum_{i=1}^{k}\Rd(\Ms_i)\).
+
+\begin{problem}\label{pr:lists}
+  % Z:eq:undo-mask k8masks.tex:232--243
+  Show that \(R(\Ac)+d\preceq R(\Ac_k)\).  Suppose in addition that
+  for each \(i\) the signal \(z_i\) has a read in \(\Ac_{i-1}\) on a
+  profile \(g_i\) with \(f_i(O)<g_i(O)\), and show that
+  \[
+    R(\Ac_k)\ \preceq\ R(\Ac)+d+\sum_{i=1}^{k}\int(f_i-g_i)_+\,d\nu_{\kappa}.
+  \]
+  For the two masks of Example~\ref{eg:toy-masks}, added in either
+  order, and \(g_1=g_2=0\), check that at \(\kappa=1/\log2\) the two
+  bounds are \(R(\Ac)+4.5431\ldots\) and \(R(\Ac)+4.8853\ldots\)\,.
+\end{problem}
+
+\begin{problem}\label{pr:exchange}
+  Let \(\Ms_1,\dots,\Ms_k\) be masks added in order to \(\Ac\), and
+  let \(\Ms\) be a mask on a polynomial signal \(z\) of \(\Ac\).
+  Show that \(\Ms_1,\dots,\Ms_k\) can be added in order to
+  \(\Ac+\Ms\), and that \(\Ac+\Ms+\Ms_1+\dots+\Ms_k\) and
+  \(\Ac_k+\Ms\) have the same indices, sites, scores and entries, so
+  that their families of rates are equal.  Why does the argument
+  fail if a row of \(\Ms_1\) occurs in \(z\)?
+\end{problem}
+
+Problem~\ref{pr:lists} gives the following \cite[\S9.4, (59)]{Z}.
+% Z:eq:undo-mask k8masks.tex:238
+
+\begin{proposition}\label{prop:lists}
+  Let \(\Ms_1,\dots,\Ms_k\) be masks added in order to a system
+  \(\Ac\), with profiles \(f_i\), and let \(d\) be the sum of their
+  references.  Then
+  \[
+    R(\Ac)+d\ \preceq\ R(\Ac_k) .
+  \]
+  If each \(z_i\) has a read in \(\Ac_{i-1}\) on a profile \(g_i\)
+  with \(f_i(O)<g_i(O)\), then
+  \[
+    R(\Ac_k)\ \preceq\ R(\Ac)+d+\sum_{i=1}^{k}\int(f_i-g_i)_+\,d\nu_{\kappa}.
+  \]
+\end{proposition}
+
+\section{Soft reads and free masks}\label{sec:soft}
+
+In \eqref{eq:mask} the integral vanishes if the mask lies below a
+read of its signal.  This section proves that the upper bound still
+holds, with no integral, if that read exists only after further masks
+have been added, each of which lies below a read of its own signal
+\cite[\S11.2]{Z}.
+% Z:coefficients.tex:334--343
+
+\begin{definition}[Soft reads]\label{def:soft}
+  Let \(x\) be a polynomial signal of a system \(\Ac\) and \(g\) a
+  profile.  A \emph{soft read} of \(x\) on \(g\) in \(\Ac\) consists
+  of masks \(\Ms_1,\dots,\Ms_k\), with \(k\ge0\), added in order to
+  \(\Ac\), and of profiles \(g_1,\dots,g_k\), such that the
+  following conditions hold.
+  \begin{itemize}
+  \item For \(1\le i\le k\), the signal \(z_i\) of \(\Ms_i\) has a
+    read on \(g_i\) in \(\Ac_{i-1}\), and the profile \(f_i\) of
+    \(\Ms_i\) satisfies \(f_i\le g_i\) and \(f_i(O)<g_i(O)\).
+  \item The signal \(x\) has a read on \(g\) in \(\Ac_k\).
+  \end{itemize}
+\end{definition}
+
+\begin{definition}[Free masks]\label{def:free}
+  A mask \(\Ms\) on a polynomial signal \(z\) of \(\Ac\), with
+  profile \(f\), is \emph{free on} \(\Ac\) if \(z\) has a soft read
+  in \(\Ac\) on a profile \(g\) with \(f\le g\) and \(f(O)<g(O)\).
+\end{definition}
+
+A read is a soft read, with \(k=0\).  The masks of a soft read are
+free on the systems to which they are added.  Reads, soft reads and
+free masks depend on \(Q\) through the taps that
+Lemma~\ref{zt2-lem:taps} makes free, and not on \(\kappa\).  If
+\(\Ac'\) is obtained from \(\Ac\) by adding rows and taps, then a
+soft read in \(\Ac\) is a soft read in \(\Ac'\), and a mask on a
+signal of \(\Ac\) that is free on \(\Ac\) is free on \(\Ac'\); the
+rows of the masks are chosen distinct from the indeterminates of
+\(\Ac'\).
+
+\begin{problem}\label{pr:soft}
+  Let \(\Ms\) be a mask on \(x\) that is free on \(\Ac\), by a soft
+  read with the masks \(\Es=(\Ms_1,\dots,\Ms_k)\), whose references
+  have the sum \(d_{\Es}\).  Write \(\Ac+\Es:=\Ac_k\).  Show in turn
+  that
+  \begin{align*}
+    R(\Ac+\Ms)+d_{\Es}&\preceq R(\Ac+\Ms+\Es)=R(\Ac+\Es+\Ms)\\
+                      &\preceq R(\Ac+\Es)+\Rd(\Ms)
+                        \preceq R(\Ac)+d_{\Es}+\Rd(\Ms),
+  \end{align*}
+  and deduce that \(R(\Ac+\Ms)\preceq R(\Ac)+\Rd(\Ms)\).
+\end{problem}
+
+With the first comparison of \eqref{eq:mask},
+Problem~\ref{pr:soft} gives the following.
+
+\begin{lemma}[Lemma F]\label{lem:soft}
+  If a mask \(\Ms\) is free on a system \(\Ac\), then
+  \[
+    R(\Ac+\Ms)\ \simeq\ R(\Ac)+\Rd(\Ms) .
+  \]
+\end{lemma}
+
+\begin{example}\label{eg:toy-free}
+  In Example~\ref{eg:toy-masks}, lower both clauses of the short toy
+  mask by \(\tfrac12\).  The new mask has the clauses \(s-1\) and
+  \(1-s\) and the profile \(-\lvert s-1\rvert\), which is at most the
+  read \(0\) of \(x\) and equal to \(-1\) at \(O\).  So it is free on
+  \(\Ac\), and Lemma~\ref{lem:soft} applies to it; its reference is
+  still \(2\,b_{\kappa}(1)\).  The short toy mask itself is not
+  below the read \(0\): its profile is positive for
+  \(\tfrac12<s<\tfrac32\).
+\end{example}
+
+\begin{problem}\label{pr:free}
+  Let \(\Ms_1,\dots,\Ms_k\) be masks added in order to \(\Ac\), each
+  \(\Ms_i\) free on \(\Ac_{i-1}\).  Show that
+  \(R(\Ac_k)\simeq R(\Ac)+\sum_i\Rd(\Ms_i)\).
+\end{problem}
+
+\begin{problem}\label{pr:soft-list}
+  Let \(\Ms_1,\dots,\Ms_k\) be masks added in order to \(\Ac\), each
+  \(\Ms_i\) free on \(\Ac_{i-1}\), and let \(x\) be a polynomial
+  signal of \(\Ac\) with a soft read on \(g\) in \(\Ac_k\).  Show
+  that \(x\) has a soft read on \(g\) in \(\Ac\).
+\end{problem}
+
+Problem~\ref{b2-pr:combine} states that if \(u\) and \(w\) have reads
+on \(F\) and \(G\) in one system, then \(u+w\) has a read on
+\(\min(F,G)\), and if \(u=w\), then \(u\) has a read on
+\(\max(F,G)\).  Its proof uses only the definition of a read.
+
+\begin{problem}\label{pr:soft-sum}
+  Let \(x\) and \(y\) have soft reads on \(g\) and \(g'\) in \(\Ac\).
+  Show that \(x+y\) has a soft read on \(\min(g,g')\); that \(x\) has
+  a soft read on \(\max(g,g')\) if \(x=y\); that \(x\) has a soft
+  read on every profile \(g''\le g\); and that \(cx\) has a soft read
+  on \(g\) for every \(c\) in the field of \(Q\), integral at \(v\)
+  if \(Q=P_v\).
+\end{problem}
+
+\section{One decomposition for prescribed profiles}\label{sec:split}
+
+A read of a signal may consist of several decompositions of it
+(Definition~\ref{zt2-def:read}).  The product rule of
+Lemma~\ref{zt2-lem:taps}(iv) requires taps of the two factors at the
+same site, and so applies to one decomposition of each factor into
+summands with taps on convex profiles.  This section derives such a
+decomposition from a soft read, on profiles lower by \(3e\) for an
+arbitrary \(e>0\), and deduces a soft read of a product
+\cite[\S9.4, (58)]{Z}.
+% Z:eq:split-lists k8masks.tex:206--230
+
+Every profile is the minimum of finitely many convex profiles, each
+of which is the maximum of finitely many pairs
+(Problem~\ref{b1-pr:min}).  Fix the following data: a polynomial
+signal \(x\) of \(\Ac\); a profile \(f\) and a number \(e>0\) such
+that \(x\) has a soft read on \(f-e\); profiles \(f_1,\dots,f_k\)
+with \(\min_if_i\le f\); for each \(i\) a finite set \(C_i\) and
+convex profiles \(\varphi_{ic}\), \(c\in C_i\), with
+\(f_i=\min_{c\in C_i}\varphi_{ic}\); and for each \((i,c)\) a finite
+set \(\Pi_{ic}\) of pairs with \(\varphi_{ic}=\max_{A\in\Pi_{ic}}A\).
+Choose numbers
+\[
+  \epsilon_{icA}\in(2e,3e)\qquad(1\le i\le k,\ c\in C_i,\ A\in\Pi_{ic})
+\]
+such that the numbers \(A(O)-\epsilon_{icA}\) are pairwise distinct,
+and a number \(0\le b\le e\).  Write
+\[
+  \psi_{ic}:=\max_{A\in\Pi_{ic}}\bigl(A-\epsilon_{icA}\bigr)-b .
+\]
+
+\begin{problem}\label{pr:clauses}
+  \begin{enumerate}
+  \item[(a)] Show that each \(\psi_{ic}\) is a convex profile that
+    agrees near \(O\) with one pair, and that the numbers
+    \(\psi_{ic}(O)\) are pairwise distinct.  So the \(\psi_{ic}\) are
+    the clauses of a mask \(\Ms\) on \(x\), the clause \(f_0\) being
+    the one with the least value at \(O\).
+  \item[(b)] Show that
+    \(\varphi_{ic}-3e-b\le\psi_{ic}\le\varphi_{ic}-2e-b\), that the
+    profile of \(\Ms\) is at most \(f-2e-b\), and that \(\Ms\) is
+    free on \(\Ac\).
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:shares}
+  Let \(X_{ic}\) be the share of \(\Ms\) that has the clause
+  \(\psi_{ic}\), and \(w_i:=\sum_{c\in C_i}X_{ic}\).  Show that
+  \(x=\sum_iw_i\), that \(X_{ic}\) has taps in \(\Ac+\Ms\) on a convex
+  profile that is at least \(\varphi_{ic}-3e-b\), and that \(w_i\)
+  has a read in \(\Ac+\Ms\) on \(f_i-3e-b\).
+\end{problem}
+
+Problems~\ref{pr:clauses} and~\ref{pr:shares} give the following
+\cite[\S9.4, (58)]{Z}.
+% Z:eq:split-lists k8masks.tex:218
+
+\begin{lemma}\label{lem:split}
+  Let \(x\) be a polynomial signal of \(\Ac\) with a soft read on
+  \(f-e\), where \(f\) is a profile and \(e>0\).  Let
+  \(f_1,\dots,f_k\) be profiles with \(\min_if_i\le f\), let
+  \(f_i=\min_{c\in C_i}\varphi_{ic}\) with convex profiles
+  \(\varphi_{ic}\), and let \(0\le b\le e\).  Then there are a mask
+  \(\Ms\) on \(x\), free on \(\Ac\), with profile at most
+  \(f-2e-b\), and a bijection \((i,c)\mapsto X_{ic}\) from the pairs
+  \((i,c)\) to the shares of \(\Ms\), such that
+  \[
+    x=\sum_{i=1}^{k}w_i,\qquad w_i:=\sum_{c\in C_i}X_{ic},
+  \]
+  each \(X_{ic}\) has taps in \(\Ac+\Ms\) on a convex profile that is
+  at least \(\varphi_{ic}-3e-b\), and each \(w_i\) has a read in
+  \(\Ac+\Ms\) on \(f_i-3e-b\).  One such mask has the clauses
+  \(\psi_{ic}\) of Problem~\ref{pr:clauses}, which do not depend on
+  \(\Ac\) or \(Q\).  For different \(b\) these masks differ by a
+  constant added to all clauses and pairs, and have the same
+  reference and the same shares.  If \(f\), the \(f_i\) and the
+  \(\varphi_{ic}\) are all lowered by one constant and the numbers
+  \(\epsilon_{icA}\) are kept, then all clauses and pairs of the mask
+  are lowered by that constant, and the shares are the same.
+\end{lemma}
+
+For profiles \(F\) and \(G\) the \emph{infimal convolution} is
+\[
+  (F*G)(P):=\inf_{X\in\R^2}\bigl(F(X)+G(P-X)\bigr)\in\R\cup\{-\infty\}.
+\]
+If it is finite at one point, it is finite at every point and is a
+profile (Problem~\ref{b1-pr:pl}); we then say that \(F*G\) is
+\emph{finite}.  Let \(F\) and \(G\) be convex profiles with \(F*G\)
+finite.  By Problem~\ref{b1-pr:match}(ii) and (iii) there are
+finitely many pairs \((y_q,\beta_q)\le F\) and \((y_q,\gamma_q)\le G\),
+with the same site \(y_q\) for each \(q\), such that
+\begin{equation}\label{eq:match}
+  F*G=\max_q\,(y_q,\beta_q+\gamma_q) .
+\end{equation}
+
+\begin{example}\label{eg:convolution}
+  % Z:ex:common-position k8sectors.tex:150--163
+  (After \cite[\S9.2, Example~39]{Z}.)  Let \(F:=(2s-2)_+\) and
+  \(G:=(s-2)_+\).  The pairs \((O,0)\) and \((D,-1)\) are at most
+  \(F\), and \((O,0)\) and \((D,-2)\) are at most \(G\).  They give
+  \(F*G\ge\max(0,s-3)\).  Taking \(X=D\) in the infimum gives
+  \((F*G)(P)\le(s-3)_+\).  So \(F*G=(s-3)_+\), and \eqref{eq:match}
+  has the two terms \((O,0)\) and \((D,-3)\).
+\end{example}
+
+\begin{problem}\label{pr:product}
+  Let \(x\) and \(y\) be polynomial signals of \(\Ac\) with soft
+  reads on \(f-e\) and \(g-e\), where \(f\) and \(g\) are profiles
+  with \(f*g\) finite and \(e>0\).  Apply Lemma~\ref{lem:split} to
+  \(x\) and to \(y\), each with one profile and \(b=0\), and let
+  \(X_c\) and \(Y_{c'}\) be the shares.
+  \begin{enumerate}
+  \item[(a)] Show that each product \(X_cY_{c'}\) has taps, free by
+    Lemma~\ref{zt2-lem:taps}(i) and (iv), on a convex profile that is
+    at least \(f*g-6e\).
+  \item[(b)] Deduce that \(xy\) has a soft read on \(f*g-6e\) in
+    \(\Ac\).
+  \end{enumerate}
+\end{problem}
+
+\begin{lemma}\label{lem:product}
+  Let \(x\) and \(y\) be polynomial signals of \(\Ac\) with soft
+  reads on \(f-e\) and \(g-e\), where \(f\) and \(g\) are profiles
+  with \(f*g\) finite and \(e>0\).  Then \(xy\) has a soft read on
+  \(f*g-6e\).
+\end{lemma}
+
+\section{Two families on the same signals}\label{sec:envelope}
+
+This section compares two families of masks on the same signals.
+The bound depends on the families only through the maximum of the
+profiles of each \cite[\S9.4, (60)]{Z}.
+% Z:eq:envelope k8masks.tex:249--265
+
+Let \(z\) run over a finite set of polynomial signals of \(\Ac\),
+each with a read in \(\Ac\) on a profile \(G_z\).  For \(a=1,2\) let
+\(\Mf_a\) be a finite family of masks, each on one of the signals
+\(z\) and with a profile \(f\) such that \(f(O)<G_z(O)\).  Write
+\(\Ac+\Mf_a\) for the system obtained by adding the masks of
+\(\Mf_a\), with separate new rows, and
+\[
+  C_a:=R(\Ac+\Mf_a)-\sum_{\Ms\in\Mf_a}\Rd(\Ms),
+\]
+a family of functions of the pricing.  The \emph{envelope}
+\(E_z^a\) of \(\Mf_a\) on \(z\) is the maximum of \(G_z\) and of the
+profiles of the masks of \(\Mf_a\) on \(z\).
+
+\begin{problem}\label{pr:envelope}
+  \begin{enumerate}
+  \item[(a)] Let \(\Ac'\) be obtained from \(\Ac\) by adding masks
+    on the signals \(z\), with separate new rows.  Fix one signal
+    \(z\), and let \(G\) be the maximum of \(G_z\) and of the
+    profiles of the added masks on \(z\).  Show that \(z\) has a
+    read on \(G\) in \(\Ac'\), and that for a further mask \(\Ms\) on
+    \(z\), with a profile \(f\) such that \(f(O)<G_z(O)\),
+    \[
+      R(\Ac'+\Ms)\ \preceq\ R(\Ac')+\Rd(\Ms)
+      +\int\bigl(\max(G,f)-G\bigr)\,d\nu_{\kappa}.
+    \]
+  \item[(b)] Add the masks of \(\Mf_2\), then those of \(\Mf_1\), and
+    show that
+    \(R(\Ac+\Mf_2+\Mf_1)-\sum_{\Mf_1}\Rd-\sum_{\Mf_2}\Rd\preceq
+    C_2+\sum_z\int(E_z^1-E_z^2)_+\,d\nu_{\kappa}\).
+  \item[(c)] Add them in the other order, and show that
+    \(C_1\preceq R(\Ac+\Mf_1+\Mf_2)-\sum_{\Mf_1}\Rd-\sum_{\Mf_2}\Rd\).
+  \end{enumerate}
+\end{problem}
+
+Problems~\ref{pr:envelope} and~\ref{pr:exchange} give the following
+\cite[\S9.4, (60)]{Z}.
+% Z:eq:envelope k8masks.tex:254
+Its counterpart for the pressure of Chapter~\ref{b2-chap} is
+Proposition~\ref{b2-prop:envelope}.
+
+\begin{proposition}\label{prop:envelope}
+  For signals \(z\) with reads on \(G_z\) in \(\Ac\), and two
+  families \(\Mf_1,\Mf_2\) of masks on them whose profiles are less
+  than \(G_z\) at \(O\),
+  \[
+    C_1\ \preceq\ C_2+\sum_z\int(E_z^1-E_z^2)_+\,d\nu_{\kappa}.
+  \]
+\end{proposition}
+
+\begin{problem}\label{pr:repeat}
+  Let \(\Mf_1\) consist of the masks of \(\Mf_2\) and of further
+  masks, each on a signal \(z\) and with a profile that is at most
+  \(E_z^2\).  Show that \(C_1\simeq C_2\).  For \(\Mf_2\) the short
+  toy mask of Example~\ref{eg:toy-masks}, with \(G_x=0\), and
+  \(\Mf_1\) two copies of it, deduce that the second copy adds
+  exactly its reference \(2\,b_{\kappa}(1)\).
+\end{problem}
+
+\section{The cut}\label{sec:cut}
+
+This section defines the cut of an integer signal \(x\): a mask with
+one row \(Y\), which has a tap of \(x-Y\) on a line of slope \(N\)
+and its row on a line of slope \(-N\); the two lines meet at the
+height \(G\) above \(s=d\).  The section bounds \(R(\Ac+\Ms)\) for
+this mask \(\Ms\) and gives reads of \(x-Y\) and of \(Y\)
+\cite[\S11.2]{Z}.
+% Z:coefficients.tex:217--224, 231--260
+Chapter~\ref{zu3-chap} derives tags in systems to which cuts have
+been added (Definition~\ref{zu3-def:cuts}).
+
+In this section \(Q\) is \(\Hc\) or one \(P_v\).  An \emph{integer
+  signal} is a signal with values in \(\Z\).  The site \(O\) holds
+it, so it has a free tap at \((O,0)\)
+(Lemma~\ref{zt2-lem:taps}(v)) and a read on the profile \(0\).
+
+\begin{definition}[The cut]\label{def:cut}
+  Let \(x\) be an integer signal of \(\Ac\), let \(d>0\) and \(G>0\)
+  be real numbers and \(N\ge1\) an integer with \(Nd\ge2G\).  The
+  \emph{cut} of \(x\) at \(d\), of \emph{height} \(G\) and
+  \emph{slope} \(N\), is the mask on \(x\) with the two clauses
+  \[
+    f_0:=G+N(s-d),\qquad f_1:=\max\bigl(0,\ G-N(s-d)\bigr).
+  \]
+\end{definition}
+
+\begin{problem}\label{pr:cut-mask}
+  Show that the cut is a mask, with \(B_1=(-ND,\,G+Nd)\), and that
+  adding it gives one row \(Y\) at the pair \((-ND,\,G+Nd)\), a tap
+  of \(x-Y\) at \((ND,\,G-Nd)\) and a tap of \(Y\) at \((O,0)\).
+  Show that its profile \(f\) has \(f(O)=G-Nd\le-G\) and
+  \[
+    f_+=\bigl(G-N\lvert s-d\rvert\bigr)_+ .
+  \]
+\end{problem}
+
+The function \(f_+\) vanishes outside \(\lvert s-d\rvert\le G/N\),
+an interval contained in \([d/2,3d/2]\).
+
+\begin{problem}\label{pr:cut-cost}
+  % Z:coefficients.tex:248--255
+  Let \(\Ms\) be the cut of Definition~\ref{def:cut}.  Show that
+  \(R(\Ac+\Ms)\preceq R(\Ac)+\Rd(\Ms)+\int f_+\,d\nu_{\kappa}\), and
+  that for every \(\kappa>0\)
+  \[
+    \int f_+\,d\nu_{\kappa}
+    =N\Bigl(b_{\kappa}\bigl(d-\tfrac{G}{N}\bigr)-2\,b_{\kappa}(d)
+    +b_{\kappa}\bigl(d+\tfrac{G}{N}\bigr)\Bigr)
+    \le\frac{4G^2}{Nd^2} .
+  \]
+  For \(G=1\), \(N=4\) and \(d=2\) the bound is \(\tfrac14\), and the
+  integral is \(0.0538\ldots\) at \(\kappa=1/\log2\).
+\end{problem}
+
+For given \(d\) and \(G\), the bound \(4G^2/(Nd^2)\) tends to \(0\)
+as \(N\) grows.  The next problem gives reads of \(x-Y\) and of
+\(Y\), and lower bounds for them that do not involve \(N\).
+
+\begin{problem}\label{pr:cut-bounds}
+  Let \(x\) have a read in \(\Ac\) on a profile \(H\), and add the
+  cut of Definition~\ref{def:cut}.  Show that
+  \(x-Y\) has a read on \(\max\bigl(f_0,\min(H,f_1)\bigr)\) and
+  \(Y\) has a read on \(\max\bigl(f_1,\min(H,f_0)\bigr)\).
+  Show that the first profile is at least \(G\) at the points with
+  \(s\ge d\) and at least \(\min(H,G)\) at those with \(s\le d\), and
+  that the second is at least \(G\) where \(s\le d\) and at least
+  \(\min(H,G)\) where \(s\ge d\).
+\end{problem}
+
+\begin{leanremark}
+  In the Lean files of \cite{Z},
+  \leansrc{RH/Coefficients/Net/NetSoft.lean}{10}{\nolinkurl{Bose.Net.Soft}}
+  is a predicate on a signal and a profile.  It differs from
+  Definition~\ref{def:soft}: it is generated from reads by sums,
+  maxima for one signal, lowering of the profile, scalar multiples
+  and products, and it does not mention masks.  The two parts of
+  \eqref{eq:mask} are named in the remark of
+  Chapter~\ref{zt2-chap}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Proposition~\ref{prop:lists}, soft reads and free masks
+(Definitions~\ref{def:soft} and~\ref{def:free}),
+Lemmas~\ref{lem:soft}, \ref{lem:split} and~\ref{lem:product},
+Proposition~\ref{prop:envelope} and the cut
+(Definition~\ref{def:cut}).  Attempt these problems without
+consulting the chapter.
+
+\begin{problem}\label{pr:back-order}
+  \emph{Why this way?}  Proposition~\ref{prop:lists} has a lower and
+  an upper bound.  Which of them needs reads, and in which system
+  must the read of the signal of the \(i\)-th mask exist?  In
+  Proposition~\ref{prop:envelope}, at which step of the proof is the
+  hypothesis \(f(O)<G_z(O)\) used?
+\end{problem}
+
+\begin{problem}\label{pr:back-soft}
+  \emph{Reconstruct.}  Let a mask \(\Ms\) on \(x\) lie below a read
+  of \(x\) that exists only after a list \(\Es\) of further masks
+  has been added, each below a read of its own signal.  Prove that
+  \(R(\Ac+\Ms)\preceq R(\Ac)+\Rd(\Ms)\).  Why does the sum of the
+  references of \(\Es\) not occur in the result?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:free}}
+\begin{description}
+\item[\ref{pr:mask-read}] By Lemma~\ref{zt2-lem:taps}(ii), for
+  \(j\ge1\) the row \(Z_j\) has a free tap at its own pair \(B_j\);
+  free taps count as taps in a read.  The decomposition is
+  \(z=\sum_{j=0}^{l}Z_j\).
+\item[\ref{pr:lists}] Apply \eqref{eq:mask} to \(\Ac_{i-1}\) and
+  \(\Ms_i\) for \(i=1,\dots,k\), and add the comparisons
+  (Problem~\ref{zt2-pr:preceq}).
+\item[\ref{pr:exchange}] Each mask adds rows and taps that are
+  determined by its clauses and its signal.
+\end{description}
+
+\subsection*{\S\ref{sec:soft}}
+\begin{description}
+\item[\ref{pr:soft}] The first comparison is the lower bound of
+  Proposition~\ref{prop:lists} for the list \(\Es\) added to
+  \(\Ac+\Ms\); the equality is Problem~\ref{pr:exchange}; the third
+  is \eqref{eq:mask} in \(\Ac+\Es\), where \(x\) has a read; the
+  fourth is the upper bound of Proposition~\ref{prop:lists}, in which
+  every integral vanishes.  A number added to both sides of a
+  comparison can be removed.
+\item[\ref{pr:free}] Apply Lemma~\ref{lem:soft} to \(\Ac_{i-1}\) and
+  \(\Ms_i\), and add.
+\item[\ref{pr:soft-list}] Before each \(\Ms_i\) insert the masks of
+  the soft read that makes it free; after \(\Ms_k\) append the masks
+  of the soft read of \(x\).  A read in a system is a read in every
+  larger one.
+\item[\ref{pr:soft-sum}] Add the masks of the soft read of \(x\),
+  then those of the soft read of \(y\); in the resulting system both
+  signals have reads.
+\end{description}
+
+\subsection*{\S\ref{sec:split}}
+\begin{description}
+\item[\ref{pr:clauses}] Near \(O\) a maximum of pairs with distinct
+  values at \(O\) is the pair with the largest value.  For (b),
+  \(\min_{i,c}\psi_{ic}\le\min_if_i-2e-b\), and \(x\) has a soft
+  read on \(f-e\).
+\item[\ref{pr:shares}] The shares of a mask have the sum \(x\), and
+  each has taps on its clause (Problem~\ref{pr:mask-read}).  The read
+  of \(w_i\) is the single decomposition
+  \(w_i=\sum_{c\in C_i}X_{ic}\).
+\item[\ref{pr:product}] For (a), the clauses \(\psi_c\ge f-3e\) and
+  \(\psi'_{c'}\ge g-3e\) have \(\psi_c*\psi'_{c'}\ge f*g-6e\); lower
+  the taps of the two shares to the pairs of \eqref{eq:match} and
+  multiply.  For (b), \(xy=\sum_{c,c'}X_cY_{c'}\) is a read after the
+  two masks have been added; use Problem~\ref{pr:soft-list}.
+\end{description}
+
+\subsection*{\S\ref{sec:envelope}}
+\begin{description}
+\item[\ref{pr:envelope}] For (a), combine the read on \(G_z\) with
+  the reads of Problem~\ref{pr:mask-read} by
+  Problem~\ref{b2-pr:combine}; here
+  \((f-G)_+=\max(G,f)-G\).  For (b), the integrands of (a) for the
+  successive masks of \(\Mf_1\) on \(z\) have the sum
+  \(\max(E_z^1,E_z^2)-E_z^2\).  For (c), use the lower bound of
+  Proposition~\ref{prop:lists}.
+\item[\ref{pr:repeat}] The two envelopes are equal; apply
+  Proposition~\ref{prop:envelope} in both directions.
+\end{description}
+
+\subsection*{\S\ref{sec:cut}}
+\begin{description}
+\item[\ref{pr:cut-mask}] At \(O\), \(f_1=G+Nd>0\), so \(f_1\) agrees
+  near \(O\) with \(G-N(s-d)\).  Treat \(s\le d\) and \(s\ge d\)
+  separately for \(f_+\).
+\item[\ref{pr:cut-cost}] Use \eqref{eq:mask} with the read \(0\) of
+  \(x\).  Write \(f_+\) as a combination of three functions
+  \((s-\delta)_+\) and apply \eqref{zt2-eq:hinge} with \(w=D\).  For
+  the inequality use Proposition~\ref{zt2-prop:measure}(b) with
+  \(w=D\) on \([d/2,3d/2]\).
+\item[\ref{pr:cut-bounds}] The signal \(x-Y\) has a tap on \(f_0\),
+  and it is the sum of \(x\) and \(-Y\); the signal \(Y\) has taps on
+  \(f_1\), and it is \(x-(x-Y)\).  Use
+  Problem~\ref{b2-pr:combine}.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-order}] The lower bound is the first comparison
+  of \eqref{eq:mask}; the upper bound needs a read just before each
+  mask is added, strictly above its profile at \(O\).
+\item[\ref{pr:back-soft}] Add \(\Es\) after \(\Ms\) for a lower
+  bound, exchange, and add \(\Ms\) after \(\Es\) for an upper bound;
+  the same number then stands on both sides.
+\end{description}
+
+\begin{thebibliography}{Z}
+\bibitem[Z]{Z} S.~Zhuang, \emph{A constructive bound for weighted prime sums in the tensor proof of the Riemann hypothesis}, version~2, 2026, \url{https://github.com/suquark/understanding-rh/tree/72c2dc6}, commit \texttt{72c2dc6}.
+\end{thebibliography}
+
+\end{document}

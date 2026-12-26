@@ -1,0 +1,841 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[wu-]{20261214T010000--one-determinant-for-all-primes__workbook}
+\externaldocument[zq1-]{20270120T010000--the-riemann-hypothesis-from-a-test-on-primes__workbook}
+\externaldocument[zq2-]{20270120T020000--the-scales-of-the-test__workbook}
+\externaldocument[zt2-]{20270122T020000--sectors-rates-and-taps__workbook}
+\externaldocument[zt3-]{20270122T030000--the-table-the-list-and-the-proof-of-theorem-t__workbook}
+\externaldocument[zu3-]{20270122T080000--tags-counting-factors-of-p-in-a-product__workbook}
+\externaldocument[zu5-]{20270122T100000--scores-at-fixed-tap-and-row-degrees__workbook}
+\externaldocument[zu6-]{20270122T110000--prime-mass-pays-for-powers__workbook}
+\externaldocument[zu8-]{20270122T130000--one-interval-for-all-output-digits__workbook}
+% Adapted into exercises from Siyuan Zhuang, A constructive bound for
+% weighted prime sums in the tensor proof of the Riemann hypothesis,
+% version 2 (https://github.com/suquark/understanding-rh/tree/72c2dc6),
+% under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+%
+% Pinpoints in [Z] are those of commit 72c2dc6 (printed numbers of the
+% 179-page PDF).  Each citation carries a comment "Z:LABEL FILE:LINE"
+% with the TeX label and the line in paper/source/FILE at that commit.
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270122T120000\endcsname
+  \chapnumber{20270122T120000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{fact}[theorem]{Fact}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/suquark/understanding-rh/blob/72c2dc6/#1\#L#2}{#3}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Hc}{\mathcal{H}}
+\newcommand{\Ac}{\mathcal{A}}
+\newcommand{\Ic}{\mathcal{I}}
+\newcommand{\Nc}{\mathcal{N}}
+\newcommand{\Pc}{\mathcal{P}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\Ff}{\mathfrak{F}}
+\newcommand{\Ibar}{\bar{I}_e}
+\newcommand{\ulo}{\underline{u}}
+\newcommand{\uhi}{\overline{u}}
+\newcommand{\Mcell}{M_{\mathrm{c}}}
+\newcommand{\loglen}[1]{\lvert #1\rvert_{\log}}
+\setlength{\emergencystretch}{2em}
+
+\title{Rows at the failed intervals}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+From Chapter~\ref{zq1-chap}: the mass \(\cG\) of a set of primes
+(Definition~\ref{zq1-def:mass}), scales, with \(c=\log2\),
+\(C_0=2^{152}\) and \(b,m,X,C\) (Definition~\ref{zq1-def:scale}),
+the cells, shift vectors \(e\), their moved unions \(I_e^+\) and the
+sets \(P_e(\eta)\) (Definition~\ref{zq1-def:shift}), and the
+exceptional set \(E_e\) (Definition~\ref{zq1-def:exceptional}).
+From Chapter~\ref{zq2-chap}: \(U_*=Xb^2\), the breakpoints
+(Definition~\ref{zq2-def:breakpoints}),
+Problems~\ref{zq2-pr:range} and~\ref{zq2-pr:right-end}, and the
+number \(F_e\) (Problem~\ref{zq2-pr:exact-product}).  From
+Chapter~\ref{zt2-chap}: centered tables, signals, pairs, rows and
+taps (Definitions~\ref{zt2-def:table} and~\ref{zt2-def:rows}) and
+the tap rules (Lemma~\ref{zt2-lem:taps}).  From
+Chapter~\ref{zt3-chap}: the parameters of Section~\ref{zt3-sec:table},
+the lists \(\Ic_i\) (Definition~\ref{zt3-def:intervals}),
+Problem~\ref{zt3-pr:room} and Theorem~\ref{zt3-thm:table}(a),(b).
+From Chapter~\ref{zu3-chap}: statements, seeds, derivations and
+derivations with cuts (Definitions~\ref{zu3-def:statement},
+\ref{zu3-def:seed}, \ref{zu3-def:derivation}
+and~\ref{zu3-def:cuts}).  From Chapter~\ref{zu5-chap}: sensors
+(Definition~\ref{zu5-def:sensor}).  As in those chapters,
+\(O=(0,0)\), \(D=(1,0)\), a point of \(\R^2\) is written
+\(P=(s,r)\), the letter \(p\) always denotes a prime, and
+\(\loglen{S}:=\int_Sd\eta/\eta\).  Write
+\(\vartheta(x):=\sum_{p\le x}\log p\).
+
+Fix a scale \((J,t)\) with \(2t\ge C_0\) and the table \(T\) of
+Theorem~\ref{zt3-thm:table}, with its outputs \(y_1,\dots,y_n\),
+which satisfy \(0\le y_{\nu}<2^w\), and its auxiliary integers
+\(x_i\), \(i\in I\).  Let \(e\) be a shift vector with
+\(\log F_e\ge C_0c\), as in Theorem~\ref{zt3-thm:upper}.
+Theorem~\ref{zu6-thm:mass} requires, for each tap of a sensor on
+\(y_{\nu}\), a finite set of primes \(p\) with tags \(a_p\) of
+\(y_{\nu}\) at \(p\) such that \(\sum_pa_p\,d_p\log p\) is at least
+the required mass of the sensor; Chapter~\ref{zu8-chap} takes
+required masses that exceed \(w\log2\).  This chapter constructs the
+sensors and the sets of primes.  It attaches
+to the scale a number \(\sigma>0\), and to every
+\(x\in[2^{-w-6}\sigma,\sigma]\) two disjoint finite sets
+\(\Pc^{(m)}(x)\) and \(\Pc^{(1)}(x)\) of primes with
+\[
+  m\,\cG\bigl(\Pc^{(m)}(x)\bigr)+\cG\bigl(\Pc^{(1)}(x)\bigr)
+  \ >\ w\log2+32
+\]
+(Proposition~\ref{prop:mass}).  At a prime of the first set
+\(y_{\nu}\) has tag \(m\), by a statement about \(T\) quoted from
+\cite{Z} (Theorem~\ref{thm:tags}); the mass of the first set,
+counted \(m\) times, is at least \(mc-2\).  At a prime of the second
+set \(y_{\nu}\) has tag \(1\), from a sensor placed at an interval of
+dilations at which the test of Theorem~\ref{zq1-thm:test} fails; the
+mass of the second set is at least \(\log F_e/256-\tfrac14\).  This
+is the only place where the proof of Theorem~\ref{zt3-thm:upper}
+uses the hypothesis on \(F_e\).  The construction of \(\sigma\) uses
+the prime number theorem (Fact~\ref{fact:pnt}).
+
+\section{The statement quoted from the proof of Theorem D}\label{sec:tags}
+
+This section states Theorem~D\('\), the second statement about the
+table \(T\) quoted from \cite{Z}; the first is Theorem~D
+(Theorem~\ref{zt3-thm:table}).
+
+The \emph{closed moved cells} are the \(C\) closed intervals
+\([2^{e_h}z_h,2^{e_h}z_{h+1}]\), \(0\le h<C\).  We denote their list
+by \(\Ibar\), and write \(\lambda\in\Ibar\) if \(\lambda\) lies in
+one of them.  Their union is the closure of \(I_e^+\) and lies in
+\([1/b,b]\).
+
+Recall that a position is an integer \(j\) with \(m\le j<N\), early
+if \(2j<N\) and late otherwise, and that \(P_0=2^{128}\)
+(Section~\ref{zt3-sec:table}).  For a position \(j\) write
+\[
+  B_j:=(N-j+P_0+1)^{40},\qquad
+  \varrho_j:=m\ \ (j\text{ early}),\qquad
+  \varrho_j:=4m-3\ \ (j\text{ late}),
+\]
+and
+\begin{equation}\label{eq:u}
+  \ulo_j:=\frac{\tfrac12-B_j^{-4}}{\varrho_j},\qquad
+  \uhi_j:=\tfrac12-(m-1)\,\ulo_j+3B_j^{-10}.
+\end{equation}
+These are \cite[\S10.1, (64); \S10.4, (86); \S12]{Z}.
+% Z:eq:precision k8layout.tex:40, eq:allocation ordered.tex:34, xi_j digit-proof.tex:15--20
+
+\begin{problem}\label{pr:u-bounds}
+  Let \(j\) be a position.  Show that
+  \(\tfrac1{16m}<\ulo_j\le\uhi_j<2\).  For \(j\) early, show that
+  \(B_j\ge m^{40}\) and that every
+  \(u\in[\ulo_j,\uhi_j]\) satisfies
+  \(\lvert u-\tfrac1{2m}\rvert\le2m^{-160}\).
+\end{problem}
+
+We recall the notions of Chapter~\ref{zu3-chap} in which the theorem
+is stated.  Let \(p\) be a prime and \(m'\) an integer with
+\(1\le m'<p\), the \emph{cap}.  A system of rows and taps over \(\Q\)
+on a centered table is \emph{\(p\)-integral} if the coefficients of
+its polynomial signals lie in \(\Z_{(p)}\).  A \emph{statement}
+\((z,a,L)\) consists of a polynomial signal \(z\) with coefficients
+in \(\Z_{(p)}\), an integer \(0\le a\le m'\) and a profile \(L\); for
+\(a\ge1\) it reads ``\(z\) has tag \(a\) on \(L\)''
+(Definition~\ref{zu3-def:statement}).  A \emph{seed} of an integer
+signal \(z\) is a decomposition \(z=z_0+z_1\) into polynomial
+signals with taps of \(z_0\) and \(z_1\) at pairs \(A_0\) and
+\(A_1\) such that \(A_0(O)<0<A_1(O)\)
+(Definition~\ref{zu3-def:seed}).  By rule (D2) of
+Definition~\ref{zu3-def:derivation} a seed gives the statement
+\((z,1,L)\) with
+\begin{equation}\label{eq:seed-profile}
+  L(P):=\tfrac1p\min\bigl(A_0(pP),A_1(pP)\bigr).
+\end{equation}
+A \emph{derivation with cuts}
+(Definition~\ref{zu3-def:cuts}) consists of finitely many cuts, of an
+integer \(N_0\) and, for every choice of integer slopes of the cuts
+that are at least \(N_0\), of a derivation in the system with these
+cuts added; all these derivations use the same seeds.  It
+\emph{contains} a statement if each of them contains it.
+
+The following theorem is \cite[\S12.2, Lemma~70]{Z}, in the
+terms of Chapter~\ref{zu3-chap}.
+% Z:lem:qualify digit-proof.tex:268--283; proof 284--313; cor:finite-digits digit-proof.tex:242
+Its proof, which continues the proof of
+Theorem~\ref{zt3-thm:table} in \cite[\S\S10, 12]{Z}, is not given in
+this workbook.
+
+\begin{theorem}[Theorem D\('\)]\label{thm:tags}
+  Fix a scale \((J,t)\) with \(2t\ge C_0\) and the table \(T\) of
+  Theorem~\ref{zt3-thm:table}.  Let \(e\) be a shift vector,
+  \(p\ge X/b^5\) a prime and \(\varepsilon_0>0\).  Let \(\Ac\) be a
+  \(p\)-integral system of rows and taps on \(T\) in which each
+  auxiliary integer \(x_i\), \(i\in I\), has a finite nonempty list
+  of seeds whose pairs have their sites on the horizontal axis.  For
+  \(s\in\R\) write \(W_i(s)\) for the maximum, over the seeds of
+  \(x_i\) in the list, of \(\min(A_0,A_1)\) at the point \((s,0)\).
+  Suppose that every \(i\in I\), with position \(j\), satisfies
+  \begin{equation}\label{eq:tags-hyp}
+    W_i(y)\ge16my
+  \end{equation}
+  for every \(y>0\) such that
+  \(\lvert\log(y/(\lambda u))\rvert\le\varepsilon_0\) for some
+  \(\lambda\in\Ibar\) and some \(u\in[\ulo_j,\uhi_j]\).
+  Then for every \(1\le\nu\le n\) there is a derivation with cuts in
+  \(\Ac\), at the prime \(p\) with cap \(m\), all of whose seeds are
+  in the given lists, that contains a statement \((y_{\nu},m,L)\)
+  with
+  \begin{equation}\label{eq:tags-concl}
+    L(s,r)\ge\tfrac{13}{16}\,s
+  \end{equation}
+  for all \(r\in\R\) and all \(s>0\) such that
+  \(\lvert\log(s/x)\rvert\le\varepsilon_0/2\) for some \(x>0\) with
+  \(px\in\Ibar\).
+\end{theorem}
+
+Since \(X/b^5=m^2b^{95}>m\), the integer \(m\) is a cap for every
+prime \(p\ge X/b^5\).  The numbers \(\ulo_j\), \(\uhi_j\), the
+auxiliary integers and the outputs do not depend on \(e\)
+(Theorem~\ref{zt3-thm:table}(d)); the shift vector occurs in
+Theorem~\ref{thm:tags} only through \(\Ibar\).
+
+\section{Auxiliary sensors}\label{sec:auxiliary}
+
+This section adjoins to \(T\) one sensor for each auxiliary integer
+\(x_i\) and each interval of \(\Ic_i\), and shows that the seeds of
+these sensors satisfy the hypothesis of Theorem~\ref{thm:tags}.
+
+Recall from Definition~\ref{zu5-def:sensor} that a \emph{sensor}
+with one tap on an integer signal \(z\) consists of a new row \(Y\)
+at a pair \(G\) and of a tap of \(z+Y\) at a pair \(F\), both with
+their sites on the horizontal axis.  We regard a pair
+\((xD,\beta)\) as the function \(s\mapsto xs+\beta\).  The
+conditions are: \(F\) is increasing, \(G\) is nonincreasing,
+\(F(0)<0<G(0)\), and \(F(\xi)>0\) at the number \(\xi\) with
+\(F(\xi)=G(\xi)\).  Its \emph{crossing} is \(\xi\), its \emph{read}
+is \(W:=\min(F,G)\), and its \emph{reference} at scale \(\kappa\) is
+\((F'-G')\,b_{\kappa}(\xi)\), where \(F'\) and \(G'\) are the slopes
+(Problem~\ref{zu5-pr:reference}).  Since \(-Y\) has a free tap at
+the pair \(G\) of the row \(Y\) (Lemma~\ref{zt2-lem:taps}(ii),(iii)),
+the decomposition \(z=(z+Y)+(-Y)\), with the pairs \(F\) and \(G\),
+is a seed of \(z\); we call it the \emph{seed of the sensor}.
+
+Recall that \(v_0=32m\), \(h_*=m^{10}\), \(V_*=v_0+h_*\),
+\(P_{\pm}=(v_0\pm h_*)D\) and \(s_*=1/(32mb^3)\), that \(S_i\) is the
+union of the intervals of \(\Ic_i\), and that \(S_i\) is the union
+of the closed moved cells divided by \(2m\) if \(i\) is early and
+\(S_i=[s_*,m^2s_*]\) if \(i\) is late
+(Definition~\ref{zt3-def:intervals}).
+
+\begin{definition}[Auxiliary sensors, {\cite[\S13.2, (132)]{Z}}]\label{def:aux-sensor}
+  % Z:eq:aux-tent k8sensors.tex:51
+  For \(i\in I\) and an interval \([l,R]\in\Ic_i\), the
+  \emph{auxiliary sensor} of \((i,[l,R])\) is the sensor on \(x_i\)
+  with a tap of \(x_i+Y\) at the pair \((P_+,-h_*l)\) and its row
+  \(Y\) at the pair \((P_-,h_*R)\).  Thus
+  \[
+    F(s)=V_*s-h_*l,\qquad G(s)=(v_0-h_*)s+h_*R .
+  \]
+  We write \(W_i(s)\) for the maximum of the reads of the auxiliary
+  sensors of \((i,[l,R])\), \([l,R]\in\Ic_i\).
+\end{definition}
+
+The function \(W_i\) is the function of Theorem~\ref{thm:tags} for
+the seeds of the auxiliary sensors.
+
+\begin{problem}\label{pr:aux-read}
+  Show that the auxiliary sensor of \((i,[l,R])\) satisfies the
+  conditions of a sensor with one tap, that its crossing is
+  \((l+R)/2\), its reference \(2h_*\,b_{\kappa}\bigl((l+R)/2\bigr)\)
+  and its read
+  \(v_0s+h_*\min(s-l,R-s)\).  Deduce that
+  \[
+    W_i(s)\ \ge\ v_0s-h_*\lvert s-z\rvert
+    \qquad\text{for all }s\in\R\text{ and }z\in S_i .
+  \]
+\end{problem}
+
+In the next three problems \(i\in I\) is at the position \(j\),
+\(\lambda\in\Ibar\) and \(u\in[\ulo_j,\uhi_j]\).
+
+\begin{problem}\label{pr:aux-early}
+  Let \(i\) be early and \(z:=\lambda/(2m)\).  Show that \(z\in S_i\)
+  and \(\lvert\lambda u-z\rvert\le m^{-10}\lambda u\).
+\end{problem}
+
+\begin{problem}\label{pr:aux-late}
+  Let \(i\) be late.  Show that
+  \(s_*<\tfrac1{16mb}<\lambda u<2b<m^2s_*\), so that
+  \(\lambda u\in S_i\).
+\end{problem}
+
+\begin{problem}\label{pr:aux-hypothesis}
+  Let \(\varepsilon_0:=\log(1+m^{-10})\), and let \(y>0\) with
+  \(\lvert\log(y/(\lambda u))\rvert\le\varepsilon_0\).  Let
+  \(z\in S_i\) with \(\lvert\lambda u-z\rvert\le m^{-10}\lambda u\).
+  Show that \(\lvert y-z\rvert\le3m^{-10}y\) and deduce that
+  \(W_i(y)\ge(32m-3)\,y\ge16my\).
+\end{problem}
+
+Problems~\ref{pr:aux-read}--\ref{pr:aux-hypothesis} verify the
+hypothesis of Theorem~\ref{thm:tags} for the seeds of the auxiliary
+sensors, with \(\varepsilon_0:=\log(1+m^{-10})\)
+\cite[\S13.2]{Z}.
+% Z:k8sensors.tex:38--77
+We keep this value of \(\varepsilon_0\) from now on.
+Theorem~\ref{thm:tags} gives the following.
+
+\begin{proposition}\label{prop:aux}
+  Let \(p\ge X/b^5\) be a prime and \(\Ac\) a \(p\)-integral system
+  of rows and taps on \(T\) that contains the auxiliary sensors of
+  all \((i,[l,R])\), \(i\in I\), \([l,R]\in\Ic_i\).  Then each output
+  \(y_{\nu}\) has a derivation with cuts in \(\Ac\), at the prime
+  \(p\) with cap \(m\), whose seeds are seeds of auxiliary sensors
+  and which contains a statement \((y_{\nu},m,L)\) such that \(L(s,r)\ge\tfrac{13}{16}s\) for all
+  \(r\in\R\) and all \(s>0\) with
+  \(\lvert\log(s/x)\rvert\le\varepsilon_0/2\) for some \(x>0\) with
+  \(px\in\Ibar\).
+\end{proposition}
+
+\section{Short sensors at the failed intervals}\label{sec:failed}
+
+This section cuts \([1/b,b]\) at the dilations where \(P_e\) can
+change, and places a sensor on each output at each of the resulting
+intervals whose right end lies in \(E_e\).  For \(x>0\), the primes
+\(p\) with \(px\) in an interval \(K_g\) of
+Definition~\ref{def:short} are those at which
+Section~\ref{sec:mass} gives the outputs tag \(1\).
+
+\begin{definition}[\(e\)-intervals, {\cite[\S1.2]{Z}}]\label{def:e-intervals}
+  % Z:sec:opening opening.tex:99--107, 217--229
+  The \emph{\(e\)-breakpoints} are \(1/b\), \(b\), and the numbers
+  \(2^{e_h}z_hX/p\) and \(2^{e_h}z_{h+1}X/p\) that lie in
+  \([1/b,b]\), for \(0\le h<C\) and primes \(p\le U_*\).  An
+  \emph{\(e\)-interval} is an interval \((\beta',\beta'']\) between
+  two consecutive \(e\)-breakpoints \(\beta'<\beta''\).  It is
+  \emph{failed} if \(\beta''\in E_e\).  We denote by \(\Ff\) the set
+  of failed \(e\)-intervals.
+\end{definition}
+
+Every \(e\)-breakpoint is a breakpoint in the sense of
+Definition~\ref{zq2-def:breakpoints}, which allows every shift
+\(-t\le j<t\) at every cell; there are up to \(2t(C+1)U_*+2\)
+breakpoints (Problem~\ref{zq2-pr:count}).  We use the shorter list
+because the estimates of Section~\ref{sec:mass} lose \(2/\Mcell\) for
+each interval.
+
+\begin{problem}\label{pr:e-count}
+  \begin{enumerate}
+  \item[(a)] Show that there are at most \(2CU_*+1\)
+    \(e\)-intervals.
+  \item[(b)] Let \((\beta',\beta'']\) be an \(e\)-interval.  Show
+    that \(P_e(\eta)=P_e(\beta'')\) for every
+    \(\eta\in(\beta',\beta'']\).
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:e-product}
+  Show that every \(e\)-interval is a union of intervals
+  \((\beta_{n-1},\beta_n]\) between consecutive breakpoints, and
+  that these are all failed if the \(e\)-interval is failed and all
+  not failed otherwise.  Deduce that
+  \[
+    \sum_{(\beta',\beta'']\in\Ff}\log\frac{\beta''}{\beta'}=\log F_e ,
+  \]
+  and that \(\Ff\) is not empty.
+\end{problem}
+
+For \(g=(\beta',\beta'']\in\Ff\) write
+\cite[\S13.2, (133)]{Z}
+% Z:eq:gap-width k8sensors.tex:89
+\[
+  A_g:=\frac{\beta'}{X},\qquad B_g:=\frac{\beta''}{X},\qquad
+  \zeta_g:=\frac{A_g+B_g}{2},\qquad
+  \ell_g:=\frac{B_g-A_g}{8},
+\]
+and \(P_g:=P_e(\beta'')\).  These numbers are rational, and
+\(1/(bX)\le A_g<B_g\le b/X\).
+
+\begin{problem}\label{pr:one-cell}
+  Let \(g\in\Ff\).  Show that
+  \(m\,\cG(P_g)>mc+32\log m\), so that \(P_g\) is not empty, and that
+  every \(p\in P_g\) satisfies \(p>X/b^2\).  Show that for every
+  \(p\in P_g\) the interval \([pA_g,pB_g]\) lies in one closed moved
+  cell, and deduce that \(B_g\le2A_g\).
+\end{problem}
+
+\begin{definition}[Short sensors, {\cite[\S13.2, (134)]{Z}}]\label{def:short}
+  % Z:eq:tent k8sensors.tex:97
+  Let \(g\in\Ff\) and \(1\le\nu\le n\).  The \emph{short sensor} of
+  \((\nu,g)\) is the sensor on \(y_{\nu}\) with a tap of
+  \(y_{\nu}+Y\) at the pair
+  \(\bigl((\tfrac12+\zeta_g/\ell_g)D,\,-\zeta_g^2/\ell_g\bigr)\) and
+  its row \(Y\) at the pair
+  \(\bigl((\tfrac12-\zeta_g/\ell_g)D,\,\zeta_g^2/\ell_g\bigr)\).
+  Thus
+  \[
+    F(s)=\frac{s}2+\frac{\zeta_g}{\ell_g}(s-\zeta_g),\qquad
+    G(s)=\frac{s}2-\frac{\zeta_g}{\ell_g}(s-\zeta_g),\qquad
+    W_g(s):=\frac{s}2-\frac{\zeta_g}{\ell_g}\lvert s-\zeta_g\rvert ,
+  \]
+  where \(W_g\) is its read.  Write
+  \[
+    \Nc_g:=[\zeta_g-\ell_g,\ \zeta_g+\ell_g],\qquad
+    K_g:=\bigl[\zeta_g-\tfrac{\ell_g}{16},\ \zeta_g+\tfrac{\ell_g}{16}\bigr].
+  \]
+\end{definition}
+
+Each short sensor has its own row, and its sites are rational.
+Since \(\ell_g<\zeta_g\), the conditions of a sensor with one tap
+hold; the crossing is \(\zeta_g\), and the reference is
+\((2\zeta_g/\ell_g)\,b_{\kappa}(\zeta_g)\).  We have
+\(K_g\subset\Nc_g\subset(A_g,B_g)\).
+
+\begin{example}\label{eg:toy-failed}
+  % Z:ex:interval-tests k8sensors.tex:166--177
+  (Toy data, after \cite[\S13.2, Example~72]{Z}.)  In
+  Problem~\ref{zq1-pr:toy-samples}, where \(X=12\) and
+  \(I_e^+=(\tfrac34,1]\cup(1,\tfrac32]\), the set \(P_e\) is
+  \(\{7,11,13\}\) on \((\tfrac97,\tfrac{18}{13}]\), and this interval
+  lies in the exceptional set.  For it,
+  \[
+    A=\tfrac{3}{28},\qquad B=\tfrac{3}{26},\qquad
+    \zeta=\tfrac{81}{728},\qquad \ell=\tfrac{3}{2912},\qquad
+    K=\bigl[\tfrac{5181}{46592},\tfrac{57}{512}\bigr].
+  \]
+  The intervals \(p[A,B]\) for \(p=7,11,13\) are
+  \([\tfrac34,\tfrac{21}{26}]\), \([\tfrac{33}{28},\tfrac{33}{26}]\)
+  and \([\tfrac{39}{28},\tfrac32]\); the first lies in the closed
+  moved cell \([\tfrac34,1]\) and the others in \([1,\tfrac32]\).  In
+  Section~\ref{sec:mass} a number \(x\) is given and the prime
+  varies.  For \(x=\zeta/5=\tfrac{81}{3640}\) the only prime \(p\)
+  with \(px\in K\) is \(5\), and the primes with
+  \(px\in[\tfrac34,\tfrac32]\) are those from \(37\) to \(67\).
+\end{example}
+
+The next problem gives what Theorem~\ref{zu6-thm:mass} requires of
+a short sensor besides the mass of Problem~\ref{pr:one-cell}.  By
+part (c) and Proposition~\ref{prop:aux}, at each prime of \(P_g\) the
+output \(y_{\nu}\) has tag \(m\) on a profile that is at least
+\(\tfrac{13}{16}s\) on \(\Nc_g\); by part (b) this exceeds the read
+\(W_g\) by at least \((\zeta_g-\ell_g)/4\).
+
+\begin{problem}\label{pr:short}
+  Let \(g\in\Ff\).
+  \begin{enumerate}
+  \item[(a)] Show that \(W_g(\zeta_g)=\zeta_g/2\) and that \(W_g<0\)
+    at both ends of \(\Nc_g\), so that \(W_g<0\) outside the
+    interior of \(\Nc_g\).
+  \item[(b)] Show that \(\tfrac34s\ge W_g(s)+(\zeta_g-\ell_g)/4\)
+    for \(s\in\Nc_g\).
+  \item[(c)] Show that \(ps\in\Ibar\) for every \(p\in P_g\) and
+    \(s\in\Nc_g\).
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:k-length}
+  % Z:eq:seed-length k8sensors.tex:109--116
+  Show that the intervals \(K_g\), \(g\in\Ff\), are pairwise
+  disjoint, that
+  \[
+    \loglen{K_g}\ \ge\ \frac{B_g-A_g}{64B_g}\ \ge\
+    \frac{\log(B_g/A_g)}{128},
+  \]
+  and that \(\sum_{g\in\Ff}\loglen{K_g}\ge\log F_e/128\).
+\end{problem}
+
+\section{The grid of primes}\label{sec:grid}
+
+This section defines the integer \(H\) of
+Section~\ref{zt3-sec:rows}, by a condition on the primes in each
+interval of a grid that depends on \(H\).  That some \(H\) satisfies
+the condition follows from the prime number theorem.
+
+Write \(\Mcell:=32CU_*\).  For an integer \(H\ge20Jt\) write
+\cite[\S13.2, (136)]{Z}
+% Z:eq:phasechoice k8sensors.tex:124--129
+\[
+  \sigma_H:=2^{-H},\qquad \omega_H:=2^{-w-6}\sigma_H,\qquad
+  A_H:=\frac1{2bX\sigma_H},\qquad B_H:=\frac{2b}{\omega_H},
+\]
+and \(k_H:=\log_2(B_H/A_H)\).  The \emph{prime cells} for \(H\) are
+the intervals
+\[
+  \Bigl(2^kA_H\bigl(1+\tfrac{i}{\Mcell}\bigr),\
+  2^kA_H\bigl(1+\tfrac{i+1}{\Mcell}\bigr)\Bigr],
+  \qquad 0\le k<k_H,\quad 0\le i<\Mcell .
+\]
+We write \((\gamma',\gamma'']\) for a prime cell.
+
+\begin{problem}\label{pr:cells}
+  Show that \(\Mcell=2^{5+(4J+206)t}\) and \(2m<\Mcell\le m^5\).  Show
+  that \(k_H=w+8+(2J+102)t\), which does not depend on \(H\), that
+  \(A_H=2^{H-1-(2J+101)t}\) is an integer multiple of \(\Mcell\) with
+  \(A_H>X\), and that the prime cells for \(H\) have integer ends,
+  are pairwise disjoint and have union \((A_H,B_H]\).
+\end{problem}
+
+\begin{definition}[The integer \(H\), {\cite[\S13.2, (137)]{Z}}]\label{def:grid}
+  % Z:eq:integercheck k8sensors.tex:131--139
+  An integer \(H\ge20Jt\) \emph{passes} if every prime cell
+  \((\gamma',\gamma'']\) for \(H\) satisfies
+  \begin{equation}\label{eq:check}
+    \gamma'^{\,(m-1)\gamma''}\Bigl(\prod_{\gamma'<p\le\gamma''}p\Bigr)^{m}
+    \ \ge\ \gamma''^{\,(m-1)\gamma''}.
+  \end{equation}
+  We denote by \(H\) the least integer \(H\ge20Jt\) that passes, and
+  write \(\sigma:=\sigma_H\) and \(\omega:=\omega_H\) for it.
+\end{definition}
+
+The condition \eqref{eq:check} is a comparison of integers, and it
+involves no shift vector.  Thus \(\sigma=2^{-H}\), as in
+Section~\ref{zt3-sec:rows}, and the number \(b_0=\sigma/64\) defined
+there is \(2^w\omega\).
+
+\begin{problem}\label{pr:cell-mass}
+  Show that \eqref{eq:check} is equivalent to
+  \(\vartheta(\gamma'')-\vartheta(\gamma')\ge
+  (1-\tfrac1m)\,\gamma''\log(\gamma''/\gamma')\).  Deduce that if
+  \(H\) passes, then every prime cell for \(H\) satisfies
+  \[
+    \sum_{\gamma'<p\le\gamma''}d_p\log p\ \ge\
+    \bigl(1-\tfrac1m\bigr)^2\log\frac{\gamma''}{\gamma'} .
+  \]
+\end{problem}
+
+Problem~\ref{pr:pnt} deduces from the prime number theorem that some
+\(H\) passes; \cite[\S13.2, (138)]{Z} cites the theorem from
+\cite[p.~305, (1.1)]{Se}.
+% Z:eq:pntband k8sensors.tex:143--149
+It is Fact~\ref{wu-fact:pnt}; Fact~\ref{zq1-fact:theta} assumes the
+Riemann hypothesis and is not used here.
+
+\begin{fact}[Prime number theorem]\label{fact:pnt}
+  As \(x\to\infty\), \(\vartheta(x)/x\to1\)
+  \cite[Theorems~4.4 and~13.9]{Ap}.
+\end{fact}
+
+\begin{problem}\label{pr:pnt}
+  Let \(\varrho>1\) be a real number with
+  \(\varrho\le1+1/\Mcell\).
+  \begin{enumerate}
+  \item[(a)] Show that
+    \(1-\tfrac1{\varrho}>(1-\tfrac1m)\log\varrho\).
+  \item[(b)] Deduce from Fact~\ref{fact:pnt} that there is \(x_0\)
+    such that
+    \(\vartheta(\varrho x)-\vartheta(x)\ge
+    (1-\tfrac1m)\,\varrho x\log\varrho\) for all \(x\ge x_0\).
+  \item[(c)] Show that the ratios \(\gamma''/\gamma'\) of the prime
+    cells for \(H\) form a set of \(\Mcell\) numbers that does not
+    depend on \(H\), and deduce that some integer \(H\ge20Jt\)
+    passes.
+  \end{enumerate}
+\end{problem}
+
+\section{The mass at one argument}\label{sec:mass}
+
+This section proves the bound of the introduction for the mass of
+the primes \(p\) with \(px\) in a closed moved cell or in an interval
+\(K_g\).  It then shows that at these primes the outputs have tags
+\(m\) and \(1\) on profiles that are at least \(\tfrac{13}{16}s\) and
+\(\tfrac38s\) for \(s\) near \(x\).
+
+For \(x>0\) write \cite[\S13.2]{Z}
+% Z:k8sensors.tex:155--164
+\[
+  \Pc^{(m)}(x):=\{p:\ px\in\Ibar\},\qquad
+  \Pc^{(1)}(x):=\Bigl\{p:\ px\in\bigcup_{g\in\Ff}K_g\Bigr\}.
+\]
+The intervals \(K_g\) lie in \([1/(bX),b/X]\) and the closed moved
+cells in \([1/b,b]\), and \(b/X<1/b\); so the two sets are disjoint.
+
+\begin{problem}\label{pr:loss}
+  Let \(x\in[\omega,\sigma]\) and let \([u,v]\) be a closed moved
+  cell or an interval \(K_g\), \(g\in\Ff\).
+  \begin{enumerate}
+  \item[(a)] Show that \(A_H<u/x<v/x\le B_H\), and that every prime
+    \(p\) with \(u<px\le v\) satisfies \(p>X\).
+  \item[(b)] Show that the prime cells contained in \((u/x,v/x]\)
+    have ratios \(\gamma''/\gamma'\) whose logarithms have sum at
+    least \(\log(v/u)-2/\Mcell\).  Deduce that
+    \[
+      \sum_{u<px\le v}d_p\log p\ \ge\
+      \bigl(1-\tfrac1m\bigr)^2\Bigl(\log\frac{v}{u}-\frac{2}{\Mcell}\Bigr).
+    \]
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:mass}
+  Let \(x\in[\omega,\sigma]\).
+  \begin{enumerate}
+  \item[(a)] Sum Problem~\ref{pr:loss}(b) over the \(C\) closed moved
+    cells, with weight \(m\), and over the intervals \(K_g\).  Show
+    that the terms \(2/\Mcell\) have weighted sum at most
+    \(\tfrac{m}{16U_*}+\tfrac14\le\tfrac5{16}\), and deduce that
+    \(m\,\cG(\Pc^{(m)}(x))+\cG(\Pc^{(1)}(x))\ge
+    (1-\tfrac1m)^2(mc+\log F_e/128)-\tfrac5{16}\).
+  \item[(b)] Show that \((1-\tfrac1m)^2mc\ge mc-2c\), and deduce
+    that the right side of (a) is at least
+    \(mc+\log F_e/256-4\).
+  \item[(c)] Deduce from \(\log F_e\ge C_0c\) and
+    \(C_0=2^{14}a\), where \(w=m+a\), that this exceeds
+    \(w\log2+32\).
+  \end{enumerate}
+\end{problem}
+
+Problems~\ref{pr:k-length}--\ref{pr:mass} give the following
+\cite[\S13.2, (139)]{Z}.
+% Z:eq:bothsets k8sensors.tex:215--238
+
+\begin{proposition}\label{prop:mass}
+  Let \(e\) be a shift vector with \(\log F_e\ge C_0c\).  For every
+  \(x\in[\omega,\sigma]\) the sets \(\Pc^{(m)}(x)\) and
+  \(\Pc^{(1)}(x)\) are disjoint finite sets of primes \(p>X\), and
+  \begin{equation}\label{eq:mass}
+    \begin{aligned}
+      m\,\cG\bigl(\Pc^{(m)}(x)\bigr)+\cG\bigl(\Pc^{(1)}(x)\bigr)
+      &\ge\bigl(1-\tfrac1m\bigr)^2\Bigl(mc+\frac{\log F_e}{128}\Bigr)
+        -\frac5{16}\\
+      &\ge mc+\frac{\log F_e}{256}-4\\
+      &>w\log2+32 .
+    \end{aligned}
+  \end{equation}
+\end{proposition}
+
+The sets \(\Pc^{(m)}(x)\) and \(\Pc^{(1)}(x)\) depend on \(x\).
+Chapter~\ref{zu8-chap} gives a tap of a sensor the sets at one
+argument \(x\), and Theorem~\ref{zu6-thm:mass} needs the tags on an
+interval around \(x\).  Problem~\ref{pr:nearby} gives them where
+\(\lvert\log(s/x)\rvert\le\varepsilon_1\).  Choose a rational number
+\(\varepsilon_1\) with
+\cite[\S13.2]{Z}
+% Z:k8sensors.tex:240--253 (r there is the minimum itself)
+\[
+  0<\varepsilon_1\le\min\Bigl(1,\ \frac{\varepsilon_0}{2},\
+  \min_{g\in\Ff}\log\Bigl(1+\frac{\ell_g}{64\,\zeta_g}\Bigr)\Bigr).
+\]
+A rational \(\varepsilon_1\) keeps the sites of
+Chapter~\ref{zu8-chap}, which involve \(1/\varepsilon_1\), in
+\(\Q^2\).
+
+\begin{problem}\label{pr:nearby}
+  Let \(x\in[\omega,\sigma]\), let \(p\) be a prime, and let
+  \(s>0\) with \(\lvert\log(s/x)\rvert\le\varepsilon_1\).
+  \begin{enumerate}
+  \item[(a)] Let \(p\in\Pc^{(m)}(x)\), and let \(\Ac\) be a system
+    of rows and taps on \(T\) with integer coefficients that contains
+    the auxiliary sensors.  Show that the statement
+    \((y_{\nu},m,L)\) of Proposition~\ref{prop:aux}, for the prime
+    \(p\), has \(L(s,r)\ge\tfrac{13}{16}s\) for all \(r\in\R\).
+  \item[(b)] Let \(px\in K_g\), \(g\in\Ff\).  Show that
+    \(\lvert ps-\zeta_g\rvert<\ell_g/12\) and that
+    \(W_g(s')>\tfrac38s'\) whenever
+    \(\lvert s'-\zeta_g\rvert\le\ell_g/12\).  Deduce that the
+    profile \(L\) of \eqref{eq:seed-profile}, for the seed of the
+    short sensor of \((\nu,g)\), has \(L(s,r)>\tfrac38s\) for all
+    \(r\in\R\).
+  \end{enumerate}
+\end{problem}
+
+\begin{leanremark}
+  The Lean statements are organized differently from this chapter;
+  we name the declarations that correspond most closely.
+  Theorem~\ref{thm:tags} corresponds to
+  \leansrc{RH/Digits/Multiplicity/BinaryTagJoint.lean}{61}{\nolinkurl{UniformDigits.BinaryTag.Lines.uniform}},
+  which differs in form: its hypothesis is a predicate
+  \leansrc{RH/Digits/Multiplicity/BinaryTagJoint.lean}{54}{\nolinkurl{UniformDigits.BinaryTag.Lines}}
+  on split lines at the finite places of a number field, not the
+  inequality \eqref{eq:tags-hyp} on the function \(W_i\).  The lower bound
+  \(\sum_{g\in\Ff}\log(B_g/A_g)\ge C_0c\), from
+  Problem~\ref{pr:e-product}, and the bound of
+  Problem~\ref{pr:k-length} are
+  \leansrc{RH/Primes/Search/WideBand.lean}{57}{\nolinkurl{RampWindow.Wide.gap_length}}
+  and
+  \leansrc{RH/Bounds/PrimePowers/Sensors/WideKernel.lean}{90}{\nolinkurl{Disk.Binary.Sensor.keptBand_length}},
+  whose hypothesis is the inequality \(B_g\le2A_g\) of
+  Problem~\ref{pr:one-cell}.  The two lines of an auxiliary sensor
+  are
+  \leansrc{RH/Bounds/PrimePowers/Readout/BinaryIntervals.lean}{57}{\nolinkurl{UniformDigits.BinomialRead.Intervals.tent}}.
+  The number \(\Mcell\) is
+  \leansrc{RH/Primes/Search/WideBase.lean}{10}{\nolinkurl{RampWindow.Wide.M}},
+  the test of Definition~\ref{def:grid} is
+  \leansrc{RH/Primes/Search/WideScan.lean}{19}{\nolinkurl{RampWindow.Wide.test}},
+  with
+  \leansrc{RH/Primes/Search/WideScan.lean}{22}{\nolinkurl{RampWindow.Wide.test_iff}},
+  and Problem~\ref{pr:pnt}(c) is
+  \leansrc{RH/Primes/Search/WideStop.lean}{62}{\nolinkurl{RampWindow.Wide.stops}}.
+  Problem~\ref{pr:cell-mass} is
+  \leansrc{RH/Primes/Search/WideSound.lean}{127}{\nolinkurl{RampWindow.Wide.sound}},
+  and Problem~\ref{pr:loss}(b), summed over a finite union of
+  intervals, is
+  \leansrc{RH/Primes/Search/WideScale.lean}{45}{\nolinkurl{RampWindow.Wide.scan_mass}}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Theorem~\ref{thm:tags}, Propositions~\ref{prop:aux}
+and~\ref{prop:mass}, and Definitions~\ref{def:short}
+and~\ref{def:grid}.  Attempt these problems without consulting the
+chapter.
+
+\begin{problem}\label{pr:back-two-sets}
+  \emph{Reconstruct.}  Outline the proof of
+  Proposition~\ref{prop:mass}: which intervals contain the numbers
+  \(px\) for the primes of each of the two sets, the total
+  logarithmic length of each family of intervals, how the prime
+  number theorem (Fact~\ref{fact:pnt}) turns logarithmic length into
+  mass, and which hypothesis makes the total exceed \(w\log2\).  Give
+  the loss from the ends of the intervals up to a constant factor.
+  You may look up the definitions of \(\Mcell\) and of the prime cells.
+\end{problem}
+
+\begin{problem}\label{pr:back-three-ranges}
+  \emph{Why this way?}  The \(e\)-intervals are cut at the
+  \(e\)-breakpoints and not at all the breakpoints of
+  Definition~\ref{zq2-def:breakpoints}.  Where does the proof of
+  Proposition~\ref{prop:mass} use the number of \(e\)-intervals, and
+  what would the loss be with \(2t(C+1)U_*+1\) intervals?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:tags}}
+\begin{description}
+\item[\ref{pr:u-bounds}] Use \(m\le\varrho_j\le4m\) and
+  \(B_j\ge16\); then
+  \(\uhi_j-\ulo_j=\tfrac12-m\,\ulo_j+3B_j^{-10}\).  For \(j\) early,
+  \(N-j>N/2\ge m\), and \(\ulo_j-\tfrac1{2m}\) and
+  \(\uhi_j-\tfrac1{2m}\) are \(-B_j^{-4}/m\) and
+  \((m-1)B_j^{-4}/m+3B_j^{-10}\).
+\end{description}
+
+\subsection*{\S\ref{sec:auxiliary}}
+\begin{description}
+\item[\ref{pr:aux-read}] \(F-G=2h_*\bigl(s-(l+R)/2\bigr)\) and
+  \(v_0<h_*\).  For the last claim take the interval \([l,R]\) of
+  \(\Ic_i\) that contains \(z\); then \(s-l\ge s-z\) and
+  \(R-s\ge z-s\).
+\item[\ref{pr:aux-early}] Problem~\ref{pr:u-bounds} gives
+  \(\lvert u-\tfrac1{2m}\rvert\le2m^{-160}\) and \(1<16mu\).
+\item[\ref{pr:aux-late}] \(\lambda\in[1/b,b]\) and
+  \(\tfrac1{16m}<u<2\); the last inequality is \(64b^4<m\).
+\item[\ref{pr:aux-hypothesis}] First
+  \(\lvert y-\lambda u\rvert\le m^{-10}y\) and
+  \(\lambda u\le(1+m^{-10})y\).  Then apply
+  Problem~\ref{pr:aux-read} with \(s=y\), and
+  \(h_*\cdot3m^{-10}=3\).
+\end{description}
+
+\subsection*{\S\ref{sec:failed}}
+\begin{description}
+\item[\ref{pr:e-count}] For (a) count the pairs \((h,p)\).  For (b),
+  a prime \(p\) lies in \(P_e(\eta)\) if and only if \(\eta\) lies
+  in one of the intervals
+  \((2^{e_h}z_hX/p,\,2^{e_h}z_{h+1}X/p]\); by
+  Problem~\ref{zq2-pr:range} such an interval meets \([1/b,b]\) only
+  if \(p\le U_*\), and then its ends in \([1/b,b]\) are
+  \(e\)-breakpoints.  Argue as in Problem~\ref{zq2-pr:right-end}(a).
+\item[\ref{pr:e-product}] Every \(e\)-breakpoint is a breakpoint.
+  For the second claim use Problem~\ref{pr:e-count}(b).  The
+  ratios of the intervals inside one \(e\)-interval have product
+  \(\beta''/\beta'\).  Finally \(F_e>1\).
+\item[\ref{pr:one-cell}] \(\beta''\in E_e\) and \(\beta''\in[1/b,b]\).
+  By Problem~\ref{pr:e-count}(b), \(p\eta/X\) lies in \(I_e^+\) for
+  all \(\eta\in(\beta',\beta'']\); no end of a moved cell,
+  multiplied by \(X/p\), lies strictly between \(\beta'\) and
+  \(\beta''\).  The ends of a cell have ratio at most \(2\).
+\item[\ref{pr:short}] For (b), \(\tfrac34s-W_g(s)\ge\tfrac{s}4\).
+  For (c), \(\Nc_g\subset[A_g,B_g]\) and
+  Problem~\ref{pr:one-cell}.
+\item[\ref{pr:k-length}] \(K_g\subset(A_g,B_g)\), and the
+  \(e\)-intervals are disjoint.  Use \(\log(1+y)\ge y/(1+y)\) with
+  \(1+y\) the ratio of the ends of \(K_g\), and
+  \(\zeta_g+\ell_g/16\le B_g\).  The function
+  \(1-1/\varrho-\tfrac12\log\varrho\) increases on \([1,2]\).
+\end{description}
+
+\subsection*{\S\ref{sec:grid}}
+\begin{description}
+\item[\ref{pr:cells}] Write \(C\), \(U_*\) and \(X\) as powers of
+  \(b=2^t\) (Problem~\ref{zq2-pr:exponents}), and use
+  \(H\ge20Jt\) and \(J\ge100000\).
+\item[\ref{pr:cell-mass}] Take logarithms.  For the deduction,
+  \(d_p=(1-\tfrac1p)/p\) and \(m<\gamma'<p\le\gamma''\).
+\item[\ref{pr:pnt}] (a) \(\log\varrho<\varrho-1\) and
+  \(\varrho<m/(m-1)\), because \(\Mcell>2m\).  (b) By
+  Fact~\ref{fact:pnt},
+  \((\vartheta(\varrho x)-\vartheta(x))/(\varrho x)\to1-1/\varrho\).
+  (c) The ratios are \((\Mcell+i+1)/(\Mcell+i)\); take the largest of the
+  \(\Mcell\) numbers \(x_0\) of (b), and \(H\) with \(A_H\ge x_0\).
+\end{description}
+
+\subsection*{\S\ref{sec:mass}}
+\begin{description}
+\item[\ref{pr:loss}] (a) \(1/(bX)\le u<v\le b\), and
+  \(1/(bX\sigma)=2A_H\), \(b/\omega=B_H/2\).  (b) The ends of the
+  prime cells cut \((A_H,B_H]\) into intervals with ratio at most
+  \(1+1/\Mcell\); at most two of those that meet \((u/x,v/x]\) are not
+  contained in it.  Then apply Problem~\ref{pr:cell-mass} to each
+  prime cell inside.
+\item[\ref{pr:mass}] (a) The cells of \(I_e^+\) are disjoint with
+  total logarithmic length \(c\); use
+  Problems~\ref{pr:k-length} and~\ref{pr:e-count}(a).  The loss is
+  at most \(\bigl(2mC+2(2CU_*+1)\bigr)/\Mcell\), and \(m\le U_*\).
+  (b) \((1-\tfrac1m)^2\ge\tfrac12\) and \(2c+\tfrac5{16}<4\).
+  (c) \(\log F_e/256\ge64ac\), and \(63ac>36\).
+\item[\ref{pr:nearby}] (a) \(\varepsilon_1\le\varepsilon_0/2\), and
+  \(p>X\) by Problem~\ref{pr:loss}(a).  (b)
+  \(\lvert s/x-1\rvert\le e^{\varepsilon_1}-1\le\ell_g/(64\zeta_g)\)
+  and \(px\le\zeta_g+\ell_g/16<\tfrac{17}{16}\zeta_g\), so
+  \(\lvert ps-px\rvert<\ell_g/48\).  For the second claim,
+  \(s'>\tfrac23\zeta_g\).  The pairs of the seed have their sites on
+  the horizontal axis, so \(L(s,r)=W_g(ps)/p\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-two-sets}] The closed moved cells have total
+  logarithmic length \(c\) and are counted \(m\) times; the
+  intervals \(K_g\) have total length at least \(\log F_e/128\);
+  each interval loses two prime cells, of logarithmic
+  length at most \(1/\Mcell\) each.
+\item[\ref{pr:back-three-ranges}] The number of intervals \(K_g\)
+  multiplies \(2/\Mcell\) in Problem~\ref{pr:mass}(a); compare
+  \(4t(C+1)U_*\) with \(\Mcell=32CU_*\).
+\end{description}
+
+\begin{thebibliography}{Ap}
+\bibitem[Ap]{Ap} T. M. Apostol, \emph{Introduction to Analytic Number Theory}, Springer, 1976.
+\bibitem[Se]{Se} A. Selberg, An elementary proof of the prime-number theorem, \emph{Ann. of Math.} (2) \textbf{50} (1949), 305--313.
+\bibitem[Z]{Z} S.~Zhuang, \emph{A constructive bound for weighted prime sums in the tensor proof of the Riemann hypothesis}, version~2, 2026, \url{https://github.com/suquark/understanding-rh/tree/72c2dc6}, commit \texttt{72c2dc6}.
+\end{thebibliography}
+
+\end{document}

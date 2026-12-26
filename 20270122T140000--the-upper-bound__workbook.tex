@@ -1,0 +1,617 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[zq1-]{20270120T010000--the-riemann-hypothesis-from-a-test-on-primes__workbook}
+\externaldocument[zt2-]{20270122T020000--sectors-rates-and-taps__workbook}
+\externaldocument[zt3-]{20270122T030000--the-table-the-list-and-the-proof-of-theorem-t__workbook}
+\externaldocument[zu2-]{20270122T070000--lists-of-masks-and-the-cost-of-a-cut__workbook}
+\externaldocument[zu7-]{20270122T120000--rows-at-the-failed-intervals__workbook}
+\externaldocument[zu8-]{20270122T130000--one-interval-for-all-output-digits__workbook}
+% Adapted into exercises from Siyuan Zhuang, A constructive bound for
+% weighted prime sums in the tensor proof of the Riemann hypothesis,
+% version 2 (https://github.com/suquark/understanding-rh/tree/72c2dc6),
+% under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+%
+% Pinpoints in [Z] are those of commit 72c2dc6 (printed numbers of the
+% 179-page PDF).  Each citation carries a comment "Z:LABEL FILE:LINE"
+% with the TeX label and the line in paper/source/FILE at that commit.
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270122T140000\endcsname
+  \chapnumber{20270122T140000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/suquark/understanding-rh/blob/72c2dc6/#1\#L#2}{#3}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Hc}{\mathcal{H}}
+\newcommand{\Ac}{\mathcal{A}}
+\newcommand{\Bc}{\mathcal{B}}
+\newcommand{\Ic}{\mathcal{I}}
+\newcommand{\Ar}{\mathsf{A}}
+\newcommand{\Bs}{\mathsf{B}}
+\newcommand{\Ws}{\mathsf{W}}
+\newcommand{\Caux}{C_{\mathrm{aux}}}
+\newcommand{\Cadd}{C_{\mathrm{add}}}
+\newcommand{\Saux}{\Sigma_{\mathrm{aux}}}
+\newcommand{\Sorig}{\Sigma_{\mathrm{orig}}}
+\newcommand{\Vorig}{V_{\mathrm{orig}}}
+\newcommand{\Vaux}{V_{\mathrm{aux}}}
+\newcommand{\Dout}{D_{\mathrm{out}}}
+\setlength{\emergencystretch}{2em}
+
+\title{The upper bound}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+From Chapter~\ref{zt2-chap}: arrays, sectors and rates
+(Definition~\ref{zt2-def:sector}), wires, the comparison \(\preceq\)
+(Definition~\ref{zt2-def:preceq}), Lemma~\ref{zt2-lem:sector}(ii),(iv)
+with its hypothesis (H), systems of rows and taps
+(Definition~\ref{zt2-def:rows}), the tap rules
+(Lemma~\ref{zt2-lem:taps}), the wire rule
+(Proposition~\ref{zt2-prop:wire}), reads
+(Definition~\ref{zt2-def:read}) and Theorem~\ref{zt2-thm:read-sum}.
+From Chapter~\ref{zt3-chap}: the parameters of
+Section~\ref{zt3-sec:table}, Theorem~\ref{zt3-thm:table}(a),(b),
+the row array \(\Ar\) (Definition~\ref{zt3-def:retained}), the
+family \(P_{\kappa}\) (Definition~\ref{zt3-def:rates}), the numbers
+\(\Caux\), \(\Cadd\), \(Y_*\) (Definition~\ref{zt3-def:numbers}) and
+Problem~\ref{zt3-pr:lines}.  From Chapter~\ref{zu2-chap}:
+Proposition~\ref{zu2-prop:lists}, recalled in
+Section~\ref{sec:upper}.  From Chapters~\ref{zu7-chap}
+and~\ref{zu8-chap}: the auxiliary, short and long sensors
+(Definitions~\ref{zu7-def:aux-sensor}, \ref{zu7-def:short}
+and~\ref{zu8-def:long}) and Proposition~\ref{zu8-prop:raw}.  As in
+those chapters, all systems are at a scale \(\kappa>0\), all rates
+are for the price \(\Hc\), and \(p_k(z):=\binom{z}{k}\), a polynomial
+in \(z\) with rational coefficients.
+
+Fix a scale \((J,t)\) with \(2t\ge C_0\), the table \(T\) and the
+integer \(H\), with \(\sigma=2^{-H}\), \(b_0=\sigma/64\) and
+\(\omega=2^{-w}b_0\).  This chapter proves Theorem~U
+(Theorem~\ref{zt3-thm:upper}): for every shift vector \(e\) with
+\(\log F_e\ge C_0c\) there is a real number \(\kappa_0(e)\) such
+that
+\[
+  P_{\kappa}\ \preceq\ Y_*+3n+\tfrac14
+  \qquad\text{for every }\kappa\ge\kappa_0(e),
+\]
+where \(P_{\kappa}=R_{\Hc}(\Ar)\) is the family of the rates of the
+row array and \(Y_*=\Hc(T)+\Bc+\Caux+\Cadd\).  Write \(\Ar^+\) for
+\(\Ar\) with the short and long sensors, and \(\Ar^{\sharp}\) for
+\(\Ar^+\) with a tap of the row of each long sensor at the pair
+\((O,b_0)\).  With \(\Vorig\), \(\Vaux\) and \(\Dout\) as in
+Proposition~\ref{zu8-prop:raw}, the proof is the chain
+\begin{equation}\label{eq:chain}
+  \begin{aligned}
+    P_{\kappa}+\Dout\ &\preceq\ R_{\Hc}(\Ar^+)\ \preceq\
+                        R_{\Hc}(\Ar^{\sharp})\ \preceq\
+                        \Vorig+\Cadd+\tfrac{n}{64}\\
+                      &\preceq\ \Vaux+\Dout+\Cadd+\tfrac{n}2+\tfrac14+\tfrac{n}{64}\\
+                      &\preceq\ \Hc(T)+\Bc+\Caux+\Cadd+\Dout
+                        +n+\tfrac14+\tfrac{n}{64},
+  \end{aligned}
+\end{equation}
+from which the number \(\Dout\) is subtracted.  The fourth
+comparison is Proposition~\ref{zu8-prop:raw}; it is the only one that
+uses the hypothesis on \(F_e\) and the only one that requires
+\(\kappa\ge\kappa_0(e)\).  Section~\ref{sec:wires} proves the fifth,
+Sections~\ref{sec:lemma-b} and~\ref{sec:added} the third, and
+Section~\ref{sec:upper} the first two.
+
+\section{The auxiliary sensors from two wires each}\label{sec:wires}
+
+This section bounds the rates of the system \(\Saux\) of the
+auxiliary sensors on \(T\) by \(\Hc(T)+\Bc+\Caux+\tfrac{n}2\).
+
+Recall that the auxiliary sensor \(j\) of \((i,[l,R])\) has a tap of
+\(x_i+Y_j\) at \((P_+,-h_*l)\), with exponent \(u_j\), and its row
+\(Y_j\) at \((P_-,h_*R)\), with degree \(d_j\); here
+\(P_{\pm}=(v_0\pm h_*)D\).  The entry of \(\Saux\) at an assignment
+\(\tau\) of \(T\) and at the degrees \((u_j,d_j)_j\) is
+\[
+  \prod_j\binom{u_j}{d_j}\,x_{i(j)}(\tau)^{u_j-d_j},
+\]
+where \(i(j)\) is the index of the sensor \(j\), and the score of
+these degrees is \(-\sum_j(h_*l_ju_j+h_*R_jd_j)/\kappa\).  The site
+\(O\) holds every \(x_i\), but the degrees \(u_j\) and \(d_j\) are
+indices at \(P_+\) and \(P_-\).  Wires give indices at \(O\) that
+are equal to them \cite[\S13.2]{Z}.
+% Z:k8sensors.tex:409--424
+For each auxiliary sensor \(j\) let \(\Ws_j^+\) be the wire with its
+row at \((O,0)\) and its tap at \((P_+,-h_*l)\), and \(\Ws_j^-\) the
+wire with its row at \((P_-,h_*R)\) and its tap at \((O,0)\).  Write
+\[
+  \Bs:=T\cdot\prod_j\Ws_j^+\,\Ws_j^- ,
+\]
+the product of arrays.  Besides the indices of \(T\), the array
+\(\Bs\) has for each \(j\) the degree indices \(u'_j\) and \(d'_j\)
+at \(O\), of score \(0\), the degree index \(u_j\) at \(P_+\) and the
+degree index \(d_j\) at \(P_-\); its entry is the entry of \(T\) if
+\(u'_j=u_j\) and \(d'_j=d_j\) for all \(j\), and \(0\) otherwise.
+
+\begin{problem}\label{pr:centre}
+  Consider the matrix at \(O\) that sends the basis vector of
+  \(\bigl(\tau,(u'_j,d'_j)_j\bigr)\) to
+  \(\prod_j\binom{u'_j}{d'_j}x_{i(j)}(\tau)^{u'_j-d'_j}\) times the
+  basis vector of \(\tau\).  Show that, with the identity at the
+  other sites, it maps the box \(\Bs^{\le\beta}\) to the box
+  \(\Saux^{\le\beta}\), for every \(\beta\ge0\), and that hypothesis
+  (H) of Lemma~\ref{zt2-lem:sector}(iv) holds with \(\theta=0\).
+  Deduce that
+  \[
+    \Vaux\ \preceq\ \Hc(T)+\sum_j\Bigl(
+    V_*\,b_{\kappa}\Bigl(\frac{h_*l_j}{V_*}\Bigr)
+    +(h_*-v_0)\,b_{\kappa}\Bigl(\frac{h_*R_j}{h_*-v_0}\Bigr)\Bigr),
+  \]
+  the sum over the auxiliary sensors \(j\), on the intervals
+  \([l_j,R_j]\).
+\end{problem}
+
+The number \(\Caux\) has the term \(2h_*\,b_{\kappa}(R_j)\) for the
+sensor \(j\).  This is the pressure of one wire from \(P_-\) to
+\(P_+\), of length \(2h_*\), whose intercepts differ by \(2h_*R_j\)
+(Proposition~\ref{zt2-prop:wire}).  The next two problems compare
+it with the pressures of the two wires through \(O\)
+\cite[\S13.2, (141)]{Z}.
+% Z:eq:interval-gap k8sensors.tex:426--444
+
+\begin{problem}\label{pr:concave}
+  Show that the function \(g(s):=b_{\kappa}(s)+\log s\) is increasing
+  and concave on \(s>0\).
+\end{problem}
+
+\begin{problem}\label{pr:jensen}
+  Let \(0<v<h\) and \(0<l<R\) be real numbers, and write
+  \(\delta_{\pm}:=h\pm v\), \(t_+:=hl/\delta_+\) and
+  \(t_-:=hR/\delta_-\).
+  \begin{enumerate}
+  \item[(a)] Show that
+    \((\delta_+t_++\delta_-t_-)/(2h)=(l+R)/2\), and deduce from
+    Problem~\ref{pr:concave} that
+    \(\delta_+g(t_+)+\delta_-g(t_-)\le2h\,g(R)\).
+  \item[(b)] Deduce that
+    \[
+      \delta_+b_{\kappa}(t_+)+\delta_-b_{\kappa}(t_-)-2h\,b_{\kappa}(R)
+      \ \le\ (h+v)\log\frac{R}{l}+\frac{2v^2}{h}.
+    \]
+    (Toy data.)  For \(h=\tfrac12\), \(v=\tfrac14\), \([l,R]=[1,4]\)
+    and \(\kappa=1/\log2\), check that \(t_+=\tfrac23\), \(t_-=8\),
+    and that the two sides are \(0.6820\ldots\) and
+    \(1.2897\ldots\)\,.
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:aux-cost}
+  Apply Problem~\ref{pr:jensen} with \(h=h_*\) and \(v=v_0\) to each
+  term of the sum of Problem~\ref{pr:centre}.  Show that the terms
+  \(2v_0^2/h_*\) have sum at most \(\tfrac{n}2\) and that the terms
+  \(V_*\log(R_j/l_j)\) have sum \(\Bc\).  Deduce that
+  \(\Vaux\preceq\Hc(T)+\Bc+\Caux+\tfrac{n}2\).
+\end{problem}
+
+Problems~\ref{pr:centre}--\ref{pr:aux-cost} and
+Proposition~\ref{zu8-prop:raw} give the following
+\cite[\S13.2, (142), (143)]{Z}.
+% Z:eq:aux-cost k8sensors.tex:446--451, eq:k9-endpoint k8sensors.tex:453--456
+
+\begin{proposition}\label{prop:aux-cost}
+  For every shift vector \(e\) and every \(\kappa>0\),
+  \begin{equation}\label{eq:aux-cost}
+    \Vaux\ \preceq\ \Hc(T)+\Bc+\Caux+\tfrac{n}2 .
+  \end{equation}
+  If \(\log F_e\ge C_0c\) and \(\kappa\ge\kappa_0(e)\), then
+  \begin{equation}\label{eq:endpoint}
+    \Vorig\ \preceq\ \Hc(T)+\Bc+\Caux+\Dout+n+\tfrac14 .
+  \end{equation}
+\end{proposition}
+
+\section{A row for a binomial coefficient}\label{sec:lemma-b}
+
+This section proves Lemma~\ref{lem:binomial}: in a system with a
+row \(Y\) and a tap of \(z+Y\), for an integer signal \(z\),
+adjoining a row \(Z\) and a tap of \(p_k(z)+Z\) raises the rates by
+at most the pressure of one wire.  Section~\ref{sec:added} applies
+it to the retained rows with \(k>1\) and to the output rows.
+
+\begin{lemma}[{\cite[\S14.1, Lemma~73]{Z}}]\label{lem:binomial}
+  % Z:lem:digittranslate k8extraction.tex:37--69
+  Let \(\Ac\) be a system of rows and taps over \(\Q\) on a centered
+  table.  Let \(z\) be a signal with integer values, \(Y\) a row of
+  \(\Ac\), \(x_1\ne x_2\) sites and \(\alpha,\beta>0\).  Suppose
+  that \(z+Y\) has a tap at \((x_1,-\alpha)\), that \(Y\) has a tap
+  at \((x_2,\beta)\), and that \(x_2\) holds \(z\).  Let \(k\ge1\)
+  be an integer and \(a\ge k\alpha\) a real number.  Let \(\Ac'\) be
+  obtained from \(\Ac\) by adjoining a new row \(Z\) at the pair
+  \((x_2,\beta)\) and a tap of \(p_k(z)+Z\) at the pair
+  \((x_1,-a)\).  Then
+  \[
+    R_{\Hc}(\Ac')\ \preceq\ R_{\Hc}(\Ac)
+    +\lvert x_1-x_2\rvert\,
+    b_{\kappa}\Bigl(\frac{a+\beta}{\lvert x_1-x_2\rvert}\Bigr).
+  \]
+  Here a tap that is free for \(\Hc\) by Lemma~\ref{zt2-lem:taps}
+  counts as a tap of \(\Ac\).
+\end{lemma}
+
+The last term is the pressure of the wire \(\Ws\) with its row at
+\((x_2,\beta)\) and its tap at \((x_1,-a)\), the two pairs of the new
+row and the new tap (Proposition~\ref{zt2-prop:wire}).  Write
+\[
+  G:=p_k(z+Y),\qquad H:=p_k(z)-p_k(z+Y),
+  \qquad\text{so that}\qquad p_k(z)+Z=G+(H+Z).
+\]
+For \(k=2\) these are the polynomial signals of
+Problem~\ref{zt2-pr:tap-example}.
+
+\begin{problem}\label{pr:taps}
+  Show that \(H=-\sum_{i=1}^{k}p_{k-i}(z)\,p_i(Y)\).  Show that for
+  the price \(\Hc\) a tap of \(G\) at \((x_1,-a)\) and a tap of
+  \(H\) at \((x_2,\beta)\) are free, naming the rule of
+  Lemma~\ref{zt2-lem:taps} used at each step and the step that uses
+  \(a\ge k\alpha\).  Which step is not available for the local price
+  \(P_2\) when \(k=2\)?
+\end{problem}
+
+Write \(\Ac''\) for \(\Ac\) with these two taps, whose
+exponents we call \(g\) and \(h\).  Fix the values of all indices of
+\(\Ac\), and write \(\Pi\) for the product of powers of polynomial
+signals whose coefficient is the entry of \(\Ac\) there
+(Definition~\ref{zt2-def:rows}).  The entry of \(\Ac''\) at
+these values and at \((g,h)\) is the same coefficient of
+\(\Pi\,G^{g}H^{h}\), and the entry of \(\Ac'\) at these values, at
+the exponent \(u\) of the new tap and at the degree \(d\) of \(Z\),
+is the same coefficient of
+\([Z^d]\,\Pi\,\bigl(p_k(z)+Z\bigr)^u\).
+
+\begin{problem}\label{pr:expand}
+  Show that for integers \(0\le d\le u\)
+  \[
+    [Z^d]\bigl(p_k(z)+Z\bigr)^u
+    =\sum_{q=d}^{u}\binom{u}{q}\binom{q}{d}\,G^{u-q}H^{q-d},
+  \]
+  and that the left side is \(0\) for \(d>u\).
+\end{problem}
+
+In the product \(\Ac''\,\Ws\) the wire has a degree index
+\(q_2\) at \(x_2\) and a degree index \(q_1\) at \(x_1\), and the
+entry vanishes unless \(q_1=q_2\).  The sum over \(q\) of
+Problem~\ref{pr:expand} is formed by two matrices: one at \(x_1\),
+which acts on the pair \((g,q_1)\), and one at \(x_2\), which acts
+on the pair \((h,q_2)\).
+
+\begin{problem}\label{pr:maps}
+  Consider the matrix at \(x_1\) that sends the basis vector of
+  \((g,q_1)\) to \(\binom{g+q_1}{q_1}\) times the basis vector of
+  \(u=g+q_1\), and to \(0\) if \(g+q_1>\beta'\), and the matrix at
+  \(x_2\) that sends the basis vector
+  of \((h,q_2)\) to \(\binom{q_2}{h}\) times the basis vector of
+  \(d=q_2-h\), and to \(0\) if \(h>q_2\).  Show that, with the
+  identity on the other indices, they map the box
+  \((\Ac''\,\Ws)^{\le\beta'}\) to the box
+  \(\Ac'^{\,\le\beta'}\) for every \(\beta'\ge0\).  Show that the
+  score of \((g,h,q_1,q_2)\) with \(q_1=q_2=q\) is
+  \[
+    \frac1{\kappa}\bigl(-a\,g+\beta\,h-(a+\beta)\,q\bigr)
+    =\frac1{\kappa}\bigl(-a\,u-\beta\,d\bigr),
+  \]
+  the score of \((u,d)\).
+\end{problem}
+
+\begin{problem}\label{pr:binomial}
+  Deduce Lemma~\ref{lem:binomial} from
+  Problems~\ref{pr:taps}--\ref{pr:maps},
+  Lemma~\ref{zt2-lem:sector}(iv),(ii) and the wire rule.
+\end{problem}
+
+\section{The rows of the binary digits}\label{sec:added}
+
+This section adjoins to the system \(\Sorig\) of the auxiliary,
+short and long sensors the remaining retained rows of
+Definition~\ref{zt3-def:retained}, and shows that this raises the
+rates by at most \(\Cadd+\tfrac{n}{64}\).
+
+Recall the retained rows.  An auxiliary row \((i,[l,R],k)\),
+\(k\in K_i\), has the signal \(p_k(x_i)\), its tap at
+\((P_+,-h_*kl)\) and its row at \((P_-,h_*R)\); for \(k=1\) it is
+the auxiliary sensor of \((i,[l,R])\).  An output row \((\nu,k)\),
+\(k=2^q\) with \(0\le q<w\), has the signal \(p_k(y_{\nu})\), its tap
+at \((D/4,-b_0)\) and its row at \((O,b_0)\).  The row array \(\Ar\)
+is the system of rows and taps on \(T\) that has, for each retained
+row \(\rho\) with signal \(z_{\rho}\), a row \(Z_{\rho}\) at the row
+pair of \(\rho\) and a tap of \(z_{\rho}+Z_{\rho}\) at its tap pair.
+By Problem~\ref{zt3-pr:lines}, the wire between the two pairs of an
+auxiliary row has pressure \(2h_*\,b_{\kappa}(\xi_k)\), with
+\(\xi_k=(R+kl)/2\), that of an output row has pressure
+\(\tfrac14\,b_{\kappa}(\sigma/8)\), and \(\Cadd\) is the sum of these
+pressures over the retained rows other than the auxiliary rows with
+\(k=1\).
+
+\begin{problem}\label{pr:aux-rows}
+  % Z:eq:aux-bits k8extraction.tex:71--82
+  Let \(i\) be late, with interval \([l,R]\), and let \(k\in K_i\),
+  \(k>1\).  Let \(\Ac\) be a system on \(T\) that contains the
+  auxiliary sensor of \((i,[l,R])\), with row \(Y\).  Show that
+  Lemma~\ref{lem:binomial} applies with \(z=x_i\), \(x_1=P_+\),
+  \(\alpha=h_*l\), \(a=h_*kl\), \(x_2=P_-\) and \(\beta=h_*R\), and
+  that adjoining the row \((i,[l,R],k)\) raises the rates by at most
+  \(2h_*\,b_{\kappa}(\xi_k)\).
+\end{problem}
+
+The long sensor of \(\nu\) has a tap of \(y_{\nu}+Y_{\nu}\) at
+\((D/4,-\omega)\) and its row \(Y_{\nu}\) at a pair with the line
+\(G(s)=\tfrac{s}4-\omega+2(\sigma-s)/\varepsilon_1\)
+(Definition~\ref{zu8-def:long}).  The output rows have their rows at
+\(O\).  To apply Lemma~\ref{lem:binomial} with \(x_2=O\), the row
+\(Y_{\nu}\) needs a tap at \((O,b_0)\)
+\cite[\S14.1, (147)]{Z}.
+% Z:eq:output-bits k8extraction.tex:84--105
+
+\begin{problem}\label{pr:centre-taps}
+  Let \(\Ac\) be a system on \(T\) that contains the long sensor of
+  \(\nu\).
+  \begin{enumerate}
+  \item[(a)] Show that \(Y_{\nu}\) has a read on the profile
+    \(\max\bigl(G(s),\min(\tfrac{s}4-\omega,0)\bigr)\), from the two
+    decompositions \(Y_{\nu}=Y_{\nu}\) and
+    \(Y_{\nu}=(y_{\nu}+Y_{\nu})+(-y_{\nu})\).
+  \item[(b)] Show that this profile is more than \(b_0\) where
+    \(s\le\sigma\) and at least \(0\) where \(s>\sigma\).  Deduce
+    from Theorem~\ref{zt2-thm:read-sum} that adjoining a tap of
+    \(Y_{\nu}\) at \((O,b_0)\) raises the rates by at most
+    \(b_0\,\nu_{\kappa}\{s>\sigma\}\le\tfrac1{64}\).
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:output-rows}
+  Let \(\Ac\) be a system on \(T\) that contains the long sensor of
+  \(\nu\) and a tap of \(Y_{\nu}\) at \((O,b_0)\), and let \(k=2^q\)
+  with \(0\le q<w\).  Show that Lemma~\ref{lem:binomial} applies with
+  \(z=y_{\nu}\), \(Y=Y_{\nu}\), \(x_1=D/4\), \(\alpha=\omega\),
+  \(a=b_0\), \(x_2=O\) and \(\beta=b_0\), and that adjoining the
+  output row \((\nu,k)\) raises the rates by at most
+  \(\tfrac14\,b_{\kappa}(\sigma/8)\).
+\end{problem}
+
+Starting from \(\Sorig\), adjoin in turn the auxiliary rows with
+\(k>1\), the \(n\) taps of Problem~\ref{pr:centre-taps} and the
+\(nw\) output rows.  The result is the system \(\Ar^{\sharp}\) of
+the introduction, and
+Problems~\ref{pr:aux-rows}--\ref{pr:output-rows} give the following.
+
+\begin{proposition}\label{prop:added}
+  For every shift vector \(e\) and every \(\kappa>0\),
+  \[
+    R_{\Hc}(\Ar^{\sharp})\ \preceq\ \Vorig+\Cadd+\tfrac{n}{64}.
+  \]
+\end{proposition}
+
+\section{The proof of Theorem U}\label{sec:upper}
+
+This section proves the first two comparisons of \eqref{eq:chain}
+and deduces Theorem~\ref{zt3-thm:upper}.
+
+The first is the lower bound of
+Proposition~\ref{zu2-prop:lists}, which we recall
+\cite[\S9.4, (59)]{Z}.
+% Z:eq:undo-mask k8masks.tex:232--247
+Let masks \(\mathsf{M}_1,\dots,\mathsf{M}_r\), with references
+\(d_1,\dots,d_r\), be added in this order to a system \(\Ac\), each
+on a polynomial signal of the system before it.  Then
+\[
+  R_{\Hc}(\Ac)+d_1+\dots+d_r\ \preceq\
+  R_{\Hc}(\Ac+\mathsf{M}_1+\dots+\mathsf{M}_r).
+\]
+A system with a sensor on \(z\) and the system with the mask that the
+sensor determines have the same family of rates up to \(\simeq\), and
+the reference of the sensor is that of the mask
+(Chapter~\ref{zu8-chap}, Section~\ref{zu8-sec:long}).
+
+\begin{problem}\label{pr:last}
+  Show that \(P_{\kappa}+\Dout\preceq R_{\Hc}(\Ar^+)\) and that
+  \(R_{\Hc}(\Ar^+)\preceq R_{\Hc}(\Ar^{\sharp})\).
+\end{problem}
+
+\begin{problem}\label{pr:chain}
+  Let \(e\) be a shift vector with \(\log F_e\ge C_0c\), and let
+  \(\kappa\ge\kappa_0(e)\), the number of
+  Proposition~\ref{zu8-prop:raw}.  Verify the chain
+  \eqref{eq:chain}.
+\end{problem}
+
+The next problem completes the proof.  Its constant
+\(n+\tfrac14+\tfrac{n}{64}\) is smaller than the constant
+\(3n+\tfrac14\) of Theorem~\ref{zt3-thm:upper}, as
+Section~\ref{zt3-sec:constants} says.  The threshold
+\(\kappa_0(e)\) is that of Proposition~\ref{zu8-prop:raw}; it does
+not depend on the sector of \(\Ar\) whose rate is compared.  The
+lists of rules in the comparisons of this chapter contain no local
+price; local prices \(P_p\) occur in the proof of
+Proposition~\ref{zu8-prop:raw}.
+
+\begin{problem}\label{pr:theorem-u}
+  Deduce Theorem~\ref{zt3-thm:upper}: for every shift vector \(e\)
+  with \(\log F_e\ge C_0c\) and every \(\kappa\ge\kappa_0(e)\),
+  \[
+    P_{\kappa}\ \preceq\ Y_*+n+\tfrac14+\tfrac{n}{64}
+    \ \le\ Y_*+3n+\tfrac14 .
+  \]
+\end{problem}
+
+\begin{leanremark}
+  The Lean statements are organized differently from this chapter;
+  we name the declarations that correspond most closely.
+  Problems~\ref{pr:concave} and~\ref{pr:jensen} are
+  \leansrc{RH/Bounds/PrimePowers/Readout/WireCost.lean}{83}{\nolinkurl{UniformDigits.BinomialRead.Wire.jensen}},
+  \leansrc{RH/Bounds/PrimePowers/Readout/WireCost.lean}{94}{\nolinkurl{UniformDigits.BinomialRead.Wire.imbalance}}
+  and
+  \leansrc{RH/Bounds/PrimePowers/Readout/WireCost.lean}{127}{\nolinkurl{UniformDigits.BinomialRead.Wire.auxiliary}};
+  Problem~\ref{pr:centre} is
+  \leansrc{RH/Bounds/PrimePowers/Readout/Generation.lean}{38}{\nolinkurl{UniformDigits.BinomialRead.generate}},
+  and \eqref{eq:aux-cost} is
+  \leansrc{RH/Bounds/PrimePowers/Readout/SingleIncome.lean}{58}{\nolinkurl{UniformDigits.Whole.End.Single.charge}}
+  with
+  \leansrc{RH/Bounds/PrimePowers/Readout/SingleIncome.lean}{68}{\nolinkurl{UniformDigits.Whole.End.Single.excess}}.
+  For Lemma~\ref{lem:binomial}, the identity of
+  Problem~\ref{pr:taps} is
+  \leansrc{RH/Digits/Recovery/BinomialRead.lean}{38}{\nolinkurl{UniformDigits.BinomialRead.split}},
+  the two free taps are
+  \leansrc{RH/Digits/Recovery/BinomialTaps.lean}{34}{\nolinkurl{UniformDigits.BinomialRead.head_at}}
+  and
+  \leansrc{RH/Digits/Recovery/BinomialTaps.lean}{40}{\nolinkurl{UniformDigits.BinomialRead.tail_at}},
+  and the two applications of Section~\ref{sec:added} are
+  \leansrc{RH/Digits/Recovery/BinomialBatch.lean}{29}{\nolinkurl{UniformDigits.BinomialRead.use_aux}}
+  and
+  \leansrc{RH/Digits/Recovery/BinomialBatch.lean}{41}{\nolinkurl{UniformDigits.BinomialRead.use_output}}.
+  The Lean construction has the row with the opposite sign, \(z-Y\)
+  for \(z+Y\).  The chain \eqref{eq:chain} is
+  \leansrc{RH/Digits/Recovery/BinomialBatch.lean}{63}{\nolinkurl{UniformDigits.BinomialRead.paid}}
+  with
+  \leansrc{RH/Digits/Recovery/BinomialFit.lean}{46}{\nolinkurl{UniformDigits.BinomialRead.Rows.install}},
+  and
+  \leansrc{RH/Digits/Recovery/PaymentEnd.lean}{76}{\nolinkurl{UniformDigits.BinomialRead.low_list}}
+  has the bound \(3n+\tfrac14\) as its hypothesis.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Proposition~\ref{prop:aux-cost}, Lemma~\ref{lem:binomial},
+Proposition~\ref{prop:added} and the chain \eqref{eq:chain}.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-map}
+  \emph{Reconstruct.}  Outline the proof of
+  Theorem~\ref{zt3-thm:upper} from the bound for the system of the
+  auxiliary, short and long sensors
+  (Proposition~\ref{zu8-prop:raw}), the lemma on binomial
+  coefficients (Lemma~\ref{lem:binomial}) and the lower bound for a
+  list of masks (Proposition~\ref{zu2-prop:lists}): which systems
+  are compared, in which order, and which of the terms \(\Bc\),
+  \(\Caux\), \(\Cadd\), \(\Dout\) each comparison adds or removes.
+  Give the constants up to their order in \(n\).
+\end{problem}
+
+\begin{problem}\label{pr:back-recovery}
+  \emph{Why this way?}  The output rows have the intercept \(b_0\)
+  at both of their pairs, and \(b_0=2^w\omega\).  Where does the
+  proof use \(b_0\ge2^{w-1}\omega\), and where \(b_0\le\sigma/64\)?
+  Which of the two would fail for an output with \(w+7\) binary
+  digits and the same \(\omega\)?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:wires}}
+\begin{description}
+\item[\ref{pr:centre}] A nonzero entry of \(\Bs\) has \(u'_j=u_j\)
+  and \(d'_j=d_j\), so the image has the entry of \(\Saux\) and the
+  same score.  Then Lemma~\ref{zt2-lem:sector}(ii) and the wire rule
+  give the rates of \(\Bs\); the wires have lengths
+  \(\lvert P_+\rvert=V_*\) and \(\lvert P_-\rvert=h_*-v_0\).
+\item[\ref{pr:concave}] \(g'(s)=1/s-1/\bigl(\kappa(e^{s/\kappa}-1)\bigr)\)
+  and \(g''(s)=1/\bigl(4\kappa^2\sinh^2(s/(2\kappa))\bigr)-1/s^2\);
+  use \(e^y-1\ge y\) and \(\sinh y\ge y\) for \(y\ge0\).
+\item[\ref{pr:jensen}] (a) The weights \(\delta_{\pm}/(2h)\) have
+  sum \(1\); use concavity, then \((l+R)/2\le R\).  (b) Subtract the
+  logarithms: \(\delta_+\log(R/t_+)+\delta_-\log(R/t_-)
+  =(h+v)\log(R/l)+\sum_{\pm}\delta_{\pm}\log(\delta_{\pm}/h)\), and
+  \(\log y\le y-1\).
+\item[\ref{pr:aux-cost}] \(2v_0^2/h_*=2048\,m^{-8}\), and there are
+  at most \(nm^5\) auxiliary sensors
+  (Problem~\ref{zu8-pr:sum}(a)).  For each \(i\) the numbers
+  \(\log(R/l)\), \([l,R]\in\Ic_i\), have sum \(\log Q_i\)
+  (Problem~\ref{zt3-pr:intervals}(a)).
+\end{description}
+
+\subsection*{\S\ref{sec:lemma-b}}
+\begin{description}
+\item[\ref{pr:taps}] The identity is Vandermonde's,
+  \(p_k(z+Y)=\sum_ip_{k-i}(z)p_i(Y)\).  For \(G\): powers of
+  \(z+Y\) by (iv), constants by (v), a common pair by (i), then
+  (iii).  For \(H\): powers of \(Y\) by (iv), the signals
+  \(p_{k-i}(z)\) by (v) at \(x_2\), products by (iv), the pair
+  \((x_2,\beta)\) by (i) because \(i\beta\ge\beta\), then (iii).
+  The coefficients of \(p_k\) have the denominator \(k!\).
+\item[\ref{pr:expand}] Expand \((G+(H+Z))^u\) in powers of
+  \(H+Z\), then \((H+Z)^q\) in powers of \(Z\).
+\item[\ref{pr:maps}] At \(u\) and \(d\), the image has the sum over
+  \(g+q_1=u\) and \(q_2-h=d\) with \(q_1=q_2\); compare with
+  Problem~\ref{pr:expand}.  In a box all of \(g,h,q\) are at most
+  \(u\).
+\item[\ref{pr:binomial}] (H) holds with \(\theta=0\), so
+  \(R_{\Hc}(\Ac')\preceq R_{\Hc}(\Ac''\,\Ws)\); then split
+  the product and use that the two taps are free.
+\end{description}
+
+\subsection*{\S\ref{sec:added}}
+\begin{description}
+\item[\ref{pr:aux-rows}] \(P_-\) holds \(x_i\)
+  (Theorem~\ref{zt3-thm:table}(b)), and \(Y\) has a free tap at its
+  own pair \((P_-,h_*R)\).  The wire has length \(2h_*\) and
+  \(a+\beta=h_*(kl+R)\).
+\item[\ref{pr:centre-taps}] (a) \(Y_{\nu}\) has a free tap at its own
+  pair, and \(-y_{\nu}\) a free tap at \((O,0)\).  (b) \(G\) is
+  decreasing with \(G(\sigma)=\tfrac{\sigma}4-\omega>b_0\); for
+  \(s>\sigma\), \(\tfrac{s}4>\omega\).  The constant profile \(b_0\)
+  is less than \(G(0)\) at \(O\), and
+  \(\nu_{\kappa}\{s>\sigma\}\le1/\sigma\).
+\item[\ref{pr:output-rows}] \(k\omega\le2^{w-1}\omega<b_0\).  The
+  wire has length \(\tfrac14\) and \(a+\beta=2b_0=\sigma/32\).
+\end{description}
+
+\subsection*{\S\ref{sec:upper}}
+\begin{description}
+\item[\ref{pr:last}] The short and long sensors are masks on the
+  signals \(y_{\nu}\) of \(T\); add them last.  For the second
+  comparison use the first assertion of Lemma~\ref{zt2-lem:taps}.
+\item[\ref{pr:chain}] The third comparison is
+  Proposition~\ref{prop:added}, the fourth
+  Proposition~\ref{zu8-prop:raw}, the fifth \eqref{eq:aux-cost}.
+\item[\ref{pr:theorem-u}] If \(A+d\preceq B+d\) for a real number
+  \(d\), then \(A\preceq B\), directly from the definition.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-map}] The sensors are added to the row array and
+  cost at least their references; the rows of the binary digits are
+  derived from the sensors at the cost of their wires; the sensors on
+  the outputs are removed for their references and an error of order
+  \(n\); the auxiliary sensors are compared with two wires each.
+\item[\ref{pr:back-recovery}] The first inequality is the hypothesis
+  \(a\ge k\alpha\) of the lemma at the largest \(k\); the second
+  bounds the cost of the tap at the centre and keeps \(b_0\) below
+  the height of the long sensor at its crossing.
+\end{description}
+
+\begin{thebibliography}{Z}
+\bibitem[Z]{Z} S.~Zhuang, \emph{A constructive bound for weighted prime sums in the tensor proof of the Riemann hypothesis}, version~2, 2026, \url{https://github.com/suquark/understanding-rh/tree/72c2dc6}, commit \texttt{72c2dc6}.
+\end{thebibliography}
+
+\end{document}
