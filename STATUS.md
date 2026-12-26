@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Writing pass on Zhuang's route (26 Dec)
+
+ERH Parts XVIII–XX (ZH 1–30) had a writing pass.  ZH 26 §2 bounded the volume of every term of the last list; the bound holds for the terms that pass the earlier tests, and the statements now say so.
+
 #### Zhuang's route joins the ERH sheets (24 Dec)
 
 The area "RH from a test on primes" is now ERH Parts XVIII–XX, an alternative route for \(\zeta\) after Zhuang's paper: Part XVIII (formerly RQ 1–7), Part XIX, the excerpt from the price machinery (formerly RQ 8–12), and Part XX, Theorem O (formerly OB 1–18), numbered ZH 1–30.  The ERH page states the route and carries the credit; the old contents page and map answer their URLs with a pointer, and the map is now zhuang-flowchart.html.  Sheets, labels and tags are unchanged.
