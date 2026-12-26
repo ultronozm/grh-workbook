@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### ERH Part XXI: Theorem T from two bounds (26 Dec)
+
+Five new sheets, ZH 31–35, deduce Theorem T of Part XVIII from a lower bound (Theorem L) and an upper bound (Theorem U) for the rates of finitely many sectors.  Theorem L is proved from statements quoted from Zhuang's paper: Theorem P (prices over \(\mathbb{Q}\), at primes and over \(\mathbb{F}_2\)), Theorem D (the table) and the input M, part of which is proved in Part IV.  Theorem U is quoted; its proof is not yet on the sheets.  ZH 12 and the map of Parts XVIII–XXI point to the new Part.
+
 #### Second reading round on three ERH targets (26 Dec)
 
 Sensors, pressure and copying (ERH 13, 26, 27): covers now come after pressure in ERH 13, and ERH 27 works one sensor, the tent, with the Bose measure as a density.  The arithmetic black box (ERH 12, 18, 19): ERH 19 evaluates a sector at a place and gives a certified-tag example from \(z^p\equiv z\); its sentence "one active facet" was wrong (every sensor has at least two) and is corrected.  The PNT reproof (ERH 34–37): ERH 35 now copies through ERH 13's cover lemma, without Part IV, and ERH 36 says what the activation inequality is.

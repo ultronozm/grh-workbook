@@ -64,7 +64,7 @@ MOVED = (
      "The Riemann hypothesis for ζ from a test on primes"),
     ("20270120T000000--rh-q-workbook__guide.html", "erh.html#erh-part-xviii",
      "The Riemann hypothesis for ζ from a test on primes"),
-    ("qrh-flowchart.html", "zhuang-flowchart.html", "Map of ERH Parts XVIII–XX"),
+    ("qrh-flowchart.html", "zhuang-flowchart.html", "Map of ERH Parts XVIII–XXI"),
 )
 MOVED_PAGE = """<!DOCTYPE html>
 <html lang="en">

@@ -1,0 +1,571 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[zp1-]{20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook}
+\externaldocument[zt1-]{20270122T010000--prices-at-rational-sites-at-primes-and-modulo-two__workbook}
+\externaldocument[zt2-]{20270122T020000--sectors-rates-and-taps__workbook}
+\externaldocument[zt3-]{20270122T030000--the-table-the-list-and-the-proof-of-theorem-t__workbook}
+\externaldocument[zt5-]{20270122T050000--reading-a-bit-by-a-change-of-columns__workbook}
+% Adapted into exercises from Siyuan Zhuang, A constructive bound for
+% weighted prime sums in the tensor proof of the Riemann hypothesis,
+% version 2 (https://github.com/suquark/understanding-rh/tree/72c2dc6),
+% under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+%
+% Pinpoints in [Z] are those of commit 72c2dc6 (printed numbers of the
+% 179-page PDF).  Each citation carries a comment "Z:LABEL FILE:LINE"
+% with the TeX label and the line in paper/source/FILE at that commit.
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270122T040000\endcsname
+  \chapnumber{20270122T040000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/suquark/understanding-rh/blob/72c2dc6/#1\#L#2}{#3}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Hc}{\mathcal{H}}
+\newcommand{\Bc}{\mathcal{B}}
+\newcommand{\Ic}{\mathcal{I}}
+\newcommand{\Ar}{\mathsf{A}}
+\newcommand{\Caux}{C_{\mathrm{aux}}}
+\newcommand{\Cadd}{C_{\mathrm{add}}}
+\setlength{\emergencystretch}{2em}
+
+\title{Binary digits from binomial coefficients}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+From Chapter~\ref{zp1-chap}: Problem~\ref{zp1-pr:binomial-bits} and
+the matrix of a tensor on two sites
+(Section~\ref{zp1-sec:sites}).  From Chapter~\ref{zt1-chap}: placed
+tensors, the prices \(\Hc\) over \(\Q\) and \(J_2\) over \(\F_2\),
+the rules and their tolerances (Definition~\ref{zt1-def:rules}), the
+running example of Section~\ref{zt1-sec:placed} and
+Problem~\ref{zt1-pr:two-sites}.  From Chapter~\ref{zt2-chap}: arrays
+with degree indices, their sectors, scores and rates
+(Definition~\ref{zt2-def:sector}), the comparisons \(\preceq\) and
+\(\simeq\) of families (Definition~\ref{zt2-def:preceq}), parts (ii)
+and (v) of Lemma~\ref{zt2-lem:sector}, centered tables, rows and
+taps (Definitions~\ref{zt2-def:table} and~\ref{zt2-def:rows}), wires
+(Section~\ref{zt2-sec:sectors}) and the wire rule
+(Proposition~\ref{zt2-prop:wire}).  From Chapter~\ref{zt3-chap}: the
+table \(T\) and the tensor \(T^+\) (Theorem~\ref{zt3-thm:table}), the
+retained rows and the row array \(\Ar\)
+(Definition~\ref{zt3-def:retained}), the families \(P_{\kappa}\) and
+\(\bar{P}_{\kappa}\) (Definition~\ref{zt3-def:rates}), the reference
+of a retained row (defined through \eqref{zt3-eq:wire}), the numbers
+of Definition~\ref{zt3-def:numbers}, and the statement of
+Theorem~\ref{zt3-thm:lower}.  The notation is that of
+Chapter~\ref{zt3-chap}; in particular
+\(p_k(z):=\binom{z}{k}\), \(O=(0,0)\) and \(D=(1,0)\).  Throughout,
+a scale with \(2t\ge C_0\), a shift vector and a real number
+\(\kappa>0\) are fixed, and a bar denotes reduction modulo \(2\).
+
+Theorem~\ref{zt3-thm:lower} (Theorem~L) has three parts:
+\begin{enumerate}
+\item[(i)] \(J_2(T^+)+\Caux+\Cadd\ \preceq\
+  \bar{P}_{\kappa}+C_q/\kappa\);
+\item[(ii)] \(\bar{P}_{\kappa}\preceq P_{\kappa}\);
+\item[(iii)] \(Y_*+16n-1\preceq P_{\kappa}\) if \(\kappa\ge C_q\).
+\end{enumerate}
+This chapter proves part (ii) (Proposition~\ref{prop:reduce}).
+Chapter~\ref{zt5-chap} proves parts (i) and (iii).
+
+The tensor \(T^+\) is the reduction of \(T\) modulo \(2\) with the
+residues \(x_i\bmod Q_i\) of the auxiliary integers appended at
+\(P_+\) and the outputs \(y_{\nu}\) appended at \(D/16\).  Each
+retained row of the row array \(\Ar\) belongs to one binary digit of
+these residues and outputs; a digit of \(x_i\bmod Q_i\) has one
+retained row for each interval of \(\Ic_i\).  The signal of a
+retained row is not the digit but
+the binomial coefficient \(p_k(z)\), for the integer \(z\) and the
+weight \(k\) of the digit; it is an integer congruent to the digit
+modulo \(2\).  Section~\ref{sec:row} computes the factor that one
+retained row contributes to an entry of \(\Ar\), and its reduction
+modulo \(2\).  Section~\ref{sec:sectors} writes out the entries of a
+sector of \(\Ar\), determines which of them are odd, and computes one
+sector for a table with two assignments.  Section~\ref{sec:reduce}
+proves part (ii).  Section~\ref{sec:diagonal} shows that the sectors
+of the reduction of \(\Ar\) in which every retained row has equal
+totals give a lower bound for \(\bar{P}_{\kappa}\) that contains the
+price of the reduction of \(T\) in place of \(J_2(T^+)\).
+
+In \cite[\S14.1]{Z} the entries of a retained row are followed by
+\cite[Lemma~73]{Z}: over \(\Q\), the retained rows with \(k>1\) and
+the output rows can be adjoined, at the cost of their references, to
+an array that contains the auxiliary rows with \(k=1\).
+% Z:lem:digittranslate k8extraction.tex:37
+That lemma is used only in the proof of
+Theorem~\ref{zt3-thm:upper} and is not treated in this Part.
+
+\section{The row of a binomial coefficient}\label{sec:row}
+
+This section computes the factor that one retained row contributes
+to an entry of \(\Ar\), and the reduction of this factor
+modulo~\(2\).
+
+Let \(z\ge0\) be an integer.  For a power of two \(k\), the
+\emph{binary digit of \(z\) of weight \(k\)} is the coefficient of
+\(k\) in the expression of \(z\) as a sum of distinct powers of two;
+it is \(0\) or \(1\).  Problem~\ref{zp1-pr:binomial-bits} gives
+\cite[\S14.1, (144)]{Z}
+% Z:eq:directdigit k8extraction.tex:18
+\begin{equation}\label{eq:digit}
+  p_k(z)\equiv\text{the binary digit of \(z\) of weight \(k\)}
+  \pmod2 .
+\end{equation}
+For instance \(p_1(5),p_2(5),p_4(5)\) are \(5,10,5\), and the digits
+of \(5\) of weights \(1,2,4\) are \(1,0,1\); while
+\(p_1(7),p_2(7),p_4(7)\) are \(7,21,35\), and the digits of \(7\) are
+\(1,1,1\).  The integers \(5\) and \(7\) differ only in the digit of
+weight \(2\).
+
+Recall from Definition~\ref{zt2-def:rows} that a row at a pair
+\((x,\beta)\) is a degree index \(d\ge0\) at the site \(x\), and a
+tap at a pair \((x',-\alpha)\) is a degree index \(u\ge0\) at the
+site \(x'\); at scale \(\kappa\) the score of these two degrees is
+\(-(\alpha u+\beta d)/\kappa\).  By
+Definition~\ref{zt3-def:retained}, a retained row \(\rho\) has an
+integer-valued signal \(z_{\rho}\), a row degree \(d_{\rho}\) and a
+tap exponent \(u_{\rho}\), and it multiplies the entry of \(\Ar\) at
+an assignment \(\tau\) by the coefficient of \(Z^{d_{\rho}}\) in
+\((z_{\rho}(\tau)+Z)^{u_{\rho}}\) \cite[\S14.1, (145)]{Z}.
+% Z:eq:binarytranslation k8extraction.tex:26
+Write \([Z^d]f\) for the coefficient of \(Z^d\) in a polynomial
+\(f\).
+
+\begin{problem}\label{pr:entries}
+  Let \(z\) be an integer and \(u,d\ge0\) integers.  Show that
+  \[
+    [Z^d](z+Z)^u=
+    \begin{cases}
+      \binom{u}{d}z^{u-d},&d\le u,\\
+      0,&d>u,
+    \end{cases}
+  \]
+  where \(z^0:=1\) also for \(z=0\).  Deduce that the coefficient is
+  \(1\) if \(d=u\), and that for \(z=0\) it is \(0\) if \(d\ne u\).
+  For \(u=3\) and \(d=0,1,2,3\), check the values \(1000,300,30,1\)
+  at \(z=p_2(5)=10\) and \(9261,1323,63,1\) at \(z=p_2(7)=21\).
+\end{problem}
+
+\begin{problem}\label{pr:modulo}
+  Let \(k\) be a power of two, \(z\ge0\) an integer, and
+  \(\zeta\in\F_2\) the class of the binary digit of \(z\) of weight
+  \(k\).  Show that for all integers \(u,d\ge0\) the reduction modulo
+  \(2\) of \([Z^d](p_k(z)+Z)^u\) is \([Y^d](\zeta+Y)^u\), a
+  coefficient of a polynomial in \(\F_2[Y]\).  For \(k=2\) and
+  \(u=3\), check this on the values of Problem~\ref{pr:entries}: their
+  reductions are \(0,0,0,1\) at \(z=5\), the coefficients of \(Y^3\),
+  and \(1,1,1,1\) at \(z=7\), the coefficients of \((1+Y)^3\).
+\end{problem}
+
+\section{Sectors of the row array}\label{sec:sectors}
+
+This section writes out the entries of a sector of \(\Ar\),
+determines which of them are odd, and computes one sector for a
+table with two assignments.
+
+Recall Definition~\ref{zt3-def:retained}.  A retained row \(\rho\)
+is an auxiliary row \((i,[l,R],k)\), with signal
+\(z_{\rho}=p_k(x_i)\), or an output row \((\nu,k)\), with signal
+\(z_{\rho}=p_k(y_{\nu})\).  Write \(A_{\rho}\) for the pair of the
+tap of \(\rho\) and \(B_{\rho}\) for the pair of its row, and
+\(-\alpha_{\rho}\) and \(\beta_{\rho}\) for their intercepts:
+\[
+  \begin{array}{lll}
+    \rho=(i,[l,R],k):&A_{\rho}=(P_+,-h_*kl),&B_{\rho}=(P_-,h_*R);\\
+    \rho=(\nu,k):&A_{\rho}=(D/4,-b_0),&B_{\rho}=(O,b_0).
+  \end{array}
+\]
+Thus \((\alpha_{\rho},\beta_{\rho})\) is \((h_*kl,h_*R)\) for an
+auxiliary row and \((b_0,b_0)\) for an output row.
+The entry of \(\Ar\) at the indices of an assignment \(\tau\) of
+\(T\), at the tap exponents \(u_{\rho}\) and the row degrees
+\(d_{\rho}\), is \(\prod_{\rho}\binom{u_{\rho}}{d_{\rho}}
+z_{\rho}(\tau)^{u_{\rho}-d_{\rho}}\), and in one copy the score of
+these degrees is
+\(-\kappa^{-1}\sum_{\rho}(\alpha_{\rho}u_{\rho}+\beta_{\rho}d_{\rho})\).
+
+A sector \(U\) of \(\Ar\) is given by an integer \(N_U\ge1\) and
+totals \(u_{\rho},d_{\rho}\ge0\) for each retained row \(\rho\)
+(Definition~\ref{zt2-def:sector}).  It is a placed tensor with
+integer entries.  Its index at a site is the list of the words, of
+length \(N_U\), of the indices of \(\Ar\) at that site in the
+\(N_U\) copies.  Thus the index of \(U\) at \(O\) contains the
+\emph{assignment word} \((\tau_1,\dots,\tau_{N_U})\).  For each
+\(\rho\), the index at the site of \(A_{\rho}\) contains the
+\emph{tap word} \((u_{\rho,a})_{1\le a\le N_U}\), with sum
+\(u_{\rho}\), and the index at the site of \(B_{\rho}\) contains
+the \emph{row word} \((d_{\rho,a})_{1\le a\le N_U}\), with sum
+\(d_{\rho}\).  The entry of \(U\) at the indices of an assignment
+word, at tap words and at row words is
+\begin{equation}\label{eq:sector-entry}
+  \prod_{a=1}^{N_U}\ \prod_{\rho}\binom{u_{\rho,a}}{d_{\rho,a}}
+  z_{\rho}(\tau_a)^{u_{\rho,a}-d_{\rho,a}},
+\end{equation}
+and the other entries of \(U\) are zero.  The \emph{slice} of \(U\)
+at an assignment word is the tensor of the entries
+\eqref{eq:sector-entry} at that assignment word.
+
+\begin{problem}\label{pr:slices}
+  Let \(U\) be the sector of \(\Ar\) with \(N_U\) copies and totals
+  \((u_{\rho},d_{\rho})_{\rho}\).
+  \begin{enumerate}
+  \item[(a)] Show that \(U=0\) if \(u_{\rho}<d_{\rho}\) for some
+    \(\rho\).
+  \item[(b)] Let \(\rho\) be a retained row with
+    \(u_{\rho}=d_{\rho}\).  Show that at every nonzero entry of
+    \(U\) the tap word of \(\rho\) equals its row word, and that the
+    factors of \(\rho\) in \eqref{eq:sector-entry} are then equal to
+    \(1\).
+  \item[(c)] Show that the entry \eqref{eq:sector-entry} is odd if
+    and only if, for every \(\rho\) and every \(a\), the binomial
+    coefficient \(\binom{u_{\rho,a}}{d_{\rho,a}}\) is odd and either
+    \(u_{\rho,a}=d_{\rho,a}\) or \(z_{\rho}(\tau_a)\) is odd.
+  \end{enumerate}
+\end{problem}
+
+\begin{example}\label{eg:sector}
+  (Toy data of Example~\ref{zt3-eg:toy-late}, not from a scale.)  The
+  table has two assignments, at which an integer \(x\) is \(5\) and
+  \(7\), and its only index is the assignment, at \(O\).  There are
+  two rows, \(k=1\) and \(k=2\).  The row \(k=2\) has the signal
+  \(p_2(x)\), which is \(10\) at \(x=5\) and \(21\) at \(x=7\); its
+  row is at \(O\) and its tap at \(D\).  Let \(U\) be the sector with
+  \(N_U=2\) in which the row \(k=2\) has tap total \(3\) and row
+  total \(1\), and the row \(k=1\) has both totals \(0\).  Its index
+  at \(O\) is the assignment word together with the row word
+  \((d,d')\in\{(1,0),(0,1)\}\) of the row \(k=2\).  Its index at
+  \(D\) is the tap word \((u,3-u)\), which we name by
+  \(u\in\{0,1,2,3\}\).  So \(U\) has a matrix with eight rows and
+  four columns.  At the assignment word \((x,x')\), write
+  \(z:=p_2(x)\) and \(z':=p_2(x')\).  By \eqref{eq:sector-entry} the
+  slice of \(U\) at \((x,x')\) is the matrix
+  \begin{equation}\label{eq:slice}
+    \begin{pmatrix}
+      0&z'^2&2zz'&3z^2\\
+      3z'^2&2zz'&z^2&0
+    \end{pmatrix},
+  \end{equation}
+  with rows \((d,d')=(1,0),(0,1)\) and columns \(u=0,1,2,3\).  It is
+  the matrix \(M(x,x')\) of Section~\ref{zt1-sec:placed}, where the
+  four matrices are displayed, and \(U\) is the tensor \(U\) of that
+  section and of Example~\ref{zt2-eg:sector}, on the sites \(O\) and
+  \(D\).  By Problem~\ref{zt1-pr:two-sites}, the matrices of \(U\)
+  over \(\Q\) and of \(\bar{U}\) over \(\F_2\) have rank \(4\), and
+  the conditions \(\Hc(U)=\log4\) and \(J_2(\bar{U})=\log4\) are
+  enforced.  The sector with tap total \(2\) in place of \(3\) is
+  the tensor \(V\) of that problem: its matrix has rank \(3\) over
+  \(\Q\), and its reduction has rank \(1\) and the price \(0\).
+\end{example}
+
+The next problem is \cite[\S14.1, Example~74]{Z}.
+% Z:ex:odd-entry k8extraction.tex:161
+
+\begin{problem}\label{pr:sector}
+  In Example~\ref{eg:sector}, derive \eqref{eq:slice} from
+  \eqref{eq:sector-entry}.  Show that the reductions modulo \(2\) of
+  the slices at \((5,5)\), \((5,7)\), \((7,5)\), \((7,7)\) are
+  \[
+    \begin{pmatrix}0&0&0&0\\0&0&0&0\end{pmatrix},\quad
+    \begin{pmatrix}0&1&0&0\\1&0&0&0\end{pmatrix},\quad
+    \begin{pmatrix}0&0&0&1\\0&0&1&0\end{pmatrix},\quad
+    \begin{pmatrix}0&1&0&1\\1&0&1&0\end{pmatrix},
+  \]
+  in agreement with Problem~\ref{pr:slices}(c); for instance the
+  entry \(441=21^2\) of the slice at \((5,7)\) is odd.
+\end{problem}
+
+
+\section{Reduction modulo two}\label{sec:reduce}
+
+This section proves part (ii) of Theorem~\ref{zt3-thm:lower}, which
+is \cite[\S14.1, (149)]{Z}.
+% Z:eq:sectorlift k8extraction.tex:157
+
+Rule (P11) of Definition~\ref{zt1-def:rules} is the inequality
+\begin{equation}\label{eq:red}
+  J_2(\bar{X})\le\Hc(X)
+\end{equation}
+for a placed tensor \(X\) over \(\Q\) that is integral at \(2\) and
+whose reduction \(\bar{X}\) is nonzero \cite[\S9.1, (47)]{Z}.
+% Z:eq:red k8sharing.tex:27
+Recall from Definition~\ref{zt3-def:rates} that, for a sector \(U\)
+of \(\Ar\) with an odd entry,
+\[
+  Y_U=\frac{\Hc(U)+s_U}{N_U},\qquad
+  \bar{Y}_U=\frac{J_2(\bar{U})+s_U}{N_U},
+\]
+that \(P_{\kappa}\) is the family of the \(Y_U\) for the nonzero
+sectors \(U\), and that \(\bar{P}_{\kappa}\) is the family of the
+\(\bar{Y}_U\) for the sectors \(U\) with an odd entry.
+
+Write \(\bar{\Ar}\) for the array over \(\F_2\) that has the indices
+and the scores of \(\Ar\) and whose entries are the reductions
+modulo \(2\) of the entries of \(\Ar\).  The entries of \(T\) are
+\(0\) and \(1\), so its reduction \(\bar{T}\) is the centered table
+over \(\F_2\) with the assignments and the indices of \(T\).  For a
+retained row \(\rho\) write \(\bar{z}_{\rho}\) for the signal with
+values in \(\F_2\) obtained by reducing \(z_{\rho}\).  By
+\eqref{eq:digit}, \(\bar{z}_{\rho}\) is the class of the binary
+digit of weight \(k\) of \(x_i\) if \(\rho=(i,[l,R],k)\), and of
+\(y_{\nu}\) if \(\rho=(\nu,k)\).
+
+\begin{problem}\label{pr:same-sector}
+  \begin{enumerate}
+  \item[(a)] Show that \(\bar{\Ar}\) is the centered table
+    \(\bar{T}\) with, for each retained row \(\rho\), a row
+    \(Y_{\rho}\) at the pair \(B_{\rho}\) and a tap of
+    \(\bar{z}_{\rho}+Y_{\rho}\) at the pair \(A_{\rho}\): its entry
+    at an assignment \(\tau\) is
+    \(\prod_{\rho}[Y_{\rho}^{d_{\rho}}]
+    (\bar{z}_{\rho}(\tau)+Y_{\rho})^{u_{\rho}}\).
+  \item[(b)] Show that for every sector \(U\) of \(\Ar\), the
+    reduction \(\bar{U}\) is the sector of \(\bar{\Ar}\) with the
+    same number of copies and the same totals.  Deduce that
+    \(\bar{P}_{\kappa}\) is the family of the rates, for the price
+    \(J_2\), of the nonzero sectors of \(\bar{\Ar}\).
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:reduce}
+  Let \(U\) be a sector of \(\Ar\) with an odd entry and let
+  \(\varepsilon>0\).  Show that every pricing that satisfies the rule
+  \eqref{eq:red} for \(X=U\) to tolerance \(N_U\varepsilon\) has
+  \(\bar{Y}_U\le Y_U+\varepsilon\).
+\end{problem}
+
+Problem~\ref{pr:reduce} gives the following comparison
+(Definition~\ref{zt2-def:preceq}).
+
+\begin{proposition}[Theorem~\ref{zt3-thm:lower}(ii)]\label{prop:reduce}
+  We have \(\bar{P}_{\kappa}\preceq P_{\kappa}\).  For the member
+  \(\bar{Y}_U\) of \(\bar{P}_{\kappa}\) and every
+  \(\varepsilon>0\), the answering list is the single member
+  \(Y_U\) of \(P_{\kappa}\), the list of rules is the rule
+  \eqref{eq:red} for \(X=U\), and the tolerance is
+  \(N_U\varepsilon\).
+\end{proposition}
+
+\section{Sectors with equal totals}\label{sec:diagonal}
+
+This section determines the sectors of \(\bar{\Ar}\) in which every
+retained row has equal tap and row totals, and the lower bound for
+\(\bar{P}_{\kappa}\) that they give.
+
+By Problem~\ref{pr:slices}(b), an entry of such a sector does not
+depend on the signals.  A sector with unequal totals may depend on
+them, but its index at the site of a tap need not determine them.
+In Example~\ref{eg:sector}, write \(\bar{z},\bar{z}'\in\F_2\) for the
+reductions of the signal \(p_2(x)\) in the two copies; they are the
+classes of the digits of weight \(2\) of \(x\) in the two copies.
+The matrix of \(\bar{U}\) has rank \(4\)
+(Problem~\ref{zt1-pr:two-sites}).  Consider instead the tensor on the sites \(O\) and \(D\) whose index
+at \(O\) is that of \(U\), whose index at \(D\) is a triple in
+\(\{0,1\}^3\), and whose entry is \(1\) where the triple at \(D\) is
+\((\bar{z},\bar{z}',d)\) and \(0\) elsewhere.  Its matrix has eight
+rows and eight columns and is a permutation matrix, of rank \(8\).
+It is the product of two copies of the table with the digit of
+weight \(2\) appended at \(D\) and of an index with two values
+shared by \(O\) and \(D\).  Problem~\ref{pr:dependent} shows where
+the tap word of \(\bar{U}\) determines \(\bar{z}\) and where it does
+not.  Example~\ref{zt5-eg:eight} obtains the tensor of rank \(8\)
+as a sector of another array, whose rates
+Chapter~\ref{zt5-chap} compares with those of \(\bar{\Ar}\).
+
+\begin{problem}\label{pr:dependent}
+  In Example~\ref{eg:sector}, regard \(\bar{z}\) and \(d\) as the
+  integers \(0\) or \(1\).
+  \begin{enumerate}
+  \item[(a)] Show that at an assignment word with
+    \(\bar{z}\ne\bar{z}'\), the row \((d,d')\) of the slice of
+    \(\bar{U}\) has a single nonzero entry, in the column
+    \(u=2\bar{z}+d\).  Deduce that the slices of \(\bar{U}\) at the
+    assignment words \((5,7)\) and \((7,5)\) form together a
+    permutation matrix with four rows and four columns.
+  \item[(b)] Show that the slice of \(\bar{U}\) at \((7,7)\) is the
+    sum of these two slices and that the slice at \((5,5)\) is zero.
+    Deduce that the matrix of \(\bar{U}\) has rank \(4\).
+  \end{enumerate}
+\end{problem}
+
+Let \(\bar{\Ar}_0\) be the array that
+keeps the entries of \(\bar{\Ar}\) at which \(u_{\rho}=d_{\rho}\) for
+every retained row \(\rho\), and has the entry \(0\) elsewhere.  For
+a retained row \(\rho\), let \(W_{\rho}\) be the wire over \(\F_2\)
+with row pair \(B_{\rho}\) and tap pair \(A_{\rho}\): it has one row
+and one tap of that row, so its entry at the row degree \(d\) and
+the tap exponent \(u\) is \([Y^d]Y^u\), which is \(1\) if \(d=u\)
+and \(0\) otherwise.  It is the wire from \(B_{\rho}\) to
+\(A_{\rho}\) of Section~\ref{zt2-sec:sectors}.  The tap is to the
+right of the row on the horizontal axis, so the pressure that
+Proposition~\ref{zt2-prop:wire} gives is the number
+\(\lambda\,b_{\kappa}(\xi)\) of \eqref{zt3-eq:wire}: for the price
+\(J_2\), the family of the rates of \(W_{\rho}\) is \(\simeq\) the
+reference of \(\rho\).  We also use two parts of
+Lemma~\ref{zt2-lem:sector}, for arrays over \(\F_2\) and the price
+\(J_2\); write \(\mathcal{R}(\mathsf{B})\) for the family of the
+rates of the nonzero sectors of an array \(\mathsf{B}\).
+\begin{enumerate}
+\item[(ii)] If \(\mathsf{B}\) and \(\mathsf{B}'\) have separate
+  indices, then
+  \(\mathcal{R}(\mathsf{B}\mathsf{B}')\simeq
+  \mathcal{R}(\mathsf{B})+\mathcal{R}(\mathsf{B}')\); and
+  \(\mathcal{R}(\mathsf{B})\simeq J_2(\mathsf{B})\) if
+  \(\mathsf{B}\) is a nonzero placed tensor, without degree indices.
+\item[(v)] If a linear combination with real coefficients of the
+  degree indices of \(\mathsf{B}\) is nonnegative at every nonzero
+  entry of \(\mathsf{B}\), and \(\mathsf{B}_0\) keeps the entries of
+  \(\mathsf{B}\) at which it is zero, then
+  \(\mathcal{R}(\mathsf{B}_0)\subseteq\mathcal{R}(\mathsf{B})\).
+\end{enumerate}
+Write
+\[
+  C_1:=\sum_{i\in I}\ \sum_{[l,R]\in\Ic_i}
+  2h_*\,b_{\kappa}\bigl(\tfrac{l+R}{2}\bigr)
+\]
+for the sum of the references of the auxiliary rows with \(k=1\)
+(Problem~\ref{zt3-pr:lines}).
+
+The bound of the next problem contains \(J_2(\bar{T})\).  Part (i)
+of Theorem~\ref{zt3-thm:lower} contains \(J_2(T^+)\) instead, and it
+is \(J_2(T^+)\) that Theorem~\ref{zt3-thm:table}(c) bounds from
+below by \(\Hc(T)+\Bc+20nP_0+16n\).  For \(J_2(\bar{T})\) the rule \eqref{eq:red}
+gives the upper bound \(\Hc(T)\).
+
+\begin{problem}\label{pr:diagonal}
+  \begin{enumerate}
+  \item[(a)] Show that \(\bar{\Ar}_0\) is the product, with separate
+    indices, of \(\bar{T}\) and the wires \(W_{\rho}\) for all
+    retained rows \(\rho\).
+  \item[(b)] Deduce that
+    \(J_2(\bar{T})+C_1+\Cadd\ \preceq\ \bar{P}_{\kappa}\).
+  \end{enumerate}
+\end{problem}
+
+\begin{leanremark}
+  In the Lean files of \cite{Z} a statement about prices holds
+  eventually along a filter of rows, not for the solutions of a
+  finite list of tests.
+  \leansrc{RH/Digits/Recovery/BinomialRead.lean}{15}{\nolinkurl{UniformDigits.BinomialRead.digit}}
+  is the integer \(p_k(z)\) for \(k\) a power of two, and
+  \leansrc{RH/Digits/Recovery/BinomialRead.lean}{56}{\nolinkurl{UniformDigits.BinomialRead.lucas}}
+  and
+  \leansrc{RH/Digits/Recovery/BinomialRead.lean}{68}{\nolinkurl{UniformDigits.BinomialRead.digit_mod}}
+  are \eqref{eq:digit}, for natural numbers and for integers.
+  \leansrc{RH/Bounds/Upper/ChillSettle.lean}{30}{\nolinkurl{Certified.RationalRead.LocalBound.FiniteDemand.Visit.Sheet.under_residue}}
+  is \eqref{eq:red} with an arbitrary positive error.
+  \leansrc{RH/Digits/Recovery/PaymentPaired.lean}{38}{\nolinkurl{UniformDigits.BinomialRead.same_sector}}
+  is Proposition~\ref{prop:reduce}: for a nonzero sector of the
+  reduced array it gives the sector of the integer array with the
+  same number of copies and the same totals, before the tolerance
+  is chosen, and then the inequality of Problem~\ref{pr:reduce}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the congruence \eqref{eq:digit}, the entries
+\eqref{eq:sector-entry} of a sector and
+Proposition~\ref{prop:reduce}.  Attempt these problems without
+consulting the chapter.
+
+\begin{problem}\label{pr:back-reduce}
+  \emph{Reconstruct.}  Prove that
+  \(\bar{P}_{\kappa}\preceq P_{\kappa}\): say which member of
+  \(P_{\kappa}\) answers a given member of \(\bar{P}_{\kappa}\),
+  which rule is imposed and to what tolerance,
+  and where the proof uses that the sector has an odd entry.  You
+  may look up the definitions of \(Y_U\) and \(\bar{Y}_U\).
+\end{problem}
+
+\begin{problem}\label{pr:back-order}
+  \emph{Why this way?}  The array \(\Ar\) has, for a late auxiliary
+  integer \(x_i\), a separate row with signal \(p_k(x_i)\) for each
+  power of two \(k<Q_i\).  Why does the reduction modulo \(2\) of
+  the row with signal \(x_i\) alone not depend on the digit of
+  \(x_i\) of weight \(2\)?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:row}}
+\begin{description}
+\item[\ref{pr:entries}] The binomial theorem.
+\item[\ref{pr:modulo}] Reduce the formula of
+  Problem~\ref{pr:entries} modulo \(2\) and apply it again over
+  \(\F_2\); a power of an integer has the parity of the integer.
+\end{description}
+
+\subsection*{\S\ref{sec:sectors}}
+\begin{description}
+\item[\ref{pr:slices}] A nonzero entry has
+  \(d_{\rho,a}\le u_{\rho,a}\) for every \(a\); sum over \(a\).  A
+  product of integers is odd if and only if every factor is odd.
+\item[\ref{pr:sector}] In the row \((d,d')=(1,0)\) the factor of the
+  first copy is \(uz^{u-1}\) and that of the second is
+  \(z'^{3-u}\).
+\end{description}
+
+\subsection*{\S\ref{sec:reduce}}
+\begin{description}
+\item[\ref{pr:same-sector}] For (a), apply Problem~\ref{pr:modulo}
+  to each factor of the entry.  For (b), reduction modulo \(2\)
+  commutes with products of entries, and a sector consists of
+  entries of the product of the copies.
+\item[\ref{pr:reduce}] The two numbers have the same score and the
+  same number of copies.
+\end{description}
+
+\subsection*{\S\ref{sec:diagonal}}
+\begin{description}
+\item[\ref{pr:dependent}] For (a), read the two reduced slices of
+  Problem~\ref{pr:sector}.  For (b), four of the eight rows of
+  \(\bar{U}\) form the permutation matrix, and the other four are
+  sums of these or zero.
+\item[\ref{pr:diagonal}] For (a), the entry of \(\bar{\Ar}\) is a
+  product over \(\rho\), and for \(u_{\rho}=d_{\rho}\) each factor is
+  \(1\).  For (b), apply part (v) of Lemma~\ref{zt2-lem:sector} to
+  the combination \(\sum_{\rho}(u_{\rho}-d_{\rho})\), then part
+  (ii), the wire rule and Problem~\ref{zt3-pr:lines}.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-reduce}] The same number of copies and the same
+  totals give the same score; one rule compares the two
+  prices; a tensor over \(\F_2\) has a price only if it is nonzero.
+\item[\ref{pr:back-order}] Take \(k=1\) in
+  Problem~\ref{pr:modulo}, and compare with the three equal rows of
+  the matrix \(P\bmod2\) of Example~\ref{zp1-eg:odd}.
+\end{description}
+
+\begin{thebibliography}{Z}
+\bibitem[Z]{Z} S.~Zhuang, \emph{A constructive bound for weighted prime sums in the tensor proof of the Riemann hypothesis}, version~2, 2026, \url{https://github.com/suquark/understanding-rh/tree/72c2dc6}, commit \texttt{72c2dc6}.
+\end{thebibliography}
+
+\end{document}

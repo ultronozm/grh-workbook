@@ -1,0 +1,882 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[b2-]{20261218T020000--from-a-band-of-powers-to-a-copy__workbook}
+\externaldocument[zt1-]{20270122T010000--prices-at-rational-sites-at-primes-and-modulo-two__workbook}
+\externaldocument[zt2-]{20270122T020000--sectors-rates-and-taps__workbook}
+\externaldocument[zt3-]{20270122T030000--the-table-the-list-and-the-proof-of-theorem-t__workbook}
+\externaldocument[zt4-]{20270122T040000--binary-digits-from-binomial-coefficients__workbook}
+% Adapted into exercises from Siyuan Zhuang, A constructive bound for
+% weighted prime sums in the tensor proof of the Riemann hypothesis,
+% version 2 (https://github.com/suquark/understanding-rh/tree/72c2dc6),
+% under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+%
+% Pinpoints in [Z] are those of commit 72c2dc6 (printed numbers of the
+% 179-page PDF).  Each citation carries a comment "Z:LABEL FILE:LINE"
+% with the TeX label and the line in paper/source/FILE at that commit.
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270122T050000\endcsname
+  \chapnumber{20270122T050000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/suquark/understanding-rh/blob/72c2dc6/#1\#L#2}{#3}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Hc}{\mathcal{H}}
+\newcommand{\Bc}{\mathcal{B}}
+\newcommand{\Ic}{\mathcal{I}}
+\newcommand{\Rc}{\mathcal{R}}
+\newcommand{\Ar}{\mathsf{A}}
+\newcommand{\Bs}{\mathsf{B}}
+\newcommand{\Cs}{\mathsf{C}}
+\newcommand{\Gs}{\mathsf{G}}
+\newcommand{\Rs}{\mathsf{R}}
+\newcommand{\Caux}{C_{\mathrm{aux}}}
+\newcommand{\Cadd}{C_{\mathrm{add}}}
+\newcommand{\bmax}{\beta_{\max}}
+\newcommand{\at}{\mathbin{\text{@}}}
+\setlength{\emergencystretch}{2em}
+
+\title{Reading a bit by a change of columns}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+From Chapter~\ref{zt2-chap}: arrays with degree indices, their
+sectors, scores and rates (Definition~\ref{zt2-def:sector}); the
+comparisons \(\preceq\) and \(\simeq\) of families, which are
+transitive and compatible with sums
+(Definition~\ref{zt2-def:preceq}, Problem~\ref{zt2-pr:preceq});
+Lemma~\ref{zt2-lem:sector}, recalled in Section~\ref{sec:one-row};
+centered tables with rows and taps
+(Definitions~\ref{zt2-def:table} and~\ref{zt2-def:rows}) and the
+tap rules (Lemma~\ref{zt2-lem:taps}); the wire rule
+(Proposition~\ref{zt2-prop:wire}); reads
+(Definition~\ref{zt2-def:read}) and Theorem~\ref{zt2-thm:read-sum},
+recalled in Section~\ref{sec:output-bits}.  From Chapter~\ref{zt3-chap}: the
+table \(T\) and the tensor \(T^+\) (Theorem~\ref{zt3-thm:table}),
+the lists \(\Ic_i\) and Problem~\ref{zt3-pr:intervals}, the retained
+rows (Definition~\ref{zt3-def:retained}), the reference of a
+retained row (defined through \eqref{zt3-eq:wire}), the numbers
+of Definition~\ref{zt3-def:numbers},
+Problems~\ref{zt3-pr:lines} and~\ref{zt3-pr:telescope}, and the
+statement of Theorem~\ref{zt3-thm:lower}.  From
+Chapter~\ref{zt4-chap}: the array \(\bar{\Ar}\)
+(Problem~\ref{zt4-pr:same-sector}) and
+Proposition~\ref{zt4-prop:reduce}.  The notation is that of
+Chapters~\ref{zt3-chap} and~\ref{zt4-chap}.  Throughout, a scale
+with \(2t\ge C_0\), a shift vector and a real number \(\kappa>0\)
+are fixed.  All arrays are over \(\F_2\), the price is \(J_2\),
+scores are at scale \(\kappa\), and \(\Rc(\Bs)\) denotes the family
+of the rates of the nonzero sectors of an array \(\Bs\).  Pairs are
+written before the division of their intercepts by \(\kappa\).
+
+This chapter proves parts (i) and (iii) of
+Theorem~\ref{zt3-thm:lower} (Theorem~L).  Part (i) is
+\cite[\S14.1, (151)]{Z}
+% Z:eq:recover k8extraction.tex:324
+\begin{equation}\label{eq:recover}
+  J_2(T^+)+\Caux+\Cadd\ \preceq\ \bar{P}_{\kappa}+\frac{C_q}{\kappa}.
+\end{equation}
+By Problem~\ref{zt4-pr:same-sector}, \(\bar{P}_{\kappa}\) is
+\(\Rc(\bar{\Ar})\), and \(\bar{\Ar}\) is the centered table
+\(\bar{T}\) with, for each retained row \(\rho\), a row \(Y_{\rho}\)
+at the pair \(B_{\rho}\) and a tap of \(\bar{z}_{\rho}+Y_{\rho}\) at
+the pair \(A_{\rho}\).  Here \(\bar{z}_{\rho}\) is a signal with
+values in \(\F_2\): the class of a binary digit of an auxiliary
+integer or of an output.  The tensor \(T^+\) is \(\bar{T}\) with
+these digits appended, at \(P_+\) for the auxiliary integers and at
+\(D/16\) for the outputs.  The proof of \eqref{eq:recover}
+transforms \(\bar{\Ar}\), in finitely many steps, into an array
+whose entries with equal output totals form the product of a table
+of which \(T^+\) is a restriction and of wires whose
+references have the sum \(\Caux+\Cadd\).  Each step raises the
+rates by at most a multiple of \(1/\kappa\), and the multiples have
+sum at most \(C_q\).
+
+A step replaces the tap of \(X:=\zeta+Y\), for a row \(Y\) and a
+signal \(\zeta\) with values in \(\F_2\), by the index of \(\zeta\)
+appended at the site of the tap and a tap of \(Y\).  It uses the identity
+\[
+  (\zeta+Y)+(\zeta+Y)^2=Y+Y^2\qquad(\zeta\in\F_2):
+\]
+the coefficients of \(X+X^2\) as a polynomial in \(X\) do not depend
+on \(\zeta\), and neither does its value at \(X=\zeta+Y\).
+Section~\ref{sec:one-row} carries out the step for one row.
+Section~\ref{sec:group} treats together the rows of one digit of an
+early auxiliary integer; for these the wires left by
+Section~\ref{sec:one-row} have references smaller than the terms of
+\(\Caux\).  Section~\ref{sec:wires} sums the references of the wires
+that are left.  The taps of the output rows are at \(D/4\), while
+\(T^+\) has the outputs at \(D/16\); Section~\ref{sec:output-bits}
+appends their digits by a lemma that appends a signal at a
+prescribed site, \cite[\S9.4, Lemma~48]{Z} for the prime \(2\).
+% Z:lem:frobread k8masks.tex:277
+Section~\ref{sec:lower} adds the costs, proves \eqref{eq:recover}
+and deduces part (iii).
+
+\section{One row}\label{sec:one-row}
+
+This section recalls the three rules for families of rates that the
+chapter uses, and replaces the tap of one row by the index of its
+digit and a tap of the row.
+
+For an array \(\Bs\) with degree indices and an integer \(M\ge0\),
+the \emph{box} \(\Bs^{\le M}\) is the placed tensor of the entries
+of \(\Bs\) at which every degree index is at most \(M\).  We use the
+following parts of Lemma~\ref{zt2-lem:sector}, for arrays \(\Bs\),
+\(\Cs\) over \(\F_2\) with all sites in a finite set.
+\begin{enumerate}
+\item[(ii)] If \(\Bs\) and \(\Cs\) have separate indices, then
+  \(\Rc(\Bs\Cs)\simeq\Rc(\Bs)+\Rc(\Cs)\); and
+  \(\Rc(\Bs)\simeq J_2(\Bs)\) if \(\Bs\) is a nonzero placed tensor,
+  without degree indices.
+\item[(iv)] Let \(\theta\ge0\).  Suppose that for every \(M\) there
+  are \(M'\) and one matrix \(L_x\) over \(\F_2\) for each site
+  \(x\) such that \(\Cs^{\le M}=(\bigotimes_xL_x)\Bs^{\le M'}\), and
+  such that, whenever the entry of \(\bigotimes_xL_x\) at an index
+  \(o\) of \(\Cs^{\le M}\) and an index \(\iota\) of
+  \(\Bs^{\le M'}\) and the entry of \(\Bs\) at \(\iota\) are both
+  nonzero, the score of \(\iota\) is at least the score of \(o\)
+  minus \(\theta\).  Then \(\Rc(\Cs)\preceq\Rc(\Bs)+\theta\).
+\item[(v)] If a linear combination with real coefficients of the
+  degree indices of \(\Bs\) is nonnegative at every nonzero entry of
+  \(\Bs\), and \(\Bs_0\) keeps the entries of \(\Bs\) at which it is
+  zero, then \(\Rc(\Bs_0)\subseteq\Rc(\Bs)\).
+\end{enumerate}
+In (iv) we call \(\theta\) the \emph{cost} of the comparison.
+
+Let \(\Bs\) be a centered table over \(\F_2\) with rows and taps,
+\(\zeta\) a signal with values in \(\F_2\), and \(V\) a site.  We
+write \(\Bs[\zeta\at V]\) for the array obtained by appending
+\(\zeta\) at \(V\) (Section~\ref{zt3-sec:table}): it has one more
+index at \(V\), with values in \(\{0,1\}\), and its entries at an
+assignment \(\tau\) are those of \(\Bs\), at the value
+\(\zeta(\tau)\) of the new index.  We write \(\Bs[(1,\zeta)\at V]\)
+for the array with one more index \(\eta\in\{0,1\}\) at \(V\) whose
+entry at an assignment \(\tau\) and at \(\eta\) is
+\(\zeta(\tau)^{\eta}\) times the entry of \(\Bs\), where
+\(\zeta^0:=1\).  At the new index, the first array has the basis
+vector \(e_{\zeta(\tau)}\) and the second the vector
+\(e_0+\zeta(\tau)e_1\).  The matrix over \(\F_2\) with
+\(e_0\mapsto e_0\) and \(e_1\mapsto e_0+e_1\) is its own inverse and
+exchanges these two vectors.  So each array is the image of the
+other under this matrix at \(V\), which changes no score, and by
+part (iv) with \(\theta=0\)
+\begin{equation}\label{eq:vector}
+  \Rc(\Bs[\zeta\at V])\ \simeq\ \Rc(\Bs[(1,\zeta)\at V]).
+\end{equation}
+
+Now let \(Y\) be a row of \(\Bs\), at a pair \((W,\beta)\), and
+suppose that \(\Bs\) has a tap of \(X:=\zeta+Y\) at a pair
+\((V,-\alpha)\), with \(\alpha,\beta>0\), and that \(Y\) occurs in no
+other tap of \(\Bs\).  Write \(d\) for the degree of the row \(Y\)
+and \(u\) for the exponent of the tap of \(X\); their score is
+\(-(\alpha u+\beta d)/\kappa\).  Let \(\Rs\) be the array obtained
+from \(\Bs\) by removing the row \(Y\) and the tap of \(X\).  Since
+\(Y\) occurs in no other tap, the entry of \(\Bs\) at an assignment
+\(\tau\), at \(d\), \(u\) and at the degrees of \(\Rs\), is
+\begin{equation}\label{eq:factor}
+  [Y^d](\zeta(\tau)+Y)^u\cdot\Rs_{\tau},
+\end{equation}
+where \(\Rs_{\tau}\) is the entry of \(\Rs\) at \(\tau\) and at its
+degrees.  For \(\eta\in\{0,1\}\) and an integer \(f\ge0\) write
+\[
+  K_{\eta,f}(X):=X^{\eta}(X+X^2)^f\in\F_2[X].
+\]
+
+\begin{problem}\label{pr:column}
+  Let \(\zeta\in\F_2\).  Show that
+  \(K_{\eta,f}(\zeta+Y)=(\zeta+Y)^{\eta}(Y+Y^2)^f\), that every
+  monomial \(X^u\) of \(K_{\eta,f}\) has \(f+\eta\le u\le2f+\eta\),
+  and that \([Y^d]K_{\eta,f}(\zeta+Y)\) is \(0\) for \(d<f\) and
+  \(\zeta^{\eta}\) for \(d=f\).  For \(f=1\), check the last claim
+  from the values \(1,0,\zeta\) of \([Y](\zeta+Y)^u\) at
+  \(u=1,2,3\).
+\end{problem}
+
+We apply to the exponent \(u\) the matrix of the coefficients of the
+polynomials \(K_{\eta,f}\).  Let \(\Cs\) be the array obtained from
+\(\Bs\) by replacing the tap exponent \(u\) by two indices at \(V\):
+an ordinary index \(\eta\in\{0,1\}\), and a degree index \(f\ge0\)
+with score \(-2\alpha f/\kappa\).  Its entry at \(\tau\), \(d\),
+\(\eta\), \(f\) is
+\begin{equation}\label{eq:change}
+  \sum_{u\ge0}\bigl([X^u]K_{\eta,f}\bigr)\,[Y^d](\zeta(\tau)+Y)^u
+  \cdot\Rs_{\tau}
+  \;=\;[Y^d]K_{\eta,f}(\zeta(\tau)+Y)\cdot\Rs_{\tau}.
+\end{equation}
+Let \(\Bs'\) be the array obtained from \(\Bs\) by appending
+\(\zeta\) at \(V\) and replacing the tap of \(X\) at
+\((V,-\alpha)\) by a tap of \(Y\) at \((V,-2\alpha)\).
+
+\begin{problem}\label{pr:one-row}
+  \begin{enumerate}
+  \item[(a)] Show that \(\Rc(\Cs)\preceq\Rc(\Bs)+\alpha/\kappa\).
+  \item[(b)] Show that \(d\ge f\) at every nonzero entry of \(\Cs\),
+    and that the entries of \(\Cs\) with \(d=f\) are those of the
+    array obtained from \(\Bs[(1,\zeta)\at V]\) by replacing the tap
+    of \(X\) by a tap of \(Y\) at \((V,-2\alpha)\).
+  \item[(c)] Deduce that
+    \(\Rc(\Bs')\preceq\Rc(\Bs)+\alpha/\kappa\).
+  \end{enumerate}
+\end{problem}
+
+Problems~\ref{pr:column} and~\ref{pr:one-row} give the following
+\cite[\S14.1]{Z}.
+% Z:k8extraction.tex:181--195
+
+\begin{proposition}\label{prop:one-row}
+  Let \(\Bs\) be a centered table over \(\F_2\) with rows and taps
+  and \(\zeta\) a signal with values in \(\F_2\).  Let \(Y\) be a
+  row of \(\Bs\) at a pair \((W,\beta)\) such that \(\Bs\) has a tap
+  of \(\zeta+Y\) at a pair \((V,-\alpha)\), with
+  \(\alpha,\beta>0\), and \(Y\) occurs in no other tap.  Let
+  \(\Bs'\) be obtained from \(\Bs\) by appending \(\zeta\) at \(V\)
+  and replacing this tap by a tap of \(Y\) at \((V,-2\alpha)\).
+  Then \(\Rc(\Bs')\preceq\Rc(\Bs)+\alpha/\kappa\).
+\end{proposition}
+
+In \(\Bs'\) the row \(Y\) and the tap of \(Y\) contribute to an
+entry the factor \([Y^d]Y^f\), which is \(1\) if \(d=f\) and \(0\)
+otherwise.  So \(\Bs'\) is the product, with separate indices, of
+\(\Rs[\zeta\at V]\) and of the wire with row pair \((W,\beta)\) and
+tap pair \((V,-2\alpha)\).
+
+\begin{example}\label{eg:eight}
+  In Example~\ref{zt4-eg:sector}, let \(\Bs\) be the table with the
+  two assignments \(x=5\) and \(x=7\), with a row \(Y\) at \((O,2)\)
+  and a tap of \(\zeta+Y\) at \((D,-1)\), where \(\zeta\) is the
+  class of the digit of \(x\) of weight \(2\): thus \(\zeta=0\) at
+  \(x=5\) and \(\zeta=1\) at \(x=7\).  This is the reduction of the
+  array of that example without its row \(k=1\).  The array
+  \(\Bs'\) has \(\zeta\) appended at \(D\) and a tap of \(Y\) at
+  \((D,-2)\).  Its sector with two copies and totals \(1\) for the
+  row and for the tap has, at \(O\), the assignment word and the row
+  word, and at \(D\) the word of the two values of the appended
+  index and the tap word.  Its entry is \(1\) where these values
+  are the digits of the two
+  assignments and the tap word equals the row word, and \(0\)
+  elsewhere.  It is the tensor of rank \(8\) of
+  Section~\ref{zt4-sec:diagonal}, while the sector \(\bar{U}\) of
+  Example~\ref{zt4-eg:sector} has rank \(4\).
+\end{example}
+
+\section{The rows of one digit}\label{sec:group}
+
+This section treats together several rows with the same signal, so
+that each wire that is left has a tap whose intercept is minus the
+intercept of its row.
+
+Let \(i\in I\) be early.  The retained rows \((i,[l,R],1)\), for
+\([l,R]\in\Ic_i\), all have the signal \(x_i\), whose reduction is
+the class of the digit of \(x_i\) of weight \(1\).  Their intercepts
+are \(-\alpha=-h_*l\) and \(\beta=h_*R\), and \(R\le2l\)
+(Problem~\ref{zt3-pr:intervals}(b)).  For each of them
+Proposition~\ref{prop:one-row} leaves a wire with row pair
+\((P_-,h_*R)\) and tap pair \((P_+,-2h_*l)\).  By
+\eqref{zt3-eq:wire} its reference is
+\(2h_*\,b_{\kappa}\bigl((R+2l)/2\bigr)\), which is at most the term
+\(2h_*\,b_{\kappa}(R)\) of \(\Caux\), with equality only if
+\(R=2l\).  Since \eqref{eq:recover} has \(\Caux\) on the smaller
+side, we need a wire with tap pair \((P_+,-h_*R)\).  To obtain it,
+we cancel \(\zeta\) between a power of \(X\) and a power of the
+polynomial \(\zeta+Y'\) of another row \(Y'\) with the same signal.
+
+Let \(\Bs\) be a centered table over \(\F_2\) with rows and taps,
+\(\zeta\) a signal with values in \(\F_2\), and \(s\ge1\).  Let
+\(Y_1,\dots,Y_s\) be rows of \(\Bs\), with \(Y_j\) at a pair
+\((W,\beta_j)\), such that \(\Bs\) has a tap of
+\(X_j:=\zeta+Y_j\) at a pair \((V,-\alpha_j)\) and \(Y_j\) occurs in
+no other tap; the sites \(W\) and \(V\) do not depend on \(j\).
+Assume \(0<\alpha_j\le\beta_j\), and write
+\[
+  c_j:=\min(\beta_j,2\alpha_j),\qquad\bmax:=\max_{1\le j\le s}\beta_j .
+\]
+Assume also:
+\begin{equation}\label{eq:tiling}
+  \text{the sets }2^g[\alpha_j,c_j),\ g\in\Z,\ 1\le j\le s,
+  \text{ are pairwise disjoint with union }(0,\infty).
+\end{equation}
+We call \(Y_1,\dots,Y_s\) a \emph{group} for \(\zeta\).
+
+\begin{problem}\label{pr:tiling}
+  Show that the following are groups, with \(c_j\) as stated.
+  \begin{enumerate}
+  \item[(a)] For \(i\) early: in \(\bar{\Ar}\), the rows
+    \(Y_{\rho}\) of the retained rows \(\rho=(i,[l,R],1)\),
+    \([l,R]\in\Ic_i\), with \(W=P_-\), \(V=P_+\) and
+    \((\alpha,\beta)=(h_*l,h_*R)\).  Here \(c_j=\beta_j\).
+  \item[(b)] For \(i\) late, with interval \([l,R]\), and
+    \(k\in K_i\): the single row \(Y_{\rho}\) of
+    \(\rho=(i,[l,R],k)\), with
+    \((\alpha,\beta)=(h_*kl,h_*R)\).  Here \(c_1=2\alpha_1\).
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:partner}
+  Let \(Y_1,\dots,Y_s\) be a group.  Show that for each \(j\) there
+  are an index \(\pi(j)\in\{1,\dots,s\}\) and powers of two
+  \(\lambda_j,\mu_j\ge1\), at least one of them equal to \(1\), such
+  that
+  \begin{equation}\label{eq:partner}
+    \mu_j\,\alpha_{\pi(j)}\le\lambda_j\,c_j,\qquad
+    \lambda_j\,\beta_j<\mu_j\,\beta_{\pi(j)} .
+  \end{equation}
+  Show that then \(\lambda_j\alpha_j\le\bmax\).
+\end{problem}
+
+\begin{problem}\label{pr:toy-partner}
+  \begin{enumerate}
+  \item[(a)] Multiply by \(4\) the closed moved cells
+    \([1,\tfrac32]\) and \([\tfrac34,1]\) of
+    Problem~\ref{zt3-pr:intervals}(b), to get
+    \((\alpha_1,\beta_1)=(4,6)\) and \((\alpha_2,\beta_2)=(3,4)\).
+    Show that \eqref{eq:tiling} holds with \(c_j=\beta_j\), and that
+    \eqref{eq:partner} holds with \(\pi(1)=2\),
+    \((\lambda_1,\mu_1)=(1,2)\) and \(\pi(2)=1\),
+    \((\lambda_2,\mu_2)=(1,1)\).
+  \item[(b)] (The data of \cite[\S14.1, Example~75]{Z}.)
+    % Z:ex:commoncentre k8extraction.tex:259
+    For \((\alpha_1,\beta_1)=(2,3)\) and
+    \((\alpha_2,\beta_2)=(6,8)\), show the same with \(\pi(1)=2\),
+    \((\lambda_1,\mu_1)=(2,1)\) and \(\pi(2)=1\),
+    \((\lambda_2,\mu_2)=(1,4)\).
+  \end{enumerate}
+\end{problem}
+
+For a group, fix \(\pi\), \(\lambda_j\), \(\mu_j\) as in
+Problem~\ref{pr:partner}.  For \(\eta\in\{0,1\}\) and
+\(\mathbf{f}=(f_1,\dots,f_s)\) with integers \(f_j\ge0\), divide
+\(f_j\) by \(\lambda_j\): \(f_j=\lambda_jf'_j+f''_j\) with
+\(0\le f''_j<\lambda_j\).  Write \cite[\S14.1, (150)]{Z}
+% Z:eq:complete-bit k8extraction.tex:237
+\begin{equation}\label{eq:column}
+  K_{\eta,\mathbf{f}}(X_1,\dots,X_s):=X_1^{\eta}\prod_{j=1}^s
+  \bigl(X_j^{\lambda_j}+X_{\pi(j)}^{\mu_j}\bigr)^{f'_j}
+  \bigl(X_j+X_j^2\bigr)^{f''_j}\ \in\F_2[X_1,\dots,X_s].
+\end{equation}
+The \emph{tap weight} of a monomial \(\prod_jX_j^{u_j}\) is
+\(\sum_j\alpha_ju_j\), and the \emph{row weight} of a monomial
+\(\prod_jY_j^{d_j}\) is \(\sum_j\beta_jd_j\).  The first inequality
+of \eqref{eq:partner} bounds the tap weights of the monomials of
+\(K_{\eta,\mathbf{f}}\), and the second makes \(Y_j^{\lambda_j}\)
+the term of smaller row weight in
+\(Y_j^{\lambda_j}+Y_{\pi(j)}^{\mu_j}\).
+
+\begin{problem}\label{pr:least}
+  \begin{enumerate}
+  \item[(a)] Show that every monomial of \(K_{\eta,\mathbf{f}}\) has
+    tap weight at most \(\sum_jc_jf_j+(s+1)\bmax\).
+  \item[(b)] Let \(\zeta\in\F_2\).  Show that
+    \[
+      K_{\eta,\mathbf{f}}(\zeta+Y_1,\dots,\zeta+Y_s)
+      =(\zeta+Y_1)^{\eta}\prod_{j=1}^s
+      \bigl(Y_j^{\lambda_j}+Y_{\pi(j)}^{\mu_j}\bigr)^{f'_j}
+      \bigl(Y_j+Y_j^2\bigr)^{f''_j},
+    \]
+    that the monomial \(\prod_jY_j^{f_j}\) occurs in it with
+    coefficient \(\zeta^{\eta}\), and that every other monomial of it
+    has row weight greater than \(\sum_j\beta_jf_j\).
+  \item[(c)] In Problem~\ref{pr:toy-partner}(a) take
+    \(\mathbf{f}=(1,2)\) and \(\eta=1\).  Show that
+    \(K_{1,\mathbf{f}}=X_1(X_1+X_2^2)(X_2+X_1)^2\), that the largest
+    tap weight of its monomials is \(18\), below the bound \(32\) of
+    (a), and that after the substitution the least row weight is
+    \(14\), at the monomial \(\zeta Y_1Y_2^2\).
+  \end{enumerate}
+\end{problem}
+
+Write \(d_j\) for the degree of the row \(Y_j\) and \(u_j\) for the
+exponent of the tap of \(X_j\).  As in \eqref{eq:factor}, the entry
+of \(\Bs\) at an assignment \(\tau\) is
+\(\prod_j[Y_j^{d_j}](\zeta(\tau)+Y_j)^{u_j}\cdot\Rs_{\tau}\), where
+\(\Rs\) is \(\Bs\) without the rows \(Y_j\) and the taps of the
+\(X_j\).  Let \(\Cs\) be the array obtained from \(\Bs\) by
+replacing the exponents \(u_1,\dots,u_s\) by the following indices
+at \(V\): an ordinary index \(\eta\in\{0,1\}\), and degree indices
+\(f_1,\dots,f_s\ge0\), where \(f_j\) has the score
+\(-c_jf_j/\kappa\).  Its entry at \(\tau\), \(\mathbf{d}\),
+\(\eta\), \(\mathbf{f}\) is
+\begin{equation}\label{eq:change-group}
+  \bigl[Y_1^{d_1}\cdots Y_s^{d_s}\bigr]\,
+  K_{\eta,\mathbf{f}}\bigl(\zeta(\tau)+Y_1,\dots,\zeta(\tau)+Y_s\bigr)
+  \cdot\Rs_{\tau},
+\end{equation}
+the image of the entries of \(\Bs\) under the matrix, at \(V\), of
+the coefficients of the polynomials \(K_{\eta,\mathbf{f}}\).  Let
+\(\Bs'\) be the array obtained from \(\Bs\) by appending \(\zeta\)
+at \(V\) and replacing, for each \(j\), the tap of \(X_j\) at
+\((V,-\alpha_j)\) by a tap of \(Y_j\) at \((V,-c_j)\).
+
+\begin{problem}\label{pr:group}
+  \begin{enumerate}
+  \item[(a)] Show that
+    \(\Rc(\Cs)\preceq\Rc(\Bs)+(s+1)\bmax/\kappa\).
+  \item[(b)] Show that \(\sum_j\beta_j(d_j-f_j)\ge0\) at every
+    nonzero entry of \(\Cs\), and that the entries of \(\Cs\) at
+    which this sum is zero are those of the array obtained from
+    \(\Bs[(1,\zeta)\at V]\) by replacing each tap of \(X_j\) by a
+    tap of \(Y_j\) at \((V,-c_j)\).
+  \item[(c)] Deduce that
+    \(\Rc(\Bs')\preceq\Rc(\Bs)+(s+1)\bmax/\kappa\).
+  \end{enumerate}
+\end{problem}
+
+Problems~\ref{pr:partner}--\ref{pr:group} give the following
+\cite[\S14.1]{Z}.
+% Z:k8extraction.tex:197--257
+
+\begin{proposition}\label{prop:group}
+  Let \(\Bs\) be a centered table over \(\F_2\) with rows and taps,
+  \(\zeta\) a signal with values in \(\F_2\), and \(Y_1,\dots,Y_s\) a
+  group for \(\zeta\), with rows at the pairs \((W,\beta_j)\) and
+  taps of \(\zeta+Y_j\) at the pairs \((V,-\alpha_j)\).  Let
+  \(\Bs'\) be obtained from \(\Bs\) by appending \(\zeta\) at \(V\)
+  and replacing each of these taps by a tap of \(Y_j\) at
+  \((V,-c_j)\), where \(c_j=\min(\beta_j,2\alpha_j)\).  Then
+  \[
+    \Rc(\Bs')\ \preceq\ \Rc(\Bs)+\frac{(s+1)\bmax}{\kappa}.
+  \]
+\end{proposition}
+
+As after Proposition~\ref{prop:one-row}, \(\Bs'\) is the product of
+\(\Rs[\zeta\at V]\) and of the \(s\) wires with row pair
+\((W,\beta_j)\) and tap pair \((V,-c_j)\).  For a group of one row
+with \(c=2\alpha\), Proposition~\ref{prop:group} gives the array of
+Proposition~\ref{prop:one-row}, with \(2\beta/\kappa\) in place of
+\(\alpha/\kappa\).
+
+\section{The wires that are left}\label{sec:wires}
+
+This section computes the references of the wires left by
+Propositions~\ref{prop:one-row} and~\ref{prop:group} for the
+auxiliary rows.
+
+For a wire as in \eqref{zt3-eq:wire}, we call the number
+\(\lambda\,b_{\kappa}(\xi)\) of that rule the \emph{reference} of the
+wire; the reference of a retained row \(\rho\) is that of the wire
+with row pair \(B_{\rho}\) and tap pair \(A_{\rho}\).  For a wire
+whose tap is to the right of its row on the horizontal axis, the
+pressure that Proposition~\ref{zt2-prop:wire} gives is this
+reference: for the price \(J_2\), the family of the rates of the
+wire is \(\simeq\) its reference.  Recall that \(\xi_k=(R+kl)/2\) for an
+interval \([l,R]\) and an integer \(k\ge1\).
+
+\begin{problem}\label{pr:remaining}
+  \begin{enumerate}
+  \item[(a)] Show that the wire with row pair \((P_-,\beta)\) and
+    tap pair \((P_+,-c)\), where \(\beta+c>0\), has the reference
+    \(2h_*\,b_{\kappa}\bigl((\beta+c)/(2h_*)\bigr)\).
+  \item[(b)] For \(i\) early, show that the wires left by
+    Proposition~\ref{prop:group} for the group of
+    Problem~\ref{pr:tiling}(a) have the references
+    \(2h_*\,b_{\kappa}(R)\), \([l,R]\in\Ic_i\).  For \(i\) late and
+    \(k\in K_i\), show that the wire left by
+    Proposition~\ref{prop:one-row} for the row \((i,[l,R],k)\) has
+    the reference \(2h_*\,b_{\kappa}(\xi_{2k})\).
+  \item[(c)] Deduce that the sum of these references over all
+    \(i\in I\) is \(\Caux\) plus the sum of the references of the
+    auxiliary rows with \(k>1\).
+  \end{enumerate}
+\end{problem}
+
+\section{The digits of the outputs}\label{sec:output-bits}
+
+This section appends a signal \(\zeta\) at a site \(V\)
+that carries no tap of \(\zeta+Y\), and applies this to the output
+rows, with \(V=D/16\).
+
+We recall the notions used.  A pair \((x,b)\) is also the affine
+function \(P\mapsto x\cdot P+b\) on \(\R^2\).  In a centered table
+with rows and taps, a polynomial signal \(v\) has taps on the
+convex profile \(G\), the maximum of finitely many pairs, if it has
+a tap at each of these pairs (Section~\ref{zt2-sec:taps}).  Here a
+tap may be one given by the tap rules (Lemma~\ref{zt2-lem:taps}):
+(i) a signal with taps on \(G\) has a tap at every pair that is at
+most \(G\) everywhere; (ii) a row has a tap at its own pair; (iii) a
+sum of signals with taps at one pair has a tap at that pair; (iv) a
+product of signals with taps at
+\((x,b)\) and \((x,b')\) has a tap at \((x,b+b')\); (v) a signal
+with values in \(\F_2\) has a tap at \((O,0)\), since \(O\) holds
+every signal.  A \emph{read} of \(v\) on a profile \(F\)
+(Definition~\ref{zt2-def:read}) consists of finitely many
+expressions \(v=\sum_jv_{ij}\), indexed by \(i\), each a finite sum
+of polynomial signals \(v_{ij}\) with taps on convex profiles
+\(G_{ij}\), with
+\[
+  F\le\max_i\min_jG_{ij}.
+\]
+If \(v\) and \(v'\) have reads on \(F\) and \(F'\), then \(v+v'\)
+has a read on \(\min(F,F')\) (Problem~\ref{b2-pr:combine}).  For
+the price \(J_2\), Theorem~\ref{zt2-thm:read-sum}, quoted from
+\cite[\S9.4, (54)]{Z}, gives the following; this chapter uses it
+only when \(A\le F\) everywhere, where the integral is zero.
+% Z:eq:read-sum k8masks.tex:20
+\begin{quote}
+  Let \(v\) be a polynomial signal of a centered table \(\Bs\) with
+  rows and taps, with a read on a profile \(F\), and let
+  \(A\) be a pair with \(A(O)<F(O)\).  Let \(\Bs^+\) be \(\Bs\) with
+  a tap of \(v\) at \(A\) adjoined.  Then
+  \(\Rc(\Bs^+)\preceq\Rc(\Bs)+\int(A-F)_+\,d\nu_{\kappa}\).
+\end{quote}
+
+For the rest of this section let \(\Bs\) be a centered table over
+\(\F_2\) with rows and taps, \(\zeta\) a signal with values in
+\(\F_2\), and \(Y_1,\dots,Y_s\) rows of \(\Bs\), with \(Y_j\) at a
+pair \((W_j,\beta_j)\), \(\beta_j\ge0\).  Write
+\[
+  X:=\zeta+\sum_{j=1}^sY_j ,
+\]
+and let \(\Sigma\) be a finite nonempty set of pairs
+\((U,-\alpha)\), with \(\alpha\ge0\), at each of which \(\Bs\) has a
+tap of \(X\).  Let \(V\) be a site and \(C>0\) a real number such
+that for every \(P\in\R^2\)
+\begin{equation}\label{eq:cover}
+  \max_{(U,-\alpha)\in\Sigma}\bigl(U\cdot P-2\alpha\bigr)\ge V\cdot P
+  \qquad\text{or}\qquad
+  \min\Bigl\{C,\ \min_{1\le j\le s}\bigl(W_j\cdot P+\beta_j\bigr)\Bigr\}
+  \ge V\cdot P .
+\end{equation}
+
+\begin{problem}\label{pr:reads}
+  Show that \(X^2+X=\sum_j(Y_j+Y_j^2)\).  Show that \(X^2+X\) has a
+  read on the profile \(P\mapsto V\cdot P\), and that \(X\) has one on \(P\mapsto V\cdot P-C\).
+\end{problem}
+
+\begin{problem}\label{pr:frobenius}
+  \begin{enumerate}
+  \item[(a)] Let \(v\) be a polynomial signal with a read on a
+    profile \(F\).  Show that \(v^2\) has one on
+    \(P\mapsto2F(P/2)\).
+  \item[(b)] Let \(a\ge0\) be an integer.  Show that
+    \[
+      X^{2^a}=X+\sum_{0\le a'<a}(X^2+X)^{2^{a'}}
+      =\zeta+\sum_{j=1}^sY_j^{2^a},
+    \]
+    and that \(X^{2^a}\) has a read on
+    \(P\mapsto V\cdot P-C\).
+  \item[(c)] Let \(\Bs_a\) be \(\Bs\) with a tap of \(X^{2^a}\) at
+    \((V,-2C)\) adjoined.  Deduce from Theorem~\ref{zt2-thm:read-sum} that
+    \(\Rc(\Bs_a)\preceq\Rc(\Bs)\).
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:label}
+  Let \(\Bs_{\zeta}\) be \(\Bs\) with a tap of \(\zeta\) at
+  \((V,-2C)\) adjoined.
+  \begin{enumerate}
+  \item[(a)] Fix a number of copies and totals, and let \(a\) be
+    such that \(2^a\) exceeds the totals of the rows
+    \(Y_1,\dots,Y_s\).  Show that the sectors of \(\Bs_{\zeta}\) and
+    of \(\Bs_a\) with this number of copies and these totals are
+    equal.  Deduce that \(\Rc(\Bs_{\zeta})\preceq\Rc(\Bs)\).
+  \item[(b)] Show that
+    \(\Rc(\Bs[(1,\zeta)\at V])\preceq\Rc(\Bs_{\zeta})+2C/\kappa\).
+  \end{enumerate}
+\end{problem}
+
+Problems~\ref{pr:reads}--\ref{pr:label} and \eqref{eq:vector} give
+the following, which is \cite[\S9.4, Lemma~48]{Z} for the prime
+\(2\).
+% Z:lem:frobread k8masks.tex:277--311
+
+\begin{lemma}\label{lem:label}
+  Let \(\Bs\) be a centered table over \(\F_2\) with rows and taps,
+  \(\zeta\) a signal with values in \(\F_2\), and \(Y_1,\dots,Y_s\)
+  rows of \(\Bs\), with \(Y_j\) at a pair \((W_j,\beta_j)\),
+  \(\beta_j\ge0\).  Let \(\Sigma\) be a finite nonempty set of pairs
+  \((U,-\alpha)\), \(\alpha\ge0\), at each of which \(\Bs\) has a tap
+  of \(\zeta+\sum_jY_j\).  Let \(V\) be a site and \(C>0\) such that
+  \eqref{eq:cover} holds for every \(P\in\R^2\).  Then
+  \[
+    \Rc(\Bs[\zeta\at V])\ \preceq\ \Rc(\Bs)+\frac{2C}{\kappa}.
+  \]
+\end{lemma}
+
+\begin{problem}\label{pr:output-bits}
+  Let \(\rho=(\nu,k)\) be an output row, and let \(\Bs\) be a
+  centered table over \(\F_2\) with rows and taps that has the row
+  \(Y_{\rho}\) at \((O,b_0)\) and the tap of
+  \(\bar{z}_{\rho}+Y_{\rho}\) at \((D/4,-b_0)\).  Show that
+  \eqref{eq:cover} holds with \(s=1\), \(V=D/16\) and \(C=b_0\): the
+  first alternative if \(D\cdot P\ge16b_0\), and the second
+  otherwise.  Deduce that
+  \[
+    \Rc(\Bs[\bar{z}_{\rho}\at D/16])\ \preceq\ \Rc(\Bs)+\frac1{\kappa}.
+  \]
+\end{problem}
+
+\section{The lower bound}\label{sec:lower}
+
+This section applies Propositions~\ref{prop:one-row}
+and~\ref{prop:group} and Problem~\ref{pr:output-bits} to the rows of
+\(\bar{\Ar}\), proves \eqref{eq:recover}, and deduces part (iii) of
+Theorem~\ref{zt3-thm:lower}.
+
+Start from \(\bar{\Ar}\) and apply, in any order:
+Proposition~\ref{prop:group} to the group of
+Problem~\ref{pr:tiling}(a), for each early \(i\);
+Proposition~\ref{prop:one-row} to the row \((i,[l,R],k)\), for each
+late \(i\) and each \(k\in K_i\); and
+Problem~\ref{pr:output-bits} to each output row.  Each result
+applies to the array produced by the preceding ones, since it
+changes only the taps of its own rows.  Let \(\Gs\) be the array
+obtained at the end.  Write \(T^{\flat}\) for the centered table
+\(\bar{T}\) with the signals \(\bar{p}_k(x_i)\), for \(i\in I\) and
+\(k\in K_i\), appended at \(P_+\), and the signals
+\(\bar{p}_k(y_{\nu})\), for \(1\le\nu\le n\) and the powers of two
+\(k<2^w\), appended at \(D/16\); here \(\bar{p}_k(z)\) denotes the
+class of \(p_k(z)\) modulo \(2\).  Then \(\Gs\) is \(T^{\flat}\)
+with a row \(Y_{\rho}\) at \(B_{\rho}\) for each retained row
+\(\rho\), and with the following taps:
+\begin{itemize}
+\item for an auxiliary row \(\rho=(i,[l,R],k)\), a tap of
+  \(Y_{\rho}\) at \((P_+,-c_{\rho})\), where \(c_{\rho}:=h_*R\) if
+  \(i\) is early and \(c_{\rho}:=2h_*kl\) if \(i\) is late;
+\item for an output row \(\rho\), the tap of
+  \(\bar{z}_{\rho}+Y_{\rho}\) at \((D/4,-b_0)\), as in \(\bar{\Ar}\).
+\end{itemize}
+
+\begin{problem}\label{pr:costs}
+  Show that \(\Rc(\Gs)\preceq\Rc(\bar{\Ar})+C_q/\kappa\).
+\end{problem}
+
+\begin{problem}\label{pr:recover}
+  \begin{enumerate}
+  \item[(a)] Show that \(u_{\rho}\ge d_{\rho}\) for every output row
+    \(\rho\) at every nonzero entry of \(\Gs\), and that the entries
+    of \(\Gs\) with \(u_{\rho}=d_{\rho}\) for all output rows form
+    the product, with separate indices, of \(T^{\flat}\) and of one
+    wire for each retained row \(\rho\): with row pair \(B_{\rho}\)
+    and tap pair \((P_+,-c_{\rho})\) if \(\rho\) is an auxiliary
+    row, and with row pair \(B_{\rho}\) and tap pair \(A_{\rho}\) if
+    \(\rho\) is an output row.
+  \item[(b)] Show that the references of these wires have the sum
+    \(\Caux+\Cadd\).
+  \item[(c)] Show that \(T^+\) is a restriction of \(T^{\flat}\), and
+    deduce \eqref{eq:recover}.
+  \end{enumerate}
+\end{problem}
+
+Problems~\ref{pr:costs} and~\ref{pr:recover} give part (i) of
+Theorem~\ref{zt3-thm:lower}.
+
+\begin{proposition}[Theorem~\ref{zt3-thm:lower}(i)]\label{prop:recover}
+  For every shift vector and every \(\kappa>0\),
+  \[
+    J_2(T^+)+\Caux+\Cadd\ \preceq\ \bar{P}_{\kappa}+\frac{C_q}{\kappa}.
+  \]
+\end{proposition}
+
+Recall that Theorem~\ref{zt3-thm:table}(c) is the comparison
+\(\Hc(T)+\Bc+20nP_0+16n\preceq J_2(T^+)\) of \eqref{zt3-eq:digit},
+that \(Y_*=\Hc(T)+\Bc+\Caux+\Cadd\), and that an answering list of a
+comparison (Definition~\ref{zt2-def:preceq}) is the finite list of
+members of the larger family that it names.
+
+\begin{problem}\label{pr:theorem-l}
+  Let \(\kappa\ge C_q\).  Deduce from \eqref{zt3-eq:digit},
+  Proposition~\ref{prop:recover} and
+  Proposition~\ref{zt4-prop:reduce} that
+  \(Y_*+16n-1\preceq P_{\kappa}\), with answering lists that consist
+  of numbers \(Y_U\) for sectors \(U\) of \(\Ar\) with an odd entry
+  \cite[\S14.1, (152)]{Z}.
+  % Z:eq:recoveredpressure k8extraction.tex:331
+\end{problem}
+
+\begin{leanremark}
+  In the Lean files of \cite{Z} a statement about prices holds
+  eventually along a filter of rows.  The rows of the masks there
+  have \(\zeta-\sum_jY_j\) in place of \(\zeta+\sum_jY_j\); over
+  \(\F_2\) the two agree.
+  \leansrc{RH/Digits/Recovery/Columns/Blocks.lean}{17}{\nolinkurl{UniformDigits.BinomialRead.Columns.Compatible}}
+  is the condition \eqref{eq:partner} together with
+  \(\lambda_j\alpha_j\le E\) for a number \(E\), with arbitrary
+  powers of two \(\lambda_j,\mu_j\);
+  \leansrc{RH/Digits/Recovery/Columns/Selector.lean}{23}{\nolinkurl{UniformDigits.BinomialRead.Columns.Compatible.polynomial}}
+  constructs the polynomials \eqref{eq:column}, and
+  \leansrc{RH/Digits/Recovery/Columns/Comparison.lean}{20}{\nolinkurl{UniformDigits.BinomialRead.Columns.compare}}
+  is the comparison of Proposition~\ref{prop:group}.
+  \leansrc{RH/Digits/Residues/Access/CopyAt.lean}{22}{\nolinkurl{UniformDigits.BinomialRead.Columns.Fits}}
+  is the hypothesis of Lemma~\ref{lem:label} with \eqref{eq:cover},
+  for a prime \(q\);
+  \leansrc{RH/Digits/Residues/Access/CopyAt.lean}{37}{\nolinkurl{UniformDigits.BinomialRead.Columns.Fits.powers}}
+  is the read of Problem~\ref{pr:frobenius}(b), and
+  \leansrc{RH/Digits/Residues/Access/CopyAt.lean}{119}{\nolinkurl{UniformDigits.BinomialRead.Columns.Fits.copy}}
+  is the lemma, with the cost \(2C(q-1)/\kappa\).
+  \leansrc{RH/Digits/Recovery/Columns/Output.lean}{13}{\nolinkurl{UniformDigits.BinomialRead.Columns.output_copy}}
+  is Problem~\ref{pr:output-bits}.
+  \leansrc{RH/Bounds/PrimePowers/Readout/BinaryReadPrice.lean}{15}{\nolinkurl{UniformDigits.BinomialRead.Rows.read_price}}
+  is \eqref{eq:recover} with the cost bounded by \(1\), under a
+  lower bound for the scale, and
+  \leansrc{RH/Bounds/PrimePowers/Readout/SingleRecovery.lean}{30}{\nolinkurl{UniformDigits.Whole.End.Single.recovery}}
+  applies it to the table at all large scales.
+  \leansrc{RH/Digits/Recovery/PaymentEnd.lean}{48}{\nolinkurl{UniformDigits.BinomialRead.high_list}}
+  combines it with \eqref{zt3-eq:digit} and
+  Proposition~\ref{zt4-prop:reduce}, as in
+  Problem~\ref{pr:theorem-l}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Propositions~\ref{prop:one-row} and~\ref{prop:group},
+Lemma~\ref{lem:label} and Proposition~\ref{prop:recover}.  Attempt
+these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-column}
+  \emph{Reconstruct.}  For one row \(Y\) and a tap of \(\zeta+Y\),
+  prove that \(\zeta\) can be appended at the site of
+  the tap at a cost of the order of the intercept of the tap divided
+  by \(\kappa\), leaving a wire: give the polynomials whose
+  coefficients form the matrix, the comparison of scores, and the
+  linear combination of degrees that is restricted to zero.  Then
+  say what each of the three factors of \eqref{eq:column} is for.
+\end{problem}
+
+\begin{problem}\label{pr:back-min}
+  \emph{Why this way?}  In Proposition~\ref{prop:group} the tap of
+  \(Y_j\) is at the intercept \(-\min(\beta_j,2\alpha_j)\).  Which
+  term of \(Y_*\) would the proof of
+  Proposition~\ref{prop:recover} fail to reach if the intercept were
+  \(-2\alpha_j\) at an early \(i\)?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:one-row}}
+\begin{description}
+\item[\ref{pr:column}] Over \(\F_2\), \((\zeta+Y)^2=\zeta^2+Y^2\) and
+  \(\zeta^2=\zeta\).  The term of least degree of \((Y+Y^2)^f\) is
+  \(Y^f\).
+\item[\ref{pr:one-row}] For (a), apply part (iv) to the matrix at
+  \(V\) with entries \([X^u]K_{\eta,f}\), with \(M'=2M+1\) and
+  coordinate projections on the other degree indices; a nonzero
+  entry of the matrix has \(u\le2f+\eta\).  For (b), use
+  Problem~\ref{pr:column}.  For (c), apply part (v) to \(d-f\), and
+  then \eqref{eq:vector} to the array without the tap of \(X\).
+\end{description}
+
+\subsection*{\S\ref{sec:group}}
+\begin{description}
+\item[\ref{pr:tiling}] For (a), multiply the sets of
+  Problem~\ref{zt3-pr:intervals}(b) by \(h_*\).  For (b),
+  \(2kl\le Q_il=R\), and the dilates of \([\alpha,2\alpha)\) by the
+  powers of two partition \((0,\infty)\).
+\item[\ref{pr:partner}] If \(c_j=2\alpha_j\), take \(\pi(j)=j\) and
+  \((\lambda_j,\mu_j)=(1,2)\).  Otherwise \(c_j=\beta_j\) lies in
+  exactly one set \(2^g[\alpha_{j'},c_{j'})\); take \(\pi(j)=j'\) and
+  \(\mu_j/\lambda_j=2^g\).  For the last claim, if \(\lambda_j>1\)
+  then \(\mu_j=1\).
+\item[\ref{pr:toy-partner}] In (a) the two intervals have the union
+  \([3,6)\); in (b), \([2,3)\) and \(\tfrac12[6,8)\) have the union
+  \([2,4)\).
+\item[\ref{pr:least}] For (a), each factor
+  \(X_j^{\lambda_j}+X_{\pi(j)}^{\mu_j}\) has tap weights at most
+  \(\lambda_jc_j\), the factor \((X_j+X_j^2)^{f''_j}\) at most
+  \(c_jf''_j+\lambda_j\alpha_j\), and \(X_1\) at most \(\bmax\).  For
+  (b), \((\zeta+Y)^{\lambda}=\zeta+Y^{\lambda}\) for a power of two
+  \(\lambda\); the part of least row weight of a product is the
+  product of the parts of least row weight of the factors.
+\item[\ref{pr:group}] As in Problem~\ref{pr:one-row}, with
+  Problem~\ref{pr:least}(a) for the scores and
+  Problem~\ref{pr:least}(b) for the entries.  The tap weight of a
+  monomial bounds each of its exponents, since \(\alpha_j>0\).
+\end{description}
+
+\subsection*{\S\ref{sec:wires}}
+\begin{description}
+\item[\ref{pr:remaining}] For (a), the line of the tap minus the
+  line of the row is \(2h_*s-(\beta+c)\).  For (b), \(c=\beta=h_*R\)
+  in the first case and \(c=2\alpha=2h_*kl\) in the second.  For
+  (c), use Problem~\ref{zt3-pr:telescope}.
+\end{description}
+
+\subsection*{\S\ref{sec:output-bits}}
+\begin{description}
+\item[\ref{pr:reads}] For \(X^2+X\) use two expressions: the signal
+  itself, with taps at the pairs \((U,-2\alpha)\) by rules (iv), (i)
+  and (iii); and the sum of the \(Y_j+Y_j^2\), each with a tap at
+  \((W_j,\beta_j)\) by rules (ii), (iv), (i) and (iii).  For \(X\)
+  use \(X\) itself and \(\zeta+\sum_jY_j\), with rule (v).  In the
+  second alternative of \eqref{eq:cover}, \(V\cdot P\le C\).
+\item[\ref{pr:frobenius}] For (a), the square of a sum over \(\F_2\)
+  is the sum of the squares, and rule (iv) doubles an intercept.
+  For (b), \((X^2+X)^{2^{a'}}=X^{2^{a'+1}}+X^{2^{a'}}\); the function
+  \(P\mapsto V\cdot P\) is unchanged by (a).  For (c), the pair
+  \((V,-2C)\) is below \(P\mapsto V\cdot P-C\) everywhere.
+\item[\ref{pr:label}] For (a), in one copy a monomial that contains
+  \(Y_j^{2^a}\) contributes only to coefficients of degree at least
+  \(2^a\) in \(Y_j\).  For (b), apply part (iv) of
+  Lemma~\ref{zt2-lem:sector} to the matrix at \(V\) that keeps the
+  exponents \(0\) and \(1\) of the tap of \(\zeta\).
+\item[\ref{pr:output-bits}] With \(r:=V\cdot P=(D\cdot P)/16\), the
+  first alternative is \(4r-2b_0\ge r\).  Use \(2b_0<1\).
+\end{description}
+
+\subsection*{\S\ref{sec:lower}}
+\begin{description}
+\item[\ref{pr:costs}] An early \(i\) costs
+  \((\#\Ic_i+1)\bmax/\kappa\) with \(\bmax\le h_*\max S_i\) and
+  \(r_i=1\).  A late \(i\) costs \(h_*kl/\kappa\le h_*\max S_i/\kappa\)
+  for each of the \(r_i\) members \(k\) of \(K_i\).  The \(nw\)
+  output rows cost \(1/\kappa\) each.  Use \(h_*\le V_*\).
+\item[\ref{pr:recover}] For (a), the output rows contribute the
+  factors of Problem~\ref{zt4-pr:entries}, and the auxiliary rows
+  the factors \([Y^d]Y^u\).  For (b), use
+  Problems~\ref{pr:remaining}(c) and~\ref{zt3-pr:lines}.  For (c),
+  the residue \(x_i\bmod Q_i\) is a function of the digits of
+  \(x_i\) of weights \(k\in K_i\), and \(y_{\nu}\) of its digits of
+  weights below \(2^w\); a restriction does not raise \(J_2\), by rule (P2) of
+  Definition~\ref{zt1-def:rules}.  Then
+  apply parts (v) and (ii) of Lemma~\ref{zt2-lem:sector}, the wire
+  rule and Problem~\ref{pr:costs}.
+\item[\ref{pr:theorem-l}] Add \(\Caux+\Cadd\) to
+  \eqref{zt3-eq:digit} and drop \(20nP_0\); use
+  \(C_q/\kappa\le1\).  The answering list of a chain of comparisons
+  is the union of answering lists of its last step.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-column}] The polynomials are \(X^{\eta}(X+X^2)^f\);
+  the exponent of \(X\) is at most \(2f+1\); keep row degree equal
+  to \(f\).  In \eqref{eq:column}: one factor carries the digit, one
+  removes it at tap weight \(\lambda_jc_j\), one treats a remainder
+  smaller than \(\lambda_j\).
+\item[\ref{pr:back-min}] Compare the reference of the wire that is
+  left with the terms of \(\Caux\), using that \(b_{\kappa}\)
+  decreases.
+\end{description}
+
+\begin{thebibliography}{Z}
+\bibitem[Z]{Z} S.~Zhuang, \emph{A constructive bound for weighted prime sums in the tensor proof of the Riemann hypothesis}, version~2, 2026, \url{https://github.com/suquark/understanding-rh/tree/72c2dc6}, commit \texttt{72c2dc6}.
+\end{thebibliography}
+
+\end{document}
