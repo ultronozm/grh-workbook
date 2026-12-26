@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Second reading round on three ERH targets (26 Dec)
+
+Sensors, pressure and copying (ERH 13, 26, 27): covers now come after pressure in ERH 13, and ERH 27 works one sensor, the tent, with the Bose measure as a density.  The arithmetic black box (ERH 12, 18, 19): ERH 19 evaluates a sector at a place and gives a certified-tag example from \(z^p\equiv z\); its sentence "one active facet" was wrong (every sensor has at least two) and is corrected.  The PNT reproof (ERH 34–37): ERH 35 now copies through ERH 13's cover lemma, without Part IV, and ERH 36 says what the activation inequality is.
+
 #### Reading routes through Zhuang's route (26 Dec)
 
 ERH Parts XVIII–XX were revised for three reading goals: what Theorem T says and why it implies RH (a classical account in ZH 1, a worked model with poles \(2\pm2i\) in ZH 6, the explicit formula in ZH 5); what Zhuang's finite prices are and where the excerpt stops (a dictionary with Parts VIII–XI and the remaining steps, ZH 12); and the architecture of the proof of Theorem O (an overview and a comparison with Parts XII–XVII in ZH 13, the choice of constants in ZH 30, a recurring example in ZH 14–16).
