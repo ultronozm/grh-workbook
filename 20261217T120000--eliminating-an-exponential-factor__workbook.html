@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-VHWw2YdCWk+1ylqUS9lokQLRG/RkAykFBuY9KxzZN0Q=' 'sha256-aSdwThxlbE+o1D3yBh+7Pr76CbdZ58cSR2VcW150M8k=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>ERH 23. Eliminating an exponential factor</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"Q":"\\mathbb{Q}","R":"\\mathbb{R}","PP":"\\mathcal{P}","Smark":"\\mathsf{S}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261217T120000--eliminating-an-exponential-factor__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="ERH 23">
+<meta name="tex-site:chapter" content="ERH 23">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en","pageTerm":"erh-workbook/{stem}"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca","termPrefix":"erh-workbook"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261217T120000--eliminating-an-exponential-factor__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-23 23:38:41
+      <a href="20261217T120000--eliminating-an-exponential-factor__workbook.tex" class="my-link">tex</a>
+      <a href="20261217T120000--eliminating-an-exponential-factor__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20261217T120000--eliminating-an-exponential-factor__workbook.tex" class="my-link">history</a>
+
+      <a href="erh.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">ERH 23. Eliminating an exponential factor <a class="stable-tag" href="tag/E2RJ.html" title="Stable tag: cite as Tag E2RJ">Tag E2RJ</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:charge" id="toc-sec:charge">§23.1. The marker charge</a></li>
+<li><a href="#sec:test" id="toc-sec:test">§23.2. Testing a phase</a></li>
+<li><a href="#sec:insert" id="toc-sec:insert">§23.3. Inserting a phase without changing pressure</a></li>
+<li><a href="#sec:induction" id="toc-sec:induction">§23.4. Following the certificate</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§23.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secinsert" id="toc-secinsert">§23.3</a></li>
+<li><a href="#secinduction" id="toc-secinduction">§23.4</a></li>
+<li><a href="#secback" id="toc-secback">§23.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>We use Definitions <a href="20261217T010000--one-comparison-pair__workbook.html#def:array" data-reference-type="ref" data-reference="a1-def:array">12.2.1</a>, <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">3.1.1</a>, <a href="20261217T010000--one-comparison-pair__workbook.html#def:local" data-reference-type="ref" data-reference="a1-def:local">12.2.2</a> and <a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.html#def:certificate" data-reference-type="ref" data-reference="a5-def:certificate">16.1.1</a> and the definitions and statements of Chapters <a href="20261218T010000--finite-sectors-and-powers__workbook.html#chap" data-reference-type="ref" data-reference="b1-chap">ERH 26</a> and <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#chap" data-reference-type="ref" data-reference="b2-chap">ERH 27</a>. In the limit that defines a pressure, only the number of copies, the degree totals and the marker order vary. As <span class="math inline">\(t\to\infty\)</span> the system, phases, profiles, tests, derivations, field, place, <span class="math inline">\(m\)</span> and <span class="math inline">\(\chi\)</span> are fixed. The tensor functional <span class="math inline">\(\mathcal{P}\in\mathcal{C}_{v,\beta}\)</span> may vary with <span class="math inline">\(t\)</span>.</p>
+<h1 id="sec:charge">§23.1. The marker charge <a class="stable-tag" href="tag/E2RK.html" title="Stable tag: cite as Tag E2RK">Tag E2RK</a></h1>
+<p>This chapter proves the elimination of phases (Theorem <a href="#thm:phase" data-reference-type="ref" data-reference="thm:phase">23.4.3</a>, quoted as Lemma <a href="20261217T110000--lowering-intercepts-at-one-prime__workbook.html#lem:phase" data-reference-type="ref" data-reference="a11-lem:phase">22.4.2</a>). The exchange of Definition <a href="20261217T110000--lowering-intercepts-at-one-prime__workbook.html#def:exchange" data-reference-type="ref" data-reference="a11-def:exchange">22.3.1</a> replaces each marked tap by a new row <span class="math inline">\(U\)</span> and a factor <span class="math inline">\(e_p(\mathsf{S}^b xU)\)</span> of the weight, called a phase. Multiply the weight of an unmarked integral Bose system by finitely many phases <span class="math inline">\(e_p(\mathsf{S}^b x\eta)\)</span>. If for each phase <span class="math inline">\(x\)</span> has a tag-<span class="math inline">\(b\)</span> certificate whose profile <span class="math inline">\(\eta\)</span> tests at <span class="math inline">\(b\)</span> (Definition <a href="#def:test" data-reference-type="ref" data-reference="def:test">23.2.1</a>), then in the resulting system the pressure of a tensor functional at <span class="math inline">\(v\mid p\)</span> is at most that of <span class="math inline">\(H\)</span> plus <span class="math inline">\(O(t^{-1}\log(2+t))\)</span>.</p>
+<p>The proof follows the derivation of each certificate backwards, one rule of Definition <a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.html#def:certificate" data-reference-type="ref" data-reference="a5-def:certificate">16.1.1</a> at a time. We treat sums, maxima and decreases in Section <a href="#sec:test" data-reference-type="ref" data-reference="sec:test">23.2</a>, actual reads in Section <a href="#sec:insert" data-reference-type="ref" data-reference="sec:insert">23.3</a>, and multiples of <span class="math inline">\(p\)</span>, the Frobenius rule and the two product rules in Section <a href="#sec:induction" data-reference-type="ref" data-reference="sec:induction">23.4</a>.</p>
+<p>Let <span class="math inline">\(p,m,F,\pi_p,v,v_p,R_v,t,\chi,d_p,\beta,\beta_p\)</span> be as in Section <a href="20261217T110000--lowering-intercepts-at-one-prime__workbook.html#sec:local" data-reference-type="ref" data-reference="a11-sec:local">22.1</a> and <span class="math inline">\(H_{\infty}\)</span> as in Theorem <a href="20261217T010000--one-comparison-pair__workbook.html#thm:adelic" data-reference-type="ref" data-reference="a1-thm:adelic">12.3.1</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 4.2, (4.3)]</span>. Write <span class="math inline">\(H(T):=H_{\infty}(T)\)</span> and let <span class="math inline">\(\mathcal{P}\in\mathcal{C}_{v,\beta}\)</span> (Section <a href="20261217T010000--one-comparison-pair__workbook.html#sec:adelic" data-reference-type="ref" data-reference="a1-sec:adelic">12.3</a>). Thus for every nonzero placed array <span class="math inline">\(T\)</span> over <span class="math inline">\(F\)</span>, <a href="20261217T010000--one-comparison-pair__workbook.html#eq:dominated" data-reference-type="eqref" data-reference="a1-eq:dominated">(12.3.1)</a> gives <span id="eq:dom" class="math display">\[\begin{equation}
+\label{eq:dom}\tag{23.1.1}
+  \mathcal{P}(T)\le H(T)+\beta\log\lVert T\rVert_v .
+\end{equation}\]</span></p>
+<p><span id="def:system" data-label="def:system"></span> <span id="def:pressure" data-label="def:pressure"></span> <span id="def:read" data-label="def:read"></span> <span id="def:actual" data-label="def:actual"></span> <span id="def:mask" data-label="def:mask"></span> We use integral Bose systems, marked and unmarked, their sectors, rates and pressures (Definitions <a href="20261218T010000--finite-sectors-and-powers__workbook.html#def:bose" data-reference-type="ref" data-reference="b1-def:bose">26.2.1</a> and <a href="20261218T010000--finite-sectors-and-powers__workbook.html#def:pressure" data-reference-type="ref" data-reference="b1-def:pressure">26.1.1</a>), with charge per marker degree <span class="math inline">\(\gamma_H:=0\)</span> and <span class="math inline">\(\gamma_{\mathcal{P}}:=\beta_p/t\)</span>. Only the weight <span class="math inline">\(\Psi_{\omega}\)</span> may involve the marker <span class="math inline">\(\mathsf{S}\)</span>. Write <span class="math inline">\(E\)</span> for the label set and <span class="math inline">\(Y\)</span> for the rows. We suppress label arguments in the signals <span class="math inline">\(E\to R_v[Y]\)</span>. We use profiles, reads by taps and the tap rules (Definition <a href="20261218T010000--finite-sectors-and-powers__workbook.html#def:tapped" data-reference-type="ref" data-reference="b1-def:tapped">26.3.1</a>, Lemma <a href="20261218T010000--finite-sectors-and-powers__workbook.html#lem:taps" data-reference-type="ref" data-reference="b1-lem:taps">26.3.1</a>), actual reads (the prerequisites of Chapter <a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.html#chap" data-reference-type="ref" data-reference="a5-chap">ERH 16</a> and Definition <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:read" data-reference-type="ref" data-reference="b2-def:read">27.1.1</a>), masks and their dummies (Definition <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:mask" data-reference-type="ref" data-reference="b2-def:mask">27.2.1</a>), and certificates (Definition <a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.html#def:certificate" data-reference-type="ref" data-reference="a5-def:certificate">16.1.1</a>). The <em>shares</em> of a mask on <span class="math inline">\(\eta\)</span> are its summands <span class="math inline">\(Z_0,\ldots,Z_r\)</span>.</p>
+<p>In the marked system of Problem <a href="20261217T110000--lowering-intercepts-at-one-prime__workbook.html#pr:mark" data-reference-type="ref" data-reference="a11-pr:mark">22.3.1</a> a sector of marker order <span class="math inline">\(j_*\)</span> carries the charge <span class="math inline">\(j_*\beta_p/t\)</span> in the pressure of <span class="math inline">\(\mathcal{P}\)</span> and none in that of <span class="math inline">\(H\)</span> (Problem <a href="20261217T110000--lowering-intercepts-at-one-prime__workbook.html#pr:charge" data-reference-type="ref" data-reference="a11-pr:charge">22.3.2</a>). On nonzero sectors this charge equals the score lost by lowering the intercepts. Which lower bound for the valuations of the coefficients of <span class="math inline">\(\mathsf{S}^{j_*}\)</span> in the weights makes the term <span class="math inline">\(\beta\log\lVert T\rVert_v\)</span> of <a href="#eq:dom" data-reference-type="eqref" data-reference="eq:dom">(23.1.1)</a> cancel this charge?</p>
+<div id="def:slope" class="definition" data-tex-kind="definition" data-tex-number="23.1.1"><a class="stable-tag" href="tag/E2RL.html" title="Stable tag: cite as Tag E2RL">Tag E2RL</a>
+<p><strong>Definition 23.1.1</strong>. A series <span class="math inline">\(B\in F[[Y,\mathsf{S}]]\)</span> has <em>slope at least <span class="math inline">\(d_p\)</span></em> in the marker if for all exponent vectors <span class="math inline">\(\mathbf{e}\)</span> and integers <span class="math inline">\(j_*\ge0\)</span> <span id="eq:slope" class="math display">\[\begin{equation}
+\label{eq:slope}\tag{23.1.2}
+    v_p\bigl([Y^{\mathbf{e}}\mathsf{S}^{j_*}]B\bigr)\ge j_*d_p .
+\end{equation}\]</span></p>
+</div>
+<p>For <span class="math inline">\(B\in F[Y][[\mathsf{S}]]\)</span> with integral constant term in <span class="math inline">\(\mathsf{S}\)</span>, this says that the slope in Definition <a href="20261217T140000--dwork-s-slope__workbook.html#def:slope" data-reference-type="ref" data-reference="a14-def:slope">25.2.1</a> is at least <span class="math inline">\(d_p\)</span>.</p>
+<div id="eg:eight" class="example" data-tex-kind="example" data-tex-number="23.1.1">
+<p><strong>Example 23.1.1</strong>. For <span class="math inline">\(p=2\)</span>, <a href="#eq:slope" data-reference-type="eqref" data-reference="eq:slope">(23.1.2)</a> requires valuation at least two at marker degree eight. Here <span class="math inline">\(\pi_2=-2\)</span> and <span class="math inline">\(e_2(\mathsf{S})=\exp(-2\mathsf{S})\)</span>, but <span class="math inline">\([\mathsf{S}^8]\exp(-2\mathsf{S})=2/315\)</span> has valuation one.</p>
+</div>
+<div id="pr:stable" class="problem" data-tex-kind="problem" data-tex-number="23.1.1" data-progress-ids="[&quot;E2RM&quot;,&quot;20261217T120000--eliminating-an-exponential-factor__workbook.tex#pr:stable&quot;]"><a class="stable-tag" href="tag/E2RM.html" title="Stable tag: cite as Tag E2RM">Tag E2RM</a>
+<p><strong>Problem 23.1.1</strong>. Show that <a href="#eq:slope" data-reference-type="eqref" data-reference="eq:slope">(23.1.2)</a> is preserved by finite products (same marker, possibly different rows), by multiplication by an integral series not involving <span class="math inline">\(\mathsf{S}\)</span>, and by extraction of the coefficient of a monomial in some of the rows.</p>
+</div>
+<div id="pr:cancel" class="problem" data-tex-kind="problem" data-tex-number="23.1.2" data-progress-ids="[&quot;E2RN&quot;,&quot;20261217T120000--eliminating-an-exponential-factor__workbook.tex#pr:cancel&quot;]"><a class="stable-tag" href="tag/E2RN.html" title="Stable tag: cite as Tag E2RN">Tag E2RN</a>
+<p><strong>Problem 23.1.2</strong>. Suppose every <span class="math inline">\(\Psi_{\omega}\)</span> satisfies <a href="#eq:slope" data-reference-type="eqref" data-reference="eq:slope">(23.1.2)</a>. For <span class="math inline">\(V:=T_{N,\mathbf{d},j_*}\ne0\)</span> show that <span class="math inline">\(\beta\log\lVert V\rVert_v\le-j_*\beta_p/t\)</span>. Deduce <span class="math inline">\(R_{\mathcal{P}}(T)\le R_H(T)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261217T140000--dwork-s-slope__workbook.html">Chapter ERH 25</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:test">§23.2. Testing a phase <a class="stable-tag" href="tag/E2RP.html" title="Stable tag: cite as Tag E2RP">Tag E2RP</a></h1>
+<p>A phase <span class="math inline">\(e_p(\mathsf{S}^b xU)\)</span> need not satisfy <a href="#eq:slope" data-reference-type="eqref" data-reference="eq:slope">(23.1.2)</a> (Example <a href="#eg:eight" data-reference-type="ref" data-reference="eg:eight">23.1.1</a>). This section defines a condition on <span class="math inline">\(U\)</span>, a test of the certified profile of <span class="math inline">\(x\)</span>, under which we replace the phase by phases whose certificates have shorter derivations.</p>
+<p>Recall from Section <a href="20261217T110000--lowering-intercepts-at-one-prime__workbook.html#sec:exchange" data-reference-type="ref" data-reference="a11-sec:exchange">22.3</a> the series <span class="math inline">\(e_p(Z)=\exp(\pi_p Z)=\sum_{r\ge0}c_rZ^r\)</span> with <span class="math inline">\(c_r=\pi_p^r/r!\)</span>. By Problem <a href="20261217T140000--dwork-s-slope__workbook.html#pr:digit" data-reference-type="ref" data-reference="a14-pr:digit">25.2.1</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §9.2.1]</span>, <span class="math inline">\(v_p(c_r)=s_p(r)/(p-1)\ge0\)</span>, where <span class="math inline">\(s_p(r)\)</span> is the base-<span class="math inline">\(p\)</span> digit sum. We apply <span class="math inline">\(e_p\)</span> only to series with zero constant term in the rows and the marker jointly. For two such series <span class="math inline">\(A,B\)</span> the binomial theorem gives <span class="math inline">\(e_p(A+B)=e_p(A)e_p(B)\)</span>.</p>
+<p>We use reads by taps <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §§7.2 and 9.1]</span> and the following tap rules <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 7.4, Definition 7.11]</span>.</p>
+<div id="lem:taps" class="lemma" data-tex-kind="lemma" data-tex-number="23.2.1"><a class="stable-tag" href="tag/E2RQ.html" title="Stable tag: cite as Tag E2RQ">Tag E2RQ</a>
+<p><strong>Lemma 23.2.1</strong> (Lemma <a href="20261218T010000--finite-sectors-and-powers__workbook.html#lem:taps" data-reference-type="ref" data-reference="b1-lem:taps">26.3.1</a>). <em>Enlarge an integral Bose system by finitely many taps, each of one of the following kinds in the system with the earlier taps added.</em></p>
+<ul>
+<li><p><em>(a) A copy of a tap already present, or a tap of a signal at a pair that is pointwise at most the maximum of the pairs at which the signal is tapped.</em></p></li>
+<li><p><em>(b) A tap of a row at its own pair, a tap of <span class="math inline">\(h\circ\Phi_u\)</span> at <span class="math inline">\((u,0)\)</span> for a map <span class="math inline">\(h:B_u\to R_v\)</span>, where <span class="math inline">\(B_u\)</span> is a singleton if <span class="math inline">\(u\)</span> is off the support, or a tap of the zero signal at any pair.</em></p></li>
+<li><p><em>(c) A tap at a pair of an <span class="math inline">\(R_v\)</span>-linear combination of signals tapped at that pair, or a tap at <span class="math inline">\((u,c+c&#39;)\)</span> of the product of signals tapped at <span class="math inline">\((u,c)\)</span> and <span class="math inline">\((u,c&#39;)\)</span>.</em></p></li>
+</ul>
+<p><em>Then, for any weight common to the two systems, <span class="math display">\[R_Q(\text{enlarged})=R_Q(\text{original})\qquad(Q=\mathcal{P},H).\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: Chapter ERH 24: <a href="20261217T130000--adding-the-tags-of-two-factors__workbook.html#lem:taps">Lemma 24.1.2</a></div><!-- used-in:end -->
+</div>
+<p>Recall the phases <span class="math inline">\(e_p(\mathsf{S}^b x\eta)\)</span> of Definition <a href="20261217T110000--lowering-intercepts-at-one-prime__workbook.html#def:exchange" data-reference-type="ref" data-reference="a11-def:exchange">22.3.1</a> for signals <span class="math inline">\(x,\eta\)</span> and integers <span class="math inline">\(b\ge1\)</span>. By the formula for <span class="math inline">\(v_p(c_r)\)</span> they lie in <span class="math inline">\(R_v[Y][[\mathsf{S}]]\)</span> at each label.</p>
+<div id="def:test" class="definition" data-tex-kind="definition" data-tex-number="23.2.1"><a class="stable-tag" href="tag/E2RR.html" title="Stable tag: cite as Tag E2RR">Tag E2RR</a>
+<p><strong>Definition 23.2.1</strong>. Let <span class="math inline">\(L\)</span> be a profile and <span class="math inline">\(b\ge1\)</span> an integer. A <em>test</em> of <span class="math inline">\(L\)</span> at exponent <span class="math inline">\(b\)</span> consists of a signal <span class="math inline">\(\eta\)</span> and a read by taps of <span class="math inline">\(\eta\)</span> on a profile <span class="math inline">\(G_*\)</span> such that <span id="eq:test" class="math display">\[\begin{equation}
+\label{eq:test}\tag{23.2.1}
+    \inf_{P\in\mathbb{R}^2}\bigl(L(P)+G_*(-P)\bigr)&gt;b\beta_p .
+\end{equation}\]</span> Its <em>margin</em> is the left side of <a href="#eq:test" data-reference-type="eqref" data-reference="eq:test">(23.2.1)</a> minus <span class="math inline">\(b\beta_p\)</span>. We say that <span class="math inline">\(\eta\)</span> tests <span class="math inline">\(L\)</span> at <span class="math inline">\(b\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261217T110000--lowering-intercepts-at-one-prime__workbook.html">Chapter ERH 22</a>; <a href="20261217T130000--adding-the-tags-of-two-factors__workbook.html">Chapter ERH 24</a></div><!-- used-in:end -->
+</div>
+<div id="eg:max" class="example" data-tex-kind="example" data-tex-number="23.2.1">
+<p><strong>Example 23.2.1</strong>. Take <span class="math inline">\(p=2,\ m=b=1,\ \chi=4/\log 2\)</span>, so <span class="math inline">\(\beta_p=1\)</span>. Write <span class="math inline">\(P=(s,r)\)</span>. For <span class="math inline">\(x:E\to R_v\)</span>, taps at <span class="math inline">\(((1,0),0)\)</span> and <span class="math inline">\(((-1,0),0)\)</span> are reads of <span class="math inline">\(x\)</span> on <span class="math inline">\(L_1(P):=s\)</span> and <span class="math inline">\(L_2(P):=-s\)</span>. A row <span class="math inline">\(\eta\)</span> at <span class="math inline">\((O,2)\)</span>, tapped at its own pair, is read by taps on <span class="math inline">\(G_*:=2\)</span>. It tests <span class="math inline">\(\max(L_1,L_2)=\lvert s\rvert\)</span> at <span class="math inline">\(b\)</span> with margin one, but neither <span class="math inline">\(L_1\)</span> nor <span class="math inline">\(L_2\)</span>: for each the infimum in <a href="#eq:test" data-reference-type="eqref" data-reference="eq:test">(23.2.1)</a> is <span class="math inline">\(-\infty\)</span>.</p>
+</div>
+<p>Let <span class="math inline">\(T\)</span> be obtained from an unmarked integral Bose system by multiplying the weight by finitely many phases <span class="math inline">\(e_p(\mathsf{S}^b x\eta)\)</span>. For each phase suppose that in the original system <span class="math inline">\(x\)</span> has a tag-<span class="math inline">\(b\)</span> certificate with profile <span class="math inline">\(L_x\)</span> that <span class="math inline">\(\eta\)</span> tests at <span class="math inline">\(b\)</span>. Theorem <a href="#thm:phase" data-reference-type="ref" data-reference="thm:phase">23.4.3</a> asserts <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, (9.4)–(9.5), §9.3.1]</span> <span id="eq:goal" class="math display">\[\begin{equation}
+\label{eq:goal}\tag{23.2.2}
+  R_{\mathcal{P}}(T)\le R_H(T)+C\log(2+t)/t
+\end{equation}\]</span> for <span class="math inline">\(t\ge t_0\)</span>, with <span class="math inline">\(C,t_0\)</span> independent of <span class="math inline">\(\mathcal{P}\)</span>. Reads and certificates remain such when rows or taps are adjoined or the weight is changed.</p>
+<p>The rest of this section treats rule 3 of Definition <a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.html#def:certificate" data-reference-type="ref" data-reference="a5-def:certificate">16.1.1</a>, which forms sums, maxima and smaller profiles. A signal <span class="math inline">\(\eta\)</span> that tests a maximum of certified profiles <span class="math inline">\(L_i\)</span> need not test any <span class="math inline">\(L_i\)</span> (Example <a href="#eg:max" data-reference-type="ref" data-reference="eg:max">23.2.1</a>). How can we replace <span class="math inline">\(\eta\)</span> by signals that each test one <span class="math inline">\(L_i\)</span>?</p>
+<div id="pr:sum" class="problem" data-tex-kind="problem" data-tex-number="23.2.1" data-progress-ids="[&quot;E2RS&quot;,&quot;20261217T120000--eliminating-an-exponential-factor__workbook.tex#pr:sum&quot;]"><a class="stable-tag" href="tag/E2RS.html" title="Stable tag: cite as Tag E2RS">Tag E2RS</a>
+<p><strong>Problem 23.2.1</strong>. Let <span class="math inline">\(x=\sum_i x_i\)</span> for a finite nonempty list of signals <span class="math inline">\(x_i\)</span>, each with a tag-<span class="math inline">\(b\)</span> certificate on <span class="math inline">\(L_i\)</span>. Let <span class="math inline">\(\eta\)</span> test <span class="math inline">\(\min_i L_i\)</span> at <span class="math inline">\(b\)</span>. Show that <span class="math inline">\(e_p(\mathsf{S}^b x\eta)=\prod_i e_p(\mathsf{S}^b x_i\eta)\)</span> and that <span class="math inline">\(\eta\)</span> tests each <span class="math inline">\(L_i\)</span> at <span class="math inline">\(b\)</span>. Show also that a test of a profile is a test of every pointwise larger profile.</p>
+</div>
+<p>Now let <span class="math inline">\(L_i\)</span> be the profiles of a finite nonempty list of tag-<span class="math inline">\(b\)</span> certificates on <span class="math inline">\(x\)</span>, and let <span class="math inline">\(\eta\)</span>, read by taps on <span class="math inline">\(G_*\)</span>, test <span class="math inline">\(L_x:=\max_i L_i\)</span> at <span class="math inline">\(b\)</span>. To split <span class="math inline">\(\eta\)</span> by a mask we use the following <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Remark 7.5]</span>.</p>
+<div id="lem:pl" class="lemma" data-tex-kind="lemma" data-tex-number="23.2.2"><a class="stable-tag" href="tag/E2RT.html" title="Stable tag: cite as Tag E2RT">Tag E2RT</a>
+<p><strong>Lemma 23.2.2</strong>. <em>Every profile is a finite minimum of finite maxima of affine functions, all lists nonempty (Problem <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:min" data-reference-type="ref" data-reference="b1-pr:min">26.4.2</a>).</em></p>
+</div>
+<p>Take <span class="math inline">\(\epsilon&gt;0\)</span> less than half the margin of this test. By Lemma <a href="#lem:pl" data-reference-type="ref" data-reference="lem:pl">23.2.2</a> we can write <span class="math inline">\(b\beta_p-L_i(-P)+\epsilon=\min_j f_{ij}(P)\)</span>, where each <span class="math inline">\(f_{ij}\)</span> is a maximum of affine functions and all lists are finite and nonempty.</p>
+<div id="pr:clauses" class="problem" data-tex-kind="problem" data-tex-number="23.2.2" data-progress-ids="[&quot;E2RU&quot;,&quot;20261217T120000--eliminating-an-exponential-factor__workbook.tex#pr:clauses&quot;]"><a class="stable-tag" href="tag/E2RU.html" title="Stable tag: cite as Tag E2RU">Tag E2RU</a>
+<p><strong>Problem 23.2.2</strong>. Prove that <span class="math inline">\(\min_{i,j}f_{ij}\le G_*-\epsilon\)</span> and that, for all <span class="math inline">\(i,j\)</span>, <span class="math inline">\(\inf_{P}\bigl(L_i(P)+f_{ij}(-P)\bigr)\ge b\beta_p+\epsilon\)</span>.</p>
+</div>
+<p>Chapter <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#chap" data-reference-type="ref" data-reference="b2-chap">ERH 27</a> gives the following case of the mask inequality, proved in Theorem <a href="20261218T050000--the-cost-of-another-decomposition__workbook.html#thm:mask" data-reference-type="ref" data-reference="b5-thm:mask">30.4.1</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorems 7.8 and 7.12]</span>. Here the mask profile is at most <span class="math inline">\(G_*\)</span>, so the error term in its upper bound vanishes.</p>
+<div id="lem:mask" class="lemma" data-tex-kind="lemma" data-tex-number="23.2.3"><a class="stable-tag" href="tag/E2RV.html" title="Stable tag: cite as Tag E2RV">Tag E2RV</a>
+<p><strong>Lemma 23.2.3</strong> (Theorem <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#thm:mask" data-reference-type="ref" data-reference="b2-thm:mask">27.2.2</a> with <span class="math inline">\(\min_j f_j\le G_*\)</span>). <em>Let a mask on <span class="math inline">\(\eta\)</span> have clauses <span class="math inline">\(f_0,\ldots,f_r\)</span>. Suppose <span class="math inline">\(\eta\)</span> is read by taps on <span class="math inline">\(G_*\)</span> and <span class="math inline">\(\min_j f_j\le G_*\)</span> with strict inequality at zero. Then the dummy pressure <span class="math inline">\(D_t\)</span> is finite and the same for both functionals, with <span class="math inline">\(D_t=0\)</span> for <span class="math inline">\(r=0\)</span>. For <span class="math inline">\(Q=\mathcal{P},H\)</span>, adding the mask gives <span class="math display">\[R_Q(\text{enlarged})=R_Q(\text{original})+D_t .\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:perturb">Problem 23.2.3</a></div><!-- used-in:end -->
+</div>
+<p>Perturb the intercepts of the affine functions in Problem <a href="#pr:clauses" data-reference-type="ref" data-reference="pr:clauses">23.2.2</a> by less than <span class="math inline">\(\epsilon/2\)</span> to make them pairwise distinct. Order the resulting clauses <span class="math inline">\(f_0,\ldots,f_r\)</span> by increasing <span class="math inline">\(f_j(O)\)</span>. If the clause <span class="math inline">\(f_j\)</span> arises from <span class="math inline">\(f_{ih}\)</span>, write <span class="math inline">\(i(j):=i\)</span>.</p>
+<div id="pr:perturb" class="problem" data-tex-kind="problem" data-tex-number="23.2.3" data-progress-ids="[&quot;E2RW&quot;,&quot;20261217T120000--eliminating-an-exponential-factor__workbook.tex#pr:perturb&quot;]"><a class="stable-tag" href="tag/E2RW.html" title="Stable tag: cite as Tag E2RW">Tag E2RW</a>
+<p><strong>Problem 23.2.3</strong>. Show that <span class="math inline">\(f_0,\ldots,f_r\)</span> are the clauses of one mask on <span class="math inline">\(\eta\)</span> as in Lemma <a href="#lem:mask" data-reference-type="ref" data-reference="lem:mask">23.2.3</a>, with strict inequality at zero, and that each share <span class="math inline">\(Z_j\)</span> tests <span class="math inline">\(L_{i(j)}\)</span> at <span class="math inline">\(b\)</span>. In Example <a href="#eg:max" data-reference-type="ref" data-reference="eg:max">23.2.1</a> with <span class="math inline">\(\epsilon=1/4\)</span> check that <span class="math inline">\(\min(19/16+s,21/16-s)\)</span> has maximum <span class="math inline">\(5/4\)</span> and the margins are <span class="math inline">\(3/16,5/16\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:split">Problem 23.2.4</a></div><!-- used-in:end -->
+</div>
+<div id="pr:split" class="problem" data-tex-kind="problem" data-tex-number="23.2.4" data-progress-ids="[&quot;E2RX&quot;,&quot;20261217T120000--eliminating-an-exponential-factor__workbook.tex#pr:split&quot;]"><a class="stable-tag" href="tag/E2RX.html" title="Stable tag: cite as Tag E2RX">Tag E2RX</a>
+<p><strong>Problem 23.2.4</strong>. Show that adjoining the mask of Problem <a href="#pr:perturb" data-reference-type="ref" data-reference="pr:perturb">23.2.3</a> increases each pressure by <span class="math inline">\(D_t\)</span>, even in the presence of other phases, and that <span class="math inline">\(e_p(\mathsf{S}^b x\eta)=\prod_j e_p(\mathsf{S}^b xZ_j)\)</span>.</p>
+</div>
+<h1 id="sec:insert">§23.3. Inserting a phase without changing pressure <a class="stable-tag" href="tag/E2RY.html" title="Stable tag: cite as Tag E2RY">Tag E2RY</a></h1>
+<p>This section treats actual reads in rule 1 of Definition <a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.html#def:certificate" data-reference-type="ref" data-reference="a5-def:certificate">16.1.1</a> and prepares the Frobenius rule of Section <a href="#sec:induction" data-reference-type="ref" data-reference="sec:induction">23.4</a>. There, for signals <span class="math inline">\(x,z\)</span> with <span class="math inline">\(x^p-z\in pR_v[Y]\)</span> at every label, we multiply the weight by <span class="math inline">\(e_p(-\mathsf{S}^p z\eta^p)\)</span>. To <em>insert</em> a factor is to multiply the weight by it. When does inserting <span class="math inline">\(e_p(\pm\mathsf{S}^b x\eta)\)</span> leave both pressures unchanged?</p>
+<p>Recall the infimal convolution of profiles (Section <a href="20261218T010000--finite-sectors-and-powers__workbook.html#sec:profiles" data-reference-type="ref" data-reference="b1-sec:profiles">26.4</a>), <span class="math display">\[(L*K)(P)=\inf_{A+B=P}\bigl(L(A)+K(B)\bigr).\]</span> We use Problems <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:pl" data-reference-type="ref" data-reference="b1-pr:pl">26.4.3</a> and <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:match" data-reference-type="ref" data-reference="b1-pr:match">26.4.1</a>(ii)–(iii) <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Remark 7.5]</span>.</p>
+<div id="lem:match" class="lemma" data-tex-kind="lemma" data-tex-number="23.3.1"><a class="stable-tag" href="tag/E2RZ.html" title="Stable tag: cite as Tag E2RZ">Tag E2RZ</a>
+<p><strong>Lemma 23.3.1</strong>. <em>If <span class="math inline">\(x,\eta\)</span> are read by taps on <span class="math inline">\(L,G_*\)</span> and <span class="math inline">\(L*G_*\)</span> is finite, their product is read by taps on <span class="math inline">\(L*G_*\)</span>, with <span class="math display">\[(L*G_*)(0)=\max_{\substack{(u,c)\le L\\(u,c&#39;)\le G_*}}(c+c&#39;).\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: Chapter ERH 24: <a href="20261217T130000--adding-the-tags-of-two-factors__workbook.html#lem:taps">Lemma 24.1.2</a></div><!-- used-in:end -->
+</div>
+<p>We compare pressures by the following comparison of sectors, in its case of zero error <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 7.2]</span>.</p>
+<div id="lem:compare" class="lemma" data-tex-kind="lemma" data-tex-number="23.3.2"><a class="stable-tag" href="tag/E2S2.html" title="Stable tag: cite as Tag E2S2">Tag E2S2</a>
+<p><strong>Lemma 23.3.2</strong>. <em>If, along every sequence for the target pressure, each target sector is a sum of <span class="math inline">\(\exp(o(N))\)</span> restrictions, by matrices over <span class="math inline">\(R_v\)</span>, of source sectors at the same <span class="math inline">\(N\)</span> with totals and marker orders <span class="math inline">\(O(N)\)</span> and no smaller score, then <span class="math inline">\(R_Q(\text{target})\le
+  R_Q(\text{source})\)</span> (Problem <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:comparison" data-reference-type="ref" data-reference="b1-pr:comparison">26.1.5</a> with <span class="math inline">\(\epsilon=0\)</span>).</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:inverse">Problem 23.3.3</a>; Chapter ERH 24: <a href="20261217T130000--adding-the-tags-of-two-factors__workbook.html#lem:compare">Lemma 24.4.1</a></div><!-- used-in:end -->
+</div>
+<p>Let <span class="math inline">\(x\)</span> be read by taps on <span class="math inline">\(L_x\)</span> and let <span class="math inline">\(\eta\)</span>, read by taps on <span class="math inline">\(G_*\)</span>, test <span class="math inline">\(L_x\)</span> at an integer <span class="math inline">\(b\ge1\)</span>.</p>
+<div id="pr:match" class="problem" data-tex-kind="problem" data-tex-number="23.3.1" data-progress-ids="[&quot;E2S3&quot;,&quot;20261217T120000--eliminating-an-exponential-factor__workbook.tex#pr:match&quot;]"><a class="stable-tag" href="tag/E2S3.html" title="Stable tag: cite as Tag E2S3">Tag E2S3</a>
+<p><strong>Problem 23.3.1</strong>. Show that <span class="math inline">\(\lvert G_*(P)-G_*(P&#39;)\rvert\le C\lvert P-P&#39;\rvert\)</span> for some constant <span class="math inline">\(C\)</span> and all <span class="math inline">\(P,P&#39;\in\mathbb{R}^2\)</span>. Deduce that <span class="math inline">\(L_x*G_*\)</span> is finite everywhere and that a tap of <span class="math inline">\(x\eta\)</span> with intercept <span class="math inline">\(c&gt;b\beta_p\)</span> can be adjoined without changing either pressure.</p>
+</div>
+<p>We compare two systems obtained from the given one. The first has the extra tap of Problem <a href="#pr:match" data-reference-type="ref" data-reference="pr:match">23.3.1</a>. The second has the original taps and the weight multiplied by <span class="math inline">\(e_p(\pm\mathsf{S}^b x\eta)\)</span>.</p>
+<div id="pr:contract" class="problem" data-tex-kind="problem" data-tex-number="23.3.2" data-progress-ids="[&quot;E2S4&quot;,&quot;20261217T120000--eliminating-an-exponential-factor__workbook.tex#pr:contract&quot;]"><a class="stable-tag" href="tag/E2S4.html" title="Stable tag: cite as Tag E2S4">Tag E2S4</a>
+<p><strong>Problem 23.3.2</strong>. Show that the sector of the second system at marker order <span class="math inline">\(j_*\)</span> is a sum over <span class="math inline">\(0\le J_*\le\lfloor j_*/b\rfloor\)</span> of images of sectors of the first system at marker order <span class="math inline">\(j_*-bJ_*\)</span> with extra tap total <span class="math inline">\(J_*\)</span> and other totals unchanged. The map at the extra tap’s point is the tensor product of the identity on the retained factors with the following functional on basis words of total <span class="math inline">\(J_*\)</span>. <span class="math display">\[(r_1,\ldots,r_N)\longmapsto\prod_{h=1}^N\frac{(\pm\pi_p)^{r_h}}{r_h!}.\]</span> Verify that the functional is integral.</p>
+</div>
+<div id="pr:inverse" class="problem" data-tex-kind="problem" data-tex-number="23.3.3" data-progress-ids="[&quot;E2S5&quot;,&quot;20261217T120000--eliminating-an-exponential-factor__workbook.tex#pr:inverse&quot;]"><a class="stable-tag" href="tag/E2S5.html" title="Stable tag: cite as Tag E2S5">Tag E2S5</a>
+<p><strong>Problem 23.3.3</strong>. Show that source score minus target score is <span class="math inline">\(J_*(c/t-b\gamma_Q)\ge0\)</span>. Deduce equality of pressures by Lemma <a href="#lem:compare" data-reference-type="ref" data-reference="lem:compare">23.3.2</a> in both directions.</p>
+</div>
+<p>By rule 1 of Definition <a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.html#def:certificate" data-reference-type="ref" data-reference="a5-def:certificate">16.1.1</a>, an actual read of <span class="math inline">\(x\)</span> on <span class="math inline">\(L_x\)</span> certifies <span class="math inline">\(L_x\)</span> at every tag.</p>
+<div id="pr:actual" class="problem" data-tex-kind="problem" data-tex-number="23.3.4" data-progress-ids="[&quot;E2S6&quot;,&quot;20261217T120000--eliminating-an-exponential-factor__workbook.tex#pr:actual&quot;]"><a class="stable-tag" href="tag/E2S6.html" title="Stable tag: cite as Tag E2S6">Tag E2S6</a>
+<p><strong>Problem 23.3.4</strong>. Let <span class="math inline">\(x\)</span> have an actual read on <span class="math inline">\(L_x\)</span> and let <span class="math inline">\(\eta\)</span> test <span class="math inline">\(L_x\)</span> at any integer <span class="math inline">\(b\ge1\)</span>, even <span class="math inline">\(b&gt;m\)</span>. Prove that inserting <span class="math inline">\(e_p(\pm\mathsf{S}^b x\eta)\)</span> preserves both pressures. Show that one mask works with and without the phase, so its finite dummy pressure cancels.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-phase-frob">Problem 23.5.1</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:induction">§23.4. Following the certificate <a class="stable-tag" href="tag/E2S7.html" title="Stable tag: cite as Tag E2S7">Tag E2S7</a></h1>
+<p>To prove <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(23.2.2)</a> we treat the remaining rules of Definition <a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.html#def:certificate" data-reference-type="ref" data-reference="a5-def:certificate">16.1.1</a>. These concern multiples of <span class="math inline">\(p\)</span> (Problem <a href="#pr:multiple" data-reference-type="ref" data-reference="pr:multiple">23.4.1</a>), Frobenius (Problems <a href="#pr:power" data-reference-type="ref" data-reference="pr:power">23.4.2</a> and <a href="#pr:frob" data-reference-type="ref" data-reference="pr:frob">23.4.3</a>), products with a read (Problem <a href="#pr:one" data-reference-type="ref" data-reference="pr:one">23.4.4</a>) and addition of tags (Lemma <a href="#lem:two" data-reference-type="ref" data-reference="lem:two">23.4.2</a>). Which rule can add different amounts to the two pressures?</p>
+<p>Chapter <a href="20261217T140000--dwork-s-slope__workbook.html#chap" data-reference-type="ref" data-reference="a14-chap">ERH 25</a> proves the following bounds <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §9.2.3]</span>. We apply them at each label, with divisibility by <span class="math inline">\(p\)</span> understood coefficientwise.</p>
+<div id="lem:dwork" class="lemma" data-tex-kind="lemma" data-tex-number="23.4.1"><a class="stable-tag" href="tag/E2S8.html" title="Stable tag: cite as Tag E2S8">Tag E2S8</a>
+<p><strong>Lemma 23.4.1</strong> (Dwork’s bounds, Theorem <a href="20261217T140000--dwork-s-slope__workbook.html#thm:phases" data-reference-type="ref" data-reference="a14-thm:phases">25.5.1</a>). <em>Let <span class="math inline">\(x,z,\eta\in R_v[Y]\)</span>. Each of the following series has slope at least <span class="math inline">\(d_p\)</span> in <span class="math inline">\(\mathsf{S}\)</span> under the indicated hypothesis.</em></p>
+<ol>
+<li><p><em>(i) <span class="math inline">\(e_p(\mathsf{S}x\eta)e_p(-\mathsf{S}^p z\eta^p)\)</span> if <span class="math inline">\(x^p-z\in pR_v[Y]\)</span>.</em></p></li>
+<li><p><em>(ii) <span class="math inline">\(e_p(\mathsf{S}^b x\eta)\)</span> if <span class="math inline">\(x\in pR_v[Y]\)</span> and <span class="math inline">\(b\ge1\)</span> is an integer with <span class="math inline">\(bd_p&lt;1\)</span>.</em></p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-phase-frob">Problem 23.5.1</a>; <a href="20261217T140000--dwork-s-slope__workbook.html">Chapter ERH 25</a></div><!-- used-in:end -->
+</div>
+<div id="pr:multiple" class="problem" data-tex-kind="problem" data-tex-number="23.4.1" data-progress-ids="[&quot;E2S9&quot;,&quot;20261217T120000--eliminating-an-exponential-factor__workbook.tex#pr:multiple&quot;]"><a class="stable-tag" href="tag/E2S9.html" title="Stable tag: cite as Tag E2S9">Tag E2S9</a>
+<p><strong>Problem 23.4.1</strong>. By rule 1 of Definition <a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.html#def:certificate" data-reference-type="ref" data-reference="a5-def:certificate">16.1.1</a>, a signal <span class="math inline">\(x\)</span> with <span class="math inline">\(x\in pR_v[Y]\)</span> at every label has a certificate with any profile at any tag. Prove that <span class="math inline">\(bd_p&lt;1\)</span> for every tag <span class="math inline">\(b\)</span>, and deduce <a href="#eq:slope" data-reference-type="eqref" data-reference="eq:slope">(23.1.2)</a> for the phase <span class="math inline">\(e_p(\mathsf{S}^b x\eta)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261217T140000--dwork-s-slope__workbook.html">Chapter ERH 25</a></div><!-- used-in:end -->
+</div>
+<div id="pr:power" class="problem" data-tex-kind="problem" data-tex-number="23.4.2" data-progress-ids="[&quot;E2SA&quot;,&quot;20261217T120000--eliminating-an-exponential-factor__workbook.tex#pr:power&quot;]"><a class="stable-tag" href="tag/E2SA.html" title="Stable tag: cite as Tag E2SA">Tag E2SA</a>
+<p><strong>Problem 23.4.2</strong>. Suppose <span class="math inline">\(x^p-z\in pR_v[Y]\)</span> at every label, with an actual read of <span class="math inline">\(z\)</span> on <span class="math inline">\(M_*\)</span>. Rule 2 of Definition <a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.html#def:certificate" data-reference-type="ref" data-reference="a5-def:certificate">16.1.1</a> gives <span class="math inline">\(x\)</span> a tag-one certificate with profile <span class="math inline">\(L_x(P):=M_*(pP)/p\)</span>. Let <span class="math inline">\(\eta\)</span>, read by taps on <span class="math inline">\(G_*\)</span>, test <span class="math inline">\(L_x\)</span> at exponent one. Show that <span class="math inline">\(\eta^p\)</span> is read by taps on <span class="math inline">\(P\mapsto pG_*(P/p)\)</span> and that <span class="math display">\[\inf_P\bigl(M_*(P)+pG_*(-P/p)\bigr)&gt;p\beta_p .\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:frob">Problem 23.4.3</a></div><!-- used-in:end -->
+</div>
+<div id="pr:frob" class="problem" data-tex-kind="problem" data-tex-number="23.4.3" data-progress-ids="[&quot;E2SB&quot;,&quot;20261217T120000--eliminating-an-exponential-factor__workbook.tex#pr:frob&quot;]"><a class="stable-tag" href="tag/E2SB.html" title="Stable tag: cite as Tag E2SB">Tag E2SB</a>
+<p><strong>Problem 23.4.3</strong>. In the setting of Problem <a href="#pr:power" data-reference-type="ref" data-reference="pr:power">23.4.2</a>, prove that inserting <span class="math inline">\(e_p(-\mathsf{S}^p z\eta^p)\)</span> preserves both pressures and that its product with <span class="math inline">\(e_p(\mathsf{S}x\eta)\)</span> satisfies <a href="#eq:slope" data-reference-type="eqref" data-reference="eq:slope">(23.1.2)</a>, even for <span class="math inline">\(x\in R_v^{\times}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261217T140000--dwork-s-slope__workbook.html">Chapter ERH 25</a></div><!-- used-in:end -->
+</div>
+<div id="pr:one" class="problem" data-tex-kind="problem" data-tex-number="23.4.4" data-progress-ids="[&quot;E2SC&quot;,&quot;20261217T120000--eliminating-an-exponential-factor__workbook.tex#pr:one&quot;]"><a class="stable-tag" href="tag/E2SC.html" title="Stable tag: cite as Tag E2SC">Tag E2SC</a>
+<p><strong>Problem 23.4.4</strong>. By rule 4 of Definition <a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.html#def:certificate" data-reference-type="ref" data-reference="a5-def:certificate">16.1.1</a>, if <span class="math inline">\(x\)</span> has a tag-<span class="math inline">\(a\)</span> certificate with profile <span class="math inline">\(L_x\)</span>, <span class="math inline">\(y\)</span> has a read by taps on <span class="math inline">\(K_y\)</span> and <span class="math inline">\(L_x*K_y\)</span> is finite everywhere, then <span class="math inline">\(xy\)</span> has a tag-<span class="math inline">\(a\)</span> certificate with profile <span class="math inline">\(L_x*K_y\)</span>. Let <span class="math inline">\(\eta\)</span>, read by taps on <span class="math inline">\(G_*\)</span>, test this profile at <span class="math inline">\(a\)</span>. Prove that <span class="math inline">\(K_y*G_*\)</span> is finite everywhere and that <span class="math inline">\(((L_x*K_y)*G_*)(0)=(L_x*(K_y*G_*))(0)\)</span>. Deduce that <span class="math inline">\(y\eta\)</span> tests <span class="math inline">\(L_x\)</span> at <span class="math inline">\(a\)</span>.</p>
+</div>
+<p>Both product rules allow either order. For rule 5 of Definition <a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.html#def:certificate" data-reference-type="ref" data-reference="a5-def:certificate">16.1.1</a>, Chapter <a href="20261217T130000--adding-the-tags-of-two-factors__workbook.html#chap" data-reference-type="ref" data-reference="a13-chap">ERH 24</a> proves the following <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Definition 9.1(5), (9.1), Lemma 9.3 and §9.3.1]</span>.</p>
+<div id="lem:two" class="lemma" data-tex-kind="lemma" data-tex-number="23.4.2"><a class="stable-tag" href="tag/E2SD.html" title="Stable tag: cite as Tag E2SD">Tag E2SD</a>
+<p><strong>Lemma 23.4.2</strong> (Addition of tags, Theorem <a href="20261217T130000--adding-the-tags-of-two-factors__workbook.html#thm:separate" data-reference-type="ref" data-reference="a13-thm:separate">24.4.2</a>). <em>In an integral Bose system with marker only in the weight <span class="math inline">\(\Psi_{\omega}\)</span>, suppose <span class="math inline">\(x,y\)</span> have certificates at tags <span class="math inline">\(a,b\)</span> with profiles <span class="math inline">\(L_x,L_y\)</span> and reads by taps on <span class="math inline">\(K_x,K_y\)</span>, respectively, with <span class="math inline">\(a+b\le m\)</span>. Suppose both convolutions in the certified profile <span class="math display">\[L_{xy}:=\min\{L_x*K_y,\ K_x*L_y,\ K_x(0)+K_y\}\]</span> are finite everywhere. Let <span class="math inline">\(\eta\)</span> test this profile at <span class="math inline">\(a+b\)</span>. Write <span class="math inline">\(T\)</span> for the system with weight <span class="math inline">\(\Psi_{\omega}e_p(\mathsf{S}^{a+b}xy\eta)\)</span>.</em></p>
+<p><em>There is a system of paired rows <span class="math inline">\(\mathcal{D}\)</span> (Definition <a href="20261217T130000--adding-the-tags-of-two-factors__workbook.html#def:pair" data-reference-type="ref" data-reference="a13-def:pair">24.2.1</a>) with fresh rows <span class="math inline">\(u,v&#39;\)</span> and taps, independent of <span class="math inline">\(t&gt;0\)</span> and <span class="math inline">\(\mathcal{P}\)</span>, such that the system <span class="math inline">\(T&#39;\)</span> obtained from <span class="math inline">\(T\otimes\mathcal{D}\)</span> by replacing its weight by <span class="math display">\[\Psi_{\omega}e_p(-uv&#39;)\,e_p(\mathsf{S}^a xv&#39;)\,e_p(\mathsf{S}^b y\eta u)\]</span> satisfies, for <span class="math inline">\(Q=H,\mathcal{P}\)</span>, <span class="math display">\[\begin{aligned}
+      R_Q(T&#39;)&amp;=R_Q(T)+C_Q,\\
+      0&amp;\le C_H-C_{\mathcal{P}}\le C\log(2+t)/t,
+    \end{aligned}\]</span> and such that <span class="math inline">\(v&#39;\)</span> tests <span class="math inline">\(L_x\)</span> at <span class="math inline">\(a\)</span> and <span class="math inline">\(\eta u\)</span> tests <span class="math inline">\(L_y\)</span> at <span class="math inline">\(b\)</span>. Here <span class="math inline">\(C_Q:=R_Q(\mathcal{D})\)</span> is the finite pressure of the new rows and taps alone, with one label and unmarked weight <span class="math inline">\(e_p(-uv&#39;)\)</span>, and <span class="math inline">\(C\)</span> is independent of <span class="math inline">\(t,\mathcal{P}\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261217T130000--adding-the-tags-of-two-factors__workbook.html">Chapter ERH 24</a></div><!-- used-in:end -->
+</div>
+<div id="pr:terminate" class="problem" data-tex-kind="problem" data-tex-number="23.4.5" data-progress-ids="[&quot;E2SE&quot;,&quot;20261217T120000--eliminating-an-exponential-factor__workbook.tex#pr:terminate&quot;]"><a class="stable-tag" href="tag/E2SE.html" title="Stable tag: cite as Tag E2SE">Tag E2SE</a>
+<p><strong>Problem 23.4.5</strong>. Show that finitely many of the replacements of Sections <a href="#sec:test" data-reference-type="ref" data-reference="sec:test">23.2</a>–<a href="#sec:induction" data-reference-type="ref" data-reference="sec:induction">23.4</a>, applied to the phases of <span class="math inline">\(T\)</span> in <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(23.2.2)</a> that do not satisfy <a href="#eq:slope" data-reference-type="eqref" data-reference="eq:slope">(23.1.2)</a>, lead to a system whose weight satisfies <a href="#eq:slope" data-reference-type="eqref" data-reference="eq:slope">(23.1.2)</a>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:total">Problem 23.4.6</a></div><!-- used-in:end -->
+</div>
+<div id="pr:total" class="problem" data-tex-kind="problem" data-tex-number="23.4.6" data-progress-ids="[&quot;E2SF&quot;,&quot;20261217T120000--eliminating-an-exponential-factor__workbook.tex#pr:total&quot;]"><a class="stable-tag" href="tag/E2SF.html" title="Stable tag: cite as Tag E2SF">Tag E2SF</a>
+<p><strong>Problem 23.4.6</strong>. Choose masks and paired rows independently of <span class="math inline">\(t,\mathcal{P}\)</span>. Write <span class="math inline">\(A_Q\)</span> for the sum of the dummy pressures <span class="math inline">\(D_t\)</span> of the masks and the constants <span class="math inline">\(C_Q\)</span> of the systems of paired rows used in Problem <a href="#pr:terminate" data-reference-type="ref" data-reference="pr:terminate">23.4.5</a>. Prove <span class="math inline">\(R_{\mathcal{P}}(T)+A_{\mathcal{P}}\le R_H(T)+A_H\)</span> and <span class="math inline">\(A_H-A_{\mathcal{P}}=\sum_{\text{pairs}}(C_H-C_{\mathcal{P}})\)</span>. Deduce <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(23.2.2)</a> even for infinite pressures.</p>
+</div>
+<p>Problems <a href="#pr:terminate" data-reference-type="ref" data-reference="pr:terminate">23.4.5</a> and <a href="#pr:total" data-reference-type="ref" data-reference="pr:total">23.4.6</a> give the following <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §§9.2.2–9.3.1]</span>.</p>
+<div id="thm:phase" class="theorem" data-tex-kind="theorem" data-tex-number="23.4.3"><a class="stable-tag" href="tag/E2SG.html" title="Stable tag: cite as Tag E2SG">Tag E2SG</a>
+<p><strong>Theorem 23.4.3</strong> (Elimination of phases). <em>Let <span class="math inline">\(T\)</span> be obtained from an unmarked integral Bose system by multiplying the weight by finitely many phases <span class="math inline">\(e_p(\mathsf{S}^b x\eta)\)</span>. For each phase suppose that in the original system <span class="math inline">\(x\)</span> has a tag-<span class="math inline">\(b\)</span> certificate with profile <span class="math inline">\(L_x\)</span> that <span class="math inline">\(\eta\)</span> tests at <span class="math inline">\(b\)</span>. Then <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(23.2.2)</a> holds for <span class="math inline">\(t\ge t_0\)</span> with <span class="math inline">\(C,t_0\)</span> independent of <span class="math inline">\(\mathcal{P}\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261217T010000--one-comparison-pair__workbook.html">Chapter ERH 12</a>; Chapter ERH 22: <a href="20261217T110000--lowering-intercepts-at-one-prime__workbook.html#lem:phase">Lemma 22.4.2</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. The private lemma <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Tag/Proof.lean#L87"><code>LocalData.Valid.of_tag</code></a> in <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span> assumes the mask and paired laws and inducts on the formal tag derivation for <span class="math inline">\(0\le n\le p\)</span>, using <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Tag/Maximum.lean#L48"><code>Valid.sup</code></a> for binary maxima and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Tag/Valid.lean#L158"><code>Valid.frob</code></a> for Frobenius. Products use constant profiles and the unmarked comparison has error <span class="math inline">\(o(1)\)</span>. The general rules and rate here come from <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §§9.2–9.3]</span>. The formal test requires <span class="math inline">\(\eta(\omega,0)=0\)</span> at every label for substitution in the rows. The field in <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Tag/Data.lean#L30"><code>LocalData</code></a> contains a chosen <span class="math inline">\(s_*\)</span> with <span class="math inline">\(s_*^{p^2}=p^{-(p-1)}\)</span>. For an extension of <span class="math inline">\(v_p\)</span>, <span class="math inline">\(p^2v_p(s_*)=-(p-1)\)</span>, so <span class="math inline">\(a\mathsf{S}^j\)</span> at <span class="math inline">\(\mathsf{S}=s_*\)</span> has valuation <span class="math inline">\(v_p(a)-jd_p\)</span>, explaining <a href="#eq:slope" data-reference-type="eqref" data-reference="eq:slope">(23.1.2)</a>.</p>
+</div>
+<h1 id="sec:back">§23.5. Looking back <a class="stable-tag" href="tag/E2SH.html" title="Stable tag: cite as Tag E2SH">Tag E2SH</a></h1>
+<p>Recall the test (Definition <a href="#def:test" data-reference-type="ref" data-reference="def:test">23.2.1</a>) and the comparison (Theorem <a href="#thm:phase" data-reference-type="ref" data-reference="thm:phase">23.4.3</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-phase-frob" class="problem" data-tex-kind="problem" data-tex-number="23.5.1" data-progress-ids="[&quot;E2SJ&quot;,&quot;20261217T120000--eliminating-an-exponential-factor__workbook.tex#pr:back-phase-frob&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E2SJ.html" title="Stable tag: cite as Tag E2SJ">Tag E2SJ</a>
+<p><strong>Problem 23.5.1</strong>. <em>Reconstruct.</em> Suppose <span class="math inline">\(x^p-z\in pR_v[Y]\)</span>, <span class="math inline">\(z\)</span> has an actual read on <span class="math inline">\(M_*\)</span> and <span class="math inline">\(\eta\)</span> tests <span class="math inline">\(M_*(pP)/p\)</span> at tag one. Which factor of exponent <span class="math inline">\(p\)</span> can be inserted without changing either pressure? Prove <a href="#eq:slope" data-reference-type="eqref" data-reference="eq:slope">(23.1.2)</a> for its product with <span class="math inline">\(e_p(\mathsf{S}x\eta)\)</span>. Use Problem <a href="#pr:actual" data-reference-type="ref" data-reference="pr:actual">23.3.4</a> for insertion and Lemma <a href="#lem:dwork" data-reference-type="ref" data-reference="lem:dwork">23.4.1</a> for the bound.</p>
+</div>
+<div id="pr:back-phase-max" class="problem" data-tex-kind="problem" data-tex-number="23.5.2" data-progress-ids="[&quot;E2SK&quot;,&quot;20261217T120000--eliminating-an-exponential-factor__workbook.tex#pr:back-phase-max&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E2SK.html" title="Stable tag: cite as Tag E2SK">Tag E2SK</a>
+<p><strong>Problem 23.5.2</strong>. <em>Why this way?</em> Why split the testing signal at a maximum? Give two affine profiles whose maximum passes a test that neither passes separately. How can both shares pass their respective tests at a cost of just the dummy pressure?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secinsert">§<a href="#sec:insert" data-reference-type="ref" data-reference="sec:insert">23.3</a></h2>
+<dl>
+<dt><a href="#pr:match" data-reference-type="ref" data-reference="pr:match">23.3.1</a></dt>
+<dd>
+<p>Use the largest slope norm. In Lemma <a href="#lem:match" data-reference-type="ref" data-reference="lem:match">23.3.1</a>, Problem <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:match" data-reference-type="ref" data-reference="b1-pr:match">26.4.1</a>(ii) maximizes over the convex hulls of the two lists of pairs. Those pairs satisfy the pointwise inequalities. Conversely any match in the display gives <span class="math inline">\(c+c&#39;\le L(A)+G_*(-A)\)</span> for every <span class="math inline">\(A\)</span>.</p>
+</dd>
+<dt><a href="#pr:contract" data-reference-type="ref" data-reference="pr:contract">23.3.2</a></dt>
+<dd>
+<p>The Cauchy product in the common marker.</p>
+</dd>
+<dt><a href="#pr:actual" data-reference-type="ref" data-reference="pr:actual">23.3.4</a></dt>
+<dd>
+<p>Pass the test to <span class="math inline">\(\max_i\min_j G_{ij}\)</span> for the tap profiles <span class="math inline">\(G_{ij}\)</span> of the actual read.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secinduction">§<a href="#sec:induction" data-reference-type="ref" data-reference="sec:induction">23.4</a></h2>
+<dl>
+<dt><a href="#pr:power" data-reference-type="ref" data-reference="pr:power">23.4.2</a></dt>
+<dd>
+<p>Multiply taps at the same point.</p>
+</dd>
+<dt><a href="#pr:one" data-reference-type="ref" data-reference="pr:one">23.4.4</a></dt>
+<dd>
+<p>Fix one of three vectors in <span class="math inline">\(\mathbb{R}^2\)</span> with sum zero.</p>
+</dd>
+<dt><a href="#pr:terminate" data-reference-type="ref" data-reference="pr:terminate">23.4.5</a></dt>
+<dd>
+<p>Induct on the height of the derivation, allowing several shares to reuse a subderivation.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">23.5</a></h2>
+<dl>
+<dt><a href="#pr:back-phase-frob" data-reference-type="ref" data-reference="pr:back-phase-frob">23.5.1</a></dt>
+<dd>
+<p>Raise to a power, rescale, then insert the correction.</p>
+</dd>
+<dt><a href="#pr:back-phase-max" data-reference-type="ref" data-reference="pr:back-phase-max">23.5.2</a></dt>
+<dd>
+<p>Take opposite slopes, compare infima, cancel the dummy pressure.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

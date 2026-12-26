@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kI59+HcIwZGwHRiwgfO4O5wb6rtqRGaZWmqxASOucuA=' 'sha256-smC5CNP3F06GCHjT140PAyXxygclUZx/Iz+YKUeexQk='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>ZH 23. A product with cancellation</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/suquark/understanding-rh/blob/72c2dc6/#1\\#L#2}{#3}",3],"Z":"\\mathbb{Z}","N":"\\mathbb{N}","Gc":"\\mathcal{G}","Rc":"\\mathcal{R}","Pc":"\\mathcal{P}","Ms":"\\mathcal{M}","wt":"\\operatorname{wt}","yb":"\\mathbf{y}","tb":"\\mathbf{t}","nub":"\\boldsymbol{\\nu}","ex":"\\mathsf{e}","cv":"\\mathsf{v}","cd":"\\mathsf{d}","jext":"j_{\\mathrm{ext}}","tot":"\\operatorname{tot}","vol":"\\operatorname{vol}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20270121T120000--a-product-with-cancellation__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="ZH 23">
+<meta name="tex-site:chapter" content="ZH 23">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20270121T120000--a-product-with-cancellation__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-26 07:02:32
+      <a href="20270121T120000--a-product-with-cancellation__workbook.tex" class="my-link">tex</a>
+      <a href="20270121T120000--a-product-with-cancellation__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20270121T120000--a-product-with-cancellation__workbook.tex" class="my-link">history</a>
+
+      <a href="erh.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">ZH 23. A product with cancellation <a class="stable-tag" href="tag/EACS.html" title="Stable tag: cite as Tag EACS">Tag EACS</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:example" id="toc-sec:example">§23.1. An example</a></li>
+<li><a href="#sec:tests" id="toc-sec:tests">§23.2. The tests of a round</a></li>
+<li><a href="#sec:discard" id="toc-sec:discard">§23.3. The discarded sum</a></li>
+<li><a href="#sec:volume" id="toc-sec:volume">§23.4. Volume</a></li>
+<li><a href="#sec:proof" id="toc-sec:proof">§23.5. Proof of the Compression lemma</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§23.6. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secexample" id="toc-secexample">§23.1</a></li>
+<li><a href="#sectests" id="toc-sectests">§23.2</a></li>
+<li><a href="#secdiscard" id="toc-secdiscard">§23.3</a></li>
+<li><a href="#secvolume" id="toc-secvolume">§23.4</a></li>
+<li><a href="#secproof" id="toc-secproof">§23.5</a></li>
+<li><a href="#secback" id="toc-secback">§23.6</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Chapters <a href="20270121T100000--records-and-balanced-assemblies__workbook.html#chap" data-reference-type="ref" data-reference="zo10-chap">ZH 21</a> and <a href="20270121T110000--one-round-of-replacement__workbook.html#chap" data-reference-type="ref" data-reference="zo11-chap">ZH 22</a>; the statements of the Replacement lemma (Lemma <a href="20270121T060000--exact-entries-from-two-digit-tables__workbook.html#lem:replacement" data-reference-type="ref" data-reference="zo6-lem:replacement">17.4.1</a>) and of the Partition lemma (Lemma <a href="20270121T090000--a-partition-with-few-cut-ports__workbook.html#lem:partition" data-reference-type="ref" data-reference="zo9-lem:partition">20.5.1</a>); the relation <span class="math inline">\(\simeq_{\epsilon}\)</span> of Section <a href="20270121T010000--theorem-o-no-short-signed-approximation-of-the-diagonal__workbook.html#sec:error" data-reference-type="ref" data-reference="zo1-sec:error">13.5</a>: for real numbers <span class="math inline">\(y,y&#39;\)</span> and <span class="math inline">\(\epsilon\ge0\)</span>, <span class="math inline">\(y\simeq_{\epsilon}y&#39;\)</span> means <span class="math inline">\(y-y&#39;\in2\mathbb{Z}+[-\epsilon,\epsilon]\)</span>. We keep the notation of Chapters <a href="20270121T100000--records-and-balanced-assemblies__workbook.html#chap" data-reference-type="ref" data-reference="zo10-chap">ZH 21</a> and <a href="20270121T110000--one-round-of-replacement__workbook.html#chap" data-reference-type="ref" data-reference="zo11-chap">ZH 22</a>, except that <span class="math inline">\(P\)</span> always denotes a part. The integers <span class="math inline">\(a\ge2\)</span> and <span class="math inline">\(b\ge1\)</span> are <em>fixed</em>, every positive multiple of <span class="math inline">\(b\)</span> passes for <span class="math inline">\((D_{\square},R_{\square})\)</span>, and <span class="math display">\[\begin{gather*}
+  K=\mathsf{K}(12a),\qquad Q_0=4a(K+1),\qquad B=48aKQ_0^K,\\
+  C=12000K(K+1),\qquad J=16B(C+2)
+\end{gather*}\]</span> are the integers of <a href="20270121T100000--records-and-balanced-assemblies__workbook.html#eq:shrinkparams" data-reference-type="eqref" data-reference="zo10-eq:shrinkparams">(21.4.1)</a>. We assume <span class="math inline">\(w\ggg1\)</span>, that is, <span class="math inline">\(w\)</span> is at least a threshold that depends only on <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span>, and we write <span class="math display">\[W:=2w,\qquad F:=4(C+2)W,\qquad u:=CW.\]</span> We fix an input to a round at width <span class="math inline">\(w\)</span>, with volume bound <span class="math inline">\(V\)</span>, profile length <span class="math inline">\(\varpi\)</span> and group size <span class="math inline">\(n_0\)</span> (Definition <a href="20270121T100000--records-and-balanced-assemblies__workbook.html#def:invariants" data-reference-type="ref" data-reference="zo10-def:invariants">21.5.1</a>), such that <span class="math inline">\(c_{\star}\bigl(\varpi+(\log_2(n_0+2))^2\bigr)\le w\)</span> for the integer <span class="math inline">\(c_{\star}\)</span> of Problem <a href="20270121T110000--one-round-of-replacement__workbook.html#pr:small-description" data-reference-type="ref" data-reference="zo11-pr:small-description">22.1.4</a>.</p>
+<p>This chapter completes the proof of the Compression lemma (Lemma <a href="20270121T100000--records-and-balanced-assemblies__workbook.html#lem:compression" data-reference-type="ref" data-reference="zo10-lem:compression">21.6.1</a>), which is <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>, §15.3, Lemma 84]</span>. Chapter <a href="20270121T110000--one-round-of-replacement__workbook.html#chap" data-reference-type="ref" data-reference="zo11-chap">ZH 22</a> wrote the table of each part that has no protected vertex and no vertex of positive waiting time as a sum of terms <span class="math inline">\(2^eU\)</span>, one for each piece of the part, with <span class="math inline">\(e\)</span> an integer and <span class="math inline">\(U\)</span> the table of a disk network. A piece is wide if <span class="math inline">\(e\le-JW/2\)</span> or <span class="math inline">\(e\ge JW\)</span>, and each vertex of a wide piece has the volume <span class="math inline">\(Q_0^K\)</span>. The product of these sums over the parts is a sum of terms, one for each choice of a piece of every part. In how many parts can one term have a wide piece? If in at most <span class="math inline">\(V/B\)</span>, then the volume after the round is at most <span class="math inline">\(V/a\)</span> (Proposition <a href="#prop:volume" data-reference-type="ref" data-reference="prop:volume">23.4.1</a>).</p>
+<p>Write <span class="math inline">\(e_P\)</span> for the exponent <span class="math inline">\(e\)</span> of the piece of the part <span class="math inline">\(P\)</span> in a term, and <span class="math inline">\(j\le0\)</span> for the exponent of the term of the input from which it comes. The round keeps the term only if <span class="math inline">\(\sum_P\max(-e_P,0)-j\le FV\)</span> and <span class="math inline">\(j+\sum_Pe_P\le0\)</span> (Definition <a href="#def:tests" data-reference-type="ref" data-reference="def:tests">23.2.1</a>). These two tests give <span class="math inline">\(\sum_P\lvert e_P\rvert\le2FV\)</span>, which bounds the number of wide pieces. In a term that fails the first test the powers <span class="math inline">\(2^{e_P}\)</span> with <span class="math inline">\(e_P&lt;0\)</span> have a small product, but the factors <span class="math inline">\(2^{e_P}U\)</span> with <span class="math inline">\(e_P&gt;0\)</span> are large and of both signs. The removed terms are therefore added over all choices of the pieces with <span class="math inline">\(e_P\ge0\)</span>, for given negative exponents, before absolute values are taken (Proposition <a href="#prop:discard" data-reference-type="ref" data-reference="prop:discard">23.3.1</a>). The argument is <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>, §15.3, Example 83 and the proof of Lemma 84]</span>.</p>
+<h1 id="sec:example">§23.1. An example <a class="stable-tag" href="tag/EACT.html" title="Stable tag: cite as Tag EACT">Tag EACT</a></h1>
+<p>When the expansions of several parts are multiplied, which of the products are added before absolute values are taken? This section works the example of <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>, §15.3, Example 83]</span>.</p>
+<div id="eg:clipping" class="example" data-tex-kind="example" data-tex-number="23.1.1">
+<p><strong>Example 23.1.1</strong>. An instance of the division of Lemma <a href="20270121T060000--exact-entries-from-two-digit-tables__workbook.html#lem:division" data-reference-type="ref" data-reference="zo6-lem:division">17.2.1</a>, at one entry, is <span class="math inline">\(8\cdot5=23\cdot(-1)+64\cdot1+(-1)\)</span>. Since <span class="math inline">\(23=16+4+2+1\)</span>, division by <span class="math inline">\(8\)</span> writes the entry <span class="math inline">\(5\)</span> as a sum of six terms <span class="math inline">\(2^eU\)</span> with integers <span class="math inline">\(e\)</span> and <span class="math inline">\(U\)</span>: <span class="math display">\[5=2^{1}(-1)+2^{-1}(-1)+2^{-2}(-1)+2^{-3}(-1)+2^{3}\cdot1+2^{-3}(-1).\]</span> Group the terms by <span class="math inline">\(t:=\max(-e,0)\)</span>, so that <span class="math inline">\(2^t\)</span> is the denominator of <span class="math inline">\(2^e\)</span>: <span class="math display">\[\begin{array}{c|cccc}
+      t&amp;0&amp;1&amp;2&amp;3\\\hline
+      \text{terms}&amp;-2,\ 8&amp;-\tfrac12&amp;-\tfrac14&amp;-\tfrac18,\ -\tfrac18\\[2pt]
+      \text{sum}&amp;6&amp;-\tfrac12&amp;-\tfrac14&amp;-\tfrac28
+    \end{array}\]</span> Now multiply the group <span class="math inline">\(t=0\)</span>, which is <span class="math inline">\(8-2\)</span>, by the sum <span class="math inline">\(8-2-\tfrac12\)</span> of the groups <span class="math inline">\(t=0\)</span> and <span class="math inline">\(t=1\)</span>, and by <span class="math inline">\(2^{-2}\)</span>. The result <span class="math inline">\(\tfrac14\cdot6\cdot\tfrac{11}2=\tfrac{33}4\)</span> is the sum of six products, each with its total exponent <span class="math inline">\(j&#39;\)</span>, the sum of <span class="math inline">\(-2\)</span> and of the exponents of its two factors: <span class="math display">\[\begin{array}{c|ccc}
+      &amp;8&amp;-2&amp;-\tfrac12\\\hline
+      8&amp;16\ (j&#39;=4)&amp;-4\ (j&#39;=2)&amp;-1\ (j&#39;=0)\\[2pt]
+      -2&amp;-4\ (j&#39;=2)&amp;1\ (j&#39;=0)&amp;\tfrac14\ (j&#39;=-2)
+    \end{array}\]</span> The three products with <span class="math inline">\(j&#39;&gt;0\)</span> are the even integers <span class="math inline">\(16,-4,-4\)</span>. Removing them changes the sum by <span class="math inline">\(8\)</span> and leaves <span class="math inline">\(\tfrac14\)</span>.</p>
+</div>
+<div id="pr:example" class="problem" data-tex-kind="problem" data-tex-number="23.1.1" data-progress-ids="[&quot;EACU&quot;,&quot;20270121T120000--a-product-with-cancellation__workbook.tex#pr:example&quot;]"><a class="stable-tag" href="tag/EACU.html" title="Stable tag: cite as Tag EACU">Tag EACU</a>
+<p><strong>Problem 23.1.1</strong>. In Example <a href="#eg:clipping" data-reference-type="ref" data-reference="eg:clipping">23.1.1</a> check the six terms, the four sums and the six products. Write <span class="math inline">\(X_t\)</span> for the sum of the group <span class="math inline">\(t\)</span>. Show that the bound <span class="math inline">\(\lvert X_0\rvert\le5+\sum_{t&gt;0}\lvert X_t\rvert\)</span> gives <span class="math inline">\(\lvert X_0\rvert\le6\)</span>, and that the absolute values of the two terms of the group <span class="math inline">\(t=0\)</span> have the sum <span class="math inline">\(10\)</span>. Add to the six terms the two terms <span class="math inline">\(2^{10}\cdot1\)</span> and <span class="math inline">\(2^{10}(-1)\)</span>, whose sum is <span class="math inline">\(0\)</span>. Show that the first bound is still <span class="math inline">\(6\)</span> and that the second sum becomes <span class="math inline">\(2058\)</span>.</p>
+</div>
+<h1 id="sec:tests">§23.2. The tests of a round <a class="stable-tag" href="tag/EACV.html" title="Stable tag: cite as Tag EACV">Tag EACV</a></h1>
+<p>This section writes the sum of the input and the sum over the new assemblies of Chapter <a href="20270121T110000--one-round-of-replacement__workbook.html#chap" data-reference-type="ref" data-reference="zo11-chap">ZH 22</a> as sums of terms indexed by triples, and states the three tests that the round adds.</p>
+<p>For each <span class="math inline">\(\iota\in I\)</span>, Chapter <a href="20270121T110000--one-round-of-replacement__workbook.html#chap" data-reference-type="ref" data-reference="zo11-chap">ZH 22</a> defines, from the list <span class="math inline">\(\mathcal{R}_{\iota}\)</span>, the certified graphs, their parts, the pieces of the replaced parts and the list <span class="math inline">\(\mathcal{R}&#39;_{\iota}\)</span> of new records; we take the same three columns <span class="math inline">\(\mathsf{v},\mathsf{d},\mathsf{e}&#39;\)</span> for all <span class="math inline">\(\iota\)</span>.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(O1)</span> <em>Structural proposals.</em> A <em>structural proposal</em> <span class="math inline">\(\mathcal{G}\)</span> is a family <span class="math inline">\((\Gamma_{\iota})_{\iota\in I}\)</span> in which <span class="math inline">\(\Gamma_{\iota}\)</span> is a certified graph (Definition <a href="20270121T110000--one-round-of-replacement__workbook.html#def:structural" data-reference-type="ref" data-reference="zo11-def:structural">22.1.1</a>) for the list <span class="math inline">\(\mathcal{R}_{\iota}\)</span> that displays <span class="math inline">\(\xi^{(\iota)}\)</span> and has the multiset of nonempty reports <span class="math inline">\(\mathcal{P}_{\iota}\)</span>, and such that <span class="math inline">\(\sum_{\iota}\operatorname{tot}_{\alpha}(\Gamma_{\iota})+c\le d\)</span> for every test <span class="math inline">\((\alpha,c,d)\)</span> of the input. By Lemma <a href="20270121T110000--one-round-of-replacement__workbook.html#lem:structure" data-reference-type="ref" data-reference="zo11-lem:structure">22.1.1</a> and the paragraph after it, the terms of the input are the families <span class="math inline">\((\{R_{\chi}\}_{\chi\in\Gamma_{\iota}})_{\iota}\)</span>, for the structural proposals <span class="math inline">\(\mathcal{G}\)</span> and the choices of states that are compatible on each <span class="math inline">\(\Gamma_{\iota}\)</span>. We write <span class="math inline">\(\lvert\mathcal{G}\rvert\)</span> and <span class="math inline">\(\operatorname{vol}(\mathcal{G})\)</span> for the number and for the volume of the vertices of <span class="math inline">\(\mathcal{G}\)</span>, and <span class="math display">\[j(\mathcal{G}):=j_{\mathrm{ext}}+\sum_{\iota\in I}\operatorname{tot}_{\mathsf{e}}(\Gamma_{\iota}).\]</span> The test <span class="math inline">\((\mathsf{e},j_{\mathrm{ext}},0)\)</span> of the input gives <span class="math inline">\(j(\mathcal{G})\le0\)</span>. The <em>parts</em> of <span class="math inline">\(\mathcal{G}\)</span> are the parts of the graphs <span class="math inline">\(\Gamma_{\iota}\)</span>; each has at most <span class="math inline">\(K\)</span> vertices. A <em>cut port</em> is a port on an edge between two different parts; it is an exit of its part. By <a href="20270121T110000--one-round-of-replacement__workbook.html#eq:cut" data-reference-type="eqref" data-reference="zo11-eq:cut">(22.1.1)</a>, <span class="math inline">\(12a\)</span> times the number of cut ports of <span class="math inline">\(\mathcal{G}\)</span> is at most <span class="math inline">\(\lvert\mathcal{G}\rvert\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(O2)</span> <em>Entries.</em> A choice <span class="math inline">\(\mathbf{y}\)</span> of <em>cut messages</em> for <span class="math inline">\(\mathcal{G}\)</span> assigns to each cut port a pair of integers in <span class="math inline">\([0,2^{(K+1)W})\)</span>, such that the pairs at the two ends of an edge are reverses of each other. One integer at each cut port determines such a choice (Problem <a href="20270121T020000--networks-and-two-chords-that-cross__workbook.html#pr:assignments" data-reference-type="ref" data-reference="zo2-pr:assignments">14.2.1</a>). For a part <span class="math inline">\(P\)</span> of <span class="math inline">\(\mathcal{G}\)</span> the <em>entry</em> <span class="math inline">\(\Phi_P(\mathbf{y})\in\mathbb{Z}\)</span> is the value of the table <span class="math inline">\(\Phi_P\)</span> of Chapter <a href="20270121T110000--one-round-of-replacement__workbook.html#chap" data-reference-type="ref" data-reference="zo11-chap">ZH 22</a> at the pairs of <span class="math inline">\(\mathbf{y}\)</span> at the exits of <span class="math inline">\(P\)</span>. Both members of every message pair of an old record are less than <span class="math inline">\(2^{(K+1)W}\)</span> (Problem <a href="20270121T110000--one-round-of-replacement__workbook.html#pr:renumber" data-reference-type="ref" data-reference="zo11-pr:renumber">22.1.1</a>(b)), so the sum of Problem <a href="20270121T110000--one-round-of-replacement__workbook.html#pr:exact" data-reference-type="ref" data-reference="zo11-pr:exact">22.5.1</a>(a) is a sum over the choices of cut messages. Hence the sum of the input is <span id="eq:old-sum" class="math display">\[\begin{equation}
+\label{eq:old-sum}\tag{23.2.1}
+    \Xi:=\sum_{\mathcal{G}}2^{j(\mathcal{G})}\sum_{\mathbf{y}}\ \prod_{P}\Phi_P(\mathbf{y}),
+\end{equation}\]</span> where <span class="math inline">\(\mathcal{G}\)</span> runs over the structural proposals, <span class="math inline">\(\mathbf{y}\)</span> over the choices of cut messages for <span class="math inline">\(\mathcal{G}\)</span> and <span class="math inline">\(P\)</span> over the parts of <span class="math inline">\(\mathcal{G}\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(O3)</span> <em>Pieces.</em> A replaced part <span class="math inline">\(P\)</span> has pieces <span class="math inline">\((P,\nu)\)</span>, <span class="math inline">\(1\le\nu\le m_P\)</span>, with <span class="math inline">\(m_P\le2^{2W}\)</span>; we write <span class="math inline">\(e_{P,\nu}\)</span> and <span class="math inline">\(U_{P,\nu}\)</span> for the integer <span class="math inline">\(e_{\nu}\)</span> and the table <span class="math inline">\(U_{\nu}\)</span> of <a href="20270121T110000--one-round-of-replacement__workbook.html#eq:pieces" data-reference-type="eqref" data-reference="zo11-eq:pieces">(22.2.1)</a>, so that <span class="math inline">\(-JW\le e_{P,\nu}\le2JW\)</span> and <span id="eq:pieces" class="math display">\[\begin{equation}
+\label{eq:pieces}\tag{23.2.2}
+    \Phi_P(\mathbf{y})=\sum_{\nu=1}^{m_P}2^{e_{P,\nu}}\,U_{P,\nu}(\mathbf{y})
+    \qquad\text{for every }\mathbf{y}.
+\end{equation}\]</span> For a part <span class="math inline">\(P\)</span> that stays, put <span class="math inline">\(m_P:=1\)</span>, <span class="math inline">\(e_{P,1}:=0\)</span> and <span class="math inline">\(U_{P,1}:=\Phi_P\)</span>, and call <span class="math inline">\((P,1)\)</span> its piece; it is not wide. The disk network of a piece of a replaced part has at most <span class="math inline">\(12K\)</span> vertices, each with at most <span class="math inline">\(2^{1000(K+1)W}\)</span> states, and a part has at most <span class="math inline">\(K\)</span> vertices, each with at most <span class="math inline">\(2^{(K+1)w}\)</span> states.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(O4)</span> <em>Terms.</em> A <em>choice of pieces</em> for <span class="math inline">\(\mathcal{G}\)</span> is a family <span class="math inline">\(\boldsymbol{\nu}=(\nu_P)_P\)</span> with <span class="math inline">\(1\le\nu_P\le m_P\)</span> for each part <span class="math inline">\(P\)</span> of <span class="math inline">\(\mathcal{G}\)</span>. The <em>term</em> of a triple <span class="math inline">\((\mathcal{G},\mathbf{y},\boldsymbol{\nu})\)</span> is <span id="eq:term" class="math display">\[\begin{equation}
+\label{eq:term}\tag{23.2.3}
+    \tau(\mathcal{G},\mathbf{y},\boldsymbol{\nu}):=2^{\,j(\mathcal{G})+\sum_Pe_{P,\nu_P}}\ \prod_PU_{P,\nu_P}(\mathbf{y}).
+\end{equation}\]</span> By <a href="#eq:pieces" data-reference-type="eqref" data-reference="eq:pieces">(23.2.2)</a>, <span class="math inline">\(\Xi\)</span> is the sum of the terms of all triples. Consider the families <span class="math inline">\((\mathcal{M}&#39;_{\iota})_{\iota\in I}\)</span> of balanced assemblies of the lists <span class="math inline">\(\mathcal{R}&#39;_{\iota}\)</span>, with exactly one root each, that display the bits <span class="math inline">\(\xi^{(\iota)}\)</span>, have the reports <span class="math inline">\(\mathcal{P}_{\iota}\)</span> and pass the tests of the input. By Proposition <a href="20270121T110000--one-round-of-replacement__workbook.html#prop:pieces" data-reference-type="ref" data-reference="zo11-prop:pieces">22.4.1</a> and <a href="20270121T110000--one-round-of-replacement__workbook.html#eq:totals" data-reference-type="eqref" data-reference="zo11-eq:totals">(22.6.2)</a>, the restorations of the <span class="math inline">\(\mathcal{M}&#39;_{\iota}\)</span> form a structural proposal <span class="math inline">\(\mathcal{G}\)</span>, and their pieces a choice of pieces <span class="math inline">\(\boldsymbol{\nu}\)</span> for <span class="math inline">\(\mathcal{G}\)</span>. The sum of <span class="math inline">\(\prod_{\iota}\operatorname{wt}(\mathcal{M}&#39;_{\iota})\)</span> over the families with a given pair <span class="math inline">\((\mathcal{G},\boldsymbol{\nu})\)</span> is <span class="math inline">\(\sum_{\mathbf{y}}\prod_PU_{P,\nu_P}(\mathbf{y})\)</span> (Problem <a href="20270121T110000--one-round-of-replacement__workbook.html#pr:exact" data-reference-type="ref" data-reference="zo11-pr:exact">22.5.1</a>(b)).</p></li>
+</ol>
+<div id="def:tests" class="definition" data-tex-kind="definition" data-tex-number="23.2.1"><a class="stable-tag" href="tag/EACW.html" title="Stable tag: cite as Tag EACW">Tag EACW</a>
+<p><strong>Definition 23.2.1</strong>. Let <span class="math inline">\(\mathcal{G}\)</span> be a structural proposal and <span class="math inline">\(\boldsymbol{\nu}\)</span> a choice of pieces for <span class="math inline">\(\mathcal{G}\)</span>. For a part <span class="math inline">\(P\)</span> of <span class="math inline">\(\mathcal{G}\)</span> write <span class="math display">\[t_P:=\max(-e_{P,\nu_P},0),\qquad
+    j&#39;(\mathcal{G},\boldsymbol{\nu}):=j(\mathcal{G})+\sum_Pe_{P,\nu_P}.\]</span> The <em>tests of the round</em> are the three inequalities <span id="eq:T2"></span><span id="eq:T3"></span><span id="eq:T1" class="math display">\[\begin{align}
+    \operatorname{vol}(\mathcal{G})&amp;\le V,\tag{T1}\label{eq:T1}\\
+    \sum_Pt_P-j(\mathcal{G})&amp;\le FV,\tag{T2}\label{eq:T2}\\
+    j&#39;(\mathcal{G},\boldsymbol{\nu})&amp;\le0.\tag{T3}\label{eq:T3}
+\end{align}\]</span> We write <span class="math inline">\(\Xi&#39;\)</span> for the sum of the terms <a href="#eq:term" data-reference-type="eqref" data-reference="eq:term">(23.2.3)</a> of the triples <span class="math inline">\((\mathcal{G},\mathbf{y},\boldsymbol{\nu})\)</span> such that <span class="math inline">\((\mathcal{G},\boldsymbol{\nu})\)</span> passes the three tests.</p>
+</div>
+<p>The tests are the bound for the volume and the two inequalities of <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>, §15.3, (159)]</span>. By <a href="20270121T110000--one-round-of-replacement__workbook.html#eq:totals" data-reference-type="eqref" data-reference="zo11-eq:totals">(22.6.2)</a> they are the tests <span class="math inline">\((\mathsf{v},0,V)\)</span>, <span class="math inline">\((\mathsf{d},-j_{\mathrm{ext}},FV)\)</span> and <span class="math inline">\((\mathsf{e}&#39;,j_{\mathrm{ext}},0)\)</span> of Lemma <a href="20270121T100000--records-and-balanced-assemblies__workbook.html#lem:compression" data-reference-type="ref" data-reference="zo10-lem:compression">21.6.1</a> on the families <span class="math inline">\((\mathcal{M}&#39;_{\iota})\)</span> of (O4), and <span class="math inline">\(j&#39;(\mathcal{G},\boldsymbol{\nu})\)</span> is the exponent of such a family as a new term. Hence <span class="math inline">\(\Xi&#39;\)</span> is the sum over the new terms in part (i) of that lemma.</p>
+<p>A structural proposal at whose vertices no choice of states is compatible contributes <span class="math inline">\(0\)</span> to <span class="math inline">\(\Xi\)</span>, by (O2). Its terms <a href="#eq:term" data-reference-type="eqref" data-reference="eq:term">(23.2.3)</a> need not all be <span class="math inline">\(0\)</span>. The test <a href="#eq:T1" data-reference-type="eqref" data-reference="eq:T1">(T1)</a> removes all of them when the volume of the proposal is larger than <span class="math inline">\(V\)</span>, and so bounds the number of vertices of the structural proposals that remain; the count of Problem <a href="#pr:how-many" data-reference-type="ref" data-reference="pr:how-many">23.3.5</a> requires this bound.</p>
+<div id="pr:volume-first" class="problem" data-tex-kind="problem" data-tex-number="23.2.1" data-progress-ids="[&quot;EACX&quot;,&quot;20270121T120000--a-product-with-cancellation__workbook.tex#pr:volume-first&quot;]"><a class="stable-tag" href="tag/EACX.html" title="Stable tag: cite as Tag EACX">Tag EACX</a>
+<p><strong>Problem 23.2.1</strong>. </p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> Show that the sum of the terms <span class="math inline">\(\tau(\mathcal{G},\mathbf{y},\boldsymbol{\nu})\)</span> over the triples such that <span class="math inline">\(\mathcal{G}\)</span> fails <a href="#eq:T1" data-reference-type="eqref" data-reference="eq:T1">(T1)</a> is <span class="math inline">\(0\)</span>, so that <span class="math inline">\(\Xi\)</span> is the sum of the terms of the triples such that <span class="math inline">\(\mathcal{G}\)</span> passes <a href="#eq:T1" data-reference-type="eqref" data-reference="eq:T1">(T1)</a>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> Show that a structural proposal that passes <a href="#eq:T1" data-reference-type="eqref" data-reference="eq:T1">(T1)</a> has at most <span class="math inline">\(V\)</span> vertices, at most <span class="math inline">\(V\)</span> parts and at most <span class="math inline">\(4V\)</span> cut ports.</p></li>
+</ol>
+</div>
+<h1 id="sec:discard">§23.3. The discarded sum <a class="stable-tag" href="tag/EACY.html" title="Stable tag: cite as Tag EACY">Tag EACY</a></h1>
+<p>By how much does <span class="math inline">\(\Xi\)</span> change when the terms that fail <a href="#eq:T2" data-reference-type="eqref" data-reference="eq:T2">(T2)</a> are removed? This section shows that the change is at most <span class="math inline">\(2^{-2V}\)</span> in absolute value, and that removing afterwards the terms that fail <a href="#eq:T3" data-reference-type="eqref" data-reference="eq:T3">(T3)</a> changes the sum by an even integer (Proposition <a href="#prop:discard" data-reference-type="ref" data-reference="prop:discard">23.3.1</a>).</p>
+<div id="def:grouped" class="definition" data-tex-kind="definition" data-tex-number="23.3.1"><a class="stable-tag" href="tag/EACZ.html" title="Stable tag: cite as Tag EACZ">Tag EACZ</a>
+<p><strong>Definition 23.3.1</strong>. Let <span class="math inline">\(\mathcal{G}\)</span> be a structural proposal that passes <a href="#eq:T1" data-reference-type="eqref" data-reference="eq:T1">(T1)</a> and let <span class="math inline">\(\mathbf{y}\)</span> be a choice of cut messages for <span class="math inline">\(\mathcal{G}\)</span>. For a part <span class="math inline">\(P\)</span> of <span class="math inline">\(\mathcal{G}\)</span> and an integer <span class="math inline">\(t\ge0\)</span> put <span class="math display">\[X_{P,t}(\mathbf{y}):=2^{-t}\sum_{\nu\,:\ e_{P,\nu}=-t}U_{P,\nu}(\mathbf{y})
+    \quad(t&gt;0),\qquad
+    X_{P,0}(\mathbf{y}):=\Phi_P(\mathbf{y})-\sum_{t&gt;0}X_{P,t}(\mathbf{y}).\]</span> A <em>choice of denominators</em> for <span class="math inline">\(\mathcal{G}\)</span> is a family <span class="math inline">\(\mathbf{t}=(t_P)_P\)</span> in which, for each part <span class="math inline">\(P\)</span>, the integer <span class="math inline">\(t_P\)</span> is <span class="math inline">\(0\)</span> or is <span class="math inline">\(-e_{P,\nu}\)</span> for a piece <span class="math inline">\((P,\nu)\)</span> with <span class="math inline">\(e_{P,\nu}&lt;0\)</span>. The <em>grouped sum</em> is <span class="math display">\[\Theta_{\mathbf{t}}(\mathcal{G},\mathbf{y}):=\sum_{\boldsymbol{\nu}}\tau(\mathcal{G},\mathbf{y},\boldsymbol{\nu}),\]</span> the sum over the choices of pieces <span class="math inline">\(\boldsymbol{\nu}\)</span> with <span class="math inline">\(\max(-e_{P,\nu_P},0)=t_P\)</span> for every part <span class="math inline">\(P\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:factor">Problem 23.3.3</a>, <a href="#pr:group-bound">Problem 23.3.4</a>, <a href="#pr:how-many">Problem 23.3.5</a>, <a href="#pr:discard">Problem 23.3.6</a></div><!-- used-in:end -->
+</div>
+<p>By <a href="#eq:pieces" data-reference-type="eqref" data-reference="eq:pieces">(23.2.2)</a>, <span class="math inline">\(X_{P,0}(\mathbf{y})\)</span> is the sum of <span class="math inline">\(2^{e_{P,\nu}}U_{P,\nu}(\mathbf{y})\)</span> over the pieces with <span class="math inline">\(e_{P,\nu}\ge0\)</span>, whose coefficients can be as large as <span class="math inline">\(2^{2JW}\)</span>. Problem <a href="#pr:complement" data-reference-type="ref" data-reference="pr:complement">23.3.2</a> bounds it without a bound for any of its terms, as in Problem <a href="#pr:example" data-reference-type="ref" data-reference="pr:example">23.1.1</a>.</p>
+<div id="pr:low-sum" class="problem" data-tex-kind="problem" data-tex-number="23.3.1" data-progress-ids="[&quot;EAD2&quot;,&quot;20270121T120000--a-product-with-cancellation__workbook.tex#pr:low-sum&quot;]"><a class="stable-tag" href="tag/EAD2.html" title="Stable tag: cite as Tag EAD2">Tag EAD2</a>
+<p><strong>Problem 23.3.1</strong>. Let <span class="math inline">\(P\)</span> be a part of <span class="math inline">\(\mathcal{G}\)</span> and <span class="math inline">\(\mathbf{y}\)</span> a choice of cut messages.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> Show that <span class="math inline">\(\lvert\Phi_P(\mathbf{y})\rvert\le2^u\)</span> and <span class="math inline">\(\lvert U_{P,\nu}(\mathbf{y})\rvert\le2^u\)</span> for every piece <span class="math inline">\((P,\nu)\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> Deduce that <span class="math inline">\(\lvert X_{P,t}(\mathbf{y})\rvert\le2^{2u-t}\)</span> for <span class="math inline">\(t&gt;0\)</span>.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270121T190000--the-constants-and-the-proof-of-theorem-o__workbook.html">Chapter ZH 30</a></div><!-- used-in:end -->
+</div>
+<div id="pr:complement" class="problem" data-tex-kind="problem" data-tex-number="23.3.2" data-progress-ids="[&quot;EAD3&quot;,&quot;20270121T120000--a-product-with-cancellation__workbook.tex#pr:complement&quot;]"><a class="stable-tag" href="tag/EAD3.html" title="Stable tag: cite as Tag EAD3">Tag EAD3</a>
+<p><strong>Problem 23.3.2</strong>. Let <span class="math inline">\(P\)</span> be a part of <span class="math inline">\(\mathcal{G}\)</span> and <span class="math inline">\(\mathbf{y}\)</span> a choice of cut messages. Show that <span class="math display">\[\lvert X_{P,0}(\mathbf{y})\rvert\le2^u+2^{2u}\le2^{2u+1},\]</span> whatever the exponents <span class="math inline">\(e_{P,\nu}\ge0\)</span> are.</p>
+</div>
+<div id="pr:factor" class="problem" data-tex-kind="problem" data-tex-number="23.3.3" data-progress-ids="[&quot;EAD4&quot;,&quot;20270121T120000--a-product-with-cancellation__workbook.tex#pr:factor&quot;]"><a class="stable-tag" href="tag/EAD4.html" title="Stable tag: cite as Tag EAD4">Tag EAD4</a>
+<p><strong>Problem 23.3.3</strong>. Let <span class="math inline">\(\mathcal{G},\mathbf{y},\mathbf{t}\)</span> be as in Definition <a href="#def:grouped" data-reference-type="ref" data-reference="def:grouped">23.3.1</a>. Show that <span class="math display">\[\Theta_{\mathbf{t}}(\mathcal{G},\mathbf{y})=2^{j(\mathcal{G})}\prod_PX_{P,t_P}(\mathbf{y}),\]</span> the product over the parts of <span class="math inline">\(\mathcal{G}\)</span>, and that whether <span class="math inline">\((\mathcal{G},\boldsymbol{\nu})\)</span> passes <a href="#eq:T2" data-reference-type="eqref" data-reference="eq:T2">(T2)</a> depends only on <span class="math inline">\(\mathcal{G}\)</span> and on the family <span class="math inline">\(\bigl(\max(-e_{P,\nu_P},0)\bigr)_P\)</span>.</p>
+</div>
+<div id="pr:group-bound" class="problem" data-tex-kind="problem" data-tex-number="23.3.4" data-progress-ids="[&quot;EAD5&quot;,&quot;20270121T120000--a-product-with-cancellation__workbook.tex#pr:group-bound&quot;]"><a class="stable-tag" href="tag/EAD5.html" title="Stable tag: cite as Tag EAD5">Tag EAD5</a>
+<p><strong>Problem 23.3.4</strong>. Let <span class="math inline">\(\mathcal{G},\mathbf{y},\mathbf{t}\)</span> be as in Definition <a href="#def:grouped" data-reference-type="ref" data-reference="def:grouped">23.3.1</a>. Show that <span class="math display">\[\lvert\Theta_{\mathbf{t}}(\mathcal{G},\mathbf{y})\rvert
+    \le2^{\,(2u+1)V+j(\mathcal{G})-\sum_Pt_P},\]</span> and that <span class="math inline">\(\lvert\Theta_{\mathbf{t}}(\mathcal{G},\mathbf{y})\rvert&lt;2^{-2uV}\)</span> if <span class="math inline">\(\sum_Pt_P-j(\mathcal{G})&gt;FV\)</span>.</p>
+</div>
+<div id="pr:how-many" class="problem" data-tex-kind="problem" data-tex-number="23.3.5" data-progress-ids="[&quot;EAD6&quot;,&quot;20270121T120000--a-product-with-cancellation__workbook.tex#pr:how-many&quot;]"><a class="stable-tag" href="tag/EAD6.html" title="Stable tag: cite as Tag EAD6">Tag EAD6</a>
+<p><strong>Problem 23.3.5</strong>. Show that there are at most <span class="math inline">\(2^{WV}\)</span> structural proposals that pass <a href="#eq:T1" data-reference-type="eqref" data-reference="eq:T1">(T1)</a>, at most <span class="math inline">\(2^{4(K+1)WV}\)</span> choices of cut messages for each of them, and at most <span class="math inline">\(2^{uV}\)</span> choices of denominators. Deduce that the number of triples <span class="math inline">\((\mathcal{G},\mathbf{y},\mathbf{t})\)</span> as in Definition <a href="#def:grouped" data-reference-type="ref" data-reference="def:grouped">23.3.1</a> is at most <span class="math inline">\(2^{3uV/2}\)</span>.</p>
+</div>
+<div id="pr:discard" class="problem" data-tex-kind="problem" data-tex-number="23.3.6" data-progress-ids="[&quot;EAD7&quot;,&quot;20270121T120000--a-product-with-cancellation__workbook.tex#pr:discard&quot;]"><a class="stable-tag" href="tag/EAD7.html" title="Stable tag: cite as Tag EAD7">Tag EAD7</a>
+<p><strong>Problem 23.3.6</strong>. Show that the sum of <span class="math inline">\(\lvert\Theta_{\mathbf{t}}(\mathcal{G},\mathbf{y})\rvert\)</span> over the triples <span class="math inline">\((\mathcal{G},\mathbf{y},\mathbf{t})\)</span> as in Definition <a href="#def:grouped" data-reference-type="ref" data-reference="def:grouped">23.3.1</a> with <span class="math inline">\(\sum_Pt_P-j(\mathcal{G})&gt;FV\)</span> is at most <span class="math inline">\(2^{-uV/2}\le2^{-2V}\)</span>.</p>
+</div>
+<p>The test <a href="#eq:T3" data-reference-type="eqref" data-reference="eq:T3">(T3)</a> is applied last, to the individual terms of the grouped sums that remain. Applied first, it would remove terms from a grouped sum, which would then no longer be the product of Problem <a href="#pr:factor" data-reference-type="ref" data-reference="pr:factor">23.3.3</a> that Problem <a href="#pr:group-bound" data-reference-type="ref" data-reference="pr:group-bound">23.3.4</a> bounds (Problem <a href="#pr:order" data-reference-type="ref" data-reference="pr:order">23.3.7</a>(b)).</p>
+<div id="pr:order" class="problem" data-tex-kind="problem" data-tex-number="23.3.7" data-progress-ids="[&quot;EAD8&quot;,&quot;20270121T120000--a-product-with-cancellation__workbook.tex#pr:order&quot;]"><a class="stable-tag" href="tag/EAD8.html" title="Stable tag: cite as Tag EAD8">Tag EAD8</a>
+<p><strong>Problem 23.3.7</strong>. </p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> Show that the term of a triple that fails <a href="#eq:T3" data-reference-type="eqref" data-reference="eq:T3">(T3)</a> is an even integer.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> Two parts <span class="math inline">\(P_1,P_2\)</span> each have two pieces, with <span class="math inline">\((e,U)=(5,1)\)</span> and <span class="math inline">\((e,U)=(-5,-1024)\)</span>, and <span class="math inline">\(j(\mathcal{G})=0\)</span>. Show that <span class="math inline">\(\Phi_{P_1}=\Phi_{P_2}=0\)</span>, that the four terms are <span class="math inline">\(1024,-1024,-1024,1024\)</span>, and that the choices of pieces with <span class="math inline">\(e_{P_1,\nu_1}+e_{P_2,\nu_2}\le0\)</span> have the sum of terms <span class="math inline">\(-1024\)</span>. Is the set of these choices the set of all pairs of a piece from a set <span class="math inline">\(I_1\)</span> and a piece from a set <span class="math inline">\(I_2\)</span>?</p></li>
+</ol>
+</div>
+<p>Problems <a href="#pr:volume-first" data-reference-type="ref" data-reference="pr:volume-first">23.2.1</a>(a), <a href="#pr:factor" data-reference-type="ref" data-reference="pr:factor">23.3.3</a>, <a href="#pr:discard" data-reference-type="ref" data-reference="pr:discard">23.3.6</a> and <a href="#pr:order" data-reference-type="ref" data-reference="pr:order">23.3.7</a>(a) give the following.</p>
+<div id="prop:discard" class="proposition" data-tex-kind="proposition" data-tex-number="23.3.1"><a class="stable-tag" href="tag/EAD9.html" title="Stable tag: cite as Tag EAD9">Tag EAD9</a>
+<p><strong>Proposition 23.3.1</strong>. <em>The sums <span class="math inline">\(\Xi\)</span> and <span class="math inline">\(\Xi&#39;\)</span> satisfy <span class="math display">\[\Xi-\Xi&#39;\in2\mathbb{Z}+[-2^{-2V},2^{-2V}],
+    \qquad\text{that is,}\qquad\Xi\simeq_{2^{-2V}}\Xi&#39;.\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-absolute-values">Problem 23.6.2</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:volume">§23.4. Volume <a class="stable-tag" href="tag/EADA.html" title="Stable tag: cite as Tag EADA">Tag EADA</a></h1>
+<p>How large is the volume of the new assemblies of a pair <span class="math inline">\((\mathcal{G},\boldsymbol{\nu})\)</span> that passes the three tests? This section shows that it is at most <span class="math inline">\(V/a\)</span> (Proposition <a href="#prop:volume" data-reference-type="ref" data-reference="prop:volume">23.4.1</a>). The vertices are of four kinds, and those of each kind have new volume at most <span class="math inline">\(V/(4a)\)</span> (Problems <a href="#pr:replaced" data-reference-type="ref" data-reference="pr:replaced">23.4.3</a> and <a href="#pr:stayed" data-reference-type="ref" data-reference="pr:stayed">23.4.4</a>); the constants <span class="math inline">\(Q_0\)</span>, <span class="math inline">\(B\)</span> and <span class="math inline">\(J\)</span> were chosen for this (Problem <a href="20270121T100000--records-and-balanced-assemblies__workbook.html#pr:shrinkparams" data-reference-type="ref" data-reference="zo10-pr:shrinkparams">21.4.1</a>).</p>
+<p>In the new records the vertices of a wide piece have the waiting time <span class="math inline">\(K\)</span>, the vertices of the other pieces of a replaced part have the waiting time <span class="math inline">\(0\)</span>, and in a part that stays every positive waiting time decreases by one (Definition <a href="20270121T110000--one-round-of-replacement__workbook.html#def:new" data-reference-type="ref" data-reference="zo11-def:new">22.3.1</a>). The <em>new volume</em> <span class="math inline">\(\operatorname{vol}&#39;(\mathcal{G},\boldsymbol{\nu})\)</span> is the sum of <span class="math inline">\(Q_0^{r&#39;}\)</span> over the vertices of the chosen pieces, with <span class="math inline">\(r&#39;\)</span> the new waiting time; it is the volume of the families <span class="math inline">\((\mathcal{M}&#39;_{\iota})\)</span> of (O4) with the pair <span class="math inline">\((\mathcal{G},\boldsymbol{\nu})\)</span>. Throughout the section <span class="math inline">\((\mathcal{G},\boldsymbol{\nu})\)</span> passes <a href="#eq:T1" data-reference-type="eqref" data-reference="eq:T1">(T1)</a>, <a href="#eq:T2" data-reference-type="eqref" data-reference="eq:T2">(T2)</a> and <a href="#eq:T3" data-reference-type="eqref" data-reference="eq:T3">(T3)</a>, and <span class="math inline">\(t_P\)</span> is as in Definition <a href="#def:tests" data-reference-type="ref" data-reference="def:tests">23.2.1</a>.</p>
+<div id="pr:n-minus" class="problem" data-tex-kind="problem" data-tex-number="23.4.1" data-progress-ids="[&quot;EADB&quot;,&quot;20270121T120000--a-product-with-cancellation__workbook.tex#pr:n-minus&quot;]"><a class="stable-tag" href="tag/EADB.html" title="Stable tag: cite as Tag EADB">Tag EADB</a>
+<p><strong>Problem 23.4.1</strong>. Show that <span class="math inline">\(\sum_Pt_P\le FV+j(\mathcal{G})\le FV\)</span>.</p>
+</div>
+<div id="pr:n-plus" class="problem" data-tex-kind="problem" data-tex-number="23.4.2" data-progress-ids="[&quot;EADC&quot;,&quot;20270121T120000--a-product-with-cancellation__workbook.tex#pr:n-plus&quot;]"><a class="stable-tag" href="tag/EADC.html" title="Stable tag: cite as Tag EADC">Tag EADC</a>
+<p><strong>Problem 23.4.2</strong>. Show that <span class="math display">\[\sum_P\max(e_{P,\nu_P},0)=j&#39;(\mathcal{G},\boldsymbol{\nu})-j(\mathcal{G})+\sum_Pt_P\le FV,\]</span> and deduce that <span class="math inline">\(\sum_P\lvert e_{P,\nu_P}\rvert\le2FV\)</span> and that at most <span class="math inline">\(V/B\)</span> of the chosen pieces are wide.</p>
+</div>
+<div id="pr:replaced" class="problem" data-tex-kind="problem" data-tex-number="23.4.3" data-progress-ids="[&quot;EADD&quot;,&quot;20270121T120000--a-product-with-cancellation__workbook.tex#pr:replaced&quot;]"><a class="stable-tag" href="tag/EADD.html" title="Stable tag: cite as Tag EADD">Tag EADD</a>
+<p><strong>Problem 23.4.3</strong>. Show that each of the following is at most <span class="math inline">\(V/(4a)\)</span>.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> The new volume of the vertices of the chosen pieces of the replaced parts that are not wide.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> The new volume of the vertices of the chosen pieces that are wide.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270121T190000--the-constants-and-the-proof-of-theorem-o__workbook.html">Chapter ZH 30</a></div><!-- used-in:end -->
+</div>
+<div id="pr:stayed" class="problem" data-tex-kind="problem" data-tex-number="23.4.4" data-progress-ids="[&quot;EADE&quot;,&quot;20270121T120000--a-product-with-cancellation__workbook.tex#pr:stayed&quot;]"><a class="stable-tag" href="tag/EADE.html" title="Stable tag: cite as Tag EADE">Tag EADE</a>
+<p><strong>Problem 23.4.4</strong>. Show that each of the following is at most <span class="math inline">\(V/(4a)\)</span>.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> The new volume of the vertices of the parts that stay and contain a vertex of positive waiting time.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> The new volume of the vertices of the parts that stay and contain no vertex of positive waiting time.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270121T190000--the-constants-and-the-proof-of-theorem-o__workbook.html">Chapter ZH 30</a></div><!-- used-in:end -->
+</div>
+<div id="pr:exponent" class="problem" data-tex-kind="problem" data-tex-number="23.4.5" data-progress-ids="[&quot;EADF&quot;,&quot;20270121T120000--a-product-with-cancellation__workbook.tex#pr:exponent&quot;]"><a class="stable-tag" href="tag/EADF.html" title="Stable tag: cite as Tag EADF">Tag EADF</a>
+<p><strong>Problem 23.4.5</strong>. Show that <span class="math inline">\(j&#39;(\mathcal{G},\boldsymbol{\nu})\ge-FV\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:replaced" data-reference-type="ref" data-reference="pr:replaced">23.4.3</a>, <a href="#pr:stayed" data-reference-type="ref" data-reference="pr:stayed">23.4.4</a> and <a href="#pr:exponent" data-reference-type="ref" data-reference="pr:exponent">23.4.5</a> give the following.</p>
+<div id="prop:volume" class="proposition" data-tex-kind="proposition" data-tex-number="23.4.1"><a class="stable-tag" href="tag/EADG.html" title="Stable tag: cite as Tag EADG">Tag EADG</a>
+<p><strong>Proposition 23.4.1</strong>. <em>Let <span class="math inline">\((\mathcal{G},\boldsymbol{\nu})\)</span> pass the tests <a href="#eq:T1" data-reference-type="eqref" data-reference="eq:T1">(T1)</a>, <a href="#eq:T2" data-reference-type="eqref" data-reference="eq:T2">(T2)</a> and <a href="#eq:T3" data-reference-type="eqref" data-reference="eq:T3">(T3)</a>. Then <span class="math display">\[\operatorname{vol}&#39;(\mathcal{G},\boldsymbol{\nu})\le\frac{V}{a}
+    \qquad\text{and}\qquad-FV\le j&#39;(\mathcal{G},\boldsymbol{\nu})\le0.\]</span></em></p>
+</div>
+<h1 id="sec:proof">§23.5. Proof of the Compression lemma <a class="stable-tag" href="tag/EADH.html" title="Stable tag: cite as Tag EADH">Tag EADH</a></h1>
+<p>This section deduces Lemma <a href="20270121T100000--records-and-balanced-assemblies__workbook.html#lem:compression" data-reference-type="ref" data-reference="zo10-lem:compression">21.6.1</a> from Propositions <a href="#prop:discard" data-reference-type="ref" data-reference="prop:discard">23.3.1</a> and <a href="#prop:volume" data-reference-type="ref" data-reference="prop:volume">23.4.1</a> and from Chapter <a href="20270121T110000--one-round-of-replacement__workbook.html#chap" data-reference-type="ref" data-reference="zo11-chap">ZH 22</a>.</p>
+<p>The lists of the lemma are the lists <span class="math inline">\(\mathcal{R}&#39;_{\iota}\)</span> of Definition <a href="20270121T110000--one-round-of-replacement__workbook.html#def:new" data-reference-type="ref" data-reference="zo11-def:new">22.3.1</a>, with the contributions <a href="20270121T110000--one-round-of-replacement__workbook.html#eq:amounts" data-reference-type="eqref" data-reference="zo11-eq:amounts">(22.6.1)</a>. They have the record property (Proposition <a href="20270121T110000--one-round-of-replacement__workbook.html#prop:pieces" data-reference-type="ref" data-reference="zo11-prop:pieces">22.4.1</a>) and satisfy parts (iii) and (iv) of the lemma (Proposition <a href="20270121T110000--one-round-of-replacement__workbook.html#prop:next" data-reference-type="ref" data-reference="zo11-prop:next">22.6.1</a>). The integer <span class="math inline">\(c_{\star}\)</span> is that of Problem <a href="20270121T110000--one-round-of-replacement__workbook.html#pr:small-description" data-reference-type="ref" data-reference="zo11-pr:small-description">22.1.4</a>. The condition <span class="math inline">\(w\ggg1\)</span> was used in three forms: <span class="math inline">\(W\)</span> is at least the threshold of Lemma <a href="20270121T060000--exact-entries-from-two-digit-tables__workbook.html#lem:replacement" data-reference-type="ref" data-reference="zo6-lem:replacement">17.4.1</a>, <span class="math inline">\(W\ge F_0D_{\square}b\)</span>, and <span class="math inline">\(w\ge3\)</span>. These bounds depend only on <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span>.</p>
+<div id="pr:finish" class="problem" data-tex-kind="problem" data-tex-number="23.5.1" data-progress-ids="[&quot;EADK&quot;,&quot;20270121T120000--a-product-with-cancellation__workbook.tex#pr:finish&quot;]"><a class="stable-tag" href="tag/EADK.html" title="Stable tag: cite as Tag EADK">Tag EADK</a>
+<p><strong>Problem 23.5.1</strong>. Prove parts (i) and (ii) of Lemma <a href="20270121T100000--records-and-balanced-assemblies__workbook.html#lem:compression" data-reference-type="ref" data-reference="zo10-lem:compression">21.6.1</a>: the sum of the input is <span class="math inline">\(\Xi\)</span>, the sum over the new terms is <span class="math inline">\(\Xi&#39;\)</span>, and every new term has volume at most <span class="math inline">\(V/a\)</span> and exponent in <span class="math inline">\([-FV,0]\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270121T100000--records-and-balanced-assemblies__workbook.html">Chapter ZH 21</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. The Lean files of the repository <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>]</span> contain the estimate of Section <a href="#sec:discard" data-reference-type="ref" data-reference="sec:discard">23.3</a> for one product. <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Diagonal/Clip.lean#L142"><code>combined_product</code></a> takes at most <span class="math inline">\(N\)</span> real factors <span class="math inline">\(x_i=\sum_j2^{e_{ij}}v_{ij}\)</span> with integers <span class="math inline">\(e_{ij},v_{ij}\)</span>, where <span class="math inline">\(\lvert x_i\rvert\)</span>, <span class="math inline">\(\lvert v_{ij}\rvert\)</span> and the number of alternatives of each factor are at most <span class="math inline">\(2^{Cw}\)</span>, and an integer <span class="math inline">\(d\)</span>. It concludes that <span class="math inline">\(2^d\prod_ix_i\)</span> is <span class="math inline">\(\simeq_{\epsilon}\)</span>, with <span class="math inline">\(\epsilon=2^{-CwN}\)</span>, to the sum of the products that satisfy <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Diagonal/Clip.lean#L93"><code>Combined</code></a>: <span class="math display">\[\sum_i\max(-e_i,0)-d\le4(C+2)w\cdot N
+    \qquad\text{and}\qquad d+\sum_ie_i\le0.\]</span> The number <span class="math inline">\(4(C+2)w\)</span> is <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Diagonal/Clip.lean#L91"><code>lossUnit</code></a>. The tests <a href="#eq:T2" data-reference-type="eqref" data-reference="eq:T2">(T2)</a> and <a href="#eq:T3" data-reference-type="eqref" data-reference="eq:T3">(T3)</a> are these two inequalities with <span class="math inline">\(W,V\)</span> for <span class="math inline">\(w,N\)</span>. In <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Grammar/GrammarStep.lean#L185"><code>Grammar.Step.bounds</code></a>, <span class="math inline">\(a\)</span> times the volume of an accepted family after one round is at most the bound <span class="math inline">\(N\)</span> for the volume before the round, and its exponent is at least <span class="math inline">\(-4(C+2)\cdot2w\cdot N\)</span>, under the hypothesis that <span class="math inline">\(4aK\)</span> times the number of terminals is at most <span class="math inline">\(N\)</span>; compare Proposition <a href="#prop:volume" data-reference-type="ref" data-reference="prop:volume">23.4.1</a> and Problem <a href="#pr:stayed" data-reference-type="ref" data-reference="pr:stayed">23.4.4</a>(b).</p>
+</div>
+<h1 id="sec:back">§23.6. Looking back <a class="stable-tag" href="tag/EADM.html" title="Stable tag: cite as Tag EADM">Tag EADM</a></h1>
+<p>Recall the tests of a round (Definition <a href="#def:tests" data-reference-type="ref" data-reference="def:tests">23.2.1</a>), the grouped sums (Definition <a href="#def:grouped" data-reference-type="ref" data-reference="def:grouped">23.3.1</a>) and Propositions <a href="#prop:discard" data-reference-type="ref" data-reference="prop:discard">23.3.1</a> and <a href="#prop:volume" data-reference-type="ref" data-reference="prop:volume">23.4.1</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-three-sheets" class="problem" data-tex-kind="problem" data-tex-number="23.6.1" data-progress-ids="[&quot;EADN&quot;,&quot;20270121T120000--a-product-with-cancellation__workbook.tex#pr:back-three-sheets&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EADN.html" title="Stable tag: cite as Tag EADN">Tag EADN</a>
+<p><strong>Problem 23.6.1</strong>. <em>Reconstruct.</em> Outline the proof of the Compression lemma (Lemma <a href="20270121T100000--records-and-balanced-assemblies__workbook.html#lem:compression" data-reference-type="ref" data-reference="zo10-lem:compression">21.6.1</a>) in three steps: by which data Chapter <a href="20270121T100000--records-and-balanced-assemblies__workbook.html#chap" data-reference-type="ref" data-reference="zo10-chap">ZH 21</a> describes a panel, so that its value is a sum over multisets in which each compatible choice of states occurs once; what one round replaces, and by what (Chapter <a href="20270121T110000--one-round-of-replacement__workbook.html#chap" data-reference-type="ref" data-reference="zo11-chap">ZH 22</a>); which terms the round removes, at what cost, and why the bound for the volume then falls by the factor <span class="math inline">\(a\)</span> (this chapter). You may look up the definitions of the constants.</p>
+</div>
+<div id="pr:back-absolute-values" class="problem" data-tex-kind="problem" data-tex-number="23.6.2" data-progress-ids="[&quot;EADP&quot;,&quot;20270121T120000--a-product-with-cancellation__workbook.tex#pr:back-absolute-values&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EADP.html" title="Stable tag: cite as Tag EADP">Tag EADP</a>
+<p><strong>Problem 23.6.2</strong>. <em>Why this way?</em> Suppose that the terms failing <a href="#eq:T2" data-reference-type="eqref" data-reference="eq:T2">(T2)</a> were bounded one at a time, by <span class="math inline">\(\lvert\tau(\mathcal{G},\mathbf{y},\boldsymbol{\nu})\rvert\)</span>. Which exponents <span class="math inline">\(e_{P,\nu}\)</span> would occur in the bound, and how large can they be? Where does the proof of Proposition <a href="#prop:discard" data-reference-type="ref" data-reference="prop:discard">23.3.1</a> use the entry <span class="math inline">\(\Phi_P\)</span> of a part before replacement instead?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secexample">§<a href="#sec:example" data-reference-type="ref" data-reference="sec:example">23.1</a></h2>
+<dl>
+<dt><a href="#pr:example" data-reference-type="ref" data-reference="pr:example">23.1.1</a></dt>
+<dd>
+<p>The six terms have the sum <span class="math inline">\(5\)</span>, so <span class="math inline">\(X_0\)</span> is <span class="math inline">\(5\)</span> minus the other three sums. The two added terms are in the group <span class="math inline">\(t=0\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="sectests">§<a href="#sec:tests" data-reference-type="ref" data-reference="sec:tests">23.2</a></h2>
+<dl>
+<dt><a href="#pr:volume-first" data-reference-type="ref" data-reference="pr:volume-first">23.2.1</a></dt>
+<dd>
+<p>For (a), sum over <span class="math inline">\(\boldsymbol{\nu}\)</span> first, by <a href="#eq:pieces" data-reference-type="eqref" data-reference="eq:pieces">(23.2.2)</a>; if the sum over <span class="math inline">\(\mathbf{y}\)</span> in <a href="#eq:old-sum" data-reference-type="eqref" data-reference="eq:old-sum">(23.2.1)</a> were not <span class="math inline">\(0\)</span>, a compatible choice of states would give a term of the input of volume more than <span class="math inline">\(V\)</span>. For (b), every vertex has volume at least <span class="math inline">\(1\)</span>, every part has a vertex and every vertex has four ports.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secdiscard">§<a href="#sec:discard" data-reference-type="ref" data-reference="sec:discard">23.3</a></h2>
+<dl>
+<dt><a href="#pr:low-sum" data-reference-type="ref" data-reference="pr:low-sum">23.3.1</a></dt>
+<dd>
+<p>For (a), count the choices of states of the vertices as in (O3); each product of weights is <span class="math inline">\(0\)</span> or <span class="math inline">\(\pm1\)</span>, and <span class="math inline">\(12K\cdot1000(K+1)=C\)</span>. For (b), there are at most <span class="math inline">\(2^{2W}\le2^u\)</span> pieces.</p>
+</dd>
+<dt><a href="#pr:complement" data-reference-type="ref" data-reference="pr:complement">23.3.2</a></dt>
+<dd>
+<p>The pieces with <span class="math inline">\(e_{P,\nu}&lt;0\)</span> have <span class="math inline">\(2^{e_{P,\nu}}\le\tfrac12\)</span>, and there are at most <span class="math inline">\(2^{2W}\)</span> of them; subtract their sum from the entry.</p>
+</dd>
+<dt><a href="#pr:factor" data-reference-type="ref" data-reference="pr:factor">23.3.3</a></dt>
+<dd>
+<p>A choice of pieces with the denominators <span class="math inline">\(\mathbf{t}\)</span> is, for each part <span class="math inline">\(P\)</span> independently, a piece with <span class="math inline">\(e_{P,\nu}=-t_P\)</span> if <span class="math inline">\(t_P&gt;0\)</span> and a piece with <span class="math inline">\(e_{P,\nu}\ge0\)</span> if <span class="math inline">\(t_P=0\)</span>.</p>
+</dd>
+<dt><a href="#pr:group-bound" data-reference-type="ref" data-reference="pr:group-bound">23.3.4</a></dt>
+<dd>
+<p>Each factor of Problem <a href="#pr:factor" data-reference-type="ref" data-reference="pr:factor">23.3.3</a> is at most <span class="math inline">\(2^{2u+1-t_P}\)</span> in absolute value, and there are at most <span class="math inline">\(V\)</span> factors. Then <span class="math inline">\(FV=4uV+8WV\)</span>.</p>
+</dd>
+<dt><a href="#pr:how-many" data-reference-type="ref" data-reference="pr:how-many">23.3.5</a></dt>
+<dd>
+<p>Write a structural proposal in <span class="math inline">\(V\)</span> fields of <span class="math inline">\(w+2\)</span> bits: a bit saying whether the field is used, the number of a structural record among at most <span class="math inline">\(2^w\)</span>, and a bit marking the last vertex of a graph <span class="math inline">\(\Gamma_{\iota}\)</span>; list the vertices graph by graph, in a fixed order of <span class="math inline">\(I\)</span>. For the cut messages, one integer at each cut port determines the pairs. A part has at most <span class="math inline">\(2^{2W}+1\)</span> values of <span class="math inline">\(t_P\)</span>. Compare <span class="math inline">\(1+4(K+1)\)</span> with <span class="math inline">\(C/2\)</span>.</p>
+</dd>
+<dt><a href="#pr:discard" data-reference-type="ref" data-reference="pr:discard">23.3.6</a></dt>
+<dd>
+<p>Multiply the bound of Problem <a href="#pr:group-bound" data-reference-type="ref" data-reference="pr:group-bound">23.3.4</a> by the count of Problem <a href="#pr:how-many" data-reference-type="ref" data-reference="pr:how-many">23.3.5</a>; <span class="math inline">\(u\ge4\)</span>.</p>
+</dd>
+<dt><a href="#pr:order" data-reference-type="ref" data-reference="pr:order">23.3.7</a></dt>
+<dd>
+<p>For (a), <span class="math inline">\(j&#39;\ge1\)</span> and the tables <span class="math inline">\(U_{P,\nu}\)</span> have integer values. For (b), ask whether <span class="math inline">\((5,5)\)</span> lies in <span class="math inline">\(I_1\times I_2\)</span> when <span class="math inline">\((5,-5)\)</span> and <span class="math inline">\((-5,5)\)</span> do.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secvolume">§<a href="#sec:volume" data-reference-type="ref" data-reference="sec:volume">23.4</a></h2>
+<dl>
+<dt><a href="#pr:n-minus" data-reference-type="ref" data-reference="pr:n-minus">23.4.1</a></dt>
+<dd>
+<p>This is <a href="#eq:T2" data-reference-type="eqref" data-reference="eq:T2">(T2)</a>, with <span class="math inline">\(j(\mathcal{G})\le0\)</span> from (O1).</p>
+</dd>
+<dt><a href="#pr:n-plus" data-reference-type="ref" data-reference="pr:n-plus">23.4.2</a></dt>
+<dd>
+<p>Write <span class="math inline">\(e=\max(e,0)-\max(-e,0)\)</span>, then use <a href="#eq:T2" data-reference-type="eqref" data-reference="eq:T2">(T2)</a> and <a href="#eq:T3" data-reference-type="eqref" data-reference="eq:T3">(T3)</a>. A wide piece has <span class="math inline">\(\lvert e\rvert\ge JW/2=2BF\)</span>.</p>
+</dd>
+<dt><a href="#pr:replaced" data-reference-type="ref" data-reference="pr:replaced">23.4.3</a></dt>
+<dd>
+<p>For (a), such a piece has fewer than three vertices for each cut port of its part, each of volume <span class="math inline">\(1\)</span>; sum over the parts and use (O1) and <span class="math inline">\(\lvert\mathcal{G}\rvert\le\operatorname{vol}(\mathcal{G})\le V\)</span>. For (b), each wide piece has at most <span class="math inline">\(12K\)</span> vertices of volume <span class="math inline">\(Q_0^K\)</span>, and <span class="math inline">\(12KQ_0^K=B/(4a)\)</span>.</p>
+</dd>
+<dt><a href="#pr:stayed" data-reference-type="ref" data-reference="pr:stayed">23.4.4</a></dt>
+<dd>
+<p>For (a), apply Problem <a href="20270121T100000--records-and-balanced-assemblies__workbook.html#pr:waiting" data-reference-type="ref" data-reference="zo10-pr:waiting">21.4.2</a> to each such part. For (b), such a part contains a protected vertex, there are <span class="math inline">\(s_*\)</span> protected vertices in <span class="math inline">\(\mathcal{G}\)</span>, and <span class="math inline">\(4aKs_*\le V\)</span> by <a href="20270121T100000--records-and-balanced-assemblies__workbook.html#eq:compressed" data-reference-type="eqref" data-reference="zo10-eq:compressed">(21.5.1)</a>.</p>
+</dd>
+<dt><a href="#pr:exponent" data-reference-type="ref" data-reference="pr:exponent">23.4.5</a></dt>
+<dd>
+<p><span class="math inline">\(e_{P,\nu_P}\ge-t_P\)</span>; use <a href="#eq:T2" data-reference-type="eqref" data-reference="eq:T2">(T2)</a>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secproof">§<a href="#sec:proof" data-reference-type="ref" data-reference="sec:proof">23.5</a></h2>
+<dl>
+<dt><a href="#pr:finish" data-reference-type="ref" data-reference="pr:finish">23.5.1</a></dt>
+<dd>
+<p><span class="math inline">\(\Xi\)</span> is identified in (O2) and <span class="math inline">\(\Xi&#39;\)</span> after Definition <a href="#def:tests" data-reference-type="ref" data-reference="def:tests">23.2.1</a>; a new term is a family of (O4) whose pair <span class="math inline">\((\mathcal{G},\boldsymbol{\nu})\)</span> passes the three tests.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">23.6</a></h2>
+<dl>
+<dt><a href="#pr:back-three-sheets" data-reference-type="ref" data-reference="pr:back-three-sheets">23.6.1</a></dt>
+<dd>
+<p>Records and the record property; parts, pieces and the three tests; grouped sums, then the four kinds of vertices after a round.</p>
+</dd>
+<dt><a href="#pr:back-absolute-values" data-reference-type="ref" data-reference="pr:back-absolute-values">23.6.2</a></dt>
+<dd>
+<p>Look at the upper bound for <span class="math inline">\(e_{P,\nu}\)</span> in (O3), and at the proof of the bound for <span class="math inline">\(X_{P,0}\)</span>.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-Z">
+<p><span class="bib-label">[Z]</span> S. Zhuang, <em>A constructive bound for weighted prime sums in the tensor proof of the Riemann hypothesis</em>, version 2, 2026, <a href="https://github.com/suquark/understanding-rh/tree/72c2dc6" class="uri">https://github.com/suquark/understanding-rh/tree/72c2dc6</a>, commit <code>72c2dc6</code>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

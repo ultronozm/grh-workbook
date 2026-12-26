@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-etVBk+olxucShx+pv6AqDvG7aTSieq4POlFPWtGMqvw=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kI59+HcIwZGwHRiwgfO4O5wb6rtqRGaZWmqxASOucuA='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>ABC 28. Four points and a stack</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"Q":"\\mathbb{Q}","R":"\\mathbb{R}","F":"\\mathbb{F}","OK":"\\mathcal{O}_K","Mat":"\\operatorname{Mat}","GL":"\\operatorname{GL}","rk":"\\operatorname{rk}","nrm":["\\lVert #1\\rVert",1],"GHZ":"\\mathrm{GHZ}","Cmask":"C_{\\mathrm{mask}}","Mm":"\\mathcal{M}","cH":"\\mathcal{H}","cJ":"\\mathcal{J}","cA":"\\mathcal{A}","bal":"\\boldsymbol{\\alpha}","bxi":"\\boldsymbol{\\xi}","bomega":"\\boldsymbol{\\omega}","ba":"\\mathbf{a}","bv":"\\mathbf{v}","one":"\\mathbf{1}","pA":"\\mathsf{A}","pL":"\\mathsf{L}","pM":"\\mathsf{M}","pT":"\\mathsf{T}","sA":"s_{\\mathsf{A}}","cins":"c_{\\mathrm{ins}}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20270102T030000--four-points-and-a-stack__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="ABC 28">
+<meta name="tex-site:chapter" content="ABC 28">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20270102T030000--four-points-and-a-stack__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-24 03:30:14
+      <a href="20270102T030000--four-points-and-a-stack__workbook.tex" class="my-link">tex</a>
+      <a href="20270102T030000--four-points-and-a-stack__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20270102T030000--four-points-and-a-stack__workbook.tex" class="my-link">history</a>
+
+      <a href="abc.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">ABC 28. Four points and a stack <a class="stable-tag" href="tag/E7KE.html" title="Stable tag: cite as Tag E7KE">Tag E7KE</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:plan" id="toc-sec:plan">§28.1. The plan and the functional</a></li>
+<li><a href="#sec:points" id="toc-sec:points">§28.2. Four points</a></li>
+<li><a href="#sec:stacks" id="toc-sec:stacks">§28.3. Transports with their masks, and stacks</a></li>
+<li><a href="#sec:marked" id="toc-sec:marked">§28.4. One marked position</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§28.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secpoints" id="toc-secpoints">§28.2</a></li>
+<li><a href="#secstacks" id="toc-secstacks">§28.3</a></li>
+<li><a href="#secmarked" id="toc-secmarked">§28.4</a></li>
+<li><a href="#secback" id="toc-secback">§28.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>From Chapter <a href="20270101T110000--transport-data__workbook.html#chap" data-reference-type="ref" data-reference="ab11-chap">ABC 11</a>: parameter lists with <span class="math inline">\(J=1000\)</span>, <span class="math inline">\(N=\lceil e^{JnB}\rceil\)</span>, <span class="math inline">\(m_*=\lceil e^{100nB}\rceil\)</span>, <span class="math inline">\(\kappa\)</span> and <span class="math inline">\(\Lambda\)</span> (Definition <a href="20270101T110000--transport-data__workbook.html#def:parameters" data-reference-type="ref" data-reference="ab11-def:parameters">11.1.1</a>), characteristic-zero parts (Definition <a href="20270101T110000--transport-data__workbook.html#def:char-zero" data-reference-type="ref" data-reference="ab11-def:char-zero">11.1.3</a>), Examples <a href="20270101T110000--transport-data__workbook.html#eg:char-zero" data-reference-type="ref" data-reference="ab11-eg:char-zero">11.1.2</a> and <a href="20270101T110000--transport-data__workbook.html#eg:constants" data-reference-type="ref" data-reference="ab11-eg:constants">11.3.1</a>, and Proposition <a href="20270101T110000--transport-data__workbook.html#prop:I" data-reference-type="ref" data-reference="ab11-prop:I">11.3.1</a>. From Chapter <a href="20261215T015000--tensors-over-a-set__workbook.html#chap" data-reference-type="ref" data-reference="ts-chap">ERH 2</a>: placed tensors, restrictions and isomorphisms, tensor products, direct sums on a finite nonempty set <span class="math inline">\(\Sigma\subset\mathbb{R}^2\)</span> and shared labels <span class="math inline">\(\mathrm{GHZ}_{\Sigma}(q)\)</span> (Definitions <a href="20261215T015000--tensors-over-a-set__workbook.html#def:xtensor" data-reference-type="ref" data-reference="ts-def:xtensor">ERH 2.1.1</a>–<a href="20261215T015000--tensors-over-a-set__workbook.html#def:tensor-product" data-reference-type="ref" data-reference="ts-def:tensor-product">ERH 2.1.3</a> and <a href="20261215T015000--tensors-over-a-set__workbook.html#def:directsum" data-reference-type="ref" data-reference="ts-def:directsum">ERH 2.1.6</a>); the removal of a leg with a one-element basis (Problem <a href="20261215T015000--tensors-over-a-set__workbook.html#pr:remove-factor" data-reference-type="ref" data-reference="ts-pr:remove-factor">ERH 2.1.2</a>); the width <span class="math inline">\(W(\Sigma)\)</span> (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:width" data-reference-type="ref" data-reference="ts-def:width">ERH 2.2.1</a>), which is half the perimeter of the convex hull of <span class="math inline">\(\Sigma\)</span> (Problem <a href="20261215T015000--tensors-over-a-set__workbook.html#pr:width-perimeter" data-reference-type="ref" data-reference="ts-pr:width-perimeter">ERH 2.2.3</a>). Placed arrays (Definition <a href="20261217T010000--one-comparison-pair__workbook.html#def:array" data-reference-type="ref" data-reference="a1-def:array">ERH 12.2.1</a>), with their formats and ordinary sums (Section <a href="20261222T010000--one-functional-for-all-number-fields__workbook.html#sec:target" data-reference-type="ref" data-reference="f1-sec:target">TEN 19.1</a>). Geometric tensor functionals <span class="math inline">\(p\)</span> (Definition <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">ERH 3.1.1</a>, axioms (G1)–(G6)) and the following consequences: <span class="math inline">\(p(\mathrm{GHZ}_{\Sigma}(q))=W(\Sigma)\log q\)</span> (Problem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#pr:ghz-value" data-reference-type="ref" data-reference="gt-pr:ghz-value">ERH 3.1.1</a>); <span class="math inline">\(p(X)=0\)</span> for a nonzero <span class="math inline">\(X\)</span> whose support has at most one point (Problem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#pr:one-point" data-reference-type="ref" data-reference="gt-pr:one-point">ERH 3.1.3</a>); the folding bound <span class="math inline">\(p(\sum_{j=1}^qT^{(j)})\le\max_jp(T^{(j)})+W(\Sigma)\log q\)</span> for placed tensors with the same support and spaces and a finite nonempty <span class="math inline">\(\Sigma\)</span> containing the support (Problem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#pr:folding" data-reference-type="ref" data-reference="gt-pr:folding">ERH 3.1.8</a>); and <span class="math inline">\(p(\iota_*M)=\lvert x-y\rvert\log\operatorname{rk}M\)</span> for a nonzero matrix <span class="math inline">\(M\)</span> with rows at <span class="math inline">\(x\)</span> and columns at <span class="math inline">\(y\ne x\)</span> (Theorem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#thm:two-points" data-reference-type="ref" data-reference="gt-thm:two-points">ERH 3.2.1</a>). The functional <span class="math inline">\(H_{\infty}\)</span> of Theorem <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#thm:adelic" data-reference-type="ref" data-reference="rf-thm:adelic">TEN 1.2.1</a>, tensor functionals at <span class="math inline">\((v,\beta)\)</span> (Definition <a href="20261217T010000--one-comparison-pair__workbook.html#def:local" data-reference-type="ref" data-reference="a1-def:local">ERH 12.2.2</a>) and residue parts (Definition <a href="20270101T110000--transport-data__workbook.html#def:residue" data-reference-type="ref" data-reference="ab11-def:residue">11.1.5</a>) appear only in the notation of Definition <a href="#def:notation" data-reference-type="ref" data-reference="def:notation">28.1.1</a>. For points <span class="math inline">\(P,Q\in\mathbb{R}^2\)</span>, <span class="math inline">\(\lvert PQ\rvert\)</span> is their distance.</p>
+<h1 id="sec:plan">§28.1. The plan and the functional <a class="stable-tag" href="tag/E7KF.html" title="Stable tag: cite as Tag E7KF">Tag E7KF</a></h1>
+<p>Part VII proves Proposition <a href="20270101T110000--transport-data__workbook.html#prop:I" data-reference-type="ref" data-reference="ab11-prop:I">11.3.1</a>: for a parameter list there is a real <span class="math inline">\(B_0\ge1\)</span> such that for every real <span class="math inline">\(B\ge B_0\)</span> and every integer <span class="math inline">\(n\ge1\)</span> there is a real <span class="math inline">\(h_0\)</span> for which no transport data with this parameter list, <span class="math inline">\(B\)</span> and <span class="math inline">\(n\)</span> satisfy <span class="math inline">\(h_1\ge h_0(1+\log(rD))\)</span>. The proof assigns to placed arrays over <span class="math inline">\(K\)</span> the values of one geometric tensor functional <span class="math inline">\(\mathcal{H}\)</span>, and to placed arrays over <span class="math inline">\(\mathbb{F}_p\)</span> upper bounds called costs (Definition <a href="20270102T040000--one-test-among-many-positions__workbook.html#def:cost" data-reference-type="ref" data-reference="ab28-def:cost">29.1.2</a>). Its main array over <span class="math inline">\(K\)</span> is <span class="math inline">\(X_m(U,C)\)</span> of Definition <a href="#def:marked" data-reference-type="ref" data-reference="def:marked">28.4.1</a>, a sum of <span class="math inline">\(m\)</span> products of <span class="math inline">\(m\)</span> factors; in the product with index <span class="math inline">\(k\)</span>, the factor at the position <span class="math inline">\(k\)</span> is built from the first probe of a label <span class="math inline">\(i_*\)</span>. Proposition <a href="#prop:C" data-reference-type="ref" data-reference="prop:C">28.4.1</a> bounds <span class="math inline">\(\mathcal{H}(X_m(U,C))\)</span> by <span class="math inline">\(m\mathcal{H}(U)\)</span> plus a constant. Over <span class="math inline">\(\mathbb{F}_p\)</span>, Chapter <a href="20270102T040000--one-test-among-many-positions__workbook.html#chap" data-reference-type="ref" data-reference="ab28-chap">ABC 29</a> applies a decoder to the factor at one of the <span class="math inline">\(m_*\)</span> positions (Section <a href="20270102T040000--one-test-among-many-positions__workbook.html#sec:positions" data-reference-type="ref" data-reference="ab28-sec:positions">29.3</a>) and bounds the cost of the output from above, using Proposition <a href="#prop:C" data-reference-type="ref" data-reference="prop:C">28.4.1</a>. It compares this bound with a lower bound for the value of the array <span class="math inline">\(\Phi_m\)</span> of Definition <a href="20270102T040000--one-test-among-many-positions__workbook.html#def:outputs" data-reference-type="ref" data-reference="ab28-def:outputs">29.3.1</a>, in which <span class="math inline">\(k\)</span> is an index at the three points <span class="math inline">\(\mathsf{A}\)</span>, <span class="math inline">\(\mathsf{M}\)</span>, <span class="math inline">\(\mathsf{T}\)</span>; for large <span class="math inline">\(B\)</span> the lower bound is the larger, a contradiction. The seven chapters of Part VII divide the work as follows.</p>
+<ul>
+<li><p>This chapter fixes the notation, the points and the arrays, and states Lemma <a href="#lem:B" data-reference-type="ref" data-reference="lem:B">28.3.1</a> (bounds for stacks) and Proposition <a href="#prop:C" data-reference-type="ref" data-reference="prop:C">28.4.1</a> (one marked position).</p></li>
+<li><p>Chapter <a href="20270102T040000--one-test-among-many-positions__workbook.html#chap" data-reference-type="ref" data-reference="ab28-chap">ABC 29</a> deduces Proposition <a href="20270101T110000--transport-data__workbook.html#prop:I" data-reference-type="ref" data-reference="ab11-prop:I">11.3.1</a> from Lemma <a href="#lem:B" data-reference-type="ref" data-reference="lem:B">28.3.1</a>, Proposition <a href="#prop:C" data-reference-type="ref" data-reference="prop:C">28.4.1</a>, Proposition <a href="20270102T040000--one-test-among-many-positions__workbook.html#prop:R" data-reference-type="ref" data-reference="ab28-prop:R">29.1.1</a> (rules for costs) and Lemma <a href="20270102T040000--one-test-among-many-positions__workbook.html#lem:E" data-reference-type="ref" data-reference="ab28-lem:E">29.2.1</a> (decoding errors), together with the lower bound of Proposition <a href="20270102T040000--one-test-among-many-positions__workbook.html#prop:lower" data-reference-type="ref" data-reference="ab28-prop:lower">29.4.1</a>, which it proves from Theorem <a href="20261220T030000--copying-a-common-label__workbook.html#thm:copy" data-reference-type="ref" data-reference="cl-thm:copy">TEN 3.4.1</a>.</p></li>
+<li><p>Chapter <a href="20270102T050000--a-choice-at-each-finite-place__workbook.html#chap" data-reference-type="ref" data-reference="ab29-chap">ABC 30</a> proves Proposition <a href="20270102T050000--a-choice-at-each-finite-place__workbook.html#prop:M" data-reference-type="ref" data-reference="ab29-prop:M">30.2.1</a> (a choice at each finite place) from a height estimate, Lemma <a href="20270102T050000--a-choice-at-each-finite-place__workbook.html#lem:H" data-reference-type="ref" data-reference="ab29-lem:H">30.1.1</a>, which it deduces from Theorem <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#thm:adelic" data-reference-type="ref" data-reference="rf-thm:adelic">TEN 1.2.1</a>.</p></li>
+<li><p>Chapter <a href="20270102T060000--costs-over-the-residue-field__workbook.html#chap" data-reference-type="ref" data-reference="ab30-chap">ABC 31</a> proves Proposition <a href="20270102T040000--one-test-among-many-positions__workbook.html#prop:R" data-reference-type="ref" data-reference="ab28-prop:R">29.1.1</a> and a rectangle estimate, Proposition <a href="20270102T060000--costs-over-the-residue-field__workbook.html#prop:rectangle" data-reference-type="ref" data-reference="ab30-prop:rectangle">31.3.1</a>, from Theorem <a href="20261220T020000--moving-all-the-legs-together__workbook.html#thm:joint" data-reference-type="ref" data-reference="ml-thm:joint">TEN 2.4.1</a> at a finite place.</p></li>
+<li><p>Chapter <a href="20270102T070000--uniform-bounds-for-stacks__workbook.html#chap" data-reference-type="ref" data-reference="ab31-chap">ABC 32</a> proves Lemma <a href="#lem:B" data-reference-type="ref" data-reference="lem:B">28.3.1</a>, from Theorems <a href="20261220T020000--moving-all-the-legs-together__workbook.html#thm:joint" data-reference-type="ref" data-reference="ml-thm:joint">TEN 2.4.1</a> and <a href="20261215T020000--geometric-tensor-functionals__workbook.html#thm:two-points" data-reference-type="ref" data-reference="gt-thm:two-points">ERH 3.2.1</a>.</p></li>
+<li><p>Chapter <a href="20270102T080000--a-single-distinguished-probe__workbook.html#chap" data-reference-type="ref" data-reference="ab32-chap">ABC 33</a> proves Proposition <a href="#prop:C" data-reference-type="ref" data-reference="prop:C">28.4.1</a> from Proposition <a href="20270102T050000--a-choice-at-each-finite-place__workbook.html#prop:M" data-reference-type="ref" data-reference="ab29-prop:M">30.2.1</a>.</p></li>
+<li><p>Chapter <a href="20270102T090000--the-decoding-errors__workbook.html#chap" data-reference-type="ref" data-reference="ab33-chap">ABC 34</a> proves Lemma <a href="20270102T040000--one-test-among-many-positions__workbook.html#lem:E" data-reference-type="ref" data-reference="ab28-lem:E">29.2.1</a> from the rectangle estimate and Problems <a href="20270101T110000--transport-data__workbook.html#pr:decoded" data-reference-type="ref" data-reference="ab11-pr:decoded">11.2.3</a>, <a href="20270101T110000--transport-data__workbook.html#pr:common-kernel" data-reference-type="ref" data-reference="ab11-pr:common-kernel">11.2.4</a> and <a href="20270101T110000--transport-data__workbook.html#pr:exponents" data-reference-type="ref" data-reference="ab11-pr:exponents">11.2.5</a>.</p></li>
+</ul>
+<div id="def:notation" class="definition" data-tex-kind="definition" data-tex-number="28.1.1"><a class="stable-tag" href="tag/E7KG.html" title="Stable tag: cite as Tag E7KG">Tag E7KG</a>
+<p><strong>Definition 28.1.1</strong> (Notation of Part VII). Throughout Part VII a parameter list <span class="math inline">\((b_0,\beta,\lambda,\zeta,C_{\mathrm{dim}},C_{\mathrm{mask}})\)</span>, a real <span class="math inline">\(B\ge1\)</span> and an integer <span class="math inline">\(n\ge1\)</span> are given, with <span class="math inline">\(J\)</span>, <span class="math inline">\(\kappa\)</span>, <span class="math inline">\(N\)</span>, <span class="math inline">\(m_*\)</span>, <span class="math inline">\(\Lambda\)</span> as in Definition <a href="20270101T110000--transport-data__workbook.html#def:parameters" data-reference-type="ref" data-reference="ab11-def:parameters">11.1.1</a>, and a characteristic-zero part (Definition <a href="20270101T110000--transport-data__workbook.html#def:char-zero" data-reference-type="ref" data-reference="ab11-def:char-zero">11.1.3</a>) with field <span class="math inline">\(K\)</span>, integers <span class="math inline">\(r,d,D\)</span>, probes <span class="math inline">\(S_{i,\ell}\)</span>, reals <span class="math inline">\(h_i\)</span>, alphabets <span class="math inline">\(\mathcal{M}^{\pm}\)</span>, mask maps <span class="math inline">\(\mu^{\pm}\)</span> and transports <span class="math inline">\(R_{ij}\)</span>. The letter <span class="math inline">\(i\)</span> denotes a label, <span class="math inline">\(j\)</span> a channel and <span class="math inline">\(\ell\)</span> an integer with <span class="math inline">\(1\le\ell\le b_0\)</span>.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> <em>Indices.</em> <span class="math inline">\(\boldsymbol{\alpha}=(\alpha_1,\dots,\alpha_n)\in
+    \{1,\dots,D\}^n\)</span> indexes the columns of <span class="math inline">\(\bigotimes_jR_{ij}\)</span> and <span class="math inline">\(\boldsymbol{\alpha}&#39;\)</span> its rows; <span class="math inline">\(\boldsymbol{\xi}\in(\mathcal{M}^-)^n\)</span> and <span class="math inline">\(\boldsymbol{\omega}\in(\mathcal{M}^+)^n\)</span>; we write <span class="math inline">\(\mu^-(\boldsymbol{\alpha}):=(\mu^-(\alpha_1),\dots,\mu^-(\alpha_n))\)</span>, and <span class="math inline">\(\mu^+(\boldsymbol{\alpha}&#39;)\)</span> likewise. The set of <em>tags</em> is <span class="math inline">\(\mathcal{J}:=\{1,\dots,N\}\times\{1,\dots,b_0\}\)</span>, with elements <span class="math inline">\(\tau\)</span>. A probe has columns <span class="math inline">\(\nu\in\{1,\dots,d\}\)</span> and rows <span class="math inline">\(\varrho\in\{1,\dots,r\}\)</span>. Among <span class="math inline">\(m\)</span> factors, <span class="math inline">\(k\)</span> and <span class="math inline">\(k&#39;\)</span> denote positions.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> <em>Arrays.</em> Placed arrays over a ring, their formats and ordinary sums are those of Definition <a href="20261217T010000--one-comparison-pair__workbook.html#def:array" data-reference-type="ref" data-reference="a1-def:array">ERH 12.2.1</a> and Section <a href="20261222T010000--one-functional-for-all-number-fields__workbook.html#sec:target" data-reference-type="ref" data-reference="f1-sec:target">TEN 19.1</a>; products, restrictions, direct sums on a finite nonempty set <span class="math inline">\(\Sigma\subset\mathbb{R}^2\)</span> and shared labels <span class="math inline">\(\mathrm{GHZ}_{\Sigma}(q)\)</span> are those of Definitions <a href="20261215T015000--tensors-over-a-set__workbook.html#def:restriction" data-reference-type="ref" data-reference="ts-def:restriction">ERH 2.1.2</a>, <a href="20261215T015000--tensors-over-a-set__workbook.html#def:tensor-product" data-reference-type="ref" data-reference="ts-def:tensor-product">ERH 2.1.3</a> and <a href="20261215T015000--tensors-over-a-set__workbook.html#def:directsum" data-reference-type="ref" data-reference="ts-def:directsum">ERH 2.1.6</a>. Sets of points are written <span class="math inline">\(\Sigma\)</span>, since <span class="math inline">\(S\)</span> denotes a probe matrix. For a point <span class="math inline">\(z\)</span>, a finite set <span class="math inline">\(\mathcal{X}\)</span> and <span class="math inline">\(x\in\mathcal{X}\)</span>, <span class="math inline">\(e_x^z\)</span> is the placed array with one leg, at <span class="math inline">\(z\)</span>, indexed by <span class="math inline">\(\mathcal{X}\)</span>, with entry <span class="math inline">\(1\)</span> at <span class="math inline">\(x\)</span> and <span class="math inline">\(0\)</span> elsewhere. For an array <span class="math inline">\(X\)</span> over <span class="math inline">\(K\)</span> and a place <span class="math inline">\(v\)</span> of <span class="math inline">\(K\)</span>, <span class="math inline">\(\lVert X\rVert_v\)</span> is the maximum of <span class="math inline">\(\lvert x\rvert_v\)</span> over the entries <span class="math inline">\(x\)</span> of <span class="math inline">\(X\)</span>, as in Section <a href="20270101T030000--the-proof-from-two-statements__workbook.html#sec:common" data-reference-type="ref" data-reference="ab3-sec:common">3.1</a>; for <span class="math inline">\(v\mid\infty\)</span>, <span class="math inline">\(\lVert X\rVert_{v,2}\)</span> is the Euclidean norm of the entries; and <span class="math inline">\(\mathcal{A}_K(X):=\sum_{v\mid\infty}n_v\log\lVert X\rVert_{v,2}\)</span>, with the weights <span class="math inline">\(n_v\)</span> of Section <a href="20261222T010000--one-functional-for-all-number-fields__workbook.html#sec:target" data-reference-type="ref" data-reference="f1-sec:target">TEN 19.1</a>. A <em>denominator place</em> of <span class="math inline">\(X\)</span> is a finite place <span class="math inline">\(v\)</span> with <span class="math inline">\(\lVert X\rVert_v&gt;1\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(c)</span> <em>The functional.</em> Fix an embedding of <span class="math inline">\(K\)</span> in <span class="math inline">\(\overline{\mathbb{Q}}\)</span> and a geometric tensor functional <span class="math inline">\(H_{\infty}\)</span> over <span class="math inline">\(\overline{\mathbb{Q}}\)</span> as in Theorem <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#thm:adelic" data-reference-type="ref" data-reference="rf-thm:adelic">TEN 1.2.1</a>. For a placed array <span class="math inline">\(X\)</span> over <span class="math inline">\(K\)</span> write <span class="math inline">\(\mathcal{H}(X):=H_{\infty}(X_{\overline{\mathbb{Q}}})\)</span>. By Section <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#sec:adelic" data-reference-type="ref" data-reference="rf-sec:adelic">TEN 1.2</a>, <span class="math inline">\(\mathcal{H}\)</span> is a geometric tensor functional over <span class="math inline">\(K\)</span>. The <em>value</em> of <span class="math inline">\(X\)</span> is <span class="math inline">\(\mathcal{H}(X)\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(d)</span> <em>Over <span class="math inline">\(\mathbb{F}_p\)</span>.</em> For a residue part at <span class="math inline">\(p\)</span> (Definition <a href="20270101T110000--transport-data__workbook.html#def:residue" data-reference-type="ref" data-reference="ab11-def:residue">11.1.5</a>), with its place <span class="math inline">\(v\)</span>, we fix a basis of <span class="math inline">\(V\)</span> and write <span class="math inline">\((f_{\mathbf{v}})\)</span> for the product basis of <span class="math inline">\(V^{\otimes n}\)</span>; <span class="math inline">\(\mathbf{a},\mathbf{a}&#39;\in\{1,\dots,b\}^n\)</span> index the standard basis of <span class="math inline">\((\mathbb{F}_p^b)^{\otimes n}\)</span>. For an array <span class="math inline">\(X\)</span> over <span class="math inline">\(K\)</span> integral at <span class="math inline">\(v\)</span>, <span class="math inline">\(\bar{X}\)</span> is its reduction at <span class="math inline">\(v\)</span> (Definition <a href="20261217T010000--one-comparison-pair__workbook.html#def:array" data-reference-type="ref" data-reference="a1-def:array">ERH 12.2.1</a> and §<a href="20261217T010000--one-comparison-pair__workbook.html#sec:pair" data-reference-type="ref" data-reference="a1-sec:pair">ERH 12.4</a>). A tensor functional at <span class="math inline">\((v,\theta)\)</span> is one as in Definition <a href="20261217T010000--one-comparison-pair__workbook.html#def:local" data-reference-type="ref" data-reference="a1-def:local">ERH 12.2.2</a> with <span class="math inline">\(\theta\)</span> in place of <span class="math inline">\(\beta\)</span>.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270102T040000--one-test-among-many-positions__workbook.html">Chapter ABC 29</a>; <a href="20270102T050000--a-choice-at-each-finite-place__workbook.html">Chapter ABC 30</a>; <a href="20270102T060000--costs-over-the-residue-field__workbook.html">Chapter ABC 31</a>; <a href="20270102T070000--uniform-bounds-for-stacks__workbook.html">Chapter ABC 32</a>; <a href="20270102T080000--a-single-distinguished-probe__workbook.html">Chapter ABC 33</a>; <a href="20270102T090000--the-decoding-errors__workbook.html">Chapter ABC 34</a></div><!-- used-in:end -->
+</div>
+<p>At an infinite place <span class="math inline">\(v\)</span>, Chapters <a href="20261217T010000--one-comparison-pair__workbook.html#chap" data-reference-type="ref" data-reference="a1-chap">ERH 12</a>, <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#chap" data-reference-type="ref" data-reference="rf-chap">TEN 1</a> and <a href="20261222T010000--one-functional-for-all-number-fields__workbook.html#chap" data-reference-type="ref" data-reference="f1-chap">TEN 19</a> write <span class="math inline">\(\lVert T\rVert_v\)</span> for the Euclidean norm, which is <span class="math inline">\(\lVert T\rVert_{v,2}\)</span> here; so the last term of <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#eq:adelic" data-reference-type="eqref" data-reference="rf-eq:adelic">(TEN 1.2.2)</a>, for <span class="math inline">\(F=K\)</span>, is <span class="math inline">\(\beta\,\mathcal{A}_K(T)\)</span>.</p>
+<h1 id="sec:points">§28.2. Four points <a class="stable-tag" href="tag/E7KH.html" title="Stable tag: cite as Tag E7KH">Tag E7KH</a></h1>
+<p>Chapter <a href="20270102T040000--one-test-among-many-positions__workbook.html#chap" data-reference-type="ref" data-reference="ab28-chap">ABC 29</a> compares two placed arrays over <span class="math inline">\(K\)</span> with an index in <span class="math inline">\(\{1,\dots,m\}\)</span>. The first is a wire between two points <span class="math inline">\(\mathsf{A}\)</span> and <span class="math inline">\(\mathsf{T}\)</span>; its value is <span class="math inline">\(s_{\mathsf{A}}\log m\)</span>, with <span class="math inline">\(s_{\mathsf{A}}:=\lvert\mathsf{A}\mathsf{T}\rvert\)</span> (Problem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#pr:ghz-value" data-reference-type="ref" data-reference="gt-pr:ghz-value">ERH 3.1.1</a>). The second is a direct sum, on four points <span class="math inline">\(\mathsf{A},\mathsf{L},\mathsf{M},\mathsf{T}\)</span>, of <span class="math inline">\(m\)</span> arrays with a common value; its value is that common value plus <span class="math inline">\(w\log m\)</span>, with <span class="math inline">\(w:=W(\{\mathsf{A},\mathsf{L},\mathsf{M},\mathsf{T}\})\)</span> ((G4) of Definition <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">ERH 3.1.1</a>). The difference <span class="math inline">\(\epsilon\log m\)</span>, with <span class="math inline">\(\epsilon:=w-s_{\mathsf{A}}\)</span>, must be positive, and for <span class="math inline">\(m=m_*\)</span> it must be at most <span class="math inline">\(c_1nB+\epsilon\log2\)</span>, where <span class="math inline">\(c_1nB\)</span> is the amount subtracted in the bound of Lemma <a href="20270102T040000--one-test-among-many-positions__workbook.html#lem:E" data-reference-type="ref" data-reference="ab28-lem:E">29.2.1</a>. Where must <span class="math inline">\(\mathsf{L}\)</span> and <span class="math inline">\(\mathsf{M}\)</span> lie for <span class="math inline">\(0&lt;100\epsilon\le c_1\)</span>? Definition <a href="#def:points" data-reference-type="ref" data-reference="def:points">28.2.1</a> places them at the height <span class="math inline">\(t\)</span> above the segment <span class="math inline">\(\mathsf{A}\mathsf{T}\)</span>, and Proposition <a href="#prop:geometry" data-reference-type="ref" data-reference="prop:geometry">28.2.1</a> gives <span class="math inline">\(t^2/6\le\epsilon\le t^2/2\)</span> and <span class="math inline">\(100\epsilon\le c_1\)</span>.</p>
+<p>The values of <span class="math inline">\(u\)</span> and <span class="math inline">\(t\)</span> in Definition <a href="#def:points" data-reference-type="ref" data-reference="def:points">28.2.1</a> come from Chapter <a href="20270102T090000--the-decoding-errors__workbook.html#chap" data-reference-type="ref" data-reference="ab33-chap">ABC 34</a>. That chapter bounds the cost of the decoding errors through an array with two ranks, across two lines, whose logarithms are multiplied by <span class="math inline">\(u=\lvert\mathsf{L}\mathsf{M}\rvert\)</span> and by <span class="math inline">\(t\)</span>. Condition (b) of Definition <a href="20270101T110000--transport-data__workbook.html#def:residue" data-reference-type="ref" data-reference="ab11-def:residue">11.1.5</a> bounds the first rank, which gives the term <span class="math inline">\(c_1nB\)</span>. The second rank is at most <span class="math inline">\(N(\lvert\mathcal{M}^-\rvert+\lvert\mathcal{M}^+\rvert)^n\)</span>, whose logarithm is at most <span class="math inline">\((J+C_{\mathrm{mask}}+2)nB\)</span>, and <span class="math inline">\(t\)</span> is chosen so that <span class="math inline">\(t\)</span> times this logarithm is at most <span class="math inline">\(c_1nB/100\)</span>.</p>
+<div id="def:points" class="definition" data-tex-kind="definition" data-tex-number="28.2.1"><a class="stable-tag" href="tag/E7KJ.html" title="Stable tag: cite as Tag E7KJ">Tag E7KJ</a>
+<p><strong>Definition 28.2.1</strong>. Write <span class="math display">\[u:=\frac1{100},\qquad g:=2C_{\mathrm{mask}},\qquad
+    c_1:=\frac{u\beta\lambda}{100},\qquad
+    t:=\frac{c_1}{100(J+C_{\mathrm{mask}}+5)},\]</span> <span class="math display">\[\mathsf{A}:=(-1,0),\qquad \mathsf{L}:=(0,t),\qquad \mathsf{M}:=(u,t),\qquad
+    \mathsf{T}:=(u+g,0)\]</span> in <span class="math inline">\(\mathbb{R}^2\)</span>, and <span class="math inline">\(\mathsf{L}_y:=(0,y)\)</span>, <span class="math inline">\(\mathsf{M}_y:=(u,y)\)</span> for real <span class="math inline">\(y\)</span>. Write <span class="math display">\[s_{\mathsf{A}}:=\lvert\mathsf{A}\mathsf{T}\rvert=1+u+g,\qquad
+    w:=W(\{\mathsf{A},\mathsf{L},\mathsf{M},\mathsf{T}\}),\qquad
+    \epsilon:=w-s_{\mathsf{A}}.\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270102T040000--one-test-among-many-positions__workbook.html">Chapter ABC 29</a>; <a href="20270102T060000--costs-over-the-residue-field__workbook.html">Chapter ABC 31</a>; <a href="20270102T070000--uniform-bounds-for-stacks__workbook.html">Chapter ABC 32</a>; <a href="20270102T080000--a-single-distinguished-probe__workbook.html">Chapter ABC 33</a>; <a href="20270102T090000--the-decoding-errors__workbook.html">Chapter ABC 34</a></div><!-- used-in:end -->
+</div>
+<div id="eg:points" class="example" data-tex-kind="example" data-tex-number="28.2.1">
+<p><strong>Example 28.2.1</strong>. For <span class="math inline">\((\beta,\lambda,C_{\mathrm{mask}})=(1/10,1/10,2)\)</span>: <span class="math inline">\(g=4\)</span>, <span class="math inline">\(c_1=10^{-6}\)</span>, <span class="math inline">\(t=10^{-6}/100700\approx9.930\cdot10^{-12}\)</span>, <span class="math inline">\(w\approx5.01\)</span>, <span class="math inline">\(\epsilon\approx3.082\cdot10^{-23}\)</span> and <span class="math inline">\(\epsilon/t^2\approx0.3125\)</span>.</p>
+</div>
+<div id="pr:half-perimeter" class="problem" data-tex-kind="problem" data-tex-number="28.2.1" data-progress-ids="[&quot;E7KK&quot;,&quot;20270102T030000--four-points-and-a-stack__workbook.tex#pr:half-perimeter&quot;]"><a class="stable-tag" href="tag/E7KK.html" title="Stable tag: cite as Tag E7KK">Tag E7KK</a>
+<p><strong>Problem 28.2.1</strong>. Show that <span class="math inline">\(\mathsf{A},\mathsf{L},\mathsf{M},\mathsf{T}\)</span> are the vertices of a convex quadrilateral, and that <span class="math display">\[w=\tfrac12\bigl(\lvert\mathsf{A}\mathsf{L}\rvert+u+\lvert\mathsf{M}\mathsf{T}\rvert+s_{\mathsf{A}}\bigr),
+    \qquad
+    \epsilon=\tfrac12\bigl((\lvert\mathsf{A}\mathsf{L}\rvert-1)
+    +(\lvert\mathsf{M}\mathsf{T}\rvert-g)\bigr),\]</span> <span class="math display">\[W(\{\mathsf{A},\mathsf{M},\mathsf{T}\})
+    =\tfrac12\bigl(\lvert\mathsf{A}\mathsf{M}\rvert+\lvert\mathsf{M}\mathsf{T}\rvert+s_{\mathsf{A}}\bigr).\]</span></p>
+</div>
+<div id="pr:sqrt" class="problem" data-tex-kind="problem" data-tex-number="28.2.2" data-progress-ids="[&quot;E7KL&quot;,&quot;20270102T030000--four-points-and-a-stack__workbook.tex#pr:sqrt&quot;]"><a class="stable-tag" href="tag/E7KL.html" title="Stable tag: cite as Tag E7KL">Tag E7KL</a>
+<p><strong>Problem 28.2.2</strong>. Show that <span class="math inline">\(y^2/(3a)\le\sqrt{a^2+y^2}-a\le y^2/(2a)\)</span> for reals <span class="math inline">\(a\ge1\)</span> and <span class="math inline">\(0\le y\le1\)</span>. Deduce that <span class="math inline">\(\lvert\mathsf{A}\mathsf{L}\rvert-1\ge t^2/3\)</span>, <span class="math inline">\(C_{\mathrm{mask}}(\lvert\mathsf{M}\mathsf{T}\rvert-g)\le
+  t^2/4\)</span>, <span class="math inline">\(t^2/6\le\epsilon\le t^2/2\)</span>, and <span class="math inline">\((\lvert\mathsf{A}\mathsf{L}\rvert-1)+C_{\mathrm{mask}}(\lvert\mathsf{M}\mathsf{T}\rvert-g)\le3t^2/4\le
+  \frac92\epsilon\)</span>.</p>
+</div>
+<div id="pr:detour" class="problem" data-tex-kind="problem" data-tex-number="28.2.3" data-progress-ids="[&quot;E7KM&quot;,&quot;20270102T030000--four-points-and-a-stack__workbook.tex#pr:detour&quot;]"><a class="stable-tag" href="tag/E7KM.html" title="Stable tag: cite as Tag E7KM">Tag E7KM</a>
+<p><strong>Problem 28.2.3</strong>. Show that <span class="math display">\[\lvert\mathsf{A}\mathsf{L}\rvert+u-\lvert\mathsf{A}\mathsf{M}\rvert
+    =\int_1^{1+u}\Bigl(1-\frac{a}{\sqrt{a^2+t^2}}\Bigr)\,da
+    \le\frac{ut^2}{2}\le\frac{\epsilon}{10}.\]</span> Deduce <span class="math inline">\(W(\{\mathsf{A},\mathsf{M},\mathsf{T}\})-s_{\mathsf{A}}=\epsilon-\frac12(\lvert\mathsf{A}\mathsf{L}\rvert+u
+  -\lvert\mathsf{A}\mathsf{M}\rvert)\ge\frac{19}{20}\epsilon\)</span>.</p>
+</div>
+<div id="pr:small" class="problem" data-tex-kind="problem" data-tex-number="28.2.4" data-progress-ids="[&quot;E7KN&quot;,&quot;20270102T030000--four-points-and-a-stack__workbook.tex#pr:small&quot;]"><a class="stable-tag" href="tag/E7KN.html" title="Stable tag: cite as Tag E7KN">Tag E7KN</a>
+<p><strong>Problem 28.2.4</strong>. Show that <span class="math inline">\(100\epsilon\le c_1\)</span> and <span class="math inline">\(t(J+C_{\mathrm{mask}}+5)=c_1/100\)</span>. In Example <a href="#eg:points" data-reference-type="ref" data-reference="eg:points">28.2.1</a>, check that <span class="math inline">\((\lvert\mathsf{A}\mathsf{L}\rvert-1)+C_{\mathrm{mask}}(\lvert\mathsf{M}\mathsf{T}\rvert-g)\approx2.4\,\epsilon\)</span> and <span class="math inline">\(\lvert\mathsf{A}\mathsf{L}\rvert+u-\lvert\mathsf{A}\mathsf{M}\rvert\approx0.0158\,\epsilon\)</span>. For the constants of Example <a href="20270101T110000--transport-data__workbook.html#eg:constants" data-reference-type="ref" data-reference="ab11-eg:constants">11.3.1</a>, check that <span class="math inline">\(t\approx1.42\cdot10^{-29}\)</span> and <span class="math inline">\(\epsilon\approx5.07\cdot10^{-59}\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:half-perimeter" data-reference-type="ref" data-reference="pr:half-perimeter">28.2.1</a>–<a href="#pr:small" data-reference-type="ref" data-reference="pr:small">28.2.4</a> give the following <span class="citation" data-cites="abc">[<a href="#ref-abc">abc</a>, (11.1), (11.2)]</span>.</p>
+<div id="prop:geometry" class="proposition" data-tex-kind="proposition" data-tex-number="28.2.1"><a class="stable-tag" href="tag/E7KP.html" title="Stable tag: cite as Tag E7KP">Tag E7KP</a>
+<p><strong>Proposition 28.2.1</strong>. <em></em></p>
+<ol>
+<li><p><em>(i) <span class="math inline">\(t^2/6\le\epsilon\le t^2/2\)</span>.</em></p></li>
+<li><p><em>(ii) <span class="math inline">\((\lvert\mathsf{A}\mathsf{L}\rvert-1)+C_{\mathrm{mask}}(\lvert\mathsf{M}\mathsf{T}\rvert-g)
+    \le5\epsilon\)</span>.</em></p></li>
+<li><p><em>(iii) <span class="math inline">\(\lvert\mathsf{A}\mathsf{L}\rvert+u-\lvert\mathsf{A}\mathsf{M}\rvert\le
+    \epsilon/10\)</span>; hence <span class="math inline">\(W(\{\mathsf{A},\mathsf{M},\mathsf{T}\})-s_{\mathsf{A}}\ge\frac{19}{20}\epsilon\)</span>.</em></p></li>
+<li><p><em>(iv) <span class="math inline">\(100\epsilon\le c_1\)</span> and <span class="math inline">\(t(J+C_{\mathrm{mask}}+5)=c_1/100\)</span>.</em></p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270102T040000--one-test-among-many-positions__workbook.html">Chapter ABC 29</a>: <a href="20270102T040000--one-test-among-many-positions__workbook.html#pr:lower-toy">Problem 29.4.3</a>; <a href="20270102T070000--uniform-bounds-for-stacks__workbook.html">Chapter ABC 32</a>; <a href="20270102T090000--the-decoding-errors__workbook.html">Chapter ABC 34</a></div><!-- used-in:end -->
+</div>
+<div id="pr:gain" class="problem" data-tex-kind="problem" data-tex-number="28.2.5" data-progress-ids="[&quot;E7KQ&quot;,&quot;20270102T030000--four-points-and-a-stack__workbook.tex#pr:gain&quot;]"><a class="stable-tag" href="tag/E7KQ.html" title="Stable tag: cite as Tag E7KQ">Tag E7KQ</a>
+<p><strong>Problem 28.2.5</strong>. Show that for every integer <span class="math inline">\(m\ge1\)</span> <span class="math display">\[\mathcal{H}(\mathrm{GHZ}_{\{\mathsf{A},\mathsf{T}\}}(m))=s_{\mathsf{A}}\log m,\qquad
+    \mathcal{H}(\mathrm{GHZ}_{\{\mathsf{A},\mathsf{L},\mathsf{M},\mathsf{T}\}}(m))=w\log m,\]</span> and that the difference at <span class="math inline">\(m=m_*\)</span> satisfies <span class="math display">\[100\epsilon nB\le\epsilon\log m_*\le c_1nB+\epsilon\log2 .\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270102T040000--one-test-among-many-positions__workbook.html">Chapter ABC 29</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:stacks">§28.3. Transports with their masks, and stacks <a class="stable-tag" href="tag/E7KR.html" title="Stable tag: cite as Tag E7KR">Tag E7KR</a></h1>
+<p>This section defines, for each label <span class="math inline">\(i\)</span>, an array <span class="math inline">\(W_i\)</span> built from the transports <span class="math inline">\(R_{ij}\)</span> and copies of their masks, and stacks at <span class="math inline">\(\mathsf{M}\)</span> of the arrays <span class="math inline">\(W_i\otimes S\)</span> for probe matrices <span class="math inline">\(S\)</span>. Chapter <a href="20270102T040000--one-test-among-many-positions__workbook.html#chap" data-reference-type="ref" data-reference="ab28-chap">ABC 29</a> needs one number <span class="math inline">\(\Pi\)</span> such that every such stack has value between <span class="math inline">\(\Pi-5\epsilon nB\)</span> and <span class="math inline">\(\Pi+\lvert\mathsf{M}\mathsf{T}\rvert n\)</span>; Lemma <a href="#lem:B" data-reference-type="ref" data-reference="lem:B">28.3.1</a> provides it.</p>
+<div id="def:W" class="definition" data-tex-kind="definition" data-tex-number="28.3.1"><a class="stable-tag" href="tag/E7KS.html" title="Stable tag: cite as Tag E7KS">Tag E7KS</a>
+<p><strong>Definition 28.3.1</strong>. For a label <span class="math inline">\(i\)</span>, <span class="math inline">\(W_i\)</span> is the placed array over <span class="math inline">\(K\)</span> with legs <span class="math inline">\(\boldsymbol{\xi}\)</span> at <span class="math inline">\(\mathsf{A}\)</span>, <span class="math inline">\(\boldsymbol{\alpha}\)</span> at <span class="math inline">\(\mathsf{L}\)</span>, <span class="math inline">\(\boldsymbol{\alpha}&#39;\)</span> at <span class="math inline">\(\mathsf{M}\)</span> and <span class="math inline">\(\boldsymbol{\omega}\)</span> at <span class="math inline">\(\mathsf{T}\)</span>, indexed by <span class="math inline">\((\mathcal{M}^-)^n\)</span>, <span class="math inline">\(\{1,\dots,D\}^n\)</span>, <span class="math inline">\(\{1,\dots,D\}^n\)</span> and <span class="math inline">\((\mathcal{M}^+)^n\)</span>, and with entries <span class="citation" data-cites="abc">[<a href="#ref-abc">abc</a>, (11.3)]</span> <span class="math display">\[(W_i)_{\boldsymbol{\xi},\boldsymbol{\alpha},\boldsymbol{\alpha}&#39;,\boldsymbol{\omega}}
+    :=\mathbf{1}[\boldsymbol{\xi}=\mu^-(\boldsymbol{\alpha})]\,\mathbf{1}[\boldsymbol{\omega}=\mu^+(\boldsymbol{\alpha}&#39;)]
+    \prod_{j=1}^n(R_{ij})_{\alpha&#39;_j\alpha_j},\]</span> where <span class="math inline">\(\mathbf{1}[P]\)</span> is <span class="math inline">\(1\)</span> if <span class="math inline">\(P\)</span> holds and <span class="math inline">\(0\)</span> otherwise. For <span class="math inline">\(S\in\operatorname{Mat}_{r\times d}(K)\)</span>, <span class="math inline">\(W_i\otimes S\)</span> is the product of <span class="math inline">\(W_i\)</span> with the placed array with legs <span class="math inline">\(\nu\)</span> at <span class="math inline">\(\mathsf{M}\)</span> and <span class="math inline">\(\varrho\)</span> at <span class="math inline">\(\mathsf{T}\)</span> and entries <span class="math inline">\(S_{\varrho\nu}\)</span>; at <span class="math inline">\(\mathsf{M}\)</span> its legs are <span class="math inline">\(\boldsymbol{\alpha}&#39;,\nu\)</span>, and at <span class="math inline">\(\mathsf{T}\)</span> they are <span class="math inline">\(\boldsymbol{\omega},\varrho\)</span>, in this order. The <em>probe matrices at the label <span class="math inline">\(i\)</span></em> are <span class="math inline">\(S_{i,\ell}\)</span> (<span class="math inline">\(1\le\ell\le b_0\)</span>) and <span class="math inline">\(S_{i,1}-S_{i,\ell}\)</span> (<span class="math inline">\(2\le\ell\le b_0\)</span>).</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#def:stack">Definition 28.3.2</a>; <a href="20270102T040000--one-test-among-many-positions__workbook.html">Chapter ABC 29</a>; <a href="20270102T070000--uniform-bounds-for-stacks__workbook.html">Chapter ABC 32</a>; <a href="20270102T080000--a-single-distinguished-probe__workbook.html">Chapter ABC 33</a>; <a href="20270102T090000--the-decoding-errors__workbook.html">Chapter ABC 34</a></div><!-- used-in:end -->
+</div>
+<div id="eg:W" class="example" data-tex-kind="example" data-tex-number="28.3.1">
+<p><strong>Example 28.3.1</strong>. Let <span class="math inline">\(n=1\)</span>, <span class="math inline">\(D=2\)</span>, <span class="math inline">\(\mathcal{M}^-=\{1,2\}\)</span> with <span class="math inline">\(\mu^-\)</span> the identity, <span class="math inline">\(\mathcal{M}^+=\{1\}\)</span>, and <span class="math inline">\(R_{i1}=R:=\left(\begin{smallmatrix}1&amp;1\\0&amp;1\end{smallmatrix}\right)\)</span>. Then, writing <span class="math inline">\(W:=W_i\)</span> and omitting the leg at <span class="math inline">\(\mathsf{T}\)</span>, which has one index, <span class="math inline">\(W=e_1^{\mathsf{A}}\otimes e_1^{\mathsf{L}}\otimes e_1^{\mathsf{M}}+e_2^{\mathsf{A}}\otimes
+  e_2^{\mathsf{L}}\otimes(e_1^{\mathsf{M}}+e_2^{\mathsf{M}})\)</span>.</p>
+</div>
+<div id="def:stack" class="definition" data-tex-kind="definition" data-tex-number="28.3.2"><a class="stable-tag" href="tag/E7KT.html" title="Stable tag: cite as Tag E7KT">Tag E7KT</a>
+<p><strong>Definition 28.3.2</strong>. Let <span class="math inline">\(X_{\tau}\)</span> (<span class="math inline">\(\tau\in\mathcal{J}\)</span>) be placed arrays of one format over <span class="math inline">\(K\)</span>, or over <span class="math inline">\(\mathbb{F}_p\)</span> for a residue part at <span class="math inline">\(p\)</span>. Their <em>stack at <span class="math inline">\(\mathsf{M}\)</span></em> is the placed array <span class="math display">\[\sum_{\tau\in\mathcal{J}}e_{\tau}^{\mathsf{M}}\otimes X_{\tau},\]</span> with a new leg at <span class="math inline">\(\mathsf{M}\)</span>, indexed by <span class="math inline">\(\mathcal{J}\)</span> and placed first among the legs at <span class="math inline">\(\mathsf{M}\)</span>. The element <span class="math inline">\(\tau\)</span> is the <em>tag</em> and <span class="math inline">\(X_{\tau}\)</span> the <em>block</em> with tag <span class="math inline">\(\tau\)</span>. All stacks below have blocks of the format of the arrays <span class="math inline">\(W_i\otimes S\)</span> of Definition <a href="#def:W" data-reference-type="ref" data-reference="def:W">28.3.1</a>, with legs <span class="math display">\[\boldsymbol{\xi}\text{ at }\mathsf{A},\qquad\boldsymbol{\alpha}\text{ at }\mathsf{L},\qquad
+    \tau,\boldsymbol{\alpha}&#39;,\nu\text{ at }\mathsf{M},\qquad\boldsymbol{\omega},\varrho\text{ at }\mathsf{T}.\]</span> For <span class="math inline">\(1\le j\le N\)</span>, <span class="math inline">\(U_j\)</span> is the stack whose block with tag <span class="math inline">\((i,\ell)\)</span> is <span class="math inline">\(W_i\otimes(S_{i,1}-S_{i,\ell})\)</span> if <span class="math inline">\(i\le j\)</span> and <span class="math inline">\(\ell\ge2\)</span>, and <span class="math inline">\(0\)</span> otherwise. For <span class="math inline">\(1\le i\le N\)</span>, <span class="math inline">\(C_i\)</span> is the stack whose block with tag <span class="math inline">\((i,1)\)</span> is <span class="math inline">\(W_i\otimes S_{i,1}\)</span> and whose other blocks are <span class="math inline">\(0\)</span> <span class="citation" data-cites="abc">[<a href="#ref-abc">abc</a>, §11.3]</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270102T040000--one-test-among-many-positions__workbook.html">Chapter ABC 29</a>; <a href="20270102T070000--uniform-bounds-for-stacks__workbook.html">Chapter ABC 32</a>; <a href="20270102T080000--a-single-distinguished-probe__workbook.html">Chapter ABC 33</a>; <a href="20270102T090000--the-decoding-errors__workbook.html">Chapter ABC 34</a></div><!-- used-in:end -->
+</div>
+<div id="def:reference" class="definition" data-tex-kind="definition" data-tex-number="28.3.3"><a class="stable-tag" href="tag/E7KU.html" title="Stable tag: cite as Tag E7KU">Tag E7KU</a>
+<p><strong>Definition 28.3.3</strong>. The <em>reference value</em> is <span class="citation" data-cites="abc">[<a href="#ref-abc">abc</a>, (11.4)]</span> <span class="math display">\[\Pi:=\lvert\mathsf{A}\mathsf{L}\rvert\,n\log\lvert\mathcal{M}^-\rvert+un\log D
+    +\lvert\mathsf{M}\mathsf{T}\rvert\,n\log\lvert\mathcal{M}^+\rvert+\lvert\mathsf{M}\mathsf{T}\rvert\log d .\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270102T040000--one-test-among-many-positions__workbook.html">Chapter ABC 29</a>; <a href="20270102T070000--uniform-bounds-for-stacks__workbook.html">Chapter ABC 32</a>; <a href="20270102T090000--the-decoding-errors__workbook.html">Chapter ABC 34</a></div><!-- used-in:end -->
+</div>
+<p>The four terms of <span class="math inline">\(\Pi\)</span> are the values of wires on the segments <span class="math inline">\(\mathsf{A}\mathsf{L}\)</span>, <span class="math inline">\(\mathsf{L}\mathsf{M}\)</span>, <span class="math inline">\(\mathsf{M}\mathsf{T}\)</span>, and of a matrix of rank <span class="math inline">\(d\)</span> on <span class="math inline">\(\mathsf{M}\mathsf{T}\)</span>. Which wires bound <span class="math inline">\(\mathcal{H}(W_i\otimes S)\)</span> from above, and what is the value of a stack of <span class="math inline">\(k\)</span> equal blocks? Problems <a href="#pr:W-wires" data-reference-type="ref" data-reference="pr:W-wires">28.3.1</a> and <a href="#pr:stack-not-sum" data-reference-type="ref" data-reference="pr:stack-not-sum">28.3.3</a> answer: these three wires, and the value of one block.</p>
+<div id="pr:W-wires" class="problem" data-tex-kind="problem" data-tex-number="28.3.1" data-progress-ids="[&quot;E7KV&quot;,&quot;20270102T030000--four-points-and-a-stack__workbook.tex#pr:W-wires&quot;]"><a class="stable-tag" href="tag/E7KV.html" title="Stable tag: cite as Tag E7KV">Tag E7KV</a>
+<p><strong>Problem 28.3.1</strong>. Let <span class="math inline">\(y\)</span> be real. Show that <span class="math inline">\(W_i\)</span>, placed with <span class="math inline">\(\boldsymbol{\alpha}\)</span> at <span class="math inline">\(\mathsf{L}_y\)</span> and <span class="math inline">\(\boldsymbol{\alpha}&#39;\)</span> at <span class="math inline">\(\mathsf{M}_y\)</span>, is the restriction of <span class="math display">\[\mathrm{GHZ}_{\{\mathsf{A},\mathsf{L}_y\}}((\mathcal{M}^-)^n)\otimes
+    \mathrm{GHZ}_{\{\mathsf{L}_y,\mathsf{M}_y\}}(\{1,\dots,D\}^n)\otimes
+    \mathrm{GHZ}_{\{\mathsf{M}_y,\mathsf{T}\}}((\mathcal{M}^+)^n)\]</span> by the identity at <span class="math inline">\(\mathsf{A}\)</span> and <span class="math inline">\(\mathsf{T}\)</span> and the local maps <span class="math display">\[\begin{gather*}
+    e_{\boldsymbol{\xi}}\otimes e_{\boldsymbol{\alpha}}\mapsto\mathbf{1}[\boldsymbol{\xi}=\mu^-(\boldsymbol{\alpha})]\,e_{\boldsymbol{\alpha}}
+    \quad\text{at }\mathsf{L}_y,\\
+    e_{\boldsymbol{\alpha}}\otimes e_{\boldsymbol{\omega}}\mapsto\sum_{\boldsymbol{\alpha}&#39;}
+    \mathbf{1}[\boldsymbol{\omega}=\mu^+(\boldsymbol{\alpha}&#39;)]\prod_j(R_{ij})_{\alpha&#39;_j\alpha_j}\,
+    e_{\boldsymbol{\alpha}&#39;}\quad\text{at }\mathsf{M}_y .
+\end{gather*}\]</span> Deduce the bound <span class="math inline">\(\sqrt{1+y^2}\,n\log\lvert\mathcal{M}^-\rvert+un\log D
+  +\sqrt{g^2+y^2}\,n\log\lvert\mathcal{M}^+\rvert\)</span> for its value, and <span class="math inline">\(\mathcal{H}(W_i\otimes S)\le\Pi\)</span> for every probe matrix <span class="math inline">\(S\)</span> at the label <span class="math inline">\(i\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:W-example">Problem 28.3.2</a>; <a href="20270102T070000--uniform-bounds-for-stacks__workbook.html">Chapter ABC 32</a>: <a href="20270102T070000--uniform-bounds-for-stacks__workbook.html#pr:back-stack">Problem 32.4.1</a>; <a href="20270102T090000--the-decoding-errors__workbook.html">Chapter ABC 34</a></div><!-- used-in:end -->
+</div>
+<div id="pr:W-example" class="problem" data-tex-kind="problem" data-tex-number="28.3.2" data-progress-ids="[&quot;E7KW&quot;,&quot;20270102T030000--four-points-and-a-stack__workbook.tex#pr:W-example&quot;]"><a class="stable-tag" href="tag/E7KW.html" title="Stable tag: cite as Tag E7KW">Tag E7KW</a>
+<p><strong>Problem 28.3.2</strong>. In Example <a href="#eg:W" data-reference-type="ref" data-reference="eg:W">28.3.1</a>, show that <span class="math inline">\(W\cong\mathrm{GHZ}_{\{\mathsf{A},\mathsf{L},\mathsf{M}\}}(2)\)</span> by applying <span class="math inline">\(R^{-1}\)</span> at <span class="math inline">\(\mathsf{M}\)</span>, so that <span class="math inline">\(\mathcal{H}(W)=\frac12(\lvert\mathsf{A}\mathsf{L}\rvert+u+\lvert\mathsf{A}\mathsf{M}\rvert)\log2\)</span>. Check that this is at most the bound <span class="math inline">\((\lvert\mathsf{A}\mathsf{L}\rvert+u)\log2\)</span> of Problem <a href="#pr:W-wires" data-reference-type="ref" data-reference="pr:W-wires">28.3.1</a> and at least <span class="math inline">\((1+u)\log2\approx0.7001\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270102T070000--uniform-bounds-for-stacks__workbook.html">Chapter ABC 32</a></div><!-- used-in:end -->
+</div>
+<div id="pr:stack-not-sum" class="problem" data-tex-kind="problem" data-tex-number="28.3.3" data-progress-ids="[&quot;E7KX&quot;,&quot;20270102T030000--four-points-and-a-stack__workbook.tex#pr:stack-not-sum&quot;]"><a class="stable-tag" href="tag/E7KX.html" title="Stable tag: cite as Tag E7KX">Tag E7KX</a>
+<p><strong>Problem 28.3.3</strong>. Let <span class="math inline">\(X\ne0\)</span> be a placed array of the format of the blocks, and <span class="math inline">\(\mathcal{J}&#39;\subseteq\mathcal{J}\)</span> a set of <span class="math inline">\(k\ge1\)</span> tags. Show that the stack whose blocks with tags in <span class="math inline">\(\mathcal{J}&#39;\)</span> equal <span class="math inline">\(X\)</span> and whose other blocks are <span class="math inline">\(0\)</span> is <span class="math inline">\((\sum_{\tau\in\mathcal{J}&#39;}e_{\tau}^{\mathsf{M}})\otimes X\)</span> and has value <span class="math inline">\(\mathcal{H}(X)\)</span>, while the direct sum of <span class="math inline">\(k\)</span> copies of <span class="math inline">\(X\)</span> on <span class="math inline">\(\{\mathsf{A},\mathsf{L},\mathsf{M},\mathsf{T}\}\)</span> has value <span class="math inline">\(\mathcal{H}(X)+w\log k\)</span>. Show that replacing some blocks of a stack by <span class="math inline">\(0\)</span> gives a restriction of it.</p>
+</div>
+<p>For stacks whose blocks differ, the following bound does not depend on the number of blocks. Chapter <a href="20270102T070000--uniform-bounds-for-stacks__workbook.html#chap" data-reference-type="ref" data-reference="ab31-chap">ABC 32</a> proves it <span class="citation" data-cites="abc">[<a href="#ref-abc">abc</a>, Lemma 11.1]</span>.</p>
+<div id="lem:B" class="lemma" data-tex-kind="lemma" data-tex-number="28.3.1"><a class="stable-tag" href="tag/E7KY.html" title="Stable tag: cite as Tag E7KY">Tag E7KY</a>
+<p><strong>Lemma 28.3.1</strong> (B, bounds for stacks). <em>Let <span class="math inline">\(U\)</span> be a stack at <span class="math inline">\(\mathsf{M}\)</span> in which every block is <span class="math inline">\(0\)</span> or <span class="math inline">\(W_i\otimes S\)</span> with <span class="math inline">\(S\)</span> a probe matrix at the label <span class="math inline">\(i\)</span> of its tag <span class="math inline">\((i,\ell)\)</span>, and at least one block is not <span class="math inline">\(0\)</span>. Then <span class="math display">\[\Pi-5\epsilon nB\le\mathcal{H}(U)\le\Pi+\lvert\mathsf{M}\mathsf{T}\rvert\,n .\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:monotone">Problem 28.3.4</a>, <a href="#pr:toy-stack">Problem 28.3.5</a>, <a href="#pr:marked-fold">Problem 28.4.1</a>, <a href="#pr:back-plan">Problem 28.5.1</a>; <a href="20270102T040000--one-test-among-many-positions__workbook.html">Chapter ABC 29</a>: <a href="20270102T040000--one-test-among-many-positions__workbook.html#pr:back-one-test">Problem 29.6.1</a> <details><summary>and 3 more</summary><div><a href="20270102T070000--uniform-bounds-for-stacks__workbook.html">Chapter ABC 32</a>: <a href="20270102T070000--uniform-bounds-for-stacks__workbook.html#pr:B">Problem 32.3.4</a>, <a href="20270102T070000--uniform-bounds-for-stacks__workbook.html#pr:back-stack">Problem 32.4.1</a></div></details></div><!-- used-in:end -->
+</div>
+<div id="pr:monotone" class="problem" data-tex-kind="problem" data-tex-number="28.3.4" data-progress-ids="[&quot;E7KZ&quot;,&quot;20270102T030000--four-points-and-a-stack__workbook.tex#pr:monotone&quot;]"><a class="stable-tag" href="tag/E7KZ.html" title="Stable tag: cite as Tag E7KZ">Tag E7KZ</a>
+<p><strong>Problem 28.3.4</strong>. Show that <span class="math inline">\(W_i\otimes S\ne0\)</span> for every probe matrix <span class="math inline">\(S\)</span> at the label <span class="math inline">\(i\)</span>, that <span class="math inline">\(U_j\)</span> and <span class="math inline">\(C_i\)</span> satisfy the hypotheses of Lemma <a href="#lem:B" data-reference-type="ref" data-reference="lem:B">28.3.1</a>, and that <span class="math inline">\(\mathcal{H}(U_j)\le\mathcal{H}(U_{j+1})\)</span> for <span class="math inline">\(1\le j&lt;N\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270102T040000--one-test-among-many-positions__workbook.html">Chapter ABC 29</a>; <a href="20270102T070000--uniform-bounds-for-stacks__workbook.html">Chapter ABC 32</a>; <a href="20270102T080000--a-single-distinguished-probe__workbook.html">Chapter ABC 33</a></div><!-- used-in:end -->
+</div>
+<div id="pr:toy-stack" class="problem" data-tex-kind="problem" data-tex-number="28.3.5" data-progress-ids="[&quot;E7L2&quot;,&quot;20270102T030000--four-points-and-a-stack__workbook.tex#pr:toy-stack&quot;]"><a class="stable-tag" href="tag/E7L2.html" title="Stable tag: cite as Tag E7L2">Tag E7L2</a>
+<p><strong>Problem 28.3.5</strong>. For the characteristic-zero part of Example <a href="20270101T110000--transport-data__workbook.html#eg:char-zero" data-reference-type="ref" data-reference="ab11-eg:char-zero">11.1.2</a> (<span class="math inline">\(r=2\)</span>, <span class="math inline">\(d=D=1\)</span>, <span class="math inline">\(S_{i,1}=(1,0)^{\mathsf{T}}\)</span>, <span class="math inline">\(S_{i,2}=(0,2^{m_i})^{\mathsf{T}}\)</span>), show that <span class="math inline">\(W_i\cong1\)</span> and that <span class="math inline">\(U_j\)</span> is isomorphic to the matrix with rows at <span class="math inline">\(\mathsf{M}\)</span> indexed by <span class="math inline">\(\mathcal{J}\)</span>, columns at <span class="math inline">\(\mathsf{T}\)</span> indexed by <span class="math inline">\(\varrho\in\{1,2\}\)</span>, row <span class="math inline">\((1,-2^{m_i})\)</span> at the tag <span class="math inline">\((i,2)\)</span> for <span class="math inline">\(i\le j\)</span>, and zero rows elsewhere. Show that <span class="math inline">\(\Pi=0\)</span>, <span class="math inline">\(\mathcal{H}(U_1)=0\)</span> and <span class="math inline">\(\mathcal{H}(U_j)=\lvert\mathsf{M}\mathsf{T}\rvert\log2\)</span> for <span class="math inline">\(j\ge2\)</span>. Check the bounds of Lemma <a href="#lem:B" data-reference-type="ref" data-reference="lem:B">28.3.1</a> for these stacks.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:marked-toy">Problem 28.4.4</a>; <a href="20270102T070000--uniform-bounds-for-stacks__workbook.html">Chapter ABC 32</a>: <a href="20270102T070000--uniform-bounds-for-stacks__workbook.html#pr:toy-upper">Problem 32.1.5</a>; <a href="20270102T080000--a-single-distinguished-probe__workbook.html">Chapter ABC 33</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:marked">§28.4. One marked position <a class="stable-tag" href="tag/E7L3.html" title="Stable tag: cite as Tag E7L3">Tag E7L3</a></h1>
+<p>This section defines arrays with one marked position among <span class="math inline">\(m\)</span> factors, and states the bound for them that Chapter <a href="20270102T040000--one-test-among-many-positions__workbook.html#chap" data-reference-type="ref" data-reference="ab28-chap">ABC 29</a> uses.</p>
+<div id="def:marked" class="definition" data-tex-kind="definition" data-tex-number="28.4.1"><a class="stable-tag" href="tag/E7L4.html" title="Stable tag: cite as Tag E7L4">Tag E7L4</a>
+<p><strong>Definition 28.4.1</strong>. For placed arrays <span class="math inline">\(U,C\)</span> of one format, over <span class="math inline">\(K\)</span> or over <span class="math inline">\(\mathbb{F}_p\)</span>, and an integer <span class="math inline">\(m\ge1\)</span>, write <span class="citation" data-cites="abc">[<a href="#ref-abc">abc</a>, (11.6)]</span> <span class="math display">\[X_m(U,C):=\sum_{k=1}^me_k^{\mathsf{M}}\otimes
+    U^{\otimes(k-1)}\otimes C\otimes U^{\otimes(m-k)},\]</span> with a new leg at <span class="math inline">\(\mathsf{M}\)</span>, indexed by <span class="math inline">\(\{1,\dots,m\}\)</span> and placed first among the legs at <span class="math inline">\(\mathsf{M}\)</span>. The index <span class="math inline">\(k\)</span> is the <em>marked position</em>. For instance, <span class="math inline">\(X_2(U,C)=e_1^{\mathsf{M}}\otimes C\otimes U+e_2^{\mathsf{M}}\otimes U\otimes C\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270102T040000--one-test-among-many-positions__workbook.html">Chapter ABC 29</a>; <a href="20270102T080000--a-single-distinguished-probe__workbook.html">Chapter ABC 33</a></div><!-- used-in:end -->
+</div>
+<p>For stacks <span class="math inline">\(U,C\)</span>, the folding bound gives <span class="math inline">\(\mathcal{H}(X_m(U,C))\le(m-1)\mathcal{H}(U)+\mathcal{H}(C)+w\log m\)</span> (Problem <a href="#pr:marked-fold" data-reference-type="ref" data-reference="pr:marked-fold">28.4.1</a>), and <span class="math inline">\(w\log m_*\)</span> is far larger than the difference <span class="math inline">\(\epsilon\log m_*\)</span> of Problem <a href="#pr:gain" data-reference-type="ref" data-reference="pr:gain">28.2.5</a>. For which label <span class="math inline">\(i_*\)</span> can <span class="math inline">\(w\log m\)</span> be replaced by a constant, with <span class="math inline">\(U=U_{i_*-1}\)</span> and <span class="math inline">\(C=C_{i_*}\)</span>? Proposition <a href="#prop:C" data-reference-type="ref" data-reference="prop:C">28.4.1</a> answers: for a label <span class="math inline">\(i_*\)</span> with <span class="math inline">\(\mathcal{H}(U_{i_*})\le\mathcal{H}(U_{i_*-1})+1/m_*\)</span>; Problems <a href="#pr:pigeonhole" data-reference-type="ref" data-reference="pr:pigeonhole">28.4.2</a> and <a href="#pr:increment" data-reference-type="ref" data-reference="pr:increment">28.4.3</a> find one.</p>
+<div id="pr:marked-fold" class="problem" data-tex-kind="problem" data-tex-number="28.4.1" data-progress-ids="[&quot;E7L5&quot;,&quot;20270102T030000--four-points-and-a-stack__workbook.tex#pr:marked-fold&quot;]"><a class="stable-tag" href="tag/E7L5.html" title="Stable tag: cite as Tag E7L5">Tag E7L5</a>
+<p><strong>Problem 28.4.1</strong>. Show that <span class="math inline">\(X_m(U,U)=(\sum_{k=1}^me_k^{\mathsf{M}})\otimes U^{\otimes m}\)</span> has value <span class="math inline">\(m\mathcal{H}(U)\)</span>, and that <span class="math inline">\(\mathcal{H}(X_m(U,C))\le(m-1)\mathcal{H}(U)+\mathcal{H}(C)+w\log m\)</span> whenever the support of <span class="math inline">\(U\)</span> and <span class="math inline">\(C\)</span> lies in <span class="math inline">\(\{\mathsf{A},\mathsf{L},\mathsf{M},\mathsf{T}\}\)</span>. For stacks <span class="math inline">\(U,C\)</span> as in Lemma <a href="#lem:B" data-reference-type="ref" data-reference="lem:B">28.3.1</a>, deduce <span class="math inline">\(\mathcal{H}(X_m(U,C))\le m\mathcal{H}(U)+5\epsilon nB+\lvert\mathsf{M}\mathsf{T}\rvert n+w\log m\)</span>.</p>
+</div>
+<div id="pr:pigeonhole" class="problem" data-tex-kind="problem" data-tex-number="28.4.2" data-progress-ids="[&quot;E7L6&quot;,&quot;20270102T030000--four-points-and-a-stack__workbook.tex#pr:pigeonhole&quot;]"><a class="stable-tag" href="tag/E7L6.html" title="Stable tag: cite as Tag E7L6">Tag E7L6</a>
+<p><strong>Problem 28.4.2</strong>. Show that some label <span class="math inline">\(2\le i_*\le N\)</span> satisfies <span class="citation" data-cites="abc">[<a href="#ref-abc">abc</a>, (11.5)]</span> <span class="math display">\[\mathcal{H}(U_{i_*})-\mathcal{H}(U_{i_*-1})\le\Delta_0
+    :=\frac{5\epsilon nB+\lvert\mathsf{M}\mathsf{T}\rvert n}{N-1}.\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:increment">Problem 28.4.3</a>; <a href="20270102T040000--one-test-among-many-positions__workbook.html">Chapter ABC 29</a>: <a href="20270102T040000--one-test-among-many-positions__workbook.html#pr:constants">Problem 29.5.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:increment" class="problem" data-tex-kind="problem" data-tex-number="28.4.3" data-progress-ids="[&quot;E7L7&quot;,&quot;20270102T030000--four-points-and-a-stack__workbook.tex#pr:increment&quot;]"><a class="stable-tag" href="tag/E7L7.html" title="Stable tag: cite as Tag E7L7">Tag E7L7</a>
+<p><strong>Problem 28.4.3</strong>. Show that <span class="math inline">\(N-1\ge\frac12e^{1000nB}\)</span>, <span class="math inline">\(m_*\le2e^{100nB}\)</span>, <span class="math inline">\(5\epsilon\le1\)</span> and <span class="math inline">\(\lvert\mathsf{M}\mathsf{T}\rvert\le g+1\)</span>. Deduce that if <span class="math inline">\(e^B\ge g+2\)</span>, then <span class="math inline">\(m_*\Delta_0\le4n(B+g+1)e^{-900nB}\le1\)</span> (for <span class="math inline">\(n=1\)</span>, <span class="math inline">\(g=4\)</span> and <span class="math inline">\(B=\log6\)</span> the middle term is below <span class="math inline">\(10^{-698}\)</span>), so that the label <span class="math inline">\(i_*\)</span> of Problem <a href="#pr:pigeonhole" data-reference-type="ref" data-reference="pr:pigeonhole">28.4.2</a> satisfies <span class="math inline">\(\mathcal{H}(U_{i_*})\le\mathcal{H}(U_{i_*-1})+1/m_*\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270102T040000--one-test-among-many-positions__workbook.html">Chapter ABC 29</a>: <a href="20270102T040000--one-test-among-many-positions__workbook.html#pr:constants">Problem 29.5.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:marked-toy" class="problem" data-tex-kind="problem" data-tex-number="28.4.4" data-progress-ids="[&quot;E7L8&quot;,&quot;20270102T030000--four-points-and-a-stack__workbook.tex#pr:marked-toy&quot;]"><a class="stable-tag" href="tag/E7L8.html" title="Stable tag: cite as Tag E7L8">Tag E7L8</a>
+<p><strong>Problem 28.4.4</strong>. In Problem <a href="#pr:toy-stack" data-reference-type="ref" data-reference="pr:toy-stack">28.3.5</a>, let <span class="math inline">\(U:=U_2\)</span> and <span class="math inline">\(C:=C_3\)</span>, so that <span class="math inline">\(\mathcal{H}(U_3)=\mathcal{H}(U_2)\)</span>. Show that <span class="math inline">\(X_m(U,C)\)</span> is isomorphic to a matrix with rows at <span class="math inline">\(\mathsf{M}\)</span> and columns at <span class="math inline">\(\mathsf{T}\)</span> whose rows span the subspace of <span class="math inline">\((K^2)^{\otimes m}\)</span> spanned by the tensors <span class="math inline">\(e_{\varrho_1}\otimes\dots\otimes e_{\varrho_m}\)</span> with some <span class="math inline">\(\varrho_k=1\)</span>. Deduce that <span class="math inline">\(\mathcal{H}(X_m(U,C))=\lvert\mathsf{M}\mathsf{T}\rvert\log(2^m-1)&lt;m\mathcal{H}(U)\)</span>, and check the rank <span class="math inline">\(3\)</span> for <span class="math inline">\(m=2\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270102T080000--a-single-distinguished-probe__workbook.html">Chapter ABC 33</a>: <a href="20270102T080000--a-single-distinguished-probe__workbook.html#pr:toy">Problem 33.3.2</a></div><!-- used-in:end -->
+</div>
+<p>Chapter <a href="20270102T080000--a-single-distinguished-probe__workbook.html#chap" data-reference-type="ref" data-reference="ab32-chap">ABC 33</a> proves the following <span class="citation" data-cites="abc">[<a href="#ref-abc">abc</a>, Proposition 11.2]</span>, here with explicit constants.</p>
+<div id="prop:C" class="proposition" data-tex-kind="proposition" data-tex-number="28.4.1"><a class="stable-tag" href="tag/E7L9.html" title="Stable tag: cite as Tag E7L9">Tag E7L9</a>
+<p><strong>Proposition 28.4.1</strong> (C, one marked position). <em>Write <span class="math display">\[h_0:=\frac8\zeta\,m_*\bigl(\log(b_0N)+2n+2\bigr),\qquad
+    \alpha_0:=\frac{\zeta}{2(\zeta+60)},\qquad
+    c_{\mathrm{ins}}:=1+w\log\frac{3}{2^{\alpha_0}-1}.\]</span> Suppose that <span class="math inline">\(h_1\ge h_0(1+\log(rD))\)</span>, and let <span class="math inline">\(2\le i_*\le N\)</span> satisfy <span class="math inline">\(\mathcal{H}(U_{i_*})\le\mathcal{H}(U_{i_*-1})+1/m_*\)</span>. Then <span class="math display">\[\mathcal{H}\bigl(X_m(U_{i_*-1},C_{i_*})\bigr)\le m\,\mathcal{H}(U_{i_*-1})+c_{\mathrm{ins}}
+    \qquad(1\le m\le m_*).\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-plan">Problem 28.5.1</a>; <a href="20270102T040000--one-test-among-many-positions__workbook.html">Chapter ABC 29</a>: <a href="20270102T040000--one-test-among-many-positions__workbook.html#pr:Y">Problem 29.3.1</a>, <a href="20270102T040000--one-test-among-many-positions__workbook.html#pr:errors-cost">Problem 29.3.4</a>, <a href="20270102T040000--one-test-among-many-positions__workbook.html#pr:constants">Problem 29.5.2</a>, <a href="20270102T040000--one-test-among-many-positions__workbook.html#pr:back-one-test">Problem 29.6.1</a> <details><summary>and 3 more</summary><div>Chapter ABC 30: <a href="20270102T050000--a-choice-at-each-finite-place__workbook.html#pr:loss">Problem 30.2.6</a>; <a href="20270102T080000--a-single-distinguished-probe__workbook.html">Chapter ABC 33</a>: <a href="20270102T080000--a-single-distinguished-probe__workbook.html#pr:back-insert">Problem 33.4.1</a></div></details></div><!-- used-in:end -->
+</div>
+<p>For <span class="math inline">\(\zeta=1\)</span>, <span class="math inline">\(\alpha_0=1/122\)</span> and <span class="math inline">\(\log(3/(2^{\alpha_0}-1))\approx6.266\)</span>; in Example <a href="#eg:points" data-reference-type="ref" data-reference="eg:points">28.2.1</a> this gives <span class="math inline">\(c_{\mathrm{ins}}\approx32.39\)</span>.</p>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span> the points <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/Scene.lean#L34"><code>Scene.A</code></a>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/Scene.lean#L37"><code>Scene.L</code></a>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/Scene.lean#L40"><code>Scene.M</code></a>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/Scene.lean#L43"><code>Scene.T</code></a> (the set <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/Scene.lean#L45"><code>Scene.sites</code></a>) of a <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/Scene.lean#L21"><code>Cost.Scene</code></a> have <span class="math inline">\(\lvert\mathsf{L}\mathsf{M}\rvert=1\)</span> in place of <span class="math inline">\(u\)</span>, and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/Scene.lean#L151"><code>Scene.ofScale</code></a> takes <span class="math inline">\(g=S^{20}\)</span>, <span class="math inline">\(t=S^{-40}\)</span>. <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/Geometry.lean#L61"><code>Scene.width_increment</code></a> and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/Geometry.lean#L68"><code>Scene.width_eq_perimeter</code></a> are Problem <a href="#pr:half-perimeter" data-reference-type="ref" data-reference="pr:half-perimeter">28.2.1</a>, and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/Geometry.lean#L82"><code>Scene.width_lower</code></a> is (iii) of Proposition <a href="#prop:geometry" data-reference-type="ref" data-reference="prop:geometry">28.2.1</a> in the form <span class="math inline">\(W(\{\mathsf{A},\mathsf{M},\mathsf{T}\})\ge\lvert\mathsf{A}\mathsf{T}\rvert+t^2/10\)</span>. Stacks are <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/Stack.lean#L57"><code>Cost.Data.stack</code></a>, with the blocks <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/Stack.lean#L64"><code>Data.old</code></a> and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/Stack.lean#L68"><code>Data.spike</code></a> giving <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/Stack.lean#L72"><code>Data.U</code></a> and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/Stack.lean#L76"><code>Data.C</code></a>; all stacks have one tag space and zero blocks, as in Definition <a href="#def:stack" data-reference-type="ref" data-reference="def:stack">28.3.2</a>. The reference value <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/Stack.lean#L81"><code>Data.P</code></a> uses the number <span class="math inline">\(r\)</span> of rows where <span class="math inline">\(\Pi\)</span> has <span class="math inline">\(d\)</span>, and the bounds of <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/StackBoundInterface.lean#L31"><code>BoundSpec</code></a> are <span class="math inline">\(\mathcal{H}(U)\le P\)</span> for that reference value <span class="math inline">\(P\)</span> and a lower bound with <span class="math inline">\(3nS^{120}\)</span> in place of <span class="math inline">\(5\epsilon nB\)</span>. The array of Definition <a href="#def:marked" data-reference-type="ref" data-reference="def:marked">28.4.1</a> is <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/MarkedTensor.lean#L27"><code>markedTensor</code></a>, with the layout <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/MarkedTensor.lean#L23"><code>wave</code></a>. Proposition <a href="#prop:C" data-reference-type="ref" data-reference="prop:C">28.4.1</a> is <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/MarkedSpec.lean#L47"><code>MarkedBound</code></a>, with the constant <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/MarkedSpec.lean#L34"><code>markingCost</code></a> <span class="math inline">\(=1+300(w+1)/\zeta\)</span> in place of <span class="math inline">\(c_{\mathrm{ins}}\)</span> and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/MarkedSpec.lean#L42"><code>threshold</code></a> in place of <span class="math inline">\(h_0\)</span>. <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/FinalNumbers.lean#L128"><code>small_step</code></a> is Problems <a href="#pr:pigeonhole" data-reference-type="ref" data-reference="pr:pigeonhole">28.4.2</a> and <a href="#pr:increment" data-reference-type="ref" data-reference="pr:increment">28.4.3</a>, with the bound <span class="math inline">\(1/(2m_*)\)</span>. Proposition <a href="20270101T110000--transport-data__workbook.html#prop:I" data-reference-type="ref" data-reference="ab11-prop:I">11.3.1</a> is <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/Data.lean#L129"><code>NoTransport</code></a>, proved as <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/Main.lean#L34"><code>no_transport</code></a>.</p>
+</div>
+<h1 id="sec:back">§28.5. Looking back <a class="stable-tag" href="tag/E7LA.html" title="Stable tag: cite as Tag E7LA">Tag E7LA</a></h1>
+<p>Recall Definitions <a href="#def:points" data-reference-type="ref" data-reference="def:points">28.2.1</a>, <a href="#def:stack" data-reference-type="ref" data-reference="def:stack">28.3.2</a> and <a href="#def:marked" data-reference-type="ref" data-reference="def:marked">28.4.1</a>, Lemma <a href="#lem:B" data-reference-type="ref" data-reference="lem:B">28.3.1</a> and Proposition <a href="#prop:C" data-reference-type="ref" data-reference="prop:C">28.4.1</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-plan" class="problem" data-tex-kind="problem" data-tex-number="28.5.1" data-progress-ids="[&quot;E7LB&quot;,&quot;20270102T030000--four-points-and-a-stack__workbook.tex#pr:back-plan&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E7LB.html" title="Stable tag: cite as Tag E7LB">Tag E7LB</a>
+<p><strong>Problem 28.5.1</strong>. <em>Reconstruct.</em> Outline how Part VII derives a contradiction from transport data: the array over <span class="math inline">\(K\)</span> whose value Proposition <a href="#prop:C" data-reference-type="ref" data-reference="prop:C">28.4.1</a> bounds from above, the comparison of a wire with a direct sum that gives the difference <span class="math inline">\(\epsilon\log m_*\)</span>, and the two lengths that multiply the logarithms of the two ranks of the decoding errors. You may look up the statements of Lemma <a href="#lem:B" data-reference-type="ref" data-reference="lem:B">28.3.1</a> and Proposition <a href="#prop:C" data-reference-type="ref" data-reference="prop:C">28.4.1</a>.</p>
+</div>
+<div id="pr:back-height" class="problem" data-tex-kind="problem" data-tex-number="28.5.2" data-progress-ids="[&quot;E7LC&quot;,&quot;20270102T030000--four-points-and-a-stack__workbook.tex#pr:back-height&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E7LC.html" title="Stable tag: cite as Tag E7LC">Tag E7LC</a>
+<p><strong>Problem 28.5.2</strong>. <em>Why this way?</em> What do <span class="math inline">\(\epsilon\)</span> and the inequality <span class="math inline">\(100\epsilon\le c_1\)</span> become if <span class="math inline">\(t\)</span> is replaced by <span class="math inline">\(0\)</span>, and if <span class="math inline">\(t\)</span> is replaced by <span class="math inline">\(1\)</span>? In the second case, compare <span class="math inline">\(t\log N\)</span> with <span class="math inline">\(c_1nB\)</span>.</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secpoints">§<a href="#sec:points" data-reference-type="ref" data-reference="sec:points">28.2</a></h2>
+<dl>
+<dt><a href="#pr:half-perimeter" data-reference-type="ref" data-reference="pr:half-perimeter">28.2.1</a></dt>
+<dd>
+<p>The points <span class="math inline">\(\mathsf{L},\mathsf{M}\)</span> lie on the line <span class="math inline">\(y=t\)</span> between the verticals through <span class="math inline">\(\mathsf{A}\)</span> and <span class="math inline">\(\mathsf{T}\)</span>; then apply the perimeter formula with <span class="math inline">\(\lvert\mathsf{L}\mathsf{M}\rvert=u\)</span>.</p>
+</dd>
+<dt><a href="#pr:sqrt" data-reference-type="ref" data-reference="pr:sqrt">28.2.2</a></dt>
+<dd>
+<p><span class="math inline">\(\sqrt{a^2+y^2}-a=y^2/(\sqrt{a^2+y^2}+a)\)</span>; take <span class="math inline">\(a=1\)</span>, <span class="math inline">\(a=g\)</span>.</p>
+</dd>
+<dt><a href="#pr:detour" data-reference-type="ref" data-reference="pr:detour">28.2.3</a></dt>
+<dd>
+<p>Differentiate <span class="math inline">\(\sqrt{a^2+t^2}-a\)</span> in <span class="math inline">\(a\)</span>; the integrand is at most <span class="math inline">\(t^2/(2a^2)\)</span>.</p>
+</dd>
+<dt><a href="#pr:small" data-reference-type="ref" data-reference="pr:small">28.2.4</a></dt>
+<dd>
+<p><span class="math inline">\(\epsilon\le t^2/2\)</span> and <span class="math inline">\(t\le c_1\le1\)</span>; to first order <span class="math inline">\(\epsilon\approx t^2(1+1/g)/4\)</span>.</p>
+</dd>
+<dt><a href="#pr:gain" data-reference-type="ref" data-reference="pr:gain">28.2.5</a></dt>
+<dd>
+<p>Shared labels; <span class="math inline">\(e^{100nB}\le m_*\le2e^{100nB}\)</span> and (iv).</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secstacks">§<a href="#sec:stacks" data-reference-type="ref" data-reference="sec:stacks">28.3</a></h2>
+<dl>
+<dt><a href="#pr:W-wires" data-reference-type="ref" data-reference="pr:W-wires">28.3.1</a></dt>
+<dd>
+<p>Compare the entries, then use (G3) and (G5). At <span class="math inline">\(y=t\)</span>, add the value of <span class="math inline">\(S\)</span>, of rank at most <span class="math inline">\(d\)</span>.</p>
+</dd>
+<dt><a href="#pr:W-example" data-reference-type="ref" data-reference="pr:W-example">28.3.2</a></dt>
+<dd>
+<p>The column <span class="math inline">\(\alpha\)</span> of <span class="math inline">\(R\)</span> is the vector at <span class="math inline">\(\mathsf{M}\)</span> attached to <span class="math inline">\(\alpha\)</span>; remove the leg at <span class="math inline">\(\mathsf{T}\)</span>. Compare <span class="math inline">\(\lvert\mathsf{A}\mathsf{M}\rvert\)</span> with <span class="math inline">\(\lvert\mathsf{A}\mathsf{L}\rvert+u\)</span> and with <span class="math inline">\(1+u\)</span>.</p>
+</dd>
+<dt><a href="#pr:stack-not-sum" data-reference-type="ref" data-reference="pr:stack-not-sum">28.3.3</a></dt>
+<dd>
+<p>(G3), (G4), and a projection at <span class="math inline">\(\mathsf{M}\)</span>.</p>
+</dd>
+<dt><a href="#pr:monotone" data-reference-type="ref" data-reference="pr:monotone">28.3.4</a></dt>
+<dd>
+<p>Keep the rows where <span class="math inline">\(S_{i,1}\)</span> is nonzero; <span class="math inline">\(R_{ij}\)</span> is invertible.</p>
+</dd>
+<dt><a href="#pr:toy-stack" data-reference-type="ref" data-reference="pr:toy-stack">28.3.5</a></dt>
+<dd>
+<p>Every leg except the tag and <span class="math inline">\(\varrho\)</span> has one index; <span class="math inline">\(m_1&lt;m_2\)</span> since <span class="math inline">\(\Lambda&gt;1\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secmarked">§<a href="#sec:marked" data-reference-type="ref" data-reference="sec:marked">28.4</a></h2>
+<dl>
+<dt><a href="#pr:marked-fold" data-reference-type="ref" data-reference="pr:marked-fold">28.4.1</a></dt>
+<dd>
+<p>Fold the <span class="math inline">\(m\)</span> summands; apply Lemma <a href="#lem:B" data-reference-type="ref" data-reference="lem:B">28.3.1</a> to <span class="math inline">\(C\)</span> and to <span class="math inline">\(U\)</span>.</p>
+</dd>
+<dt><a href="#pr:pigeonhole" data-reference-type="ref" data-reference="pr:pigeonhole">28.4.2</a></dt>
+<dd>
+<p>Telescope from <span class="math inline">\(j=1\)</span> to <span class="math inline">\(j=N\)</span>.</p>
+</dd>
+<dt><a href="#pr:increment" data-reference-type="ref" data-reference="pr:increment">28.4.3</a></dt>
+<dd>
+<p>Use <span class="math inline">\(\lceil x\rceil\le2x\)</span> for <span class="math inline">\(x\ge1\)</span>, (iv) and <span class="math inline">\(t\le1\)</span>; then bound <span class="math inline">\(B+g+1\)</span> by <span class="math inline">\(2e^B\)</span>.</p>
+</dd>
+<dt><a href="#pr:marked-toy" data-reference-type="ref" data-reference="pr:marked-toy">28.4.4</a></dt>
+<dd>
+<p>The rows <span class="math inline">\((1,-2^{m_1})\)</span> and <span class="math inline">\((1,-2^{m_2})\)</span> form a basis of <span class="math inline">\(K^2\)</span>; the row of <span class="math inline">\(C\)</span> is <span class="math inline">\(e_1\)</span>. Count the basis tensors with no factor <span class="math inline">\(e_1\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">28.5</a></h2>
+<dl>
+<dt><a href="#pr:back-plan" data-reference-type="ref" data-reference="pr:back-plan">28.5.1</a></dt>
+<dd>
+<p>Start from the wire and the direct sum.</p>
+</dd>
+<dt><a href="#pr:back-height" data-reference-type="ref" data-reference="pr:back-height">28.5.2</a></dt>
+<dd>
+<p>For <span class="math inline">\(t=0\)</span> the points are collinear; for <span class="math inline">\(t=1\)</span> use (i).</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-abc">
+<p><span class="bib-label">[abc]</span> OpenAI, <em>The abc conjecture</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [abc], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

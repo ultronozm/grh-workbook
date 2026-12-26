@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-aSdwThxlbE+o1D3yBh+7Pr76CbdZ58cSR2VcW150M8k=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-uwJXEbwGUFxNFmeCqcguZyq3FiVT2pFksArw67NRiqA='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>ERH 58. A correction with zero read increment</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"R":"\\mathbb{R}","Z":"\\mathbb{Z}","F":"\\mathbb{F}","OK":"\\mathcal{O}_K","Corr":"\\mathscr{R}","lev":"\\mathcal{Q}_{\\mathrm{lev}}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261219T210000--a-correction-with-zero-read-increment__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="ERH 58">
+<meta name="tex-site:chapter" content="ERH 58">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en","pageTerm":"erh-workbook/{stem}"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca","termPrefix":"erh-workbook"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261219T210000--a-correction-with-zero-read-increment__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-24 04:38:54
+      <a href="20261219T210000--a-correction-with-zero-read-increment__workbook.tex" class="my-link">tex</a>
+      <a href="20261219T210000--a-correction-with-zero-read-increment__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20261219T210000--a-correction-with-zero-read-increment__workbook.tex" class="my-link">history</a>
+
+      <a href="erh.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">ERH 58. A correction with zero read increment <a class="stable-tag" href="tag/E3MW.html" title="Stable tag: cite as Tag E3MW">Tag E3MW</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:target" id="toc-sec:target">§58.1. The residue to be read</a></li>
+<li><a href="#sec:splits" id="toc-sec:splits">§58.2. Splits for all products of bounded degree</a></li>
+<li><a href="#sec:unique" id="toc-sec:unique">§58.3. Uniqueness in each cell</a></li>
+<li><a href="#sec:levels" id="toc-sec:levels">§58.4. Multiplication raises the degree</a></li>
+<li><a href="#sec:pad" id="toc-sec:pad">§58.5. How far can a pad move the clock?</a></li>
+<li><a href="#sec:finish" id="toc-sec:finish">§58.6. One pad suffices</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§58.7. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secback" id="toc-secback">§58.7</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Chapters <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#chap" data-reference-type="ref" data-reference="fr-chap">ERH 1</a>, <a href="20261215T030000--the-excess-per-output__workbook.html#chap" data-reference-type="ref" data-reference="ex-chap">ERH 4</a>–<a href="20261215T060000--the-proof-from-four-statements__workbook.html#chap" data-reference-type="ref" data-reference="pf-chap">ERH 7</a>, <a href="20261219T010000--sharing-a-difference__workbook.html#chap" data-reference-type="ref" data-reference="c1-chap">ERH 38</a>, <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#chap" data-reference-type="ref" data-reference="c4-chap">ERH 41</a>, <a href="20261219T060000--splitting-an-integer-by-direction__workbook.html#chap" data-reference-type="ref" data-reference="c6-chap">ERH 43</a> and <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#chap" data-reference-type="ref" data-reference="d1-chap">ERH 52</a>–<a href="20261219T180000--computing-a-window-on-a-vector__workbook.html#chap" data-reference-type="ref" data-reference="d4-chap">ERH 55</a>. Part VIII gives the rules for reads and knowledge and proves Theorem <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html#thm:knowledge" data-reference-type="ref" data-reference="cr-thm:knowledge">TEN 8.4.2</a> on joint reads in extensions. Fix regular data <span class="math inline">\(K,q,(\alpha),g,\delta\)</span> with <span class="math inline">\(q\ge1000\)</span> sufficiently large in terms of <span class="math inline">\(K,\delta\)</span>, a regular family on <span class="math inline">\(\mathcal{X}\)</span> with multiplicity <span class="math inline">\(m\)</span> (Definition <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#def:regular" data-reference-type="ref" data-reference="fr-def:regular">1.2.4</a>), a generator <span class="math inline">\(\alpha\)</span>, an integral basis of <span class="math inline">\(\mathcal{O}_K\)</span> and the pair <span class="math inline">\(H,J\)</span> of Theorem <a href="20261215T060000--the-proof-from-four-statements__workbook.html#thm:pair" data-reference-type="ref" data-reference="pf-thm:pair">7.1.3</a>. As <span class="math inline">\(X\to\infty\)</span> in <span class="math inline">\(\mathcal{X}\)</span>, implied constants depend only on these data, the regularity constants and the prescribed seed bounds.</p>
+<h1 id="sec:target">§58.1. The residue to be read <a class="stable-tag" href="tag/E3MX.html" title="Stable tag: cite as Tag E3MX">Tag E3MX</a></h1>
+<p>This chapter proves (C3) of Proposition <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#prop:correction" data-reference-type="ref" data-reference="d1-prop:correction">52.4.1</a> for the high digits of Theorem <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#thm:upgrade" data-reference-type="ref" data-reference="d1-thm:upgrade">52.1.1</a>. We use the notation and standing data of Chapter <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#chap" data-reference-type="ref" data-reference="d1-chap">ERH 52</a>, including a high digit <span class="math inline">\(j\)</span>, the balanced generators <span class="math inline">\(\beta_h\)</span>, centered label tensors with <span class="math inline">\(H(T)=H(T_K)\)</span>, <span class="math inline">\(J(T)=J(T_{\mathbb{F}_q})\)</span>, signals, holding and copies (Definitions <a href="20261215T030000--the-excess-per-output__workbook.html#def:label" data-reference-type="ref" data-reference="ex-def:label">4.1.1</a>–<a href="20261215T030000--the-excess-per-output__workbook.html#def:label-copying" data-reference-type="ref" data-reference="ex-def:label-copying">4.1.3</a>). For residues modulo powers of <span class="math inline">\(\alpha\)</span> we use only the equalities of ideals <span class="math inline">\((\beta_h)=(\alpha^h)\)</span>. Since <span class="math inline">\(q\)</span> splits completely, reduction of integers gives a ring isomorphism (Problem <a href="20261219T010000--sharing-a-difference__workbook.html#pr:cyclic" data-reference-type="ref" data-reference="c1-pr:cyclic">38.1.3</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §20.7]</span>) <span class="math display">\[\mathbb{Z}/q^N\xrightarrow{\sim}G_N=\mathcal{O}_K/(\alpha^N).\]</span></p>
+<p>We use <span class="math inline">\(O=(0,0)\)</span>, <span class="math inline">\(D=(1,0)\)</span>, <span class="math inline">\(P=(s,r)\in\mathbb{R}^2\)</span>, <span class="math inline">\(s_+=\max(s,0)\)</span>, the support function <span class="math inline">\(h_U\)</span> (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:width" data-reference-type="ref" data-reference="ts-def:width">2.2.1</a>) and profiles and their representations by lists <span class="math inline">\(\mathcal{U}=(U_i)_{i=1}^k\)</span> of polytopes containing <span class="math inline">\(O\)</span> (Definition <a href="20261220T060000--reading-a-finite-value__workbook.html#def:profile" data-reference-type="ref" data-reference="rv-def:profile">TEN 6.1.1</a>, Problem <a href="20261220T060000--reading-a-finite-value__workbook.html#pr:represent" data-reference-type="ref" data-reference="rv-pr:represent">TEN 6.1.2</a>).</p>
+<p>For reads we use the context over <span class="math inline">\(\mathbb{F}_q\)</span> of Section <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#sec:target" data-reference-type="ref" data-reference="d1-sec:target">52.1</a>. In an extension with label map <span class="math inline">\(\pi_E\)</span> we pull back the old signals along <span class="math inline">\(\pi_E\)</span> (Definition <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html#def:context" data-reference-type="ref" data-reference="cr-def:context">TEN 8.1.1</a>).</p>
+<div id="def:read" class="definition" data-tex-kind="definition" data-tex-number="58.1.1"><a class="stable-tag" href="tag/E3MY.html" title="Stable tag: cite as Tag E3MY">Tag E3MY</a>
+<p><strong>Definition 58.1.1</strong> (Read). We use the read of a signal <span class="math inline">\(x\colon E\to G_N\)</span> on a list <span class="math inline">\(\mathcal{U}\)</span>, its shares, the baseline <span class="math inline">\(B_J(\mathcal{U};G_N)\)</span>, the normalized increment and the joint normalized increment of several reads (Definition <a href="20261220T060000--reading-a-finite-value__workbook.html#def:read" data-reference-type="ref" data-reference="rv-def:read">TEN 6.1.3</a> with <span class="math inline">\(M=G_N\)</span>, <span class="math inline">\(p=J\)</span>).</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261220T070000--the-zero-sum-tensor__workbook.html">Chapter TEN 7</a></div><!-- used-in:end -->
+</div>
+<div id="def:known" class="definition" data-tex-kind="definition" data-tex-number="58.1.2"><a class="stable-tag" href="tag/E3MZ.html" title="Stable tag: cite as Tag E3MZ">Tag E3MZ</a>
+<p><strong>Definition 58.1.2</strong> (Knowledge). A signal <span class="math inline">\(x\colon E\to G_N\)</span> is known on a profile <span class="math inline">\(f\)</span> if <span class="math inline">\((x,f)\)</span> follows from rules (i)–(iv) of Definition <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html#def:known" data-reference-type="ref" data-reference="cr-def:known">TEN 8.1.3</a>. The additive group of <span class="math inline">\(G_N\)</span> is a cyclic <span class="math inline">\(q\)</span>-group by the isomorphism above. By rule (iii) for multiplication <span class="math inline">\(G_N\times G_N\to G_N\)</span>, if <span class="math inline">\(x,y\)</span> are known on <span class="math inline">\(f,g\)</span>, respectively, then <span class="math inline">\(xy\)</span> is known on the infimal convolution <span class="math inline">\((f*g)(P)=\inf_{Q+Q&#39;=P}(f(Q)+g(Q&#39;))\)</span>.</p>
+</div>
+<p>For lists <span class="math inline">\((U_i),(V_j)\)</span> as above, Problem <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html#pr:split" data-reference-type="ref" data-reference="cr-pr:split">TEN 8.2.3</a> gives <span class="math display">\[(\min_i h_{U_i})*(\min_j h_{V_j})=\min_{i,j}h_{U_i\cap V_j}.\]</span> By distributivity, <span class="math inline">\(\max(\min_i h_{U_i},\min_j h_{V_j})=\min_{i,j}h_{\operatorname{conv}(U_i\cup V_j)}\)</span>.</p>
+<div id="eg:two" class="example" data-tex-kind="example" data-tex-number="58.1.1">
+<p><strong>Example 58.1.1</strong>. A <span class="math inline">\(G_N\)</span>-valued signal that <span class="math inline">\(2D\)</span> and <span class="math inline">\(-3D\)</span> hold is known on <span class="math inline">\(h_{[-3D,2D]}=\max(2s,-3s)\)</span> by rule (i) of Definition <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html#def:known" data-reference-type="ref" data-reference="cr-def:known">TEN 8.1.3</a>.</p>
+</div>
+<p>By Theorem <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html#thm:knowledge" data-reference-type="ref" data-reference="cr-thm:knowledge">TEN 8.4.2</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 6.6]</span>, if finitely many signals <span class="math inline">\(x_i\colon E\to G_N\)</span> are known on <span class="math inline">\(f_i\)</span>, then in every extension the reads of their pullbacks on any lists representing the <span class="math inline">\(f_i\)</span> have joint normalized increment zero.</p>
+<p>Take a seed for <span class="math inline">\(j,F\)</span> (Definition <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#def:seed" data-reference-type="ref" data-reference="c4-def:seed">41.2.2</a>) with <span class="math inline">\(F\)</span> allowed (Definition <a href="20261219T010000--sharing-a-difference__workbook.html#def:allowed" data-reference-type="ref" data-reference="c1-def:allowed">38.2.1</a>). The seed supplies <span class="math inline">\(o\colon E_0\to\mathcal{O}_K^n\)</span>, whose residue modulo <span class="math inline">\(\alpha\)</span> satisfies the read bound (iv) of Definition <a href="20261219T010000--sharing-a-difference__workbook.html#def:full" data-reference-type="ref" data-reference="c1-def:full">38.3.2</a> (Definition <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#def:seed" data-reference-type="ref" data-reference="c4-def:seed">41.2.2</a>(i)). Definition <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#def:run" data-reference-type="ref" data-reference="d2-def:run">53.2.2</a> constructs the correction <span class="math inline">\(\mathscr{R}\colon E\to\mathcal{O}_K^n\)</span> on the extension <span class="math inline">\(T\)</span> of Proposition <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#prop:size" data-reference-type="ref" data-reference="d2-prop:size">53.3.1</a>, with label map <span class="math inline">\(\pi_E\colon E\to E_0\)</span>. Condition (i) of Definition <a href="20261219T010000--sharing-a-difference__workbook.html#def:full" data-reference-type="ref" data-reference="c1-def:full">38.3.2</a> is imposed on <span class="math inline">\(z=\beta_j(o\circ\pi_E)-\mathscr{R}\)</span>. We show that in <span class="math inline">\(T^{\mathrm{low}}\)</span> each coordinate of <span class="math inline">\(\mathscr{R}\bmod\alpha^N\)</span> is known on <span class="math inline">\(s_+\)</span>. This is (C3) of Proposition <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#prop:correction" data-reference-type="ref" data-reference="d1-prop:correction">52.4.1</a>, and it gives (iii) of Definition <a href="20261219T010000--sharing-a-difference__workbook.html#def:full" data-reference-type="ref" data-reference="c1-def:full">38.3.2</a> (Proposition <a href="#prop:free" data-reference-type="ref" data-reference="prop:free">58.6.1</a>).</p>
+<h1 id="sec:splits">§58.2. Splits for all products of bounded degree <a class="stable-tag" href="tag/E3N2.html" title="Stable tag: cite as Tag E3N2">Tag E3N2</a></h1>
+<p>To show that the residue <span class="math inline">\(R_e\bmod\alpha^N\)</span> of an end sum is known on <span class="math inline">\(s_+\)</span> we apply the cancellation of Lemma <a href="20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook.html#lem:cancel" data-reference-type="ref" data-reference="d3-lem:cancel">54.2.1</a> to commuting operators on residues of signals. Each operator multiplies by a letter and then splits by cell. An integral split is not determined by its input (Example <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#eg:zero" data-reference-type="ref" data-reference="d2-eg:zero">53.2.2</a>). Which finite family of splits suffices to define these operators? This section constructs auxiliary splits for products of the input <span class="math inline">\(y&#39;\)</span> of Definition <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#def:run" data-reference-type="ref" data-reference="d2-def:run">53.2.2</a> with at most <span class="math inline">\(2k_c\)</span> letters (Definition <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#def:cells" data-reference-type="ref" data-reference="d1-def:cells">52.2.2</a>). Sections <a href="#sec:unique" data-reference-type="ref" data-reference="sec:unique">58.3</a> and <a href="#sec:levels" data-reference-type="ref" data-reference="sec:levels">58.4</a> show that, modulo signals known on one profile <span class="math inline">\(H_0\)</span>, the splits in the integral execution agree with the resulting operators.</p>
+<p>We count the splits for each occurrence in <span class="math inline">\(o=\sum_w\varepsilon_w\pi_w w\)</span> in <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#eq:seed" data-reference-type="eqref" data-reference="d1-eq:seed">(52.1.2)</a>. Here <span class="math inline">\(w\)</span> denotes both an occurrence of an output packet and its signal, <span class="math inline">\(\varepsilon_w\)</span> is its sign, <span class="math inline">\(\pi_w\)</span> its lane permutation and <span class="math inline">\(\kappa(w)\)</span> the index of its first packet. By Definition <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#def:seed" data-reference-type="ref" data-reference="c4-def:seed">41.2.2</a>(ii)–(iii), there are at most <span class="math inline">\(R^{O(1)}\)</span> occurrences and the parameter <span class="math inline">\(M\)</span> of the seed satisfies <span class="math inline">\(1000q\le M\le R^{O(1)}\)</span>, where <span class="math inline">\(R=(N-j+\log m)^{20}\)</span> by <a href="20261219T010000--sharing-a-difference__workbook.html#eq:precision" data-reference-type="eqref" data-reference="c1-eq:precision">(38.3.1)</a>. For each occurrence <span class="math inline">\(w\)</span> with inputs <span class="math inline">\(x,y&#39;\)</span> and intervals <span class="math inline">\(I_x,I_y,I_w\)</span>, we use the cells and end cells of Definition <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#def:cells" data-reference-type="ref" data-reference="d1-def:cells">52.2.2</a> and the scales <span class="math inline">\(U_m,V_c,Z_c\)</span> of that definition and <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#eq:scales" data-reference-type="eqref" data-reference="d1-eq:scales">(52.3.1)</a>. By Problems <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#pr:grid" data-reference-type="ref" data-reference="d1-pr:grid">52.2.5</a>, <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#pr:bits" data-reference-type="ref" data-reference="d1-pr:bits">52.3.3</a> and <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#pr:low" data-reference-type="ref" data-reference="d1-pr:low">52.3.4</a> the number of cells is polynomial in <span class="math inline">\(m\)</span> and the number of bit indices per lane is polylogarithmic in <span class="math inline">\(m\)</span>. For each bit there are <span class="math inline">\(O((\log m)^2)\)</span> pairs <span class="math inline">\((I,d_0)\)</span> of a fast window <span class="math inline">\(I\)</span> and the left endpoint of a cover interval <span class="math inline">\([d_0,2d_0]\)</span> (Definition <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#def:pad" data-reference-type="ref" data-reference="d1-def:pad">52.3.1</a>).</p>
+<p>For a lane <span class="math inline">\(a\)</span> and bit index <span class="math inline">\(\nu\)</span>, write <span class="math inline">\(y&#39;\)</span> for <span class="math inline">\(y&#39;_a\)</span> and <span class="math inline">\(b\)</span> for the bit <span class="math inline">\(b_{\nu,a}\)</span> of <span class="math inline">\(x^+_a\)</span> (Section <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#sec:bits" data-reference-type="ref" data-reference="d1-sec:bits">52.3</a>). As in Definition <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#def:pad" data-reference-type="ref" data-reference="d1-def:pad">52.3.1</a>, we omit <span class="math inline">\((I,d_0)\)</span> from the notation for the pad <span class="math inline">\(A_b\)</span> and low signal <span class="math inline">\(L_b\)</span>. For each low index <span class="math inline">\(\mathbf{i}=(\kappa(w),a,\nu,I,d_0)\)</span>, the same polytope <span class="math inline">\(U\)</span> that holds <span class="math inline">\(x^+\)</span> holds the signals <span class="math inline">\(b,A_b,L_b=\gamma b+A_b\)</span>, which we call the <em>integral letters</em> (Definition <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#def:pad" data-reference-type="ref" data-reference="d1-def:pad">52.3.1</a>, Problem <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#pr:bits" data-reference-type="ref" data-reference="d1-pr:bits">52.3.3</a>). Here <span class="math inline">\(\gamma=\beta_{r_0}\)</span> with <span class="math inline">\(r_0=\lfloor m^{\xi}\rfloor\)</span>.</p>
+<p><span id="eg:split" data-label="eg:split"></span> We use the integral split of Section <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#sec:integer" data-reference-type="ref" data-reference="d2-sec:integer">53.2</a>. The cell arcs for <span class="math inline">\(w\)</span> form a fan (Definition <a href="20261219T060000--splitting-an-integer-by-direction__workbook.html#def:packet" data-reference-type="ref" data-reference="c6-def:packet">43.1.1</a>, Problem <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#pr:grid" data-reference-type="ref" data-reference="d1-pr:grid">52.2.5</a>). For a signal <span class="math inline">\(u\colon E\to\mathcal{O}_K\)</span> that <span class="math inline">\(O\)</span> holds, we apply Lemma <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#lem:fan" data-reference-type="ref" data-reference="d1-lem:fan">52.3.1</a> with <span class="math inline">\(U_0=\{O\}\)</span>, a log size bound for <span class="math inline">\(u\)</span>, <span class="math inline">\(D_0=Z_c\)</span> and <span class="math inline">\(0&lt;\epsilon\le1\)</span>. The lemma gives an extension with label map <span class="math inline">\(\pi_E&#39;\colon E&#39;\to E\)</span> on which, for each cell <span class="math inline">\(C\)</span>, a polytope <span class="math inline">\(U_C\ni O\)</span> holds the piece <span class="math inline">\(u_C\)</span>, and <span class="math display">\[u\circ\pi_E&#39;=\sum_C u_C,\qquad
+  h_{U_C}(P)\ge Z_c\lVert P\rVert\quad(P\notin\operatorname{int}C).\]</span> The increment error is at most <span class="math inline">\(\epsilon\)</span> per split, and the bounds add over the splits (Definition <a href="20261219T060000--splitting-an-integer-by-direction__workbook.html#def:error" data-reference-type="ref" data-reference="c6-def:error">43.2.1</a>).</p>
+<p>For each <span class="math inline">\(w,a,\nu\)</span> and Correction term <span class="math inline">\(e\)</span> (Definition <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#def:terms" data-reference-type="ref" data-reference="d2-def:terms">53.1.1</a>), the integral execution of Definition <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#def:run" data-reference-type="ref" data-reference="d2-def:run">53.2.2</a> starts with a split of <span class="math inline">\(y&#39;\)</span> and gives the sum <span class="math inline">\(R_e\)</span> over end cells. The <em>degree</em> of a node is the sum of its color counts (Definition <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#def:circuit" data-reference-type="ref" data-reference="d2-def:circuit">53.2.1</a>). The degree is zero at the input, increases by one at a letter and is unchanged at a combination of inputs with the same color counts. Every node lies on a path to the output, so its degree is at most <span class="math inline">\(2k_c\)</span> by Problem <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#pr:compose" data-reference-type="ref" data-reference="d2-pr:compose">53.2.1</a>.</p>
+<p>For each <span class="math inline">\(w,a,\nu\)</span>, the <em>auxiliary splits</em> are the following integral splits made before the low residue copies <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §20.7.1]</span>. First split <span class="math inline">\(y&#39;\)</span>; its pieces have <em>level</em> zero. For <span class="math inline">\(0\le i&lt;2k_c\)</span>, each piece of level <span class="math inline">\(i\)</span> gives one product with <span class="math inline">\(b\)</span> and one with each <span class="math inline">\(A_b\)</span> and <span class="math inline">\(L_b\)</span> as <span class="math inline">\((I,d_0)\)</span> varies. Split each product separately; the resulting pieces have level <span class="math inline">\(i+1\)</span>. In place of a product we may split a chosen lift of its residue modulo <span class="math inline">\(\alpha^N\)</span>, since we use only identities in <span class="math inline">\(G_N\)</span>. Each split uses the fan for <span class="math inline">\(w\)</span>, <span class="math inline">\(D_0=Z_c\)</span> and fresh labels; this includes splits of zero. The splits in the circuits of Definition <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#def:run" data-reference-type="ref" data-reference="d2-def:run">53.2.2</a> have error bound <span class="math inline">\(\exp(-(\log m)^4)\)</span> each. For each auxiliary split take <span class="math inline">\(\epsilon:=\exp(-m^3)\)</span>.</p>
+<div id="pr:tree" class="problem" data-tex-kind="problem" data-tex-number="58.2.1" data-progress-ids="[&quot;E3N3&quot;,&quot;20261219T210000--a-correction-with-zero-read-increment__workbook.tex#pr:tree&quot;]"><a class="stable-tag" href="tag/E3N3.html" title="Stable tag: cite as Tag E3N3">Tag E3N3</a>
+<p><strong>Problem 58.2.1</strong>. Show that over all <span class="math inline">\(w,a,\nu\)</span> there are at most <span class="math inline">\(n\exp(O(k_c\log m))\)</span> auxiliary splits and deduce that <span class="math display">\[\text{total auxiliary error}\le n\exp(O(k_c\log m)-m^3)\le nm^{-200}\]</span> for large <span class="math inline">\(m\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html">Chapter ERH 53</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:unique">§58.3. Uniqueness in each cell <a class="stable-tag" href="tag/E3N4.html" title="Stable tag: cite as Tag E3N4">Tag E3N4</a></h1>
+<p>To compare two splits of the same signal we work modulo the signals known on one profile <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §20.7.2]</span>. Which profile is at most <span class="math inline">\(h_U\)</span> everywhere and at least <span class="math inline">\(s_+\)</span> on the end cells?</p>
+<p>The tensor <span class="math inline">\(T^{\mathrm{low}}\)</span> is formed from the resulting tensor <span class="math inline">\(T\)</span> on <span class="math inline">\(E\)</span> by copying each <span class="math inline">\(L_b\bmod\alpha\)</span> at <span class="math inline">\(V_cD\)</span> with index set <span class="math inline">\(\mathbb{F}_q\)</span> (Definition <a href="20261215T030000--the-excess-per-output__workbook.html#def:Tplus" data-reference-type="ref" data-reference="ex-def:Tplus">4.2.2</a>). Through Problem <a href="#pr:end" data-reference-type="ref" data-reference="pr:end">58.6.2</a>, fix one triple <span class="math inline">\(w,a,\nu\)</span>. We use only the cells of <span class="math inline">\(w\)</span> and the letters and auxiliary pieces of <span class="math inline">\(w,a,\nu\)</span>. In <span class="math inline">\(T^{\mathrm{low}}\)</span> we use the same notation for an integral signal and its reduction modulo <span class="math inline">\(\alpha^N\)</span> when taking its class or applying the knowledge rules. Write <span class="math inline">\(\ell\)</span> for the form of Definition <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#def:clock" data-reference-type="ref" data-reference="d1-def:clock">52.2.1</a>. By Problem <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#pr:discard" data-reference-type="ref" data-reference="d1-pr:discard">52.3.1</a>, <span class="math inline">\(h_U(P)\ge Z_c\lVert P\rVert\)</span> outside <span class="math inline">\(\operatorname{int}C(I_x)\)</span>. By Problem <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#pr:sectors" data-reference-type="ref" data-reference="d1-pr:sectors">52.2.2</a>, <span class="math inline">\(\lVert\ell\rVert\le2M^2\)</span>, <span class="math inline">\(\ell\le0\)</span> on <span class="math inline">\(C(I_x)\)</span> and <span class="math inline">\(\ell/s\ge1-2/q\)</span> on <span class="math inline">\(C(I_w)\)</span>. On <span class="math inline">\(C(I_x)\)</span> we also have <span class="math inline">\(\lvert r\rvert\le Ms\)</span> by Definition <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#def:seed" data-reference-type="ref" data-reference="c4-def:seed">41.2.2</a>(iii).</p>
+<p>Write <span class="math inline">\(H_0(P):=10\max(\ell(P),0)\)</span> and <span class="math inline">\(\mathcal{N}\subseteq G_N^E\)</span> for the set of signals known on <span class="math inline">\(H_0\)</span>.</p>
+<div id="pr:profile" class="problem" data-tex-kind="problem" data-tex-number="58.3.1" data-progress-ids="[&quot;E3N5&quot;,&quot;20261219T210000--a-correction-with-zero-read-increment__workbook.tex#pr:profile&quot;]"><a class="stable-tag" href="tag/E3N5.html" title="Stable tag: cite as Tag E3N5">Tag E3N5</a>
+<p><strong>Problem 58.3.1</strong>. Show that <span class="math inline">\(H_0\)</span> is the support function of a segment containing <span class="math inline">\(O\)</span>, that <span class="math inline">\(H_0*H_0=H_0\)</span> and <span class="math inline">\(H_0(P)\le Z_c\lVert P\rVert\)</span>, and that <span class="math inline">\(\mathcal{N}\)</span> is a <span class="math inline">\(G_N\)</span>-submodule of <span class="math inline">\(G_N^E\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:sum">Problem 58.6.3</a></div><!-- used-in:end -->
+</div>
+<div id="def:cell" class="definition" data-tex-kind="definition" data-tex-number="58.3.1"><a class="stable-tag" href="tag/E3N6.html" title="Stable tag: cite as Tag E3N6">Tag E3N6</a>
+<p><strong>Definition 58.3.1</strong>. Write <span class="math inline">\(\mathcal{Q}:=G_N^E/\mathcal{N}\)</span> and <span class="math inline">\([u]\)</span> for the class of <span class="math inline">\(u\in G_N^E\)</span>. Let <span class="math inline">\(C\)</span> be a cell. A <em>confinement profile</em> for <span class="math inline">\(u\)</span> in <span class="math inline">\(C\)</span> is a profile <span class="math inline">\(f_C\)</span> on which <span class="math inline">\(u\)</span> is known in <span class="math inline">\(T^{\mathrm{low}}\)</span> and which satisfies <span class="math inline">\(f_C(P)\ge Z_c\lVert P\rVert\)</span> for <span class="math inline">\(P\notin\operatorname{int}C\)</span>. A signal is <em>confined to <span class="math inline">\(C\)</span></em> if it has such a profile. Write <span class="math inline">\(\mathcal{Q}_C\)</span> for the set of classes in <span class="math inline">\(\mathcal{Q}\)</span> with a representative confined to <span class="math inline">\(C\)</span>.</p>
+</div>
+<div id="eg:half" class="example" data-tex-kind="example" data-tex-number="58.3.1">
+<p><strong>Example 58.3.1</strong>. To illustrate the inequality in Definition <a href="#def:cell" data-reference-type="ref" data-reference="def:cell">58.3.1</a>, take <span class="math inline">\(U&#39;=[-3,0]\times[-3,3]\)</span>. For <span class="math inline">\(P=(s,r)\)</span> with <span class="math inline">\(s\le0\)</span>, <span class="math inline">\(h_{U&#39;}(P)=3(-s+\lvert r\rvert)\ge3\lVert P\rVert\)</span>. Thus if <span class="math inline">\(U&#39;\)</span> holds <span class="math inline">\(u\colon E\to G_N\)</span>, then <span class="math inline">\(u\)</span> is known on a profile with this bound outside the open half-plane <span class="math inline">\(s&gt;0\)</span>.</p>
+</div>
+<div id="pr:letter" class="problem" data-tex-kind="problem" data-tex-number="58.3.2" data-progress-ids="[&quot;E3N7&quot;,&quot;20261219T210000--a-correction-with-zero-read-increment__workbook.tex#pr:letter&quot;]"><a class="stable-tag" href="tag/E3N7.html" title="Stable tag: cite as Tag E3N7">Tag E3N7</a>
+<p><strong>Problem 58.3.2</strong>. Prove <span class="math inline">\(h_U\ge H_0\)</span> and deduce that every integral letter <span class="math inline">\(a&#39;\)</span>, reduced modulo <span class="math inline">\(\alpha^N\)</span>, belongs to <span class="math inline">\(\mathcal{N}\)</span>. Show that multiplication by <span class="math inline">\(a&#39;\)</span> preserves <span class="math inline">\(\mathcal{N}\)</span> and hence induces <span class="math inline">\([u]\mapsto[a&#39;u]\)</span> on <span class="math inline">\(\mathcal{Q}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html">Chapter TEN 8</a></div><!-- used-in:end -->
+</div>
+<div id="pr:confined" class="problem" data-tex-kind="problem" data-tex-number="58.3.3" data-progress-ids="[&quot;E3N8&quot;,&quot;20261219T210000--a-correction-with-zero-read-increment__workbook.tex#pr:confined&quot;]"><a class="stable-tag" href="tag/E3N8.html" title="Stable tag: cite as Tag E3N8">Tag E3N8</a>
+<p><strong>Problem 58.3.3</strong>. </p>
+<ul>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> Show that signals confined to a cell <span class="math inline">\(C\)</span> form a <span class="math inline">\(G_N\)</span>-submodule of <span class="math inline">\(G_N^E\)</span>, so that <span class="math inline">\(\mathcal{Q}_C\)</span> is a submodule of <span class="math inline">\(\mathcal{Q}\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> Suppose <span class="math inline">\(u=\sum_B u_B\)</span> is known on <span class="math inline">\(f\)</span>, where <span class="math inline">\(B\)</span> ranges over the cells and <span class="math inline">\(f_B\)</span> is a confinement profile for <span class="math inline">\(u_B\)</span> in <span class="math inline">\(B\)</span>. Show that <span class="math inline">\(u_C\)</span> is known on <span class="math inline">\(\min(f,\min_{B\ne C}f_B)\)</span> for each cell <span class="math inline">\(C\)</span>.</p></li>
+</ul>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:local">Problem 58.3.4</a></div><!-- used-in:end -->
+</div>
+<div id="pr:local" class="problem" data-tex-kind="problem" data-tex-number="58.3.4" data-progress-ids="[&quot;E3N9&quot;,&quot;20261219T210000--a-correction-with-zero-read-increment__workbook.tex#pr:local&quot;]"><a class="stable-tag" href="tag/E3N9.html" title="Stable tag: cite as Tag E3N9">Tag E3N9</a>
+<p><strong>Problem 58.3.4</strong>. In Problem <a href="#pr:confined" data-reference-type="ref" data-reference="pr:confined">58.3.3</a>(ii) fix a cell <span class="math inline">\(C\)</span> and suppose <span class="math inline">\(f\ge H_0\)</span> on <span class="math inline">\(\operatorname{int}C\)</span>. Prove that <span class="math inline">\([u_C]=0\)</span>. Deduce that the sum of the <span class="math inline">\(\mathcal{Q}_C\)</span> in <span class="math inline">\(\mathcal{Q}\)</span> is direct.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html">Chapter TEN 8</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:levels">§58.4. Multiplication raises the degree <a class="stable-tag" href="tag/E3NA.html" title="Stable tag: cite as Tag E3NA">Tag E3NA</a></h1>
+<p>Lemma <a href="20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook.html#lem:cancel" data-reference-type="ref" data-reference="d3-lem:cancel">54.2.1</a> applies to commuting endomorphisms of one group. Why can we stop multiplication at degree <span class="math inline">\(2k_c\)</span> and still recover the classes of the output components of the integral execution of Definition <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#def:run" data-reference-type="ref" data-reference="d2-def:run">53.2.2</a>?</p>
+<p>The piece at a cell <span class="math inline">\(C\)</span> of each auxiliary split is confined to <span class="math inline">\(C\)</span>, by the support bound in Section <a href="#sec:splits" data-reference-type="ref" data-reference="sec:splits">58.2</a> and Definition <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html#def:known" data-reference-type="ref" data-reference="cr-def:known">TEN 8.1.3</a>(i). By Problem <a href="#pr:local" data-reference-type="ref" data-reference="pr:local">58.3.4</a> the sum of the submodules <span class="math inline">\(\mathcal{Q}_C\)</span> is direct.</p>
+<div id="def:levels" class="definition" data-tex-kind="definition" data-tex-number="58.4.1"><a class="stable-tag" href="tag/E3NB.html" title="Stable tag: cite as Tag E3NB">Tag E3NB</a>
+<p><strong>Definition 58.4.1</strong>. For <span class="math inline">\(0\le i\le2k_c\)</span> and each cell <span class="math inline">\(C\)</span>, write <span class="math inline">\(\mathcal{Q}_{i,C}\)</span> for the <span class="math inline">\(G_N\)</span>-span in <span class="math inline">\(\mathcal{Q}_C\)</span> of the classes of the level <span class="math inline">\(i\)</span> auxiliary pieces in <span class="math inline">\(C\)</span>. Write <span class="math display">\[\mathcal{Q}_i:=\bigoplus_C \mathcal{Q}_{i,C}\subseteq\mathcal{Q},\qquad
+    \mathcal{Q}_{\mathrm{lev}}:=\bigoplus_{i=0}^{2k_c}\mathcal{Q}_i .\]</span> The sum over cells is internal to <span class="math inline">\(\mathcal{Q}\)</span> and the sum over levels is external. Write <span class="math inline">\(\jmath_i\colon\mathcal{Q}_i\to\mathcal{Q}_{\mathrm{lev}}\)</span> for the inclusion at level <span class="math inline">\(i\)</span>.<span id="eg:levels" data-label="eg:levels"></span></p>
+</div>
+<div id="pr:shift" class="problem" data-tex-kind="problem" data-tex-number="58.4.1" data-progress-ids="[&quot;E3NC&quot;,&quot;20261219T210000--a-correction-with-zero-read-increment__workbook.tex#pr:shift&quot;]"><a class="stable-tag" href="tag/E3NC.html" title="Stable tag: cite as Tag E3NC">Tag E3NC</a>
+<p><strong>Problem 58.4.1</strong>. For every integral letter <span class="math inline">\(a&#39;\)</span> prove that multiplication by <span class="math inline">\(a&#39;\)</span> maps <span class="math inline">\(\mathcal{Q}_i\)</span> into <span class="math inline">\(\mathcal{Q}_{i+1}\)</span> for <span class="math inline">\(i&lt;2k_c\)</span>.</p>
+</div>
+<p>Write <span class="math inline">\(M_{a&#39;}\)</span> for the <span class="math inline">\(G_N\)</span>-linear map on <span class="math inline">\(\mathcal{Q}_{\mathrm{lev}}\)</span> satisfying, for <span class="math inline">\([u]\in\mathcal{Q}_i\)</span>, <span class="math display">\[M_{a&#39;}\jmath_i([u])=\jmath_{i+1}([a&#39;u])\quad(i&lt;2k_c),
+  \qquad M_{a&#39;}\jmath_i([u])=0\quad(i=2k_c).\]</span></p>
+<div id="pr:commute" class="problem" data-tex-kind="problem" data-tex-number="58.4.2" data-progress-ids="[&quot;E9NT&quot;,&quot;20261219T210000--a-correction-with-zero-read-increment__workbook.tex#pr:commute&quot;]"><a class="stable-tag" href="tag/E9NT.html" title="Stable tag: cite as Tag E9NT">Tag E9NT</a>
+<p><strong>Problem 58.4.2</strong>. Prove that the maps <span class="math inline">\(M_{a&#39;}\)</span> commute pairwise, including on the last two levels.</p>
+</div>
+<div id="pr:bit" class="problem" data-tex-kind="problem" data-tex-number="58.4.3" data-progress-ids="[&quot;E3ND&quot;,&quot;20261219T210000--a-correction-with-zero-read-increment__workbook.tex#pr:bit&quot;]"><a class="stable-tag" href="tag/E3ND.html" title="Stable tag: cite as Tag E3ND">Tag E3ND</a>
+<p><strong>Problem 58.4.3</strong>. For the bit <span class="math inline">\(b\)</span>, <span class="math inline">\(0\le i\le2k_c-2\)</span> and <span class="math inline">\([u]\in \mathcal{Q}_i\)</span>, show that <span class="math inline">\(M_b\jmath_i([u])=\jmath_{i+1}([bu])\)</span> and <span class="math inline">\(M_b^2\jmath_i([u])=\jmath_{i+2}([bu])\)</span>. Why would <span class="math inline">\(M_b^2=M_b\)</span> force <span class="math inline">\(M_b=0\)</span>?</p>
+</div>
+<p>To apply the integer tables cell by cell, we use the regrouping isomorphism for <span class="math inline">\(u_{i,C}\in\mathcal{Q}_{i,C}\)</span> <span class="math display">\[\mathcal{Q}_{\mathrm{lev}}\xrightarrow{\sim}\bigoplus_C\bigoplus_i\mathcal{Q}_{i,C},\qquad
+  \Bigl(\sum_C u_{i,C}\Bigr)_i\longmapsto((u_{i,C})_i)_C .\]</span> Fix a Correction term <span class="math inline">\(e\)</span> for the chosen <span class="math inline">\(w,a,\nu\)</span>. We evaluate its circuit of Definition <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#def:run" data-reference-type="ref" data-reference="d2-def:run">53.2.2</a> on <span class="math inline">\(\mathcal{Q}_{\mathrm{lev}}\)</span>. The graph, colors and integer tables are unchanged, and a letter node whose color specifies the integral letter <span class="math inline">\(a&#39;\)</span> applies <span class="math inline">\(M_{a&#39;}\)</span>. Problem <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#pr:held" data-reference-type="ref" data-reference="d2-pr:held">53.2.2</a> gives the support bounds for the summands of each integral component.</p>
+<div id="pr:compare" class="problem" data-tex-kind="problem" data-tex-number="58.4.4" data-progress-ids="[&quot;E3NE&quot;,&quot;20261219T210000--a-correction-with-zero-read-increment__workbook.tex#pr:compare&quot;]"><a class="stable-tag" href="tag/E3NE.html" title="Stable tag: cite as Tag E3NE">Tag E3NE</a>
+<p><strong>Problem 58.4.4</strong>. Show that <span class="math inline">\([y&#39;]\in\mathcal{Q}_0\)</span> and take <span class="math inline">\(\jmath_0([y&#39;])\)</span> as input on <span class="math inline">\(\mathcal{Q}_{\mathrm{lev}}\)</span>. At each node of degree <span class="math inline">\(i\)</span>, let <span class="math inline">\(u_C\)</span> be the reduction modulo <span class="math inline">\(\alpha^N\)</span> of the component in <span class="math inline">\(C\)</span> in the integral execution. Prove that each <span class="math inline">\(u_C\)</span> is confined to <span class="math inline">\(C\)</span>, that <span class="math inline">\([u_C]\in\mathcal{Q}_{i,C}\)</span> and that the vector at this node in the evaluation on <span class="math inline">\(\mathcal{Q}_{\mathrm{lev}}\)</span> is <span class="math inline">\(\sum_C\jmath_i([u_C])\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:end">Problem 58.6.2</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:pad">§58.5. How far can a pad move the clock? <a class="stable-tag" href="tag/E3NF.html" title="Stable tag: cite as Tag E3NF">Tag E3NF</a></h1>
+<p>To apply the vanishing criterion of Lemma <a href="20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook.html#lem:cancel" data-reference-type="ref" data-reference="d3-lem:cancel">54.2.1</a> we bound the displacement of every nonzero block of a pad letter. By the regrouping isomorphism, <span class="math inline">\(\mathcal{Q}_{\mathrm{lev}}\)</span> is a direct sum over the cells, so blocks and their displacements are defined for its endomorphisms (Definition <a href="20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook.html#def:cells" data-reference-type="ref" data-reference="d3-def:cells">54.1.1</a> with <span class="math inline">\(B_C=\bigoplus_i\mathcal{Q}_{i,C}\)</span> and the sampled times <span class="math inline">\(t(C)\)</span> of Definition <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#def:cells" data-reference-type="ref" data-reference="d1-def:cells">52.2.2</a>). Why does the low copy force <span class="math inline">\(\lvert t(C&#39;)-t(C)\rvert&lt;v_0\)</span> for every nonzero block of <span class="math inline">\(M_{A_b}\)</span> from <span class="math inline">\(C\)</span> to <span class="math inline">\(C&#39;\)</span>, where <span class="math inline">\(v_0=1/(100qk_c)\)</span> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §20.1]</span>?</p>
+<p><span id="eg:lift" data-label="eg:lift"></span> By Problem <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#pr:residue" data-reference-type="ref" data-reference="d1-pr:residue">52.3.5</a>, <span class="math inline">\(L_b\bmod\alpha\)</span> determines <span class="math inline">\(A_b\)</span>, so <span class="math inline">\(V_cD\)</span> holds <span class="math inline">\(A_b\)</span> in <span class="math inline">\(T^{\mathrm{low}}\)</span> (Example <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#eg:pad" data-reference-type="ref" data-reference="d1-eg:pad">52.3.1</a>).</p>
+<p>For a pad <span class="math inline">\(A_b\)</span> write <span class="math inline">\(f_A(P):=\max(h_U(P),V_cs)\)</span>.</p>
+<div id="pr:pad" class="problem" data-tex-kind="problem" data-tex-number="58.5.1" data-progress-ids="[&quot;E3NG&quot;,&quot;20261219T210000--a-correction-with-zero-read-increment__workbook.tex#pr:pad&quot;]"><a class="stable-tag" href="tag/E3NG.html" title="Stable tag: cite as Tag E3NG">Tag E3NG</a>
+<p><strong>Problem 58.5.1</strong>. Prove that <span class="math inline">\(A_b\bmod\alpha^N\)</span> is known on <span class="math inline">\(f_A\)</span> and that <span class="math inline">\(f_A(P)\ge U_m^{35}\lVert P\rVert\)</span> for every <span class="math inline">\(P\in\mathbb{R}^2\)</span>.</p>
+</div>
+<p>Fix a pad <span class="math inline">\(A_b\)</span>, cells <span class="math inline">\(C,C&#39;\)</span>, <span class="math inline">\(0\le i&lt;2k_c\)</span> and <span class="math inline">\([u]\in\mathcal{Q}_{i,C}\)</span>. Choose a representative <span class="math inline">\(u\)</span> with confinement profile <span class="math inline">\(f_C\)</span> in <span class="math inline">\(C\)</span>. By Definition <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html#def:known" data-reference-type="ref" data-reference="cr-def:known">TEN 8.1.3</a>(iii), <span class="math inline">\(uA_b\)</span> is known on <span class="math inline">\(f_C*f_A\)</span>. To apply Problem <a href="#pr:local" data-reference-type="ref" data-reference="pr:local">58.3.4</a> to representatives of the components of <span class="math inline">\([uA_b]\)</span>, we first prove that <span class="math inline">\(f_C*f_A\ge H_0\)</span> on <span class="math inline">\(\operatorname{int}C&#39;\)</span> whenever <span class="math inline">\(\lvert t(C&#39;)-t(C)\rvert\ge v_0\)</span>.</p>
+<div id="pr:witness" class="problem" data-tex-kind="problem" data-tex-number="58.5.2" data-progress-ids="[&quot;E3NH&quot;,&quot;20261219T210000--a-correction-with-zero-read-increment__workbook.tex#pr:witness&quot;]"><a class="stable-tag" href="tag/E3NH.html" title="Stable tag: cite as Tag E3NH">Tag E3NH</a>
+<p><strong>Problem 58.5.2</strong>. Suppose <span class="math inline">\((f_C*f_A)(P)&lt;H_0(P)\)</span> for some <span class="math inline">\(P\in\operatorname{int}C&#39;\)</span>. Prove that <span class="math inline">\(\ell(P)&gt;0\)</span> and that there exist <span class="math inline">\(P&#39;,Q\in\mathbb{R}^2\)</span> with <span class="math inline">\(P=P&#39;+Q\)</span> and <span class="math inline">\(f_C(P&#39;)+f_A(Q)&lt;10\ell(P)\)</span>.</p>
+</div>
+<p>For the next two problems let <span class="math inline">\(P,P&#39;,Q\)</span> satisfy the hypotheses and conclusions of Problem <a href="#pr:witness" data-reference-type="ref" data-reference="pr:witness">58.5.2</a>. Write <span class="math inline">\(\epsilon_{\mathrm{arc}}:=20M^2U_m^{-35}\)</span>.</p>
+<div id="pr:small" class="problem" data-tex-kind="problem" data-tex-number="58.5.3" data-progress-ids="[&quot;E3NJ&quot;,&quot;20261219T210000--a-correction-with-zero-read-increment__workbook.tex#pr:small&quot;]"><a class="stable-tag" href="tag/E3NJ.html" title="Stable tag: cite as Tag E3NJ">Tag E3NJ</a>
+<p><strong>Problem 58.5.3</strong>. Show that <span class="math inline">\(\lVert Q\rVert/\lVert P\rVert
+  &lt;10\lVert\ell\rVert U_m^{-35}\le\epsilon_{\mathrm{arc}}\)</span> and that <span class="math inline">\(P&#39;\in\operatorname{int}C\)</span>.</p>
+</div>
+<p>To compare the sampled times of the cells containing <span class="math inline">\(P&#39;\)</span> and <span class="math inline">\(P\)</span>, we use two bounds on the unit circle <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §20.1]</span>. The clock is <span class="math inline">\(M^7\)</span>-Lipschitz with respect to the shorter arc length (Problem <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#pr:lip" data-reference-type="ref" data-reference="d1-pr:lip">52.2.4</a>). For every cell <span class="math inline">\(B\)</span> and unit vector <span class="math inline">\(v\in B\)</span>, <span class="math inline">\(\lvert t(B)-t(v)\rvert\le U_m^{-20}\)</span> (Problem <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#pr:grid" data-reference-type="ref" data-reference="d1-pr:grid">52.2.5</a>).</p>
+<div id="pr:arc" class="problem" data-tex-kind="problem" data-tex-number="58.5.4" data-progress-ids="[&quot;E3NK&quot;,&quot;20261219T210000--a-correction-with-zero-read-increment__workbook.tex#pr:arc&quot;]"><a class="stable-tag" href="tag/E3NK.html" title="Stable tag: cite as Tag E3NK">Tag E3NK</a>
+<p><strong>Problem 58.5.4</strong>. Show that the unit directions of <span class="math inline">\(P,P&#39;\)</span> have chord distance at most <span class="math inline">\(2\epsilon_{\mathrm{arc}}\)</span> and shorter arc length at most <span class="math inline">\(\pi\epsilon_{\mathrm{arc}}\)</span>. Deduce for large <span class="math inline">\(m\)</span>, independently of <span class="math inline">\(M\ge1000q\)</span>, <span class="math display">\[\lvert t(C&#39;)-t(C)\rvert
+    \le2U_m^{-20}+20\pi M^9U_m^{-35}&lt;v_0 .\]</span></p>
+</div>
+<div id="pr:block" class="problem" data-tex-kind="problem" data-tex-number="58.5.5" data-progress-ids="[&quot;E3NL&quot;,&quot;20261219T210000--a-correction-with-zero-read-increment__workbook.tex#pr:block&quot;]"><a class="stable-tag" href="tag/E3NL.html" title="Stable tag: cite as Tag E3NL">Tag E3NL</a>
+<p><strong>Problem 58.5.5</strong>. Suppose <span class="math inline">\(\lvert t(C&#39;)-t(C)\rvert\ge v_0\)</span>. For each cell <span class="math inline">\(B\)</span> let <span class="math inline">\(v_B\)</span> be a confined representative in <span class="math inline">\(B\)</span> of the <span class="math inline">\(B\)</span>-component of <span class="math inline">\([uA_b]\in\mathcal{Q}_{i+1}\)</span>. Show that <span class="math inline">\(\sum_B v_B\)</span> is known on <span class="math inline">\(\min(H_0,f_C*f_A)\)</span> and deduce that <span class="math inline">\([v_{C&#39;}]=0\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:pad" data-reference-type="ref" data-reference="pr:pad">58.5.1</a>–<a href="#pr:block" data-reference-type="ref" data-reference="pr:block">58.5.5</a> give the following lemma on levels <span class="math inline">\(i&lt;2k_c\)</span>, and <span class="math inline">\(M_{A_b}\)</span> vanishes by definition on level <span class="math inline">\(2k_c\)</span> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 20.4]</span>.</p>
+<div id="lem:pad" class="lemma" data-tex-kind="lemma" data-tex-number="58.5.1"><a class="stable-tag" href="tag/E3NM.html" title="Stable tag: cite as Tag E3NM">Tag E3NM</a>
+<p><strong>Lemma 58.5.1</strong>. <em>For every pad <span class="math inline">\(A_b\)</span> of the chosen <span class="math inline">\(w,a,\nu\)</span> and all cells <span class="math inline">\(C,C&#39;\)</span> for <span class="math inline">\(w\)</span>, the block of <span class="math inline">\(M_{A_b}\)</span> from <span class="math inline">\(C\)</span> to <span class="math inline">\(C&#39;\)</span> on <span class="math inline">\(\mathcal{Q}_{\mathrm{lev}}\)</span> is zero if <span class="math inline">\(\lvert t(C&#39;)-t(C)\rvert\ge v_0\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-pad">Problem 58.7.1</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:finish">§58.6. One pad suffices <a class="stable-tag" href="tag/E3NN.html" title="Stable tag: cite as Tag E3NN">Tag E3NN</a></h1>
+<p>The bound for <span class="math inline">\(R_e\)</span> in Problem <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#pr:pads" data-reference-type="ref" data-reference="d2-pr:pads">53.3.4</a> uses the fact that each Correction term has at least <span class="math inline">\(m\)</span> pad slots (Definition <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#def:terms" data-reference-type="ref" data-reference="d2-def:terms">53.1.1</a>). Why does one pad slot per term suffice for zero joint normalized increment when we read the coordinates of <span class="math inline">\(\mathscr{R}\bmod\alpha^N\)</span> on <span class="math inline">\(s_+\)</span>?</p>
+<p>For pairwise commuting letters <span class="math inline">\(M_1,\ldots,M_h\)</span>, <span class="math inline">\(h\ge1\)</span>, and a fast window <span class="math inline">\(I=[a_f,2a_f)\)</span>, the window coefficient <span class="math inline">\(W_I(M_1,\ldots,M_h)\)</span> vanishes if for some <span class="math inline">\(i\)</span> every nonzero block of <span class="math inline">\(M_i\)</span> has displacement less than <span class="math inline">\(a_f\)</span> (Definition <a href="20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook.html#def:window" data-reference-type="ref" data-reference="d3-def:window">54.2.1</a>, Lemma <a href="20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook.html#lem:cancel" data-reference-type="ref" data-reference="d3-lem:cancel">54.2.1</a>).</p>
+<p>For the chosen Correction term <span class="math inline">\(e\)</span>, consider the product <span class="math inline">\(\Phi_e\)</span> of Definition <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#def:terms" data-reference-type="ref" data-reference="d2-def:terms">53.1.1</a> with <span class="math inline">\(M_b,M_{L_b},M_{A_b}\)</span> in the bit, low and pad slots, respectively, and <span class="math inline">\(M_b^{\chi}\)</span> as the last factor. The circuit of Problem <a href="#pr:compare" data-reference-type="ref" data-reference="pr:compare">58.4.4</a> evaluates this product on its input because Problems <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#pr:compose" data-reference-type="ref" data-reference="d2-pr:compose">53.2.1</a> and <a href="20261219T180000--computing-a-window-on-a-vector__workbook.html#pr:concatenate" data-reference-type="ref" data-reference="d4-pr:concatenate">55.4.5</a> apply to arbitrary commuting letters. We use only this one product, not the identity <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#eq:template" data-reference-type="eqref" data-reference="d2-eq:template">(53.1.1)</a>, so we neither divide by <span class="math inline">\(\gamma\)</span> nor assume <span class="math inline">\(M_b^2=M_b\)</span>.</p>
+<div id="pr:cancel" class="problem" data-tex-kind="problem" data-tex-number="58.6.1" data-progress-ids="[&quot;E3NP&quot;,&quot;20261219T210000--a-correction-with-zero-read-increment__workbook.tex#pr:cancel&quot;]"><a class="stable-tag" href="tag/E3NP.html" title="Stable tag: cite as Tag E3NP">Tag E3NP</a>
+<p><strong>Problem 58.6.1</strong>. Prove that the product <span class="math inline">\(\Phi_e\)</span> vanishes on <span class="math inline">\(\mathcal{Q}_{\mathrm{lev}}\)</span>. Use only one of its pad slots.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook.html">Chapter ERH 54</a></div><!-- used-in:end -->
+</div>
+<div id="pr:end" class="problem" data-tex-kind="problem" data-tex-number="58.6.2" data-progress-ids="[&quot;E3NQ&quot;,&quot;20261219T210000--a-correction-with-zero-read-increment__workbook.tex#pr:end&quot;]"><a class="stable-tag" href="tag/E3NQ.html" title="Stable tag: cite as Tag E3NQ">Tag E3NQ</a>
+<p><strong>Problem 58.6.2</strong>. Let <span class="math inline">\(u_C\)</span> be the reduced output components of the integral execution as in Problem <a href="#pr:compare" data-reference-type="ref" data-reference="pr:compare">58.4.4</a>. Show that every <span class="math inline">\(u_C\)</span> is known on <span class="math inline">\(H_0\)</span>. For each end cell <span class="math inline">\(C\)</span> and any confinement profile <span class="math inline">\(f_C\)</span> for <span class="math inline">\(u_C\)</span> in <span class="math inline">\(C\)</span>, prove <span class="math inline">\(\max(H_0,f_C)\ge s_+\)</span>. Deduce that <span class="math inline">\(R_e\bmod\alpha^N\)</span> is known on <span class="math inline">\(s_+\)</span>.</p>
+</div>
+<p>We now let <span class="math inline">\(w,a,\nu\)</span> vary. In <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#eq:adjust" data-reference-type="eqref" data-reference="d2-eq:adjust">(53.2.1)</a> we sum over bit indices <span class="math inline">\(\nu\)</span> and Correction terms <span class="math inline">\(e\)</span> for each bit. With <span class="math inline">\(c_{\nu}\)</span> the coefficient of <span class="math inline">\(b_{\nu,a}\)</span> in <span class="math inline">\(x^+_a\)</span> (Section <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#sec:bits" data-reference-type="ref" data-reference="d1-sec:bits">52.3</a>), the coefficient of <span class="math inline">\(R_e\)</span> in <span class="math inline">\((\mathscr{R}_w)_a\)</span> is <span class="math inline">\(c_{\nu} C_e(\beta_j/\gamma^{d_e})\)</span>. Since <span class="math inline">\(r_0d_e\le2k_cr_0=o(N)\)</span> and <span class="math inline">\(j\ge N/2\)</span>, <span class="math inline">\(\beta_j/\gamma^{d_e}\)</span> belongs to <span class="math inline">\(\mathcal{O}_K\)</span> for large <span class="math inline">\(m\)</span> (Problem <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#pr:integral" data-reference-type="ref" data-reference="d2-pr:integral">53.2.3</a>). We reduce this algebraic integer modulo <span class="math inline">\(\alpha^N\)</span>, so no division in <span class="math inline">\(G_N\)</span> is needed. The correction is <span class="math inline">\(\mathscr{R}=\sum_w\varepsilon_w\pi_w\mathscr{R}_w\)</span> (Definition <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#def:run" data-reference-type="ref" data-reference="d2-def:run">53.2.2</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, (20.3)]</span>).</p>
+<div id="pr:sum" class="problem" data-tex-kind="problem" data-tex-number="58.6.3" data-progress-ids="[&quot;E3NR&quot;,&quot;20261219T210000--a-correction-with-zero-read-increment__workbook.tex#pr:sum&quot;]"><a class="stable-tag" href="tag/E3NR.html" title="Stable tag: cite as Tag E3NR">Tag E3NR</a>
+<p><strong>Problem 58.6.3</strong>. For each <span class="math inline">\(w\)</span> a polytope containing <span class="math inline">\(\pm1000D\)</span> holds the lane permutation <span class="math inline">\(\pi_w\)</span> (Definition <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#def:seed" data-reference-type="ref" data-reference="c4-def:seed">41.2.2</a>(ii)). Show that the entries of each permutation matrix, as signals in <span class="math inline">\(G_N\)</span>, are known on <span class="math inline">\(s_+\)</span>. Prove <span class="math inline">\(s_+*s_+=s_+\)</span> as in Problem <a href="#pr:profile" data-reference-type="ref" data-reference="pr:profile">58.3.1</a> for <span class="math inline">\([O,D]\)</span>. Deduce that <span class="math inline">\(\mathscr{R}\bmod\alpha^N\)</span> is known on <span class="math inline">\(s_+\)</span> in every lane.</p>
+</div>
+<div id="pr:joint" class="problem" data-tex-kind="problem" data-tex-number="58.6.4" data-progress-ids="[&quot;E3NS&quot;,&quot;20261219T210000--a-correction-with-zero-read-increment__workbook.tex#pr:joint&quot;]"><a class="stable-tag" href="tag/E3NS.html" title="Stable tag: cite as Tag E3NS">Tag E3NS</a>
+<p><strong>Problem 58.6.4</strong>. Apply Theorem <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html#thm:knowledge" data-reference-type="ref" data-reference="cr-thm:knowledge">TEN 8.4.2</a> to the coordinates of <span class="math inline">\(-\mathscr{R}\bmod\alpha^N\)</span>. Deduce that for any profile <span class="math inline">\(f\le s_+\)</span> the reads of the coordinates of <span class="math inline">\((z-\beta_j(o\circ\pi_E))\bmod\alpha^N\)</span> on any lists representing <span class="math inline">\(f\)</span> have joint normalized increment zero in <span class="math inline">\(T^{\mathrm{low}}\)</span> and after pullback to every extension.</p>
+</div>
+<p>Problems <a href="#pr:cancel" data-reference-type="ref" data-reference="pr:cancel">58.6.1</a>–<a href="#pr:joint" data-reference-type="ref" data-reference="pr:joint">58.6.4</a> prove (C3) of Proposition <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#prop:correction" data-reference-type="ref" data-reference="d1-prop:correction">52.4.1</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §20.7.4]</span>.</p>
+<div id="prop:free" class="proposition" data-tex-kind="proposition" data-tex-number="58.6.1"><a class="stable-tag" href="tag/E3NT.html" title="Stable tag: cite as Tag E3NT">Tag E3NT</a>
+<p><strong>Proposition 58.6.1</strong>. <em>For <span class="math inline">\(X\in\mathcal{X}\)</span> sufficiently large in terms of the fixed data and seed bounds, take any high digit <span class="math inline">\(j\)</span> and seed for <span class="math inline">\(j,F\)</span> of Definition <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#def:seed" data-reference-type="ref" data-reference="c4-def:seed">41.2.2</a> meeting those bounds. On the extension of Proposition <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#prop:size" data-reference-type="ref" data-reference="d2-prop:size">53.3.1</a>, <span class="math inline">\(\mathscr{R}\bmod\alpha^N\)</span> is known on <span class="math inline">\(s_+\)</span> in every lane of <span class="math inline">\(T^{\mathrm{low}}\)</span>. Thus for every profile <span class="math inline">\(f\le s_+\)</span>, including <span class="math inline">\(F\)</span>, each coordinate of <span class="math inline">\((z-\beta_j(o\circ\pi_E))\bmod\alpha^N\)</span> is known on <span class="math inline">\(f\)</span> in <span class="math inline">\(T^{\mathrm{low}}\)</span>. For any choice of one list representing <span class="math inline">\(f\)</span> per coordinate, the reads have joint normalized increment zero there and after pullback to every extension.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-pad">Problem 58.7.1</a>; <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html">Chapter ERH 52</a>; <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html">Chapter ERH 53</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Formula/API.lean#L38"><code>IsCorrection.forces</code></a> uses <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Formula/Expr.lean#L95"><code>Expr.Forces</code></a> to require on each contributing path a pad operation from <span class="math inline">\(C\)</span> to <span class="math inline">\(C&#39;\)</span> with <span class="math inline">\(t(C&#39;)-t(C)\ge a\)</span>. Here <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Params.lean#L44"><code>Params.a</code></a> is <span class="math inline">\(1/(10qk)\)</span> with <span class="math inline">\(k=4mB\)</span> for the formal parameter <span class="math inline">\(B\)</span>. Given this condition, the cell geometry and bounds, disjoint interiors and knowledge of the letters and revealed pads, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Peel/Propagate.lean#L141"><code>PeelGeom.peel_trace</code></a> certifies the end sum of an execution trace on <span class="math inline">\(s_+\)</span> directly, without auxiliary splits. The application is <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Peel/Job.lean#L39"><code>Job.peel</code></a>. The private lemma <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Upgrade/Merge.lean#L87"><code>knows_scramble</code></a> preserves coordinatewise knowledge on <span class="math inline">\(s_+\)</span> over a finite commutative ring when the permutation is held at <span class="math inline">\(1000D\)</span>. Here we use the support bound of its holding polytope.</p>
+</div>
+<h1 id="sec:back">§58.7. Looking back <a class="stable-tag" href="tag/E3NU.html" title="Stable tag: cite as Tag E3NU">Tag E3NU</a></h1>
+<p>Recall the modules of Definitions <a href="#def:cell" data-reference-type="ref" data-reference="def:cell">58.3.1</a> and <a href="#def:levels" data-reference-type="ref" data-reference="def:levels">58.4.1</a>, Lemma <a href="#lem:pad" data-reference-type="ref" data-reference="lem:pad">58.5.1</a> and Proposition <a href="#prop:free" data-reference-type="ref" data-reference="prop:free">58.6.1</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-pad" class="problem" data-tex-kind="problem" data-tex-number="58.7.1" data-progress-ids="[&quot;E3NV&quot;,&quot;20261219T210000--a-correction-with-zero-read-increment__workbook.tex#pr:back-pad&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E3NV.html" title="Stable tag: cite as Tag E3NV">Tag E3NV</a>
+<p><strong>Problem 58.7.1</strong>. <em>Reconstruct.</em> Outline the proof of Proposition <a href="#prop:free" data-reference-type="ref" data-reference="prop:free">58.6.1</a> from auxiliary splits, the pad bound (Lemma <a href="#lem:pad" data-reference-type="ref" data-reference="lem:pad">58.5.1</a>) and cancellation (Lemma <a href="20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook.html#lem:cancel" data-reference-type="ref" data-reference="d3-lem:cancel">54.2.1</a>). Where does the proof use that the sum of the modules <span class="math inline">\(\mathcal{Q}_C\)</span> is direct?</p>
+</div>
+<div id="pr:back-action" class="problem" data-tex-kind="problem" data-tex-number="58.7.2" data-progress-ids="[&quot;E3NW&quot;,&quot;20261219T210000--a-correction-with-zero-read-increment__workbook.tex#pr:back-action&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E3NW.html" title="Stable tag: cite as Tag E3NW">Tag E3NW</a>
+<p><strong>Problem 58.7.2</strong>. <em>Why this way?</em> Why can a letter have zero class in <span class="math inline">\(\mathcal{Q}\)</span> and still act nontrivially by multiplication? Illustrate with the constant <span class="math inline">\(1\)</span> if <span class="math inline">\(\mathcal{Q}\ne0\)</span>.</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<dl>
+<dt><a href="#pr:confined" data-reference-type="ref" data-reference="pr:confined">58.3.3</a></dt>
+<dd>
+<p>In item (ii) subtract the other summands from <span class="math inline">\(u\)</span>.</p>
+</dd>
+<dt><a href="#pr:local" data-reference-type="ref" data-reference="pr:local">58.3.4</a></dt>
+<dd>
+<p>Take the maximum with <span class="math inline">\(f_C\)</span>, including on the boundary of <span class="math inline">\(C\)</span>.</p>
+</dd>
+<dt><a href="#pr:compare" data-reference-type="ref" data-reference="pr:compare">58.4.4</a></dt>
+<dd>
+<p>Compare the sums in <span class="math inline">\(\mathcal{Q}\)</span> at the initial split and at a letter. Treat a cell selection as an integer combination in each cell.</p>
+</dd>
+<dt><a href="#pr:pad" data-reference-type="ref" data-reference="pr:pad">58.5.1</a></dt>
+<dd>
+<p>Compare the bounds from <span class="math inline">\(V_cD\)</span> and <span class="math inline">\(U\)</span> inside and outside the interior of <span class="math inline">\(C(I_x)\)</span>.</p>
+</dd>
+<dt><a href="#pr:small" data-reference-type="ref" data-reference="pr:small">58.5.3</a></dt>
+<dd>
+<p>Check that <span class="math inline">\(Z_c(1-\epsilon_{\mathrm{arc}})&gt;10\lVert\ell\rVert\)</span>.</p>
+</dd>
+<dt><a href="#pr:arc" data-reference-type="ref" data-reference="pr:arc">58.5.4</a></dt>
+<dd>
+<p>Use the reverse triangle inequality and concavity of sine.</p>
+</dd>
+<dt><a href="#pr:block" data-reference-type="ref" data-reference="pr:block">58.5.5</a></dt>
+<dd>
+<p>Compare <span class="math inline">\(uA_b\)</span> with <span class="math inline">\(\sum_B v_B\)</span>. What would a failure of <span class="math inline">\(f_C*f_A\ge H_0\)</span> in the interior of <span class="math inline">\(C&#39;\)</span> imply about the sampled times?</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">58.7</a></h2>
+<dl>
+<dt><a href="#pr:back-pad" data-reference-type="ref" data-reference="pr:back-pad">58.7.1</a></dt>
+<dd>
+<p>Compare the splits degree by degree, cancel a window, then use the end cells.</p>
+</dd>
+<dt><a href="#pr:back-action" data-reference-type="ref" data-reference="pr:back-action">58.7.2</a></dt>
+<dd>
+<p>Test the unit, then consider the ideal it generates.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

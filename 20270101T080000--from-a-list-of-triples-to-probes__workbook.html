@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-84tlnhHayA6J0Qk6LHZ/RODeRO557xrYMYX6P7yU8fk=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kI59+HcIwZGwHRiwgfO4O5wb6rtqRGaZWmqxASOucuA='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>ABC 8. From a list of triples to probes</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"Z":"\\mathbb{Z}","F":"\\mathbb{F}","Fpb":"\\overline{\\mathbb{F}}_p","rad":"\\operatorname{rad}","nrm":["\\lVert #1\\rVert",1]}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20270101T080000--from-a-list-of-triples-to-probes__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="ABC 8">
+<meta name="tex-site:chapter" content="ABC 8">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20270101T080000--from-a-list-of-triples-to-probes__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-24 03:30:14
+      <a href="20270101T080000--from-a-list-of-triples-to-probes__workbook.tex" class="my-link">tex</a>
+      <a href="20270101T080000--from-a-list-of-triples-to-probes__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20270101T080000--from-a-list-of-triples-to-probes__workbook.tex" class="my-link">history</a>
+
+      <a href="abc.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">ABC 8. From a list of triples to probes <a class="stable-tag" href="tag/E6DR.html" title="Stable tag: cite as Tag E6DR">Tag E6DR</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:digits" id="toc-sec:digits">§8.1. Digit coordinates</a></li>
+<li><a href="#sec:targets" id="toc-sec:targets">§8.2. Targets</a></li>
+<li><a href="#sec:probes" id="toc-sec:probes">§8.3. The probes</a></li>
+<li><a href="#sec:three" id="toc-sec:three">§8.4. Theorem L from three statements</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§8.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secdigits" id="toc-secdigits">§8.1</a></li>
+<li><a href="#sectargets" id="toc-sectargets">§8.2</a></li>
+<li><a href="#secprobes" id="toc-secprobes">§8.3</a></li>
+<li><a href="#secthree" id="toc-secthree">§8.4</a></li>
+<li><a href="#secback" id="toc-secback">§8.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>From Chapters <a href="20270101T010000--exceptional-triples-at-separated-heights__workbook.html#chap" data-reference-type="ref" data-reference="ab1-chap">ABC 1</a>–<a href="20270101T030000--the-proof-from-two-statements__workbook.html#chap" data-reference-type="ref" data-reference="ab3-chap">ABC 3</a>: Definitions <a href="20270101T010000--exceptional-triples-at-separated-heights__workbook.html#def:exceptional" data-reference-type="ref" data-reference="ab1-def:exceptional">1.1.1</a>, <a href="20270101T010000--exceptional-triples-at-separated-heights__workbook.html#def:separated" data-reference-type="ref" data-reference="ab1-def:separated">1.2.1</a> and <a href="20270101T010000--exceptional-triples-at-separated-heights__workbook.html#def:grouping" data-reference-type="ref" data-reference="ab1-def:grouping">1.4.1</a> (with Example <a href="20270101T010000--exceptional-triples-at-separated-heights__workbook.html#eg:grouping" data-reference-type="ref" data-reference="ab1-eg:grouping">1.4.1</a>); Definitions <a href="20270101T020000--witt-vectors-and-jets__workbook.html#def:integer-map" data-reference-type="ref" data-reference="ab2-def:integer-map">2.1.2</a>, <a href="20270101T020000--witt-vectors-and-jets__workbook.html#def:scalar" data-reference-type="ref" data-reference="ab2-def:scalar">2.3.1</a>, <a href="20270101T020000--witt-vectors-and-jets__workbook.html#def:ring-poly" data-reference-type="ref" data-reference="ab2-def:ring-poly">2.3.2</a> and <a href="20270101T020000--witt-vectors-and-jets__workbook.html#def:jet" data-reference-type="ref" data-reference="ab2-def:jet">2.4.1</a>, Problem <a href="20270101T020000--witt-vectors-and-jets__workbook.html#pr:integer-slots" data-reference-type="ref" data-reference="ab2-pr:integer-slots">2.1.3</a>, Proposition <a href="20270101T020000--witt-vectors-and-jets__workbook.html#prop:units" data-reference-type="ref" data-reference="ab2-prop:units">2.2.1</a> and Theorem <a href="20270101T020000--witt-vectors-and-jets__workbook.html#thm:degree" data-reference-type="ref" data-reference="ab2-thm:degree">2.3.1</a>; Definitions <a href="20270101T030000--the-proof-from-two-statements__workbook.html#def:system" data-reference-type="ref" data-reference="ab3-def:system">3.4.1</a> and <a href="20270101T030000--the-proof-from-two-statements__workbook.html#def:certificate" data-reference-type="ref" data-reference="ab3-def:certificate">3.2.1</a>, Problem <a href="20270101T030000--the-proof-from-two-statements__workbook.html#pr:base-slots" data-reference-type="ref" data-reference="ab3-pr:base-slots">3.4.1</a>, Corollary <a href="20270101T030000--the-proof-from-two-statements__workbook.html#cor:OZ" data-reference-type="ref" data-reference="ab3-cor:OZ">3.3.1</a> with its conditions (ii<span class="math inline">\(_{\mathbb{Z}}\)</span>) and (iii<span class="math inline">\(_{\mathbb{Z}}\)</span>), Proposition <a href="20270101T030000--the-proof-from-two-statements__workbook.html#prop:V" data-reference-type="ref" data-reference="ab3-prop:V">3.4.1</a> and Theorem <a href="20270101T030000--the-proof-from-two-statements__workbook.html#thm:L-constants" data-reference-type="ref" data-reference="ab3-thm:L-constants">3.5.1</a>. As there, a triple <span class="math inline">\((a,b,c)\)</span> is also written <span class="math inline">\((A_1,A_2,A_3)\)</span>, <span class="math inline">\(H:=\log c\)</span>, and the <span class="math inline">\(G_{\ell e}\)</span> are the factors of the <span class="math inline">\(E\)</span>-factorization of <span class="math inline">\(A_{\ell}\)</span>. For a prime <span class="math inline">\(p\)</span> write <span class="math inline">\(P:=p^{s-1}\)</span> and <span class="math inline">\(W:=W_s(\overline{\mathbb{F}}_p)\)</span>. For a multi-index <span class="math inline">\(I\in\mathbb{Z}_{\ge0}^f\)</span> write <span class="math inline">\(\lvert I\rvert:=I_1+\dots+I_f\)</span> and <span class="math inline">\(t^I:=t_1^{I_1}\cdots t_f^{I_f}\)</span>; for a polynomial <span class="math inline">\(g\)</span> in <span class="math inline">\(u=(u_1,\dots,u_f)\)</span>, <span class="math inline">\([u^J]g\)</span> denotes its coefficient of <span class="math inline">\(u^J\)</span>. The number of <span class="math inline">\(I\)</span> with <span class="math inline">\(\lvert I\rvert\le n\)</span> is <span class="math inline">\(\binom{n+f}{f}\)</span>.</p>
+<h4 id="plan-of-abc-part-iii." data-workbook-navigation>Plan of ABC Part III.</h4>
+<p>Part III proves Theorem <a href="20270101T030000--the-proof-from-two-statements__workbook.html#thm:L-constants" data-reference-type="ref" data-reference="ab3-thm:L-constants">3.5.1</a> from Corollary <a href="20270101T030000--the-proof-from-two-statements__workbook.html#cor:OZ" data-reference-type="ref" data-reference="ab3-cor:OZ">3.3.1</a> and Proposition <a href="20270101T030000--the-proof-from-two-statements__workbook.html#prop:V" data-reference-type="ref" data-reference="ab3-prop:V">3.4.1</a>, which Part II proves (Chapter <a href="20270101T040000--the-auxiliary-polynomial-from-three-lemmas__workbook.html#chap" data-reference-type="ref" data-reference="ab4-chap">ABC 4</a>). Theorem <a href="20270101T030000--the-proof-from-two-statements__workbook.html#thm:L-constants" data-reference-type="ref" data-reference="ab3-thm:L-constants">3.5.1</a> implies Theorem <a href="20270101T010000--exceptional-triples-at-separated-heights__workbook.html#thm:L" data-reference-type="ref" data-reference="ab1-thm:L">1.2.1</a>, so that, with Theorem <a href="20270101T010000--exceptional-triples-at-separated-heights__workbook.html#thm:abc" data-reference-type="ref" data-reference="ab1-thm:abc">1.2.2</a>, Parts I–III deduce the abc inequality from Theorem <a href="20270101T030000--the-proof-from-two-statements__workbook.html#thm:O" data-reference-type="ref" data-reference="ab3-thm:O">3.2.1</a>. The proof assumes a list of triples of the kind that Theorem <a href="20270101T030000--the-proof-from-two-statements__workbook.html#thm:L-constants" data-reference-type="ref" data-reference="ab3-thm:L-constants">3.5.1</a> excludes, and builds from it points, integer matrices and certificates of the kind that Corollary <a href="20270101T030000--the-proof-from-two-statements__workbook.html#cor:OZ" data-reference-type="ref" data-reference="ab3-cor:OZ">3.3.1</a> excludes. This chapter attaches to each triple a point of <span class="math inline">\(\mathbb{Z}^f\)</span> (Section <a href="#sec:digits" data-reference-type="ref" data-reference="sec:digits">8.1</a>), selects <span class="math inline">\(N\)</span> of the triples and an infinite set of primes (Proposition <a href="#prop:D" data-reference-type="ref" data-reference="prop:D">8.2.1</a>), defines the integer matrices (Section <a href="#sec:probes" data-reference-type="ref" data-reference="sec:probes">8.3</a>), and deduces Theorem <a href="20270101T030000--the-proof-from-two-statements__workbook.html#thm:L-constants" data-reference-type="ref" data-reference="ab3-thm:L-constants">3.5.1</a> from three statements proved later.</p>
+<ul>
+<li class="tex-labeled-item"><p><span class="tex-item-label">P.</span> (Proposition <a href="#prop:P" data-reference-type="ref" data-reference="prop:P">8.3.1</a>, proved in Chapter <a href="20270101T090000--integral-probes-and-the-coefficient-pairing__workbook.html#chap" data-reference-type="ref" data-reference="ab9-chap">ABC 9</a>.) The integer matrices satisfy condition (ii<span class="math inline">\(_{\mathbb{Z}}\)</span>) of Corollary <a href="20270101T030000--the-proof-from-two-statements__workbook.html#cor:OZ" data-reference-type="ref" data-reference="ab3-cor:OZ">3.3.1</a>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">Pairing.</span> (Lemma <a href="#lem:pairing" data-reference-type="ref" data-reference="lem:pairing">8.4.1</a>, proved in Chapter <a href="20270101T090000--integral-probes-and-the-coefficient-pairing__workbook.html#chap" data-reference-type="ref" data-reference="ab9-chap">ABC 9</a>.) Three polynomials in Witt and ordinary variables, divisible by the polynomials <span class="math inline">\(h_1,h_2,h_3\)</span> that define the matrices and with a common jet at each point, give a certificate.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">R.</span> (Proposition <a href="#prop:R" data-reference-type="ref" data-reference="prop:R">8.4.2</a>, proved in Chapter <a href="20270101T100000--three-representatives-of-one-jet__workbook.html#chap" data-reference-type="ref" data-reference="ab10-chap">ABC 10</a>.) Such polynomials exist.</p></li>
+</ul>
+<h1 id="sec:digits">§8.1. Digit coordinates <a class="stable-tag" href="tag/E6DS.html" title="Stable tag: cite as Tag E6DS">Tag E6DS</a></h1>
+<p>Part III argues by contradiction from the following data.</p>
+<div id="def:data" class="definition" data-tex-kind="definition" data-tex-number="8.1.1"><a class="stable-tag" href="tag/E6DT.html" title="Stable tag: cite as Tag E6DT">Tag E6DT</a>
+<p><strong>Definition 8.1.1</strong>. The <em>standing data</em> consist of a real <span class="math inline">\(0&lt;\eta&lt;1\)</span>; the constants <span class="math inline">\(\delta,E,U_0,s,T_0,\rho,Z_{\mathrm{bad}},k,F,A_0,N,\Lambda,H_{\min}\)</span> and <span class="math inline">\(M=(k+1)^{3E}(N+Z_{\mathrm{bad}})\)</span> chosen for <span class="math inline">\(\eta\)</span> as in Theorem <a href="20270101T030000--the-proof-from-two-statements__workbook.html#thm:L-constants" data-reference-type="ref" data-reference="ab3-thm:L-constants">3.5.1</a>, with <span class="math inline">\(b_0:=3\)</span>, <span class="math inline">\(C_*:=s+4\)</span> and <span class="math inline">\(\zeta:=\eta/4\)</span>, and the integer <span class="math inline">\(p_0\)</span> that Proposition <a href="20270101T030000--the-proof-from-two-statements__workbook.html#prop:V" data-reference-type="ref" data-reference="ab3-prop:V">3.4.1</a> provides together with <span class="math inline">\(Z_{\mathrm{bad}}\)</span>; and a list of <span class="math inline">\(M\)</span> triples <span class="math inline">\((a_i,b_i,c_i)\)</span>, each exceptional at level <span class="math inline">\(\eta\)</span> and with <span class="math inline">\(a_i\le b_i\)</span>, that is separated with parameters <span class="math inline">\((\Lambda,H_{\min})\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270101T090000--integral-probes-and-the-coefficient-pairing__workbook.html">Chapter ABC 9</a></div><!-- used-in:end -->
+</div>
+<div id="pr:swap" class="problem" data-tex-kind="problem" data-tex-number="8.1.1" data-progress-ids="[&quot;E6DU&quot;,&quot;20270101T080000--from-a-list-of-triples-to-probes__workbook.tex#pr:swap&quot;]"><a class="stable-tag" href="tag/E6DU.html" title="Stable tag: cite as Tag E6DU">Tag E6DU</a>
+<p><strong>Problem 8.1.1</strong>. Show that exchanging <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span> in a triple gives a triple with the same <span class="math inline">\(H\)</span> and <span class="math inline">\(R:=\log\operatorname{rad}(abc)\)</span>. Show that a sublist of a list separated with parameters <span class="math inline">\((\Lambda,H_{\min})\)</span>, taken in the same order, is separated with the same parameters, and that the triples of a separated list have pairwise distinct values of <span class="math inline">\(c\)</span> and of <span class="math inline">\(a/b\)</span>.</p>
+</div>
+<p>For the <span class="math inline">\(i\)</span>th triple write <span class="math inline">\(H_i:=\log c_i\)</span>, <span class="math inline">\((A_{i,1},A_{i,2},A_{i,3}):=(a_i,b_i,c_i)\)</span>, and <span class="math inline">\(G_{i,\ell e}\)</span> for the factors of the <span class="math inline">\(E\)</span>-factorization of <span class="math inline">\(A_{i,\ell}\)</span>; the index <span class="math inline">\(i\)</span> is dropped when one triple is considered. By Problem <a href="#pr:swap" data-reference-type="ref" data-reference="pr:swap">8.1.1</a>, Theorem <a href="20270101T030000--the-proof-from-two-statements__workbook.html#thm:L-constants" data-reference-type="ref" data-reference="ab3-thm:L-constants">3.5.1</a> says exactly that there are no standing data. Until Section <a href="#sec:three" data-reference-type="ref" data-reference="sec:three">8.4</a> the standing data are fixed.</p>
+<p>Corollary <a href="20270101T030000--the-proof-from-two-statements__workbook.html#cor:OZ" data-reference-type="ref" data-reference="ab3-cor:OZ">3.3.1</a> needs points <span class="math inline">\(z_i\in\mathbb{Z}^f\)</span> with <span class="math inline">\(\lVert z_i\rVert_{\infty}\le e^{2H_i/k}\)</span>, although the entries of the <span class="math inline">\(i\)</span>th triple are as large as <span class="math inline">\(e^{H_i}\)</span>, and its certificates are built from polynomials that are evaluated at all the points of the list. How can small integers determine a triple, through polynomials that are the same for the whole list? Write the factors <span class="math inline">\(G_{\ell e}\)</span> in the base <span class="math inline">\(\beta:=\lceil e^{H/k}\rceil\)</span>; the polynomials that recover the entries from the digits are then the same for all triples whose factors have the same numbers of digits <span class="citation" data-cites="abc">[<a href="#ref-abc">abc</a>, §4.2]</span>.</p>
+<div id="def:digits" class="definition" data-tex-kind="definition" data-tex-number="8.1.2"><a class="stable-tag" href="tag/E6DV.html" title="Stable tag: cite as Tag E6DV">Tag E6DV</a>
+<p><strong>Definition 8.1.2</strong>. Let <span class="math inline">\((a,b,c)\)</span> be a triple, and write <span class="math inline">\(\beta:=\lceil e^{H/k}\rceil\)</span>; it is an integer at least <span class="math inline">\(2\)</span>. Write <span class="math inline">\(n_{\ell e}\)</span> for the number of base-<span class="math inline">\(\beta\)</span> digits of <span class="math inline">\(G_{\ell e}\)</span>, the least integer <span class="math inline">\(n\ge1\)</span> with <span class="math inline">\(G_{\ell e}&lt;\beta^{n}\)</span>. The <em>digit array</em> of the triple is <span class="math inline">\((n_{\ell e})_{1\le\ell\le3,\,1\le e\le E}\)</span>. For an array <span class="math inline">\((n_{\ell e})\)</span> of positive integers write <span class="math inline">\(f:=1+\sum_{\ell,e}n_{\ell e}\)</span>, take <span class="math inline">\(f\)</span> indeterminates <span class="math inline">\(t_{\beta}\)</span> and <span class="math inline">\(t_{\ell ej}\)</span> (<span class="math inline">\(0\le j&lt;n_{\ell e}\)</span>), and put <span class="math display">\[g_{\ell e}:=\sum_{j=0}^{n_{\ell e}-1}t_{\ell ej}\,t_{\beta}^{\,j},\qquad
+    a_{\ell}:=\prod_{e=1}^Eg_{\ell e}^{\,e},\qquad
+    k_{\ell}:=\sum_{e=1}^Een_{\ell e},\qquad
+    k_*:=\max_{\ell}k_{\ell}.\]</span> Here <span class="math inline">\(g_{\ell e}\)</span> and <span class="math inline">\(a_{\ell}\)</span> are polynomials with integer coefficients, and <span class="math inline">\(k_{\ell}\)</span>, <span class="math inline">\(k_*\)</span> are integers. The <em>digit point</em> of a triple with this array is the <span class="math inline">\(z\in\mathbb{Z}^f\)</span> with coordinates <span class="math inline">\(z_{\beta}:=\beta\)</span> and <span class="math inline">\(z_{\ell ej}:=\)</span> the digit of <span class="math inline">\(G_{\ell e}\)</span> at <span class="math inline">\(\beta^j\)</span> in base <span class="math inline">\(\beta\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270101T090000--integral-probes-and-the-coefficient-pairing__workbook.html">Chapter ABC 9</a>; <a href="20270101T100000--three-representatives-of-one-jet__workbook.html">Chapter ABC 10</a></div><!-- used-in:end -->
+</div>
+<p>We number the <span class="math inline">\(f\)</span> coordinates <span class="math inline">\(1,\dots,f\)</span>, so that <span class="math inline">\(t=(t_1,\dots,t_f)\)</span> and multi-indices <span class="math inline">\(I\in\mathbb{Z}_{\ge0}^f\)</span> make sense.</p>
+<div id="eg:reyssat" class="example" data-tex-kind="example" data-tex-number="8.1.1">
+<p><strong>Example 8.1.1</strong>. Take the triple <span class="math inline">\((2,3^{10}\cdot109,23^5)\)</span> of Problem <a href="20270101T010000--exceptional-triples-at-separated-heights__workbook.html#pr:table" data-reference-type="ref" data-reference="ab1-pr:table">1.1.2</a>, with <span class="math inline">\(k=4\)</span> and <span class="math inline">\(E=3\)</span>; these values are far from those of the standing data and serve only to illustrate the definitions. Then <span class="math inline">\(H=15.6775\)</span>, <span class="math inline">\(e^{H/4}=50.37\)</span> and <span class="math inline">\(\beta=51\)</span>. The factors different from <span class="math inline">\(1\)</span> are <span class="math inline">\(G_{11}=2\)</span>, <span class="math inline">\(G_{21}=327=6\cdot51+21\)</span>, <span class="math inline">\(G_{23}=27\)</span> and <span class="math inline">\(G_{32}=G_{33}=23\)</span>. So <span class="math inline">\(n_{21}=2\)</span>, the other <span class="math inline">\(n_{\ell e}\)</span> equal <span class="math inline">\(1\)</span>, <span class="math inline">\(f=11\)</span>, and the digit point has <span class="math inline">\(z_{\beta}=51\)</span>, <span class="math inline">\(z_{210}=21\)</span>, <span class="math inline">\(z_{211}=6\)</span>, <span class="math inline">\(z_{110}=2\)</span>, <span class="math inline">\(z_{230}=27\)</span>, <span class="math inline">\(z_{320}=z_{330}=23\)</span> and all other coordinates <span class="math inline">\(1\)</span>. Here <span class="math inline">\(g_{21}=t_{210}+t_{211}t_{\beta}\)</span> and <span class="math inline">\(g_{\ell e}=t_{\ell e0}\)</span> otherwise, so that <span class="math inline">\(a_2=(t_{210}+t_{211}t_{\beta})\,t_{220}^{\,2}\,t_{230}^{\,3}\)</span>, and <span class="math inline">\((k_1,k_2,k_3)=(6,7,6)\)</span>.</p>
+</div>
+<div id="pr:digits" class="problem" data-tex-kind="problem" data-tex-number="8.1.2" data-progress-ids="[&quot;E6DW&quot;,&quot;20270101T080000--from-a-list-of-triples-to-probes__workbook.tex#pr:digits&quot;]"><a class="stable-tag" href="tag/E6DW.html" title="Stable tag: cite as Tag E6DW">Tag E6DW</a>
+<p><strong>Problem 8.1.2</strong>. Let <span class="math inline">\((a,b,c)\)</span> be a triple with <span class="math inline">\(H\ge k\log2\)</span>, and let <span class="math inline">\(z\)</span> be its digit point. Show that <span class="math inline">\(1\le n_{\ell e}\le k+1\)</span>, that <span class="math inline">\(f\le F=1+3E(k+1)\)</span>, and that <span class="math inline">\(\lVert z\rVert_{\infty}\le e^{2H/k}\)</span>. Deduce that some <span class="math inline">\(N+Z_{\mathrm{bad}}\)</span> triples of the list of the standing data have the same digit array. In Example <a href="#eg:reyssat" data-reference-type="ref" data-reference="eg:reyssat">8.1.1</a>, <span class="math inline">\(f=11\le46=1+3E(k+1)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270101T030000--the-proof-from-two-statements__workbook.html">Chapter ABC 3</a>; <a href="20270101T090000--integral-probes-and-the-coefficient-pairing__workbook.html">Chapter ABC 9</a></div><!-- used-in:end -->
+</div>
+<div id="pr:degrees" class="problem" data-tex-kind="problem" data-tex-number="8.1.3" data-progress-ids="[&quot;E6DX&quot;,&quot;20270101T080000--from-a-list-of-triples-to-probes__workbook.tex#pr:degrees&quot;]"><a class="stable-tag" href="tag/E6DX.html" title="Stable tag: cite as Tag E6DX">Tag E6DX</a>
+<p><strong>Problem 8.1.3</strong>. Let <span class="math inline">\(z\)</span> be the digit point of a triple. Show that <span class="math inline">\(a_{\ell}(z)=A_{\ell}\)</span> and <span class="math inline">\(k_{\ell}\le k(\log A_{\ell})/H+U_0\)</span>, with <span class="math inline">\(U_0=E(E+1)/2\)</span>, so that <span class="math inline">\(k_*\le k+U_0\)</span> <span class="citation" data-cites="abc">[<a href="#ref-abc">abc</a>, (4.4)]</span>. In Example <a href="#eg:reyssat" data-reference-type="ref" data-reference="eg:reyssat">8.1.1</a>, <span class="math inline">\(a_2(z)=(21+6\cdot51)\cdot27^3=6436341=b\)</span>, and the bounds for <span class="math inline">\(k_1,k_2,k_3\)</span> are <span class="math inline">\(6.1769\)</span>, <span class="math inline">\(10.0000\)</span> and <span class="math inline">\(10.0000\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270101T090000--integral-probes-and-the-coefficient-pairing__workbook.html">Chapter ABC 9</a></div><!-- used-in:end -->
+</div>
+<p>Chapters <a href="20270101T090000--integral-probes-and-the-coefficient-pairing__workbook.html#chap" data-reference-type="ref" data-reference="ab9-chap">ABC 9</a> and <a href="20270101T100000--three-representatives-of-one-jet__workbook.html#chap" data-reference-type="ref" data-reference="ab10-chap">ABC 10</a> reduce the <span class="math inline">\(g_{\ell e}\)</span> modulo <span class="math inline">\(p\)</span>; the next problem shows that over every field they are irreducible and pairwise non-associate, with the same degrees.</p>
+<div id="pr:irreducible" class="problem" data-tex-kind="problem" data-tex-number="8.1.4" data-progress-ids="[&quot;E6DY&quot;,&quot;20270101T080000--from-a-list-of-triples-to-probes__workbook.tex#pr:irreducible&quot;]"><a class="stable-tag" href="tag/E6DY.html" title="Stable tag: cite as Tag E6DY">Tag E6DY</a>
+<p><strong>Problem 8.1.4</strong>. Let <span class="math inline">\(\kappa\)</span> be a field, and write <span class="math inline">\(\bar{g}\)</span> for the image in <span class="math inline">\(\kappa[t]\)</span> of <span class="math inline">\(g\in\mathbb{Z}[t]\)</span>. Show that the <span class="math inline">\(\bar{g}_{\ell e}\)</span> are irreducible, of degree <span class="math inline">\(n_{\ell e}\)</span>, and pairwise non-associate, and that <span class="math inline">\(\bar{a}_{\ell}\)</span> has degree <span class="math inline">\(k_{\ell}\)</span> <span class="citation" data-cites="abc">[<a href="#ref-abc">abc</a>, §4.2]</span>. In Example <a href="#eg:reyssat" data-reference-type="ref" data-reference="eg:reyssat">8.1.1</a>, <span class="math inline">\(G_{32}=G_{33}\)</span> while <span class="math inline">\(g_{32}=t_{320}\)</span> and <span class="math inline">\(g_{33}=t_{330}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270101T090000--integral-probes-and-the-coefficient-pairing__workbook.html">Chapter ABC 9</a>; <a href="20270101T100000--three-representatives-of-one-jet__workbook.html">Chapter ABC 10</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:targets">§8.2. Targets <a class="stable-tag" href="tag/E6DZ.html" title="Stable tag: cite as Tag E6DZ">Tag E6DZ</a></h1>
+<p>Proposition <a href="20270101T030000--the-proof-from-two-statements__workbook.html#prop:V" data-reference-type="ref" data-reference="ab3-prop:V">3.4.1</a>, applied at a prime <span class="math inline">\(p\)</span> to the points <span class="math inline">\((\iota(a_i),\iota(b_i))\)</span>, removes at most <span class="math inline">\(Z_{\mathrm{bad}}\)</span> of them and gives, for each remaining point, polynomials <span class="math inline">\(\varphi_*\)</span> that do not vanish there; the removed points may depend on <span class="math inline">\(p\)</span>. Condition (iii<span class="math inline">\(_{\mathbb{Z}}\)</span>) asks for certificates for every target, at infinitely many primes, for one list of points chosen before <span class="math inline">\(T\)</span> and <span class="math inline">\(p\)</span>. Are there <span class="math inline">\(N\)</span> triples of the list and infinitely many primes at which none of their points is removed? Proposition <a href="#prop:D" data-reference-type="ref" data-reference="prop:D">8.2.1</a> answers yes.</p>
+<p>Proposition <a href="20270101T030000--the-proof-from-two-statements__workbook.html#prop:V" data-reference-type="ref" data-reference="ab3-prop:V">3.4.1</a> applies to points <span class="math inline">\((x,y)\in W^2\)</span> with <span class="math inline">\(y\)</span> a unit and the bases of the quotients <span class="math inline">\(x/y\)</span> pairwise distinct.</p>
+<div id="pr:units" class="problem" data-tex-kind="problem" data-tex-number="8.2.1" data-progress-ids="[&quot;E6E2&quot;,&quot;20270101T080000--from-a-list-of-triples-to-probes__workbook.tex#pr:units&quot;]"><a class="stable-tag" href="tag/E6E2.html" title="Stable tag: cite as Tag E6E2">Tag E6E2</a>
+<p><strong>Problem 8.2.1</strong>. Let <span class="math inline">\((a_i,b_i,c_i)\)</span>, <span class="math inline">\(1\le i\le m\)</span>, be triples with pairwise distinct quotients <span class="math inline">\(a_i/b_i\)</span>, and let <span class="math inline">\(p\)</span> be a prime that divides none of the <span class="math inline">\(b_i\)</span> and none of the nonzero integers <span class="math inline">\(a_ib_j-a_jb_i\)</span> (<span class="math inline">\(i&lt;j\)</span>). Show that each <span class="math inline">\(\iota(b_i)\)</span> is a unit of <span class="math inline">\(W_s(\mathbb{F}_p)\)</span> and that the bases of the <span class="math inline">\(\iota(a_i)\iota(b_i)^{-1}\)</span> are pairwise distinct. For the list <span class="math inline">\((1,2\cdot3^7,5^4\cdot7)\)</span>, <span class="math inline">\((2,3^{10}\cdot109,23^5)\)</span> of Problem <a href="20270101T010000--exceptional-triples-at-separated-heights__workbook.html#pr:table" data-reference-type="ref" data-reference="ab1-pr:table">1.1.2</a> the excluded primes are <span class="math inline">\(2\)</span>, <span class="math inline">\(3\)</span>, <span class="math inline">\(109\)</span> and <span class="math inline">\(2939\)</span>, since <span class="math inline">\(1\cdot6436341-2\cdot4374=3^7\cdot2939\)</span>.</p>
+</div>
+<p>Let <span class="math inline">\((a_i,b_i,c_i)\)</span>, <span class="math inline">\(1\le i\le N+Z_{\mathrm{bad}}\)</span>, be triples of the list with a common digit array (Problem <a href="#pr:digits" data-reference-type="ref" data-reference="pr:digits">8.1.2</a>), relabeled in increasing order of height. Write <span class="math inline">\(\mathcal{P}_0\)</span> for the set of primes <span class="math inline">\(p&gt;p_0\)</span> that divide none of the <span class="math inline">\(b_i\)</span> and none of the <span class="math inline">\(a_ib_j-a_jb_i\)</span> (<span class="math inline">\(i&lt;j\)</span>). For <span class="math inline">\(p\in\mathcal{P}_0\)</span>, Proposition <a href="20270101T030000--the-proof-from-two-statements__workbook.html#prop:V" data-reference-type="ref" data-reference="ab3-prop:V">3.4.1</a> applies with the <span class="math inline">\(\delta,s,T_0\)</span> of the standing data, <span class="math inline">\(n_0=3\)</span>, the three systems of Problem <a href="20270101T030000--the-proof-from-two-statements__workbook.html#pr:base-slots" data-reference-type="ref" data-reference="ab3-pr:base-slots">3.4.1</a> and the points <span class="math inline">\((\iota(a_i),\iota(b_i))\)</span>. It provides a set of at most <span class="math inline">\(Z_{\mathrm{bad}}\)</span> indices such that its conclusion holds for the points with the other indices; fix such a set <span class="math inline">\(R_p\)</span>.</p>
+<div id="pr:sublist" class="problem" data-tex-kind="problem" data-tex-number="8.2.2" data-progress-ids="[&quot;E6E3&quot;,&quot;20270101T080000--from-a-list-of-triples-to-probes__workbook.tex#pr:sublist&quot;]"><a class="stable-tag" href="tag/E6E3.html" title="Stable tag: cite as Tag E6E3">Tag E6E3</a>
+<p><strong>Problem 8.2.2</strong>. Show that <span class="math inline">\(\mathcal{P}_0\)</span> is infinite, and that there are a set <span class="math inline">\(\Sigma\)</span> of <span class="math inline">\(N\)</span> indices and an infinite set <span class="math inline">\(\mathcal{P}\subset\mathcal{P}_0\)</span> with <span class="math inline">\(\Sigma\cap R_p=\emptyset\)</span> for every <span class="math inline">\(p\in\mathcal{P}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:before-T">Problem 8.2.3</a></div><!-- used-in:end -->
+</div>
+<div id="pr:before-T" class="problem" data-tex-kind="problem" data-tex-number="8.2.3" data-progress-ids="[&quot;E6E4&quot;,&quot;20270101T080000--from-a-list-of-triples-to-probes__workbook.tex#pr:before-T&quot;]"><a class="stable-tag" href="tag/E6E4.html" title="Stable tag: cite as Tag E6E4">Tag E6E4</a>
+<p><strong>Problem 8.2.3</strong>. Show that for <span class="math inline">\(p\in\mathcal{P}\)</span>, <span class="math inline">\(i\in\Sigma\)</span> and every positive multiple <span class="math inline">\(T\)</span> of <span class="math inline">\(T_0\)</span> there is a scalar polynomial <span class="math inline">\(\varphi_*\)</span> on <span class="math inline">\(W^2\)</span> of weighted degree at most <span class="math inline">\(TP\)</span>, with <span class="math inline">\(\varphi_*(\iota(a_i),\iota(b_i))\ne0\)</span>, satisfying (i) and (ii) of Proposition <a href="20270101T030000--the-proof-from-two-statements__workbook.html#prop:V" data-reference-type="ref" data-reference="ab3-prop:V">3.4.1</a> in the three systems. Suppose instead that Proposition <a href="20270101T030000--the-proof-from-two-statements__workbook.html#prop:V" data-reference-type="ref" data-reference="ab3-prop:V">3.4.1</a> allowed the removed indices to depend on <span class="math inline">\(T\)</span>, as a set <span class="math inline">\(R_{p,T}\)</span>. Show that the argument of Problem <a href="#pr:sublist" data-reference-type="ref" data-reference="pr:sublist">8.2.2</a> then gives one set <span class="math inline">\(\Sigma\)</span> of <span class="math inline">\(N\)</span> indices with <span class="math inline">\(\Sigma\cap R_{p,T}=\emptyset\)</span> for infinitely many multiples <span class="math inline">\(T\)</span> of <span class="math inline">\(T_0\)</span>, each with infinitely many <span class="math inline">\(p\)</span>. Which quantifier in Corollary <a href="20270101T030000--the-proof-from-two-statements__workbook.html#cor:OZ" data-reference-type="ref" data-reference="ab3-cor:OZ">3.3.1</a> would such a <span class="math inline">\(\Sigma\)</span> fail to meet?</p>
+</div>
+<p>Problems <a href="#pr:swap" data-reference-type="ref" data-reference="pr:swap">8.1.1</a>, <a href="#pr:digits" data-reference-type="ref" data-reference="pr:digits">8.1.2</a>, <a href="#pr:degrees" data-reference-type="ref" data-reference="pr:degrees">8.1.3</a> and <a href="#pr:units" data-reference-type="ref" data-reference="pr:units">8.2.1</a>–<a href="#pr:before-T" data-reference-type="ref" data-reference="pr:before-T">8.2.3</a> give the following <span class="citation" data-cites="abc">[<a href="#ref-abc">abc</a>, §4.2 and §4.5]</span>.</p>
+<div id="prop:D" class="proposition" data-tex-kind="proposition" data-tex-number="8.2.1"><a class="stable-tag" href="tag/E6E5.html" title="Stable tag: cite as Tag E6E5">Tag E6E5</a>
+<p><strong>Proposition 8.2.1</strong> (D, digits and targets). <em>Given standing data, there are a digit array with <span class="math inline">\(f\le F\)</span>, a sublist of <span class="math inline">\(N\)</span> triples, relabeled <span class="math inline">\((a_i,b_i,c_i)\)</span>, <span class="math inline">\(1\le i\le N\)</span>, in increasing order of height, and an infinite set <span class="math inline">\(\mathcal{P}\)</span> of primes, such that the following hold.</em></p>
+<ol>
+<li><p><em>(a) Each triple of the sublist has this digit array, and the sublist is separated with parameters <span class="math inline">\((\Lambda,H_{\min})\)</span>.</em></p></li>
+<li><p><em>(b) The digit points <span class="math inline">\(z_i\in\mathbb{Z}^f\)</span> of the sublist satisfy <span class="math inline">\(\lVert z_i\rVert_{\infty}\le e^{2H_i/k}\)</span> and <span class="math inline">\(a_{\ell}(z_i)=A_{i,\ell}\)</span>. Moreover <span class="math inline">\(k_{\ell}\le k(\log A_{i,\ell})/H_i+U_0\)</span> for all <span class="math inline">\(i\)</span> and <span class="math inline">\(\ell\)</span>, and <span class="math inline">\(k_*\le k+U_0\)</span>.</em></p></li>
+<li><p><em>(c) For all <span class="math inline">\(p\in\mathcal{P}\)</span>, <span class="math inline">\(1\le i_*\le N\)</span> and positive multiples <span class="math inline">\(T\)</span> of <span class="math inline">\(T_0\)</span> there is a scalar polynomial <span class="math inline">\(\varphi_*\)</span> on <span class="math inline">\(W^2\)</span> over <span class="math inline">\(\overline{\mathbb{F}}_p\)</span>, of weighted degree at most <span class="math inline">\(TP\)</span>, with <span class="math inline">\(\varphi_*(\iota(a_{i_*}),\iota(b_{i_*}))\ne0\)</span>, that satisfies (i) and (ii) of Proposition <a href="20270101T030000--the-proof-from-two-statements__workbook.html#prop:V" data-reference-type="ref" data-reference="ab3-prop:V">3.4.1</a>, with <span class="math inline">\(D:=TP\)</span>, in each of the three systems of Problem <a href="20270101T030000--the-proof-from-two-statements__workbook.html#pr:base-slots" data-reference-type="ref" data-reference="ab3-pr:base-slots">3.4.1</a>.</em></p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:L-constants">Problem 8.4.3</a>, <a href="#pr:back-provenance">Problem 8.5.1</a>; <a href="20270101T090000--integral-probes-and-the-coefficient-pairing__workbook.html">Chapter ABC 9</a>; <a href="20270101T100000--three-representatives-of-one-jet__workbook.html">Chapter ABC 10</a>: <a href="20270101T100000--three-representatives-of-one-jet__workbook.html#prop:representatives">Proposition 10.2.1</a></div><!-- used-in:end -->
+</div>
+<p>From now on <span class="math inline">\((a_i,b_i,c_i)\)</span>, <span class="math inline">\(H_i\)</span>, <span class="math inline">\(A_{i,\ell}\)</span>, <span class="math inline">\(G_{i,\ell e}\)</span>, <span class="math inline">\(z_i\)</span>, <span class="math inline">\(f\)</span> and <span class="math inline">\(\mathcal{P}\)</span> are those of Proposition <a href="#prop:D" data-reference-type="ref" data-reference="prop:D">8.2.1</a>, and <span class="math inline">\(g_{\ell e}\)</span>, <span class="math inline">\(a_{\ell}\)</span>, <span class="math inline">\(k_{\ell}\)</span>, <span class="math inline">\(k_*\)</span> are those of its digit array.</p>
+<h1 id="sec:probes">§8.3. The probes <a class="stable-tag" href="tag/E6E6.html" title="Stable tag: cite as Tag E6E6">Tag E6E6</a></h1>
+<p>Condition (ii<span class="math inline">\(_{\mathbb{Z}}\)</span>) asks, for each <span class="math inline">\(i\)</span> and each large multiple <span class="math inline">\(T\)</span> of <span class="math inline">\(T_0\)</span>, for three integer matrices of rank <span class="math inline">\(d\)</span> with disjoint sets of nonzero rows, and for pairwise coprime integers <span class="math inline">\(q_{i,\ell}\)</span> dividing the entries of the <span class="math inline">\(\ell\)</span>th matrix, such that <span class="math inline">\(\log\lVert S_{i,1}\rVert_{\infty}\le\sum_{\ell}\log q_{i,\ell}-\zeta TH_i\)</span>. The divisors will be products of powers of the factors <span class="math inline">\(G_{i,\ell e}=g_{\ell e}(z_i)\)</span>, and condition (iii<span class="math inline">\(_{\mathbb{Z}}\)</span>) asks for one matrix of polynomials for all <span class="math inline">\(i\)</span>. Which matrices, defined by the same polynomials at every <span class="math inline">\(z_i\)</span>, have entries divisible by large powers of the <span class="math inline">\(G_{i,\ell e}\)</span>? The answer is the matrices of Taylor coefficients at <span class="math inline">\(z_i\)</span>, of order at most <span class="math inline">\(J_0\)</span>, of the multiples <span class="math inline">\(h_{\ell}t^I\)</span> of a product <span class="math inline">\(h_{\ell}\)</span> of powers of the <span class="math inline">\(g_{\ell e}\)</span>. In the expansion of <span class="math inline">\(h_{\ell}(z_i+u)\)</span>, a term of degree at most <span class="math inline">\(J_0\)</span> in <span class="math inline">\(u\)</span> is divisible by the values at <span class="math inline">\(z_i\)</span> of all but <span class="math inline">\(J_0\)</span> of the factors of <span class="math inline">\(h_{\ell}\)</span> (Problem <a href="#pr:toy-probe" data-reference-type="ref" data-reference="pr:toy-probe">8.3.1</a> in a toy case).</p>
+<div id="def:probes" class="definition" data-tex-kind="definition" data-tex-number="8.3.1"><a class="stable-tag" href="tag/E6E7.html" title="Stable tag: cite as Tag E6E7">Tag E6E7</a>
+<p><strong>Definition 8.3.1</strong>. Let <span class="math inline">\(T\ge1\)</span> be an integer and <span class="math inline">\(J_0:=\lfloor\rho T\rfloor\)</span>. For <span class="math inline">\(1\le e\le E\)</span> and <span class="math inline">\(\ell=1,2,3\)</span> put <span class="math display">\[b_e:=\Bigl\lfloor T\max\Bigl(0,\frac{e-1}{2}-2\delta e\Bigr)\Bigr\rfloor,
+    \qquad b&#39;_e:=\max(0,b_e-2J_0),\qquad
+    h_{\ell}:=\prod_{e=1}^Eg_{\ell e}^{\,b&#39;_e},\]</span> <span class="math display">\[\mu_1:=k_*-(k_*-k_1)\Bigl(\frac12-\delta\Bigr),\qquad
+    \mu_2:=\mu_3:=k_*,\qquad
+    L_{\ell}:=\lceil\mu_{\ell}T\rceil+T-\deg h_{\ell}.\]</span> The <em>rows</em> are the pairs <span class="math inline">\((\ell,I)\)</span> with <span class="math inline">\(\ell\in\{1,2,3\}\)</span>, <span class="math inline">\(I\in\mathbb{Z}_{\ge0}^f\)</span> and <span class="math inline">\(\lvert I\rvert\le L_{\ell}\)</span>; the <em>columns</em> are the <span class="math inline">\(J\in\mathbb{Z}_{\ge0}^f\)</span> with <span class="math inline">\(\lvert J\rvert\le J_0\)</span>. Their numbers are <span class="math inline">\(r:=\sum_{\ell}\binom{L_{\ell}+f}{f}\)</span> and <span class="math inline">\(d:=\binom{J_0+f}{f}\)</span>. For <span class="math inline">\(z\in\mathbb{Z}^f\)</span> and <span class="math inline">\(\ell=1,2,3\)</span>, the <em>probe</em> <span class="math inline">\(S_{\ell}(z)\)</span> is the integer matrix with these rows and columns, with entries <span class="math inline">\(S_{\ell}(z)[(\ell,I),J]:=[u^J]\bigl(h_{\ell}(z+u)\,(z+u)^I\bigr)\)</span> in the rows <span class="math inline">\((\ell,I)\)</span> and zeros in the rows <span class="math inline">\((\ell&#39;,I)\)</span> with <span class="math inline">\(\ell&#39;\ne\ell\)</span> <span class="citation" data-cites="abc">[<a href="#ref-abc">abc</a>, (4.5) and (4.6)]</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#prop:P">Proposition 8.3.1</a>, <a href="#lem:pairing">Lemma 8.4.1</a>, <a href="#prop:R">Proposition 8.4.2</a>; <a href="20270101T090000--integral-probes-and-the-coefficient-pairing__workbook.html">Chapter ABC 9</a>; <a href="20270101T100000--three-representatives-of-one-jet__workbook.html">Chapter ABC 10</a></div><!-- used-in:end -->
+</div>
+<p>For <span class="math inline">\(\ell=1,2,3\)</span> the rows <span class="math inline">\((\ell,I)\)</span> form the <em>block</em> <span class="math inline">\(\ell\)</span>; the nonzero rows of <span class="math inline">\(S_{\ell}(z)\)</span> lie in block <span class="math inline">\(\ell\)</span>. The probes depend on <span class="math inline">\(T\)</span>, and on a triple only through its digit point.</p>
+<div id="pr:toy-probe" class="problem" data-tex-kind="problem" data-tex-number="8.3.1" data-progress-ids="[&quot;E6E8&quot;,&quot;20270101T080000--from-a-list-of-triples-to-probes__workbook.tex#pr:toy-probe&quot;]"><a class="stable-tag" href="tag/E6E8.html" title="Stable tag: cite as Tag E6E8">Tag E6E8</a>
+<p><strong>Problem 8.3.1</strong>. (A matrix of the same shape, with one block.) Take <span class="math inline">\(f=1\)</span>, <span class="math inline">\(h:=t^2\)</span>, <span class="math inline">\(z:=3\)</span> and <span class="math inline">\(J_0:=1\)</span>, and let the rows be indexed by <span class="math inline">\(I=0,1,2\)</span>. Show that the matrix with entries <span class="math inline">\([u^J]\bigl(h(z+u)(z+u)^I\bigr)\)</span>, <span class="math inline">\(J=0,1\)</span>, has rows <span class="math inline">\((9,6)\)</span>, <span class="math inline">\((27,27)\)</span> and <span class="math inline">\((81,108)\)</span>, that it has rank <span class="math inline">\(2=\binom{J_0+f}{f}\)</span>, and that all its entries are divisible by <span class="math inline">\(3=z^{2-J_0}\)</span>, but not all by <span class="math inline">\(9\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270101T090000--integral-probes-and-the-coefficient-pairing__workbook.html">Chapter ABC 9</a>: <a href="20270101T090000--integral-probes-and-the-coefficient-pairing__workbook.html#pr:divisors">Problem 9.3.1</a></div><!-- used-in:end -->
+</div>
+<p>The exponents <span class="math inline">\(b_e\)</span>, <span class="math inline">\(b&#39;_e\)</span> and <span class="math inline">\(\mu_{\ell}\)</span> are those that the construction of Chapter <a href="20270101T100000--three-representatives-of-one-jet__workbook.html#chap" data-reference-type="ref" data-reference="ab10-chap">ABC 10</a> requires <span class="citation" data-cites="abc">[<a href="#ref-abc">abc</a>, §4.3]</span>. There the polynomial <span class="math inline">\(\varphi_*\)</span> of Proposition <a href="#prop:D" data-reference-type="ref" data-reference="prop:D">8.2.1</a>(c) is composed with <span class="math inline">\(a_1\)</span> and <span class="math inline">\(a_2\)</span>. For each <span class="math inline">\(\ell\)</span>, a polynomial with the same jets at the <span class="math inline">\(\iota(z_i)\)</span> is, by Proposition <a href="20270101T030000--the-proof-from-two-statements__workbook.html#prop:V" data-reference-type="ref" data-reference="ab3-prop:V">3.4.1</a>(ii), divisible by the power of exponent <span class="math inline">\(\lceil((e-1)/2-2\delta e)TP\rceil\ge Pb_e\)</span> of a polynomial whose <span class="math inline">\(P\)</span>th power is <span class="math inline">\(g_{\ell e}\)</span> evaluated at the <span class="math inline">\(P\)</span>th powers of the base slots. Replacing these <span class="math inline">\(P\)</span>th powers by the ordinary variables <span class="math inline">\(t\)</span> keeps Taylor coefficients of order at most <span class="math inline">\(2J_0\)</span> of <span class="math inline">\(g_{\ell e}^{\,b_e}\)</span>, which are divisible by <span class="math inline">\(g_{\ell e}^{\,b&#39;_e}\)</span>. The composite has weighted degree at most <span class="math inline">\(k_*TP\)</span> by Theorem <a href="20270101T020000--witt-vectors-and-jets__workbook.html#thm:degree" data-reference-type="ref" data-reference="ab2-thm:degree">2.3.1</a>, and at most <span class="math inline">\(\mu_1TP\)</span> because, by Proposition <a href="20270101T030000--the-proof-from-two-statements__workbook.html#prop:V" data-reference-type="ref" data-reference="ab3-prop:V">3.4.1</a>(i), every monomial of <span class="math inline">\(\varphi_*\)</span> has weight at least <span class="math inline">\((1/2-\delta)TP\)</span> in the slots of <span class="math inline">\(X_1\)</span>, for which <span class="math inline">\(a_1\)</span>, of degree <span class="math inline">\(k_1\le k_*\)</span>, is substituted. The summand <span class="math inline">\(T\)</span> in <span class="math inline">\(L_{\ell}\)</span> is needed since the proof of Lemma <a href="#lem:pairing" data-reference-type="ref" data-reference="lem:pairing">8.4.1</a> multiplies polynomials in <span class="math inline">\(t\)</span> of degrees at most <span class="math inline">\(\mu_{\ell}T-\deg h_{\ell}\)</span> and <span class="math inline">\(J_0\le T\)</span>.</p>
+<p>The following is <span class="citation" data-cites="abc">[<a href="#ref-abc">abc</a>, §4.3]</span>, with explicit <span class="math inline">\(c_0\)</span> and <span class="math inline">\(T_1\)</span>; Chapter <a href="20270101T090000--integral-probes-and-the-coefficient-pairing__workbook.html#chap" data-reference-type="ref" data-reference="ab9-chap">ABC 9</a> proves it.</p>
+<div id="prop:P" class="proposition" data-tex-kind="proposition" data-tex-number="8.3.1"><a class="stable-tag" href="tag/E6E9.html" title="Stable tag: cite as Tag E6E9">Tag E6E9</a>
+<p><strong>Proposition 8.3.1</strong> (P, probes). <em>Put <span class="math inline">\(c_0:=F+1\)</span> and <span class="math inline">\(T_1:=3(k+U_0+3)^F\)</span>. For every multiple <span class="math inline">\(T\ge T_1\)</span> of <span class="math inline">\(T_0\)</span>, the matrices <span class="math inline">\(S_{i,\ell}:=S_{\ell}(z_i)\)</span> of Definition <a href="#def:probes" data-reference-type="ref" data-reference="def:probes">8.3.1</a>, with <span class="math inline">\(r\)</span> and <span class="math inline">\(d\)</span> as there, satisfy (ii<span class="math inline">\(_{\mathbb{Z}}\)</span>) of Corollary <a href="20270101T030000--the-proof-from-two-statements__workbook.html#cor:OZ" data-reference-type="ref" data-reference="ab3-cor:OZ">3.3.1</a> for the heights <span class="math inline">\(H_i\)</span> and the divisors <span class="math inline">\(q_{i,\ell}:=\prod_{e=1}^EG_{i,\ell e}^{\,v_e}\)</span>, where <span class="math inline">\(v_e:=\max(0,b&#39;_e-J_0)\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:L-constants">Problem 8.4.3</a>, <a href="#pr:back-provenance">Problem 8.5.1</a>; <a href="20270101T090000--integral-probes-and-the-coefficient-pairing__workbook.html">Chapter ABC 9</a>: <a href="20270101T090000--integral-probes-and-the-coefficient-pairing__workbook.html#prop:P">Proposition 9.0.1</a>; <a href="20270101T100000--three-representatives-of-one-jet__workbook.html">Chapter ABC 10</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:three">§8.4. Theorem L from three statements <a class="stable-tag" href="tag/E6EA.html" title="Stable tag: cite as Tag E6EA">Tag E6EA</a></h1>
+<p>Condition (iii<span class="math inline">\(_{\mathbb{Z}}\)</span>) asks, for infinitely many primes <span class="math inline">\(p\)</span> and every target <span class="math inline">\(i_*\)</span>, for a matrix <span class="math inline">\(\Gamma\)</span> of scalar polynomials on <span class="math inline">\(W_s(\mathbb{F}_p)^f\)</span> such that <span class="math inline">\(\Gamma\bar{S}_{i,1}\equiv\Gamma\bar{S}_{i,\ell}\)</span> at each <span class="math inline">\(\iota(z_i)\)</span> and <span class="math inline">\(\Gamma\bar{S}_{i_*,1}\equiv I_d\)</span> at <span class="math inline">\(\iota(z_{i_*})\)</span>, through weight <span class="math inline">\(\rho TP\)</span>. The rows of the probes are Taylor coefficients in ordinary variables, while the entries of <span class="math inline">\(\Gamma\)</span> are polynomials in Witt variables. In which ring can the two be compared, and which polynomials give <span class="math inline">\(\Gamma\)</span>? The answer uses jets in both kinds of variables at once (Definition <a href="#def:product-jet" data-reference-type="ref" data-reference="def:product-jet">8.4.1</a>), and three polynomials in both kinds, divisible by <span class="math inline">\(h_1,h_2,h_3\)</span>, with a common such jet at each <span class="math inline">\(z_i\)</span> (Lemma <a href="#lem:pairing" data-reference-type="ref" data-reference="lem:pairing">8.4.1</a>) <span class="citation" data-cites="abc">[<a href="#ref-abc">abc</a>, §4.4]</span>.</p>
+<p>Fix a prime <span class="math inline">\(p\)</span>. Write <span class="math inline">\(\overline{\mathbb{F}}_p[Z]\)</span> for the ring of scalar polynomials on <span class="math inline">\(W^f\)</span> over <span class="math inline">\(\overline{\mathbb{F}}_p\)</span> (Definition <a href="20270101T020000--witt-vectors-and-jets__workbook.html#def:scalar" data-reference-type="ref" data-reference="ab2-def:scalar">2.3.1</a>, with Witt variables <span class="math inline">\(Z_1,\dots,Z_f\)</span> and slots <span class="math inline">\(Z_{h,j}\)</span>), and <span class="math inline">\(\overline{\mathbb{F}}_p[Z][t]\)</span> for the polynomial ring over it in <span class="math inline">\(t=(t_1,\dots,t_f)\)</span>.</p>
+<div id="def:product-jet" class="definition" data-tex-kind="definition" data-tex-number="8.4.1"><a class="stable-tag" href="tag/E6EB.html" title="Stable tag: cite as Tag E6EB">Tag E6EB</a>
+<p><strong>Definition 8.4.1</strong>. A <em>mixed polynomial</em> is an element <span class="math inline">\(\Psi\)</span> of <span class="math inline">\(\overline{\mathbb{F}}_p[Z][t]\)</span>. Its <em><span class="math inline">\(Z\)</span>-degree</em> <span class="math inline">\(\deg_Z\Psi\)</span> is the largest weighted degree of a coefficient of <span class="math inline">\(\Psi\)</span>, and its <em><span class="math inline">\(t\)</span>-degree</em> <span class="math inline">\(\deg_t\Psi\)</span> is its total degree in <span class="math inline">\(t\)</span>. Let <span class="math inline">\(z\in\mathbb{Z}^f\)</span> and write <span class="math inline">\(\bar{z}\in\mathbb{F}_p^f\)</span> for its residue modulo <span class="math inline">\(p\)</span>. Let <span class="math inline">\(\xi_1,\dots,\xi_f\)</span> be Witt variables, with slots <span class="math inline">\(\xi_{h,j}\)</span> of weight <span class="math inline">\(p^j\)</span>, and <span class="math inline">\(u=(u_1,\dots,u_f)\)</span> indeterminates. The <em>translate</em> of <span class="math inline">\(\Psi\)</span> at <span class="math inline">\(z\)</span> is <span class="math inline">\(\Psi(\iota(z)+\xi,\bar{z}+u)\in\overline{\mathbb{F}}_p[\xi,u]\)</span>, obtained by substituting slot <span class="math inline">\(j\)</span> of the Witt sum <span class="math inline">\(\iota(z_h)+\xi_h\)</span> for <span class="math inline">\(Z_{h,j}\)</span> and <span class="math inline">\(\bar{z}_h+u_h\)</span> for <span class="math inline">\(t_h\)</span>. For a real <span class="math inline">\(D&#39;&#39;\ge0\)</span> and an integer <span class="math inline">\(J\ge0\)</span>, write <span class="math inline">\(\mathcal{I}_{D&#39;&#39;,J}\)</span> for the subspace of <span class="math inline">\(\overline{\mathbb{F}}_p[\xi,u]\)</span> spanned by the monomials <span class="math inline">\(\xi^{\alpha}u^K\)</span> with <span class="math inline">\(\alpha\)</span> of weight greater than <span class="math inline">\(D&#39;&#39;\)</span> or <span class="math inline">\(\lvert K\rvert&gt;J\)</span>. The <em>product jet</em> of <span class="math inline">\(\Psi\)</span> at <span class="math inline">\(z\)</span> through <span class="math inline">\((D&#39;&#39;,J)\)</span> is the image of the translate in <span class="math inline">\(\overline{\mathbb{F}}_p[\xi,u]/\mathcal{I}_{D&#39;&#39;,J}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270101T090000--integral-probes-and-the-coefficient-pairing__workbook.html">Chapter ABC 9</a>; <a href="20270101T100000--three-representatives-of-one-jet__workbook.html">Chapter ABC 10</a></div><!-- used-in:end -->
+</div>
+<p>The Witt increment is written <span class="math inline">\(\xi\)</span> rather than <span class="math inline">\(\Delta\)</span> as in Definition <a href="20270101T020000--witt-vectors-and-jets__workbook.html#def:jet" data-reference-type="ref" data-reference="ab2-def:jet">2.4.1</a>, because <span class="math inline">\(\Delta\)</span> is the increment in Proposition <a href="20270101T030000--the-proof-from-two-statements__workbook.html#prop:V" data-reference-type="ref" data-reference="ab3-prop:V">3.4.1</a>(ii). By Problem <a href="20270101T020000--witt-vectors-and-jets__workbook.html#pr:integer-slots" data-reference-type="ref" data-reference="ab2-pr:integer-slots">2.1.3</a>, <span class="math inline">\(\bar{z}\)</span> is the tuple of bases of <span class="math inline">\(\iota(z)\)</span>. The constant term of the product jet is <span class="math inline">\(\Psi(\iota(z),\bar{z})\)</span>.</p>
+<div id="pr:product-jets" class="problem" data-tex-kind="problem" data-tex-number="8.4.1" data-progress-ids="[&quot;E6EC&quot;,&quot;20270101T080000--from-a-list-of-triples-to-probes__workbook.tex#pr:product-jets&quot;]"><a class="stable-tag" href="tag/E6EC.html" title="Stable tag: cite as Tag E6EC">Tag E6EC</a>
+<p><strong>Problem 8.4.1</strong>. Show that <span class="math inline">\(\mathcal{I}_{D&#39;&#39;,J}\)</span> is an ideal, so that the product jet of a sum or a product is the sum or the product of the product jets. Show that two elements of <span class="math inline">\(\overline{\mathbb{F}}_p[Z]\)</span> have the same product jet at <span class="math inline">\(z\)</span> through <span class="math inline">\((D&#39;&#39;,J)\)</span> if and only if they are congruent at <span class="math inline">\(\iota(z)\)</span> through weight <span class="math inline">\(D&#39;&#39;\)</span>, and that the product jet of <span class="math inline">\(q\in\overline{\mathbb{F}}_p[t]\)</span> is the image of the part of <span class="math inline">\(q(\bar{z}+u)\)</span> of total degree at most <span class="math inline">\(J\)</span>. For <span class="math inline">\(p=3\)</span>, <span class="math inline">\(s=2\)</span>, <span class="math inline">\(f=1\)</span> and <span class="math inline">\(z=2\)</span>, writing <span class="math inline">\(Z=(Z_0,Z_1)\)</span> and <span class="math inline">\(\xi=(\xi_0,\xi_1)\)</span>, check that the product jet of <span class="math inline">\(Z_1t\)</span> through <span class="math inline">\((2,1)\)</span> is the image of <span class="math inline">\(2+\xi_0+2\xi_0^2+u+2\xi_0u+\xi_0^2u\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270101T090000--integral-probes-and-the-coefficient-pairing__workbook.html">Chapter ABC 9</a>: <a href="20270101T090000--integral-probes-and-the-coefficient-pairing__workbook.html#pr:division">Problem 9.4.2</a>; <a href="20270101T100000--three-representatives-of-one-jet__workbook.html">Chapter ABC 10</a></div><!-- used-in:end -->
+</div>
+<p>The following is the case of <span class="citation" data-cites="abc">[<a href="#ref-abc">abc</a>, Lemma 4.2]</span> in which the rows of each block are defined by one polynomial <span class="math inline">\(h_{\ell}\)</span>; Chapter <a href="20270101T090000--integral-probes-and-the-coefficient-pairing__workbook.html#chap" data-reference-type="ref" data-reference="ab9-chap">ABC 9</a> proves it. For <span class="math inline">\(g\in\mathbb{Z}[t]\)</span> write <span class="math inline">\(\bar{g}\in\mathbb{F}_p[t]\subset\overline{\mathbb{F}}_p[Z][t]\)</span> for its reduction modulo <span class="math inline">\(p\)</span>.</p>
+<div id="lem:pairing" class="lemma" data-tex-kind="lemma" data-tex-number="8.4.1"><a class="stable-tag" href="tag/E6ED.html" title="Stable tag: cite as Tag E6ED">Tag E6ED</a>
+<p><strong>Lemma 8.4.1</strong> (Coefficient pairing). <em>Let <span class="math inline">\(p\)</span> be a prime, <span class="math inline">\(T\ge1\)</span> an integer and <span class="math inline">\(D:=TP\)</span>, and let <span class="math inline">\(J_0\)</span>, <span class="math inline">\(h_{\ell}\)</span>, <span class="math inline">\(L_{\ell}\)</span> and the probes be as in Definition <a href="#def:probes" data-reference-type="ref" data-reference="def:probes">8.3.1</a>. Let <span class="math inline">\(z_1,\dots,z_N\in\mathbb{Z}^f\)</span>, <span class="math inline">\(1\le i_*\le N\)</span> and a real <span class="math inline">\(C&#39;\ge0\)</span> be given, and suppose that mixed polynomials <span class="math inline">\(\Psi_1,\Psi_2,\Psi_3\)</span> satisfy the following conditions, for <span class="math inline">\(\ell=1,2,3\)</span>.</em></p>
+<ol>
+<li><p><em>(a) <span class="math inline">\(\bar{h}_{\ell}\)</span> divides <span class="math inline">\(\Psi_{\ell}\)</span> in <span class="math inline">\(\overline{\mathbb{F}}_p[Z][t]\)</span>.</em></p></li>
+<li><p><em>(b) <span class="math inline">\(\deg_t\Psi_{\ell}\le\deg h_{\ell}+L_{\ell}-J_0\)</span> and <span class="math inline">\(\deg_Z\Psi_{\ell}\le C&#39;D\)</span>.</em></p></li>
+<li><p><em>(c) For each <span class="math inline">\(i\)</span>, <span class="math inline">\(\Psi_1\)</span>, <span class="math inline">\(\Psi_2\)</span> and <span class="math inline">\(\Psi_3\)</span> have the same product jet at <span class="math inline">\(z_i\)</span> through <span class="math inline">\((\rho D,J_0)\)</span>.</em></p></li>
+<li><p><em>(d) <span class="math inline">\(\Psi_1(\iota(z_{i_*}),\bar{z}_{i_*})\ne0\)</span>.</em></p></li>
+</ol>
+<p><em>Then the points <span class="math inline">\(z_i\)</span> and the reductions modulo <span class="math inline">\(p\)</span> of the <span class="math inline">\(S_{\ell}(z_i)\)</span> admit a certificate for the target <span class="math inline">\(i_*\)</span> (Definition <a href="20270101T030000--the-proof-from-two-statements__workbook.html#def:certificate" data-reference-type="ref" data-reference="ab3-def:certificate">3.2.1</a>, with <span class="math inline">\(b_0=3\)</span>) of degree <span class="math inline">\((C&#39;+\rho)D\)</span> and radius <span class="math inline">\(\rho D\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:degree-hyp">Problem 8.4.2</a>, <a href="#pr:L-constants">Problem 8.4.3</a>, <a href="#pr:back-provenance">Problem 8.5.1</a>; <a href="20270101T090000--integral-probes-and-the-coefficient-pairing__workbook.html">Chapter ABC 9</a>: <a href="20270101T090000--integral-probes-and-the-coefficient-pairing__workbook.html#lem:pairing">Lemma 9.4.1</a>; <a href="20270101T100000--three-representatives-of-one-jet__workbook.html">Chapter ABC 10</a> <details><summary>and 1 more</summary><div>Chapter ABC 10: <a href="20270101T100000--three-representatives-of-one-jet__workbook.html#pr:back-no-split">Problem 10.6.2</a></div></details></div><!-- used-in:end -->
+</div>
+<p>The following combines <span class="citation" data-cites="abc">[<a href="#ref-abc">abc</a>, (4.8) and §§4.5–4.6]</span>; Chapter <a href="20270101T100000--three-representatives-of-one-jet__workbook.html#chap" data-reference-type="ref" data-reference="ab10-chap">ABC 10</a> proves it.</p>
+<div id="prop:R" class="proposition" data-tex-kind="proposition" data-tex-number="8.4.2"><a class="stable-tag" href="tag/E6EE.html" title="Stable tag: cite as Tag E6EE">Tag E6EE</a>
+<p><strong>Proposition 8.4.2</strong> (R, three representatives). <em>Let <span class="math inline">\(T\ge F\)</span> be a multiple of <span class="math inline">\(T_0\)</span>, <span class="math inline">\(p\in\mathcal{P}\)</span>, <span class="math inline">\(1\le i_*\le N\)</span> and <span class="math inline">\(D:=TP\)</span>, and let <span class="math inline">\(J_0\)</span>, <span class="math inline">\(h_{\ell}\)</span> and <span class="math inline">\(\mu_{\ell}\)</span> be as in Definition <a href="#def:probes" data-reference-type="ref" data-reference="def:probes">8.3.1</a>. There are mixed polynomials <span class="math inline">\(\Psi_1,\Psi_2,\Psi_3\)</span> such that, for <span class="math inline">\(\ell=1,2,3\)</span>, <span class="math display">\[\bar{h}_{\ell}\mid\Psi_{\ell},\qquad
+    \deg_t\Psi_{\ell}\le\mu_{\ell}T,\qquad
+    \deg_Z\Psi_{\ell}\le(s+2)D,\]</span> the product jets of <span class="math inline">\(\Psi_1\)</span>, <span class="math inline">\(\Psi_2\)</span> and <span class="math inline">\(\Psi_3\)</span> at each <span class="math inline">\(z_i\)</span> through <span class="math inline">\((\rho D,J_0)\)</span> are equal, and <span class="math inline">\(\Psi_1(\iota(z_{i_*}),\bar{z}_{i_*})\ne0\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:degree-hyp">Problem 8.4.2</a>, <a href="#pr:L-constants">Problem 8.4.3</a>, <a href="#pr:back-provenance">Problem 8.5.1</a>; <a href="20270101T090000--integral-probes-and-the-coefficient-pairing__workbook.html">Chapter ABC 9</a>; <a href="20270101T100000--three-representatives-of-one-jet__workbook.html">Chapter ABC 10</a>: <a href="20270101T100000--three-representatives-of-one-jet__workbook.html#prop:R">Proposition 10.0.1</a></div><!-- used-in:end -->
+</div>
+<div id="pr:degree-hyp" class="problem" data-tex-kind="problem" data-tex-number="8.4.2" data-progress-ids="[&quot;E6EF&quot;,&quot;20270101T080000--from-a-list-of-triples-to-probes__workbook.tex#pr:degree-hyp&quot;]"><a class="stable-tag" href="tag/E6EF.html" title="Stable tag: cite as Tag E6EF">Tag E6EF</a>
+<p><strong>Problem 8.4.2</strong>. Show that the <span class="math inline">\(\Psi_{\ell}\)</span> of Proposition <a href="#prop:R" data-reference-type="ref" data-reference="prop:R">8.4.2</a> satisfy (a)–(d) of Lemma <a href="#lem:pairing" data-reference-type="ref" data-reference="lem:pairing">8.4.1</a> with <span class="math inline">\(C&#39;:=s+2\)</span>, and that the resulting certificate has degree at most <span class="math inline">\(C_*D\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270101T100000--three-representatives-of-one-jet__workbook.html">Chapter ABC 10</a></div><!-- used-in:end -->
+</div>
+<div id="pr:L-constants" class="problem" data-tex-kind="problem" data-tex-number="8.4.3" data-progress-ids="[&quot;E6EG&quot;,&quot;20270101T080000--from-a-list-of-triples-to-probes__workbook.tex#pr:L-constants&quot;]"><a class="stable-tag" href="tag/E6EG.html" title="Stable tag: cite as Tag E6EG">Tag E6EG</a>
+<p><strong>Problem 8.4.3</strong>. Assume Propositions <a href="#prop:P" data-reference-type="ref" data-reference="prop:P">8.3.1</a> and <a href="#prop:R" data-reference-type="ref" data-reference="prop:R">8.4.2</a> and Lemma <a href="#lem:pairing" data-reference-type="ref" data-reference="lem:pairing">8.4.1</a>, and suppose that standing data are given. Show that <span class="math inline">\(f\)</span>, the heights <span class="math inline">\(H_i\)</span> and the points <span class="math inline">\(z_i\)</span> of Proposition <a href="#prop:D" data-reference-type="ref" data-reference="prop:D">8.2.1</a> satisfy condition (i) of Corollary <a href="20270101T030000--the-proof-from-two-statements__workbook.html#cor:OZ" data-reference-type="ref" data-reference="ab3-cor:OZ">3.3.1</a>, and that with <span class="math inline">\(c_0\)</span> and <span class="math inline">\(T_1\)</span> of Proposition <a href="#prop:P" data-reference-type="ref" data-reference="prop:P">8.3.1</a> the probes <span class="math inline">\(S_{\ell}(z_i)\)</span> satisfy (ii<span class="math inline">\(_{\mathbb{Z}}\)</span>) and (iii<span class="math inline">\(_{\mathbb{Z}}\)</span>) for every multiple <span class="math inline">\(T\ge T_1\)</span> of <span class="math inline">\(T_0\)</span>. In which order are the sublist, <span class="math inline">\(T\)</span>, <span class="math inline">\(p\)</span> and <span class="math inline">\(i_*\)</span> chosen?</p>
+</div>
+<p>Problems <a href="#pr:degree-hyp" data-reference-type="ref" data-reference="pr:degree-hyp">8.4.2</a> and <a href="#pr:L-constants" data-reference-type="ref" data-reference="pr:L-constants">8.4.3</a> and Corollary <a href="20270101T030000--the-proof-from-two-statements__workbook.html#cor:OZ" data-reference-type="ref" data-reference="ab3-cor:OZ">3.3.1</a> prove Theorem <a href="20270101T030000--the-proof-from-two-statements__workbook.html#thm:L-constants" data-reference-type="ref" data-reference="ab3-thm:L-constants">3.5.1</a>, given Propositions <a href="#prop:P" data-reference-type="ref" data-reference="prop:P">8.3.1</a> and <a href="#prop:R" data-reference-type="ref" data-reference="prop:R">8.4.2</a> and Lemma <a href="#lem:pairing" data-reference-type="ref" data-reference="lem:pairing">8.4.1</a> <span class="citation" data-cites="abc">[<a href="#ref-abc">abc</a>, end of §4.6]</span>.</p>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Rational/Assembly.lean#L131"><code>Rational.assemble</code></a> proves the Lean form of Theorem <a href="20270101T030000--the-proof-from-two-statements__workbook.html#thm:L-constants" data-reference-type="ref" data-reference="ab3-thm:L-constants">3.5.1</a> from <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Rational/IntegerObstruction.lean#L22"><code>Rational.IntegerObstruction</code></a> (a form of Corollary <a href="20270101T030000--the-proof-from-two-statements__workbook.html#cor:OZ" data-reference-type="ref" data-reference="ab3-cor:OZ">3.3.1</a>), <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Vanishing/Statement.lean#L64"><code>Vanishing.TargetLemma</code></a> (a form of Proposition <a href="20270101T030000--the-proof-from-two-statements__workbook.html#prop:V" data-reference-type="ref" data-reference="ab3-prop:V">3.4.1</a>), <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Rational/Probe.lean#L59"><code>Rational.ProbeLemma</code></a>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Rational/ResidualLemma.lean#L29"><code>Rational.ResidualLemma</code></a> and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Rational/Splitting.lean#L29"><code>Rational.SplitLemma</code></a>. The third gives every triple satisfying <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Rational/Base.lean#L67"><code>Param.Bad</code></a> a code <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Rational/Probe.lean#L32"><code>Param.Code</code></a> (its digit counts minus one) and a point satisfying <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Rational/Probe.lean#L49"><code>Param.Encodes</code></a> (Problems <a href="#pr:digits" data-reference-type="ref" data-reference="pr:digits">8.1.2</a> and <a href="#pr:degrees" data-reference-type="ref" data-reference="pr:degrees">8.1.3</a> and Proposition <a href="#prop:P" data-reference-type="ref" data-reference="prop:P">8.3.1</a>). The fourth gives three representatives of one Witt jet <span class="citation" data-cites="abc">[<a href="#ref-abc">abc</a>, (4.9)]</span>; the fifth passes to ordinary variables <span class="citation" data-cites="abc">[<a href="#ref-abc">abc</a>, §4.6]</span> and then pairs coefficients. So Proposition <a href="#prop:R" data-reference-type="ref" data-reference="prop:R">8.4.2</a> is the fourth together with the first step of the fifth, and Lemma <a href="#lem:pairing" data-reference-type="ref" data-reference="lem:pairing">8.4.1</a> is the last step of the fifth. The selection is <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Rational/Selection.lean#L29"><code>Rational.const_sublist</code></a> and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Rational/Selection.lean#L105"><code>Param.selectTargets</code></a>, with <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Rational/Selection.lean#L96"><code>Param.Ready</code></a>; it distinguishes the quotients <span class="math inline">\(a_i/b_i\)</span> through the heights, and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Rational/Directions.lean#L25"><code>Rational.fromDir</code></a> lists the inverses of the three systems. The Lean statements differ as follows: the coordinates are padded to <span class="math inline">\(1+3E(k+1)\)</span> whatever the array (<a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Rational/Probe.lean#L36"><code>Param.Axis</code></a>); one degree bound for all three entries replaces <span class="math inline">\(k_*\)</span>; <span class="math inline">\(T\)</span> runs over the multiples of <span class="math inline">\(s^6\)</span> with <span class="math inline">\(T\ge k^2\)</span>, and the saving is <span class="math inline">\(TH_i/s\)</span>; the certificate has degree <span class="math inline">\(s^2D\)</span> instead of <span class="math inline">\((s+4)D\)</span>.</p>
+</div>
+<h1 id="sec:back">§8.5. Looking back <a class="stable-tag" href="tag/E6EH.html" title="Stable tag: cite as Tag E6EH">Tag E6EH</a></h1>
+<p>Recall Propositions <a href="#prop:D" data-reference-type="ref" data-reference="prop:D">8.2.1</a>, <a href="#prop:P" data-reference-type="ref" data-reference="prop:P">8.3.1</a> and <a href="#prop:R" data-reference-type="ref" data-reference="prop:R">8.4.2</a>, Lemma <a href="#lem:pairing" data-reference-type="ref" data-reference="lem:pairing">8.4.1</a> and Theorem <a href="20270101T030000--the-proof-from-two-statements__workbook.html#thm:L-constants" data-reference-type="ref" data-reference="ab3-thm:L-constants">3.5.1</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-provenance" class="problem" data-tex-kind="problem" data-tex-number="8.5.1" data-progress-ids="[&quot;E6EJ&quot;,&quot;20270101T080000--from-a-list-of-triples-to-probes__workbook.tex#pr:back-provenance&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E6EJ.html" title="Stable tag: cite as Tag E6EJ">Tag E6EJ</a>
+<p><strong>Problem 8.5.1</strong>. <em>Reconstruct.</em> Outline the proof of Theorem <a href="20270101T030000--the-proof-from-two-statements__workbook.html#thm:L-constants" data-reference-type="ref" data-reference="ab3-thm:L-constants">3.5.1</a> from the finite obstruction for integer probes (Corollary <a href="20270101T030000--the-proof-from-two-statements__workbook.html#cor:OZ" data-reference-type="ref" data-reference="ab3-cor:OZ">3.3.1</a>) and the auxiliary polynomial (Proposition <a href="20270101T030000--the-proof-from-two-statements__workbook.html#prop:V" data-reference-type="ref" data-reference="ab3-prop:V">3.4.1</a>). Which data of Corollary <a href="20270101T030000--the-proof-from-two-statements__workbook.html#cor:OZ" data-reference-type="ref" data-reference="ab3-cor:OZ">3.3.1</a> come from Proposition <a href="#prop:D" data-reference-type="ref" data-reference="prop:D">8.2.1</a>, which from Proposition <a href="#prop:P" data-reference-type="ref" data-reference="prop:P">8.3.1</a>, and which from Proposition <a href="#prop:R" data-reference-type="ref" data-reference="prop:R">8.4.2</a> with Lemma <a href="#lem:pairing" data-reference-type="ref" data-reference="lem:pairing">8.4.1</a>? Where are the pigeonhole principle and the infinitude of primes used? You may look up the statements of Corollary <a href="20270101T030000--the-proof-from-two-statements__workbook.html#cor:OZ" data-reference-type="ref" data-reference="ab3-cor:OZ">3.3.1</a> and Proposition <a href="20270101T030000--the-proof-from-two-statements__workbook.html#prop:V" data-reference-type="ref" data-reference="ab3-prop:V">3.4.1</a>.</p>
+</div>
+<div id="pr:back-one-group" class="problem" data-tex-kind="problem" data-tex-number="8.5.2" data-progress-ids="[&quot;E6EK&quot;,&quot;20270101T080000--from-a-list-of-triples-to-probes__workbook.tex#pr:back-one-group&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E6EK.html" title="Stable tag: cite as Tag E6EK">Tag E6EK</a>
+<p><strong>Problem 8.5.2</strong>. <em>Vary it.</em> Take <span class="math inline">\(E=1\)</span>, so that <span class="math inline">\(G_{\ell1}=A_{\ell}\)</span>. Show that then <span class="math inline">\(b_1=b&#39;_1=v_1=0\)</span>, so that <span class="math inline">\(h_{\ell}=q_{i,\ell}=1\)</span>, and that the last inequality of (ii<span class="math inline">\(_{\mathbb{Z}}\)</span>) fails for every nonzero <span class="math inline">\(S_{i,1}\)</span>. Which term of the inequality of Proposition <a href="20270101T010000--exceptional-triples-at-separated-heights__workbook.html#prop:saving" data-reference-type="ref" data-reference="ab1-prop:saving">1.4.1</a> shows that <span class="math inline">\(E\)</span> must exceed <span class="math inline">\(3/\eta\)</span>?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secdigits">§<a href="#sec:digits" data-reference-type="ref" data-reference="sec:digits">8.1</a></h2>
+<dl>
+<dt><a href="#pr:swap" data-reference-type="ref" data-reference="pr:swap">8.1.1</a></dt>
+<dd>
+<p><span class="math inline">\(a/b\)</span> is in lowest terms; <span class="math inline">\(H_{i+1}\ge\Lambda
+  H_i&gt;H_i\)</span>.</p>
+</dd>
+<dt><a href="#pr:digits" data-reference-type="ref" data-reference="pr:digits">8.1.2</a></dt>
+<dd>
+<p><span class="math inline">\(G_{\ell e}\le c\)</span> and <span class="math inline">\(\log\beta\ge H/k\)</span>; the digits are less than <span class="math inline">\(\beta\le e^{H/k}+1\)</span>. Count the possible arrays.</p>
+</dd>
+<dt><a href="#pr:degrees" data-reference-type="ref" data-reference="pr:degrees">8.1.3</a></dt>
+<dd>
+<p><span class="math inline">\(g_{\ell e}(z)=G_{\ell e}\)</span>, <span class="math inline">\(n_{\ell e}\le1+(\log G_{\ell e})/\log\beta\)</span>, and <span class="math inline">\(\sum_ee\log G_{\ell e}=\log A_{\ell}\)</span>.</p>
+</dd>
+<dt><a href="#pr:irreducible" data-reference-type="ref" data-reference="pr:irreducible">8.1.4</a></dt>
+<dd>
+<p>In a factorization of <span class="math inline">\(\bar{g}_{\ell e}\)</span>, compare the degrees in <span class="math inline">\(t_{\ell e0}\)</span> of the factors. For the degree, the monomials <span class="math inline">\(t_{\ell ej}t_{\beta}^{\,j}\)</span> are distinct.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="sectargets">§<a href="#sec:targets" data-reference-type="ref" data-reference="sec:targets">8.2</a></h2>
+<dl>
+<dt><a href="#pr:units" data-reference-type="ref" data-reference="pr:units">8.2.1</a></dt>
+<dd>
+<p>The base of <span class="math inline">\(\iota(n)\)</span> is the residue of <span class="math inline">\(n\)</span>, and the base is a ring map.</p>
+</dd>
+<dt><a href="#pr:sublist" data-reference-type="ref" data-reference="pr:sublist">8.2.2</a></dt>
+<dd>
+<p>There are finitely many sets of <span class="math inline">\(N\)</span> indices, and at least <span class="math inline">\(N\)</span> indices lie outside each <span class="math inline">\(R_p\)</span>.</p>
+</dd>
+<dt><a href="#pr:before-T" data-reference-type="ref" data-reference="pr:before-T">8.2.3</a></dt>
+<dd>
+<p>Look at the order of the quantifiers in Proposition <a href="20270101T030000--the-proof-from-two-statements__workbook.html#prop:V" data-reference-type="ref" data-reference="ab3-prop:V">3.4.1</a>. For the variant, apply the pigeonhole principle first in <span class="math inline">\(p\)</span> for each <span class="math inline">\(T\)</span>, then in <span class="math inline">\(T\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secprobes">§<a href="#sec:probes" data-reference-type="ref" data-reference="sec:probes">8.3</a></h2>
+<dl>
+<dt><a href="#pr:toy-probe" data-reference-type="ref" data-reference="pr:toy-probe">8.3.1</a></dt>
+<dd>
+<p>The entries are the coefficients of <span class="math inline">\(1\)</span> and <span class="math inline">\(u\)</span> in <span class="math inline">\((3+u)^{2+I}\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secthree">§<a href="#sec:three" data-reference-type="ref" data-reference="sec:three">8.4</a></h2>
+<dl>
+<dt><a href="#pr:product-jets" data-reference-type="ref" data-reference="pr:product-jets">8.4.1</a></dt>
+<dd>
+<p>The set of monomials defining <span class="math inline">\(\mathcal{I}_{D&#39;&#39;,J}\)</span> is stable under multiplication by monomials, and translation is a ring map. For the check use Problem <a href="20270101T020000--witt-vectors-and-jets__workbook.html#pr:length-two" data-reference-type="ref" data-reference="ab2-pr:length-two">2.4.1</a>.</p>
+</dd>
+<dt><a href="#pr:degree-hyp" data-reference-type="ref" data-reference="pr:degree-hyp">8.4.2</a></dt>
+<dd>
+<p><span class="math inline">\(J_0\le\rho T\le T\)</span>, and <span class="math inline">\(\rho&lt;1\)</span>.</p>
+</dd>
+<dt><a href="#pr:L-constants" data-reference-type="ref" data-reference="pr:L-constants">8.4.3</a></dt>
+<dd>
+<p>Proposition <a href="#prop:D" data-reference-type="ref" data-reference="prop:D">8.2.1</a> gives (i) and <span class="math inline">\(\mathcal{P}\)</span>; as <span class="math inline">\(T_1\ge F\)</span>, Proposition <a href="#prop:R" data-reference-type="ref" data-reference="prop:R">8.4.2</a> and Lemma <a href="#lem:pairing" data-reference-type="ref" data-reference="lem:pairing">8.4.1</a> give a certificate for each <span class="math inline">\(p\in\mathcal{P}\)</span> and target.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">8.5</a></h2>
+<dl>
+<dt><a href="#pr:back-provenance" data-reference-type="ref" data-reference="pr:back-provenance">8.5.1</a></dt>
+<dd>
+<p>Start from the list; keep the triples with a common digit array, then those whose points are not removed at infinitely many primes; then compare the sizes and divisors of the probes, and pair polynomials with their rows.</p>
+</dd>
+<dt><a href="#pr:back-one-group" data-reference-type="ref" data-reference="pr:back-one-group">8.5.2</a></dt>
+<dd>
+<p>A nonzero integer matrix has norm at least <span class="math inline">\(1\)</span>. Compare the term <span class="math inline">\(\frac12(\eta-3/E)H\)</span> with zero.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-abc">
+<p><span class="bib-label">[abc]</span> OpenAI, <em>The abc conjecture</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [abc], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

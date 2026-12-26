@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-k6IrURrSpJCGYo+kqNYt+nRRfnrkPiYj7G7nfE11ZNQ=' 'sha256-kI59+HcIwZGwHRiwgfO4O5wb6rtqRGaZWmqxASOucuA='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>ZH 8. Sites, local maps and the price of a tensor</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/suquark/understanding-rh/blob/72c2dc6/#1\\#L#2}{#3}",3],"Q":"\\mathbb{Q}","F":"\\mathbb{F}","R":"\\mathbb{R}","res":"\\le_{*}","cmp":"\\sqsubseteq","rk":"\\operatorname{rank}","Tc":"\\mathcal{T}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="ZH 8">
+<meta name="tex-site:chapter" content="ZH 8">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-26 07:57:46
+      <a href="20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.tex" class="my-link">tex</a>
+      <a href="20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.tex" class="my-link">history</a>
+
+      <a href="erh.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">ZH 8. Sites, local maps and the price of a tensor <a class="stable-tag" href="tag/E9YD.html" title="Stable tag: cite as Tag E9YD">Tag E9YD</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:table" id="toc-sec:table">§8.1. A table of integers as a tensor</a></li>
+<li><a href="#sec:sites" id="toc-sec:sites">§8.2. Sites and restriction</a></li>
+<li><a href="#sec:forms" id="toc-sec:forms">§8.3. Lists of tensors and forms of bounded height</a></li>
+<li><a href="#sec:test" id="toc-sec:test">§8.4. The test on powers and the comparison</a></li>
+<li><a href="#sec:prices" id="toc-sec:prices">§8.5. Prices and costs</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§8.6. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#sectable" id="toc-sectable">§8.1</a></li>
+<li><a href="#secsites" id="toc-secsites">§8.2</a></li>
+<li><a href="#secforms" id="toc-secforms">§8.3</a></li>
+<li><a href="#sectest" id="toc-sectest">§8.4</a></li>
+<li><a href="#secprices" id="toc-secprices">§8.5</a></li>
+<li><a href="#secback" id="toc-secback">§8.6</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Linear algebra over a field: rank, dual spaces and tensor products of finite-dimensional spaces. The notation of this chapter and of Chapters <a href="20270120T103000--integer-division-in-several-coordinates__workbook.html#chap" data-reference-type="ref" data-reference="zpd-chap">ZH 9</a>–<a href="20270120T120000--three-pairings-of-four-sites__workbook.html#chap" data-reference-type="ref" data-reference="zp3-chap">ZH 12</a> is independent of that of Chapters <a href="20270120T010000--the-riemann-hypothesis-from-a-test-on-primes__workbook.html#chap" data-reference-type="ref" data-reference="zq1-chap">ZH 1</a>–<a href="20270120T070000--the-critical-line__workbook.html#chap" data-reference-type="ref" data-reference="zq7-chap">ZH 7</a>. For other examples of tensors on a set of points, of restriction (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:restriction" data-reference-type="ref" data-reference="ts-def:restriction">ERH 2.1.2</a>) and of the price of a label shared by three points (Section <a href="20261214T020000--three-wires-or-one-label__workbook.html#sec:triangle" data-reference-type="ref" data-reference="w2-sec:triangle">X2.2</a>), see Chapters <a href="20261215T015000--tensors-over-a-set__workbook.html#chap" data-reference-type="ref" data-reference="ts-chap">ERH 2</a> and <a href="20261214T020000--three-wires-or-one-label__workbook.html#chap" data-reference-type="ref" data-reference="w2-chap">X2</a>; they are not used here.</p>
+<p>This chapter and Chapters <a href="20270120T103000--integer-division-in-several-coordinates__workbook.html#chap" data-reference-type="ref" data-reference="zpd-chap">ZH 9</a>–<a href="20270120T120000--three-pairings-of-four-sites__workbook.html#chap" data-reference-type="ref" data-reference="zp3-chap">ZH 12</a> are an excerpt from the interior of the proof of Theorem <a href="20270120T010000--the-riemann-hypothesis-from-a-test-on-primes__workbook.html#thm:test" data-reference-type="ref" data-reference="zq1-thm:test">1.4.1</a>. They end where Theorem O (Theorem <a href="20270121T010000--theorem-o-no-short-signed-approximation-of-the-diagonal__workbook.html#thm:obstruction" data-reference-type="ref" data-reference="zo1-thm:obstruction">13.1.1</a>) is used.</p>
+<p>Theorem <a href="20270120T010000--the-riemann-hypothesis-from-a-test-on-primes__workbook.html#thm:test" data-reference-type="ref" data-reference="zq1-thm:test">1.4.1</a> is proved in <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>, §§2–16]</span>. A common divisor bounds the entries of an integer column from below: if, for each prime <span class="math inline">\(p\)</span> of a finite set, <span class="math inline">\(p^{r_p}\)</span> divides every entry, then <span class="math inline">\(\sum_pr_p\log p\le\log\lvert a\rvert\)</span> for every nonzero entry <span class="math inline">\(a\)</span>. In the proof, however, the primes counted at different dilations divide different linear combinations of the entries of one table of integers <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>, §1.1]</span>. The proof therefore assigns real numbers, called <em>prices</em>, to tables of integers, regarded as tensors that have one index at each of finitely many <em>sites</em>. Prices obey two rules: a linear map acting at one site does not raise a price, and the price of a product of two tensors is the sum of their prices. A <em>cost</em> is a difference of prices. Before any prices are chosen, the proof fixes an integer <span class="math inline">\(n\ge1\)</span>, a table <span class="math inline">\(T\)</span> and a finite list of tables. Each table <span class="math inline">\(U\)</span> of the list is the part of the product of <span class="math inline">\(N_U\ge1\)</span> copies of one table, built from <span class="math inline">\(T\)</span>, on which the sums of certain indices over the copies have given values. With <span class="math inline">\(p\)</span> for the price, write <span class="math display">\[Y_U:=\frac{p(U)+s_U}{N_U},\qquad
+  Y_*:=p(T)+\mathcal{B}+C_{\mathrm{aux}}+C_{\mathrm{add}} ;\]</span> the numbers <span class="math inline">\(s_U\)</span>, <span class="math inline">\(\mathcal{B}\)</span>, <span class="math inline">\(C_{\mathrm{aux}}\)</span> and <span class="math inline">\(C_{\mathrm{add}}\)</span> do not depend on the prices <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>, §14.1]</span>. The proof bounds <span class="math inline">\(Y_U-Y_*\)</span> in two ways. By the recovery of binary digits, every solution of the tests that the proof imposes on the prices has <span class="math inline">\(Y_U&gt;Y_*+13n\)</span> for some <span class="math inline">\(U\)</span>. If, for some shift vector, the exceptional set of Theorem <a href="20270120T010000--the-riemann-hypothesis-from-a-test-on-primes__workbook.html#thm:test" data-reference-type="ref" data-reference="zq1-thm:test">1.4.1</a> were longer than the theorem allows, divisibility by the counted primes would give one such solution with <span class="math inline">\(Y_U&lt;Y_*+4n\)</span> for every <span class="math inline">\(U\)</span> <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>, §§3.3, 14.2]</span>.</p>
+<p>This chapter defines tensors on sites, their restrictions and binary images (Section <a href="#sec:sites" data-reference-type="ref" data-reference="sec:sites">8.2</a>). It then defines a test of tensor powers by forms of bounded height and the comparison given by this test (Sections <a href="#sec:forms" data-reference-type="ref" data-reference="sec:forms">8.3</a> and <a href="#sec:test" data-reference-type="ref" data-reference="sec:test">8.4</a>), and the prices, which are required to respect the comparison (Section <a href="#sec:prices" data-reference-type="ref" data-reference="sec:prices">8.5</a>). Over <span class="math inline">\(\mathbb{Q}\)</span> the test uses only linear forms with integer coefficients of bounded height; it is weaker than a test of membership in a span (Problem <a href="#pr:bounded" data-reference-type="ref" data-reference="pr:bounded">8.3.4</a>).</p>
+<p>Chapters <a href="20270120T103000--integer-division-in-several-coordinates__workbook.html#chap" data-reference-type="ref" data-reference="zpd-chap">ZH 9</a>–<a href="20270120T120000--three-pairings-of-four-sites__workbook.html#chap" data-reference-type="ref" data-reference="zp3-chap">ZH 12</a> use these definitions to prove one statement about prices, Proposition <a href="20270120T120000--three-pairings-of-four-sites__workbook.html#prop:margin" data-reference-type="ref" data-reference="zp3-prop:margin">12.4.1</a>. On the four sites <span class="math inline">\(0,1,2,3\)</span>, write <span class="math inline">\(\Delta\)</span> for the common bit on all four sites and <span class="math inline">\(d_{ij}\)</span> for the price of the common bit on <span class="math inline">\(\{i,j\}\)</span> (Section <a href="#sec:sites" data-reference-type="ref" data-reference="sec:sites">8.2</a>). There is an integer <span class="math inline">\(D\ge1\)</span> such that every finite list of price tests over <span class="math inline">\(\mathbb{Q}\)</span> has a solution with <span class="math inline">\(p(\Delta)=1\)</span> and <span class="math display">\[d_{02}+d_{13}\ \ge\ \max(d_{01}+d_{23},\,d_{03}+d_{21})+\frac1D .\]</span> The distances between four points of a line do not satisfy this inequality. The proof has three steps.</p>
+<ul>
+<li><p>Chapters <a href="20270120T103000--integer-division-in-several-coordinates__workbook.html#chap" data-reference-type="ref" data-reference="zpd-chap">ZH 9</a> and <a href="20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.html#chap" data-reference-type="ref" data-reference="zpr-chap">ZH 10</a> prove that <span class="math inline">\(\sqsubseteq\)</span> is transitive and compatible with products, groupings and unions (Theorem <a href="20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.html#thm:closure" data-reference-type="ref" data-reference="zpr-thm:closure">10.4.2</a>). Chapters <a href="20270120T110000--prices-from-a-failed-comparison__workbook.html#chap" data-reference-type="ref" data-reference="zp2-chap">ZH 11</a> and <a href="20270120T120000--three-pairings-of-four-sites__workbook.html#chap" data-reference-type="ref" data-reference="zp3-chap">ZH 12</a> use only the statement of this theorem.</p></li>
+<li><p>Let <span class="math inline">\(X\)</span> be a nonzero tensor and <span class="math inline">\(Y\)</span> a supply list. Chapter <a href="20270120T110000--prices-from-a-failed-comparison__workbook.html#chap" data-reference-type="ref" data-reference="zp2-chap">ZH 11</a> proves that if <span class="math inline">\(X^{g+1}\sqsubseteq Y^g\)</span> fails for every <span class="math inline">\(g\ge0\)</span>, then every finite list of price tests, on a finite set of tensors each supplied by a power of <span class="math inline">\(Y\)</span>, has a solution with <span class="math inline">\(p(X)\ge1\ge p(y)\)</span> for every nonzero member <span class="math inline">\(y\)</span> of <span class="math inline">\(Y\)</span> (Proposition <a href="20270120T110000--prices-from-a-failed-comparison__workbook.html#prop:gap" data-reference-type="ref" data-reference="zp2-prop:gap">11.4.1</a>).</p></li>
+<li><p>Chapter <a href="20270120T120000--three-pairings-of-four-sites__workbook.html#chap" data-reference-type="ref" data-reference="zp3-chap">ZH 12</a> deduces that if no test for <span class="math inline">\(x\)</span> against <span class="math inline">\(V\)</span> passes at one precision <span class="math inline">\((c,e)\)</span>, then every finite list has a solution with <span class="math inline">\(p(\Delta)=1\)</span> and <span class="math inline">\(p(x)\ge p(v)+1/e\)</span> for every member <span class="math inline">\(v\)</span> of <span class="math inline">\(V\)</span> (Proposition <a href="20270120T120000--three-pairings-of-four-sites__workbook.html#prop:price-test" data-reference-type="ref" data-reference="zp3-prop:price-test">12.2.1</a>). By Theorem O, this applies to the product of the common bits on <span class="math inline">\(\{0,2\}\)</span> and <span class="math inline">\(\{1,3\}\)</span> against the list of the two such products for the other pairings of the four sites.</p></li>
+</ul>
+<p>Adapted into exercises from Siyuan Zhuang, <em>A constructive bound for weighted prime sums in the tensor proof of the Riemann hypothesis</em>, version 2 (<a href="https://github.com/suquark/understanding-rh/tree/72c2dc6" class="uri">https://github.com/suquark/understanding-rh/tree/72c2dc6</a>), under CC BY 4.0 (<a href="https://creativecommons.org/licenses/by/4.0/" class="uri">https://creativecommons.org/licenses/by/4.0/</a>). Changes were made.</p>
+<h1 id="sec:table">§8.1. A table of integers as a tensor <a class="stable-tag" href="tag/E9YE.html" title="Stable tag: cite as Tag E9YE">Tag E9YE</a></h1>
+<p>This section shows on one example why the tables in the proof of <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>]</span> record an integer as an index, and why a rational change of columns must precede reduction modulo <span class="math inline">\(2\)</span>.</p>
+<div id="eg:odd" class="example" data-tex-kind="example" data-tex-number="8.1.1">
+<p><strong>Example 8.1.1</strong>. Suppose that an integer <span class="math inline">\(y\)</span> is one of <span class="math inline">\(y_1:=5\)</span>, <span class="math inline">\(y_2:=7\)</span> and <span class="math inline">\(y_3:=11\)</span>, and index the three cases by <span class="math inline">\(i\in\{1,2,3\}\)</span>. In the proof of <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>]</span> a row of a table is indexed by a complete list of choices, called an <em>assignment</em> <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>, §3.2]</span>; here the assignment is <span class="math inline">\(i\)</span>. The table of powers of <span class="math inline">\(y\)</span> is <span class="math display">\[P:=(y_i^{j-1})_{1\le i,j\le3}=
+    \begin{pmatrix}1&amp;5&amp;25\\1&amp;7&amp;49\\1&amp;11&amp;121\end{pmatrix},\]</span> with <span class="math inline">\(\det P=(7-5)(11-5)(11-7)=48\)</span>, and its reductions modulo <span class="math inline">\(2\)</span> and <span class="math inline">\(3\)</span> are <span class="math display">\[P\bmod2=\begin{pmatrix}1&amp;1&amp;1\\1&amp;1&amp;1\\1&amp;1&amp;1\end{pmatrix},\qquad
+    P\bmod3=\begin{pmatrix}1&amp;2&amp;1\\1&amp;1&amp;1\\1&amp;2&amp;1\end{pmatrix}.\]</span> The ranks of <span class="math inline">\(P\)</span> over <span class="math inline">\(\mathbb{Q}\)</span>, of <span class="math inline">\(P\bmod2\)</span> over <span class="math inline">\(\mathbb{F}_2\)</span> and of <span class="math inline">\(P\bmod3\)</span> over <span class="math inline">\(\mathbb{F}_3\)</span> are <span class="math inline">\(3\)</span>, <span class="math inline">\(1\)</span> and <span class="math inline">\(2\)</span>. Over <span class="math inline">\(\mathbb{Q}\)</span> a change of columns turns <span class="math inline">\(P\)</span> into the identity matrix. For instance, <span class="math inline">\((Y-5)(Y-11)/(-8)\)</span> takes the values <span class="math inline">\(0,1,0\)</span> at <span class="math inline">\(5,7,11\)</span>, so the corresponding combination of the columns of <span class="math inline">\(P\)</span> is the indicator column of <span class="math inline">\(y=7\)</span>. The three rows of <span class="math inline">\(P\bmod2\)</span> are equal, so no change of columns over <span class="math inline">\(\mathbb{F}_2\)</span> separates them. On the other hand, the matrix with rows indexed by <span class="math inline">\(i\)</span>, columns indexed by the possible values <span class="math inline">\(5,7,11\)</span>, and entry <span class="math inline">\(1\)</span> in row <span class="math inline">\(i\)</span> and column <span class="math inline">\(y_i\)</span> and <span class="math inline">\(0\)</span> elsewhere, is the identity matrix, and its reduction modulo <span class="math inline">\(2\)</span> still has rank <span class="math inline">\(3\)</span>.</p>
+</div>
+<div id="pr:columns" class="problem" data-tex-kind="problem" data-tex-number="8.1.1" data-progress-ids="[&quot;E9YF&quot;,&quot;20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.tex#pr:columns&quot;]"><a class="stable-tag" href="tag/E9YF.html" title="Stable tag: cite as Tag E9YF">Tag E9YF</a>
+<p><strong>Problem 8.1.1</strong>. Let <span class="math inline">\(y_1,\dots,y_r\)</span> be distinct integers and <span class="math inline">\(\ell\)</span> a prime. Let <span class="math inline">\(K\)</span> be the matrix with rows indexed by <span class="math inline">\(i\in\{1,\dots,r\}\)</span> and columns by the integers <span class="math inline">\(y_1,\dots,y_r\)</span>, with entry <span class="math inline">\(1\)</span> in row <span class="math inline">\(i\)</span> and column <span class="math inline">\(y_i\)</span> and <span class="math inline">\(0\)</span> elsewhere. Show that the reduction of <span class="math inline">\(K\)</span> modulo <span class="math inline">\(\ell\)</span> has rank <span class="math inline">\(r\)</span> over <span class="math inline">\(\mathbb{F}_{\ell}\)</span>, and that the matrix <span class="math inline">\(K&#39;\)</span> with columns indexed by the residues of the <span class="math inline">\(y_i\)</span> modulo <span class="math inline">\(\ell\)</span>, with entry <span class="math inline">\(1\)</span> in row <span class="math inline">\(i\)</span> and column <span class="math inline">\(y_i\bmod\ell\)</span> and <span class="math inline">\(0\)</span> elsewhere, has rank equal to the number of distinct residues. In Example <a href="#eg:odd" data-reference-type="ref" data-reference="eg:odd">8.1.1</a>, with <span class="math inline">\(\ell=2\)</span>, the two ranks are <span class="math inline">\(3\)</span> and <span class="math inline">\(1\)</span>.</p>
+</div>
+<p>A polynomial with integer coefficients takes congruent values modulo <span class="math inline">\(2\)</span> at <span class="math inline">\(5\)</span>, <span class="math inline">\(7\)</span> and <span class="math inline">\(11\)</span>. By contrast, the binomial coefficient <span class="math display">\[\binom{Y}{k}:=\frac{Y(Y-1)\cdots(Y-k+1)}{k!}\]</span> has rational coefficients, and for <span class="math inline">\(k=2^j\)</span> its value at an integer <span class="math inline">\(y\ge0\)</span>, reduced modulo <span class="math inline">\(2\)</span>, is the binary digit of <span class="math inline">\(y\)</span> at position <span class="math inline">\(j\)</span> <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>, §2.2]</span>.</p>
+<div id="pr:binomial-bits" class="problem" data-tex-kind="problem" data-tex-number="8.1.2" data-progress-ids="[&quot;EAPT&quot;,&quot;20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.tex#pr:binomial-bits&quot;]"><a class="stable-tag" href="tag/EAPT.html" title="Stable tag: cite as Tag EAPT">Tag EAPT</a>
+<p><strong>Problem 8.1.2</strong>. Let <span class="math inline">\(y\ge0\)</span> be an integer with binary digits <span class="math inline">\(\varepsilon_0,\varepsilon_1,\dots\)</span>, so that <span class="math inline">\(y=\sum_j\varepsilon_j2^j\)</span> with <span class="math inline">\(\varepsilon_j\in\{0,1\}\)</span>. Show that <span class="math inline">\(\binom{y}{2^j}\equiv\varepsilon_j\pmod2\)</span> for every <span class="math inline">\(j\ge0\)</span>. Show also that <span class="math inline">\(\binom{Y}{2^j}\)</span> is a polynomial in <span class="math inline">\(Y\)</span> of degree <span class="math inline">\(2^j\)</span> with rational coefficients that takes integer values at all integers.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270122T010000--prices-at-rational-sites-at-primes-and-modulo-two__workbook.html">Chapter ZH 31</a>; <a href="20270122T030000--the-table-the-list-and-the-proof-of-theorem-t__workbook.html">Chapter ZH 33</a>; <a href="20270122T040000--binary-digits-from-binomial-coefficients__workbook.html">Chapter ZH 34</a></div><!-- used-in:end -->
+</div>
+<p>The matrix <span class="math inline">\(P\)</span> of Example <a href="#eg:odd" data-reference-type="ref" data-reference="eg:odd">8.1.1</a> contains the powers of <span class="math inline">\(y\)</span> only up to <span class="math inline">\(y^2\)</span>, while <span class="math inline">\(\binom{y}{4}\)</span> has degree <span class="math inline">\(4\)</span>. We therefore replace the odd integer <span class="math inline">\(y\in\{5,7,11\}\)</span> by <span class="math inline">\(r:=(y-1)/2\in\{2,3,5\}\)</span>. The binary digits of <span class="math inline">\(r\)</span> at the positions <span class="math inline">\(0\)</span> and <span class="math inline">\(1\)</span> distinguish the three values, and by Problem <a href="#pr:binomial-bits" data-reference-type="ref" data-reference="pr:binomial-bits">8.1.2</a> they are the parities of <span class="math inline">\(r\)</span> and of <span class="math inline">\(\binom{r}{2}\)</span>. Put <span class="math inline">\(B(r):=-\binom{r}{2}\)</span>, which has the parity of <span class="math inline">\(\binom{r}{2}\)</span> (the sign is that of <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>, §2.2]</span>), and let <span class="math inline">\(W\)</span> be the matrix with rows <span class="math inline">\((1,r,B(r))\)</span> for <span class="math inline">\(y=5,7,11\)</span>: <span class="math display">\[W=\begin{pmatrix}1&amp;2&amp;-1\\1&amp;3&amp;-3\\1&amp;5&amp;-10\end{pmatrix},
+  \qquad
+  W\bmod2=\begin{pmatrix}1&amp;0&amp;1\\1&amp;1&amp;1\\1&amp;1&amp;0\end{pmatrix}.\]</span> The entries of <span class="math inline">\(W\)</span> are polynomials in <span class="math inline">\(y\)</span> of degree at most <span class="math inline">\(2\)</span> with rational coefficients, so <span class="math inline">\(W=PM\)</span> for a <span class="math inline">\(3\times3\)</span> matrix <span class="math inline">\(M\)</span> over <span class="math inline">\(\mathbb{Q}\)</span>.</p>
+<div id="pr:interpolate" class="problem" data-tex-kind="problem" data-tex-number="8.1.3" data-progress-ids="[&quot;E9YG&quot;,&quot;20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.tex#pr:interpolate&quot;]"><a class="stable-tag" href="tag/E9YG.html" title="Stable tag: cite as Tag E9YG">Tag E9YG</a>
+<p><strong>Problem 8.1.3</strong>. </p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> Show that <span class="math display">\[W=PM,\qquad
+      M=\begin{pmatrix}1&amp;-\tfrac12&amp;-\tfrac38\\0&amp;\tfrac12&amp;\tfrac12\\
+        0&amp;0&amp;-\tfrac18\end{pmatrix},\]</span> that <span class="math inline">\(\det W=-3\)</span>, and that <span class="math inline">\(W\bmod2\)</span> has rank <span class="math inline">\(3\)</span> over <span class="math inline">\(\mathbb{F}_2\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> Show that there is no <span class="math inline">\(3\times3\)</span> matrix <span class="math inline">\(C\)</span> over <span class="math inline">\(\mathbb{F}_2\)</span> with <span class="math inline">\((P\bmod2)C=W\bmod2\)</span>.</p></li>
+</ol>
+</div>
+<h1 id="sec:sites">§8.2. Sites and restriction <a class="stable-tag" href="tag/E9YH.html" title="Stable tag: cite as Tag E9YH">Tag E9YH</a></h1>
+<p>This section defines tensors on sites, the maps that act at one site, binary images, and the products and groupings used in the test of Section <a href="#sec:test" data-reference-type="ref" data-reference="sec:test">8.4</a>. In <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>]</span> the sites are points of the plane. Here we fix a nonempty finite set <span class="math inline">\(S\)</span>, whose elements we call <em>sites</em>, and a field <span class="math inline">\(k\)</span>, either <span class="math inline">\(\mathbb{Q}\)</span> or <span class="math inline">\(\mathbb{F}_{\ell}\)</span> for a prime <span class="math inline">\(\ell\)</span>. A tensor has one index at each site, and the maps below act on the index at one site at a time.</p>
+<div id="def:tensor" class="definition" data-tex-kind="definition" data-tex-number="8.2.1"><a class="stable-tag" href="tag/E9YJ.html" title="Stable tag: cite as Tag E9YJ">Tag E9YJ</a>
+<p><strong>Definition 8.2.1</strong>. A <em>tensor</em> <span class="math inline">\(T\)</span> on <span class="math inline">\(S\)</span> over <span class="math inline">\(k\)</span> consists of a finite nonempty set <span class="math inline">\(I_s\)</span> for each <span class="math inline">\(s\in S\)</span> and a function <span class="math inline">\(T\colon\prod_{s\in S}I_s\to k\)</span>. The family <span class="math inline">\((I_s)_{s\in S}\)</span> is the <em>format</em> of <span class="math inline">\(T\)</span>, and the values <span class="math inline">\(T(t)\)</span> are its <em>entries</em>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270122T010000--prices-at-rational-sites-at-primes-and-modulo-two__workbook.html">Chapter ZH 31</a></div><!-- used-in:end -->
+</div>
+<p>Write <span class="math inline">\((\delta_j)_{j\in I_s}\)</span> for the standard basis of the <em>coordinate space</em> <span class="math inline">\(k^{I_s}\)</span> at <span class="math inline">\(s\)</span>. We regard <span class="math inline">\(T\)</span> as the element <span class="math inline">\(\sum_tT(t)\bigotimes_{s\in S}\delta_{t_s}\)</span> of <span class="math inline">\(\bigotimes_{s\in S}k^{I_s}\)</span>. If <span class="math inline">\(I_s\)</span> is a singleton, the entries do not depend on the index at <span class="math inline">\(s\)</span>. Two tensors <span class="math inline">\(T,T&#39;\)</span> are <em>isomorphic</em>, written <span class="math inline">\(T\cong T&#39;\)</span>, if there are bijections <span class="math inline">\(I_s\to I&#39;_s\)</span> of their index sets, one at each site, that carry the entries of <span class="math inline">\(T\)</span> to those of <span class="math inline">\(T&#39;\)</span>.</p>
+<div id="def:restriction" class="definition" data-tex-kind="definition" data-tex-number="8.2.2"><a class="stable-tag" href="tag/E9YK.html" title="Stable tag: cite as Tag E9YK">Tag E9YK</a>
+<p><strong>Definition 8.2.2</strong>. Let <span class="math inline">\(U,V\)</span> be tensors on <span class="math inline">\(S\)</span> with formats <span class="math inline">\((I_s)\)</span> and <span class="math inline">\((J_s)\)</span>. A <em>local map</em> at <span class="math inline">\(s\)</span> is a linear map <span class="math inline">\(g_s\colon k^{J_s}\to k^{I_s}\)</span>. The tensor <span class="math inline">\(U\)</span> is a <em>restriction</em> of <span class="math inline">\(V\)</span>, written <span class="math inline">\(U\le_{*}V\)</span>, if <span class="math inline">\(U=(\bigotimes_{s\in S}g_s)(V)\)</span> for local maps <span class="math inline">\(g_s\)</span> at all sites <span class="math inline">\(s\in S\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.html">Chapter ZH 10</a>; <a href="20270122T010000--prices-at-rational-sites-at-primes-and-modulo-two__workbook.html">Chapter ZH 31</a></div><!-- used-in:end -->
+</div>
+<p>For example, summing over the index at <span class="math inline">\(s\)</span> is the local map given by the row of ones, selecting one value of the index is a coordinate functional, and copying the index is <span class="math inline">\(\delta_j\mapsto\delta_j\otimes
+\delta_j\)</span>, with values in the coordinate space of <span class="math inline">\(I_s\times I_s\)</span>. An ordered pair of indices at one site is used as a single index.</p>
+<div id="def:binary" class="definition" data-tex-kind="definition" data-tex-number="8.2.3"><a class="stable-tag" href="tag/EAPU.html" title="Stable tag: cite as Tag EAPU">Tag EAPU</a>
+<p><strong>Definition 8.2.3</strong>. A restriction <span class="math inline">\(U=(\bigotimes_{s\in S}g_s)(V)\)</span> is a <em>binary image</em> of <span class="math inline">\(V\)</span> if the matrix of every local map <span class="math inline">\(g_s\)</span> has all its entries in <span class="math inline">\(\{0,1\}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.html">Chapter ZH 10</a>; <a href="20270120T120000--three-pairings-of-four-sites__workbook.html">Chapter ZH 12</a>; <a href="20270122T010000--prices-at-rational-sites-at-primes-and-modulo-two__workbook.html">Chapter ZH 31</a></div><!-- used-in:end -->
+</div>
+<p>Each entry of a binary image of <span class="math inline">\(V\)</span> is the sum of the entries of <span class="math inline">\(V\)</span> over a set of indices. Summing over an index, selecting one value of it and copying it give binary images; multiplying by a scalar other than <span class="math inline">\(0\)</span> and <span class="math inline">\(1\)</span> need not.</p>
+<p>The <em>product</em> <span class="math inline">\(AB\)</span> of tensors <span class="math inline">\(A,B\)</span> on <span class="math inline">\(S\)</span> with formats <span class="math inline">\((I_s)\)</span> and <span class="math inline">\((J_s)\)</span> has format <span class="math inline">\((I_s\times J_s)\)</span> and entries <span class="math inline">\((AB)(t,t&#39;):=A(t)B(t&#39;)\)</span>; it is the tensor product of <span class="math inline">\(A\)</span> and <span class="math inline">\(B\)</span> with the two indices at each site paired. The <em>unit</em> <span class="math inline">\(1\)</span> is the tensor with singleton index sets and entry <span class="math inline">\(1\)</span>. Write <span class="math inline">\(A^n\)</span> for the product of <span class="math inline">\(n\)</span> copies of <span class="math inline">\(A\)</span>, with <span class="math inline">\(A^0:=1\)</span>. For a map <span class="math inline">\(\varphi\colon S\to S&#39;\)</span> to a nonempty finite set, the <em>grouping</em> <span class="math inline">\(\varphi(T)\)</span> of a tensor <span class="math inline">\(T\)</span> on <span class="math inline">\(S\)</span> is the tensor on <span class="math inline">\(S&#39;\)</span> with index set <span class="math inline">\(\prod_{s\in\varphi^{-1}(u)}I_s\)</span> at <span class="math inline">\(u\in S&#39;\)</span>, a singleton if the fiber is empty, and with the same entries as <span class="math inline">\(T\)</span>.</p>
+<p>In the notation of Chapter <a href="20261215T015000--tensors-over-a-set__workbook.html#chap" data-reference-type="ref" data-reference="ts-chap">ERH 2</a>, with <span class="math inline">\(S\)</span> as the set of points, a tensor on <span class="math inline">\(S\)</span> with format <span class="math inline">\((I_s)\)</span> is an <span class="math inline">\(S\)</span>-tensor over <span class="math inline">\(k\)</span> with support <span class="math inline">\(S\)</span> and modules <span class="math inline">\(k^{I_s}\)</span> (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:xtensor" data-reference-type="ref" data-reference="ts-def:xtensor">ERH 2.1.1</a>). Restrictions are those of Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:restriction" data-reference-type="ref" data-reference="ts-def:restriction">ERH 2.1.2</a>, the product <span class="math inline">\(AB\)</span> is the tensor product <span class="math inline">\(A\otimes B\)</span> (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:tensor-product" data-reference-type="ref" data-reference="ts-def:tensor-product">ERH 2.1.3</a>), and the grouping <span class="math inline">\(\varphi(T)\)</span> is the pushforward <span class="math inline">\(\varphi_*T\)</span> (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:pushforward" data-reference-type="ref" data-reference="ts-def:pushforward">ERH 2.1.4</a>) padded to <span class="math inline">\(S&#39;\)</span>.</p>
+<div id="pr:maps" class="problem" data-tex-kind="problem" data-tex-number="8.2.1" data-progress-ids="[&quot;E9YL&quot;,&quot;20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.tex#pr:maps&quot;]"><a class="stable-tag" href="tag/E9YL.html" title="Stable tag: cite as Tag E9YL">Tag E9YL</a>
+<p><strong>Problem 8.2.1</strong>. </p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> Show that <span class="math inline">\(\le_{*}\)</span> is transitive, and that <span class="math inline">\(U\le_{*}V\)</span> and <span class="math inline">\(U&#39;\le_{*}V&#39;\)</span> imply <span class="math inline">\(UU&#39;\le_{*}VV&#39;\)</span> and <span class="math inline">\(\varphi(U)\le_{*}\varphi(V)\)</span> for every map <span class="math inline">\(\varphi\)</span> as above.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> Show that a nonzero factor can be discarded: if <span class="math inline">\(B\ne0\)</span>, then <span class="math inline">\(A\le_{*}AB\)</span>.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270120T110000--prices-from-a-failed-comparison__workbook.html">Chapter ZH 11</a>; <a href="20270120T120000--three-pairings-of-four-sites__workbook.html">Chapter ZH 12</a></div><!-- used-in:end -->
+</div>
+<p>When <span class="math inline">\(S=\{s_1,s_2\}\)</span> has two sites, the <em>matrix</em> of a tensor <span class="math inline">\(U\)</span> is the matrix with rows indexed by <span class="math inline">\(I_{s_1}\)</span>, columns by <span class="math inline">\(I_{s_2}\)</span> and entries <span class="math inline">\(U(i,j)\)</span>; write <span class="math inline">\(\operatorname{rank}U\)</span> for its rank. For an integer <span class="math inline">\(r\ge1\)</span> write <span class="math inline">\(G_r\)</span> for the tensor with index set <span class="math inline">\(\{0,\dots,r-1\}\)</span> at both sites and entries <span class="math inline">\(G_r(i,j)=1\)</span> if <span class="math inline">\(i=j\)</span> and <span class="math inline">\(0\)</span> otherwise; we call it an index with <span class="math inline">\(r\)</span> values <em>shared</em> by the two sites.</p>
+<div id="pr:two-sites" class="problem" data-tex-kind="problem" data-tex-number="8.2.2" data-progress-ids="[&quot;E9YM&quot;,&quot;20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.tex#pr:two-sites&quot;]"><a class="stable-tag" href="tag/E9YM.html" title="Stable tag: cite as Tag E9YM">Tag E9YM</a>
+<p><strong>Problem 8.2.2</strong>. Let <span class="math inline">\(S=\{s_1,s_2\}\)</span>.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> Show that <span class="math inline">\(U\le_{*}V\)</span> implies <span class="math inline">\(\operatorname{rank}U\le\operatorname{rank}V\)</span>, and that <span class="math inline">\(\operatorname{rank}(UV)=\operatorname{rank}U\cdot\operatorname{rank}V\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> Show that <span class="math inline">\(U\le_{*}G_r\)</span> if and only if <span class="math inline">\(\operatorname{rank}U\le r\)</span>.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270120T110000--prices-from-a-failed-comparison__workbook.html">Chapter ZH 11</a>; <a href="20270120T120000--three-pairings-of-four-sites__workbook.html">Chapter ZH 12</a>; <a href="20270122T010000--prices-at-rational-sites-at-primes-and-modulo-two__workbook.html">Chapter ZH 31</a></div><!-- used-in:end -->
+</div>
+<div id="eg:indices" class="example" data-tex-kind="example" data-tex-number="8.2.1">
+<p><strong>Example 8.2.1</strong>. We record the assignment <span class="math inline">\(i\in\{1,2,3\}\)</span> of Example <a href="#eg:odd" data-reference-type="ref" data-reference="eg:odd">8.1.1</a> at a site <span class="math inline">\(s_1\)</span> and the value <span class="math inline">\(y_i\)</span> at a site <span class="math inline">\(s_2\)</span>. Write <span class="math inline">\(E\)</span> for the tensor on <span class="math inline">\(\{s_1,s_2\}\)</span> with index sets <span class="math inline">\(\{1,2,3\}\)</span> and <span class="math inline">\(\{5,7,11\}\)</span>, entry <span class="math inline">\(1\)</span> at <span class="math inline">\((i,y_i)\)</span> for each <span class="math inline">\(i\)</span> and <span class="math inline">\(0\)</span> elsewhere. Its matrix is the identity matrix, with columns named <span class="math inline">\(5,7,11\)</span>. If a third site <span class="math inline">\(s_3\)</span> records <span class="math inline">\(y_i\bmod3\)</span> as well, the tensor is <span class="math display">\[\sum_{i=1}^3\delta_i\otimes\delta_{y_i}\otimes\delta_{y_i\bmod3}\]</span> on <span class="math inline">\(\{s_1,s_2,s_3\}\)</span>, and its three nonzero entries, each equal to <span class="math inline">\(1\)</span>, are at <span class="math inline">\((1,5,2)\)</span>, <span class="math inline">\((2,7,1)\)</span> and <span class="math inline">\((3,11,2)\)</span> <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>, §3.2, Example 7]</span>.</p>
+</div>
+<p>The <em>residue table</em> <span class="math inline">\(R\)</span> is the tensor on <span class="math inline">\(\{s_1,s_2\}\)</span> with index sets <span class="math inline">\(\{1,2,3\}\)</span> and <span class="math inline">\(\{1\}\)</span> and all three entries <span class="math inline">\(1\)</span>: it records the residue <span class="math inline">\(y_i\bmod2=1\)</span> at <span class="math inline">\(s_2\)</span>.</p>
+<div id="pr:append" class="problem" data-tex-kind="problem" data-tex-number="8.2.3" data-progress-ids="[&quot;E9YN&quot;,&quot;20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.tex#pr:append&quot;]"><a class="stable-tag" href="tag/E9YN.html" title="Stable tag: cite as Tag E9YN">Tag E9YN</a>
+<p><strong>Problem 8.2.3</strong>. </p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> Show that <span class="math inline">\(E\le_{*}G_3\)</span> and that <span class="math inline">\(R\le_{*}E\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> Show that <span class="math inline">\(E\)</span> is not a restriction of <span class="math inline">\(R\)</span>.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:cost">Problem 8.5.5</a></div><!-- used-in:end -->
+</div>
+<p>For a nonempty set <span class="math inline">\(S_0\subseteq S\)</span> of sites, the <em>common bit</em> on <span class="math inline">\(S_0\)</span> is the tensor <span class="math display">\[\Delta_{S_0}:=\sum_{\beta\in\{0,1\}}\ \bigotimes_{s\in S_0}\delta_{\beta},\]</span> with index set <span class="math inline">\(\{0,1\}\)</span> at each site of <span class="math inline">\(S_0\)</span> and singletons elsewhere. Write <span class="math inline">\(\Delta:=\Delta_S\)</span>. The power <span class="math inline">\(\Delta_{S_0}^h\)</span> is isomorphic to the tensor with index set <span class="math inline">\(\{0,\dots,2^h-1\}\)</span> at each site of <span class="math inline">\(S_0\)</span>, singletons elsewhere, and entry <span class="math inline">\(1\)</span> where all indices agree and <span class="math inline">\(0\)</span> otherwise. In Chapter <a href="20261215T015000--tensors-over-a-set__workbook.html#chap" data-reference-type="ref" data-reference="ts-chap">ERH 2</a>, <span class="math inline">\(G_r\)</span> and <span class="math inline">\(\Delta_{S_0}\)</span> are the shared labels <span class="math inline">\(\mathrm{GHZ}_{\{s_1,s_2\}}(\{0,\dots,r-1\})\)</span> and <span class="math inline">\(\mathrm{GHZ}_{S_0}(\{0,1\})\)</span>, the second padded to <span class="math inline">\(S\)</span>.</p>
+<div id="pr:bit" class="problem" data-tex-kind="problem" data-tex-number="8.2.4" data-progress-ids="[&quot;E9YP&quot;,&quot;20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.tex#pr:bit&quot;]"><a class="stable-tag" href="tag/E9YP.html" title="Stable tag: cite as Tag E9YP">Tag E9YP</a>
+<p><strong>Problem 8.2.4</strong>. Let <span class="math inline">\(S_0\subseteq S\)</span> be nonempty and let <span class="math inline">\(A\)</span> be a tensor on <span class="math inline">\(S\)</span> whose index sets are singletons at the sites outside <span class="math inline">\(S_0\)</span>. Let <span class="math inline">\(h\ge0\)</span> be an integer such that <span class="math inline">\(2^h\)</span> is at least the number <span class="math inline">\(\prod_{s\in S_0}\lvert I_s\rvert\)</span> of entries of <span class="math inline">\(A\)</span>. Show that <span class="math inline">\(A\le_{*}\Delta_{S_0}^h\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:rules">Problem 8.5.2</a>; <a href="20270120T120000--three-pairings-of-four-sites__workbook.html">Chapter ZH 12</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:forms">§8.3. Lists of tensors and forms of bounded height <a class="stable-tag" href="tag/E9YQ.html" title="Stable tag: cite as Tag E9YQ">Tag E9YQ</a></h1>
+<p>The test of Definition <a href="#def:test" data-reference-type="ref" data-reference="def:test">8.4.1</a> asks that every allowed linear form that vanishes on certain binary images of products of tensors vanish on a power of a given tensor; over a finite field this says that the power lies in their span. This section defines lists of tensors and forms of bounded height. On two sites it bounds the rank of a tensor whose power is a sum of several restrictions (Problem <a href="#pr:rank-power" data-reference-type="ref" data-reference="pr:rank-power">8.3.2</a>). It shows that over <span class="math inline">\(\mathbb{Q}\)</span> a test by forms of bounded height is weaker than membership in a span (Problem <a href="#pr:bounded" data-reference-type="ref" data-reference="pr:bounded">8.3.4</a>).</p>
+<div id="def:supply" class="definition" data-tex-kind="definition" data-tex-number="8.3.1"><a class="stable-tag" href="tag/E9YR.html" title="Stable tag: cite as Tag E9YR">Tag E9YR</a>
+<p><strong>Definition 8.3.1</strong>. A <em>supply list</em> on <span class="math inline">\(S\)</span> is a finite list of tensors on <span class="math inline">\(S\)</span> of which at least one is nonzero.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.html">Chapter ZH 10</a>; <a href="20270120T110000--prices-from-a-failed-comparison__workbook.html">Chapter ZH 11</a></div><!-- used-in:end -->
+</div>
+<p>The <em>product</em> <span class="math inline">\(UV\)</span> of two finite lists <span class="math inline">\(U,V\)</span> of tensors is the list of all products <span class="math inline">\(uv\)</span> with <span class="math inline">\(u\in U\)</span> and <span class="math inline">\(v\in V\)</span>, and their <em>union</em> <span class="math inline">\(U\cup V\)</span> is the concatenation. Write <span class="math inline">\(U^n\)</span> for the product of <span class="math inline">\(n\)</span> copies of <span class="math inline">\(U\)</span>, with <span class="math inline">\(U^0:=\{1\}\)</span>, and <span class="math inline">\(\varphi(U)\)</span> for the list of groupings of the members of <span class="math inline">\(U\)</span>. We omit the braces for a list with one member. The sum of two members of a list need not be a restriction of a member of any power of the list.</p>
+<div id="pr:lists" class="problem" data-tex-kind="problem" data-tex-number="8.3.1" data-progress-ids="[&quot;E9YS&quot;,&quot;20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.tex#pr:lists&quot;]"><a class="stable-tag" href="tag/E9YS.html" title="Stable tag: cite as Tag E9YS">Tag E9YS</a>
+<p><strong>Problem 8.3.1</strong>. Let <span class="math inline">\(S=\{s_1,s_2\}\)</span>, with index set <span class="math inline">\(\{0,1\}\)</span> at both sites, and let <span class="math inline">\(A:=\delta_0\otimes\delta_0\)</span> and <span class="math inline">\(B:=\delta_1\otimes\delta_1\)</span>.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> Show that the members of <span class="math inline">\(\{A,B\}^2\)</span> are <span class="math inline">\(A^2,AB,BA,B^2\)</span>, and that <span class="math inline">\(AB\cong BA\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> Show that <span class="math inline">\(A+B=G_2\)</span>, and that for no <span class="math inline">\(n\ge0\)</span> is <span class="math inline">\(A+B\)</span> a restriction of a member of <span class="math inline">\(\{A,B\}^n\)</span>.</p></li>
+</ol>
+</div>
+<p>The next problem bounds, on two sites, the rank of <span class="math inline">\(U\)</span> when a power of <span class="math inline">\(U\)</span> is a sum of several restrictions of the same power of <span class="math inline">\(V\)</span>.</p>
+<div id="pr:rank-power" class="problem" data-tex-kind="problem" data-tex-number="8.3.2" data-progress-ids="[&quot;E9YT&quot;,&quot;20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.tex#pr:rank-power&quot;]"><a class="stable-tag" href="tag/E9YT.html" title="Stable tag: cite as Tag E9YT">Tag E9YT</a>
+<p><strong>Problem 8.3.2</strong>. Let <span class="math inline">\(S=\{s_1,s_2\}\)</span>, let <span class="math inline">\(U,V\)</span> be nonzero tensors on <span class="math inline">\(S\)</span> and <span class="math inline">\(N,H\ge1\)</span> integers. Suppose that <span class="math inline">\(U^N\)</span> is a linear combination of <span class="math inline">\(H\)</span> tensors, each a restriction of <span class="math inline">\(V^N\)</span>. Show that <span class="math display">\[\log_2\operatorname{rank}U\le\log_2\operatorname{rank}V+\frac{\log_2H}{N}.\]</span> In particular, if <span class="math inline">\(H\le2^{N/e}\)</span> for an integer <span class="math inline">\(e\ge1\)</span>, then <span class="math inline">\(\log_2\operatorname{rank}U\le\log_2\operatorname{rank}V+1/e\)</span>; the test of Definition <a href="#def:test" data-reference-type="ref" data-reference="def:test">8.4.1</a> below allows at most this many terms.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270120T120000--three-pairings-of-four-sites__workbook.html">Chapter ZH 12</a></div><!-- used-in:end -->
+</div>
+<p>Membership in a span can be tested by linear forms.</p>
+<div id="pr:dual" class="problem" data-tex-kind="problem" data-tex-number="8.3.3" data-progress-ids="[&quot;E9YU&quot;,&quot;20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.tex#pr:dual&quot;]"><a class="stable-tag" href="tag/E9YU.html" title="Stable tag: cite as Tag E9YU">Tag E9YU</a>
+<p><strong>Problem 8.3.3</strong>. Let <span class="math inline">\(W\)</span> be a finite-dimensional vector space over a field <span class="math inline">\(k\)</span> and <span class="math inline">\(z,w_1,\dots,w_H\in W\)</span>.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> Show that <span class="math inline">\(z\)</span> lies in the span of <span class="math inline">\(w_1,\dots,w_H\)</span> if and only if every linear form on <span class="math inline">\(W\)</span> that vanishes at <span class="math inline">\(w_1,\dots,w_H\)</span> vanishes at <span class="math inline">\(z\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> For <span class="math inline">\(W=\mathbb{Q}^n\)</span>, show that it suffices to test the forms with integer coefficients.</p></li>
+</ol>
+</div>
+<p>A <em>form</em> on the tensors of a format <span class="math inline">\((I_s)\)</span> is a linear map <span class="math inline">\(T\mapsto f(T):=\sum_tf_tT(t)\)</span>, the sum over <span class="math inline">\(t\in\prod_sI_s\)</span>, with coefficients <span class="math inline">\(f_t\in k\)</span>. Over <span class="math inline">\(\mathbb{Q}\)</span> a form has <em>height</em> at most <span class="math inline">\(b\)</span> if every <span class="math inline">\(f_t\)</span> is an integer with <span class="math inline">\(\lvert f_t\rvert\le2^b\)</span>. Bounding the height weakens the test of Problem <a href="#pr:dual" data-reference-type="ref" data-reference="pr:dual">8.3.3</a>(b).</p>
+<div id="pr:bounded" class="problem" data-tex-kind="problem" data-tex-number="8.3.4" data-progress-ids="[&quot;E9YV&quot;,&quot;20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.tex#pr:bounded&quot;]"><a class="stable-tag" href="tag/E9YV.html" title="Stable tag: cite as Tag E9YV">Tag E9YV</a>
+<p><strong>Problem 8.3.4</strong>. Let <span class="math inline">\(N\ge1\)</span> be an integer. Show that <span class="math inline">\((0,1)\)</span> is not a multiple of <span class="math inline">\((1,N)\)</span> in <span class="math inline">\(\mathbb{Q}^2\)</span>, yet every linear form <span class="math inline">\(\alpha x+\beta y\)</span> with integers <span class="math inline">\(\lvert\alpha\rvert,
+  \lvert\beta\rvert\le N-1\)</span> that vanishes at <span class="math inline">\((1,N)\)</span> vanishes at <span class="math inline">\((0,1)\)</span>. Show that the form <span class="math inline">\(-Nx+y\)</span> vanishes at <span class="math inline">\((1,N)\)</span> and not at <span class="math inline">\((0,1)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270120T103000--integer-division-in-several-coordinates__workbook.html">Chapter ZH 9</a>; <a href="20270120T120000--three-pairings-of-four-sites__workbook.html">Chapter ZH 12</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:test">§8.4. The test on powers and the comparison <a class="stable-tag" href="tag/E9YW.html" title="Stable tag: cite as Tag E9YW">Tag E9YW</a></h1>
+<p>This section defines the test at precision <span class="math inline">\((c,e)\)</span> and the comparison <span class="math inline">\(\sqsubseteq\)</span> that the prices of Section <a href="#sec:prices" data-reference-type="ref" data-reference="sec:prices">8.5</a> must respect. It proves <span class="math inline">\(x\sqsubseteq V\)</span> in two cases: for a restriction <span class="math inline">\(x\)</span> of a member of <span class="math inline">\(V\)</span> (Problem <a href="#pr:profiles" data-reference-type="ref" data-reference="pr:profiles">8.4.2</a>), and for a sum (Problem <a href="#pr:sum" data-reference-type="ref" data-reference="pr:sum">8.4.4</a>). Chapter <a href="20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.html#chap" data-reference-type="ref" data-reference="zpr-chap">ZH 10</a> proves that <span class="math inline">\(\sqsubseteq\)</span> is transitive and compatible with products, groupings and unions (Theorem <a href="20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.html#thm:closure" data-reference-type="ref" data-reference="zpr-thm:closure">10.4.2</a>).</p>
+<div id="def:test" class="definition" data-tex-kind="definition" data-tex-number="8.4.1"><a class="stable-tag" href="tag/E9YX.html" title="Stable tag: cite as Tag E9YX">Tag E9YX</a>
+<p><strong>Definition 8.4.1</strong>. Let <span class="math inline">\(x\)</span> be a tensor on <span class="math inline">\(S\)</span>, <span class="math inline">\(V\)</span> a supply list on <span class="math inline">\(S\)</span>, and <span class="math inline">\(N\ge1\)</span> an integer.</p>
+<ul>
+<li><p>A <em>test of length</em> <span class="math inline">\(N\)</span> for <span class="math inline">\(x\)</span> against <span class="math inline">\(V\)</span> is a finite list <span class="math inline">\(Y_1,\dots,Y_m\)</span> of tensors in the format of <span class="math inline">\(x^N\)</span>, each <span class="math inline">\(Y_i\)</span> a binary image of a product of <span class="math inline">\(N\)</span> members of <span class="math inline">\(V\)</span>; the members, their order and the local maps may depend on <span class="math inline">\(i\)</span>.</p></li>
+<li><p>Over <span class="math inline">\(\mathbb{Q}\)</span> a form on this format is <em>allowed at height</em> <span class="math inline">\(b\)</span> if its height is at most <span class="math inline">\(b\)</span>; over a finite field every form is allowed at every height.</p></li>
+<li><p>For integers <span class="math inline">\(c,e\ge1\)</span>, the test <em>passes at precision</em> <span class="math inline">\((c,e)\)</span> if <span class="math inline">\(m^e\le2^N\)</span> and every form allowed at height <span class="math inline">\(cN\)</span> that vanishes at <span class="math inline">\(Y_1,\dots,Y_m\)</span> vanishes at <span class="math inline">\(x^N\)</span>.</p></li>
+</ul>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:rank-power">Problem 8.3.2</a>; <a href="20270120T103000--integer-division-in-several-coordinates__workbook.html">Chapter ZH 9</a>; <a href="20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.html">Chapter ZH 10</a>; <a href="20270120T120000--three-pairings-of-four-sites__workbook.html">Chapter ZH 12</a></div><!-- used-in:end -->
+</div>
+<div id="def:comparison" class="definition" data-tex-kind="definition" data-tex-number="8.4.2"><a class="stable-tag" href="tag/E9YY.html" title="Stable tag: cite as Tag E9YY">Tag E9YY</a>
+<p><strong>Definition 8.4.2</strong>. Let <span class="math inline">\(x\)</span> be a tensor on <span class="math inline">\(S\)</span> and <span class="math inline">\(V\)</span> a supply list on <span class="math inline">\(S\)</span>. Write <span class="math inline">\(x\sqsubseteq V\)</span> if for all integers <span class="math inline">\(c,e\ge1\)</span> there is a test of some length <span class="math inline">\(N\ge1\)</span> for <span class="math inline">\(x\)</span> against <span class="math inline">\(V\)</span> that passes at precision <span class="math inline">\((c,e)\)</span>. For supply lists <span class="math inline">\(U,V\)</span> on <span class="math inline">\(S\)</span>, the list <span class="math inline">\(V\)</span> <em>supplies</em> <span class="math inline">\(U\)</span>, written <span class="math inline">\(U\sqsubseteq V\)</span>, if <span class="math inline">\(x\sqsubseteq V\)</span> for every member <span class="math inline">\(x\)</span> of <span class="math inline">\(U\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270120T010000--the-riemann-hypothesis-from-a-test-on-primes__workbook.html">Chapter ZH 1</a>; <a href="20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.html">Chapter ZH 10</a>; <a href="20270120T110000--prices-from-a-failed-comparison__workbook.html">Chapter ZH 11</a>; <a href="20270120T120000--three-pairings-of-four-sites__workbook.html">Chapter ZH 12</a></div><!-- used-in:end -->
+</div>
+<p>The relation <span class="math inline">\(\sqsubseteq\)</span> is not the dyadic comparison of Definition <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#def:dyadic" data-reference-type="ref" data-reference="g1-def:dyadic">TEN 34.1.1</a>, and we do not relate the two.</p>
+<p>The length and the test may depend on <span class="math inline">\((c,e)\)</span>. A test that passes at precision <span class="math inline">\((c,e)\)</span> passes at every precision <span class="math inline">\((c&#39;,e&#39;)\)</span> with <span class="math inline">\(c&#39;\le c\)</span> and <span class="math inline">\(e&#39;\le e\)</span>. A member of a test with <span class="math inline">\(m^e\le2^N\)</span> is specified by <span class="math inline">\(N/e\)</span> bits, that is, <span class="math inline">\(1/e\)</span> bit for each of the <span class="math inline">\(N\)</span> factors of <span class="math inline">\(x^N\)</span>; on two sites this gives the term <span class="math inline">\(1/e\)</span> of Problem <a href="#pr:rank-power" data-reference-type="ref" data-reference="pr:rank-power">8.3.2</a>. For <span class="math inline">\(x=0\)</span> the empty list is a test of every length, and it passes at every precision. The members of a test are binary images, not arbitrary restrictions. So for given <span class="math inline">\((c,e)\)</span> and <span class="math inline">\(N\)</span> there are finitely many tests of length <span class="math inline">\(N\)</span> with <span class="math inline">\(m^e\le2^N\)</span> and finitely many forms allowed at height <span class="math inline">\(cN\)</span>, and whether some test of length <span class="math inline">\(N\)</span> passes can be decided by enumerating them <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>, §4.1]</span>.</p>
+<div id="eg:precision" class="example" data-tex-kind="example" data-tex-number="8.4.1">
+<p><strong>Example 8.4.1</strong>. Let <span class="math inline">\(S=\{s_1,s_2\}\)</span>, with index set <span class="math inline">\(\{0,1\}\)</span> at both sites, and let <span class="math inline">\(A=\delta_0\otimes\delta_0\)</span> and <span class="math inline">\(B=\delta_1\otimes\delta_1\)</span> be as in Problem <a href="#pr:lists" data-reference-type="ref" data-reference="pr:lists">8.3.1</a>, so that <span class="math inline">\(A+B=G_2\)</span>. We test <span class="math inline">\(x:=G_2\)</span> against <span class="math inline">\(V:=\{A,B\}\)</span>. For a word <span class="math inline">\(w\in\{0,1\}^N\)</span> write <span class="math inline">\(Y_w\)</span> for the product of <span class="math inline">\(N\)</span> members of <span class="math inline">\(V\)</span> whose <span class="math inline">\(\nu\)</span>th factor is <span class="math inline">\(A\)</span> if <span class="math inline">\(w_{\nu}=0\)</span> and <span class="math inline">\(B\)</span> if <span class="math inline">\(w_{\nu}=1\)</span>. It has entry <span class="math inline">\(1\)</span> at the index <span class="math inline">\((w,w)\)</span> and <span class="math inline">\(0\)</span> elsewhere. The <span class="math inline">\(2^N\)</span> tensors <span class="math inline">\(Y_w\)</span> form a test of length <span class="math inline">\(N\)</span>, and their sum is <span class="math inline">\(G_2^N\)</span>. So every form that vanishes at all of them vanishes at <span class="math inline">\(G_2^N\)</span>, and the test passes at precision <span class="math inline">\((c,1)\)</span> for every <span class="math inline">\(c\ge1\)</span>. A member is specified by the <span class="math inline">\(N\)</span> bits of <span class="math inline">\(w\)</span>, one bit for each factor of <span class="math inline">\(G_2^N\)</span>.</p>
+<p>Over a finite field no test of any length passes at precision <span class="math inline">\((c,2)\)</span>. Indeed, every member of a test is a binary image of a product of tensors of rank <span class="math inline">\(1\)</span>, so its rank is at most <span class="math inline">\(1\)</span> (Problem <a href="#pr:two-sites" data-reference-type="ref" data-reference="pr:two-sites">8.2.2</a>(a)). If the test passes, then <span class="math inline">\(G_2^N\)</span>, whose rank is <span class="math inline">\(2^N\)</span>, is a linear combination of the <span class="math inline">\(m\)</span> members (Problem <a href="#pr:dual" data-reference-type="ref" data-reference="pr:dual">8.3.3</a>(a)), so <span class="math inline">\(m\ge2^N&gt;2^{N/2}\)</span>. Thus <span class="math inline">\(G_2\sqsubseteq\{A,B\}\)</span> fails over a finite field.</p>
+</div>
+<div id="pr:trivial" class="problem" data-tex-kind="problem" data-tex-number="8.4.1" data-progress-ids="[&quot;E9YZ&quot;,&quot;20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.tex#pr:trivial&quot;]"><a class="stable-tag" href="tag/E9YZ.html" title="Stable tag: cite as Tag E9YZ">Tag E9YZ</a>
+<p><strong>Problem 8.4.1</strong>. Show that if <span class="math inline">\(x\)</span> is a binary image of a member of <span class="math inline">\(V\)</span>, then <span class="math inline">\(x\sqsubseteq V\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.html">Chapter ZH 10</a></div><!-- used-in:end -->
+</div>
+<p>A restriction by arbitrary local maps is a linear combination of binary images. The next problem bounds their number for a power.</p>
+<div id="pr:profiles" class="problem" data-tex-kind="problem" data-tex-number="8.4.2" data-progress-ids="[&quot;EAPV&quot;,&quot;20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.tex#pr:profiles&quot;]"><a class="stable-tag" href="tag/EAPV.html" title="Stable tag: cite as Tag EAPV">Tag EAPV</a>
+<p><strong>Problem 8.4.2</strong>. </p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> Let <span class="math inline">\(A\)</span> be a matrix with rows indexed by <span class="math inline">\(I\)</span>, columns by <span class="math inline">\(J\)</span>, and <span class="math inline">\(a:=\lvert I\times J\rvert\)</span> entries, and let <span class="math inline">\(n\ge1\)</span>. The matrix <span class="math inline">\(A^{\otimes n}\)</span> has rows indexed by <span class="math inline">\(I^n\)</span>, columns by <span class="math inline">\(J^n\)</span>, and entry <span class="math inline">\(\prod_{\nu=1}^nA[i_{\nu},j_{\nu}]\)</span> at <span class="math inline">\((i,j)\)</span>. For a function <span class="math inline">\(\lambda\colon I\times J\to\{0,\dots,n\}\)</span> with sum <span class="math inline">\(n\)</span>, let <span class="math inline">\(B_{\lambda}\)</span> be the matrix with entry <span class="math inline">\(1\)</span> at <span class="math inline">\((i,j)\)</span> if, for every <span class="math inline">\(q\in I\times J\)</span>, exactly <span class="math inline">\(\lambda(q)\)</span> positions <span class="math inline">\(\nu\)</span> have <span class="math inline">\((i_{\nu},j_{\nu})=q\)</span>, and <span class="math inline">\(0\)</span> otherwise. Show that <span class="math display">\[A^{\otimes n}=\sum_{\lambda}\Bigl(\prod_{q\in I\times J}
+      A[q]^{\lambda(q)}\Bigr)B_{\lambda} ,\]</span> a sum of at most <span class="math inline">\((n+1)^a\)</span> terms.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> Deduce that <span class="math inline">\(x\sqsubseteq V\)</span> for every restriction <span class="math inline">\(x\)</span> of a member of <span class="math inline">\(V\)</span>. As a check: if the local maps at all the sites together have <span class="math inline">\(8\)</span> entries and <span class="math inline">\(e=1\)</span>, the condition <span class="math inline">\(m^e\le2^n\)</span> with <span class="math inline">\(m=(n+1)^8\)</span> holds first at <span class="math inline">\(n=44\)</span>.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:rules">Problem 8.5.2</a>; <a href="20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.html">Chapter ZH 10</a>; <a href="20270120T110000--prices-from-a-failed-comparison__workbook.html">Chapter ZH 11</a></div><!-- used-in:end -->
+</div>
+<p>Let <span class="math inline">\(A,B\)</span> be tensors on <span class="math inline">\(S\)</span> in one format <span class="math inline">\((I_s)\)</span>. By Problem <a href="#pr:lists" data-reference-type="ref" data-reference="pr:lists">8.3.1</a>, <span class="math inline">\(A+B\)</span> need not be a restriction of a product of members of the list <span class="math inline">\(\{A,B\}\)</span>. If <span class="math inline">\(A+B\ne0\)</span>, it is supplied by the list <span class="math inline">\(\{A\Delta,B\Delta\}\)</span>, with <span class="math inline">\(\Delta\)</span> the common bit on all sites (Problem <a href="#pr:sum" data-reference-type="ref" data-reference="pr:sum">8.4.4</a>). The tensors <span class="math inline">\(AB\)</span> and <span class="math inline">\(BA\)</span> both have the format <span class="math inline">\((I_s\times I_s)\)</span>, and <span class="math inline">\((A+B)^2=A^2+AB+BA+B^2\)</span>.</p>
+<div id="pr:sum-two" class="problem" data-tex-kind="problem" data-tex-number="8.4.3" data-progress-ids="[&quot;E9Z2&quot;,&quot;20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.tex#pr:sum-two&quot;]"><a class="stable-tag" href="tag/E9Z2.html" title="Stable tag: cite as Tag E9Z2">Tag E9Z2</a>
+<p><strong>Problem 8.4.3</strong>. </p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> Show that <span class="math inline">\(AB+BA\)</span> is a binary image of <span class="math inline">\((A\Delta)(B\Delta)\)</span> (the case <span class="math inline">\(n=2\)</span>, <span class="math inline">\(r=1\)</span> of (b)).</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> For an integer <span class="math inline">\(n\ge1\)</span> and <span class="math inline">\(0\le r\le n\)</span>, write <span class="math inline">\(C_r\)</span> for the sum of the products <span class="math inline">\(w_1w_2\cdots w_n\)</span> over all sequences <span class="math inline">\((w_1,\dots,w_n)\)</span> of tensors, each <span class="math inline">\(A\)</span> or <span class="math inline">\(B\)</span>, of which exactly <span class="math inline">\(r\)</span> are <span class="math inline">\(A\)</span>. Show that <span class="math inline">\((A+B)^n=C_0+\dots+C_n\)</span> and that <span class="math inline">\(C_r\)</span> is a binary image of <span class="math inline">\((A\Delta)^r(B\Delta)^{n-r}\)</span>. Thus <span class="math inline">\((A+B)^n\)</span> is a sum of <span class="math inline">\(n+1\)</span> tensors, each a binary image of a product of <span class="math inline">\(n\)</span> members of <span class="math inline">\(\{A\Delta,B\Delta\}\)</span>.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:sum">Problem 8.4.4</a></div><!-- used-in:end -->
+</div>
+<div id="pr:sum" class="problem" data-tex-kind="problem" data-tex-number="8.4.4" data-progress-ids="[&quot;E9Z3&quot;,&quot;20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.tex#pr:sum&quot;]"><a class="stable-tag" href="tag/E9Z3.html" title="Stable tag: cite as Tag E9Z3">Tag E9Z3</a>
+<p><strong>Problem 8.4.4</strong>. Let <span class="math inline">\(A,B\)</span> be tensors on <span class="math inline">\(S\)</span> in one format with <span class="math inline">\(A+B\ne0\)</span>, and let <span class="math inline">\(e\ge1\)</span>. Show that for <span class="math inline">\(N=2^q\)</span> with <span class="math inline">\(q\ge\max(4,2e)\)</span>, the <span class="math inline">\(N+1\)</span> tensors <span class="math inline">\(C_0,\dots,C_N\)</span> of Problem <a href="#pr:sum-two" data-reference-type="ref" data-reference="pr:sum-two">8.4.3</a>(b), with <span class="math inline">\(n=N\)</span>, form a test of length <span class="math inline">\(N\)</span> for <span class="math inline">\(A+B\)</span> against <span class="math inline">\(\{A\Delta,B\Delta\}\)</span> that passes at precision <span class="math inline">\((c,e)\)</span> for every <span class="math inline">\(c\ge1\)</span>. Conclude that <span class="math inline">\(A+B\sqsubseteq\{A\Delta,B\Delta\}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.html">Chapter ZH 10</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:prices">§8.5. Prices and costs <a class="stable-tag" href="tag/E9Z5.html" title="Stable tag: cite as Tag E9Z5">Tag E9Z5</a></h1>
+<p>This section defines the finite systems of conditions on prices that <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>]</span> requires, and computes prices on two sites.</p>
+<div id="def:price" class="definition" data-tex-kind="definition" data-tex-number="8.5.1"><a class="stable-tag" href="tag/E9Z6.html" title="Stable tag: cite as Tag E9Z6">Tag E9Z6</a>
+<p><strong>Definition 8.5.1</strong>. Let <span class="math inline">\(\mathcal{T}\)</span> be a finite set of nonzero tensors on <span class="math inline">\(S\)</span>. A <em>price test</em> on <span class="math inline">\(\mathcal{T}\)</span> is one of the following conditions on a function <span class="math inline">\(p\colon\mathcal{T}\to\mathbb{R}\)</span>.</p>
+<ul>
+<li><p>A <em>product test</em> <span class="math inline">\((A,B,C)\)</span>, for <span class="math inline">\(A,B,C\in\mathcal{T}\)</span> with <span class="math inline">\(C\cong AB\)</span>, is the condition <span class="math inline">\(p(C)=p(A)+p(B)\)</span>.</p></li>
+<li><p>A <em>comparison test</em> <span class="math inline">\((U,V)\)</span>, for supply lists <span class="math inline">\(U,V\)</span> whose nonzero members lie in <span class="math inline">\(\mathcal{T}\)</span> and which satisfy <span class="math inline">\(U\sqsubseteq V\)</span>, is the condition <span class="math inline">\(p(U)\le p(V)\)</span>, where <span class="math inline">\(p(U)\)</span> is the maximum of <span class="math inline">\(p\)</span> over the nonzero members of <span class="math inline">\(U\)</span>.</p></li>
+</ul>
+<p>A <em>solution</em> of a finite list of price tests on <span class="math inline">\(\mathcal{T}\)</span> is a function <span class="math inline">\(p\colon\mathcal{T}\to[0,\infty)\)</span> satisfying each test of the list; <span class="math inline">\(p(T)\)</span> is the <em>price</em> of <span class="math inline">\(T\)</span>. For <span class="math inline">\(T,T&#39;\in\mathcal{T}\)</span>, the <em>cost</em> of passing from <span class="math inline">\(T\)</span> to <span class="math inline">\(T&#39;\)</span> is <span class="math inline">\(p(T&#39;)-p(T)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270120T010000--the-riemann-hypothesis-from-a-test-on-primes__workbook.html">Chapter ZH 1</a>; <a href="20270120T110000--prices-from-a-failed-comparison__workbook.html">Chapter ZH 11</a>; <a href="20270120T120000--three-pairings-of-four-sites__workbook.html">Chapter ZH 12</a></div><!-- used-in:end -->
+</div>
+<p>For nonzero tensors <span class="math inline">\(U\le_{*}V\)</span> in <span class="math inline">\(\mathcal{T}\)</span>, Problem <a href="#pr:profiles" data-reference-type="ref" data-reference="pr:profiles">8.4.2</a>(b) gives <span class="math inline">\(U\sqsubseteq V\)</span>, so <span class="math inline">\((U,V)\)</span> is a comparison test; a solution of a list that contains it has <span class="math inline">\(p(U)\le p(V)\)</span>. A solution need satisfy only the tests of its list. Chapter <a href="20261214T020000--three-wires-or-one-label__workbook.html#chap" data-reference-type="ref" data-reference="w2-chap">X2</a> gives the name price to another object, the value of a geometric tensor functional (Definition <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">ERH 3.1.1</a>), which is defined on all placed tensors and has a rule for direct sums. A solution is defined on a finite set of tensors, on sites without positions, and no price test mentions a direct sum. For a sum, Problem <a href="#pr:sum" data-reference-type="ref" data-reference="pr:sum">8.4.4</a> gives the following <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>, §4.5, (15)]</span>. If <span class="math inline">\(A\)</span>, <span class="math inline">\(B\)</span> and <span class="math inline">\(A+B\)</span> are nonzero and the list contains the comparison test <span class="math inline">\((A+B,\{A\Delta,B\Delta\})\)</span> and the product tests <span class="math inline">\((A,\Delta,A\Delta)\)</span> and <span class="math inline">\((B,\Delta,B\Delta)\)</span>, then <span class="math display">\[p(A+B)\le\max\bigl(p(A),p(B)\bigr)+p(\Delta).\]</span></p>
+<div id="pr:unit" class="problem" data-tex-kind="problem" data-tex-number="8.5.1" data-progress-ids="[&quot;E9Z7&quot;,&quot;20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.tex#pr:unit&quot;]"><a class="stable-tag" href="tag/E9Z7.html" title="Stable tag: cite as Tag E9Z7">Tag E9Z7</a>
+<p><strong>Problem 8.5.1</strong>. Show that every solution of a list containing the product test <span class="math inline">\((1,1,1)\)</span> has <span class="math inline">\(p(1)=0\)</span>. Show that if <span class="math inline">\(\lambda\)</span> is a nonzero tensor with singleton index sets and the list also contains the comparison test <span class="math inline">\((\lambda,1)\)</span>, then <span class="math inline">\(p(\lambda)=0\)</span>.</p>
+</div>
+<p>The next problem bounds the price of a tensor by that of a common bit. Chapter <a href="20270120T120000--three-pairings-of-four-sites__workbook.html#chap" data-reference-type="ref" data-reference="zp3-chap">ZH 12</a> uses it.</p>
+<div id="pr:rules" class="problem" data-tex-kind="problem" data-tex-number="8.5.2" data-progress-ids="[&quot;E9Z8&quot;,&quot;20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.tex#pr:rules&quot;]"><a class="stable-tag" href="tag/E9Z8.html" title="Stable tag: cite as Tag E9Z8">Tag E9Z8</a>
+<p><strong>Problem 8.5.2</strong>. Let <span class="math inline">\(S_0\subseteq S\)</span> be nonempty, let <span class="math inline">\(h\ge1\)</span> be an integer, and let <span class="math inline">\(A\)</span> be a nonzero tensor on <span class="math inline">\(S\)</span> with <span class="math inline">\(A\sqsubseteq\Delta_{S_0}^h\)</span> (for instance <span class="math inline">\(A\le_{*}\Delta_{S_0}^h\)</span> as in Problem <a href="#pr:bit" data-reference-type="ref" data-reference="pr:bit">8.2.4</a>, with Problem <a href="#pr:profiles" data-reference-type="ref" data-reference="pr:profiles">8.4.2</a>(b)). Show that every solution of a list containing the comparison test <span class="math inline">\((A,\Delta_{S_0}^h)\)</span> and the product tests <span class="math inline">\((\Delta_{S_0}^j,\Delta_{S_0},\Delta_{S_0}^{j+1})\)</span> for <span class="math inline">\(1\le j&lt;h\)</span> has <span class="math inline">\(p(A)\le h\,p(\Delta_{S_0})\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270120T120000--three-pairings-of-four-sites__workbook.html">Chapter ZH 12</a></div><!-- used-in:end -->
+</div>
+<p>Let <span class="math inline">\(S=\{s_1,s_2\}\)</span>, where <span class="math inline">\(s_1,s_2\)</span> are points of the plane at distance <span class="math inline">\(d&gt;0\)</span>. For nonzero tensors <span class="math inline">\(U\)</span> on <span class="math inline">\(S\)</span> put <span class="math display">\[p_d(U):=d\log_2\operatorname{rank}U .\]</span> By Problem <a href="#pr:two-sites" data-reference-type="ref" data-reference="pr:two-sites">8.2.2</a>, <span class="math inline">\(p_d\)</span> satisfies every product test and every comparison test <span class="math inline">\((U,V)\)</span> for which each member of <span class="math inline">\(U\)</span> is a restriction of a member of <span class="math inline">\(V\)</span>. In this example <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>, §3.3]</span> uses natural logarithms. This multiplies the prices by <span class="math inline">\(\log2\)</span> and gives the two-point model of Definition <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:two-points" data-reference-type="ref" data-reference="gt-def:two-points">ERH 3.2.1</a>, with which every geometric tensor functional agrees on two points (Theorem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#thm:two-points" data-reference-type="ref" data-reference="gt-thm:two-points">ERH 3.2.1</a>).</p>
+<div id="pr:finite-field" class="problem" data-tex-kind="problem" data-tex-number="8.5.3" data-progress-ids="[&quot;E9Z9&quot;,&quot;20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.tex#pr:finite-field&quot;]"><a class="stable-tag" href="tag/E9Z9.html" title="Stable tag: cite as Tag E9Z9">Tag E9Z9</a>
+<p><strong>Problem 8.5.3</strong>. Let <span class="math inline">\(k\)</span> be a finite field. Show that <span class="math inline">\(p_d\)</span> satisfies every comparison test on <span class="math inline">\(S\)</span> over <span class="math inline">\(k\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-forms">Problem 8.6.2</a>; <a href="20270120T110000--prices-from-a-failed-comparison__workbook.html">Chapter ZH 11</a></div><!-- used-in:end -->
+</div>
+<p>The proof of Problem <a href="#pr:finite-field" data-reference-type="ref" data-reference="pr:finite-field">8.5.3</a> applies to every spectral point. For <span class="math inline">\(\lvert S\rvert\ge2\)</span>, a spectral point on <span class="math inline">\(S\)</span> over <span class="math inline">\(k\)</span> (Definition <a href="20261220T030000--copying-a-common-label__workbook.html#def:spectrum" data-reference-type="ref" data-reference="cl-def:spectrum">TEN 3.2.1</a>) is a function on all tensors on <span class="math inline">\(S\)</span> over <span class="math inline">\(k\)</span> that has the four properties assumed of <span class="math inline">\(\chi\)</span> in the next problem; the last holds because a sum of tensors in one format is a restriction of their direct sum. Over <span class="math inline">\(\mathbb{Q}\)</span> the proof does not apply, because a test over <span class="math inline">\(\mathbb{Q}\)</span> can pass without having the power in the span of its members. Chapter <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#chap" data-reference-type="ref" data-reference="g1-chap">TEN 34</a> calls a spectral point over <span class="math inline">\(\mathbb{Q}\)</span> modular if it is monotone for the dyadic comparison of Definition <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#def:dyadic" data-reference-type="ref" data-reference="g1-def:dyadic">TEN 34.1.1</a>.</p>
+<div id="pr:spectral" class="problem" data-tex-kind="problem" data-tex-number="8.5.4" data-progress-ids="[&quot;EAUB&quot;,&quot;20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.tex#pr:spectral&quot;]"><a class="stable-tag" href="tag/EAUB.html" title="Stable tag: cite as Tag EAUB">Tag EAUB</a>
+<p><strong>Problem 8.5.4</strong>. Let <span class="math inline">\(k\)</span> be a finite field. Let <span class="math inline">\(\chi\)</span> be a function on the tensors on <span class="math inline">\(S\)</span> over <span class="math inline">\(k\)</span>, with values in <span class="math inline">\([0,\infty)\)</span>, such that <span class="math inline">\(\chi(1)=1\)</span>, <span class="math inline">\(\chi(U)\le\chi(V)\)</span> whenever <span class="math inline">\(U\le_{*}V\)</span>, <span class="math inline">\(\chi(UV)=\chi(U)\chi(V)\)</span>, and <span class="math inline">\(\chi(T_1+\dots+T_m)\le\chi(T_1)+\dots+\chi(T_m)\)</span> for tensors <span class="math inline">\(T_1,\dots,T_m\)</span> in one format. Show that for every finite set <span class="math inline">\(\mathcal{T}\)</span> of nonzero tensors on <span class="math inline">\(S\)</span>, the function <span class="math inline">\(\log_2\chi\)</span> on <span class="math inline">\(\mathcal{T}\)</span> is a solution of every finite list of price tests on <span class="math inline">\(\mathcal{T}\)</span>.</p>
+</div>
+<div id="pr:cost" class="problem" data-tex-kind="problem" data-tex-number="8.5.5" data-progress-ids="[&quot;E9ZA&quot;,&quot;20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.tex#pr:cost&quot;]"><a class="stable-tag" href="tag/E9ZA.html" title="Stable tag: cite as Tag E9ZA">Tag E9ZA</a>
+<p><strong>Problem 8.5.5</strong>. In Example <a href="#eg:indices" data-reference-type="ref" data-reference="eg:indices">8.2.1</a> and Problem <a href="#pr:append" data-reference-type="ref" data-reference="pr:append">8.2.3</a>, show that <span class="math inline">\(p_d(E)=d\log_23\)</span> and <span class="math inline">\(p_d(R)=0\)</span>. Over <span class="math inline">\(\mathbb{F}_2\)</span>, regard <span class="math inline">\(P\bmod2\)</span> and <span class="math inline">\(W\bmod2\)</span> as the matrices of tensors on <span class="math inline">\(S\)</span>, and show that <span class="math inline">\(p_d(P\bmod2)=0\)</span> and <span class="math inline">\(p_d(W\bmod2)=d\log_23\)</span>. Deduce that <span class="math inline">\(W\bmod2\)</span> is not a restriction of <span class="math inline">\(P\bmod2\)</span>.</p>
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Cost/Tensor.lean#L18"><code>Raw</code></a> is a tensor together with a layout of its indices at the sites, and <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Cost/Tensor.lean#L282"><code>Obj.Res</code></a> is restriction, with the restricted tensor second. <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Comparison/Mask.lean#L29"><code>Mask</code></a> is a binary image, and <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Comparison/Mask.lean#L70"><code>images</code></a> is the set of binary images of products of <span class="math inline">\(n\)</span> members of a list. <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Comparison/Sites.lean#L31"><code>Tests</code></a>, with <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Comparison/Sites.lean#L25"><code>ShortEntry</code></a> for the bound on the coefficients, is the condition on forms in Definition <a href="#def:test" data-reference-type="ref" data-reference="def:test">8.4.1</a>. <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Comparison/Mask.lean#L83"><code>mask_block</code></a> is Problem <a href="#pr:profiles" data-reference-type="ref" data-reference="pr:profiles">8.4.2</a>(b), and <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Cost/Sum.lean#L225"><code>binaryPart_res</code></a> is Problem <a href="#pr:sum-two" data-reference-type="ref" data-reference="pr:sum-two">8.4.3</a>(b) with a restriction in place of a binary image. <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Digits/Recovery/BinomialRead.lean#L68"><code>UniformDigits.BinomialRead.digit_mod</code></a> is the congruence of Problem <a href="#pr:binomial-bits" data-reference-type="ref" data-reference="pr:binomial-bits">8.1.2</a>, stated for every integer <span class="math inline">\(y\)</span> with <span class="math inline">\(\lfloor y/2^j\rfloor\)</span> in place of the digit. The comparison <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Comparison/Composition.lean#L15"><code>CertifiedOrder</code></a> of the Lean proof builds closure under groupings, powers and products with a further tensor into its definition.</p>
+</div>
+<h1 id="sec:back">§8.6. Looking back <a class="stable-tag" href="tag/E9ZB.html" title="Stable tag: cite as Tag E9ZB">Tag E9ZB</a></h1>
+<p>Recall the test (Definition <a href="#def:test" data-reference-type="ref" data-reference="def:test">8.4.1</a>), the comparison (Definition <a href="#def:comparison" data-reference-type="ref" data-reference="def:comparison">8.4.2</a>) and price tests (Definition <a href="#def:price" data-reference-type="ref" data-reference="def:price">8.5.1</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-sum" class="problem" data-tex-kind="problem" data-tex-number="8.6.1" data-progress-ids="[&quot;E9ZC&quot;,&quot;20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.tex#pr:back-sum&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E9ZC.html" title="Stable tag: cite as Tag E9ZC">Tag E9ZC</a>
+<p><strong>Problem 8.6.1</strong>. <em>Reconstruct.</em> Outline why <span class="math inline">\(A+B\sqsubseteq\{A\Delta,B\Delta\}\)</span> for tensors <span class="math inline">\(A,B\)</span> in one format with <span class="math inline">\(A+B\ne0\)</span>. Where are the common bits used, and why is no bound on the forms needed?</p>
+</div>
+<div id="pr:back-forms" class="problem" data-tex-kind="problem" data-tex-number="8.6.2" data-progress-ids="[&quot;E9ZD&quot;,&quot;20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.tex#pr:back-forms&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E9ZD.html" title="Stable tag: cite as Tag E9ZD">Tag E9ZD</a>
+<p><strong>Problem 8.6.2</strong>. <em>Vary it.</em> Recall the proof of Problem <a href="#pr:finite-field" data-reference-type="ref" data-reference="pr:finite-field">8.5.3</a>. Which step fails over <span class="math inline">\(\mathbb{Q}\)</span>?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="sectable">§<a href="#sec:table" data-reference-type="ref" data-reference="sec:table">8.1</a></h2>
+<dl>
+<dt><a href="#pr:columns" data-reference-type="ref" data-reference="pr:columns">8.1.1</a></dt>
+<dd>
+<p>The reduction of <span class="math inline">\(K\)</span> is the identity matrix. In <span class="math inline">\(K&#39;\)</span> two rows are equal exactly when their integers are congruent modulo <span class="math inline">\(\ell\)</span>.</p>
+</dd>
+<dt><a href="#pr:binomial-bits" data-reference-type="ref" data-reference="pr:binomial-bits">8.1.2</a></dt>
+<dd>
+<p>Compute <span class="math inline">\((1+X)^y\)</span> in <span class="math inline">\(\mathbb{F}_2[X]\)</span> by repeated squaring. Which factor can supply <span class="math inline">\(X^{2^j}\)</span>? For integer values at negative integers, use <span class="math inline">\(\binom{-y}{k}=(-1)^k\binom{y+k-1}{k}\)</span>.</p>
+</dd>
+<dt><a href="#pr:interpolate" data-reference-type="ref" data-reference="pr:interpolate">8.1.3</a></dt>
+<dd>
+<p>(a) <span class="math inline">\(B(r)=(-y^2+4y-3)/8\)</span>; compute the columns of <span class="math inline">\(PM\)</span>. (b) Compare ranks.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secsites">§<a href="#sec:sites" data-reference-type="ref" data-reference="sec:sites">8.2</a></h2>
+<dl>
+<dt><a href="#pr:maps" data-reference-type="ref" data-reference="pr:maps">8.2.1</a></dt>
+<dd>
+<p>(a) Compose the local maps at each site. For a product take the tensor product of the two maps at each site, and for a grouping take at <span class="math inline">\(u\)</span> the tensor product of the maps at the sites of the fiber. (b) Choose an entry <span class="math inline">\(B(t)\ne0\)</span>. At each site apply the coordinate functional at <span class="math inline">\(t_s\)</span> to the second index, and divide by <span class="math inline">\(B(t)\)</span> at one site.</p>
+</dd>
+<dt><a href="#pr:two-sites" data-reference-type="ref" data-reference="pr:two-sites">8.2.2</a></dt>
+<dd>
+<p>(a) A restriction multiplies the matrix by a matrix on each side, and the matrix of <span class="math inline">\(UV\)</span> is a Kronecker product. (b) A factorization of the matrix of <span class="math inline">\(U\)</span> with inner dimension <span class="math inline">\(r\)</span> gives the two local maps.</p>
+</dd>
+<dt><a href="#pr:append" data-reference-type="ref" data-reference="pr:append">8.2.3</a></dt>
+<dd>
+<p>(a) Use Problem <a href="#pr:two-sites" data-reference-type="ref" data-reference="pr:two-sites">8.2.2</a>(b), and the row of ones at <span class="math inline">\(s_2\)</span>. (b) Compare ranks.</p>
+</dd>
+<dt><a href="#pr:bit" data-reference-type="ref" data-reference="pr:bit">8.2.4</a></dt>
+<dd>
+<p>Number the entries of <span class="math inline">\(A\)</span> by distinct words in <span class="math inline">\(\{0,1\}^h\)</span>. At each site of <span class="math inline">\(S_0\)</span> send the basis vector of a word to that of the index, at this site, of the entry it numbers, or to <span class="math inline">\(0\)</span> if it numbers none. Multiply by the entry at one site.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secforms">§<a href="#sec:forms" data-reference-type="ref" data-reference="sec:forms">8.3</a></h2>
+<dl>
+<dt><a href="#pr:lists" data-reference-type="ref" data-reference="pr:lists">8.3.1</a></dt>
+<dd>
+<p>Every member of <span class="math inline">\(\{A,B\}^n\)</span> has rank one.</p>
+</dd>
+<dt><a href="#pr:rank-power" data-reference-type="ref" data-reference="pr:rank-power">8.3.2</a></dt>
+<dd>
+<p>Use subadditivity of rank and Problem <a href="#pr:two-sites" data-reference-type="ref" data-reference="pr:two-sites">8.2.2</a>(a).</p>
+</dd>
+<dt><a href="#pr:dual" data-reference-type="ref" data-reference="pr:dual">8.3.3</a></dt>
+<dd>
+<p>(a) If <span class="math inline">\(z\)</span> is not in the span, extend a basis of the span by <span class="math inline">\(z\)</span> to a basis of <span class="math inline">\(W\)</span>, and take the coordinate at <span class="math inline">\(z\)</span>. (b) Multiply a form by a common denominator of its coefficients.</p>
+</dd>
+<dt><a href="#pr:bounded" data-reference-type="ref" data-reference="pr:bounded">8.3.4</a></dt>
+<dd>
+<p>A form vanishing at <span class="math inline">\((1,N)\)</span> has <span class="math inline">\(\alpha=-N\beta\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="sectest">§<a href="#sec:test" data-reference-type="ref" data-reference="sec:test">8.4</a></h2>
+<dl>
+<dt><a href="#pr:trivial" data-reference-type="ref" data-reference="pr:trivial">8.4.1</a></dt>
+<dd>
+<p>Take the length <span class="math inline">\(N=1\)</span> and the list whose only member is <span class="math inline">\(x\)</span>.</p>
+</dd>
+<dt><a href="#pr:profiles" data-reference-type="ref" data-reference="pr:profiles">8.4.2</a></dt>
+<dd>
+<p>(a) Group the pairs <span class="math inline">\((i,j)\)</span> by the number of positions <span class="math inline">\(\nu\)</span> at which <span class="math inline">\((i_{\nu},j_{\nu})\)</span> equals each <span class="math inline">\(q\in I\times J\)</span>. (b) Take the tensor product of the expansions (a) over the sites. The resulting binary images of <span class="math inline">\(v^n\)</span> span <span class="math inline">\(x^n\)</span>. If the local maps have <span class="math inline">\(a\)</span> entries in all, choose <span class="math inline">\(n\)</span> with <span class="math inline">\((n+1)^{ae}\le2^n\)</span>.</p>
+</dd>
+<dt><a href="#pr:sum-two" data-reference-type="ref" data-reference="pr:sum-two">8.4.3</a></dt>
+<dd>
+<p>(a) At each site read the two bits, keep the pair of indices on <span class="math inline">\((1,0)\)</span>, exchange it on <span class="math inline">\((0,1)\)</span>, and send the other two values of the bits to <span class="math inline">\(0\)</span>. (b) Expand the product of <span class="math inline">\(n\)</span> factors <span class="math inline">\(A+B\)</span> by positions. Read <span class="math inline">\(n\)</span> bits at each site and put the factors <span class="math inline">\(A\)</span> at the positions of the bits equal to <span class="math inline">\(1\)</span>, in increasing order.</p>
+</dd>
+<dt><a href="#pr:sum" data-reference-type="ref" data-reference="pr:sum">8.4.4</a></dt>
+<dd>
+<p><span class="math inline">\((N+1)^e\le2^{(q+1)e}\le2^N\)</span>, and the <span class="math inline">\(C_j\)</span> sum to <span class="math inline">\((A+B)^N\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secprices">§<a href="#sec:prices" data-reference-type="ref" data-reference="sec:prices">8.5</a></h2>
+<dl>
+<dt><a href="#pr:unit" data-reference-type="ref" data-reference="pr:unit">8.5.1</a></dt>
+<dd>
+<p>The product test gives <span class="math inline">\(p(1)=2p(1)\)</span>.</p>
+</dd>
+<dt><a href="#pr:rules" data-reference-type="ref" data-reference="pr:rules">8.5.2</a></dt>
+<dd>
+<p>Show <span class="math inline">\(p(\Delta_{S_0}^j)=j\,p(\Delta_{S_0})\)</span> by induction on <span class="math inline">\(j\)</span>.</p>
+</dd>
+<dt><a href="#pr:finite-field" data-reference-type="ref" data-reference="pr:finite-field">8.5.3</a></dt>
+<dd>
+<p>Over a finite field a passing test spans <span class="math inline">\(x^N\)</span>. Bound the rank of each of its members by a product of <span class="math inline">\(N\)</span> ranks of members of <span class="math inline">\(V\)</span>, and let <span class="math inline">\(e\)</span> grow.</p>
+</dd>
+<dt><a href="#pr:spectral" data-reference-type="ref" data-reference="pr:spectral">8.5.4</a></dt>
+<dd>
+<p>A nonzero tensor has the unit as a restriction, so <span class="math inline">\(\chi\ge1\)</span> on <span class="math inline">\(\mathcal{T}\)</span>. For a comparison test argue as in Problem <a href="#pr:finite-field" data-reference-type="ref" data-reference="pr:finite-field">8.5.3</a>, with <span class="math inline">\(\chi\)</span> in place of the rank.</p>
+</dd>
+<dt><a href="#pr:cost" data-reference-type="ref" data-reference="pr:cost">8.5.5</a></dt>
+<dd>
+<p>Use the matrices of Example <a href="#eg:odd" data-reference-type="ref" data-reference="eg:odd">8.1.1</a>, the rank of <span class="math inline">\(W\bmod2\)</span> from Problem <a href="#pr:interpolate" data-reference-type="ref" data-reference="pr:interpolate">8.1.3</a>, and Problem <a href="#pr:two-sites" data-reference-type="ref" data-reference="pr:two-sites">8.2.2</a>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">8.6</a></h2>
+<dl>
+<dt><a href="#pr:back-sum" data-reference-type="ref" data-reference="pr:back-sum">8.6.1</a></dt>
+<dd>
+<p>Group the terms of a power by the number of factors <span class="math inline">\(A\)</span>. Select the positions with the bits. Count <span class="math inline">\(N+1\)</span> against <span class="math inline">\(2^{N/e}\)</span>.</p>
+</dd>
+<dt><a href="#pr:back-forms" data-reference-type="ref" data-reference="pr:back-forms">8.6.2</a></dt>
+<dd>
+<p>Which step uses that every linear form is allowed over a finite field?</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-Z">
+<p><span class="bib-label">[Z]</span> S. Zhuang, <em>A constructive bound for weighted prime sums in the tensor proof of the Riemann hypothesis</em>, version 2, 2026, <a href="https://github.com/suquark/understanding-rh/tree/72c2dc6" class="uri">https://github.com/suquark/understanding-rh/tree/72c2dc6</a>, commit <code>72c2dc6</code>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

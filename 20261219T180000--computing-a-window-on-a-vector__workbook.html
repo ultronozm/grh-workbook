@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-IlYFXHFD2SZZXXAsi06VCiE/3/vjhtAVRZRZVbytxxw=' 'sha256-aSdwThxlbE+o1D3yBh+7Pr76CbdZ58cSR2VcW150M8k=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>ERH 55. Computing a window on a vector</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"OK":"\\mathcal{O}_K","Z":"\\mathbb{Z}","R":"\\mathbb{R}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261219T180000--computing-a-window-on-a-vector__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="ERH 55">
+<meta name="tex-site:chapter" content="ERH 55">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en","pageTerm":"erh-workbook/{stem}"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca","termPrefix":"erh-workbook"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261219T180000--computing-a-window-on-a-vector__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-23 23:38:41
+      <a href="20261219T180000--computing-a-window-on-a-vector__workbook.tex" class="my-link">tex</a>
+      <a href="20261219T180000--computing-a-window-on-a-vector__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20261219T180000--computing-a-window-on-a-vector__workbook.tex" class="my-link">history</a>
+
+      <a href="erh.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">ERH 55. Computing a window on a vector <a class="stable-tag" href="tag/E3KF.html" title="Stable tag: cite as Tag E3KF">Tag E3KF</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:window" id="toc-sec:window">§55.1. The cost of a window</a></li>
+<li><a href="#sec:counts" id="toc-sec:counts">§55.2. Counting slots by color</a></li>
+<li><a href="#sec:cut" id="toc-sec:cut">§55.3. One cutoff</a></li>
+<li><a href="#sec:inverse" id="toc-sec:inverse">§55.4. Inversion and the two endpoints</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§55.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#seccounts" id="toc-seccounts">§55.2</a></li>
+<li><a href="#seccut" id="toc-seccut">§55.3</a></li>
+<li><a href="#secinverse" id="toc-secinverse">§55.4</a></li>
+<li><a href="#secback" id="toc-secback">§55.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>We recall windows and ordered factorization from Definition <a href="20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook.html#def:window" data-reference-type="ref" data-reference="d3-def:window">54.2.1</a> and Lemma <a href="20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook.html#lem:factor" data-reference-type="ref" data-reference="d3-lem:factor">54.1.1</a>. Endomorphism coefficients need not commute. Their products act from right to left. All implied constants are absolute.</p>
+<h1 id="sec:window">§55.1. The cost of a window <a class="stable-tag" href="tag/E3KG.html" title="Stable tag: cite as Tag E3KG">Tag E3KG</a></h1>
+<p>The integral execution of Definition <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#def:run" data-reference-type="ref" data-reference="d2-def:run">53.2.2</a> applies a circuit for a product of window coefficients to a vector <span class="math inline">\((x_C)_C\)</span> of <span class="math inline">\(\mathcal{O}_K\)</span>-valued signals, one per cell. There a letter multiplies <span class="math inline">\(\sum_C x_C\)</span> by an <span class="math inline">\(\mathcal{O}_K\)</span>-valued signal <span class="math inline">\(f\)</span> on the same label set and splits the product into new pieces <span class="math inline">\(y_C\)</span> with <span class="math inline">\(\sum_C y_C=f\sum_C x_C\)</span> pointwise. The other steps are integer linear combinations taken cell by cell <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §20.4]</span>. For arbitrary commuting letters this chapter bounds the number of letter applications and combinations and the length and weight of each path (Lemma <a href="#lem:circuit" data-reference-type="ref" data-reference="lem:circuit">55.1.1</a>).</p>
+<p>We use cells <span class="math inline">\(C\in\mathcal{C}\)</span> with times <span class="math inline">\(t(C)\)</span> and groups <span class="math inline">\(B_C\)</span>, their direct sum <span class="math inline">\(V\)</span>, letters, slots, slopes, the polarized product <span class="math inline">\(\mathcal{E}\)</span>, the factors <span class="math inline">\(F_I\)</span> and the window coefficients <span class="math inline">\(W_I(M_1,\ldots,M_{h_*})\)</span> of Chapter <a href="20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook.html#chap" data-reference-type="ref" data-reference="d3-chap">ERH 54</a> (Definitions <a href="20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook.html#def:cells" data-reference-type="ref" data-reference="d3-def:cells">54.1.1</a>, <a href="20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook.html#def:slope" data-reference-type="ref" data-reference="d3-def:slope">54.1.2</a> and <a href="20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook.html#def:window" data-reference-type="ref" data-reference="d3-def:window">54.2.1</a>, Lemma <a href="20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook.html#lem:factor" data-reference-type="ref" data-reference="d3-lem:factor">54.1.1</a>) <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §19.2]</span>. Write <span class="math inline">\(J_0:=\lvert\mathcal{C}\rvert\ge1\)</span>. There are <span class="math inline">\(h_*\ge1\)</span> slots with pairwise commuting letters <span class="math inline">\(M_i\)</span>, and <span class="math inline">\(I=[a,b)\)</span> with <span class="math inline">\(a&lt;b\)</span>.</p>
+<div id="eg:shift" class="example" data-tex-kind="example" data-tex-number="55.1.1">
+<p><strong>Example 55.1.1</strong>. Take <span class="math inline">\(V:=\mathbb{Z}^3\)</span> with times <span class="math inline">\(0,2,3\)</span> in order. In terms of the matrix units <span class="math inline">\(E_{ij}\)</span> (row <span class="math inline">\(i\)</span>, column <span class="math inline">\(j\)</span>) take one slot with <span class="math inline">\(M&#39;:=E_{21}+E_{32}\)</span>. The displacements <span class="math inline">\(2,1\)</span> give <span class="math inline">\(F_{[1,2)}=1+z_1 E_{32}\)</span> and <span class="math inline">\(W_{[1,2)}(M&#39;)=-E_{32}\)</span>.</p>
+</div>
+<p>How many operations suffice to apply a window coefficient to a vector? To group repeated letters we assign colors to the slots.</p>
+<p>We use the vector circuits of Definition <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#def:circuit" data-reference-type="ref" data-reference="d2-def:circuit">53.2.1</a>, with letter applications and cellwise integer combinations. Let there be <span class="math inline">\(B_0\ge1\)</span> colors. Write <span class="math inline">\(c(i)\)</span> for the color of slot <span class="math inline">\(i\)</span> and <span class="math inline">\(L_c\)</span> for the letter of color <span class="math inline">\(c\)</span>, so that <span class="math inline">\(M_i=L_{c(i)}\)</span>. Write <span class="math inline">\(\eta^*=(\eta_c^*)_{c=1}^{B_0}\)</span>, where <span class="math inline">\(\eta_c^*\ge0\)</span> is the number of slots of color <span class="math inline">\(c\)</span>.</p>
+<div id="eg:table" class="example" data-tex-kind="example" data-tex-number="55.1.2">
+<p><strong>Example 55.1.2</strong>. In Example <a href="#eg:shift" data-reference-type="ref" data-reference="eg:shift">55.1.1</a>, apply <span class="math inline">\(M&#39;\)</span> to <span class="math inline">\(x:=(2,3,5)\)</span> to get <span class="math inline">\((0,2,3)\)</span>, then use the table <span class="math inline">\((0,0,-1)\)</span> to get <span class="math inline">\((0,0,-3)\)</span>. With one color, the counts at the three nodes are <span class="math inline">\(0,1,1\)</span>. The circuit computes <span class="math inline">\(W_{[1,2)}(M&#39;)x\)</span> by a path of length two and weight zero.</p>
+</div>
+<p>Multihomogeneity allows us to rescale one letter. For two copies of <span class="math inline">\(M&#39;\)</span> we can take <span class="math inline">\(L_1=L_2=M&#39;\)</span> and give the slots different colors. If we divide the letter of color <span class="math inline">\(c\)</span> by <span class="math inline">\(2\)</span> over <span class="math inline">\(\mathbb{Q}\)</span>, every summand at a combination node with count <span class="math inline">\(r\)</span> of that color is divided by <span class="math inline">\(2^r\)</span>. Thus the output with counts <span class="math inline">\(\eta^*\)</span> is divided by <span class="math inline">\(2^{\eta_c^*}\)</span>. Chapter <a href="20261219T190000--comparing-two-ways-to-split-a-product__workbook.html#chap" data-reference-type="ref" data-reference="d5-chap">ERH 56</a> uses this with <span class="math inline">\([\gamma]_v\)</span> in place of <span class="math inline">\(2\)</span> for each scaled letter of Section <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#sec:integer" data-reference-type="ref" data-reference="d2-sec:integer">53.2</a> (Problem <a href="20261219T190000--comparing-two-ways-to-split-a-product__workbook.html#pr:normalize" data-reference-type="ref" data-reference="d5-pr:normalize">56.4.1</a>).</p>
+<p>The following lemma <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 19.4]</span> bounds circuit size by a polynomial in the numbers of cells and slots when the number of colors is bounded. Problem <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#pr:compose" data-reference-type="ref" data-reference="d2-pr:compose">53.2.1</a> needs the dependence on the number of colors too. To bound the log sizes of the signals in Definition <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#def:run" data-reference-type="ref" data-reference="d2-def:run">53.2.2</a>, we bound path lengths and weights and use the circuit size to bound the number of inputs to each sum.</p>
+<div id="lem:circuit" class="lemma" data-tex-kind="lemma" data-tex-number="55.1.1"><a class="stable-tag" href="tag/E3KH.html" title="Stable tag: cite as Tag E3KH">Tag E3KH</a>
+<p><strong>Lemma 55.1.1</strong> (Window circuits). <em>For the commuting letters and interval <span class="math inline">\(I=[a,b)\)</span> above, with slots colored as in Definition <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#def:circuit" data-reference-type="ref" data-reference="d2-def:circuit">53.2.1</a>, there is a multihomogeneous circuit computing <span class="math inline">\(x\mapsto W_I(M_1,\ldots,M_{h_*})x\)</span> with output counts <span class="math inline">\(\eta^*\)</span>. Its size is polynomial in <span class="math inline">\(J_0(h_*+1)^{B_0}\)</span>. Every path has length <span class="math inline">\(O(h_*)\)</span> and weight <span class="math inline">\(O(h_*\log(2h_*))\)</span>. The graph, colors of the operations and integer tables depend only on the cell times, <span class="math inline">\(I\)</span> and <span class="math inline">\(\eta^*\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:jumps">Problem 55.3.5</a>, <a href="#pr:inverse-cost">Problem 55.4.2</a>, <a href="#pr:circuit">Problem 55.4.4</a>, <a href="#pr:concatenate">Problem 55.4.5</a>; Chapter ERH 53: <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#lem:circuit">Lemma 53.2.1</a></div><!-- used-in:end -->
+</div>
+<p>The rest of the chapter keeps the data of Lemma <a href="#lem:circuit" data-reference-type="ref" data-reference="lem:circuit">55.1.1</a>, including <span class="math inline">\(\mathcal{E}\)</span> and <span class="math inline">\(I=[a,b)\)</span>, and <span class="math inline">\(x\in V\)</span> is arbitrary.</p>
+<h1 id="sec:counts">§55.2. Counting slots by color <a class="stable-tag" href="tag/E3KJ.html" title="Stable tag: cite as Tag E3KJ">Tag E3KJ</a></h1>
+<p>Since the letters commute, the coefficient of <span class="math inline">\(\mathcal{E}\)</span> at a set of slots depends only on the number of slots of each color in the set. To reuse coefficients in the circuit we group the sets of slots by these numbers. How many vectors of such numbers are there, and with what multiplicities do they occur in a product?</p>
+<p>The <em>count vector</em> of a set <span class="math inline">\(B\)</span> of slots is the vector <span class="math inline">\(\eta\)</span> with <span class="math inline">\(\eta_c:=\lvert\{i\in B:c(i)=c\}\rvert\)</span> for <span class="math inline">\(1\le c\le B_0\)</span>. Its <em>degree</em> is <span class="math inline">\(\lvert\eta\rvert:=\sum_c\eta_c\)</span>. The letters <span class="math inline">\(\eta,\rho,\sigma\)</span> denote vectors in <span class="math inline">\(\mathbb{Z}_{\ge0}^{B_0}\)</span> bounded componentwise by <span class="math inline">\(\eta^*\)</span>; they index coefficients. Write <span class="math inline">\(0\)</span> for the zero count vector and <span class="math inline">\(D&#39;\)</span> for the number of these vectors.</p>
+<div id="pr:counts" class="problem" data-tex-kind="problem" data-tex-number="55.2.1" data-progress-ids="[&quot;E3KK&quot;,&quot;20261219T180000--computing-a-window-on-a-vector__workbook.tex#pr:counts&quot;]"><a class="stable-tag" href="tag/E3KK.html" title="Stable tag: cite as Tag E3KK">Tag E3KK</a>
+<p><strong>Problem 55.2.1</strong>. Show that <span class="math display">\[h_*+1\le D&#39;=\prod_{c=1}^{B_0}(1+\eta_c^*)\le(h_*+1)^{B_0}.\]</span></p>
+</div>
+<p>A series is <em>invariant</em> if permuting the variables within each color leaves it unchanged. Such permutations act transitively on the sets of slots with a given count vector <span class="math inline">\(\eta\)</span>. For an invariant series <span class="math inline">\(P\)</span>, write <span class="math inline">\(P_{\eta}:=[z_B]P\)</span> for any one such set <span class="math inline">\(B\)</span>.</p>
+<p>The letters commute, so <span class="math inline">\(\mathcal{E}\)</span> is invariant. By uniqueness in Lemma <a href="20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook.html#lem:factor" data-reference-type="ref" data-reference="d3-lem:factor">54.1.1</a>, the factors and their inverses are invariant too. By Problem <a href="20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook.html#pr:paths" data-reference-type="ref" data-reference="d3-pr:paths">54.2.1</a>(i), their coefficients at <span class="math inline">\(B\)</span> are unchanged if we omit all slots outside <span class="math inline">\(B\)</span> before factoring.</p>
+<div id="eg:counts" class="example" data-tex-kind="example" data-tex-number="55.2.1">
+<p><strong>Example 55.2.1</strong>. With two slots of one color, both carrying the letter <span class="math inline">\(M&#39;\)</span> of Example <a href="#eg:shift" data-reference-type="ref" data-reference="eg:shift">55.1.1</a>, we have <span class="math inline">\(D&#39;=3\)</span> and <span class="math inline">\(\mathcal{E}_{(1)}=M&#39;\)</span>, even though there are two singleton sets.</p>
+</div>
+<p>For <span class="math inline">\(\rho\le\eta\)</span> write <span class="math inline">\(\binom{\eta}{\rho}:=\prod_c\binom{\eta_c}{\rho_c}\)</span>.</p>
+<div id="pr:product" class="problem" data-tex-kind="problem" data-tex-number="55.2.2" data-progress-ids="[&quot;E3KL&quot;,&quot;20261219T180000--computing-a-window-on-a-vector__workbook.tex#pr:product&quot;]"><a class="stable-tag" href="tag/E3KL.html" title="Stable tag: cite as Tag E3KL">Tag E3KL</a>
+<p><strong>Problem 55.2.2</strong>. For invariant series <span class="math inline">\(P,Q\)</span>, prove <span id="eq:product" class="math display">\[\begin{equation}
+\label{eq:product}\tag{55.2.1}
+    (PQ)_{\eta}=\sum_{\rho+\sigma=\eta}
+    \binom{\eta}{\rho}P_{\rho} Q_{\sigma}.
+\end{equation}\]</span> Take three slots with counts <span class="math inline">\(\eta=(2,1)\)</span>. Check that <span class="math inline">\(P_{(1,1)}Q_{(1,0)}\)</span> occurs with multiplicity <span class="math inline">\(2\)</span>.</p>
+</div>
+<h1 id="sec:cut">§55.3. One cutoff <a class="stable-tag" href="tag/E3KM.html" title="Stable tag: cite as Tag E3KM">Tag E3KM</a></h1>
+<p>Problem <a href="#pr:endpoints" data-reference-type="ref" data-reference="pr:endpoints">55.4.3</a> expresses the window series for <span class="math inline">\([a,b)\)</span> through the factors for <span class="math inline">\([a,\infty)\)</span> and <span class="math inline">\([b,\infty)\)</span>. For <span class="math inline">\(u\in\mathbb{R}\)</span>, how can we apply a coefficient of <span class="math inline">\(F_{[u,\infty)}\)</span> to a vector?</p>
+<p>We extend the terminology of Section <a href="20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook.html#sec:bit" data-reference-type="ref" data-reference="d3-sec:bit">54.3</a> to any cutoff <span class="math inline">\(u\in\mathbb{R}\)</span>. A slope is <em>fast</em> if it is at least <span class="math inline">\(u\)</span> and <em>slow</em> otherwise. The <em>fast factor</em> and the <em>slow factor</em> are <span class="math inline">\(F(u):=F_{[u,\infty)}\)</span> and <span class="math inline">\(S(u):=F_{(-\infty,u)}\)</span>, respectively. By Lemma <a href="20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook.html#lem:factor" data-reference-type="ref" data-reference="d3-lem:factor">54.1.1</a>, <span class="math inline">\(\mathcal{E}=F(u)S(u)\)</span>. Write <span class="math inline">\(F:=F(u)\)</span> in this section.</p>
+<div id="pr:slow" class="problem" data-tex-kind="problem" data-tex-number="55.3.1" data-progress-ids="[&quot;E3KN&quot;,&quot;20261219T180000--computing-a-window-on-a-vector__workbook.tex#pr:slow&quot;]"><a class="stable-tag" href="tag/E3KN.html" title="Stable tag: cite as Tag E3KN">Tag E3KN</a>
+<p><strong>Problem 55.3.1</strong>. Show that all nonzero blocks of positive degree in <span class="math inline">\(\mathcal{E}^{-1}F=S(u)^{-1}\)</span> have slow slopes and that <span class="math inline">\((\mathcal{E}^{-1})_{\rho}=(-1)^{\lvert\rho\rvert}\mathcal{E}_{\rho}\)</span>.</p>
+</div>
+<p>For <span class="math inline">\(h\ge1\)</span> write <span class="math inline">\(\pi_{u,h}\)</span> for the projection on <span class="math inline">\(\operatorname{End}(V)\)</span> retaining just the blocks of displacement at least <span class="math inline">\(hu\)</span>, setting the others to zero.</p>
+<div id="pr:fast" class="problem" data-tex-kind="problem" data-tex-number="55.3.2" data-progress-ids="[&quot;E3KP&quot;,&quot;20261219T180000--computing-a-window-on-a-vector__workbook.tex#pr:fast&quot;]"><a class="stable-tag" href="tag/E3KP.html" title="Stable tag: cite as Tag E3KP">Tag E3KP</a>
+<p><strong>Problem 55.3.2</strong>. Starting with <span class="math inline">\(F_0=1\)</span>, prove for <span class="math inline">\(\lvert\eta\rvert&gt;0\)</span> that <span id="eq:fast" class="math display">\[\begin{equation}
+\label{eq:fast}\tag{55.3.1}
+    F_{\eta}=-\pi_{u,\lvert\eta\rvert}\left(
+      \sum_{\substack{\rho+\sigma=\eta\\\lvert\rho\rvert&gt;0}}
+      (-1)^{\lvert\rho\rvert}\binom{\eta}{\rho}
+      \mathcal{E}_{\rho} F_{\sigma}\right).
+\end{equation}\]</span></p>
+</div>
+<p>The projection <span class="math inline">\(\pi_{u,h}\)</span> depends on both cells of a block, its source and its destination. A table at a combination node acts on a vector of outputs and depends only on the destination cell.</p>
+<div id="eg:collision" class="example" data-tex-kind="example" data-tex-number="55.3.1">
+<p><strong>Example 55.3.1</strong>. For the times of Example <a href="#eg:shift" data-reference-type="ref" data-reference="eg:shift">55.1.1</a>, take <span class="math inline">\(U:=E_{31}+E_{32}\)</span>. Then <span class="math inline">\(\pi_{2,1}(U)=E_{31}\)</span>. Both of the first two standard basis vectors have the same image under <span class="math inline">\(U\)</span>, but their images under <span class="math inline">\(E_{31}\)</span> differ.</p>
+</div>
+<p>For <span class="math inline">\(C\in\mathcal{C}\)</span> write <span class="math inline">\(x^{(C)}\)</span> for the vector obtained from <span class="math inline">\(x\)</span> by setting all components outside <span class="math inline">\(C\)</span> to zero.</p>
+<div id="pr:project" class="problem" data-tex-kind="problem" data-tex-number="55.3.3" data-progress-ids="[&quot;E3KQ&quot;,&quot;20261219T180000--computing-a-window-on-a-vector__workbook.tex#pr:project&quot;]"><a class="stable-tag" href="tag/E3KQ.html" title="Stable tag: cite as Tag E3KQ">Tag E3KQ</a>
+<p><strong>Problem 55.3.3</strong>. Let <span class="math inline">\(U\in\operatorname{End}(V)\)</span> and let <span class="math inline">\(h\ge1\)</span> be an integer. Prove that for each cell <span class="math inline">\(C&#39;\)</span> <span class="math display">\[((\pi_{u,h}U)x)_{C&#39;}=
+    \sum_{C:\,t(C&#39;)\ge t(C)+hu}(Ux^{(C)})_{C&#39;},\]</span> so that copies of a circuit for <span class="math inline">\(U\)</span> give one for <span class="math inline">\(\pi_{u,h}U\)</span> with only tables of zeros and ones on the additional edges.</p>
+</div>
+<p>For each starting cell <span class="math inline">\(C\)</span> we compute <span class="math inline">\(F_{\eta}x^{(C)}\)</span> once for each <span class="math inline">\(\eta\le\eta^*\)</span>, in increasing degree. In <a href="#eq:fast" data-reference-type="eqref" data-reference="eq:fast">(55.3.1)</a> we reuse the vectors of smaller degree. Summing over <span class="math inline">\(C\)</span> then gives <span class="math inline">\(F_{\eta^*}x\)</span> (Problem <a href="#pr:project" data-reference-type="ref" data-reference="pr:project">55.3.3</a>).</p>
+<div id="pr:reuse" class="problem" data-tex-kind="problem" data-tex-number="55.3.4" data-progress-ids="[&quot;E3KR&quot;,&quot;20261219T180000--computing-a-window-on-a-vector__workbook.tex#pr:reuse&quot;]"><a class="stable-tag" href="tag/E3KR.html" title="Stable tag: cite as Tag E3KR">Tag E3KR</a>
+<p><strong>Problem 55.3.4</strong>. Prove that this computation of <span class="math inline">\(F_{\eta^*}x\)</span> has size polynomial in <span class="math inline">\(J_0D&#39;\)</span>, even counting all table entries, with at most <span class="math inline">\((D&#39;)^2\)</span> pairs <span class="math inline">\((\rho,\sigma)\)</span> per starting cell and at most <span class="math inline">\(h_*\)</span> letter applications per pair.</p>
+</div>
+<div id="pr:jumps" class="problem" data-tex-kind="problem" data-tex-number="55.3.5" data-progress-ids="[&quot;E3KS&quot;,&quot;20261219T180000--computing-a-window-on-a-vector__workbook.tex#pr:jumps&quot;]"><a class="stable-tag" href="tag/E3KS.html" title="Stable tag: cite as Tag E3KS">Tag E3KS</a>
+<p><strong>Problem 55.3.5</strong>. Show that the computation can be arranged so that the step from <span class="math inline">\(F_{\sigma} x^{(C)}\)</span> to <span class="math inline">\(F_{\eta} x^{(C)}\)</span> through the term with <span class="math inline">\(j:=\lvert\rho\rvert&gt;0\)</span> adds <span class="math inline">\(j+O(1)\)</span> edges and weight at most <span class="math inline">\(j\log(2h_*)\)</span> to a path. Deduce the path bounds of Lemma <a href="#lem:circuit" data-reference-type="ref" data-reference="lem:circuit">55.1.1</a> for <span class="math inline">\(F_{\eta^*}x\)</span>, including the initial and final operations on cells.</p>
+</div>
+<h1 id="sec:inverse">§55.4. Inversion and the two endpoints <a class="stable-tag" href="tag/E3KT.html" title="Stable tag: cite as Tag E3KT">Tag E3KT</a></h1>
+<p>To recover the window series for <span class="math inline">\([a,b)\)</span> we need the inverse of the fast factor at <span class="math inline">\(a\)</span>. Can we apply its coefficients within the same bounds? For <span class="math inline">\(u\in\mathbb{R}\)</span> write <span class="math inline">\(W_{\ge u}:=F(u)^{-1}\)</span>.</p>
+<div id="pr:inverse" class="problem" data-tex-kind="problem" data-tex-number="55.4.1" data-progress-ids="[&quot;E3KU&quot;,&quot;20261219T180000--computing-a-window-on-a-vector__workbook.tex#pr:inverse&quot;]"><a class="stable-tag" href="tag/E3KU.html" title="Stable tag: cite as Tag E3KU">Tag E3KU</a>
+<p><strong>Problem 55.4.1</strong>. Prove the recursion <span class="math inline">\((W_{\ge u})_0=1\)</span> and, for <span class="math inline">\(\lvert\eta\rvert&gt;0\)</span>, <span id="eq:inverse" class="math display">\[\begin{equation}
+\label{eq:inverse}\tag{55.4.1}
+    (W_{\ge u})_{\eta}=-\sum_{\substack{\rho+\sigma=\eta\\\lvert\rho\rvert&gt;0}}
+    \binom{\eta}{\rho} F(u)_{\rho} (W_{\ge u})_{\sigma} .
+\end{equation}\]</span></p>
+</div>
+<p>For <span class="math inline">\(j:=\lvert\rho\rvert&gt;0\)</span>, the coefficient <span class="math inline">\(F(u)_{\rho}\)</span> is unchanged if we keep only a set of slots with counts <span class="math inline">\(\rho\)</span> (Problem <a href="20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook.html#pr:paths" data-reference-type="ref" data-reference="d3-pr:paths">54.2.1</a>(i)). There are at most <span class="math inline">\(D&#39;\)</span> count vectors bounded by <span class="math inline">\(\rho\)</span>. Thus Problems <a href="#pr:reuse" data-reference-type="ref" data-reference="pr:reuse">55.3.4</a> and <a href="#pr:jumps" data-reference-type="ref" data-reference="pr:jumps">55.3.5</a> give a circuit for <span class="math inline">\(x\mapsto F(u)_{\rho}x\)</span> of size polynomial in <span class="math inline">\(J_0D&#39;\)</span>, with path length <span class="math inline">\(O(j)\)</span> and weight <span class="math inline">\(O(j\log(2j))\)</span>.</p>
+<div id="pr:inverse-cost" class="problem" data-tex-kind="problem" data-tex-number="55.4.2" data-progress-ids="[&quot;E3KV&quot;,&quot;20261219T180000--computing-a-window-on-a-vector__workbook.tex#pr:inverse-cost&quot;]"><a class="stable-tag" href="tag/E3KV.html" title="Stable tag: cite as Tag E3KV">Tag E3KV</a>
+<p><strong>Problem 55.4.2</strong>. Show that a circuit for <span class="math inline">\((W_{\ge u})_{\eta^*}x\)</span> can compute all the vectors <span class="math inline">\((W_{\ge u})_{\eta}x\)</span> with at most <span class="math inline">\((D&#39;)^2\)</span> applications of fast factor coefficients in all, the degrees of those on any path summing to at most <span class="math inline">\(h_*\)</span>. Deduce a size bound polynomial in <span class="math inline">\(J_0D&#39;\)</span> and the path bounds of Lemma <a href="#lem:circuit" data-reference-type="ref" data-reference="lem:circuit">55.1.1</a>, including the combinations in <a href="#eq:inverse" data-reference-type="eqref" data-reference="eq:inverse">(55.4.1)</a>.</p>
+</div>
+<div id="pr:endpoints" class="problem" data-tex-kind="problem" data-tex-number="55.4.3" data-progress-ids="[&quot;E3KW&quot;,&quot;20261219T180000--computing-a-window-on-a-vector__workbook.tex#pr:endpoints&quot;]"><a class="stable-tag" href="tag/E3KW.html" title="Stable tag: cite as Tag E3KW">Tag E3KW</a>
+<p><strong>Problem 55.4.3</strong>. Show that <span class="math inline">\(F(a)=F(b)F_{[a,b)}\)</span>, hence <span class="math display">\[F_{[a,b)}^{-1}=W_{\ge a}F(b).\]</span> For the two slots of Example <a href="#eg:counts" data-reference-type="ref" data-reference="eg:counts">55.2.1</a>, check that the coefficient of <span class="math inline">\(z_1z_2\)</span> in <span class="math inline">\(W_{\ge 1}F(2)\)</span> is <span class="math inline">\(-E_{31}\)</span>, whereas in <span class="math inline">\(F(2)W_{\ge 1}\)</span> it is <span class="math inline">\(E_{31}\)</span>.</p>
+</div>
+<div id="pr:circuit" class="problem" data-tex-kind="problem" data-tex-number="55.4.4" data-progress-ids="[&quot;E3KX&quot;,&quot;20261219T180000--computing-a-window-on-a-vector__workbook.tex#pr:circuit&quot;]"><a class="stable-tag" href="tag/E3KX.html" title="Stable tag: cite as Tag E3KX">Tag E3KX</a>
+<p><strong>Problem 55.4.4</strong>. Prove Lemma <a href="#lem:circuit" data-reference-type="ref" data-reference="lem:circuit">55.1.1</a> with at most <span class="math inline">\(D&#39;\)</span> pairs of coefficient applications in the final sum for <span class="math inline">\((W_{\ge a}F(b))_{\eta^*}x\)</span>.</p>
+</div>
+<p>The products <span class="math inline">\(\Phi_e\)</span> in Definition <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#def:terms" data-reference-type="ref" data-reference="d2-def:terms">53.1.1</a> end in <span class="math inline">\(T_b^{\chi}\)</span>, where <span class="math inline">\(T_b\)</span> is the letter for the bit and <span class="math inline">\(\chi\in\{0,1\}\)</span> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §20.3]</span>. In Section <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#sec:integer" data-reference-type="ref" data-reference="d2-sec:integer">53.2</a> the letter <span class="math inline">\(T_b\)</span> has its own color. To evaluate such a product it suffices that the letters commute. The letter used when <span class="math inline">\(\chi=1\)</span> need not be idempotent or a specified difference of two other letters. The next problem therefore treats a product of window coefficients followed by an optional letter of any color.</p>
+<div id="pr:concatenate" class="problem" data-tex-kind="problem" data-tex-number="55.4.5" data-progress-ids="[&quot;E3KY&quot;,&quot;20261219T180000--computing-a-window-on-a-vector__workbook.tex#pr:concatenate&quot;]"><a class="stable-tag" href="tag/E3KY.html" title="Stable tag: cite as Tag E3KY">Tag E3KY</a>
+<p><strong>Problem 55.4.5</strong>. Keep the cells, times and <span class="math inline">\(B_0\)</span> colors. Take a finite list <span class="math inline">\((a_i,b_i,\eta^{(i)})_{i=1}^s\)</span> with real <span class="math inline">\(a_i&lt;b_i\)</span> and <span class="math inline">\(\eta^{(i)}\in\mathbb{Z}_{\ge0}^{B_0}\)</span>. Write <span class="math inline">\(I_i:=[a_i,b_i)\)</span>. Write <span class="math inline">\(n_i:=\lvert\eta^{(i)}\rvert\)</span> and <span class="math inline">\(U_i\)</span> for the window coefficient on <span class="math inline">\(I_i\)</span> with <span class="math inline">\(n_i\)</span> slots of these color counts, in any order (Lemma <a href="20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook.html#lem:cancel" data-reference-type="ref" data-reference="d3-lem:cancel">54.2.1</a>). For <span class="math inline">\(n_i=0\)</span> the coefficient is the identity (Definition <a href="20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook.html#def:window" data-reference-type="ref" data-reference="d3-def:window">54.2.1</a>) and requires no new edges.</p>
+<p>Choose a color <span class="math inline">\(c_0\)</span> and <span class="math inline">\(\chi\in\{0,1\}\)</span>. Write <span class="math inline">\(n:=\chi+\sum_i n_i\)</span> and assume <span class="math inline">\(n\ge1\)</span>. Write <span class="math inline">\(e_{c_0}\)</span> for the unit vector at <span class="math inline">\(c_0\)</span>. Show that the size and path bounds of Lemma <a href="#lem:circuit" data-reference-type="ref" data-reference="lem:circuit">55.1.1</a> with <span class="math inline">\(n\)</span> in place of <span class="math inline">\(h_*\)</span> hold for a multihomogeneous circuit computing <span class="math display">\[U_1\cdots U_s L_{c_0}^{\chi} x
+    \qquad\text{with output counts}\qquad
+    \sum_i\eta^{(i)}+\chi e_{c_0}.\]</span> The graph, operation colors and tables must depend only on the times, the ordered list of pairs <span class="math inline">\((I_i,\eta^{(i)})\)</span>, <span class="math inline">\(c_0\)</span> and <span class="math inline">\(\chi\)</span>, and work for all groups <span class="math inline">\(B_C\)</span> and commuting letters <span class="math inline">\(L_c\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html">Chapter ERH 53</a>; <a href="20261219T210000--a-correction-with-zero-read-increment__workbook.html">Chapter ERH 58</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, series are indexed by all multisets of colors, with product rule <a href="#eq:product" data-reference-type="eqref" data-reference="eq:product">(55.2.1)</a>. For commuting matrix letters, the coefficient of <span class="math inline">\(\mathcal{E}\)</span> on a multiset is the product of its letters. Starting at <span class="math inline">\((1,1)\)</span>, the Newton iteration <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Window/Definitions.lean#L61"><code>iterate</code></a> splits <span class="math inline">\(R:=X\mathcal{E}Y-1\)</span> at slope <span class="math inline">\(u\)</span> into fast and slow blocks and replaces <span class="math inline">\((X,Y)\)</span> by <span class="math inline">\(((1-R_{\mathrm{fast}})X,Y(1-R_{\mathrm{slow}}))\)</span>. By <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Window/Newton.lean#L141"><code>coeff_iterate</code></a> the two series after <span class="math inline">\(n\ge0\)</span> steps agree on multisets of size <span class="math inline">\(&lt;2^n\)</span> with <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Window/Definitions.lean#L76"><code>fast</code></a> and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Window/Definitions.lean#L80"><code>slow</code></a>. Restricting to counts <span class="math inline">\(\le\eta^*\)</span> in <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Window/Slope.lean#L220"><code>factorization</code></a> identifies these by uniqueness with <span class="math inline">\(F(u)^{-1}\)</span> and <span class="math inline">\(S(u)^{-1}\)</span>.</p>
+<p>For a <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Formula/Rep.lean#L34"><code>Setup</code></a> with parameters <span class="math inline">\(m,B\)</span>, write <span class="math inline">\(k:=4mB\)</span>. If <span class="math inline">\(2k&lt;2^n\)</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Formula/Packed.lean#L172"><code>Packed.factors</code></a> gives a separate formula for each coefficient of either inverse through degree <span class="math inline">\(2k\)</span> within the budget of <span class="math inline">\(7n+1\)</span> rounds in <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Formula/Rep.lean#L124"><code>Rep</code></a>. The polynomial circuit size bound here uses the recursions <a href="#eq:fast" data-reference-type="eqref" data-reference="eq:fast">(55.3.1)</a> and <a href="#eq:inverse" data-reference-type="eqref" data-reference="eq:inverse">(55.4.1)</a>.</p>
+</div>
+<h1 id="sec:back">§55.5. Looking back <a class="stable-tag" href="tag/E3KZ.html" title="Stable tag: cite as Tag E3KZ">Tag E3KZ</a></h1>
+<p>Recall Definition <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#def:circuit" data-reference-type="ref" data-reference="d2-def:circuit">53.2.1</a> and the bound for a window (Lemma <a href="#lem:circuit" data-reference-type="ref" data-reference="lem:circuit">55.1.1</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-window" class="problem" data-tex-kind="problem" data-tex-number="55.5.1" data-progress-ids="[&quot;E3L2&quot;,&quot;20261219T180000--computing-a-window-on-a-vector__workbook.tex#pr:back-window&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E3L2.html" title="Stable tag: cite as Tag E3L2">Tag E3L2</a>
+<p><strong>Problem 55.5.1</strong>. <em>Reconstruct.</em> Use ordered factorization (Lemma <a href="20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook.html#lem:factor" data-reference-type="ref" data-reference="d3-lem:factor">54.1.1</a>) to recover the two recursions for one cutoff and explain how to perform the block projection on vectors. Why does the path length grow only linearly in the number of slots?</p>
+</div>
+<div id="pr:back-normalize" class="problem" data-tex-kind="problem" data-tex-number="55.5.2" data-progress-ids="[&quot;E3L3&quot;,&quot;20261219T180000--computing-a-window-on-a-vector__workbook.tex#pr:back-normalize&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E3L3.html" title="Stable tag: cite as Tag E3L3">Tag E3L3</a>
+<p><strong>Problem 55.5.2</strong>. <em>Why this way?</em> Where does the construction use slot colors, and what would the size bound be with one color per slot?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="seccounts">§<a href="#sec:counts" data-reference-type="ref" data-reference="sec:counts">55.2</a></h2>
+<dl>
+<dt><a href="#pr:counts" data-reference-type="ref" data-reference="pr:counts">55.2.1</a></dt>
+<dd>
+<p>Expand the product.</p>
+</dd>
+<dt><a href="#pr:product" data-reference-type="ref" data-reference="pr:product">55.2.2</a></dt>
+<dd>
+<p>Choose the slots for the left factor color by color.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="seccut">§<a href="#sec:cut" data-reference-type="ref" data-reference="sec:cut">55.3</a></h2>
+<dl>
+<dt><a href="#pr:slow" data-reference-type="ref" data-reference="pr:slow">55.3.1</a></dt>
+<dd>
+<p>Invert the factors <span class="math inline">\(1+z_iM_i\)</span> in reverse order.</p>
+</dd>
+<dt><a href="#pr:fast" data-reference-type="ref" data-reference="pr:fast">55.3.2</a></dt>
+<dd>
+<p>Project the coefficient of <span class="math inline">\(\mathcal{E}^{-1}F\)</span>.</p>
+</dd>
+<dt><a href="#pr:project" data-reference-type="ref" data-reference="pr:project">55.3.3</a></dt>
+<dd>
+<p>Consider one starting cell at a time, then sum over the starting cells.</p>
+</dd>
+<dt><a href="#pr:reuse" data-reference-type="ref" data-reference="pr:reuse">55.3.4</a></dt>
+<dd>
+<p>Index a pair by <span class="math inline">\(\eta,\sigma\)</span>.</p>
+</dd>
+<dt><a href="#pr:jumps" data-reference-type="ref" data-reference="pr:jumps">55.3.5</a></dt>
+<dd>
+<p>Bound the number of ways to select <span class="math inline">\(j\)</span> slots. Telescope the degree differences.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secinverse">§<a href="#sec:inverse" data-reference-type="ref" data-reference="sec:inverse">55.4</a></h2>
+<dl>
+<dt><a href="#pr:inverse" data-reference-type="ref" data-reference="pr:inverse">55.4.1</a></dt>
+<dd>
+<p>Use <span class="math inline">\(F(u)W_{\ge u}=1\)</span>.</p>
+</dd>
+<dt><a href="#pr:inverse-cost" data-reference-type="ref" data-reference="pr:inverse-cost">55.4.2</a></dt>
+<dd>
+<p>Store each <span class="math inline">\((W_{\ge u})_{\sigma}x\)</span> once. Follow one predecessor at each sum and count the degree increases.</p>
+</dd>
+<dt><a href="#pr:endpoints" data-reference-type="ref" data-reference="pr:endpoints">55.4.3</a></dt>
+<dd>
+<p>Subdivide the fast interval (Lemma <a href="20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook.html#lem:factor" data-reference-type="ref" data-reference="d3-lem:factor">54.1.1</a>). For the example, compare the products of the degree-one terms in the two orders.</p>
+</dd>
+<dt><a href="#pr:circuit" data-reference-type="ref" data-reference="pr:circuit">55.4.4</a></dt>
+<dd>
+<p>Use <a href="#eq:product" data-reference-type="eqref" data-reference="eq:product">(55.2.1)</a> to count the pairs. Shift the counts by those of the new input. Include the final binomial coefficient in the path weight. Check which data determine the graph, colors and tables.</p>
+</dd>
+<dt><a href="#pr:concatenate" data-reference-type="ref" data-reference="pr:concatenate">55.4.5</a></dt>
+<dd>
+<p>Work from right to left, omit factors with <span class="math inline">\(n_i=0\)</span> and add the path bounds.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">55.5</a></h2>
+<dl>
+<dt><a href="#pr:back-window" data-reference-type="ref" data-reference="pr:back-window">55.5.1</a></dt>
+<dd>
+<p>Separate the slopes at one cutoff, isolate the unknown coefficient, then follow the degree increases from one starting cell.</p>
+</dd>
+<dt><a href="#pr:back-normalize" data-reference-type="ref" data-reference="pr:back-normalize">55.5.2</a></dt>
+<dd>
+<p>Recall which sets of slots share a coefficient, then count the indices when all colors are distinct.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

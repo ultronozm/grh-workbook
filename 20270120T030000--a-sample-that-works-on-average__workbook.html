@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kI59+HcIwZGwHRiwgfO4O5wb6rtqRGaZWmqxASOucuA=' 'sha256-p+fAlSLDZsan9SOimuQYBxQ3xQSnPSJ9ArZvDSDgv/g='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>ZH 3. One shift vector for all dilations</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/suquark/understanding-rh/blob/72c2dc6/#1\\#L#2}{#3}",3],"R":"\\mathbb{R}","Gm":"\\mathcal{G}","Bc":"\\mathcal{B}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20270120T030000--a-sample-that-works-on-average__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="ZH 3">
+<meta name="tex-site:chapter" content="ZH 3">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20270120T030000--a-sample-that-works-on-average__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-26 07:57:46
+      <a href="20270120T030000--a-sample-that-works-on-average__workbook.tex" class="my-link">tex</a>
+      <a href="20270120T030000--a-sample-that-works-on-average__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20270120T030000--a-sample-that-works-on-average__workbook.tex" class="my-link">history</a>
+
+      <a href="erh.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">ZH 3. One shift vector for all dilations <a class="stable-tag" href="tag/E9UG.html" title="Stable tag: cite as Tag E9UG">Tag E9UG</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:minimum" id="toc-sec:minimum">§3.1. An average is not attained by one choice everywhere</a></li>
+<li><a href="#sec:lemma" id="toc-sec:lemma">§3.2. Choosing the cells one at a time</a></li>
+<li><a href="#sec:weighted" id="toc-sec:weighted">§3.3. The weighted bound</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§3.4. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secminimum" id="toc-secminimum">§3.1</a></li>
+<li><a href="#seclemma" id="toc-seclemma">§3.2</a></li>
+<li><a href="#secweighted" id="toc-secweighted">§3.3</a></li>
+<li><a href="#secback" id="toc-secback">§3.4</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Chapters <a href="20270120T010000--the-riemann-hypothesis-from-a-test-on-primes__workbook.html#chap" data-reference-type="ref" data-reference="zq1-chap">ZH 1</a> and <a href="20270120T020000--the-scales-of-the-test__workbook.html#chap" data-reference-type="ref" data-reference="zq2-chap">ZH 2</a>. We recall the notation of Chapter <a href="20270120T010000--the-riemann-hypothesis-from-a-test-on-primes__workbook.html#chap" data-reference-type="ref" data-reference="zq1-chap">ZH 1</a> (Definitions <a href="20270120T010000--the-riemann-hypothesis-from-a-test-on-primes__workbook.html#def:mass" data-reference-type="ref" data-reference="zq1-def:mass">1.1.1</a>, <a href="20270120T010000--the-riemann-hypothesis-from-a-test-on-primes__workbook.html#def:scale" data-reference-type="ref" data-reference="zq1-def:scale">1.3.1</a>, <a href="20270120T010000--the-riemann-hypothesis-from-a-test-on-primes__workbook.html#def:marks" data-reference-type="ref" data-reference="zq1-def:marks">1.3.2</a> and <a href="20270120T010000--the-riemann-hypothesis-from-a-test-on-primes__workbook.html#def:shift" data-reference-type="ref" data-reference="zq1-def:shift">1.3.3</a>).</p>
+<p>A prime <span class="math inline">\(p\)</span> has mass <span class="math inline">\(d_p\log p\)</span>, where <span class="math inline">\(d_p=(p-1)/p^2\)</span>, and <span class="math inline">\(\mathcal{G}(P)=\sum_{p\in P}d_p\log p\)</span> for a finite set <span class="math inline">\(P\)</span> of primes. Throughout <span class="math inline">\(c=\log2\)</span>. A scale is a pair <span class="math inline">\((J,t)\)</span> of integers with <span class="math inline">\(J\ge100000\)</span>, <span class="math inline">\(t\ge200\)</span> and <span class="math inline">\(J\le2^{\lfloor t/16\rfloor}\)</span>; it determines <span class="math inline">\(b=2^t\)</span>, <span class="math inline">\(m=b^J\)</span>, <span class="math inline">\(X=m^2b^{100}\)</span> and <span class="math inline">\(C=Xb^4\)</span>, and Section <a href="20270120T020000--the-scales-of-the-test__workbook.html#sec:sizes" data-reference-type="ref" data-reference="zq2-sec:sizes">2.1</a> writes <span class="math inline">\(U_*=Xb^2\)</span> and <span class="math inline">\(M=b^3/X\)</span>. The <span class="math inline">\(i\)</span>th cell is <span class="math inline">\((z_i,z_{i+1}]\)</span>, where <span class="math inline">\(z_i=1+i/C\)</span> for <span class="math inline">\(0\le i\le C\)</span>. For <span class="math inline">\(0\le i&lt;C\)</span> and an integer <span class="math inline">\(j\)</span>, the translated cell <span class="math inline">\((i,j)\)</span> is <span class="math inline">\((2^jz_i,2^jz_{i+1}]\)</span>. A shift vector is a family <span class="math inline">\(e=(e_i)_{0\le i&lt;C}\)</span> of integers with <span class="math inline">\(-t\le e_i&lt;t\)</span>; its moved union <span class="math inline">\(I_e^+\)</span> is the union of the translated cells <span class="math inline">\((i,e_i)\)</span>, and for a dilation <span class="math inline">\(\eta&gt;0\)</span> <span class="math display">\[P_e(\eta)=\{p:\ \eta p/X\in I_e^+\},\qquad
+  \mathcal{G}_e(\eta)=\mathcal{G}\bigl(P_e(\eta)\bigr).\]</span> The breakpoints (Definition <a href="20270120T020000--the-scales-of-the-test__workbook.html#def:breakpoints" data-reference-type="ref" data-reference="zq2-def:breakpoints">2.3.1</a>) are <span class="math inline">\(1/b\)</span>, <span class="math inline">\(b\)</span>, and the numbers <span class="math inline">\(2^jz_iX/p\)</span> in <span class="math inline">\([1/b,b]\)</span> for integers <span class="math inline">\(-t\le j&lt;t\)</span>, <span class="math inline">\(0\le i\le C\)</span> and primes <span class="math inline">\(p\le U_*\)</span>. We write <span class="math inline">\(\mathcal{B}\)</span> for the set of breakpoints. By Problem <a href="20270120T020000--the-scales-of-the-test__workbook.html#pr:count" data-reference-type="ref" data-reference="zq2-pr:count">2.3.1</a>, <span class="math inline">\(\lvert\mathcal{B}\rvert\le U_*^3\)</span>. By Problem <a href="20270120T020000--the-scales-of-the-test__workbook.html#pr:right-end" data-reference-type="ref" data-reference="zq2-pr:right-end">2.3.2</a>(a), if <span class="math inline">\(\eta\in[1/b,b]\)</span> and <span class="math inline">\(\beta\)</span> is the least breakpoint with <span class="math inline">\(\beta\ge\eta\)</span>, then for <span class="math inline">\(0\le i&lt;C\)</span>, <span class="math inline">\(-t\le j&lt;t\)</span> and every prime <span class="math inline">\(p\)</span>, the point <span class="math inline">\(\eta p/X\)</span> lies in the translated cell <span class="math inline">\((i,j)\)</span> if and only if <span class="math inline">\(\beta p/X\)</span> does.</p>
+<p>The exceptional set of a shift vector <span class="math inline">\(e\)</span> is <span class="math inline">\(E_e=\{\eta\in[1/b,b]:\ \mathcal{G}_e(\eta)&gt;c+32(\log m)/m\}\)</span> (Definition <a href="20270120T010000--the-riemann-hypothesis-from-a-test-on-primes__workbook.html#def:exceptional" data-reference-type="ref" data-reference="zq1-def:exceptional">1.4.1</a>). Theorem T (Theorem <a href="20270120T010000--the-riemann-hypothesis-from-a-test-on-primes__workbook.html#thm:test" data-reference-type="ref" data-reference="zq1-thm:test">1.4.1</a>) states that at every scale every shift vector <span class="math inline">\(e\)</span> satisfies <span class="math inline">\(\lvert E_e\rvert_{\log}&lt;2^{152}\log2\)</span>, with the logarithmic length <span class="math inline">\(\lvert\cdot\rvert_{\log}\)</span> of Chapter <a href="20270120T010000--the-riemann-hypothesis-from-a-test-on-primes__workbook.html#chap" data-reference-type="ref" data-reference="zq1-chap">ZH 1</a>. This chapter does not use Theorem T.</p>
+<p>Chapter <a href="20270120T040000--gamma-densities-and-the-coefficient-bound__workbook.html#chap" data-reference-type="ref" data-reference="zq4-chap">ZH 4</a> bounds by masses <span class="math inline">\(\mathcal{G}_e(\eta)\)</span> certain sums of masses in which the prime <span class="math inline">\(p\)</span> has the weight <span class="math inline">\(W(y_p)\)</span>, where <span class="math inline">\(y_p:=\log(\eta p/X)\)</span>. This chapter proves the bound that Chapter <a href="20270120T040000--gamma-densities-and-the-coefficient-bound__workbook.html#chap" data-reference-type="ref" data-reference="zq4-chap">ZH 4</a> uses (Theorem <a href="#thm:weighted" data-reference-type="ref" data-reference="thm:weighted">3.3.2</a>): if <span class="math inline">\(A\colon\mathbb{R}\to[0,1]\)</span> is nonincreasing and <span class="math inline">\(W(y)=A(y)-A(y+c)\)</span>, then there is a shift vector <span class="math inline">\(e\)</span> with <span class="math display">\[\sum_{p:\ -\log b&lt;y_p\le\log b}d_p\log p\,W(y_p)\le\mathcal{G}_e(\eta)+\frac1m
+  \qquad\text{for every }\eta\in[1/b,b].\]</span> The proof compares the left side with an average over random shift vectors. For each <span class="math inline">\(i\)</span>, the numbers <span class="math inline">\(W(\log z_i+jc)\)</span>, <span class="math inline">\(-t\le j&lt;t\)</span>, are nonnegative and sum to at most one; they are the values of <span class="math inline">\(W\)</span> at the logarithms of the left ends of the translates of the <span class="math inline">\(i\)</span>th cell. When they sum to one, draw each component <span class="math inline">\(e_i\)</span> independently, taking the value <span class="math inline">\(j\)</span> with probability <span class="math inline">\(W(\log z_i+jc)\)</span>. Replace each <span class="math inline">\(W(y_p)\)</span> by the value of <span class="math inline">\(W\)</span> at the logarithm of the left end of the translated cell that contains <span class="math inline">\(\eta p/X\)</span>. The left side becomes the expected value of <span class="math inline">\(\mathcal{G}_e(\eta)\)</span>. A shift vector whose mass is at least this expected value at one dilation may have smaller mass at another (Section <a href="#sec:minimum" data-reference-type="ref" data-reference="sec:minimum">3.1</a>). Section <a href="#sec:lemma" data-reference-type="ref" data-reference="sec:lemma">3.2</a> chooses the components one at a time so that, at every point of a given finite set, the mass is at least the expected value minus a small error; Section <a href="#sec:weighted" data-reference-type="ref" data-reference="sec:weighted">3.3</a> takes the breakpoints as this set.</p>
+<h1 id="sec:minimum">§3.1. An average is not attained by one choice everywhere <a class="stable-tag" href="tag/E9UH.html" title="Stable tag: cite as Tag E9UH">Tag E9UH</a></h1>
+<p>This section states in an abstract form the problem that Section <a href="#sec:lemma" data-reference-type="ref" data-reference="sec:lemma">3.2</a> solves, and shows on two examples that no single selection need attain the average at every point.</p>
+<p>In this section and the next, <span class="math inline">\(Z\)</span> is a nonempty finite set, <span class="math inline">\(C\ge1\)</span> is an integer and <span class="math inline">\(M\ge0\)</span> is a real number; Section <a href="#sec:weighted" data-reference-type="ref" data-reference="sec:weighted">3.3</a> takes for <span class="math inline">\(Z\)</span> the set of breakpoints and for <span class="math inline">\(C,M\)</span> the numbers of a scale. We call the indices <span class="math inline">\(0\le i&lt;C\)</span> <em>cells</em>. For each cell <span class="math inline">\(i\)</span> let <span class="math inline">\(K_i\)</span> be a nonempty finite set, whose elements are the <em>choices</em> in cell <span class="math inline">\(i\)</span>, and for each <span class="math inline">\(j\in K_i\)</span> let <span class="math inline">\(g_{ij}\colon Z\to[0,M]\)</span> be a function. Let <span class="math inline">\(w_{ij}\ge0\)</span>, for <span class="math inline">\(0\le i&lt;C\)</span> and <span class="math inline">\(j\in K_i\)</span>, be <em>weights</em> with <span class="math inline">\(\sum_{j\in K_i}w_{ij}\le1\)</span> for each <span class="math inline">\(i\)</span>. A <em>selection</em> is a family <span class="math inline">\(\sigma=(j_i)_{0\le i&lt;C}\)</span> with <span class="math inline">\(j_i\in K_i\)</span> for each <span class="math inline">\(i\)</span>. For <span class="math inline">\(\eta\in Z\)</span> write <span class="math display">\[\mu(\eta):=\sum_{0\le i&lt;C}\ \sum_{j\in K_i}w_{ij}g_{ij}(\eta),
+  \qquad
+  G_{\sigma}(\eta):=\sum_{0\le i&lt;C}g_{ij_i}(\eta).\]</span> When the weights of each cell sum to one, <span class="math inline">\(\mu(\eta)\)</span> is the expected value of <span class="math inline">\(G_{\sigma}(\eta)\)</span> when the selection <span class="math inline">\((j_i)\)</span> has probability <span class="math inline">\(\prod_iw_{ij_i}\)</span>. We seek one selection <span class="math inline">\(\sigma\)</span> with <span class="math inline">\(\mu\le G_{\sigma}+\varepsilon\)</span> at every point of <span class="math inline">\(Z\)</span>, for a small <span class="math inline">\(\varepsilon\ge0\)</span>.</p>
+<div id="pr:toy-average" class="problem" data-tex-kind="problem" data-tex-number="3.1.1" data-progress-ids="[&quot;EAPG&quot;,&quot;20270120T030000--a-sample-that-works-on-average__workbook.tex#pr:toy-average&quot;]"><a class="stable-tag" href="tag/EAPG.html" title="Stable tag: cite as Tag EAPG">Tag EAPG</a>
+<p><strong>Problem 3.1.1</strong>. (Toy data.) Take the two cells <span class="math inline">\((1,\tfrac32]\)</span> and <span class="math inline">\((\tfrac32,2]\)</span>, <span class="math inline">\(t=1\)</span> and <span class="math inline">\(X=12\)</span>, as in Problem <a href="20270120T010000--the-riemann-hypothesis-from-a-test-on-primes__workbook.html#pr:toy-samples" data-reference-type="ref" data-reference="zq1-pr:toy-samples">1.4.1</a>, so that the selections <span class="math inline">\((j_0,j_1)\in\{-1,0\}^2\)</span> are the shift vectors. Let <span class="math inline">\(Z\)</span> be a finite set of dilations <span class="math inline">\(\eta&gt;0\)</span> containing <span class="math inline">\(\tfrac32\)</span>. For <span class="math inline">\(\eta\in Z\)</span> let <span class="math inline">\(g_{ij}(\eta)\)</span> be the mass of the primes <span class="math inline">\(p\)</span> with <span class="math inline">\(\eta p/12\)</span> in the translated cell <span class="math inline">\((i,j)\)</span>, and take all <span class="math inline">\(w_{ij}=\tfrac12\)</span>. Show that <span class="math inline">\(\mu(\eta)=\tfrac12\bigl(\mathcal{G}_e(\eta)+\mathcal{G}_{e&#39;}(\eta)\bigr)\)</span> for <span class="math inline">\(e=(0,-1)\)</span> and <span class="math inline">\(e&#39;=(-1,0)\)</span>. Deduce from Problems <a href="20270120T010000--the-riemann-hypothesis-from-a-test-on-primes__workbook.html#pr:toy-samples" data-reference-type="ref" data-reference="zq1-pr:toy-samples">1.4.1</a> and <a href="20270120T020000--the-scales-of-the-test__workbook.html#pr:toy-complementary" data-reference-type="ref" data-reference="zq2-pr:toy-complementary">2.4.3</a> that <span class="math inline">\(\mathcal{G}_e(\tfrac32)&lt;\mu(\tfrac32)\approx0.438042&lt;\mathcal{G}_{e&#39;}(\tfrac32)\)</span>.</p>
+</div>
+<div id="pr:no-average" class="problem" data-tex-kind="problem" data-tex-number="3.1.2" data-progress-ids="[&quot;E9UJ&quot;,&quot;20270120T030000--a-sample-that-works-on-average__workbook.tex#pr:no-average&quot;]"><a class="stable-tag" href="tag/E9UJ.html" title="Stable tag: cite as Tag E9UJ">Tag E9UJ</a>
+<p><strong>Problem 3.1.2</strong>. Take one cell (<span class="math inline">\(C=1\)</span>), <span class="math inline">\(Z=\{\eta_1,\eta_2\}\)</span>, <span class="math inline">\(M=2\)</span> and <span class="math inline">\(K_0=\{1,2\}\)</span>, with <span class="math inline">\(g_{01}(\eta_1)=2\)</span>, <span class="math inline">\(g_{01}(\eta_2)=0\)</span>, <span class="math inline">\(g_{02}(\eta_1)=0\)</span>, <span class="math inline">\(g_{02}(\eta_2)=2\)</span>, and <span class="math inline">\(w_{01}=w_{02}=\tfrac12\)</span>. Show that <span class="math inline">\(\mu(\eta_1)=\mu(\eta_2)=1\)</span>, and that every selection <span class="math inline">\(\sigma\)</span> has <span class="math inline">\(G_{\sigma}(\eta)=\mu(\eta)-1\)</span> at one of the two points.</p>
+</div>
+<h1 id="sec:lemma">§3.2. Choosing the cells one at a time <a class="stable-tag" href="tag/E9UK.html" title="Stable tag: cite as Tag E9UK">Tag E9UK</a></h1>
+<p>This section constructs a selection <span class="math inline">\(\sigma\)</span> with <span class="math inline">\(\mu\le G_{\sigma}+\log\lvert Z\rvert/\theta+2C\theta M^2\)</span> at every point of <span class="math inline">\(Z\)</span>, for a parameter <span class="math inline">\(\theta\)</span> (Lemma <a href="#lem:selection" data-reference-type="ref" data-reference="lem:selection">3.2.1</a>).</p>
+<p>Let <span class="math inline">\(\theta&gt;0\)</span> with <span class="math inline">\(\theta M\le\tfrac12\)</span>. Put <span class="math inline">\(\Phi_0(\eta):=1\)</span> for <span class="math inline">\(\eta\in Z\)</span>. For <span class="math inline">\(i=0,1,\dots,C-1\)</span> in turn, write <span class="math inline">\(S_i(j):=\sum_{\eta\in Z}\Phi_i(\eta)g_{ij}(\eta)\)</span> for <span class="math inline">\(j\in K_i\)</span>, choose <span class="math inline">\(j_i\in K_i\)</span> with <span class="math inline">\(S_i(j_i)=\max_{j\in K_i}S_i(j)\)</span> (the least such <span class="math inline">\(j_i\)</span> in a chosen order of <span class="math inline">\(K_i\)</span>), and put <span class="math display">\[\Phi_{i+1}(\eta):=\Phi_i(\eta)\bigl(1+x_i(\eta)\bigr),\qquad
+  x_i(\eta):=\theta\Bigl(\sum_{j\in K_i}w_{ij}g_{ij}(\eta)
+  -g_{ij_i}(\eta)\Bigr).\]</span> The factor <span class="math inline">\(1+x_i(\eta)\)</span> exceeds <span class="math inline">\(1\)</span> exactly at the points <span class="math inline">\(\eta\)</span> where <span class="math inline">\(g_{ij_i}(\eta)\)</span> is less than the weighted average <span class="math inline">\(\sum_{j\in K_i}w_{ij}g_{ij}(\eta)\)</span>. Then <span class="math inline">\(\Phi_C(\eta)=\prod_{0\le i&lt;C}\bigl(1+x_i(\eta)\bigr)\)</span>, and <span class="math inline">\(\sum_{0\le i&lt;C}x_i(\eta)=\theta\bigl(\mu(\eta)-G_{\sigma}(\eta)\bigr)\)</span> for the selection <span class="math inline">\(\sigma=(j_i)\)</span>. So <span class="math inline">\(\log\Phi_C(\eta)\)</span> is <span class="math inline">\(\theta\bigl(\mu(\eta)-G_{\sigma}(\eta)\bigr)\)</span> up to an error of second order in the <span class="math inline">\(x_i(\eta)\)</span>. The choice of <span class="math inline">\(j_i\)</span> keeps <span class="math inline">\(\sum_{\eta\in Z}\Phi_i(\eta)\)</span> from increasing with <span class="math inline">\(i\)</span> (Problem <a href="#pr:potential" data-reference-type="ref" data-reference="pr:potential">3.2.1</a>); this bounds <span class="math inline">\(\Phi_C(\eta)\)</span>, and with it <span class="math inline">\(\mu(\eta)-G_{\sigma}(\eta)\)</span>, at every point of <span class="math inline">\(Z\)</span> (Problem <a href="#pr:greedy" data-reference-type="ref" data-reference="pr:greedy">3.2.3</a>).</p>
+<div id="pr:potential" class="problem" data-tex-kind="problem" data-tex-number="3.2.1" data-progress-ids="[&quot;EAPH&quot;,&quot;20270120T030000--a-sample-that-works-on-average__workbook.tex#pr:potential&quot;]"><a class="stable-tag" href="tag/EAPH.html" title="Stable tag: cite as Tag EAPH">Tag EAPH</a>
+<p><strong>Problem 3.2.1</strong>. Show that <span class="math inline">\(\lvert x_i(\eta)\rvert\le\theta M\le\tfrac12\)</span>, that <span class="math inline">\(\Phi_i(\eta)&gt;0\)</span>, and that <span class="math inline">\(\sum_{\eta\in Z}\Phi_{i+1}(\eta)\le\sum_{\eta\in Z}\Phi_i(\eta)\)</span>. Deduce that <span class="math inline">\(\Phi_C(\eta)\le\lvert Z\rvert\)</span> for every <span class="math inline">\(\eta\in Z\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-signed-masses">Problem 3.4.3</a></div><!-- used-in:end -->
+</div>
+<div id="pr:log-quadratic" class="problem" data-tex-kind="problem" data-tex-number="3.2.2" data-progress-ids="[&quot;EAPJ&quot;,&quot;20270120T030000--a-sample-that-works-on-average__workbook.tex#pr:log-quadratic&quot;]"><a class="stable-tag" href="tag/EAPJ.html" title="Stable tag: cite as Tag EAPJ">Tag EAPJ</a>
+<p><strong>Problem 3.2.2</strong>. Show that <span class="math inline">\(\log(1+x)\ge x-2x^2\)</span> for <span class="math inline">\(\lvert x\rvert\le\tfrac12\)</span>.</p>
+</div>
+<div id="pr:greedy" class="problem" data-tex-kind="problem" data-tex-number="3.2.3" data-progress-ids="[&quot;EAPK&quot;,&quot;20270120T030000--a-sample-that-works-on-average__workbook.tex#pr:greedy&quot;]"><a class="stable-tag" href="tag/EAPK.html" title="Stable tag: cite as Tag EAPK">Tag EAPK</a>
+<p><strong>Problem 3.2.3</strong>. Deduce that the selection <span class="math inline">\(\sigma=(j_i)_{0\le i&lt;C}\)</span> satisfies, for every <span class="math inline">\(\eta\in Z\)</span>, <span id="eq:loss" class="math display">\[\begin{equation}
+\label{eq:loss}\tag{3.2.1}
+    \mu(\eta)\le G_{\sigma}(\eta)+\frac{\log\lvert Z\rvert}{\theta}
+    +2C\theta M^2 .
+\end{equation}\]</span></p>
+</div>
+<p>Problems <a href="#pr:potential" data-reference-type="ref" data-reference="pr:potential">3.2.1</a>–<a href="#pr:greedy" data-reference-type="ref" data-reference="pr:greedy">3.2.3</a> give the following lemma. The proof of <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>, §17.1, Theorem 91]</span> applies it to rational lower estimates of the weights and of the functions.</p>
+<div id="lem:selection" class="lemma" data-tex-kind="lemma" data-tex-number="3.2.1"><a class="stable-tag" href="tag/EAPL.html" title="Stable tag: cite as Tag EAPL">Tag EAPL</a>
+<p><strong>Lemma 3.2.1</strong> (Selection lemma). <em>Let <span class="math inline">\(Z\)</span> be a nonempty finite set, <span class="math inline">\(C\ge1\)</span> an integer and <span class="math inline">\(M\ge0\)</span>. For <span class="math inline">\(0\le i&lt;C\)</span> let <span class="math inline">\(K_i\)</span> be a nonempty finite set, <span class="math inline">\(g_{ij}\colon Z\to[0,M]\)</span> functions for <span class="math inline">\(j\in K_i\)</span>, and <span class="math inline">\(w_{ij}\ge0\)</span> weights with <span class="math inline">\(\sum_{j\in K_i}w_{ij}\le1\)</span>. Let <span class="math inline">\(\theta&gt;0\)</span> with <span class="math inline">\(\theta M\le\tfrac12\)</span>. Then there is a selection <span class="math inline">\(\sigma\)</span> such that <a href="#eq:loss" data-reference-type="eqref" data-reference="eq:loss">(3.2.1)</a> holds at every <span class="math inline">\(\eta\in Z\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:weights">Problem 3.3.1</a>, <a href="#pr:back-mixed-translates">Problem 3.4.1</a>, <a href="#pr:back-every-placement">Problem 3.4.2</a>, <a href="#pr:back-signed-masses">Problem 3.4.3</a></div><!-- used-in:end -->
+</div>
+<div id="pr:toy-greedy" class="problem" data-tex-kind="problem" data-tex-number="3.2.4" data-progress-ids="[&quot;EAPM&quot;,&quot;20270120T030000--a-sample-that-works-on-average__workbook.tex#pr:toy-greedy&quot;]"><a class="stable-tag" href="tag/EAPM.html" title="Stable tag: cite as Tag EAPM">Tag EAPM</a>
+<p><strong>Problem 3.2.4</strong>. (Toy data.) Take <span class="math inline">\(C=2\)</span>, <span class="math inline">\(Z=\{\eta_1,\eta_2\}\)</span>, <span class="math inline">\(M=1\)</span>, <span class="math inline">\(K_0=K_1=\{1,2\}\)</span>, <span class="math inline">\(g_{i1}(\eta_1)=g_{i2}(\eta_2)=1\)</span> and <span class="math inline">\(g_{i1}(\eta_2)=g_{i2}(\eta_1)=0\)</span> for <span class="math inline">\(i=0,1\)</span>, all <span class="math inline">\(w_{ij}=\tfrac12\)</span>, and <span class="math inline">\(\theta=\tfrac14\)</span>. Show that the construction selects <span class="math inline">\((1,2)\)</span>, with <span class="math inline">\(\Phi_1=(\tfrac78,\tfrac98)\)</span> and <span class="math inline">\(\Phi_2=(\tfrac{63}{64},\tfrac{63}{64})\)</span> at <span class="math inline">\((\eta_1,\eta_2)\)</span>, and that <span class="math inline">\(G_{(1,2)}=\mu\)</span> at both points, whereas <span class="math inline">\(G_{(1,1)}(\eta_2)=\mu(\eta_2)-1\)</span>.</p>
+</div>
+<p>Since <span class="math inline">\(0\le g_{ij}\le M\)</span>, every selection satisfies <span class="math inline">\(\mu\le G_{\sigma}+CM\)</span>, so the lemma says more only when <span class="math inline">\(\log\lvert Z\rvert/\theta+2C\theta M^2&lt;CM\)</span>. At a scale <span class="math inline">\(CM\)</span> is large, but the left side can be made small, because <span class="math inline">\(M\)</span> is much smaller than <span class="math inline">\(C^{-1/2}\)</span>.</p>
+<div id="pr:best-theta" class="problem" data-tex-kind="problem" data-tex-number="3.2.5" data-progress-ids="[&quot;E9US&quot;,&quot;20270120T030000--a-sample-that-works-on-average__workbook.tex#pr:best-theta&quot;]"><a class="stable-tag" href="tag/E9US.html" title="Stable tag: cite as Tag E9US">Tag E9US</a>
+<p><strong>Problem 3.2.5</strong>. Let <span class="math inline">\((J,t)\)</span> be a scale, <span class="math inline">\(C=Xb^4\)</span>, <span class="math inline">\(M=b^3/X\)</span>, and let <span class="math inline">\(Z\)</span> satisfy <span class="math inline">\(1\le\lvert Z\rvert\le U_*^3\)</span>. Put <span class="math inline">\(\theta:=8mb\)</span>. Show that <span class="math inline">\(CM=b^7\)</span>, that <span class="math inline">\(\theta M\le\tfrac12\)</span>, and that <span class="math display">\[\frac{\log\lvert Z\rvert}{\theta}+2C\theta M^2&lt;\frac1{2m}.\]</span></p>
+</div>
+<h1 id="sec:weighted">§3.3. The weighted bound <a class="stable-tag" href="tag/E9UT.html" title="Stable tag: cite as Tag E9UT">Tag E9UT</a></h1>
+<p>This section applies Lemma <a href="#lem:selection" data-reference-type="ref" data-reference="lem:selection">3.2.1</a> with the breakpoints as the points and the translated cells as the choices, and proves Theorem <a href="#thm:weighted" data-reference-type="ref" data-reference="thm:weighted">3.3.2</a>. The lemma requires functions with values in <span class="math inline">\([0,M]\)</span>. By parts (b) and (c) of the following lemma, the mass of the primes in a translated cell is such a function of <span class="math inline">\(\eta\)</span>.</p>
+<div id="lem:cells" class="lemma" data-tex-kind="lemma" data-tex-number="3.3.1"><a class="stable-tag" href="tag/E9UU.html" title="Stable tag: cite as Tag E9UU">Tag E9UU</a>
+<p><strong>Lemma 3.3.1</strong> (Lemma <a href="20270120T020000--the-scales-of-the-test__workbook.html#lem:cells" data-reference-type="ref" data-reference="zq2-lem:cells">2.2.1</a>). <em>Let <span class="math inline">\((J,t)\)</span> be a scale, <span class="math inline">\(\eta\in[1/b,b]\)</span>, <span class="math inline">\(0\le i&lt;C\)</span> and <span class="math inline">\(-t\le j&lt;t\)</span>.</em></p>
+<ol>
+<li><p><em>(a) Every prime <span class="math inline">\(p\)</span> with <span class="math inline">\(\eta p/X\in(2^jz_i,2^jz_{i+1}]\)</span> satisfies <span class="math inline">\(X/b^2&lt;p\le U_*\)</span>.</em></p></li>
+<li><p><em>(b) There is at most one such prime.</em></p></li>
+<li><p><em>(c) Its mass is at most <span class="math inline">\(M=1/(m^2b^{97})\)</span>.</em></p></li>
+<li><p><em>(d) The translated cells <span class="math inline">\((i&#39;,j&#39;)\)</span>, <span class="math inline">\(0\le i&#39;&lt;C\)</span>, <span class="math inline">\(-t\le j&#39;&lt;t\)</span>, are pairwise disjoint with union <span class="math inline">\((1/b,b]\)</span>.</em></p></li>
+</ol>
+</div>
+<p>For the rest of this section let <span class="math inline">\((J,t)\)</span> be a scale, let <span class="math inline">\(A\colon\mathbb{R}\to[0,1]\)</span> be nonincreasing, and put <span class="math inline">\(W(y):=A(y)-A(y+c)\)</span>. Write <span class="math inline">\(L_{ij}:=\log z_i+jc\)</span> for the logarithm of the left end of the translated cell <span class="math inline">\((i,j)\)</span>. Take <span class="math inline">\(Z:=\mathcal{B}\)</span> and <span class="math inline">\(K_i:=\{-t,\dots,t-1\}\)</span>, and put <span class="math display">\[g_{ij}(\eta):=\sum_{p:\ 2^jz_i&lt;\eta p/X\le2^jz_{i+1}}d_p\log p
+  \quad(\eta\in[1/b,b]),
+  \qquad
+  w_{ij}:=W(L_{ij}).\]</span> The selections are the shift vectors. The translated cells <span class="math inline">\((i,e_i)\)</span> are disjoint by Lemma <a href="#lem:cells" data-reference-type="ref" data-reference="lem:cells">3.3.1</a>(d), so <span class="math inline">\(\mathcal{G}_e(\eta)=\sum_{0\le i&lt;C}g_{ie_i}(\eta)\)</span>.</p>
+<div id="pr:weights" class="problem" data-tex-kind="problem" data-tex-number="3.3.1" data-progress-ids="[&quot;E9UV&quot;,&quot;20270120T030000--a-sample-that-works-on-average__workbook.tex#pr:weights&quot;]"><a class="stable-tag" href="tag/E9UV.html" title="Stable tag: cite as Tag E9UV">Tag E9UV</a>
+<p><strong>Problem 3.3.1</strong>. Show that <span class="math inline">\(Z\)</span>, <span class="math inline">\(C\)</span>, <span class="math inline">\(M\)</span>, the sets <span class="math inline">\(K_i\)</span>, the restrictions of the functions <span class="math inline">\(g_{ij}\)</span> to <span class="math inline">\(Z\)</span> and the weights <span class="math inline">\(w_{ij}\)</span> satisfy the hypotheses of Lemma <a href="#lem:selection" data-reference-type="ref" data-reference="lem:selection">3.2.1</a>.</p>
+</div>
+<div id="pr:theta" class="problem" data-tex-kind="problem" data-tex-number="3.3.2" data-progress-ids="[&quot;E9UW&quot;,&quot;20270120T030000--a-sample-that-works-on-average__workbook.tex#pr:theta&quot;]"><a class="stable-tag" href="tag/E9UW.html" title="Stable tag: cite as Tag E9UW">Tag E9UW</a>
+<p><strong>Problem 3.3.2</strong>. Deduce that some shift vector <span class="math inline">\(e\)</span> satisfies <span class="math display">\[\sum_{0\le i&lt;C}\ \sum_{-t\le j&lt;t}w_{ij}g_{ij}(\eta)
+    \le\mathcal{G}_e(\eta)+\frac1{2m}
+    \qquad\text{for every }\eta\in[1/b,b].\]</span></p>
+</div>
+<p>Fix such an <span class="math inline">\(e\)</span> and a dilation <span class="math inline">\(\eta\in[1/b,b]\)</span>, and recall <span class="math inline">\(y_p=\log(\eta p/X)\)</span>. For a prime <span class="math inline">\(p\)</span> with <span class="math inline">\(-\log b&lt;y_p\le\log b\)</span>, Lemma <a href="#lem:cells" data-reference-type="ref" data-reference="lem:cells">3.3.1</a>(d) gives exactly one pair <span class="math inline">\((i,j)\)</span> with <span class="math inline">\(0\le i&lt;C\)</span>, <span class="math inline">\(-t\le j&lt;t\)</span> and <span class="math inline">\(2^jz_i&lt;\eta p/X\le2^jz_{i+1}\)</span>; write <span class="math inline">\(\ell_p:=L_{ij}\)</span> and <span class="math inline">\(\ell_p^+:=L_{i+1,j}\)</span> for the logarithms of the ends of this translated cell.</p>
+<div id="pr:left-ends" class="problem" data-tex-kind="problem" data-tex-number="3.3.3" data-progress-ids="[&quot;E9UX&quot;,&quot;20270120T030000--a-sample-that-works-on-average__workbook.tex#pr:left-ends&quot;]"><a class="stable-tag" href="tag/E9UX.html" title="Stable tag: cite as Tag E9UX">Tag E9UX</a>
+<p><strong>Problem 3.3.3</strong>. Show that <span class="math display">\[\sum_{0\le i&lt;C}\ \sum_{-t\le j&lt;t}w_{ij}g_{ij}(\eta)
+    =\sum_{p:\ -\log b&lt;y_p\le\log b}d_p\log p\,W(\ell_p),\]</span> and that <span class="math inline">\(\ell_p&lt;y_p\le\ell_p^+\)</span> for every prime on the right.</p>
+</div>
+<div id="pr:drops" class="problem" data-tex-kind="problem" data-tex-number="3.3.4" data-progress-ids="[&quot;EAPN&quot;,&quot;20270120T030000--a-sample-that-works-on-average__workbook.tex#pr:drops&quot;]"><a class="stable-tag" href="tag/EAPN.html" title="Stable tag: cite as Tag EAPN">Tag EAPN</a>
+<p><strong>Problem 3.3.4</strong>. </p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> Show that <span class="math inline">\(W(y_p)-W(\ell_p)\le A(\ell_p+c)-A(\ell_p^++c)\)</span> for every prime <span class="math inline">\(p\)</span> with <span class="math inline">\(-\log b&lt;y_p\le\log b\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> Show that <span class="math inline">\(\sum_{-t\le j&lt;t}\sum_{0\le i&lt;C}
+    \bigl(A(L_{ij}+c)-A(L_{i+1,j}+c)\bigr)\le1\)</span>.</p></li>
+</ol>
+</div>
+<div id="pr:weighted" class="problem" data-tex-kind="problem" data-tex-number="3.3.5" data-progress-ids="[&quot;E9UZ&quot;,&quot;20270120T030000--a-sample-that-works-on-average__workbook.tex#pr:weighted&quot;]"><a class="stable-tag" href="tag/E9UZ.html" title="Stable tag: cite as Tag E9UZ">Tag E9UZ</a>
+<p><strong>Problem 3.3.5</strong>. Deduce that <span id="eq:window" class="math display">\[\begin{equation}
+\label{eq:window}\tag{3.3.1}
+    \sum_{p:\ -\log b&lt;y_p\le\log b}d_p\log p\,W(y_p)
+    \le\mathcal{G}_e(\eta)+\frac1m .
+\end{equation}\]</span></p>
+</div>
+<p>Problems <a href="#pr:weights" data-reference-type="ref" data-reference="pr:weights">3.3.1</a>–<a href="#pr:weighted" data-reference-type="ref" data-reference="pr:weighted">3.3.5</a> give the following theorem <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>, §17.1, Theorem 91 and (172)]</span>, which <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>]</span> states under the hypotheses <span class="math inline">\(b&gt;2\)</span> and <span class="math inline">\(\log U_*\le b\)</span>; both hold at a scale (Problem <a href="20270120T020000--the-scales-of-the-test__workbook.html#pr:exponents" data-reference-type="ref" data-reference="zq2-pr:exponents">2.1.1</a>).</p>
+<div id="thm:weighted" class="theorem" data-tex-kind="theorem" data-tex-number="3.3.2"><a class="stable-tag" href="tag/E9V2.html" title="Stable tag: cite as Tag E9V2">Tag E9V2</a>
+<p><strong>Theorem 3.3.2</strong> (Weighted bound). <em>Let <span class="math inline">\((J,t)\)</span> be a scale, <span class="math inline">\(A\colon\mathbb{R}\to[0,1]\)</span> nonincreasing and <span class="math inline">\(W(y)=A(y)-A(y+c)\)</span>. Then there is a shift vector <span class="math inline">\(e\)</span> such that <a href="#eq:window" data-reference-type="eqref" data-reference="eq:window">(3.3.1)</a> holds for every <span class="math inline">\(\eta\in[1/b,b]\)</span>, where <span class="math inline">\(y_p=\log(\eta p/X)\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-mixed-translates">Problem 3.4.1</a>; <a href="20270120T010000--the-riemann-hypothesis-from-a-test-on-primes__workbook.html">Chapter ZH 1</a>; <a href="20270120T040000--gamma-densities-and-the-coefficient-bound__workbook.html">Chapter ZH 4</a>: <a href="20270120T040000--gamma-densities-and-the-coefficient-bound__workbook.html#thm:weighted">Theorem 4.0.1</a>; <a href="20270120T070000--the-critical-line__workbook.html">Chapter ZH 7</a></div><!-- used-in:end -->
+</div>
+<p>The proof of Theorem <a href="#thm:weighted" data-reference-type="ref" data-reference="thm:weighted">3.3.2</a> does not use Theorem T. Chapter <a href="20270120T040000--gamma-densities-and-the-coefficient-bound__workbook.html#chap" data-reference-type="ref" data-reference="zq4-chap">ZH 4</a> applies Theorem <a href="#thm:weighted" data-reference-type="ref" data-reference="thm:weighted">3.3.2</a> to gamma densities, and Chapter <a href="20270120T060000--choosing-the-phase__workbook.html#chap" data-reference-type="ref" data-reference="zq6-chap">ZH 6</a> applies Theorem T to the shift vectors so obtained.</p>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In the Lean formalization accompanying <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>]</span>, the theorem <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Analysis/Translations/BinaryMix.lean#L13"><code>Disk.Binary.Mix.common_choice</code></a> is Theorem <a href="#thm:weighted" data-reference-type="ref" data-reference="thm:weighted">3.3.2</a>, in the coordinate <span class="math inline">\(u=\log\eta\)</span> and for every subwindow of <span class="math inline">\((-\log b,\log b]\)</span>. <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Analysis/Translations/BinaryMixRound.lean#L20"><code>Disk.Binary.Mix.round_finite</code></a> is Lemma <a href="#lem:selection" data-reference-type="ref" data-reference="lem:selection">3.2.1</a> multiplied by <span class="math inline">\(\theta\)</span>, for a finite set of real numbers and with any <span class="math inline">\(N\ge\lvert Z\rvert\)</span> in place of <span class="math inline">\(\lvert Z\rvert\)</span>; <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Analysis/Translations/BinaryMixRound.lean#L109"><code>Disk.Binary.Mix.round_samples</code></a> applies it to rational lower estimates of the weights and of the functions, at the extra cost <span class="math inline">\(M\)</span>. <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Analysis/Translations/BinaryMixSample.lean#L91"><code>Disk.Binary.Mix.drop_total</code></a> is Problem <a href="#pr:drops" data-reference-type="ref" data-reference="pr:drops">3.3.4</a>(b).</p>
+</div>
+<h1 id="sec:back">§3.4. Looking back <a class="stable-tag" href="tag/E9V3.html" title="Stable tag: cite as Tag E9V3">Tag E9V3</a></h1>
+<p>Recall the selection lemma (Lemma <a href="#lem:selection" data-reference-type="ref" data-reference="lem:selection">3.2.1</a>) and the weighted bound (Theorem <a href="#thm:weighted" data-reference-type="ref" data-reference="thm:weighted">3.3.2</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-mixed-translates" class="problem" data-tex-kind="problem" data-tex-number="3.4.1" data-progress-ids="[&quot;E9V4&quot;,&quot;20270120T030000--a-sample-that-works-on-average__workbook.tex#pr:back-mixed-translates&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E9V4.html" title="Stable tag: cite as Tag E9V4">Tag E9V4</a>
+<p><strong>Problem 3.4.1</strong>. <em>Reconstruct.</em> Outline the proof of Theorem <a href="#thm:weighted" data-reference-type="ref" data-reference="thm:weighted">3.3.2</a> from Lemma <a href="#lem:selection" data-reference-type="ref" data-reference="lem:selection">3.2.1</a>. Say what the points, the choices and the weights are, why the weights of one cell sum to at most one, and where the losses <span class="math inline">\(1/(2m)\)</span> and <span class="math inline">\(M\)</span> come from.</p>
+</div>
+<div id="pr:back-every-placement" class="problem" data-tex-kind="problem" data-tex-number="3.4.2" data-progress-ids="[&quot;E9V5&quot;,&quot;20270120T030000--a-sample-that-works-on-average__workbook.tex#pr:back-every-placement&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E9V5.html" title="Stable tag: cite as Tag E9V5">Tag E9V5</a>
+<p><strong>Problem 3.4.2</strong>. <em>Why this way?</em> Suppose that for each <span class="math inline">\(\eta\in[1/b,b]\)</span> one chose a shift vector <span class="math inline">\(e(\eta)\)</span> satisfying <a href="#eq:window" data-reference-type="eqref" data-reference="eq:window">(3.3.1)</a> at <span class="math inline">\(\eta\)</span> only, for instance by Lemma <a href="#lem:selection" data-reference-type="ref" data-reference="lem:selection">3.2.1</a> with <span class="math inline">\(Z=\{\eta\}\)</span>. Theorem T bounds <span class="math inline">\(\lvert E_e\rvert_{\log}\)</span> for each <span class="math inline">\(e\)</span>. Why does it give no bound for the logarithmic length of the set of <span class="math inline">\(\eta\)</span> with <span class="math inline">\(\mathcal{G}_{e(\eta)}(\eta)&gt;c+32(\log m)/m\)</span>?</p>
+</div>
+<div id="pr:back-signed-masses" class="problem" data-tex-kind="problem" data-tex-number="3.4.3" data-progress-ids="[&quot;E9V6&quot;,&quot;20270120T030000--a-sample-that-works-on-average__workbook.tex#pr:back-signed-masses&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E9V6.html" title="Stable tag: cite as Tag E9V6">Tag E9V6</a>
+<p><strong>Problem 3.4.3</strong>. <em>Vary it.</em> In Lemma <a href="#lem:selection" data-reference-type="ref" data-reference="lem:selection">3.2.1</a> allow <span class="math inline">\(g_{ij}\colon Z\to[-M,M]\)</span>. Which step of Problem <a href="#pr:potential" data-reference-type="ref" data-reference="pr:potential">3.2.1</a> fails if <span class="math inline">\(\sum_jw_{ij}&lt;1\)</span>? Show that if <span class="math inline">\(\sum_jw_{ij}=1\)</span> for every <span class="math inline">\(i\)</span>, the lemma still holds for <span class="math inline">\(2\theta M\le\tfrac12\)</span>, with <span class="math inline">\(8C\theta M^2\)</span> in place of <span class="math inline">\(2C\theta M^2\)</span>.</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secminimum">§<a href="#sec:minimum" data-reference-type="ref" data-reference="sec:minimum">3.1</a></h2>
+<dl>
+<dt><a href="#pr:toy-average" data-reference-type="ref" data-reference="pr:toy-average">3.1.1</a></dt>
+<dd>
+<p>Every translated cell lies in exactly one of <span class="math inline">\(I_e^+\)</span> and <span class="math inline">\(I_{e&#39;}^+\)</span>.</p>
+</dd>
+<dt><a href="#pr:no-average" data-reference-type="ref" data-reference="pr:no-average">3.1.2</a></dt>
+<dd>
+<p>For each selection, look at the point of <span class="math inline">\(Z\)</span> at which the chosen function vanishes.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="seclemma">§<a href="#sec:lemma" data-reference-type="ref" data-reference="sec:lemma">3.2</a></h2>
+<dl>
+<dt><a href="#pr:potential" data-reference-type="ref" data-reference="pr:potential">3.2.1</a></dt>
+<dd>
+<p>Both <span class="math inline">\(\sum_jw_{ij}g_{ij}(\eta)\)</span> and <span class="math inline">\(g_{ij_i}(\eta)\)</span> lie in <span class="math inline">\([0,M]\)</span>. Compute <span class="math inline">\(\sum_{\eta}\Phi_i(\eta)x_i(\eta)=\theta\bigl(\sum_jw_{ij}S_i(j)
+  -S_i(j_i)\bigr)\)</span>; the <span class="math inline">\(S_i(j)\)</span> are nonnegative and the <span class="math inline">\(w_{ij}\)</span> sum to at most one.</p>
+</dd>
+<dt><a href="#pr:log-quadratic" data-reference-type="ref" data-reference="pr:log-quadratic">3.2.2</a></dt>
+<dd>
+<p>First show <span class="math inline">\(\log(1+x)\ge x/(1+x)\)</span>, then simplify <span class="math inline">\(x/(1+x)-x+2x^2\)</span>.</p>
+</dd>
+<dt><a href="#pr:greedy" data-reference-type="ref" data-reference="pr:greedy">3.2.3</a></dt>
+<dd>
+<p>Take logarithms of <span class="math inline">\(\Phi_C(\eta)=\prod_i(1+x_i(\eta))\)</span>, apply Problem <a href="#pr:log-quadratic" data-reference-type="ref" data-reference="pr:log-quadratic">3.2.2</a> to each factor, sum <span class="math inline">\(x_i(\eta)\)</span> over <span class="math inline">\(i\)</span>, and use Problem <a href="#pr:potential" data-reference-type="ref" data-reference="pr:potential">3.2.1</a>.</p>
+</dd>
+<dt><a href="#pr:toy-greedy" data-reference-type="ref" data-reference="pr:toy-greedy">3.2.4</a></dt>
+<dd>
+<p>Follow the construction: at each step compute <span class="math inline">\(S_i(1)\)</span>, <span class="math inline">\(S_i(2)\)</span> and the factors <span class="math inline">\(1+x_i(\eta)\)</span>.</p>
+</dd>
+<dt><a href="#pr:best-theta" data-reference-type="ref" data-reference="pr:best-theta">3.2.5</a></dt>
+<dd>
+<p>Write everything as powers of <span class="math inline">\(b\)</span> and <span class="math inline">\(m\)</span>, using <span class="math inline">\(X=m^2b^{100}\)</span>. Use <span class="math inline">\(\log U_*\le b\)</span> (Problem <a href="20270120T020000--the-scales-of-the-test__workbook.html#pr:exponents" data-reference-type="ref" data-reference="zq2-pr:exponents">2.1.1</a>) for <span class="math inline">\(\log\lvert Z\rvert\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secweighted">§<a href="#sec:weighted" data-reference-type="ref" data-reference="sec:weighted">3.3</a></h2>
+<dl>
+<dt><a href="#pr:weights" data-reference-type="ref" data-reference="pr:weights">3.3.1</a></dt>
+<dd>
+<p>The values of <span class="math inline">\(g_{ij}\)</span> lie in <span class="math inline">\([0,M]\)</span> by Lemma <a href="#lem:cells" data-reference-type="ref" data-reference="lem:cells">3.3.1</a>(b),(c). <span class="math inline">\(W\ge0\)</span> because <span class="math inline">\(A\)</span> is nonincreasing, and <span class="math inline">\(\sum_{j=-t}^{t-1}W(L_{ij})\)</span> telescopes because <span class="math inline">\(L_{i,j+1}=L_{ij}+c\)</span>.</p>
+</dd>
+<dt><a href="#pr:theta" data-reference-type="ref" data-reference="pr:theta">3.3.2</a></dt>
+<dd>
+<p>Apply Lemma <a href="#lem:selection" data-reference-type="ref" data-reference="lem:selection">3.2.1</a> with <span class="math inline">\(\theta=8mb\)</span> and Problem <a href="#pr:best-theta" data-reference-type="ref" data-reference="pr:best-theta">3.2.5</a>. For a dilation <span class="math inline">\(\eta\)</span>, compare each <span class="math inline">\(g_{ij}(\eta)\)</span> with its value at the least breakpoint <span class="math inline">\(\beta\ge\eta\)</span>.</p>
+</dd>
+<dt><a href="#pr:left-ends" data-reference-type="ref" data-reference="pr:left-ends">3.3.3</a></dt>
+<dd>
+<p>Exchange the sums and use Lemma <a href="#lem:cells" data-reference-type="ref" data-reference="lem:cells">3.3.1</a>(d); <span class="math inline">\(\eta p/X\in(1/b,b]\)</span> if and only if <span class="math inline">\(-\log b&lt;y_p\le\log b\)</span>.</p>
+</dd>
+<dt><a href="#pr:drops" data-reference-type="ref" data-reference="pr:drops">3.3.4</a></dt>
+<dd>
+<p>For (a), <span class="math inline">\(A\)</span> is nonincreasing and <span class="math inline">\(\ell_p&lt;y_p\le\ell_p^+\)</span>. For (b), <span class="math inline">\(L_{Cj}=L_{0,j+1}\)</span>, so the sum telescopes first in <span class="math inline">\(i\)</span>, then in <span class="math inline">\(j\)</span>.</p>
+</dd>
+<dt><a href="#pr:weighted" data-reference-type="ref" data-reference="pr:weighted">3.3.5</a></dt>
+<dd>
+<p>By Problem <a href="#pr:drops" data-reference-type="ref" data-reference="pr:drops">3.3.4</a> and Lemma <a href="#lem:cells" data-reference-type="ref" data-reference="lem:cells">3.3.1</a>(b),(c), replacing <span class="math inline">\(W(\ell_p)\)</span> by <span class="math inline">\(W(y_p)\)</span> adds at most <span class="math inline">\(M\)</span>. Combine with Problems <a href="#pr:theta" data-reference-type="ref" data-reference="pr:theta">3.3.2</a> and <a href="#pr:left-ends" data-reference-type="ref" data-reference="pr:left-ends">3.3.3</a>, and use <span class="math inline">\(M&lt;1/(2m)\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">3.4</a></h2>
+<dl>
+<dt><a href="#pr:back-mixed-translates" data-reference-type="ref" data-reference="pr:back-mixed-translates">3.4.1</a></dt>
+<dd>
+<p>Take the breakpoints as points and the translates as choices. The weights telescope in <span class="math inline">\(j\)</span>. The selection lemma loses <span class="math inline">\(1/(2m)\)</span>; replacing <span class="math inline">\(W(\ell_p)\)</span> by <span class="math inline">\(W(y_p)\)</span> loses <span class="math inline">\(M\)</span>.</p>
+</dd>
+<dt><a href="#pr:back-every-placement" data-reference-type="ref" data-reference="pr:back-every-placement">3.4.2</a></dt>
+<dd>
+<p>Compare the number of distinct vectors <span class="math inline">\(e(\eta)\)</span> that can occur with the number of exceptional sets whose lengths a union bound can add.</p>
+</dd>
+<dt><a href="#pr:back-signed-masses" data-reference-type="ref" data-reference="pr:back-signed-masses">3.4.3</a></dt>
+<dd>
+<p>The inequality <span class="math inline">\(\sum_jw_{ij}S_i(j)\le\max_jS_i(j)\)</span> needs <span class="math inline">\(S_i(j)\ge0\)</span> or weights summing to one. Then <span class="math inline">\(\lvert x_i(\eta)\rvert\le2\theta M\)</span>.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-Z">
+<p><span class="bib-label">[Z]</span> S. Zhuang, <em>A constructive bound for weighted prime sums in the tensor proof of the Riemann hypothesis</em>, version 2, 2026, <a href="https://github.com/suquark/understanding-rh/tree/72c2dc6" class="uri">https://github.com/suquark/understanding-rh/tree/72c2dc6</a>, commit <code>72c2dc6</code>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

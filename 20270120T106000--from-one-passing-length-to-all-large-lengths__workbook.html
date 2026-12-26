@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kI59+HcIwZGwHRiwgfO4O5wb6rtqRGaZWmqxASOucuA=' 'sha256-p/x+TSq+moJxZ7ycrpxilrbIh7Zj5Di/eMjbrV3/m5s='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>ZH 10. From one passing length to all large lengths</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/suquark/understanding-rh/blob/72c2dc6/#1\\#L#2}{#3}",3],"Z":"\\mathbb{Z}","Q":"\\mathbb{Q}","R":"\\mathbb{R}","cmp":"\\sqsubseteq"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="ZH 10">
+<meta name="tex-site:chapter" content="ZH 10">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-26 07:02:32
+      <a href="20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.tex" class="my-link">tex</a>
+      <a href="20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.tex" class="my-link">history</a>
+
+      <a href="erh.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">ZH 10. From one passing length to all large lengths <a class="stable-tag" href="tag/EAQG.html" title="Stable tag: cite as Tag EAQG">Tag EAQG</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:repeat-fails" id="toc-sec:repeat-fails">§10.1. Two copies of a passing list</a></li>
+<li><a href="#sec:repeat" id="toc-sec:repeat">§10.2. Repeating a test</a></li>
+<li><a href="#sec:words" id="toc-sec:words">§10.3. All large lengths</a></li>
+<li><a href="#sec:composition" id="toc-sec:composition">§10.4. Composition and the closure rules</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§10.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secrepeat-fails" id="toc-secrepeat-fails">§10.1</a></li>
+<li><a href="#secrepeat" id="toc-secrepeat">§10.2</a></li>
+<li><a href="#secwords" id="toc-secwords">§10.3</a></li>
+<li><a href="#seccomposition" id="toc-seccomposition">§10.4</a></li>
+<li><a href="#secback" id="toc-secback">§10.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>From Chapter <a href="20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.html#chap" data-reference-type="ref" data-reference="zp1-chap">ZH 8</a>: tensors on a nonempty finite set <span class="math inline">\(S\)</span> of sites over <span class="math inline">\(\mathbb{Q}\)</span> or a finite field, their formats, products and groupings; local maps (Definition <a href="20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.html#def:restriction" data-reference-type="ref" data-reference="zp1-def:restriction">8.2.2</a>) and binary images (Definition <a href="20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.html#def:binary" data-reference-type="ref" data-reference="zp1-def:binary">8.2.3</a>); supply lists (Definition <a href="20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.html#def:supply" data-reference-type="ref" data-reference="zp1-def:supply">8.3.1</a>); forms, their heights and the test of length <span class="math inline">\(N\)</span> at precision <span class="math inline">\((c,e)\)</span> (Definition <a href="20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.html#def:test" data-reference-type="ref" data-reference="zp1-def:test">8.4.1</a>); the comparison <span class="math inline">\(\sqsubseteq\)</span> (Definition <a href="20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.html#def:comparison" data-reference-type="ref" data-reference="zp1-def:comparison">8.4.2</a>); and Problems <a href="20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.html#pr:trivial" data-reference-type="ref" data-reference="zp1-pr:trivial">8.4.1</a>, <a href="20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.html#pr:profiles" data-reference-type="ref" data-reference="zp1-pr:profiles">8.4.2</a> and <a href="20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.html#pr:sum" data-reference-type="ref" data-reference="zp1-pr:sum">8.4.4</a>. From Chapter <a href="20270120T103000--integer-division-in-several-coordinates__workbook.html#chap" data-reference-type="ref" data-reference="zpd-chap">ZH 9</a>: Example <a href="20270120T103000--integer-division-in-several-coordinates__workbook.html#eg:lift" data-reference-type="ref" data-reference="zpd-eg:lift">9.1.1</a> and Corollary <a href="20270120T103000--integer-division-in-several-coordinates__workbook.html#cor:telescope" data-reference-type="ref" data-reference="zpd-cor:telescope">9.5.1</a>, whose statement is recalled in Section <a href="#sec:repeat" data-reference-type="ref" data-reference="sec:repeat">10.2</a>. For <span class="math inline">\(v\in\mathbb{R}^d\)</span> write <span class="math inline">\(\lVert v\rVert_1:=\sum_j\lvert v_j\rvert\)</span> and <span class="math inline">\(\lVert v\rVert_{\infty}:=\max_j\lvert v_j\rvert\)</span>, and for <span class="math inline">\(f\in\mathbb{Z}^d\)</span> write <span class="math inline">\(f\cdot v:=\sum_jf_jv_j\)</span>. Write <span class="math inline">\(\delta_1,\dots,\delta_d\)</span> for the coordinate vectors of <span class="math inline">\(\mathbb{Z}^d\)</span>.</p>
+<p>This chapter continues the excerpt of Chapter <a href="20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.html#chap" data-reference-type="ref" data-reference="zp1-chap">ZH 8</a>. Let <span class="math inline">\(x\)</span> be a tensor and <span class="math inline">\(U,V\)</span> supply lists with <span class="math inline">\(x\sqsubseteq U\)</span> and <span class="math inline">\(U\sqsubseteq V\)</span>. By Definition <a href="20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.html#def:comparison" data-reference-type="ref" data-reference="zp1-def:comparison">8.4.2</a>, at each precision there is a passing test of some length for <span class="math inline">\(x\)</span> against <span class="math inline">\(U\)</span>, and for each member of <span class="math inline">\(U\)</span> a passing test of some length against <span class="math inline">\(V\)</span>. A proof of <span class="math inline">\(x\sqsubseteq V\)</span> needs such tests for <span class="math inline">\(x\)</span> and for products of members of <span class="math inline">\(U\)</span> at one common length. The products of the members of passing tests for two tensors need not form a passing test for the product of the two tensors. A form on the product can be the product of a coordinate form on one factor and a form on the other whose coefficients are as large as the bound for the product (Section <a href="#sec:repeat-fails" data-reference-type="ref" data-reference="sec:repeat-fails">10.1</a>). This chapter proves that passing tests for the factors give a passing test for the product if the list also contains the products in which, for a few factors, a coordinate vector replaces the member of the test (Lemma <a href="#lem:repeat" data-reference-type="ref" data-reference="lem:repeat">10.2.1</a>, <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>, §4.1, Lemma 11]</span>). It deduces tests at all large lengths for products of finitely many supplied tensors (Lemma <a href="#lem:all-lengths" data-reference-type="ref" data-reference="lem:all-lengths">10.3.1</a>), and from them that <span class="math inline">\(\sqsubseteq\)</span> is transitive and compatible with products, groupings and unions (Theorem <a href="#thm:closure" data-reference-type="ref" data-reference="thm:closure">10.4.2</a>). Chapters <a href="20270120T110000--prices-from-a-failed-comparison__workbook.html#chap" data-reference-type="ref" data-reference="zp2-chap">ZH 11</a> and <a href="20270120T120000--three-pairings-of-four-sites__workbook.html#chap" data-reference-type="ref" data-reference="zp3-chap">ZH 12</a> use Theorem <a href="#thm:closure" data-reference-type="ref" data-reference="thm:closure">10.4.2</a>, and Chapter <a href="20270121T010000--theorem-o-no-short-signed-approximation-of-the-diagonal__workbook.html#chap" data-reference-type="ref" data-reference="zo1-chap">ZH 13</a> uses Corollary <a href="#cor:equal-blocks" data-reference-type="ref" data-reference="cor:equal-blocks">10.2.2</a>.</p>
+<h1 id="sec:repeat-fails">§10.1. Two copies of a passing list <a class="stable-tag" href="tag/EAQH.html" title="Stable tag: cite as Tag EAQH">Tag EAQH</a></h1>
+<p>This section gives vectors <span class="math inline">\(X,Y\)</span> such that the list <span class="math inline">\(\{Y\}\)</span> passes for <span class="math inline">\(X\)</span> at a height <span class="math inline">\(b\)</span>, while <span class="math inline">\(\{Y\otimes Y\}\)</span> does not pass for <span class="math inline">\(X\otimes X\)</span> at height <span class="math inline">\(2b\)</span>. It shows that the list does pass once the products of <span class="math inline">\(Y\)</span> with coordinate vectors are added.</p>
+<p>Let <span class="math inline">\(X,Y_1,\dots,Y_m\in\mathbb{Z}^d\)</span> and let <span class="math inline">\(b\ge0\)</span> be an integer. The list <span class="math inline">\(Y_1,\dots,Y_m\)</span> <em>passes for <span class="math inline">\(X\)</span> at height <span class="math inline">\(b\)</span></em> if every <span class="math inline">\(f\in\mathbb{Z}^d\)</span> with <span class="math inline">\(\lVert f\rVert_{\infty}\le2^b\)</span> and <span class="math inline">\(f\cdot Y_i=0\)</span> for all <span class="math inline">\(i\)</span> satisfies <span class="math inline">\(f\cdot X=0\)</span>.</p>
+<p>For <span class="math inline">\(u\in\mathbb{Q}^{d}\)</span> and <span class="math inline">\(v\in\mathbb{Q}^{d&#39;}\)</span> write <span class="math inline">\(u\otimes v\)</span> for the vector with entries <span class="math inline">\((u\otimes v)(i,j):=u_iv_j\)</span>, indexed by the pairs <span class="math inline">\((i,j)\)</span> with <span class="math inline">\(1\le i\le d\)</span> and <span class="math inline">\(1\le j\le d&#39;\)</span>. An <em>integer form</em> on such vectors is a function <span class="math inline">\(f(W):=\sum_{i,j}f_{ij}W(i,j)\)</span> with <span class="math inline">\(f_{ij}\in\mathbb{Z}\)</span>; write <span class="math inline">\(\lVert f\rVert_{\infty}:=\max\lvert f_{ij}\rvert\)</span>. The definition of passing applies to such vectors, with <span class="math inline">\(f(W)\)</span> in place of <span class="math inline">\(f\cdot X\)</span>.</p>
+<div id="eg:two-copies" class="example" data-tex-kind="example" data-tex-number="10.1.1">
+<p><strong>Example 10.1.1</strong>. Let <span class="math inline">\(X:=(1,1)\)</span> and <span class="math inline">\(Y:=(1,4)\)</span> in <span class="math inline">\(\mathbb{Z}^2\)</span>, as in Example <a href="20270120T103000--integer-division-in-several-coordinates__workbook.html#eg:lift" data-reference-type="ref" data-reference="zpd-eg:lift">9.1.1</a>. Every <span class="math inline">\(f\in\mathbb{Z}^2\)</span> with <span class="math inline">\(f\cdot Y=0\)</span> has <span class="math inline">\(f_1=-4f_2\)</span>, so <span class="math inline">\(\lVert f\rVert_{\infty}\le2\)</span> forces <span class="math inline">\(f=0\)</span>: the list <span class="math inline">\(\{Y\}\)</span> passes for <span class="math inline">\(X\)</span> at height <span class="math inline">\(1\)</span>, although <span class="math inline">\(X\)</span> is not a rational multiple of <span class="math inline">\(Y\)</span>. Write <span class="math inline">\((4,-1)\otimes(1,0)\)</span> for the integer form on <span class="math inline">\(\mathbb{Z}^2\otimes\mathbb{Z}^2\)</span> with <span class="math inline">\(f_{11}=4\)</span>, <span class="math inline">\(f_{21}=-1\)</span> and <span class="math inline">\(f_{12}=f_{22}=0\)</span>; its value at <span class="math inline">\(u\otimes v\)</span> is <span class="math inline">\((4u_1-u_2)v_1\)</span>.</p>
+</div>
+<div id="pr:two-copies" class="problem" data-tex-kind="problem" data-tex-number="10.1.1" data-progress-ids="[&quot;EAQJ&quot;,&quot;20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.tex#pr:two-copies&quot;]"><a class="stable-tag" href="tag/EAQJ.html" title="Stable tag: cite as Tag EAQJ">Tag EAQJ</a>
+<p><strong>Problem 10.1.1</strong>. Let <span class="math inline">\(X,Y\)</span> be as in Example <a href="#eg:two-copies" data-reference-type="ref" data-reference="eg:two-copies">10.1.1</a>.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> Show that the form <span class="math inline">\((4,-1)\otimes(1,0)\)</span> vanishes at <span class="math inline">\(Y\otimes Y\)</span> and takes the value <span class="math inline">\(3\)</span> at <span class="math inline">\(X\otimes X\)</span>. Thus the list <span class="math inline">\(\{Y\otimes Y\}\)</span> does not pass for <span class="math inline">\(X\otimes X\)</span> at height <span class="math inline">\(2\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> Show that the integer forms vanishing at <span class="math inline">\(Y\otimes Y\)</span>, <span class="math inline">\(Y\otimes\delta_1\)</span>, <span class="math inline">\(Y\otimes\delta_2\)</span>, <span class="math inline">\(\delta_1\otimes Y\)</span> and <span class="math inline">\(\delta_2\otimes Y\)</span> are the integer multiples of the form with <span class="math inline">\((f_{11},f_{12},f_{21},f_{22})=(16,-4,-4,1)\)</span>, whose value at <span class="math inline">\(X\otimes X\)</span> is <span class="math inline">\(9\)</span>. Deduce that this list of five vectors passes for <span class="math inline">\(X\otimes X\)</span> at height <span class="math inline">\(3\)</span> and not at height <span class="math inline">\(4\)</span>.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-marks">Problem 10.5.2</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:repeat">§10.2. Repeating a test <a class="stable-tag" href="tag/EAQK.html" title="Stable tag: cite as Tag EAQK">Tag EAQK</a></h1>
+<p>This section proves Lemma <a href="#lem:repeat" data-reference-type="ref" data-reference="lem:repeat">10.2.1</a>: from lists that pass for several vectors <span class="math inline">\(X_{\beta}\)</span> it obtains a list that passes for their product, at a smaller height per unit of length.</p>
+<p>Fix integers <span class="math inline">\(A,c,e\ge1\)</span> and put <span id="eq:constants" class="math display">\[\begin{equation}
+\label{eq:constants}\tag{10.2.1}
+  r:=8Ae,\qquad c&#39;:=r(c+2A+1)+A+2 .
+\end{equation}\]</span> Fix an integer <span class="math inline">\(k\ge1\)</span>. For each <span class="math inline">\(\beta\in\{1,\dots,k\}\)</span>, the <em>block</em> <span class="math inline">\(\beta\)</span> consists of integers <span class="math inline">\(L_{\beta},d_{\beta},m_{\beta}\ge1\)</span> and of vectors <span class="math inline">\(X_{\beta}\)</span> and <span class="math inline">\(Y_{\beta,1},\dots,Y_{\beta,m_{\beta}}\)</span> in <span class="math inline">\(\mathbb{Z}^{d_{\beta}}\)</span>. We call <span class="math inline">\(L_{\beta}\)</span> the <em>length</em> of the block, <span class="math inline">\(X_{\beta}\)</span> its <em>target</em> and the <span class="math inline">\(Y_{\beta,i}\)</span> its <em>columns</em>. These data satisfy <span id="eq:block-test" class="math display">\[\begin{equation}
+\label{eq:block-test}\tag{10.2.2}
+  \begin{gathered}
+    d_{\beta}\le2^{AL_{\beta}},\qquad
+    \lVert Y_{\beta,i}\rVert_{\infty}\le2^{AL_{\beta}}\quad(1\le i\le m_{\beta}),\\
+    \text{the columns pass for \(X_{\beta}\) at height \(c&#39;L_{\beta}\).}
+  \end{gathered}
+\end{equation}\]</span> Put <span class="math display">\[N:=\sum_{\beta=1}^kL_{\beta},\qquad M:=\prod_{\beta=1}^km_{\beta}.\]</span> For <span class="math inline">\(W_{\beta}\in\mathbb{Q}^{d_{\beta}}\)</span> the <em>product</em> <span class="math inline">\(W_1\otimes\dots\otimes W_k\)</span> is the vector with entries <span class="math inline">\(\prod_{\beta}W_{\beta}(t_{\beta})\)</span>, indexed by the tuples <span class="math inline">\(t=(t_1,\dots,t_k)\)</span> with <span class="math inline">\(1\le t_{\beta}\le d_{\beta}\)</span>. Integer forms <span class="math inline">\(f(W)=\sum_tf_tW(t)\)</span> on such vectors, their norm <span class="math inline">\(\lVert f\rVert_{\infty}\)</span> and passing at a height are defined as in Section <a href="#sec:repeat-fails" data-reference-type="ref" data-reference="sec:repeat-fails">10.1</a>. The value of a form at a product is linear in each factor.</p>
+<div id="pr:zero-columns" class="problem" data-tex-kind="problem" data-tex-number="10.2.1" data-progress-ids="[&quot;EAQL&quot;,&quot;20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.tex#pr:zero-columns&quot;]"><a class="stable-tag" href="tag/EAQL.html" title="Stable tag: cite as Tag EAQL">Tag EAQL</a>
+<p><strong>Problem 10.2.1</strong>. Let <span class="math inline">\(\beta\)</span> be a block.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> Show that if <span class="math inline">\(X_{\beta}\ne0\)</span>, then some column of the block is nonzero.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> Show that if exactly one column <span class="math inline">\(Y\)</span> of the block is nonzero, then <span class="math inline">\(X_{\beta}\)</span> is a rational multiple of <span class="math inline">\(Y\)</span>.</p></li>
+</ol>
+</div>
+<p>If some target <span class="math inline">\(X_{\beta}\)</span> is zero, then <span class="math inline">\(X_1\otimes\dots\otimes X_k=0\)</span> and the empty list passes for it at every height. Assume from now on that every target is nonzero, and discard the zero columns of each block. Then <a href="#eq:block-test" data-reference-type="eqref" data-reference="eq:block-test">(10.2.2)</a> still holds, <span class="math inline">\(M\)</span> does not increase, and every block keeps a column by Problem <a href="#pr:zero-columns" data-reference-type="ref" data-reference="pr:zero-columns">10.2.1</a>(a). A block <span class="math inline">\(\beta\)</span> is <em>simple</em> if <span class="math inline">\(m_{\beta}=1\)</span>; then <span class="math inline">\(X_{\beta}=\lambda_{\beta}Y_{\beta,1}\)</span> for some <span class="math inline">\(\lambda_{\beta}\in\mathbb{Q}\)</span>, by Problem <a href="#pr:zero-columns" data-reference-type="ref" data-reference="pr:zero-columns">10.2.1</a>(b).</p>
+<p>A <em>marked product</em> is a product <span class="math inline">\(W_1\otimes\dots\otimes W_k\)</span> together with a set <span class="math inline">\(B\)</span> of blocks that are not simple, called its <em>marked</em> blocks, such that <span class="math display">\[\sum_{\beta\in B}L_{\beta}\le\frac{N}{r},\]</span> <span class="math inline">\(W_{\beta}\)</span> is a coordinate vector of <span class="math inline">\(\mathbb{Z}^{d_{\beta}}\)</span> for <span class="math inline">\(\beta\in B\)</span>, and <span class="math inline">\(W_{\beta}\)</span> is a column of block <span class="math inline">\(\beta\)</span> for <span class="math inline">\(\beta\notin B\)</span>.</p>
+<div id="pr:marked-count" class="problem" data-tex-kind="problem" data-tex-number="10.2.2" data-progress-ids="[&quot;EAQM&quot;,&quot;20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.tex#pr:marked-count&quot;]"><a class="stable-tag" href="tag/EAQM.html" title="Stable tag: cite as Tag EAQM">Tag EAQM</a>
+<p><strong>Problem 10.2.2</strong>. Show that there are at most <span class="math inline">\(M^22^{N/(8e)}\)</span> marked products.</p>
+</div>
+<p>Corollary <a href="20270120T103000--integer-division-in-several-coordinates__workbook.html#cor:telescope" data-reference-type="ref" data-reference="zpd-cor:telescope">9.5.1</a> states the following. Let <span class="math inline">\(d,m,\sigma\ge1\)</span> and <span class="math inline">\(h\ge2\)</span> be integers, and let <span class="math inline">\(X,Y_1,\dots,Y_m\in\mathbb{Z}^d\)</span> have <span class="math inline">\(\lVert X\rVert_1\le\sigma\)</span> and <span class="math inline">\(\lVert Y_i\rVert_1\le\sigma\)</span> for all <span class="math inline">\(i\)</span>. Suppose that every <span class="math inline">\(f\in\mathbb{Z}^d\)</span> with <span class="math inline">\(\lVert f\rVert_{\infty}&lt;h\)</span> and <span class="math inline">\(f\cdot Y_i=0\)</span> for all <span class="math inline">\(i\)</span> satisfies <span class="math inline">\(f\cdot X=0\)</span>. Then <span class="math inline">\(X=U_1+\dots+U_{h\sigma}\)</span> with <span class="math inline">\(U_a\in\mathbb{Z}^d\)</span>, and for each <span class="math inline">\(a\)</span> there is <span class="math inline">\(V_a\in\mathbb{Q}^d\)</span> such that <span class="math inline">\(V_a-U_a\)</span> is a rational linear combination of <span class="math inline">\(Y_1,\dots,Y_m\)</span> and <span class="math inline">\(\lVert V_a\rVert_1\le(1+2d)/h\)</span>.</p>
+<div id="pr:repeat-telescope" class="problem" data-tex-kind="problem" data-tex-number="10.2.3" data-progress-ids="[&quot;EAQN&quot;,&quot;20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.tex#pr:repeat-telescope&quot;]"><a class="stable-tag" href="tag/EAQN.html" title="Stable tag: cite as Tag EAQN">Tag EAQN</a>
+<p><strong>Problem 10.2.3</strong>. Let <span class="math inline">\(\beta\)</span> be a block that is not simple. Show that Corollary <a href="20270120T103000--integer-division-in-several-coordinates__workbook.html#cor:telescope" data-reference-type="ref" data-reference="zpd-cor:telescope">9.5.1</a> applies to <span class="math inline">\(X_{\beta}\)</span> and the columns of block <span class="math inline">\(\beta\)</span> with <span class="math inline">\(h:=2^{c&#39;L_{\beta}}\)</span>, and that the vectors <span class="math inline">\(V_a\)</span> it gives satisfy <span class="math display">\[\lVert V_a\rVert_1\le2^{-r(c+2A+1)L_{\beta}} .\]</span></p>
+</div>
+<p>For each block <span class="math inline">\(\beta\)</span> that is not simple, fix vectors <span class="math inline">\(U_{\beta,a}\in\mathbb{Z}^{d_{\beta}}\)</span> and <span class="math inline">\(V_{\beta,a}\in\mathbb{Q}^{d_{\beta}}\)</span>, <span class="math inline">\(1\le a\le P_{\beta}\)</span>, as in Problem <a href="#pr:repeat-telescope" data-reference-type="ref" data-reference="pr:repeat-telescope">10.2.3</a>. Here <span class="math inline">\(P_{\beta}\)</span> is the number of vectors given by Corollary <a href="20270120T103000--integer-division-in-several-coordinates__workbook.html#cor:telescope" data-reference-type="ref" data-reference="zpd-cor:telescope">9.5.1</a>, the <span class="math inline">\(U_{\beta,a}\)</span> have sum <span class="math inline">\(X_{\beta}\)</span>, each <span class="math inline">\(V_{\beta,a}-U_{\beta,a}\)</span> is a rational linear combination of the columns of block <span class="math inline">\(\beta\)</span>, and <span class="math inline">\(\lVert V_{\beta,a}\rVert_1\le2^{-r(c+2A+1)L_{\beta}}\)</span>.</p>
+<p>A <em>mixed product</em> is a product <span class="math inline">\(W_1\otimes\dots\otimes W_k\)</span> together with a set <span class="math inline">\(B\)</span> of blocks that are not simple, such that <span class="math inline">\(W_{\beta}\)</span> is one of the vectors <span class="math inline">\(U_{\beta,a}\)</span> for <span class="math inline">\(\beta\in B\)</span> and a column of block <span class="math inline">\(\beta\)</span> for <span class="math inline">\(\beta\notin B\)</span>. Its <em>weight</em> is <span class="math inline">\(J:=\sum_{\beta\in B}L_{\beta}\)</span>.</p>
+<p>In the next three problems <span class="math inline">\(f\)</span> is an integer form with <span class="math inline">\(\lVert f\rVert_{\infty}\le2^{cN}\)</span> that vanishes at every marked product and does not vanish at <span class="math inline">\(X_1\otimes\dots\otimes X_k\)</span>. The problems show that no such form exists.</p>
+<div id="pr:minimal" class="problem" data-tex-kind="problem" data-tex-number="10.2.4" data-progress-ids="[&quot;EAQP&quot;,&quot;20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.tex#pr:minimal&quot;]"><a class="stable-tag" href="tag/EAQP.html" title="Stable tag: cite as Tag EAQP">Tag EAQP</a>
+<p><strong>Problem 10.2.4</strong>. </p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> Show that <span class="math inline">\(f\)</span> is nonzero at some mixed product.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> Let <span class="math inline">\(W\)</span> be a mixed product of the least weight <span class="math inline">\(J\)</span> among those at which <span class="math inline">\(f\)</span> is nonzero. Show that <span class="math inline">\(rJ&gt;N\)</span>.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:replace">Problem 10.2.5</a></div><!-- used-in:end -->
+</div>
+<div id="pr:replace" class="problem" data-tex-kind="problem" data-tex-number="10.2.5" data-progress-ids="[&quot;EAQQ&quot;,&quot;20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.tex#pr:replace&quot;]"><a class="stable-tag" href="tag/EAQQ.html" title="Stable tag: cite as Tag EAQQ">Tag EAQQ</a>
+<p><strong>Problem 10.2.5</strong>. Let <span class="math inline">\(W\)</span>, with the set <span class="math inline">\(B\)</span>, be as in Problem <a href="#pr:minimal" data-reference-type="ref" data-reference="pr:minimal">10.2.4</a>(b), and let <span class="math inline">\(W&#39;\)</span> be the product obtained from <span class="math inline">\(W\)</span> by replacing the factor <span class="math inline">\(U_{\beta,a}\)</span> by <span class="math inline">\(V_{\beta,a}\)</span> for every <span class="math inline">\(\beta\in B\)</span>. Show that <span class="math inline">\(f(W&#39;)=f(W)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:repeat-bound">Problem 10.2.6</a></div><!-- used-in:end -->
+</div>
+<div id="pr:repeat-bound" class="problem" data-tex-kind="problem" data-tex-number="10.2.6" data-progress-ids="[&quot;EAQR&quot;,&quot;20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.tex#pr:repeat-bound&quot;]"><a class="stable-tag" href="tag/EAQR.html" title="Stable tag: cite as Tag EAQR">Tag EAQR</a>
+<p><strong>Problem 10.2.6</strong>. With <span class="math inline">\(W&#39;\)</span> and <span class="math inline">\(J\)</span> as in Problem <a href="#pr:replace" data-reference-type="ref" data-reference="pr:replace">10.2.5</a>, show that <span class="math display">\[\lvert f(W&#39;)\rvert\le2^{cN+2A(N-J)-r(c+2A+1)J}&lt;1,\]</span> and deduce that the marked products pass for <span class="math inline">\(X_1\otimes\dots\otimes X_k\)</span> at height <span class="math inline">\(cN\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:zero-columns" data-reference-type="ref" data-reference="pr:zero-columns">10.2.1</a>–<a href="#pr:repeat-bound" data-reference-type="ref" data-reference="pr:repeat-bound">10.2.6</a> give the following, which is <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>, §4.1, Lemma 11]</span> with the height <span class="math inline">\(cT\)</span> of that lemma taken at <span class="math inline">\(T=N\)</span>.</p>
+<div id="lem:repeat" class="lemma" data-tex-kind="lemma" data-tex-number="10.2.1"><a class="stable-tag" href="tag/EAQS.html" title="Stable tag: cite as Tag EAQS">Tag EAQS</a>
+<p><strong>Lemma 10.2.1</strong> (Repeated tests). <em>Let <span class="math inline">\(A,c,e\ge1\)</span> be integers, <span class="math inline">\(r:=8Ae\)</span> and <span class="math inline">\(c&#39;:=r(c+2A+1)+A+2\)</span>. For <span class="math inline">\(\beta=1,\dots,k\)</span> let <span class="math inline">\(L_{\beta},d_{\beta},m_{\beta}\ge1\)</span> be integers with <span class="math inline">\(d_{\beta}\le2^{AL_{\beta}}\)</span>, and let <span class="math inline">\(X_{\beta},Y_{\beta,1},\dots,Y_{\beta,m_{\beta}}\in\mathbb{Z}^{d_{\beta}}\)</span> with <span class="math inline">\(\lVert Y_{\beta,i}\rVert_{\infty}\le2^{AL_{\beta}}\)</span> for all <span class="math inline">\(i\)</span>. Suppose that for each <span class="math inline">\(\beta\)</span> every <span class="math inline">\(f\in\mathbb{Z}^{d_{\beta}}\)</span> with <span class="math inline">\(\lVert f\rVert_{\infty}\le2^{c&#39;L_{\beta}}\)</span> and <span class="math inline">\(f\cdot Y_{\beta,i}=0\)</span> for all <span class="math inline">\(i\)</span> satisfies <span class="math inline">\(f\cdot X_{\beta}=0\)</span>. Put <span class="math inline">\(N:=\sum_{\beta}L_{\beta}\)</span> and <span class="math inline">\(M:=\prod_{\beta}m_{\beta}\)</span>. Then there is a list of at most <span class="math inline">\(M^22^{N/(8e)}\)</span> products <span class="math inline">\(W_1\otimes\dots\otimes W_k\)</span> with the following properties.</em></p>
+<ul>
+<li><p><em>Each <span class="math inline">\(W_{\beta}\)</span> is one of the vectors <span class="math inline">\(Y_{\beta,i}\)</span> or a coordinate vector of <span class="math inline">\(\mathbb{Z}^{d_{\beta}}\)</span>, and in each product the blocks <span class="math inline">\(\beta\)</span> for which <span class="math inline">\(W_{\beta}\)</span> is taken as a coordinate vector have total length at most <span class="math inline">\(N/r\)</span>.</em></p></li>
+<li><p><em>Every integer form <span class="math inline">\(f\)</span> with <span class="math inline">\(\lVert f\rVert_{\infty}\le2^{cN}\)</span> that vanishes at every member of the list vanishes at <span class="math inline">\(X_1\otimes\dots\otimes X_k\)</span>.</em></p></li>
+</ul>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:identical-blocks">Problem 10.2.7</a>, <a href="#pr:words">Problem 10.3.3</a>, <a href="#pr:back-repeat">Problem 10.5.1</a>, <a href="#pr:back-marks">Problem 10.5.2</a>; <a href="20270120T120000--three-pairings-of-four-sites__workbook.html">Chapter ZH 12</a></div><!-- used-in:end -->
+</div>
+<div id="pr:identical-blocks" class="problem" data-tex-kind="problem" data-tex-number="10.2.7" data-progress-ids="[&quot;EAQT&quot;,&quot;20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.tex#pr:identical-blocks&quot;]"><a class="stable-tag" href="tag/EAQT.html" title="Stable tag: cite as Tag EAQT">Tag EAQT</a>
+<p><strong>Problem 10.2.7</strong>. Suppose that the <span class="math inline">\(k\)</span> blocks are equal, with length <span class="math inline">\(L\)</span>, columns <span class="math inline">\(Y_1,\dots,Y_m\)</span> and <span class="math inline">\(m\le2^{L/(4e)}\)</span>. Show that the list of Lemma <a href="#lem:repeat" data-reference-type="ref" data-reference="lem:repeat">10.2.1</a> has at most <span class="math inline">\(2^{kL/e}\)</span> members, and that each member has at most <span class="math inline">\(\lfloor k/r\rfloor\)</span> coordinate vectors among its factors. Show that <span class="math inline">\(c&#39;=32e(c+9)+6\)</span> if <span class="math inline">\(A=4\)</span>.</p>
+</div>
+<p>Lemma <a href="#lem:repeat" data-reference-type="ref" data-reference="lem:repeat">10.2.1</a> and Problem <a href="#pr:identical-blocks" data-reference-type="ref" data-reference="pr:identical-blocks">10.2.7</a> give the case of equal blocks, which is the last sentence of <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>, §4.1, Lemma 11]</span>.</p>
+<div id="cor:equal-blocks" class="corollary" data-tex-kind="corollary" data-tex-number="10.2.2">
+<p><strong>Corollary 10.2.2</strong> (Equal blocks). <em>Let <span class="math inline">\(A,c,e,L\ge1\)</span> be integers, <span class="math inline">\(r:=8Ae\)</span> and <span class="math inline">\(c&#39;:=r(c+2A+1)+A+2\)</span>. Let <span class="math inline">\(X,Y_1,\dots,Y_m\in\mathbb{Z}^d\)</span> with <span class="math inline">\(d\le2^{AL}\)</span>, <span class="math inline">\(\lVert Y_i\rVert_{\infty}\le2^{AL}\)</span> for all <span class="math inline">\(i\)</span> and <span class="math inline">\(m\le2^{L/(4e)}\)</span>, and suppose that every <span class="math inline">\(f\in\mathbb{Z}^d\)</span> with <span class="math inline">\(\lVert f\rVert_{\infty}\le2^{c&#39;L}\)</span> and <span class="math inline">\(f\cdot Y_i=0\)</span> for all <span class="math inline">\(i\)</span> satisfies <span class="math inline">\(f\cdot X=0\)</span>. Let <span class="math inline">\(k\ge1\)</span> be an integer. Then there is a list of at most <span class="math inline">\(2^{kL/e}\)</span> products <span class="math inline">\(W_1\otimes\dots\otimes W_k\)</span>, each <span class="math inline">\(W_j\)</span> one of the vectors <span class="math inline">\(Y_i\)</span> or a coordinate vector of <span class="math inline">\(\mathbb{Z}^d\)</span>, with at most <span class="math inline">\(\lfloor k/r\rfloor\)</span> coordinate vectors among the factors of each product, such that every integer form <span class="math inline">\(f\)</span> on <span class="math inline">\((\mathbb{Z}^d)^{\otimes k}\)</span> with <span class="math inline">\(\lVert f\rVert_{\infty}\le2^{ckL}\)</span> that vanishes at every member of the list vanishes at <span class="math inline">\(X^{\otimes k}\)</span>.</em></p>
+</div>
+<h1 id="sec:words">§10.3. All large lengths <a class="stable-tag" href="tag/EAQU.html" title="Stable tag: cite as Tag EAQU">Tag EAQU</a></h1>
+<p>This section applies Lemma <a href="#lem:repeat" data-reference-type="ref" data-reference="lem:repeat">10.2.1</a> to a product of tensors, each supplied by a list, and obtains passing tests at every large length (Lemma <a href="#lem:all-lengths" data-reference-type="ref" data-reference="lem:all-lengths">10.3.1</a>).</p>
+<p>Let <span class="math inline">\((I_s)_{s\in S}\)</span> be a format with <span class="math inline">\(d\)</span> entries, that is, <span class="math inline">\(d=\prod_{s}\lvert I_s\rvert\)</span>. After a numbering of its indices by <span class="math inline">\(1,\dots,d\)</span>, a tensor with integer entries in this format is a vector in <span class="math inline">\(\mathbb{Z}^d\)</span>, the product of two tensors is the product <span class="math inline">\(\otimes\)</span> of Section <a href="#sec:repeat" data-reference-type="ref" data-reference="sec:repeat">10.2</a>, and over <span class="math inline">\(\mathbb{Q}\)</span> a form of height at most <span class="math inline">\(b\)</span> is an integer form <span class="math inline">\(f\)</span> with <span class="math inline">\(\lVert f\rVert_{\infty}\le2^b\)</span>. For an index <span class="math inline">\(t\)</span> of the format write <span class="math inline">\(\delta_t\)</span> for the tensor with entry <span class="math inline">\(1\)</span> at <span class="math inline">\(t\)</span> and <span class="math inline">\(0\)</span> elsewhere. A <em>binary map</em> from a format <span class="math inline">\((J_s)\)</span> to a format <span class="math inline">\((I_s)\)</span> is a tensor product <span class="math inline">\(\bigotimes_{s\in S}g_s\)</span> of local maps whose matrices have entries in <span class="math inline">\(\{0,1\}\)</span>; the binary images of a tensor <span class="math inline">\(z\)</span> are the tensors <span class="math inline">\(B(z)\)</span> with <span class="math inline">\(B\)</span> a binary map.</p>
+<p>Lemma <a href="#lem:repeat" data-reference-type="ref" data-reference="lem:repeat">10.2.1</a> gives lists that contain coordinate vectors. The next problem shows that these are binary images, up to a scalar.</p>
+<div id="pr:coordinates-images" class="problem" data-tex-kind="problem" data-tex-number="10.3.1" data-progress-ids="[&quot;EAQV&quot;,&quot;20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.tex#pr:coordinates-images&quot;]"><a class="stable-tag" href="tag/EAQV.html" title="Stable tag: cite as Tag EAQV">Tag EAQV</a>
+<p><strong>Problem 10.3.1</strong>. Let <span class="math inline">\(z\)</span> be a nonzero tensor on <span class="math inline">\(S\)</span> and <span class="math inline">\(t\)</span> an index of a format <span class="math inline">\((I_s)\)</span>. Show that some nonzero scalar multiple of <span class="math inline">\(\delta_t\)</span> is a binary image of <span class="math inline">\(z\)</span>.</p>
+</div>
+<p>Let <span class="math inline">\(y_1,\dots,y_n\)</span> be nonzero tensors on <span class="math inline">\(S\)</span> and <span class="math inline">\(V_1,\dots,V_n\)</span> supply lists on <span class="math inline">\(S\)</span> with <span class="math inline">\(y_i\sqsubseteq V_i\)</span> for each <span class="math inline">\(i\)</span>, and let <span class="math inline">\(c,e\ge1\)</span> be integers. A <em>word of length <span class="math inline">\(N\)</span></em> is a product <span class="math inline">\(w=y_{i_1}y_{i_2}\cdots y_{i_N}\)</span> with <span class="math inline">\(1\le i_{\nu}\le n\)</span>; write <span class="math inline">\(N_i\)</span> for the number of <span class="math inline">\(\nu\)</span> with <span class="math inline">\(i_{\nu}=i\)</span>.</p>
+<p>Suppose first that the field is <span class="math inline">\(\mathbb{Q}\)</span>. Multiply each <span class="math inline">\(y_i\)</span> and each member of each <span class="math inline">\(V_i\)</span> by a positive integer so that all their entries are integers. A passing test for a tensor remains a passing test when the tensor and the members of the test are multiplied by nonzero scalars, and a scalar multiple of a binary image of <span class="math inline">\(z\)</span> is a binary image of a scalar multiple of <span class="math inline">\(z\)</span>. So neither the hypothesis <span class="math inline">\(y_i\sqsubseteq V_i\)</span> nor the conclusion of Lemma <a href="#lem:all-lengths" data-reference-type="ref" data-reference="lem:all-lengths">10.3.1</a> changes.</p>
+<p>Choose an integer <span class="math inline">\(A\ge1\)</span> such that <span class="math inline">\(2^A\)</span> is at least the number of entries of each <span class="math inline">\(y_i\)</span> and at least <span class="math inline">\(\lVert v\rVert_1\)</span> for each member <span class="math inline">\(v\)</span> of each <span class="math inline">\(V_i\)</span>. Define <span class="math inline">\(r\)</span> and <span class="math inline">\(c&#39;\)</span> by <a href="#eq:constants" data-reference-type="eqref" data-reference="eq:constants">(10.2.1)</a>. For each <span class="math inline">\(i\)</span> fix a length <span class="math inline">\(L_i\ge1\)</span> and a passing test <span class="math inline">\(Y_{i,1},\dots,Y_{i,m_i}\)</span> of length <span class="math inline">\(L_i\)</span> for <span class="math inline">\(y_i\)</span> against <span class="math inline">\(V_i\)</span> at precision <span class="math inline">\((c&#39;,4e)\)</span>. The order of the choices is <span class="math inline">\(A\)</span>, then <span class="math inline">\(c&#39;\)</span>, then the <span class="math inline">\(L_i\)</span>.</p>
+<p>Given a word <span class="math inline">\(w\)</span> of length <span class="math inline">\(N\)</span>, write <span class="math inline">\(N_i=q_iL_i+j_i\)</span> with integers <span class="math inline">\(q_i\ge0\)</span> and <span class="math inline">\(0\le j_i&lt;L_i\)</span>, and form the following blocks.</p>
+<ul>
+<li><p>For each <span class="math inline">\(i\)</span>, <span class="math inline">\(q_i\)</span> <em>full blocks</em>, each of length <span class="math inline">\(L_i\)</span>, with target <span class="math inline">\(y_i^{L_i}\)</span> and columns <span class="math inline">\(Y_{i,1},\dots,Y_{i,m_i}\)</span>.</p></li>
+<li><p>For each <span class="math inline">\(i\)</span> with <span class="math inline">\(j_i\ge1\)</span>, one <em>remainder block</em> of length <span class="math inline">\(j_i\)</span>, with target <span class="math inline">\(y_i^{j_i}\)</span> and with columns all the tensors <span class="math inline">\(\delta_t\)</span> in the format of <span class="math inline">\(y_i^{j_i}\)</span>.</p></li>
+</ul>
+<div id="pr:word-blocks" class="problem" data-tex-kind="problem" data-tex-number="10.3.2" data-progress-ids="[&quot;EAQW&quot;,&quot;20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.tex#pr:word-blocks&quot;]"><a class="stable-tag" href="tag/EAQW.html" title="Stable tag: cite as Tag EAQW">Tag EAQW</a>
+<p><strong>Problem 10.3.2</strong>. Show that every full block and every remainder block satisfies <a href="#eq:block-test" data-reference-type="eqref" data-reference="eq:block-test">(10.2.2)</a>, that the lengths of the blocks add up to <span class="math inline">\(N\)</span>, and that the product of their targets is obtained from <span class="math inline">\(w\)</span> by a bijection of the index set at each site.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:words">Problem 10.3.3</a></div><!-- used-in:end -->
+</div>
+<div id="pr:words" class="problem" data-tex-kind="problem" data-tex-number="10.3.3" data-progress-ids="[&quot;EAQX&quot;,&quot;20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.tex#pr:words&quot;]"><a class="stable-tag" href="tag/EAQX.html" title="Stable tag: cite as Tag EAQX">Tag EAQX</a>
+<p><strong>Problem 10.3.3</strong>. Put <span class="math inline">\(\Lambda:=L_1+\dots+L_n\)</span>.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> Show that the list which Lemma <a href="#lem:repeat" data-reference-type="ref" data-reference="lem:repeat">10.2.1</a> gives for the blocks of <span class="math inline">\(w\)</span> has at most <span class="math inline">\(2^{5N/(8e)+2A\Lambda}\)</span> members, and hence at most <span class="math inline">\(2^{N/e}\)</span> if <span id="eq:threshold" class="math display">\[\begin{equation}
+\label{eq:threshold}\tag{10.3.1}
+      N\ge N_0:=\Bigl\lceil\frac{16}{3}\,eA\Lambda\Bigr\rceil .
+\end{equation}\]</span></p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> Show that, after the bijections of Problem <a href="#pr:word-blocks" data-reference-type="ref" data-reference="pr:word-blocks">10.3.2</a>, each member of that list is a nonzero scalar multiple of a binary image of a product <span class="math inline">\(z_1\cdots z_N\)</span> with <span class="math inline">\(z_{\nu}\)</span> a member of <span class="math inline">\(V_{i_{\nu}}\)</span>. Deduce Lemma <a href="#lem:all-lengths" data-reference-type="ref" data-reference="lem:all-lengths">10.3.1</a> over <span class="math inline">\(\mathbb{Q}\)</span>.</p></li>
+</ol>
+</div>
+<div id="pr:words-field" class="problem" data-tex-kind="problem" data-tex-number="10.3.4" data-progress-ids="[&quot;EAQY&quot;,&quot;20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.tex#pr:words-field&quot;]"><a class="stable-tag" href="tag/EAQY.html" title="Stable tag: cite as Tag EAQY">Tag EAQY</a>
+<p><strong>Problem 10.3.4</strong>. Prove Lemma <a href="#lem:all-lengths" data-reference-type="ref" data-reference="lem:all-lengths">10.3.1</a> over a finite field, with <span class="math inline">\(A\)</span> such that <span class="math inline">\(2^A\)</span> is at least the number of entries of each <span class="math inline">\(y_i\)</span>, with passing tests at precision <span class="math inline">\((1,4e)\)</span>, and with <span class="math inline">\(N_0\)</span> as in <a href="#eq:threshold" data-reference-type="eqref" data-reference="eq:threshold">(10.3.1)</a>.</p>
+</div>
+<p>Problems <a href="#pr:coordinates-images" data-reference-type="ref" data-reference="pr:coordinates-images">10.3.1</a>–<a href="#pr:words-field" data-reference-type="ref" data-reference="pr:words-field">10.3.4</a> give the following. It is the first assertion of <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>, §4.1, Lemma 12]</span> when every length <span class="math inline">\(l_y\)</span> there is <span class="math inline">\(1\)</span>; the proof there goes by induction on the number of distinct tensors in the word, and the proof here applies Lemma <a href="#lem:repeat" data-reference-type="ref" data-reference="lem:repeat">10.2.1</a> once to the whole word.</p>
+<div id="lem:all-lengths" class="lemma" data-tex-kind="lemma" data-tex-number="10.3.1"><a class="stable-tag" href="tag/EAQZ.html" title="Stable tag: cite as Tag EAQZ">Tag EAQZ</a>
+<p><strong>Lemma 10.3.1</strong> (All large lengths). <em>Let <span class="math inline">\(y_1,\dots,y_n\)</span> be nonzero tensors on <span class="math inline">\(S\)</span> and <span class="math inline">\(V_1,\dots,V_n\)</span> supply lists on <span class="math inline">\(S\)</span> with <span class="math inline">\(y_i\sqsubseteq V_i\)</span> for each <span class="math inline">\(i\)</span>. For all integers <span class="math inline">\(c,e\ge1\)</span> there is an integer <span class="math inline">\(N_0\)</span> with the following property. For every <span class="math inline">\(N\ge N_0\)</span> and every word <span class="math inline">\(w=y_{i_1}\cdots y_{i_N}\)</span> there is a list of at most <span class="math inline">\(2^{N/e}\)</span> tensors in the format of <span class="math inline">\(w\)</span>, each a binary image of a product <span class="math inline">\(z_1\cdots z_N\)</span> with <span class="math inline">\(z_{\nu}\)</span> a member of <span class="math inline">\(V_{i_{\nu}}\)</span>, such that every form allowed at height <span class="math inline">\(cN\)</span> that vanishes at every member of the list vanishes at <span class="math inline">\(w\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:words">Problem 10.3.3</a>, <a href="#pr:words-field">Problem 10.3.4</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:composition">§10.4. Composition and the closure rules <a class="stable-tag" href="tag/EAR2.html" title="Stable tag: cite as Tag EAR2">Tag EAR2</a></h1>
+<p>This section proves that the comparison is transitive (Lemma <a href="#lem:substitution" data-reference-type="ref" data-reference="lem:substitution">10.4.1</a>) and collects the rules by which comparisons are combined (Theorem <a href="#thm:closure" data-reference-type="ref" data-reference="thm:closure">10.4.2</a>).</p>
+<p>The composite of two binary maps need not be a binary map, since a product of two matrices with entries in <span class="math inline">\(\{0,1\}\)</span> can have larger entries. The next two problems bound the number of binary maps needed to express a composite, and the height of a form composed with a binary map.</p>
+<div id="pr:compose-count" class="problem" data-tex-kind="problem" data-tex-number="10.4.1" data-progress-ids="[&quot;EAR3&quot;,&quot;20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.tex#pr:compose-count&quot;]"><a class="stable-tag" href="tag/EAR3.html" title="Stable tag: cite as Tag EAR3">Tag EAR3</a>
+<p><strong>Problem 10.4.1</strong>. Let <span class="math inline">\(G\ge0\)</span> be an integer.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> Let <span class="math inline">\(B\)</span> and <span class="math inline">\(C\)</span> be matrices with entries in <span class="math inline">\(\{0,1\}\)</span> such that <span class="math inline">\(B\)</span> has at most <span class="math inline">\(2^G\)</span> columns and <span class="math inline">\(BC\)</span> is defined. Show that <span class="math inline">\(BC=\sum_{t=0}^{G}2^tE_t\)</span> for matrices <span class="math inline">\(E_t\)</span> with entries in <span class="math inline">\(\{0,1\}\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> Let <span class="math inline">\(B\)</span> and <span class="math inline">\(C\)</span> be binary maps such that <span class="math inline">\(B\circ C\)</span> is defined and each index set of the format between them has at most <span class="math inline">\(2^G\)</span> elements. Show that <span class="math inline">\(B\circ C\)</span> is a linear combination, with integer coefficients, of at most <span class="math inline">\((G+1)^{\lvert S\rvert}\)</span> binary maps.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:composition">Problem 10.4.3</a></div><!-- used-in:end -->
+</div>
+<div id="pr:pullback" class="problem" data-tex-kind="problem" data-tex-number="10.4.2" data-progress-ids="[&quot;EAR4&quot;,&quot;20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.tex#pr:pullback&quot;]"><a class="stable-tag" href="tag/EAR4.html" title="Stable tag: cite as Tag EAR4">Tag EAR4</a>
+<p><strong>Problem 10.4.2</strong>. Let <span class="math inline">\(B\)</span> be a binary map into a format with at most <span class="math inline">\(2^G\)</span> entries, and let <span class="math inline">\(f\)</span> be an integer form on that format with <span class="math inline">\(\lVert f\rVert_{\infty}\le2^H\)</span>. Show that <span class="math inline">\(f\circ B\)</span> is an integer form with <span class="math inline">\(\lVert f\circ B\rVert_{\infty}\le2^{H+G}\)</span>.</p>
+</div>
+<p>Let <span class="math inline">\(x\)</span> be a nonzero tensor on <span class="math inline">\(S\)</span> and <span class="math inline">\(U,V\)</span> supply lists on <span class="math inline">\(S\)</span> with <span class="math inline">\(x\sqsubseteq U\)</span> and <span class="math inline">\(U\sqsubseteq V\)</span>, and let <span class="math inline">\(c,e\ge1\)</span> be integers. Choose an integer <span class="math inline">\(g\ge1\)</span> such that <span class="math inline">\(2^g\)</span> is at least the number of entries of <span class="math inline">\(x\)</span> and of each member of <span class="math inline">\(U\)</span>. Apply Lemma <a href="#lem:all-lengths" data-reference-type="ref" data-reference="lem:all-lengths">10.3.1</a> twice: to the tensor <span class="math inline">\(x\)</span> with the supply list <span class="math inline">\(U\)</span> at precision <span class="math inline">\((c,4e)\)</span>, and to the nonzero members of <span class="math inline">\(U\)</span>, each with the supply list <span class="math inline">\(V\)</span>, at precision <span class="math inline">\((c+g,2e)\)</span>. Let <span class="math inline">\(N_1\)</span> be the larger of the two integers <span class="math inline">\(N_0\)</span> that these applications give. The following hold for every <span class="math inline">\(N\ge N_1\)</span>.</p>
+<ul>
+<li><p>There is a list of at most <span class="math inline">\(2^{N/(4e)}\)</span> pairs <span class="math inline">\((B,u)\)</span> of a product <span class="math inline">\(u\)</span> of <span class="math inline">\(N\)</span> nonzero members of <span class="math inline">\(U\)</span> and a binary map <span class="math inline">\(B\)</span> into the format of <span class="math inline">\(x^N\)</span>, such that every form allowed at height <span class="math inline">\(cN\)</span> that vanishes at every <span class="math inline">\(B(u)\)</span> vanishes at <span class="math inline">\(x^N\)</span>.</p></li>
+<li><p>For each product <span class="math inline">\(u\)</span> of <span class="math inline">\(N\)</span> nonzero members of <span class="math inline">\(U\)</span> there is a list of at most <span class="math inline">\(2^{N/(2e)}\)</span> pairs <span class="math inline">\((C,z)\)</span> of a product <span class="math inline">\(z\)</span> of <span class="math inline">\(N\)</span> members of <span class="math inline">\(V\)</span> and a binary map <span class="math inline">\(C\)</span> into the format of <span class="math inline">\(u\)</span>, such that every form allowed at height <span class="math inline">\((c+g)N\)</span> that vanishes at every <span class="math inline">\(C(z)\)</span> vanishes at <span class="math inline">\(u\)</span>.</p></li>
+</ul>
+<p>In the first list the pairs with <span class="math inline">\(u=0\)</span> have been omitted; this does not change the set of forms that vanish at every <span class="math inline">\(B(u)\)</span>.</p>
+<div id="pr:composition" class="problem" data-tex-kind="problem" data-tex-number="10.4.3" data-progress-ids="[&quot;EAR5&quot;,&quot;20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.tex#pr:composition&quot;]"><a class="stable-tag" href="tag/EAR5.html" title="Stable tag: cite as Tag EAR5">Tag EAR5</a>
+<p><strong>Problem 10.4.3</strong>. For <span class="math inline">\(N\ge N_1\)</span>, a pair <span class="math inline">\((B,u)\)</span> of the first list and a pair <span class="math inline">\((C,z)\)</span> of the second list for <span class="math inline">\(u\)</span>, write <span class="math inline">\(B\circ C\)</span> as a combination of binary maps <span class="math inline">\(E\)</span> as in Problem <a href="#pr:compose-count" data-reference-type="ref" data-reference="pr:compose-count">10.4.1</a>(b). Show that for <span class="math inline">\(N\)</span> large the tensors <span class="math inline">\(E(z)\)</span> so obtained form a passing test of length <span class="math inline">\(N\)</span> for <span class="math inline">\(x\)</span> against <span class="math inline">\(V\)</span> at precision <span class="math inline">\((c,e)\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:compose-count" data-reference-type="ref" data-reference="pr:compose-count">10.4.1</a>–<a href="#pr:composition" data-reference-type="ref" data-reference="pr:composition">10.4.3</a> give the following <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>, §4.2, Lemma 13]</span>; for <span class="math inline">\(x=0\)</span> the empty list passes.</p>
+<div id="lem:substitution" class="lemma" data-tex-kind="lemma" data-tex-number="10.4.1"><a class="stable-tag" href="tag/EAR6.html" title="Stable tag: cite as Tag EAR6">Tag EAR6</a>
+<p><strong>Lemma 10.4.1</strong> (Composition). <em>Let <span class="math inline">\(x\)</span> be a tensor on <span class="math inline">\(S\)</span> and <span class="math inline">\(U,V\)</span> supply lists on <span class="math inline">\(S\)</span>. If <span class="math inline">\(x\sqsubseteq U\)</span> and <span class="math inline">\(U\sqsubseteq V\)</span>, then <span class="math inline">\(x\sqsubseteq V\)</span>.</em></p>
+</div>
+<div id="pr:products" class="problem" data-tex-kind="problem" data-tex-number="10.4.4" data-progress-ids="[&quot;EAR7&quot;,&quot;20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.tex#pr:products&quot;]"><a class="stable-tag" href="tag/EAR7.html" title="Stable tag: cite as Tag EAR7">Tag EAR7</a>
+<p><strong>Problem 10.4.4</strong>. Let <span class="math inline">\(U,V,W\)</span> be supply lists on <span class="math inline">\(S\)</span> with <span class="math inline">\(U\sqsubseteq V\)</span>.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> Show that <span class="math inline">\(UW\sqsubseteq VW\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> Show that <span class="math inline">\(\varphi(U)\sqsubseteq\varphi(V)\)</span> for every map <span class="math inline">\(\varphi\colon S\to S&#39;\)</span> to a nonempty finite set.</p></li>
+</ol>
+</div>
+<p>Problems <a href="20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.html#pr:profiles" data-reference-type="ref" data-reference="zp1-pr:profiles">8.4.2</a>(b), <a href="20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.html#pr:sum" data-reference-type="ref" data-reference="zp1-pr:sum">8.4.4</a> and <a href="#pr:products" data-reference-type="ref" data-reference="pr:products">10.4.4</a> and Lemma <a href="#lem:substitution" data-reference-type="ref" data-reference="lem:substitution">10.4.1</a> give parts (i)–(v) of the following rules <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>, §4.2, p. 18; §4.3, p. 19; §4.5, p. 25]</span>. Part (vi) holds because Definition <a href="20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.html#def:comparison" data-reference-type="ref" data-reference="zp1-def:comparison">8.4.2</a> treats the members of the left side one at a time, and because a test against <span class="math inline">\(V\)</span> is a test against every list that contains <span class="math inline">\(V\)</span>. In (ii), <span class="math inline">\(\Delta\)</span> is the common bit on <span class="math inline">\(S\)</span> of Chapter <a href="20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.html#chap" data-reference-type="ref" data-reference="zp1-chap">ZH 8</a>.</p>
+<div id="thm:closure" class="theorem" data-tex-kind="theorem" data-tex-number="10.4.2"><a class="stable-tag" href="tag/EAR8.html" title="Stable tag: cite as Tag EAR8">Tag EAR8</a>
+<p><strong>Theorem 10.4.2</strong> (Closure rules). <em>Let <span class="math inline">\(U,U&#39;,V,V&#39;,W\)</span> be supply lists on <span class="math inline">\(S\)</span>.</em></p>
+<ol>
+<li><p><em>(i) If every member of <span class="math inline">\(U\)</span> is a restriction of a member of <span class="math inline">\(V\)</span>, then <span class="math inline">\(U\sqsubseteq V\)</span>.</em></p></li>
+<li><p><em>(ii) If <span class="math inline">\(A,B\)</span> are tensors on <span class="math inline">\(S\)</span> in one format with <span class="math inline">\(A+B\ne0\)</span>, then <span class="math inline">\(A+B\sqsubseteq\{A\Delta,B\Delta\}\)</span>.</em></p></li>
+<li><p><em>(iii) If <span class="math inline">\(U\sqsubseteq V\)</span> and <span class="math inline">\(\varphi\colon S\to S&#39;\)</span> is a map to a nonempty finite set, then <span class="math inline">\(\varphi(U)\sqsubseteq\varphi(V)\)</span>.</em></p></li>
+<li><p><em>(iv) If <span class="math inline">\(U\sqsubseteq V\)</span> and <span class="math inline">\(V\sqsubseteq W\)</span>, then <span class="math inline">\(U\sqsubseteq W\)</span>.</em></p></li>
+<li><p><em>(v) If <span class="math inline">\(U\sqsubseteq V\)</span>, then <span class="math inline">\(UW\sqsubseteq VW\)</span>.</em></p></li>
+<li><p><em>(vi) If <span class="math inline">\(U\sqsubseteq W\)</span> and <span class="math inline">\(U&#39;\sqsubseteq W\)</span>, then <span class="math inline">\(U\cup U&#39;\sqsubseteq W\)</span>. If <span class="math inline">\(U\sqsubseteq V\)</span> and <span class="math inline">\(V\)</span> is a sublist of <span class="math inline">\(V&#39;\)</span>, then <span class="math inline">\(U\sqsubseteq V&#39;\)</span>.</em></p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270120T010000--the-riemann-hypothesis-from-a-test-on-primes__workbook.html">Chapter ZH 1</a>; <a href="20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.html">Chapter ZH 8</a>; <a href="20270120T110000--prices-from-a-failed-comparison__workbook.html">Chapter ZH 11</a>; <a href="20270120T120000--three-pairings-of-four-sites__workbook.html">Chapter ZH 12</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. The Lean development accompanying <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>]</span> proves Corollary <a href="#cor:equal-blocks" data-reference-type="ref" data-reference="cor:equal-blocks">10.2.2</a>, with the <span class="math inline">\(k\)</span> blocks indexed by a finite type and the hypothesis <span class="math inline">\(m^{4e}\le2^L\)</span>, as <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Repeat/Repeat.lean#L27"><code>TensorBlocks.repeat_products</code></a>; the constant <span class="math inline">\(c&#39;\)</span> is <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Repeat/Repeat.lean#L23"><code>large</code></a>, and <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Repeat/ProductCount.lean#L12"><code>allowed</code></a> says that a product has at most <span class="math inline">\(\lfloor k/(8Ae)\rfloor\)</span> coordinate vectors among its factors. It does not state Lemma <a href="#lem:repeat" data-reference-type="ref" data-reference="lem:repeat">10.2.1</a> for blocks of different lengths, and it does not state Lemma <a href="#lem:all-lengths" data-reference-type="ref" data-reference="lem:all-lengths">10.3.1</a> in the form given here. In its place, <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Comparison/Uniform.lean#L13"><code>CertifiedSpan</code></a> asserts, for every <span class="math inline">\(\eta&gt;0\)</span>, tests of <span class="math inline">\(x^n\)</span> at every height <span class="math inline">\(H\ge0\)</span> by at most <span class="math inline">\(2^{\eta(H+n)+C}\)</span> products of members of one finite list, with <span class="math inline">\(C\)</span> independent of <span class="math inline">\(n\)</span> and <span class="math inline">\(H\)</span>; the proof of <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>, §4.1, Lemma 12]</span> establishes this form. <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Comparison/Uniform.lean#L32"><code>CertifiedSpan.of_blocks</code></a> obtains it from tests at the large multiples of one length. Composition is <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Comparison/Aggregate.lean#L77"><code>CertifiedSpan.substitute</code></a>, and <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Comparison/Composition.lean#L20"><code>CertifiedOrder.map</code></a>, <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Comparison/Composition.lean#L90"><code>CertifiedOrder.trans</code></a>, <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Comparison/Composition.lean#L100"><code>CertifiedOrder.mul_right</code></a> and <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Comparison/Composition.lean#L110"><code>CertifiedOrder.union</code></a> are parts (iii), (iv), (v) and (vi) of Theorem <a href="#thm:closure" data-reference-type="ref" data-reference="thm:closure">10.4.2</a> for the comparison <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Comparison/Composition.lean#L15"><code>CertifiedOrder</code></a>, whose definition includes groupings, powers and an auxiliary factor.</p>
+</div>
+<h1 id="sec:back">§10.5. Looking back <a class="stable-tag" href="tag/EAR9.html" title="Stable tag: cite as Tag EAR9">Tag EAR9</a></h1>
+<p>Recall the lemma on repeated tests (Lemma <a href="#lem:repeat" data-reference-type="ref" data-reference="lem:repeat">10.2.1</a>), its case of equal blocks (Corollary <a href="#cor:equal-blocks" data-reference-type="ref" data-reference="cor:equal-blocks">10.2.2</a>), the tests at all large lengths (Lemma <a href="#lem:all-lengths" data-reference-type="ref" data-reference="lem:all-lengths">10.3.1</a>) and the closure rules (Theorem <a href="#thm:closure" data-reference-type="ref" data-reference="thm:closure">10.4.2</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-repeat" class="problem" data-tex-kind="problem" data-tex-number="10.5.1" data-progress-ids="[&quot;EARA&quot;,&quot;20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.tex#pr:back-repeat&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EARA.html" title="Stable tag: cite as Tag EARA">Tag EARA</a>
+<p><strong>Problem 10.5.1</strong>. <em>Reconstruct.</em> Outline the proof of Lemma <a href="#lem:repeat" data-reference-type="ref" data-reference="lem:repeat">10.2.1</a>. What does the telescoped division (Corollary <a href="20270120T103000--integer-division-in-several-coordinates__workbook.html#cor:telescope" data-reference-type="ref" data-reference="zpd-cor:telescope">9.5.1</a>) supply in each block, why is a mixed product of least weight chosen, and which two inequalities use <span class="math inline">\(r=8Ae\)</span>?</p>
+</div>
+<div id="pr:back-marks" class="problem" data-tex-kind="problem" data-tex-number="10.5.2" data-progress-ids="[&quot;EARB&quot;,&quot;20270120T106000--from-one-passing-length-to-all-large-lengths__workbook.tex#pr:back-marks&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EARB.html" title="Stable tag: cite as Tag EARB">Tag EARB</a>
+<p><strong>Problem 10.5.2</strong>. <em>Why this way?</em> Remove the marked products with a nonempty set of marked blocks from the list of Lemma <a href="#lem:repeat" data-reference-type="ref" data-reference="lem:repeat">10.2.1</a>, so that only products of columns remain. Which step of the proof fails? Which members of the list of Problem <a href="#pr:two-copies" data-reference-type="ref" data-reference="pr:two-copies">10.1.1</a>(b) correspond to the removed products?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secrepeat-fails">§<a href="#sec:repeat-fails" data-reference-type="ref" data-reference="sec:repeat-fails">10.1</a></h2>
+<dl>
+<dt><a href="#pr:two-copies" data-reference-type="ref" data-reference="pr:two-copies">10.1.1</a></dt>
+<dd>
+<p>(b) Vanishing at <span class="math inline">\(Y\otimes\delta_j\)</span> and at <span class="math inline">\(\delta_j\otimes Y\)</span> gives four linear equations. Solve them for <span class="math inline">\(f_{11},f_{12},f_{21}\)</span> in terms of <span class="math inline">\(f_{22}\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secrepeat">§<a href="#sec:repeat" data-reference-type="ref" data-reference="sec:repeat">10.2</a></h2>
+<dl>
+<dt><a href="#pr:zero-columns" data-reference-type="ref" data-reference="pr:zero-columns">10.2.1</a></dt>
+<dd>
+<p>(a) A coordinate form vanishes at the zero columns. (b) The forms <span class="math inline">\(Y(j)\delta_i-Y(i)\delta_j\)</span> vanish at <span class="math inline">\(Y\)</span> and have coefficients at most <span class="math inline">\(2^{AL_{\beta}}\)</span> in absolute value. Choose <span class="math inline">\(j\)</span> with <span class="math inline">\(Y(j)\ne0\)</span>.</p>
+</dd>
+<dt><a href="#pr:marked-count" data-reference-type="ref" data-reference="pr:marked-count">10.2.2</a></dt>
+<dd>
+<p>In a block that is not simple, choose a column or a mark; <span class="math inline">\(m+1\le m^2\)</span> for <span class="math inline">\(m\ge2\)</span>. The marked blocks then receive at most <span class="math inline">\(\prod_{\beta\in B}d_{\beta}\le2^{AN/r}\)</span> coordinate vectors.</p>
+</dd>
+<dt><a href="#pr:repeat-telescope" data-reference-type="ref" data-reference="pr:repeat-telescope">10.2.3</a></dt>
+<dd>
+<p>Take for <span class="math inline">\(\sigma\)</span> any common bound for the norms <span class="math inline">\(\lVert\cdot\rVert_1\)</span> of <span class="math inline">\(X_{\beta}\)</span> and the columns. Then use <span class="math inline">\(1+2d_{\beta}\le2^{AL_{\beta}+2}\)</span> and <span class="math inline">\(c&#39;L_{\beta}\ge r(c+2A+1)L_{\beta}+AL_{\beta}+2\)</span>.</p>
+</dd>
+<dt><a href="#pr:minimal" data-reference-type="ref" data-reference="pr:minimal">10.2.4</a></dt>
+<dd>
+<p>(a) Expand <span class="math inline">\(X_{\beta}=\sum_aU_{\beta,a}\)</span> in the blocks that are not simple and <span class="math inline">\(X_{\beta}=\lambda_{\beta}Y_{\beta,1}\)</span> in the simple ones. (b) If <span class="math inline">\(rJ\le N\)</span>, expand each factor <span class="math inline">\(U_{\beta,a}\)</span> of <span class="math inline">\(W\)</span> in coordinate vectors.</p>
+</dd>
+<dt><a href="#pr:replace" data-reference-type="ref" data-reference="pr:replace">10.2.5</a></dt>
+<dd>
+<p>Write <span class="math inline">\(V_{\beta,a}=U_{\beta,a}+D_{\beta}\)</span> and expand <span class="math inline">\(W&#39;\)</span>. A term that contains some <span class="math inline">\(D_{\beta}\)</span> is a rational combination of mixed products of weight less than <span class="math inline">\(J\)</span>.</p>
+</dd>
+<dt><a href="#pr:repeat-bound" data-reference-type="ref" data-reference="pr:repeat-bound">10.2.6</a></dt>
+<dd>
+<p>A form satisfies <span class="math inline">\(\lvert f(W_1\otimes\dots\otimes W_k)\rvert\le
+  \lVert f\rVert_{\infty}\prod_{\beta}\lVert W_{\beta}\rVert_1\)</span>, and a column <span class="math inline">\(Y\)</span> of block <span class="math inline">\(\beta\)</span> has <span class="math inline">\(\lVert Y\rVert_1\le d_{\beta}\lVert Y\rVert_{\infty}\)</span>. Use <span class="math inline">\(rJ&gt;N\)</span>. The value <span class="math inline">\(f(W)\)</span> is a nonzero integer.</p>
+</dd>
+<dt><a href="#pr:identical-blocks" data-reference-type="ref" data-reference="pr:identical-blocks">10.2.7</a></dt>
+<dd>
+<p>Here <span class="math inline">\(M=m^k\)</span>, and <span class="math inline">\(j\)</span> marked blocks have total length <span class="math inline">\(jL\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secwords">§<a href="#sec:words" data-reference-type="ref" data-reference="sec:words">10.3</a></h2>
+<dl>
+<dt><a href="#pr:coordinates-images" data-reference-type="ref" data-reference="pr:coordinates-images">10.3.1</a></dt>
+<dd>
+<p>Choose an index <span class="math inline">\(u\)</span> with <span class="math inline">\(z(u)\ne0\)</span>. At each site <span class="math inline">\(s\)</span> send the basis vector of <span class="math inline">\(u_s\)</span> to that of <span class="math inline">\(t_s\)</span> and the other basis vectors to <span class="math inline">\(0\)</span>.</p>
+</dd>
+<dt><a href="#pr:word-blocks" data-reference-type="ref" data-reference="pr:word-blocks">10.3.2</a></dt>
+<dd>
+<p>An entry of a binary image of <span class="math inline">\(z\)</span> is a sum of entries of <span class="math inline">\(z\)</span> over a set of indices, and the norm <span class="math inline">\(\lVert\cdot\rVert_1\)</span> of a product is the product of the norms. For a full block, passing at precision <span class="math inline">\((c&#39;,4e)\)</span> is the last condition of <a href="#eq:block-test" data-reference-type="eqref" data-reference="eq:block-test">(10.2.2)</a>. For a remainder block, a form that vanishes at every <span class="math inline">\(\delta_t\)</span> is zero.</p>
+</dd>
+<dt><a href="#pr:words" data-reference-type="ref" data-reference="pr:words">10.3.3</a></dt>
+<dd>
+<p>(a) The full blocks of <span class="math inline">\(y_i\)</span> contribute <span class="math inline">\(m_i^{q_i}\le2^{q_iL_i/(4e)}\)</span> to <span class="math inline">\(M\)</span> and a remainder block at most <span class="math inline">\(2^{Aj_i}\)</span>. (b) A product of binary images is a binary image of the product. Use Problem <a href="#pr:coordinates-images" data-reference-type="ref" data-reference="pr:coordinates-images">10.3.1</a> with <span class="math inline">\(z\)</span> a power of a nonzero member of <span class="math inline">\(V_i\)</span>.</p>
+</dd>
+<dt><a href="#pr:words-field" data-reference-type="ref" data-reference="pr:words-field">10.3.4</a></dt>
+<dd>
+<p>Over a finite field a passing list spans its target. Take all products of columns of the blocks; products of spanning lists span the product of the targets, and their number is <span class="math inline">\(M\)</span>. Then argue as in Problem <a href="#pr:words" data-reference-type="ref" data-reference="pr:words">10.3.3</a>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="seccomposition">§<a href="#sec:composition" data-reference-type="ref" data-reference="sec:composition">10.4</a></h2>
+<dl>
+<dt><a href="#pr:compose-count" data-reference-type="ref" data-reference="pr:compose-count">10.4.1</a></dt>
+<dd>
+<p>(a) An entry of <span class="math inline">\(BC\)</span> counts the values of the index of summation at which both factors are <span class="math inline">\(1\)</span>; write it in binary. (b) Apply (a) at each site and expand the tensor product.</p>
+</dd>
+<dt><a href="#pr:pullback" data-reference-type="ref" data-reference="pr:pullback">10.4.2</a></dt>
+<dd>
+<p>A coefficient of <span class="math inline">\(f\circ B\)</span> is a sum of coefficients of <span class="math inline">\(f\)</span> over a set of entries of the target format.</p>
+</dd>
+<dt><a href="#pr:composition" data-reference-type="ref" data-reference="pr:composition">10.4.3</a></dt>
+<dd>
+<p>A product of <span class="math inline">\(N\)</span> members of <span class="math inline">\(U\)</span> has index sets with at most <span class="math inline">\(2^{gN}\)</span> elements, and <span class="math inline">\(x^N\)</span> has at most <span class="math inline">\(2^{gN}\)</span> entries. Count <span class="math inline">\(2^{N/(4e)}\cdot2^{N/(2e)}\cdot(gN+1)^{\lvert S\rvert}\)</span>. If <span class="math inline">\(f\)</span> is allowed at height <span class="math inline">\(cN\)</span> and vanishes at every <span class="math inline">\(E(z)\)</span>, apply the second list to <span class="math inline">\(f\circ B\)</span> and then the first list to <span class="math inline">\(f\)</span>.</p>
+</dd>
+<dt><a href="#pr:products" data-reference-type="ref" data-reference="pr:products">10.4.4</a></dt>
+<dd>
+<p>(a) Every member <span class="math inline">\(y\)</span> of <span class="math inline">\(W\)</span> satisfies <span class="math inline">\(y\sqsubseteq W\)</span> by Problem <a href="20270120T100000--sites-local-maps-and-the-price-of-a-tensor__workbook.html#pr:trivial" data-reference-type="ref" data-reference="zp1-pr:trivial">8.4.1</a>. For a member <span class="math inline">\(x\)</span> of <span class="math inline">\(U\)</span>, apply Lemma <a href="#lem:all-lengths" data-reference-type="ref" data-reference="lem:all-lengths">10.3.1</a> to the word <span class="math inline">\(xyxy\cdots\)</span> of length <span class="math inline">\(2N\)</span> at precision <span class="math inline">\((c,2e)\)</span>; a zero product passes with the empty list. (b) Group every member of a passing test; a tensor product of matrices with entries in <span class="math inline">\(\{0,1\}\)</span> has entries in <span class="math inline">\(\{0,1\}\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">10.5</a></h2>
+<dl>
+<dt><a href="#pr:back-repeat" data-reference-type="ref" data-reference="pr:back-repeat">10.5.1</a></dt>
+<dd>
+<p>Each target is a sum of integer vectors, each equal, up to a combination of columns, to a vector of small norm. The differences have smaller weight. The count of the coordinate vectors uses a weight at most <span class="math inline">\(N/r\)</span>, and the bound for the value uses a weight greater than <span class="math inline">\(N/r\)</span>.</p>
+</dd>
+<dt><a href="#pr:back-marks" data-reference-type="ref" data-reference="pr:back-marks">10.5.2</a></dt>
+<dd>
+<p>The case <span class="math inline">\(rJ\le N\)</span> of Problem <a href="#pr:minimal" data-reference-type="ref" data-reference="pr:minimal">10.2.4</a>(b). Compare with Problem <a href="#pr:two-copies" data-reference-type="ref" data-reference="pr:two-copies">10.1.1</a>(a).</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-Z">
+<p><span class="bib-label">[Z]</span> S. Zhuang, <em>A constructive bound for weighted prime sums in the tensor proof of the Riemann hypothesis</em>, version 2, 2026, <a href="https://github.com/suquark/understanding-rh/tree/72c2dc6" class="uri">https://github.com/suquark/understanding-rh/tree/72c2dc6</a>, commit <code>72c2dc6</code>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

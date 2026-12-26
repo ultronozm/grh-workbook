@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-aSdwThxlbE+o1D3yBh+7Pr76CbdZ58cSR2VcW150M8k=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-oKEQS1AlwCMRsR7mqc896IeNQVu4lj2x1gLhlljVCSA='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>ERH 56. Comparing two ways to split a product</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"R":"\\mathbb{R}","OK":"\\mathcal{O}_K","M":"\\mathcal{M}","A":"\\mathcal{A}","spec":"\\operatorname{spec}","cuts":"\\mathbf{D}","Ew":"\\mathcal{E}_w","ball":"\\mathbb{B}","Corr":"\\mathscr{R}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261219T190000--comparing-two-ways-to-split-a-product__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="ERH 56">
+<meta name="tex-site:chapter" content="ERH 56">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en","pageTerm":"erh-workbook/{stem}"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca","termPrefix":"erh-workbook"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261219T190000--comparing-two-ways-to-split-a-product__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-24 03:58:42
+      <a href="20261219T190000--comparing-two-ways-to-split-a-product__workbook.tex" class="my-link">tex</a>
+      <a href="20261219T190000--comparing-two-ways-to-split-a-product__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20261219T190000--comparing-two-ways-to-split-a-product__workbook.tex" class="my-link">history</a>
+
+      <a href="erh.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">ERH 56. Comparing two ways to split a product <a class="stable-tag" href="tag/E3L4.html" title="Stable tag: cite as Tag E3L4">Tag E3L4</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:test" id="toc-sec:test">§56.1. The test at another prime</a></li>
+<li><a href="#sec:local" id="toc-sec:local">§56.2. Where the product can contribute</a></li>
+<li><a href="#sec:cuts" id="toc-sec:cuts">§56.3. Linear cuts and integral splits</a></li>
+<li><a href="#sec:error" id="toc-sec:error">§56.4. How far can a discrepancy move?</a></li>
+<li><a href="#sec:tag" id="toc-sec:tag">§56.5. Cancellation in one packet</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§56.6. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secback" id="toc-secback">§56.6</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Chapters <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#chap" data-reference-type="ref" data-reference="fr-chap">ERH 1</a>, <a href="20261215T030000--the-excess-per-output__workbook.html#chap" data-reference-type="ref" data-reference="ex-chap">ERH 4</a>–<a href="20261215T050000--admissible-families__workbook.html#chap" data-reference-type="ref" data-reference="ad-chap">ERH 6</a>, <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#chap" data-reference-type="ref" data-reference="c4-chap">ERH 41</a> and <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#chap" data-reference-type="ref" data-reference="d1-chap">ERH 52</a>–<a href="20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook.html#chap" data-reference-type="ref" data-reference="d3-chap">ERH 54</a>. Fix regular data <span class="math inline">\(K,q,(\alpha),g,\delta\)</span> with <span class="math inline">\(q\ge1000\)</span>, <span class="math inline">\(0&lt;\delta&lt;10^{-3}\)</span>, and a regular family (Definition <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#def:regular" data-reference-type="ref" data-reference="fr-def:regular">1.2.4</a>). Take <span class="math inline">\(X\)</span> sufficiently large in this family, with the threshold depending only on the fixed data, the regularity constants and the prescribed seed bounds, as in Theorem <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#thm:upgrade" data-reference-type="ref" data-reference="d1-thm:upgrade">52.1.1</a>. As in Section <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#sec:target" data-reference-type="ref" data-reference="d1-sec:target">52.1</a>, <span class="math inline">\(\xi=\delta/1000\)</span>, <span class="math inline">\(m=q^u\asymp X^{1/2-\delta}\)</span> with <span class="math inline">\(u\ge1\)</span> integral as in (R1), and <span class="math inline">\(N=\lfloor m^{1+2\xi}\rfloor\)</span>. All limits are along this family.</p>
+<h1 id="sec:test">§56.1. The test at another prime <a class="stable-tag" href="tag/E3L5.html" title="Stable tag: cite as Tag E3L5">Tag E3L5</a></h1>
+<p>This chapter proves (C2) of Proposition <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#prop:correction" data-reference-type="ref" data-reference="d1-prop:correction">52.4.1</a> (Theorem <a href="#thm:tag" data-reference-type="ref" data-reference="thm:tag">56.5.2</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §20.6.3]</span>). We use the notation and standing data of Chapters <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#chap" data-reference-type="ref" data-reference="d1-chap">ERH 52</a> and <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#chap" data-reference-type="ref" data-reference="d2-chap">ERH 53</a>. Fix a high digit <span class="math inline">\(j\)</span> and a seed. Definition <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#def:run" data-reference-type="ref" data-reference="d2-def:run">53.2.2</a> gives an extension with label set <span class="math inline">\(E\)</span>, the correction <span class="math inline">\(\mathscr{R}\colon E\to\mathcal{O}_K^n\)</span> and the signal <span class="math inline">\(z=\beta_j o-\mathscr{R}\colon E\to\mathcal{O}_K^n\)</span> to be tested. The tensor that we test is the centered label tensor on <span class="math inline">\(E\)</span> of this extension. It includes the auxiliary splits used for (C3) and precedes the low residue copies.</p>
+<p>We use the momentum space <span class="math inline">\(\mathcal{M}\)</span>, its coordinates <span class="math inline">\(s,r\)</span> and splittings <span class="math inline">\(P=Q+Q&#39;\)</span> (Definitions <a href="20261215T040000--virtual-spectral-algebras__workbook.html#def:momenta" data-reference-type="ref" data-reference="vs-def:momenta">5.2.1</a> and <a href="20261215T040000--virtual-spectral-algebras__workbook.html#def:splitting" data-reference-type="ref" data-reference="vs-def:splitting">5.2.2</a>), and the continuous extension of <span class="math inline">\(h_U\)</span> to <span class="math inline">\(\mathcal{M}\)</span> (Problem <a href="20261215T040000--virtual-spectral-algebras__workbook.html#pr:spectral-support" data-reference-type="ref" data-reference="vs-pr:spectral-support">5.2.3</a>).</p>
+<p>Fix a test <span class="math inline">\(p,v,\theta,(\mathcal{A},\iota)\)</span> for this tensor as in Definition <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#def:test" data-reference-type="ref" data-reference="d1-def:test">52.1.2</a>, with <span class="math inline">\(k=\mathcal{O}_K/v\)</span> and <span class="math inline">\(\theta\in L^{\circ}\subseteq[m^{-\xi},m^{\xi}]\)</span> (Definition <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#def:regular" data-reference-type="ref" data-reference="fr-def:regular">1.2.4</a>). Write <span class="math inline">\(\operatorname{spec}\)</span> for the last spectrum <span class="math inline">\(\operatorname{spec}_m\)</span>. We use (V1)–(V3) of Definition <a href="20261215T040000--virtual-spectral-algebras__workbook.html#def:vsa" data-reference-type="ref" data-reference="vs-def:vsa">5.3.2</a> to bound the spectra of sums, products and pieces obtained by cuts, respectively. By (T1), if a polytope <span class="math inline">\(U\)</span> holds <span class="math inline">\(f\colon E\to k\)</span>, then <span class="math inline">\(P\notin\operatorname{spec}(\iota(f))\)</span> whenever <span class="math inline">\(h_U(P)&gt;3/4\)</span> (Problem <a href="20261215T050000--admissible-families__workbook.html#pr:adm-polytope" data-reference-type="ref" data-reference="ad-pr:adm-polytope">6.1.5</a>).</p>
+<p>Our goal, (C2), is that for every test and every lane <span class="math inline">\(1\le a\le n\)</span>, <span class="math display">\[P\notin\operatorname{spec}_m([z_a]_v)\qquad
+  (P\in\mathcal{M},\ \lvert s(P)-1\rvert\le0.1-(3/4)/1000).\]</span> This range of <span class="math inline">\(P\)</span> contains every target in <span class="math inline">\(\Omega^+\)</span> (Definition <a href="20261219T010000--sharing-a-difference__workbook.html#def:allowed" data-reference-type="ref" data-reference="c1-def:allowed">38.2.1</a>), as (i) of Definition <a href="20261219T010000--sharing-a-difference__workbook.html#def:full" data-reference-type="ref" data-reference="c1-def:full">38.3.2</a> requires <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Definition 13.1]</span>.</p>
+<p>The multiplier <span class="math inline">\(\beta_j/\gamma^{d_e}\)</span> in <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#eq:adjust" data-reference-type="eqref" data-reference="d2-eq:adjust">(53.2.1)</a> is a quotient by a power of <span class="math inline">\(\gamma=\beta_{r_0}\)</span>, where <span class="math inline">\(r_0=\lfloor m^{\xi}\rfloor\)</span> (Definition <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#def:pad" data-reference-type="ref" data-reference="d1-def:pad">52.3.1</a>). Problem <a href="#pr:unit" data-reference-type="ref" data-reference="pr:unit">56.1.1</a> shows that reduction at <span class="math inline">\(v\)</span> takes such a quotient, when it is integral, to the quotient of the reductions. Recall that <span class="math inline">\((\beta_h)=(\alpha)^h\)</span> for integers <span class="math inline">\(h\ge0\)</span> (Problem <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#pr:balanced" data-reference-type="ref" data-reference="fr-pr:balanced">1.5.2</a>).</p>
+<div id="pr:unit" class="problem" data-tex-kind="problem" data-tex-number="56.1.1" data-progress-ids="[&quot;E3L6&quot;,&quot;20261219T190000--comparing-two-ways-to-split-a-product__workbook.tex#pr:unit&quot;]"><a class="stable-tag" href="tag/E3L6.html" title="Stable tag: cite as Tag E3L6">Tag E3L6</a>
+<p><strong>Problem 56.1.1</strong>. Show that <span class="math inline">\(X/m^{5\xi}\to\infty\)</span> and deduce that <span class="math inline">\(p\ne q\)</span> and <span class="math inline">\([\gamma]_v\ne0\)</span>. For <span class="math inline">\(c\in\mathcal{O}_K\)</span>, <span class="math inline">\(h\ge0\)</span> integral with <span class="math inline">\(c/\gamma^h\in\mathcal{O}_K\)</span>, show that <span class="math inline">\([c/\gamma^h]_v=[c]_v[\gamma]_v^{-h}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261219T200000--how-many-factors-supply-a-tag__workbook.html">Chapter ERH 57</a></div><!-- used-in:end -->
+</div>
+<div id="def:agree" class="definition" data-tex-kind="definition" data-tex-number="56.1.1"><a class="stable-tag" href="tag/E3L7.html" title="Stable tag: cite as Tag E3L7">Tag E3L7</a>
+<p><strong>Definition 56.1.1</strong>. Elements <span class="math inline">\(x,y\in\mathcal{A}\)</span> <em>agree at</em> <span class="math inline">\(P\in\mathcal{M}\)</span>, written <span class="math inline">\(x\sim_P y\)</span>, if <span class="math inline">\(P\notin\operatorname{spec}(x-y)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261219T200000--how-many-factors-supply-a-tag__workbook.html">Chapter ERH 57</a></div><!-- used-in:end -->
+</div>
+<div id="eg:agree" class="example" data-tex-kind="example" data-tex-number="56.1.1">
+<p><strong>Example 56.1.1</strong>. In the example of Problem <a href="20261215T040000--virtual-spectral-algebras__workbook.html#pr:spectral-truncated" data-reference-type="ref" data-reference="vs-pr:spectral-truncated">5.3.4</a> (<span class="math inline">\(m=3\)</span>, <span class="math inline">\(\mathcal{A}=k[t]/(t^3)\)</span>), two elements agree at <span class="math inline">\(P=(2/3,0)\)</span> if and only if their coefficients of <span class="math inline">\(t^2\)</span> are equal. Thus <span class="math inline">\(t\sim_P0\)</span> but <span class="math inline">\(t^2\not\sim_P0\)</span>.</p>
+</div>
+<p>By (V1), for each <span class="math inline">\(P\)</span> the relation <span class="math inline">\(\sim_P\)</span> is an equivalence relation, and it is preserved by <span class="math inline">\(k\)</span>-linear combinations.</p>
+<h1 id="sec:local">§56.2. Where the product can contribute <a class="stable-tag" href="tag/E3L8.html" title="Stable tag: cite as Tag E3L8">Tag E3L8</a></h1>
+<p>The expansion <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#eq:template" data-reference-type="eqref" data-reference="d2-eq:template">(53.1.1)</a> writes multiplication by one bit as a sum of terms. To apply it, this section shows that one entry of an output packet agrees, at each point of a region <span class="math inline">\(\mathcal{E}_w\)</span> defined below, with a sum of products of bits with the second input <a href="#eq:bits" data-reference-type="eqref" data-reference="eq:bits">(56.2.1)</a>. The first input is a sum of signals. By (V2) in <a href="20261215T040000--virtual-spectral-algebras__workbook.html#eq:spectral-product" data-reference-type="eqref" data-reference="vs-eq:spectral-product">(5.3.1)</a>, to discard a summand <span class="math inline">\(x_0\)</span> of the first input at <span class="math inline">\(P\)</span> it suffices to show that no splitting <span class="math inline">\(P=Q+Q&#39;\)</span> has <span class="math inline">\(Q\)</span> in the last spectrum of <span class="math inline">\(x_0\)</span> and <span class="math inline">\(Q&#39;\)</span> in that of the second input. Splittings in <span class="math inline">\(\mathcal{M}\)</span> are limits of sums in the plane (Definition <a href="20261215T040000--virtual-spectral-algebras__workbook.html#def:splitting" data-reference-type="ref" data-reference="vs-def:splitting">5.2.2</a>). Which bounds on a coordinate of <span class="math inline">\(Q\)</span> and <span class="math inline">\(Q&#39;\)</span> give a bound on that coordinate of <span class="math inline">\(P\)</span>?</p>
+<div id="pr:coordinate" class="problem" data-tex-kind="problem" data-tex-number="56.2.1" data-progress-ids="[&quot;E3L9&quot;,&quot;20261219T190000--comparing-two-ways-to-split-a-product__workbook.tex#pr:coordinate&quot;]"><a class="stable-tag" href="tag/E3L9.html" title="Stable tag: cite as Tag E3L9">Tag E3L9</a>
+<p><strong>Problem 56.2.1</strong>. Let <span class="math inline">\(P=Q+Q&#39;\)</span> be a splitting in <span class="math inline">\(\mathcal{M}\)</span> and let <span class="math inline">\(f\)</span> be a real linear form on the plane, extended as a coordinate of <span class="math inline">\(\mathcal{M}\)</span>. Prove the following generalization of Problem <a href="20261215T040000--virtual-spectral-algebras__workbook.html#pr:spectral-horizontal" data-reference-type="ref" data-reference="vs-pr:spectral-horizontal">5.2.5</a>. Unless <span class="math inline">\(f(Q),f(Q&#39;)\)</span> are opposite infinities, we have <span class="math inline">\(f(P)=f(Q)+f(Q&#39;)\)</span>. In particular, real upper bounds on the two terms add to an upper bound on <span class="math inline">\(f(P)\)</span>, and likewise for lower bounds. If <span class="math inline">\(f(P)\)</span> is finite, both terms are finite whenever both have real upper bounds, both have real lower bounds or <span class="math inline">\(f(Q)\)</span> is finite.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261219T200000--how-many-factors-supply-a-tag__workbook.html">Chapter ERH 57</a></div><!-- used-in:end -->
+</div>
+<p>A point <span class="math inline">\(P\in\mathcal{M}\setminus\mathbb{R}^2\)</span> is <em>infinite</em>. A <em>limiting direction</em> at <span class="math inline">\(P\)</span> is a unit vector <span class="math inline">\(e\)</span> such that <span class="math inline">\((P,e)\)</span> lies in the closure in <span class="math inline">\(\mathcal{M}\times S^1\)</span> of the pairs <span class="math inline">\((Q,Q/\lVert Q\rVert)\)</span> for nonzero planar <span class="math inline">\(Q\)</span>. Here <span class="math inline">\(\lVert\cdot\rVert\)</span> is the Euclidean norm.</p>
+<div id="eg:direction" class="example" data-tex-kind="example" data-tex-number="56.2.1">
+<p><strong>Example 56.2.1</strong>. As <span class="math inline">\(t\to+\infty\)</span>, the limit of <span class="math inline">\((1,t)\)</span> in <span class="math inline">\(\mathcal{M}\)</span> has limiting direction <span class="math inline">\((0,1)\)</span> since <span class="math inline">\((1,t)/\sqrt{1+t^2}\to(0,1)\)</span>.</p>
+</div>
+<div id="pr:direction" class="problem" data-tex-kind="problem" data-tex-number="56.2.2" data-progress-ids="[&quot;E3LA&quot;,&quot;20261219T190000--comparing-two-ways-to-split-a-product__workbook.tex#pr:direction&quot;]"><a class="stable-tag" href="tag/E3LA.html" title="Stable tag: cite as Tag E3LA">Tag E3LA</a>
+<p><strong>Problem 56.2.2</strong>. Show that an infinite <span class="math inline">\(P\)</span> has an infinite coordinate among <span class="math inline">\(s,r\)</span> and a unique limiting direction <span class="math inline">\(e\)</span>. For every linear form <span class="math inline">\(f\)</span> with <span class="math inline">\(f(e)&gt;0\)</span> prove <span class="math inline">\(f(P)=+\infty\)</span>, hence <span class="math inline">\(h_U(P)=+\infty\)</span> if <span class="math inline">\(h_U(e)&gt;0\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261219T200000--how-many-factors-supply-a-tag__workbook.html">Chapter ERH 57</a></div><!-- used-in:end -->
+</div>
+<p>For a planar cone <span class="math inline">\(C\)</span>, we say that an infinite <span class="math inline">\(P\)</span> lies in <span class="math inline">\(C\)</span>, respectively in <span class="math inline">\(\operatorname{int}C\)</span>, if its limiting direction does. Inclusions of spectra in cones are meant in this sense. Write <span class="math inline">\(\mathbb{B}_{\varrho}:=\{P\in\mathbb{R}^2:\lVert P\rVert\le\varrho\}\)</span>.</p>
+<div id="pr:wall" class="problem" data-tex-kind="problem" data-tex-number="56.2.3" data-progress-ids="[&quot;E3LB&quot;,&quot;20261219T190000--comparing-two-ways-to-split-a-product__workbook.tex#pr:wall&quot;]"><a class="stable-tag" href="tag/E3LB.html" title="Stable tag: cite as Tag E3LB">Tag E3LB</a>
+<p><strong>Problem 56.2.3</strong>. Let <span class="math inline">\(U\)</span> be a polytope, <span class="math inline">\(B&gt;0\)</span> and <span class="math inline">\(C\)</span> a planar cone, possibly empty. Suppose <span class="math inline">\(h_U(P)\ge B\lVert P\rVert\)</span> for every planar <span class="math inline">\(P\notin C\)</span>. If <span class="math inline">\(U\)</span> holds <span class="math inline">\(f\colon E\to k\)</span>, prove <span class="math inline">\(\operatorname{spec}(\iota(f))\subseteq C\cup\mathbb{B}_{1/B}\)</span>, including at infinity. Deduce that under the same support bound, <span class="math inline">\(\operatorname{spec}([x]_v)\subseteq C\cup\mathbb{B}_{1/B}\)</span> for every signal <span class="math inline">\(x\colon E\to\mathcal{O}_K\)</span> that <span class="math inline">\(U\)</span> holds.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:cuts">Problem 56.3.1</a>; <a href="20261219T200000--how-many-factors-supply-a-tag__workbook.html">Chapter ERH 57</a></div><!-- used-in:end -->
+</div>
+<p>Recall the sector <span class="math inline">\(C(I)\)</span> of a slope interval <span class="math inline">\(I\)</span> (Section <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#sec:target" data-reference-type="ref" data-reference="d1-sec:target">52.1</a>). For bounded <span class="math inline">\(I\)</span>, every infinite point of <span class="math inline">\(C(I)\)</span> has <span class="math inline">\(s=+\infty\)</span>, by Problem <a href="#pr:direction" data-reference-type="ref" data-reference="pr:direction">56.2.2</a>.</p>
+<p>Fix an occurrence <span class="math inline">\(w\in\mathcal{W}\)</span> in <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#eq:seed" data-reference-type="eqref" data-reference="d1-eq:seed">(52.1.2)</a> and a lane <span class="math inline">\(1\le a\le n\)</span> before the permutation <span class="math inline">\(\pi_w\)</span>. Until Problem <a href="#pr:sum" data-reference-type="ref" data-reference="pr:sum">56.5.1</a> we work in this lane and omit the subscript <span class="math inline">\(a\)</span> from <span class="math inline">\(x_a,y&#39;_a,w_a\)</span>, where <span class="math inline">\(x=x_{\kappa(w)}\)</span> is the first packet, <span class="math inline">\(y&#39;\)</span> the second and <span class="math inline">\(w\)</span> the output. Write <span class="math inline">\(I_x,I_y,I_w\)</span> for their slope intervals. By Definitions <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#def:packet" data-reference-type="ref" data-reference="c4-def:packet">41.2.1</a> and <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#def:seed" data-reference-type="ref" data-reference="c4-def:seed">41.2.2</a>(ii)–(iv), the absolute values of all endpoints of these intervals are at most <span class="math inline">\(M\)</span>, where <span class="math inline">\(M\ge1000q\)</span>; the gap <span class="math inline">\(d_{xy}=\min I_y-\max I_x\)</span> is at least <span class="math inline">\(1/M\)</span>; and a polytope containing <span class="math inline">\(\pm1000D\)</span> holds <span class="math inline">\(\pi_w\)</span> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Definition 15.3 and §20.2]</span>.</p>
+<p>Recall the split of <span class="math inline">\(x\)</span> and the binary expansion of its part <span class="math inline">\(x^+\)</span> for <span class="math inline">\(C(I_x)\)</span> from Section <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#sec:bits" data-reference-type="ref" data-reference="d1-sec:bits">52.3</a>. Here too we write <span class="math inline">\(x^+\)</span> for its entry in lane <span class="math inline">\(a\)</span>. For each summand of <span class="math inline">\(x-x^+\)</span> there is a polytope that holds it and has support function at least <span class="math inline">\(M^{10}\lVert P\rVert\)</span> throughout the plane (Problem <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#pr:discard" data-reference-type="ref" data-reference="d1-pr:discard">52.3.1</a>). In <span class="math inline">\(x^+=\sum_{\nu} c_{\nu} b_{\nu,a}\)</span> the <span class="math inline">\(c_{\nu}\)</span> belong to <span class="math inline">\(\mathcal{O}_K\)</span>. The polytope <span class="math inline">\(U\)</span> for <span class="math inline">\(x^+\)</span> holds all the bits <span class="math inline">\(b_{\nu,a}\)</span> and satisfies <span class="math inline">\(h_U(P)\ge Z_c\lVert P\rVert\)</span> outside the interior of <span class="math inline">\(C(I_x)\)</span> in the plane (Problems <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#pr:bits" data-reference-type="ref" data-reference="d1-pr:bits">52.3.3</a> and <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#pr:discard" data-reference-type="ref" data-reference="d1-pr:discard">52.3.1</a>), where <span class="math inline">\(Z_c=(mM)^{60}\)</span> by <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#eq:scales" data-reference-type="eqref" data-reference="d1-eq:scales">(52.3.1)</a>.</p>
+<p>We omit <span class="math inline">\([\,]_v\)</span> inside <span class="math inline">\(\operatorname{spec}(\cdot)\)</span>, in <span class="math inline">\(\sim_P\)</span> and in the subscripts of letters. For example, <span class="math inline">\(\operatorname{spec}(w)\)</span> means <span class="math inline">\(\operatorname{spec}([w]_v)\)</span>. Write <span class="math inline">\(\mathcal{E}_w:=\{P=(s,r)\in\mathbb{R}^2:0.9\le s\le1.1,\ r/s\in I_w\}\)</span>.</p>
+<p>By Definition <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#def:seed" data-reference-type="ref" data-reference="c4-def:seed">41.2.2</a>(iv), in the planar strip <span class="math inline">\(1/2\le s\le2\)</span>, the support function <span class="math inline">\(h_w\)</span> of the output packet is at least <span class="math inline">\(100\)</span> outside the interior of <span class="math inline">\(C(I_w)\)</span>. By the same definition, <span class="math inline">\(xy&#39;-w\)</span> is a sum of signals. For each summand there is a polytope that holds it and has support function at least <span class="math inline">\(100\)</span> throughout the part of this strip in <span class="math inline">\(C(I_w)\)</span>.</p>
+<div id="pr:packet" class="problem" data-tex-kind="problem" data-tex-number="56.2.4" data-progress-ids="[&quot;E3LC&quot;,&quot;20261219T190000--comparing-two-ways-to-split-a-product__workbook.tex#pr:packet&quot;]"><a class="stable-tag" href="tag/E3LC.html" title="Stable tag: cite as Tag E3LC">Tag E3LC</a>
+<p><strong>Problem 56.2.4</strong>. Prove <span class="math inline">\(\operatorname{spec}(w)\cap\{0.9\le s\le1.1\}\subseteq C(\operatorname{int}I_w)\)</span>. In particular, no point of this intersection has <span class="math inline">\(r=\pm\infty\)</span>. Show that <span class="math inline">\(w\sim_P xy&#39;\)</span> for every <span class="math inline">\(P\in\mathcal{E}_w\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html">Chapter ERH 52</a></div><!-- used-in:end -->
+</div>
+<div id="pr:shift" class="problem" data-tex-kind="problem" data-tex-number="56.2.5" data-progress-ids="[&quot;E3LD&quot;,&quot;20261219T190000--comparing-two-ways-to-split-a-product__workbook.tex#pr:shift&quot;]"><a class="stable-tag" href="tag/E3LD.html" title="Stable tag: cite as Tag E3LD">Tag E3LD</a>
+<p><strong>Problem 56.2.5</strong>. Show that <span class="math inline">\(\operatorname{spec}(x-x^+)\subseteq\mathbb{B}_{M^{-10}}\)</span>. For <span class="math inline">\(P\in\mathcal{E}_w\)</span>, <span class="math inline">\(Q\in\mathbb{B}_{M^{-10}}\)</span>, prove that <span class="math inline">\(s(P-Q)\ge0.9-M^{-10}\)</span> and <span class="math display">\[\left|\frac{r(P-Q)}{s(P-Q)}-\frac{r(P)}{s(P)}\right|
+    \le\frac{(1+M)M^{-10}}{0.9-M^{-10}}&lt;\frac{d_{xy}}{2q}.\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:bits">Problem 56.2.6</a></div><!-- used-in:end -->
+</div>
+<div id="pr:bits" class="problem" data-tex-kind="problem" data-tex-number="56.2.6" data-progress-ids="[&quot;E3LE&quot;,&quot;20261219T190000--comparing-two-ways-to-split-a-product__workbook.tex#pr:bits&quot;]"><a class="stable-tag" href="tag/E3LE.html" title="Stable tag: cite as Tag E3LE">Tag E3LE</a>
+<p><strong>Problem 56.2.6</strong>. Prove <span class="math inline">\(\operatorname{dist}(I_w,I_y)\ge d_{xy}/(2q)\)</span> from Definition <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#def:seed" data-reference-type="ref" data-reference="c4-def:seed">41.2.2</a>(iii). For <span class="math inline">\(P,Q\)</span> as in Problem <a href="#pr:shift" data-reference-type="ref" data-reference="pr:shift">56.2.5</a>, show that <span class="math inline">\(P-Q\notin\operatorname{spec}(y&#39;)\)</span>. Deduce <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, (20.4)]</span> <span id="eq:bits" class="math display">\[\begin{equation}
+\label{eq:bits}\tag{56.2.1}
+    w\sim_P xy&#39;\sim_P x^+y&#39;\qquad(P\in\mathcal{E}_w).
+\end{equation}\]</span> Here <span class="math inline">\(x^+y&#39;=\sum_{\nu} c_{\nu} b_{\nu,a}y&#39;\)</span> in <span class="math inline">\(\mathcal{O}_K^E\)</span>.</p>
+</div>
+<h1 id="sec:cuts">§56.3. Linear cuts and integral splits <a class="stable-tag" href="tag/E3LF.html" title="Stable tag: cite as Tag E3LF">Tag E3LF</a></h1>
+<p>Definition <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#def:terms" data-reference-type="ref" data-reference="d2-def:terms">53.1.1</a> groups the terms in the expansion of multiplication by a bit. The grouping uses the symmetry of the window coefficient in commuting letters. Do the operators that multiply by an element of <span class="math inline">\(\mathcal{A}\)</span> and then cut by cell commute, even if the cuts do not commute with one another?</p>
+<p>We use the linear form <span class="math inline">\(\ell\)</span>, sampled times <span class="math inline">\(t(C)\)</span>, cells and end cells of Definitions <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#def:clock" data-reference-type="ref" data-reference="d1-def:clock">52.2.1</a> and <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#def:cells" data-reference-type="ref" data-reference="d1-def:cells">52.2.2</a>, with <span class="math inline">\(k_c=\lceil m(\log m)^3\rceil\)</span> and <span class="math inline">\(v_0=1/(100qk_c)\)</span> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §20.1]</span>. In the plane, <span class="math inline">\(\ell\le0\)</span> on <span class="math inline">\(C(I_x)\)</span> and <span class="math inline">\(\ell&gt;0\)</span> on <span class="math inline">\(C(I_w)\)</span> (Problem <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#pr:sectors" data-reference-type="ref" data-reference="d1-pr:sectors">52.2.2</a>). Since <span class="math inline">\(\ell(s,r)=(r-s\max I_x)/d_{xy}\)</span>, the first inequality is strict in the interior of <span class="math inline">\(C(I_x)\)</span>. At an infinite momentum with limiting direction in that interior, <span class="math inline">\(\ell=-\infty\)</span> by Problem <a href="#pr:direction" data-reference-type="ref" data-reference="pr:direction">56.2.2</a> applied to <span class="math inline">\(-\ell\)</span>.</p>
+<div id="pr:cuts" class="problem" data-tex-kind="problem" data-tex-number="56.3.1" data-progress-ids="[&quot;E3LG&quot;,&quot;20261219T190000--comparing-two-ways-to-split-a-product__workbook.tex#pr:cuts&quot;]"><a class="stable-tag" href="tag/E3LG.html" title="Stable tag: cite as Tag E3LG">Tag E3LG</a>
+<p><strong>Problem 56.3.1</strong>. Show that there are <span class="math inline">\(k\)</span>-linear maps <span class="math inline">\(D_C\colon\mathcal{A}\to\mathcal{A}\)</span>, one for each cell <span class="math inline">\(C\)</span>, such that for all <span class="math inline">\(x\in\mathcal{A}\)</span> and <span class="math inline">\(1\le h&#39;\le m\)</span>, <span class="math display">\[\sum_C D_C=1,\qquad
+    \operatorname{spec}_{h&#39;}(D_C x)\subseteq\operatorname{spec}_{h&#39;}(x)\cap C .\]</span> The spectra may contain infinite points; such a point lies in <span class="math inline">\(C\)</span> in the sense defined before Problem <a href="#pr:wall" data-reference-type="ref" data-reference="pr:wall">56.2.3</a>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#def:matrix">Definition 56.3.1</a>; <a href="20261219T200000--how-many-factors-supply-a-tag__workbook.html">Chapter ERH 57</a></div><!-- used-in:end -->
+</div>
+<div id="def:matrix" class="definition" data-tex-kind="definition" data-tex-number="56.3.1"><a class="stable-tag" href="tag/E3LH.html" title="Stable tag: cite as Tag E3LH">Tag E3LH</a>
+<p><strong>Definition 56.3.1</strong>. Let <span class="math inline">\((D_C)_C\)</span> be a family as in Problem <a href="#pr:cuts" data-reference-type="ref" data-reference="pr:cuts">56.3.1</a>. Write <span class="math inline">\(V:=\bigoplus_C\mathcal{A}\)</span>. Define <span class="math inline">\(\mathbf{D}\colon\mathcal{A}\to V\)</span> by <span class="math inline">\(\mathbf{D}x:=(D_Cx)_C\)</span> and <span class="math inline">\(\Sigma\colon V\to\mathcal{A}\)</span> by <span class="math inline">\(\Sigma y:=\sum_C y_C\)</span>. For <span class="math inline">\(u\in\mathcal{A}\)</span> write <span class="math inline">\(M_u\colon\mathcal{A}\to\mathcal{A}\)</span> for multiplication by <span class="math inline">\(u\)</span>. The <em>letter</em> of <span class="math inline">\(u\)</span> is the endomorphism <span class="math inline">\(T_u:=\mathbf{D}M_u\Sigma\)</span> of <span class="math inline">\(V\)</span> (Definition <a href="20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook.html#def:cells" data-reference-type="ref" data-reference="d3-def:cells">54.1.1</a> with <span class="math inline">\(B_C=\mathcal{A}\)</span>). Its block from cell <span class="math inline">\(B\)</span> to cell <span class="math inline">\(C\)</span> is <span class="math inline">\(D_CM_u\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261219T200000--how-many-factors-supply-a-tag__workbook.html">Chapter ERH 57</a></div><!-- used-in:end -->
+</div>
+<div id="eg:matrix" class="example" data-tex-kind="example" data-tex-number="56.3.1">
+<p><strong>Example 56.3.1</strong>. To illustrate the matrix calculation alone, take <span class="math inline">\(\mathcal{A}=\mathbb{F}_3\)</span> and two cells with <span class="math inline">\(D_1=\operatorname{id}\)</span>, <span class="math inline">\(D_2=0\)</span>. Then <span class="math inline">\(T_1(1,2)=(0,0)\)</span>. Thus the identity <span class="math inline">\(\Sigma\mathbf{D}=1\)</span> does not imply <span class="math inline">\(T_1=1\)</span>.</p>
+</div>
+<p>Fix a bit <span class="math inline">\(b=b_{\nu,a}\)</span>. For each pair <span class="math inline">\((I,d_0)\)</span> of a fast window <span class="math inline">\(I\)</span> and the left endpoint of a cover interval <span class="math inline">\([d_0,2d_0]\)</span>, recall the pad <span class="math inline">\(A_b\)</span> and low signal <span class="math inline">\(L_b=\gamma b+A_b\)</span> of Definition <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#def:pad" data-reference-type="ref" data-reference="d1-def:pad">52.3.1</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §20.2]</span>. Both depend on the full index <span class="math inline">\(\mathbf{i}=(\kappa(w),a,\nu,I,d_0)\)</span>. Since <span class="math inline">\(U\)</span> holds <span class="math inline">\(b\)</span> and the pad is copied to the vertices of <span class="math inline">\(U\)</span>, <span class="math inline">\(U\)</span> also holds <span class="math inline">\(A_b\)</span> and <span class="math inline">\(L_b\)</span>. In the test the scaled letters (Section <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#sec:integer" data-reference-type="ref" data-reference="d2-sec:integer">53.2</a>) are <span class="math inline">\(T_{L_b/\gamma}\)</span> and <span class="math inline">\(T_{A_b/\gamma}\)</span>, where <span class="math display">\[L_b/\gamma:=[\gamma]_v^{-1}[L_b]_v,\qquad
+  A_b/\gamma:=[\gamma]_v^{-1}[A_b]_v .\]</span></p>
+<div id="pr:commute" class="problem" data-tex-kind="problem" data-tex-number="56.3.2" data-progress-ids="[&quot;E3LJ&quot;,&quot;20261219T190000--comparing-two-ways-to-split-a-product__workbook.tex#pr:commute&quot;]"><a class="stable-tag" href="tag/E3LJ.html" title="Stable tag: cite as Tag E3LJ">Tag E3LJ</a>
+<p><strong>Problem 56.3.2</strong>. Show that <span class="math inline">\(T_uT_{u&#39;}=T_{uu&#39;}\)</span> for all <span class="math inline">\(u,u&#39;\in\mathcal{A}\)</span>, so that the letters <span class="math inline">\(T_u\)</span> commute. Deduce that <span class="math inline">\(T_b^2=T_b\)</span> and that for each pair <span class="math inline">\((I,d_0)\)</span> we have <span class="math inline">\(T_b=T_{L_b/\gamma}-T_{A_b/\gamma}\)</span>. Show that <span class="math inline">\(T_1\)</span> vanishes on the kernel of <span class="math inline">\(\Sigma\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#def:runs">Definition 56.4.1</a>; <a href="20261219T200000--how-many-factors-supply-a-tag__workbook.html">Chapter ERH 57</a></div><!-- used-in:end -->
+</div>
+<p>In Definition <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#def:terms" data-reference-type="ref" data-reference="d2-def:terms">53.1.1</a>, <span class="math inline">\(T_b^0\)</span> is the identity on <span class="math inline">\(V\)</span>, whereas <span class="math inline">\(T_1=\mathbf{D}\Sigma\)</span> need not be (Example <a href="#eg:matrix" data-reference-type="ref" data-reference="eg:matrix">56.3.1</a>).</p>
+<p>For <span class="math inline">\(h\ge1\)</span> letters <span class="math inline">\(T_{u_1},\ldots,T_{u_h}\)</span>, recall the ordered factorization of their polarized product (Lemma <a href="20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook.html#lem:factor" data-reference-type="ref" data-reference="d3-lem:factor">54.1.1</a> and Definition <a href="20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook.html#def:window" data-reference-type="ref" data-reference="d3-def:window">54.2.1</a>). The window coefficient <span class="math inline">\(W_I(T_{u_1},\ldots,T_{u_h})\)</span> is the coefficient of <span class="math inline">\(z_1\cdots z_h\)</span> in the window series <span class="math inline">\(F_I^{-1}\)</span>. For <span class="math inline">\(h\)</span> copies of <span class="math inline">\(T_b\)</span>, the slow coefficient <span class="math inline">\(S_h\)</span> is the coefficient of the same monomial in <span class="math inline">\(F_{(-\infty,v_0)}\)</span>.</p>
+<div id="eg:slot" class="example" data-tex-kind="example" data-tex-number="56.3.2">
+<p><strong>Example 56.3.2</strong>. The calculation for the single block from time <span class="math inline">\(0\)</span> to time <span class="math inline">\(3\)</span> in Example <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#eg:block" data-reference-type="ref" data-reference="d2-eg:block">53.1.1</a> gives <span class="math inline">\(W_I(M_1)=-M_1\)</span> for any interval <span class="math inline">\(I\)</span> containing <span class="math inline">\(3\)</span>.</p>
+</div>
+<p>By Problem <a href="#pr:commute" data-reference-type="ref" data-reference="pr:commute">56.3.2</a> the letters <span class="math inline">\(T_b\)</span>, <span class="math inline">\(T_{L_b/\gamma}\)</span> and <span class="math inline">\(T_{A_b/\gamma}\)</span> satisfy the hypotheses of Definition <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#def:terms" data-reference-type="ref" data-reference="d2-def:terms">53.1.1</a>, so the expansion of Problem <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#pr:expand" data-reference-type="ref" data-reference="d2-pr:expand">53.1.3</a> applies. In <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#eq:template" data-reference-type="eqref" data-reference="d2-eq:template">(53.1.1)</a> the operator <span class="math inline">\(T_b\)</span> is the sum of the slow terms <span class="math inline">\(a_h S_h\)</span> and the terms <span class="math inline">\(C_e\Phi_e\)</span> of the two kinds, Keep and Correction (Definition <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#def:terms" data-reference-type="ref" data-reference="d2-def:terms">53.1.1</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, (20.2)]</span>). The window coefficients are symmetric in these commuting letters by Lemma <a href="20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook.html#lem:cancel" data-reference-type="ref" data-reference="d3-lem:cancel">54.2.1</a>.</p>
+<p>By Problem <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#pr:compose" data-reference-type="ref" data-reference="d2-pr:compose">53.2.1</a>, for each <span class="math inline">\(e\)</span> one circuit computes <span class="math inline">\(\Phi_e x\)</span> from <span class="math inline">\(x\in V\)</span> whenever pairwise commuting letters are substituted for its colors. At each node write <span class="math inline">\(h\)</span> for the sum of the counts over all colors and <span class="math inline">\(d_s\)</span> for the sum of the counts over the low and pad colors (Definition <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#def:circuit" data-reference-type="ref" data-reference="d2-def:circuit">53.2.1</a>). At the output, <span class="math inline">\(h\le2k_c\)</span> and <span class="math inline">\(d_s=d_e=2mD_c\)</span>, where <span class="math inline">\(D_c\)</span> is the number of cover intervals (Problem <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#pr:compose" data-reference-type="ref" data-reference="d2-pr:compose">53.2.1</a>).</p>
+<h1 id="sec:error">§56.4. How far can a discrepancy move? <a class="stable-tag" href="tag/E3LK.html" title="Stable tag: cite as Tag E3LK">Tag E3LK</a></h1>
+<p>Fix a Correction term <span class="math inline">\(e\)</span> for <span class="math inline">\(w,a,\nu\)</span>. Recall the end sum <span class="math inline">\(R_e\)</span> of the integral execution (Definition <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#def:run" data-reference-type="ref" data-reference="d2-def:run">53.2.2</a>). To apply <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#eq:template" data-reference-type="eqref" data-reference="d2-eq:template">(53.1.1)</a>, we show that <span class="math inline">\([\gamma]_v^{-d_e}[R_e]_v\)</span> agrees on <span class="math inline">\(\mathcal{E}_w\)</span> with the sum of the components of <span class="math inline">\(\Phi_e\mathbf{D}[y&#39;]_v\)</span> at the end cells (Lemma <a href="#lem:comparison" data-reference-type="ref" data-reference="lem:comparison">56.4.1</a>). The difficulty is that the reduction of an integral split of a product can differ from the vector of cuts of the reduced product (Example <a href="#eg:split" data-reference-type="ref" data-reference="eg:split">56.4.1</a>). At each node of the circuit we bound <span class="math inline">\(\ell\)</span> on the last spectrum of the difference between the two.</p>
+<p>Recall the integral splits <span class="math inline">\(f=\sum_C f_C\)</span> of Section <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#sec:integer" data-reference-type="ref" data-reference="d2-sec:integer">53.2</a> and Lemma <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#lem:fan" data-reference-type="ref" data-reference="d1-lem:fan">52.3.1</a>. For each <span class="math inline">\(C\)</span> a polytope <span class="math inline">\(U_C\ni O\)</span> holds <span class="math inline">\(f_C\)</span> and satisfies <span class="math inline">\(h_{U_C}(P)\ge Z_c\lVert P\rVert\)</span> outside the interior of <span class="math inline">\(C\)</span> in the plane <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Corollary 15.2 and §20.4]</span>.</p>
+<div id="eg:split" class="example" data-tex-kind="example" data-tex-number="56.4.1">
+<p><strong>Example 56.4.1</strong>. The zero signal has the integral split <span class="math inline">\(0=1+(-1)+0+\cdots+0\)</span>. The square <span class="math inline">\([-Z_c,Z_c]^2\)</span> holds every piece. The vector of cuts of <span class="math inline">\(0\)</span> is <span class="math inline">\(0\)</span>, which is not the reduction of this split.</p>
+</div>
+<p>By Problem <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#pr:held" data-reference-type="ref" data-reference="d2-pr:held">53.2.2</a>, at every node of the integral execution the component at <span class="math inline">\(C\)</span> is a sum of signals. For each summand there is a polytope that holds it and satisfies the support bound for <span class="math inline">\(C\)</span> in Lemma <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#lem:fan" data-reference-type="ref" data-reference="d1-lem:fan">52.3.1</a> with <span class="math inline">\(D_0=Z_c\)</span>. The same polytopes hold the pullbacks of these summands to <span class="math inline">\(E\)</span>, since at each point the index on <span class="math inline">\(E\)</span> determines the earlier index (Section <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#sec:target" data-reference-type="ref" data-reference="d1-sec:target">52.1</a>).</p>
+<div id="def:runs" class="definition" data-tex-kind="definition" data-tex-number="56.4.1"><a class="stable-tag" href="tag/E3LL.html" title="Stable tag: cite as Tag E3LL">Tag E3LL</a>
+<p><strong>Definition 56.4.1</strong>. The <em>linear execution</em> of a circuit of Definition <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#def:run" data-reference-type="ref" data-reference="d2-def:run">53.2.2</a> is its evaluation on <span class="math inline">\(V=\bigoplus_C\mathcal{A}\)</span> with input <span class="math inline">\(\mathbf{D}[y&#39;]_v\)</span>. A letter node applies <span class="math inline">\(T_b\)</span>, <span class="math inline">\(T_{L_b/\gamma}\)</span> or <span class="math inline">\(T_{A_b/\gamma}\)</span> (Problem <a href="#pr:commute" data-reference-type="ref" data-reference="pr:commute">56.3.2</a>) according to its color. A combination node with incoming vectors <span class="math inline">\(z^{(i)}\)</span> gives the vector with components <span class="math inline">\(z&#39;_C:=\sum_i u_{i,C}z^{(i)}_C\)</span>, where the integers <span class="math inline">\(u_{i,C}\)</span> of the circuit are reduced modulo <span class="math inline">\(p\)</span>.</p>
+</div>
+<p>At a node, let <span class="math inline">\((f_C)_C\)</span> be the vector of the integral execution and <span class="math inline">\(d_s\)</span> the sum of its counts over the low and pad colors. Write <span class="math inline">\(\mathbf{z}:=[\gamma]_v^{-d_s}([f_C]_v)_C\)</span> for the <em>normalized</em> vector and <span class="math inline">\(\widetilde{\mathbf{z}}\)</span> for the vector of the linear execution at the same node. How large can <span class="math inline">\(\ell\)</span> be on <span class="math inline">\(\operatorname{spec}(\mathbf{z}_C-\widetilde{\mathbf{z}}_C)\)</span>? Can this spectrum meet <span class="math inline">\(\mathcal{E}_w\)</span> at the output?</p>
+<div id="pr:normalize" class="problem" data-tex-kind="problem" data-tex-number="56.4.1" data-progress-ids="[&quot;E3LM&quot;,&quot;20261219T190000--comparing-two-ways-to-split-a-product__workbook.tex#pr:normalize&quot;]"><a class="stable-tag" href="tag/E3LM.html" title="Stable tag: cite as Tag E3LM">Tag E3LM</a>
+<p><strong>Problem 56.4.1</strong>. At a combination node the inputs have a common count <span class="math inline">\(d_s\)</span>. For normalized inputs <span class="math inline">\(\mathbf{z}^{(i)}\)</span>, show that the normalized output satisfies <span class="math inline">\(\mathbf{z}&#39;_C=\sum_i u_{i,C}\mathbf{z}^{(i)}_C\)</span> with the coefficients reduced modulo <span class="math inline">\(p\)</span>. At a letter node let <span class="math inline">\(\mathbf{z},\mathbf{z}&#39;\)</span> be the normalized input and output and <span class="math inline">\(T_u\)</span> the corresponding letter in the linear execution. Show that <span class="math inline">\(\Sigma\mathbf{z}&#39;=u\Sigma\mathbf{z}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261219T180000--computing-a-window-on-a-vector__workbook.html">Chapter ERH 55</a></div><!-- used-in:end -->
+</div>
+<div id="pr:cross" class="problem" data-tex-kind="problem" data-tex-number="56.4.2" data-progress-ids="[&quot;E3LN&quot;,&quot;20261219T190000--comparing-two-ways-to-split-a-product__workbook.tex#pr:cross&quot;]"><a class="stable-tag" href="tag/E3LN.html" title="Stable tag: cite as Tag E3LN">Tag E3LN</a>
+<p><strong>Problem 56.4.2</strong>. Show that <span class="math inline">\(\operatorname{spec}(\mathbf{z}_C)\subseteq\operatorname{int}C\cup\mathbb{B}_{1/Z_c}\)</span> at every node. Prove <span class="math display">\[\mathbf{z}_C-D_C\Sigma \mathbf{z}=\sum_{B\ne C}(D_B \mathbf{z}_C-D_C \mathbf{z}_B)\]</span> and show that each summand on the right has last spectrum in <span class="math inline">\(\mathbb{B}_{1/Z_c}\)</span>.</p>
+</div>
+<div id="pr:step" class="problem" data-tex-kind="problem" data-tex-number="56.4.3" data-progress-ids="[&quot;E3LP&quot;,&quot;20261219T190000--comparing-two-ways-to-split-a-product__workbook.tex#pr:step&quot;]"><a class="stable-tag" href="tag/E3LP.html" title="Stable tag: cite as Tag E3LP">Tag E3LP</a>
+<p><strong>Problem 56.4.3</strong>. At a letter node with letter <span class="math inline">\(T_u\)</span>, write <span class="math inline">\(\mathbf{z},\widetilde{\mathbf{z}}\)</span> for the inputs and <span class="math inline">\(\mathbf{z}&#39;,\widetilde{\mathbf{z}}&#39;\)</span> for the outputs in the two executions. Prove that <span class="math display">\[\mathbf{z}&#39;-\widetilde{\mathbf{z}}&#39;=(\mathbf{z}&#39;-\mathbf{D}\Sigma \mathbf{z}&#39;)+T_u(\mathbf{z}-\widetilde{\mathbf{z}}).\]</span></p>
+</div>
+<div id="pr:bound" class="problem" data-tex-kind="problem" data-tex-number="56.4.4" data-progress-ids="[&quot;E3LQ&quot;,&quot;20261219T190000--comparing-two-ways-to-split-a-product__workbook.tex#pr:bound&quot;]"><a class="stable-tag" href="tag/E3LQ.html" title="Stable tag: cite as Tag E3LQ">Tag E3LQ</a>
+<p><strong>Problem 56.4.4</strong>. Let <span class="math inline">\(u\)</span> be <span class="math inline">\([b]_v\)</span>, <span class="math inline">\(L_b/\gamma\)</span> or <span class="math inline">\(A_b/\gamma\)</span> for any pair <span class="math inline">\((I,d_0)\)</span>. Prove that <span class="math inline">\(\ell(P)\le\lVert\ell\rVert/Z_c\)</span> for all <span class="math inline">\(P\in\operatorname{spec}(u)\)</span>, including infinite <span class="math inline">\(P\)</span>. Prove at every node of total count <span class="math inline">\(h\)</span> and for every cell <span class="math inline">\(C\)</span> that <span class="math display">\[\operatorname{spec}(\mathbf{z}_C-\widetilde{\mathbf{z}}_C)\subseteq
+    \{P\in\mathcal{M}:\ell(P)\le(h+1)\lVert\ell\rVert/Z_c\}.\]</span></p>
+</div>
+<p>By Problem <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#pr:sectors" data-reference-type="ref" data-reference="d1-pr:sectors">52.2.2</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §20.1]</span>, <span class="math inline">\(\lVert\ell\rVert\le2M^2\)</span> and <span class="math inline">\(\ell(P)/s(P)\ge1-2/q\)</span> for <span class="math inline">\(P\in\mathcal{E}_w\)</span>.</p>
+<div id="pr:separate" class="problem" data-tex-kind="problem" data-tex-number="56.4.5" data-progress-ids="[&quot;E3LR&quot;,&quot;20261219T190000--comparing-two-ways-to-split-a-product__workbook.tex#pr:separate&quot;]"><a class="stable-tag" href="tag/E3LR.html" title="Stable tag: cite as Tag E3LR">Tag E3LR</a>
+<p><strong>Problem 56.4.5</strong>. Prove that <span class="math inline">\((2k_c+1)2M^2/Z_c\to0\)</span> uniformly in <span class="math inline">\(M\ge1000q\)</span>, and that <span class="math inline">\(\ell\ge0.9(1-2/q)&gt;0.7\)</span> on <span class="math inline">\(\mathcal{E}_w\)</span>. Deduce that at the output, for every cell <span class="math inline">\(C\)</span>, <span class="math inline">\(\operatorname{spec}(\mathbf{z}_C-\widetilde{\mathbf{z}}_C)\)</span> is disjoint from <span class="math inline">\(\mathcal{E}_w\)</span> for sufficiently large <span class="math inline">\(X\)</span>.</p>
+</div>
+<p>At the output <span class="math inline">\(d_s=d_e\)</span> and the linear execution gives <span class="math inline">\(\Phi_e\mathbf{D}[y&#39;]_v\)</span> (Problem <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#pr:compose" data-reference-type="ref" data-reference="d2-pr:compose">53.2.1</a>). By Problem <a href="#pr:separate" data-reference-type="ref" data-reference="pr:separate">56.4.5</a> and (V1), the sum of the differences <span class="math inline">\(\mathbf{z}_C-\widetilde{\mathbf{z}}_C\)</span> over the end cells <span class="math inline">\(C\)</span> has last spectrum disjoint from <span class="math inline">\(\mathcal{E}_w\)</span>. This proves the following comparison.</p>
+<div id="lem:comparison" class="lemma" data-tex-kind="lemma" data-tex-number="56.4.1"><a class="stable-tag" href="tag/E3LS.html" title="Stable tag: cite as Tag E3LS">Tag E3LS</a>
+<p><strong>Lemma 56.4.1</strong> (<span><span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 20.2, (20.5)]</span></span>). <em>For every test, every occurrence <span class="math inline">\(w\in\mathcal{W}\)</span>, lane <span class="math inline">\(a\)</span>, bit index <span class="math inline">\(\nu\)</span> and Correction term <span class="math inline">\(e\)</span> for <span class="math inline">\(w,a,\nu\)</span>, <span class="math display">\[[\gamma]_v^{-d_e}[R_e]_v\sim_P
+    \sum_{C\ \mathrm{end}}(\Phi_e\mathbf{D}[y&#39;]_v)_C\qquad(P\in\mathcal{E}_w).\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-split">Problem 56.6.1</a>; <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html">Chapter ERH 53</a>; <a href="20261219T200000--how-many-factors-supply-a-tag__workbook.html">Chapter ERH 57</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:tag">§56.5. Cancellation in one packet <a class="stable-tag" href="tag/E3LT.html" title="Stable tag: cite as Tag E3LT">Tag E3LT</a></h1>
+<p>In Theorem <a href="#thm:tag" data-reference-type="ref" data-reference="thm:tag">56.5.2</a>, <span class="math inline">\(z\)</span> is a sum over the occurrences <span class="math inline">\(w\)</span>, with signs <span class="math inline">\(\varepsilon_w\)</span> and lane permutations <span class="math inline">\(\pi_w\)</span>. We first consider one occurrence, one lane, one bit <span class="math inline">\(b\)</span> and a point <span class="math inline">\(P\in\mathcal{E}_w\)</span> whose slope is interior to <span class="math inline">\(I_w\)</span>. Which of the three sums in <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#eq:template" data-reference-type="eqref" data-reference="d2-eq:template">(53.1.1)</a> must we subtract to cancel <span class="math inline">\(by&#39;\)</span> in <a href="#eq:bits" data-reference-type="eqref" data-reference="eq:bits">(56.2.1)</a> at <span class="math inline">\(P\)</span>? Chapter <a href="20261219T200000--how-many-factors-supply-a-tag__workbook.html#chap" data-reference-type="ref" data-reference="d6-chap">ERH 57</a> proves the following lemma on the other two <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §20.6.2 and Lemma 20.3]</span>.</p>
+<div id="lem:exclude" class="lemma" data-tex-kind="lemma" data-tex-number="56.5.1"><a class="stable-tag" href="tag/E3LU.html" title="Stable tag: cite as Tag E3LU">Tag E3LU</a>
+<p><strong>Lemma 56.5.1</strong> (Exclusion, Lemma <a href="20261219T200000--how-many-factors-supply-a-tag__workbook.html#lem:exclude" data-reference-type="ref" data-reference="d6-lem:exclude">57.4.1</a>). <em>Let the directions, clock and cell maps be as in Sections <a href="#sec:local" data-reference-type="ref" data-reference="sec:local">56.2</a>–<a href="#sec:cuts" data-reference-type="ref" data-reference="sec:cuts">56.3</a>. With the cones taken in the plane, assume <span class="math inline">\(\operatorname{spec}(y&#39;)\subseteq C(I_y)\cup\mathbb{B}_{M^{-10}}\cup\{s=+\infty\}\)</span> and <span class="math inline">\(\operatorname{spec}(u)\subseteq C(\operatorname{int}I_x)\cup\mathbb{B}_{1/Z_c}\cup\{s=+\infty\}\)</span> for each pair <span class="math inline">\((I,d_0)\)</span> and <span class="math inline">\(u\in\{[b]_v,L_b/\gamma,A_b/\gamma\}\)</span>. Assume (T2) of Definition <a href="20261215T050000--admissible-families__workbook.html#def:adm-test" data-reference-type="ref" data-reference="ad-def:adm-test">6.1.2</a> for the <span class="math inline">\(L_b\)</span> with one <span class="math inline">\(\theta\in[m^{-\xi},m^{\xi}]\)</span> common to all pairs and momenta. Then for every cell <span class="math inline">\(C\)</span>, <span class="math display">\[\begin{aligned}
+      \operatorname{spec}((S_h\mathbf{D}[y&#39;]_v)_C)\cap\mathcal{E}_w&amp;=\varnothing
+      &amp;&amp;(1\le h&lt;2k_c),\\
+      \operatorname{spec}((\Phi_e\mathbf{D}[y&#39;]_v)_C)\cap\mathcal{E}_w&amp;=\varnothing
+      &amp;&amp;(e\text{ a Keep term}).
+    \end{aligned}\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:sum">Problem 56.5.1</a>; <a href="20261219T200000--how-many-factors-supply-a-tag__workbook.html">Chapter ERH 57</a></div><!-- used-in:end -->
+</div>
+<div id="pr:sum" class="problem" data-tex-kind="problem" data-tex-number="56.5.1" data-progress-ids="[&quot;E3LV&quot;,&quot;20261219T190000--comparing-two-ways-to-split-a-product__workbook.tex#pr:sum&quot;]"><a class="stable-tag" href="tag/E3LV.html" title="Stable tag: cite as Tag E3LV">Tag E3LV</a>
+<p><strong>Problem 56.5.1</strong>. Verify the hypotheses of Lemma <a href="#lem:exclude" data-reference-type="ref" data-reference="lem:exclude">56.5.1</a> in our test. For <span class="math inline">\(P\in\mathcal{E}_w\)</span> with slope in <span class="math inline">\(\operatorname{int} I_w\)</span>, show that only end cells can contain <span class="math inline">\(P\)</span> and prove that <span class="math display">\[by&#39;\sim_P\sum_{e\ \mathrm{Correction}}C_e[\gamma]_v^{-d_e}[R_e]_v .\]</span></p>
+</div>
+<p>For <span class="math inline">\(j\ge N/2\)</span>, Problem <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#pr:integral" data-reference-type="ref" data-reference="d2-pr:integral">53.2.3</a> gives <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §20.4, after (20.3)]</span> <span class="math display">\[r_0 d_e\le2r_0 k_c=o(N),\qquad
+  (\beta_j/\gamma^{d_e})=(\alpha)^{j-r_0 d_e}\subseteq\mathcal{O}_K.\]</span> Thus Problem <a href="#pr:unit" data-reference-type="ref" data-reference="pr:unit">56.1.1</a> gives <span class="math inline">\([\beta_j/\gamma^{d_e}]_v=[\beta_j]_v[\gamma]_v^{-d_e}\)</span>.</p>
+<p>We now restore the lane subscripts and write <span class="math inline">\(w\)</span> for the full output signal of occurrence <span class="math inline">\(w\)</span>.</p>
+<div id="def:adjusted" class="definition" data-tex-kind="definition" data-tex-number="56.5.1"><a class="stable-tag" href="tag/E9NS.html" title="Stable tag: cite as Tag E9NS">Tag E9NS</a>
+<p><strong>Definition 56.5.1</strong>. For <span class="math inline">\(w\in\mathcal{W}\)</span>, the <em>adjusted signal</em> of the output packet is <span class="math inline">\(w^*:=\beta_j w-\mathscr{R}_w\colon E\to\mathcal{O}_K^n\)</span>, where <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#eq:adjust" data-reference-type="eqref" data-reference="d2-eq:adjust">(53.2.1)</a> gives each coordinate of <span class="math inline">\(\mathscr{R}_w\)</span> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, (20.3)]</span>.</p>
+</div>
+<p>By <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#eq:seed" data-reference-type="eqref" data-reference="d1-eq:seed">(52.1.2)</a> and Definition <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#def:run" data-reference-type="ref" data-reference="d2-def:run">53.2.2</a>, the signal <span class="math inline">\(z=\beta_j o-\mathscr{R}\)</span> satisfies <span class="math inline">\(z=\sum_{w\in\mathcal{W}}\varepsilon_w\pi_w w^*\)</span>.</p>
+<div id="pr:adjust" class="problem" data-tex-kind="problem" data-tex-number="56.5.2" data-progress-ids="[&quot;E3LW&quot;,&quot;20261219T190000--comparing-two-ways-to-split-a-product__workbook.tex#pr:adjust&quot;]"><a class="stable-tag" href="tag/E3LW.html" title="Stable tag: cite as Tag E3LW">Tag E3LW</a>
+<p><strong>Problem 56.5.2</strong>. Prove that <span class="math inline">\([w_a^*]_v\)</span> passes tag <span class="math inline">\(m\)</span> at every <span class="math inline">\(P\in\mathcal{E}_w\)</span> whose slope is interior to <span class="math inline">\(I_w\)</span>. At every other <span class="math inline">\(P\in\mathcal{M}\)</span> with <span class="math inline">\(0.9\le s(P)\le1.1\)</span>, including the points on the boundary rays of <span class="math inline">\(C(I_w)\)</span> and the infinite momenta, prove that <span class="math inline">\([w_a]_v\)</span> and every <span class="math inline">\([R_e]_v\)</span> for this lane pass tag <span class="math inline">\(m\)</span>.</p>
+</div>
+<div id="pr:restore" class="problem" data-tex-kind="problem" data-tex-number="56.5.3" data-progress-ids="[&quot;E3LX&quot;,&quot;20261219T190000--comparing-two-ways-to-split-a-product__workbook.tex#pr:restore&quot;]"><a class="stable-tag" href="tag/E3LX.html" title="Stable tag: cite as Tag E3LX">Tag E3LX</a>
+<p><strong>Problem 56.5.3</strong>. For <span class="math inline">\(1\le a,c\le n\)</span> write <span class="math inline">\((\pi_w)_{ac}\colon E\to\mathcal{O}_K\)</span> for the entry in row <span class="math inline">\(a\)</span>, column <span class="math inline">\(c\)</span>, given by <span class="math inline">\((\pi_w)_{ac}(\omega):=\mathbf{1}_{\{\pi_w(\omega)(c)=a\}}\)</span>. Show that <span class="math inline">\(\operatorname{spec}([(\pi_w)_{ac}]_v)\)</span> lies in <span class="math inline">\(\lvert s\rvert\le(3/4)/1000\)</span>. Deduce that <span class="math inline">\([(\pi_w w^*)_a]_v\)</span> passes tag <span class="math inline">\(m\)</span> throughout <span class="math inline">\(\lvert s-1\rvert\le0.1-(3/4)/1000\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:adjust" data-reference-type="ref" data-reference="pr:adjust">56.5.2</a>–<a href="#pr:restore" data-reference-type="ref" data-reference="pr:restore">56.5.3</a> give the following theorem: by (V1), if finitely many elements of <span class="math inline">\(\mathcal{A}\)</span> pass tag <span class="math inline">\(m\)</span> at <span class="math inline">\(P\)</span>, then so does their sum with constant signs. Its second assertion is (C2) of Proposition <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#prop:correction" data-reference-type="ref" data-reference="d1-prop:correction">52.4.1</a>.</p>
+<div id="thm:tag" class="theorem" data-tex-kind="theorem" data-tex-number="56.5.2"><a class="stable-tag" href="tag/E3LY.html" title="Stable tag: cite as Tag E3LY">Tag E3LY</a>
+<p><strong>Theorem 56.5.2</strong>. <em>For each high digit, test and lane <span class="math inline">\(a\)</span>, each <span class="math inline">\([w_a^*]_v\)</span> passes tag <span class="math inline">\(m\)</span> at every <span class="math inline">\(P\in\mathcal{M}\)</span> with <span class="math inline">\(0.9\le s(P)\le1.1\)</span>, and <span class="math inline">\([z_a]_v\)</span> passes tag <span class="math inline">\(m\)</span> at every <span class="math inline">\(P\in\mathcal{M}\)</span> with <span class="math inline">\(\lvert s(P)-1\rvert\le0.1-(3/4)/1000\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html">Chapter ERH 52</a>; <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html">Chapter ERH 53</a>; <a href="20261219T200000--how-many-factors-supply-a-tag__workbook.html">Chapter ERH 57</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Tag/Cuts.lean#L40"><code>Cuts.mat</code></a> gives <span class="math inline">\(T_u\)</span>. <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Tag/Compare.lean#L45"><code>split_error</code></a> and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Tag/Compare.lean#L78"><code>run_error</code></a> compare before division by powers of <span class="math inline">\(\gamma\)</span>. <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Tag/Compare.lean#L120"><code>trace_tag</code></a> compares one bit’s combined correction with <span class="math inline">\([\gamma]_v^{2mB}[by&#39;]_v\)</span> in the open sector of <span class="math inline">\(I_w\)</span> on <span class="math inline">\(0.9\le s\le1.1\)</span>, where <span class="math inline">\(B\)</span> counts the groups in Lean (see <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Params.lean#L41"><code>Params.d</code></a>). <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Upgrade/Merge.lean#L62"><code>pass_scramble</code></a> treats the permutation at <span class="math inline">\(s=1\)</span>.</p>
+</div>
+<h1 id="sec:back">§56.6. Looking back <a class="stable-tag" href="tag/E3LZ.html" title="Stable tag: cite as Tag E3LZ">Tag E3LZ</a></h1>
+<p>Recall Lemma <a href="#lem:comparison" data-reference-type="ref" data-reference="lem:comparison">56.4.1</a> and Theorem <a href="#thm:tag" data-reference-type="ref" data-reference="thm:tag">56.5.2</a>. Attempt these problems without consulting the chapter. You may look up Definitions <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html#def:run" data-reference-type="ref" data-reference="d2-def:run">53.2.2</a> and <a href="#def:runs" data-reference-type="ref" data-reference="def:runs">56.4.1</a>.</p>
+<div id="pr:back-split" class="problem" data-tex-kind="problem" data-tex-number="56.6.1" data-progress-ids="[&quot;E3M2&quot;,&quot;20261219T190000--comparing-two-ways-to-split-a-product__workbook.tex#pr:back-split&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E3M2.html" title="Stable tag: cite as Tag E3M2">Tag E3M2</a>
+<p><strong>Problem 56.6.1</strong>. <em>Reconstruct.</em> Prove the comparison of Lemma <a href="#lem:comparison" data-reference-type="ref" data-reference="lem:comparison">56.4.1</a> by induction in circuit order.</p>
+</div>
+<div id="pr:back-boundary" class="problem" data-tex-kind="problem" data-tex-number="56.6.2" data-progress-ids="[&quot;E3M3&quot;,&quot;20261219T190000--comparing-two-ways-to-split-a-product__workbook.tex#pr:back-boundary&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E3M3.html" title="Stable tag: cite as Tag E3M3">Tag E3M3</a>
+<p><strong>Problem 56.6.2</strong>. <em>Why this way?</em> Outside the ball of radius <span class="math inline">\(Z_c^{-1}\)</span>, the last spectrum of each normalized component lies in the interior of its cell, not merely in the cell. Where is this used in the comparison, and where on the two boundary rays of <span class="math inline">\(C(I_w)\)</span>?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<dl>
+<dt><a href="#pr:direction" data-reference-type="ref" data-reference="pr:direction">56.2.2</a></dt>
+<dd>
+<p>Compactness and the difference of two unit vectors.</p>
+</dd>
+<dt><a href="#pr:packet" data-reference-type="ref" data-reference="pr:packet">56.2.4</a></dt>
+<dd>
+<p>The wider strip and continuity.</p>
+</dd>
+<dt><a href="#pr:cuts" data-reference-type="ref" data-reference="pr:cuts">56.3.1</a></dt>
+<dd>
+<p>Compose the maps of (V3). Cut first along a line through two antipodal subdivision points, then subdivide each half-plane by cuts through <span class="math inline">\(O\)</span>.</p>
+</dd>
+<dt><a href="#pr:cross" data-reference-type="ref" data-reference="pr:cross">56.4.2</a></dt>
+<dd>
+<p>Intersect the interior of a cell with a different closed cell.</p>
+</dd>
+<dt><a href="#pr:bound" data-reference-type="ref" data-reference="pr:bound">56.4.4</a></dt>
+<dd>
+<p>Induct in circuit order using one-sided bounds.</p>
+</dd>
+<dt><a href="#pr:sum" data-reference-type="ref" data-reference="pr:sum">56.5.1</a></dt>
+<dd>
+<p>At infinite momenta use Problem <a href="#pr:direction" data-reference-type="ref" data-reference="pr:direction">56.2.2</a>. Start from <span class="math inline">\(T_b\mathbf{D}=\mathbf{D}M_{[b]_v}\)</span>. Apply the expansion of <span class="math inline">\(T_b\)</span> to <span class="math inline">\(\mathbf{D}[y&#39;]_v\)</span> and sum over the end cells.</p>
+</dd>
+<dt><a href="#pr:adjust" data-reference-type="ref" data-reference="pr:adjust">56.5.2</a></dt>
+<dd>
+<p>In the open sector, compare the coefficients of the bit products with those of the correction after multiplication by <span class="math inline">\([\beta_j]_v\)</span>. Elsewhere consider the integral components of the end cells.</p>
+</dd>
+<dt><a href="#pr:restore" data-reference-type="ref" data-reference="pr:restore">56.5.3</a></dt>
+<dd>
+<p>Expand the permuted lane as a sum over columns. Apply (V2) to each product and compare the horizontal coordinates of its two factors.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">56.6</a></h2>
+<dl>
+<dt><a href="#pr:back-split" data-reference-type="ref" data-reference="pr:back-split">56.6.1</a></dt>
+<dd>
+<p>Normalize, compare one split, then induct in circuit order.</p>
+</dd>
+<dt><a href="#pr:back-boundary" data-reference-type="ref" data-reference="pr:back-boundary">56.6.2</a></dt>
+<dd>
+<p>Compare adjacent cells, then cross a boundary ray of <span class="math inline">\(C(I_w)\)</span>.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-aSdwThxlbE+o1D3yBh+7Pr76CbdZ58cSR2VcW150M8k=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-nUJZ+ZEVpa5YrYIQs4FGCZdTScwjVR9azOcPoHfu0Iw='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>TEN 13. Inserting a midpoint</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"R":"\\mathbb{R}","GHZ":"\\mathrm{GHZ}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261221T040000--inserting-a-midpoint__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="TEN 13">
+<meta name="tex-site:chapter" content="TEN 13">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en","pageTerm":"erh-workbook/{stem}"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca","termPrefix":"erh-workbook"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261221T040000--inserting-a-midpoint__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-24 02:45:23
+      <a href="20261221T040000--inserting-a-midpoint__workbook.tex" class="my-link">tex</a>
+      <a href="20261221T040000--inserting-a-midpoint__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20261221T040000--inserting-a-midpoint__workbook.tex" class="my-link">history</a>
+
+      <a href="erh.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">TEN 13. Inserting a midpoint <a class="stable-tag" href="tag/E3ZX.html" title="Stable tag: cite as Tag E3ZX">Tag E3ZX</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:wires" id="toc-sec:wires">§13.1. Two new wires</a></li>
+<li><a href="#sec:failure" id="toc-sec:failure">§13.2. Two direct sums</a></li>
+<li><a href="#sec:restriction" id="toc-sec:restriction">§13.3. Applying a linear form at the new point</a></li>
+<li><a href="#sec:scale" id="toc-sec:scale">§13.4. Passing to the metric quotient</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§13.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secwires" id="toc-secwires">§13.1</a></li>
+<li><a href="#secfailure" id="toc-secfailure">§13.2</a></li>
+<li><a href="#secrestriction" id="toc-secrestriction">§13.3</a></li>
+<li><a href="#secscale" id="toc-secscale">§13.4</a></li>
+<li><a href="#secback" id="toc-secback">§13.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>We use tensors over a set (Chapter <a href="20261215T015000--tensors-over-a-set__workbook.html#chap" data-reference-type="ref" data-reference="ts-chap">ERH 2</a>), spectral points (Chapter <a href="20261220T030000--copying-a-common-label__workbook.html#chap" data-reference-type="ref" data-reference="cl-chap">TEN 3</a>), strict spectral comparison (Chapter <a href="20261220T050000--strict-spectral-comparison__workbook.html#chap" data-reference-type="ref" data-reference="sc-chap">TEN 5</a>) and spectral spaces (Definition <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#def:space" data-reference-type="ref" data-reference="e1-def:space">10.1.1</a>).</p>
+<p>To insert midpoints repeatedly, we embed a finite spectral space (Definition <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#def:space" data-reference-type="ref" data-reference="e1-def:space">10.1.1</a>) isometrically in a finite spectral space with a midpoint of two given distinct points (Definition <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#def:midpoint" data-reference-type="ref" data-reference="e1-def:midpoint">10.4.1</a>, Corollary <a href="#cor:finite" data-reference-type="ref" data-reference="cor:finite">13.4.1</a>). The embedding preserves the value of <em>every</em> tensor under pushforward (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:pushforward" data-reference-type="ref" data-reference="ts-def:pushforward">ERH 2.1.4</a>). Part VI needs this. There two planes share a finite set of points, and an upper bound on the value of a chosen nonzero tensor on their union must persist when points are added to obtain a geodesic extension <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 16.8]</span>.</p>
+<h1 id="sec:wires">§13.1. Two new wires <a class="stable-tag" href="tag/E3ZY.html" title="Stable tag: cite as Tag E3ZY">Tag E3ZY</a></h1>
+<p>To insert a midpoint <span class="math inline">\(o\)</span> of two points <span class="math inline">\(a,b\)</span> of a finite spectral space <span class="math inline">\(B\)</span> we extend a spectral point from <span class="math inline">\(B\)</span> to <span class="math inline">\(B\cup\{o\}\)</span> with prescribed values on the two binary wires from <span class="math inline">\(o\)</span> to <span class="math inline">\(a\)</span> and to <span class="math inline">\(b\)</span> (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:directsum" data-reference-type="ref" data-reference="ts-def:directsum">ERH 2.1.6</a>). This section states the extension problem <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(13.1.1)</a> and gives a sharp bound for the original spectral point on tensors obtained by applying a linear form at <span class="math inline">\(o\)</span>.</p>
+<p>Let <span class="math inline">\(k\)</span> be a field and <span class="math inline">\(S\)</span> a finite set of at least two points. Recall restriction <span class="math inline">\(U\le V\)</span> after padding to <span class="math inline">\(S\)</span>, the product <span class="math inline">\(UV:=U\otimes V\)</span> grouped by point and the direct sum <span class="math inline">\(U\oplus_S V\)</span> (Definitions <a href="20261215T015000--tensors-over-a-set__workbook.html#def:restriction" data-reference-type="ref" data-reference="ts-def:restriction">ERH 2.1.2</a>, <a href="20261215T015000--tensors-over-a-set__workbook.html#def:tensor-product" data-reference-type="ref" data-reference="ts-def:tensor-product">ERH 2.1.3</a> and <a href="20261215T015000--tensors-over-a-set__workbook.html#def:directsum" data-reference-type="ref" data-reference="ts-def:directsum">ERH 2.1.6</a>). Write <span class="math inline">\(U^j:=U^{\otimes j}\)</span> for integers <span class="math inline">\(j\ge0\)</span>, with <span class="math inline">\(U^0:=1\)</span>. We use the spectrum <span class="math inline">\(X_S(k)\)</span> of spectral points on <span class="math inline">\(S\)</span> with the topology of pointwise convergence (Definition <a href="20261220T030000--copying-a-common-label__workbook.html#def:spectrum" data-reference-type="ref" data-reference="cl-def:spectrum">3.2.1</a>).</p>
+<div id="lem:spectrum" class="lemma" data-tex-kind="lemma" data-tex-number="13.1.1"><a class="stable-tag" href="tag/E3ZZ.html" title="Stable tag: cite as Tag E3ZZ">Tag E3ZZ</a>
+<p><strong>Lemma 13.1.1</strong> (Problems <a href="20261220T030000--copying-a-common-label__workbook.html#pr:rank" data-reference-type="ref" data-reference="cl-pr:rank">3.2.1</a>, <a href="20261220T030000--copying-a-common-label__workbook.html#pr:bounds" data-reference-type="ref" data-reference="cl-pr:bounds">3.2.2</a> and <a href="20261220T030000--copying-a-common-label__workbook.html#pr:compact" data-reference-type="ref" data-reference="cl-pr:compact">3.2.3</a>, <span><span class="citation" data-cites="Euclidean">[<a href="#ref-Euclidean">Euclidean</a>, §2.1]</span></span>). <em>Let <span class="math inline">\(S\)</span> be a finite set with <span class="math inline">\(\lvert S\rvert\ge2\)</span>. Then <span class="math inline">\(X_S(k)\)</span> is compact. Each <span class="math inline">\(\psi\in X_S(k)\)</span> respects isomorphisms and satisfies <span class="math inline">\(\psi(U)\ge1\)</span> for <span class="math inline">\(U\ne0\)</span>. For each partition <span class="math inline">\(S=I\sqcup J\)</span> into two nonempty parts, matrix rank with rows indexed by tuples of basis indices on <span class="math inline">\(I\)</span> and columns by those on <span class="math inline">\(J\)</span> is a spectral point.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-insert">Problem 13.5.1</a></div><!-- used-in:end -->
+</div>
+<p>For distinct <span class="math inline">\(x,y\in S\)</span> write <span class="math inline">\(D_{xy}:=\mathrm{GHZ}_{\{x,y\}}(2)\)</span> for the binary wire (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:directsum" data-reference-type="ref" data-reference="ts-def:directsum">ERH 2.1.6</a>).</p>
+<div id="eg:rank" class="example" data-tex-kind="example" data-tex-number="13.1.1">
+<p><strong>Example 13.1.1</strong>. Take distinct <span class="math inline">\(a,b,o\)</span>. Write <span class="math inline">\(\rho\)</span> for matrix rank on <span class="math inline">\(\{a,b\}\)</span> and <span class="math inline">\(\sigma\)</span> for flattening rank across <span class="math inline">\(\{a\}\sqcup\{b,o\}\)</span>. Padding a matrix on <span class="math inline">\(\{a,b\}\)</span> at <span class="math inline">\(o\)</span> only renames the column index <span class="math inline">\(j\)</span> as <span class="math inline">\((j,1)\)</span>, so <span class="math inline">\(\sigma\)</span> of the padded matrix equals <span class="math inline">\(\rho\)</span> of the matrix. As in Example <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#eg:cut" data-reference-type="ref" data-reference="e1-eg:cut">10.1.1</a>, <span class="math inline">\(\rho(D_{ab})=2\)</span>, <span class="math inline">\(\sigma(D_{ao})=2\)</span> and <span class="math inline">\(\sigma(D_{bo})=1\)</span>.</p>
+</div>
+<p>Now let <span class="math inline">\(B\)</span> be a finite set, <span class="math inline">\(a,b\in B\)</span> distinct, <span class="math inline">\(o\notin B\)</span>, <span class="math inline">\(B&#39;:=B\cup\{o\}\)</span> and <span class="math inline">\(\chi\in X_B(k)\)</span>. We call the points of <span class="math inline">\(B\)</span> and the <span class="math inline">\(B\)</span>-tensors <em>old</em>, and write <span class="math inline">\(\iota T\)</span> for the padding of a <span class="math inline">\(B\)</span>-tensor <span class="math inline">\(T\)</span> to <span class="math inline">\(B&#39;\)</span> (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:xtensor" data-reference-type="ref" data-reference="ts-def:xtensor">ERH 2.1.1</a>). For <span class="math inline">\(c&gt;0\)</span> the spectral functional associated with <span class="math inline">\((\chi,c)\)</span> (Definition <a href="20261220T030000--copying-a-common-label__workbook.html#def:functional" data-reference-type="ref" data-reference="cl-def:functional">3.2.2</a>) gives the pseudometric <span class="math inline">\(d(x,y)=c\log\chi(D_{xy})/\log 2\)</span> for distinct <span class="math inline">\(x,y\in B\)</span>, with <span class="math inline">\(d(x,x)=0\)</span> (Problem <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#pr:triangle" data-reference-type="ref" data-reference="e1-pr:triangle">10.2.1</a>, <span class="citation" data-cites="Euclidean">[<a href="#ref-Euclidean">Euclidean</a>, §2.2]</span>). If <span class="math inline">\(\chi&#39;\in X_{B&#39;}(k)\)</span> satisfies <span class="math inline">\(\chi&#39;(\iota T)=\chi(T)\)</span> for every <span class="math inline">\(B\)</span>-tensor <span class="math inline">\(T\)</span>, the functional associated with <span class="math inline">\((\chi&#39;,c)\)</span> gives a pseudometric on <span class="math inline">\(B&#39;\)</span> that extends <span class="math inline">\(d\)</span>. In this pseudometric <span class="math inline">\(o\)</span> is a midpoint of <span class="math inline">\(a,b\)</span> if and only if <span class="math inline">\(\log\chi&#39;(D_{ao})=\log\chi&#39;(D_{bo})=\tfrac{1}{2}\log\chi(D_{ab})\)</span>.</p>
+<p>Write <span class="math inline">\(h:=\chi(D_{ab})\ge1\)</span> (Lemma <a href="#lem:spectrum" data-reference-type="ref" data-reference="lem:spectrum">13.1.1</a>). Thus we seek <span class="math inline">\(\chi&#39;\in X_{B&#39;}(k)\)</span> satisfying, for every <span class="math inline">\(B\)</span>-tensor <span class="math inline">\(T\)</span> and <span class="math inline">\(x\in\{a,b\}\)</span>, <span id="eq:goal" class="math display">\[\begin{equation}
+\label{eq:goal}\tag{13.1.1}
+  \begin{aligned}
+    \chi&#39;(\iota T)&amp;=\chi(T),\\
+    \chi&#39;(D_{xo})&amp;=\sqrt{h}.
+  \end{aligned}
+\end{equation}\]</span></p>
+<p>For <span class="math inline">\(\chi=\rho\)</span> in Example <a href="#eg:rank" data-reference-type="ref" data-reference="eg:rank">13.1.1</a>, the second equation requires the value <span class="math inline">\(\sqrt{2}\)</span> on both new wires, so <span class="math inline">\(\chi&#39;=\sigma\)</span> does not satisfy it.</p>
+<p>A solution of <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(13.1.1)</a> implies bounds for <span class="math inline">\(\chi\)</span> on the <span class="math inline">\(B\)</span>-tensors obtained from <span class="math inline">\(B&#39;\)</span>-tensors by applying a linear form at <span class="math inline">\(o\)</span>. For a <span class="math inline">\(B&#39;\)</span>-tensor <span class="math inline">\(M\)</span> with spaces <span class="math inline">\(V_x\)</span> after padding to <span class="math inline">\(B&#39;\)</span> and a linear form <span class="math inline">\(\xi\colon V_o\to k\)</span>, write <span class="math inline">\(\xi(M)\)</span> for the <span class="math inline">\(B\)</span>-tensor obtained by applying <span class="math inline">\(\xi\)</span> at <span class="math inline">\(o\)</span> and then the unit isomorphism <span class="math inline">\(V\otimes k\to V,\ v\otimes c\mapsto cv\)</span>, where <span class="math inline">\(V:=\bigotimes_{x\in B}V_x\)</span>.</p>
+<p>In the first equation of <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(13.1.1)</a> it suffices to take for <span class="math inline">\(T\)</span> the nonzero arrays on <span class="math inline">\(B\)</span> (Section <a href="20261220T030000--copying-a-common-label__workbook.html#sec:spectrum" data-reference-type="ref" data-reference="cl-sec:spectrum">3.2</a>), since spectral points vanish at zero and are invariant under padding and changes of bases (Definition <a href="20261220T030000--copying-a-common-label__workbook.html#def:spectrum" data-reference-type="ref" data-reference="cl-def:spectrum">3.2.1</a> and Lemma <a href="#lem:spectrum" data-reference-type="ref" data-reference="lem:spectrum">13.1.1</a>).</p>
+<div id="def:target" class="definition" data-tex-kind="definition" data-tex-number="13.1.1"><a class="stable-tag" href="tag/E422.html" title="Stable tag: cite as Tag E422">Tag E422</a>
+<p><strong>Definition 13.1.1</strong>. A <em>generator</em> <span class="math inline">\(G\)</span> is a <span class="math inline">\(B&#39;\)</span>-tensor of either form below. Its <em>target</em> <span class="math inline">\(f(G)\)</span> is the indicated positive real number.</p>
+<ul>
+<li><p><span class="math inline">\(G\)</span> is the padding <span class="math inline">\(\iota T\)</span> of a nonzero array <span class="math inline">\(T\)</span> on <span class="math inline">\(B\)</span> over <span class="math inline">\(k\)</span>, with <span class="math inline">\(f(G):=\chi(T)\)</span>.</p></li>
+<li><p><span class="math inline">\(G\)</span> is the wire <span class="math inline">\(D_{xo}\)</span> for <span class="math inline">\(x\in\{a,b\}\)</span>, with <span class="math inline">\(f(G):=\sqrt{h}\)</span>.</p></li>
+</ul>
+<p>A <em>monomial</em> <span class="math inline">\(M\)</span> is a finite formal product of generators. Its <em>target</em> <span class="math inline">\(f(M)\)</span> is the product of their targets. We write <span class="math inline">\(M\)</span> also for the tensor product of these generators, in the order of the formal product. A monomial is <em>balanced</em> if <span class="math inline">\(D_{ao}\)</span> and <span class="math inline">\(D_{bo}\)</span> occur equally often.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html">Chapter TEN 31</a>: <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html#def:tests">Definition 31.2.1</a>; <a href="20261223T020000--inserting-a-point-without-losing-modularity__workbook.html">Chapter TEN 35</a>: <a href="20261223T020000--inserting-a-point-without-losing-modularity__workbook.html#def:tests">Definition 35.1.1</a></div><!-- used-in:end -->
+</div>
+<div id="eg:identity" class="example" data-tex-kind="example" data-tex-number="13.1.2">
+<p><strong>Example 13.1.2</strong>. For <span class="math inline">\(\chi=\rho\)</span> in Example <a href="#eg:rank" data-reference-type="ref" data-reference="eg:rank">13.1.1</a>, <span class="math inline">\(D_{ao}D_{bo}\)</span> is balanced with target <span class="math inline">\(2\)</span>. Applying the linear form <span class="math inline">\(e_i\otimes e_j\mapsto\delta_{ij}\)</span> at <span class="math inline">\(o\)</span> gives a tensor isomorphic to <span class="math inline">\(D_{ab}\)</span> by the unit maps <span class="math inline">\(v\otimes c\mapsto cv\)</span> at <span class="math inline">\(a\)</span> and <span class="math inline">\(c\otimes v\mapsto cv\)</span> at <span class="math inline">\(b\)</span>. For linear forms <span class="math inline">\(\alpha,\beta\colon k^2\to k\)</span>, applying <span class="math inline">\(\alpha\otimes\beta\)</span> at <span class="math inline">\(o\)</span> gives, under the same maps, the matrix with entries <span class="math inline">\(\alpha(e_i)\beta(e_j)\)</span>, of rank at most one.</p>
+</div>
+<p>For every monomial <span class="math inline">\(M\)</span> and linear form <span class="math inline">\(\xi\)</span> at <span class="math inline">\(o\)</span> we have <span class="math inline">\(\iota(\xi(M))\le M\)</span>. If <span class="math inline">\(\chi&#39;\)</span> is a solution of <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(13.1.1)</a>, then <span class="math inline">\(\chi&#39;(\iota(\xi(M)))=\chi(\xi(M))\)</span> and, by multiplicativity, <span class="math inline">\(\chi&#39;(M)=f(M)\)</span>, so monotonicity of <span class="math inline">\(\chi&#39;\)</span> gives <span class="math inline">\(\chi(\xi(M))\le f(M)\)</span>. Problems <a href="#pr:matrix" data-reference-type="ref" data-reference="pr:matrix">13.1.1</a>–<a href="#pr:balanced" data-reference-type="ref" data-reference="pr:balanced">13.1.3</a> prove this bound without assuming that a solution exists, and show that equality holds for some <span class="math inline">\(\xi\)</span> when <span class="math inline">\(M\)</span> is balanced.</p>
+<p>For a monomial <span class="math inline">\(M\)</span> write <span class="math inline">\(T\)</span> for the product of the <span class="math inline">\(T_i\)</span> in its factors <span class="math inline">\(\iota T_i\)</span> (empty product <span class="math inline">\(1\)</span>), and <span class="math inline">\(u,v\)</span> for the multiplicities of <span class="math inline">\(D_{ao},D_{bo}\)</span>. Local permutations that group the three kinds of factors, and the unit maps of Example <a href="#eg:identity" data-reference-type="ref" data-reference="eg:identity">13.1.2</a>, give <span class="math inline">\(M\cong(\iota T)D_{ao}^uD_{bo}^v\)</span>. At both ends of each group of <span class="math inline">\(m\)</span> wires, <span class="math inline">\(m=u\)</span> or <span class="math inline">\(v\)</span>, use the basis isomorphism <span class="math inline">\((k^2)^{\otimes m}\to k^{2^m}\)</span> that sends the basis vector indexed by the <span class="math inline">\(i\)</span>th word of <span class="math inline">\(\{1,2\}^m\)</span> in lexicographic order to <span class="math inline">\(e_i\)</span> (<span class="math inline">\(1\mapsto e_1\)</span> if <span class="math inline">\(m=0\)</span>). Write <span class="math inline">\(\gamma\colon V_o\to k^{2^u}\otimes k^{2^v}\)</span> for the resulting isomorphism at <span class="math inline">\(o\)</span>.</p>
+<div id="pr:matrix" class="problem" data-tex-kind="problem" data-tex-number="13.1.1" data-progress-ids="[&quot;E423&quot;,&quot;20261221T040000--inserting-a-midpoint__workbook.tex#pr:matrix&quot;]"><a class="stable-tag" href="tag/E423.html" title="Stable tag: cite as Tag E423">Tag E423</a>
+<p><strong>Problem 13.1.1</strong>. Show that <span class="math inline">\(\xi(M)\cong T\otimes A\)</span>, where <span class="math inline">\(A\)</span> is the matrix of size <span class="math inline">\(2^u\)</span> by <span class="math inline">\(2^v\)</span> at <span class="math inline">\(a,b\)</span> with entries <span class="math inline">\(A_{ij}:=(\xi\circ\gamma^{-1})(e_i\otimes e_j)\)</span>. Show that every matrix of this size is <span class="math inline">\(A\)</span> for some <span class="math inline">\(\xi\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: Chapter TEN 31: <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html#pr:matrix">Problem 31.3.2</a></div><!-- used-in:end -->
+</div>
+<p>For an integer <span class="math inline">\(m\ge0\)</span>, Problem <a href="20261220T030000--copying-a-common-label__workbook.html#pr:diagonal" data-reference-type="ref" data-reference="cl-pr:diagonal">3.2.5</a> gives <span class="math inline">\(\chi(\mathrm{GHZ}_{\{a,b\}}(2^m))=h^m\)</span>.</p>
+<div id="pr:bound" class="problem" data-tex-kind="problem" data-tex-number="13.1.2" data-progress-ids="[&quot;E424&quot;,&quot;20261221T040000--inserting-a-midpoint__workbook.tex#pr:bound&quot;]"><a class="stable-tag" href="tag/E424.html" title="Stable tag: cite as Tag E424">Tag E424</a>
+<p><strong>Problem 13.1.2</strong>. For every linear form <span class="math inline">\(\xi\)</span> at <span class="math inline">\(o\)</span> prove <span class="math display">\[\chi(\xi(M))\le\chi(T)h^{\min(u,v)}\le\chi(T)h^{(u+v)/2}=f(M).\]</span></p>
+</div>
+<div id="pr:balanced" class="problem" data-tex-kind="problem" data-tex-number="13.1.3" data-progress-ids="[&quot;E425&quot;,&quot;20261221T040000--inserting-a-midpoint__workbook.tex#pr:balanced&quot;]"><a class="stable-tag" href="tag/E425.html" title="Stable tag: cite as Tag E425">Tag E425</a>
+<p><strong>Problem 13.1.3</strong>. For every balanced monomial <span class="math inline">\(M\)</span> and integer <span class="math inline">\(N\ge1\)</span>, exhibit a linear form <span class="math inline">\(\xi\)</span> at <span class="math inline">\(o\)</span> with <span class="math inline">\(\chi(\xi(M^N))=f(M)^N\)</span>. Conversely, if <span class="math inline">\(h&gt;1\)</span>, show that <span class="math inline">\(\chi(\xi(M))=f(M)\)</span> for some <span class="math inline">\(\xi\)</span> implies that <span class="math inline">\(M\)</span> is balanced.</p>
+</div>
+<h1 id="sec:failure">§13.2. Two direct sums <a class="stable-tag" href="tag/E426.html" title="Stable tag: cite as Tag E426">Tag E426</a></h1>
+<p>Suppose, for a contradiction, that no <span class="math inline">\(\chi&#39;\in X_{B&#39;}(k)\)</span> satisfies <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(13.1.1)</a>. For a monomial <span class="math inline">\(P\)</span> and <span class="math inline">\(\psi\in X_{B&#39;}(k)\)</span> write <span class="math inline">\(R_{\psi}(P):=\psi(P)/f(P)\)</span>. Then <span class="math inline">\(\chi&#39;\)</span> satisfies <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(13.1.1)</a> if and only if <span class="math inline">\(R_{\chi&#39;}(G)=1\)</span> for every generator <span class="math inline">\(G\)</span>. Every monomial <span class="math inline">\(P\)</span> is nonzero, since in product bases a product of nonzero coordinates of its generators is a coordinate of <span class="math inline">\(P\)</span>. Thus <span class="math inline">\(\psi(P)\ge1\)</span> by Lemma <a href="#lem:spectrum" data-reference-type="ref" data-reference="lem:spectrum">13.1.1</a>.</p>
+<p>The <em>total target</em> of a direct sum of monomials on <span class="math inline">\(B&#39;\)</span> is the sum of the targets of its summands, counted with multiplicity. In this section we use compactness of <span class="math inline">\(X_{B&#39;}(k)\)</span> to construct two such direct sums, <span class="math inline">\(U\)</span> and <span class="math inline">\(V\)</span>, with <span class="math inline">\(\psi(U)&lt;\psi(V)\)</span> for every <span class="math inline">\(\psi\)</span> although the total target of <span class="math inline">\(V\)</span> is less than half that of <span class="math inline">\(U\)</span> (Problem <a href="#pr:opposite" data-reference-type="ref" data-reference="pr:opposite">13.2.4</a>). So that Problem <a href="#pr:balanced" data-reference-type="ref" data-reference="pr:balanced">13.1.3</a> applies to <span class="math inline">\(U\)</span>, we take <span class="math inline">\(U\)</span> to be a direct sum of copies of one balanced monomial. Section <a href="#sec:restriction" data-reference-type="ref" data-reference="sec:restriction">13.3</a> derives a contradiction from strict spectral comparison and Problem <a href="#pr:bound" data-reference-type="ref" data-reference="pr:bound">13.1.2</a>.</p>
+<div id="pr:tests" class="problem" data-tex-kind="problem" data-tex-number="13.2.1" data-progress-ids="[&quot;E427&quot;,&quot;20261221T040000--inserting-a-midpoint__workbook.tex#pr:tests&quot;]"><a class="stable-tag" href="tag/E427.html" title="Stable tag: cite as Tag E427">Tag E427</a>
+<p><strong>Problem 13.2.1</strong>. Prove that there exist a finite list <span class="math inline">\(G_1,\ldots,G_s\)</span> of generators containing each of <span class="math inline">\(D_{ao},D_{bo}\)</span> exactly once and a real <span class="math inline">\(\epsilon&gt;0\)</span> such that for every <span class="math inline">\(\psi\in X_{B&#39;}(k)\)</span> there exist <span class="math inline">\(1\le i\le s\)</span> and <span class="math inline">\(\delta\in\{-1,1\}\)</span> with <span class="math inline">\(R_{\psi}(G_i)^{\delta}\ge1+\epsilon\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html">Chapter TEN 31</a></div><!-- used-in:end -->
+</div>
+<p>Take the list and <span class="math inline">\(\epsilon\)</span> of Problem <a href="#pr:tests" data-reference-type="ref" data-reference="pr:tests">13.2.1</a>. Choose an integer <span class="math inline">\(e\ge1\)</span> with <span class="math inline">\((1+\epsilon)^e&gt;8s\)</span> and write <span class="math inline">\(M_*:=\prod_{i=1}^s G_i^e\)</span>. Each of <span class="math inline">\(D_{ao},D_{bo}\)</span> occurs <span class="math inline">\(e\)</span> times, so <span class="math inline">\(M_*\)</span> is balanced. To treat both signs of <span class="math inline">\(\delta\)</span>, write <span class="math inline">\(M_{2i-1}\)</span> and <span class="math inline">\(M_{2i}\)</span> for the products obtained from <span class="math inline">\(M_*\)</span> by replacing the exponent in position <span class="math inline">\(i\)</span> by <span class="math inline">\(0\)</span> and <span class="math inline">\(2e\)</span>, respectively, for <span class="math inline">\(1\le i\le s\)</span>.</p>
+<div id="pr:variants" class="problem" data-tex-kind="problem" data-tex-number="13.2.2" data-progress-ids="[&quot;E428&quot;,&quot;20261221T040000--inserting-a-midpoint__workbook.tex#pr:variants&quot;]"><a class="stable-tag" href="tag/E428.html" title="Stable tag: cite as Tag E428">Tag E428</a>
+<p><strong>Problem 13.2.2</strong>. For every <span class="math inline">\(\psi\in X_{B&#39;}(k)\)</span> prove that some <span class="math inline">\(j\)</span> satisfies <span class="math inline">\(R_{\psi}(M_j)&gt;8sR_{\psi}(M_*)\)</span>.</p>
+</div>
+<p>We choose multiplicities <span class="math inline">\(c_j\)</span> and <span class="math inline">\(L\)</span> so that, at each <span class="math inline">\(\psi\)</span>, the <span class="math inline">\(c_j\)</span> copies of one <span class="math inline">\(M_j\)</span> have larger value than the <span class="math inline">\(L\)</span> copies of <span class="math inline">\(M_*\)</span>. The lower bound below is used with the factor <span class="math inline">\(8s\)</span> of Problem <a href="#pr:variants" data-reference-type="ref" data-reference="pr:variants">13.2.2</a>, and the upper bound keeps the sum of the ratios below <span class="math inline">\(1/2\)</span>.</p>
+<div id="pr:integers" class="problem" data-tex-kind="problem" data-tex-number="13.2.3" data-progress-ids="[&quot;E429&quot;,&quot;20261221T040000--inserting-a-midpoint__workbook.tex#pr:integers&quot;]"><a class="stable-tag" href="tag/E429.html" title="Stable tag: cite as Tag E429">Tag E429</a>
+<p><strong>Problem 13.2.3</strong>. Show that there are positive integers <span class="math inline">\(L,c_1,\ldots,c_{2s}\)</span> such that for every <span class="math inline">\(1\le j\le2s\)</span>, <span class="math display">\[\frac{1}{8s}&lt;\frac{c_j f(M_j)}{L f(M_*)}&lt;\frac{1}{4s}.\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html">Chapter TEN 31</a></div><!-- used-in:end -->
+</div>
+<p>For an integer <span class="math inline">\(r\ge1\)</span> and a <span class="math inline">\(B&#39;\)</span>-tensor <span class="math inline">\(P\)</span> write <span class="math inline">\(rP:=\mathrm{GHZ}_{B&#39;}(r)\otimes P\)</span>, as in <a href="20261221T020000--prescribing-upper-and-lower-bounds__workbook.html#eq:copies" data-reference-type="eqref" data-reference="e2-eq:copies">(11.1.1)</a>. It is isomorphic to the direct sum on <span class="math inline">\(B&#39;\)</span> of <span class="math inline">\(r\)</span> copies of <span class="math inline">\(P\)</span>. At each point, with <span class="math inline">\(W\)</span> the padded space of <span class="math inline">\(P\)</span> there, the block map <span class="math inline">\(k^r\otimes W\to\bigoplus_{i=1}^r W\)</span> sends <span class="math inline">\(e_i\otimes v\)</span> to <span class="math inline">\(v\)</span> in block <span class="math inline">\(i\)</span>. Its inverse sends <span class="math inline">\((v_i)_i\)</span> to <span class="math inline">\(\sum_i e_i\otimes v_i\)</span>. With the integers of Problem <a href="#pr:integers" data-reference-type="ref" data-reference="pr:integers">13.2.3</a> write <span class="math inline">\(U:=L M_*\)</span> and <span class="math inline">\(V:=\bigoplus_{B&#39;}(c_j M_j)_{j=1}^{2s}\)</span>.</p>
+<div id="pr:opposite" class="problem" data-tex-kind="problem" data-tex-number="13.2.4" data-progress-ids="[&quot;E42A&quot;,&quot;20261221T040000--inserting-a-midpoint__workbook.tex#pr:opposite&quot;]"><a class="stable-tag" href="tag/E42A.html" title="Stable tag: cite as Tag E42A">Tag E42A</a>
+<p><strong>Problem 13.2.4</strong>. Prove that for every <span class="math inline">\(\psi\in X_{B&#39;}(k)\)</span> there is an index <span class="math inline">\(1\le j\le2s\)</span> such that <span class="math display">\[\begin{aligned}
+      \psi(U)&amp;&lt;c_j\psi(M_j)\le\psi(V),\\
+      \sum_{i=1}^{2s}c_i f(M_i)&amp;&lt;\tfrac{1}{2} Lf(M_*).
+    \end{aligned}\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html">Chapter TEN 31</a></div><!-- used-in:end -->
+</div>
+<p>To pass from strict inequalities at all spectral points to restrictions of powers, recall strict spectral comparison <span class="citation" data-cites="Euclidean">[<a href="#ref-Euclidean">Euclidean</a>, Lemma 2.2]</span> in the notation <span class="math inline">\(CV^N:=\mathrm{GHZ}_{B&#39;}(C)\otimes V^N\)</span> of <a href="20261221T020000--prescribing-upper-and-lower-bounds__workbook.html#eq:copies" data-reference-type="eqref" data-reference="e2-eq:copies">(11.1.1)</a>.</p>
+<div id="thm:strict" class="theorem" data-tex-kind="theorem" data-tex-number="13.2.1"><a class="stable-tag" href="tag/E42B.html" title="Stable tag: cite as Tag E42B">Tag E42B</a>
+<p><strong>Theorem 13.2.1</strong> (Theorem <a href="20261220T050000--strict-spectral-comparison__workbook.html#thm:strict" data-reference-type="ref" data-reference="sc-thm:strict">5.5.1</a>). <em>Let <span class="math inline">\(U,V\)</span> be nonzero <span class="math inline">\(B&#39;\)</span>-tensors over <span class="math inline">\(k\)</span> with <span class="math inline">\(\psi(U)&lt;\psi(V)\)</span> for every <span class="math inline">\(\psi\in X_{B&#39;}(k)\)</span>. There is an integer <span class="math inline">\(C\ge1\)</span> such that <span class="math inline">\(U^N\le CV^N\)</span> for every integer <span class="math inline">\(N\ge1\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-insert">Problem 13.5.1</a>; <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html">Chapter TEN 31</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:restriction">§13.3. Applying a linear form at the new point <a class="stable-tag" href="tag/E42C.html" title="Stable tag: cite as Tag E42C">Tag E42C</a></h1>
+<p>By Theorem <a href="#thm:strict" data-reference-type="ref" data-reference="thm:strict">13.2.1</a> and the inequality <span class="math inline">\(\psi(U)&lt;\psi(V)\)</span> of Problem <a href="#pr:opposite" data-reference-type="ref" data-reference="pr:opposite">13.2.4</a>, there is an integer <span class="math inline">\(C\ge1\)</span> with <span class="math inline">\(U^N\le CV^N\)</span> for every integer <span class="math inline">\(N\ge1\)</span>. Both <span class="math inline">\(U\)</span> and <span class="math inline">\(V\)</span> are nonzero since projection onto a summand gives a nonzero monomial. In this section we apply linear forms at <span class="math inline">\(o\)</span> to both sides. Some linear form <span class="math inline">\(\eta\)</span> gives <span class="math inline">\(\chi(\eta(U^N))=(Lf(M_*))^N\)</span> (Problem <a href="#pr:output" data-reference-type="ref" data-reference="pr:output">13.3.2</a>), while by Problem <a href="#pr:bound" data-reference-type="ref" data-reference="pr:bound">13.1.2</a> every linear form <span class="math inline">\(\xi\)</span> gives <span class="math inline">\(\chi(\xi(CV^N))\le C(\sum_j c_j f(M_j))^N\)</span> (Problems <a href="#pr:words" data-reference-type="ref" data-reference="pr:words">13.3.3</a>–<a href="#pr:sum" data-reference-type="ref" data-reference="pr:sum">13.3.5</a>). Composing <span class="math inline">\(\eta\)</span> with the local map at <span class="math inline">\(o\)</span> that realizes the restriction, and using the bound on the total target of <span class="math inline">\(V\)</span> in Problem <a href="#pr:opposite" data-reference-type="ref" data-reference="pr:opposite">13.2.4</a>, gives <span class="math inline">\(2^N&lt;C\)</span> for every <span class="math inline">\(N\)</span>. Additivity on direct sums on <span class="math inline">\(B\)</span> gives <span class="math inline">\(\chi(\mathrm{GHZ}_B(r))=r\)</span> (Definitions <a href="20261215T015000--tensors-over-a-set__workbook.html#def:directsum" data-reference-type="ref" data-reference="ts-def:directsum">ERH 2.1.6</a> and <a href="20261220T030000--copying-a-common-label__workbook.html#def:spectrum" data-reference-type="ref" data-reference="cl-def:spectrum">3.2.1</a>).</p>
+<div id="pr:copies" class="problem" data-tex-kind="problem" data-tex-number="13.3.1" data-progress-ids="[&quot;E42D&quot;,&quot;20261221T040000--inserting-a-midpoint__workbook.tex#pr:copies&quot;]"><a class="stable-tag" href="tag/E42D.html" title="Stable tag: cite as Tag E42D">Tag E42D</a>
+<p><strong>Problem 13.3.1</strong>. Let <span class="math inline">\(P\)</span> be a <span class="math inline">\(B&#39;\)</span>-tensor, with space <span class="math inline">\(W\)</span> at <span class="math inline">\(o\)</span> after padding to <span class="math inline">\(B&#39;\)</span>, and let <span class="math inline">\(r\ge1\)</span> be an integer. Show that the local map <span class="math inline">\(k^r\otimes W\to W\)</span> at <span class="math inline">\(o\)</span> given by <span class="math inline">\(e_i\otimes v\mapsto v\)</span> takes <span class="math inline">\(rP\)</span> to a tensor isomorphic to <span class="math inline">\(\mathrm{GHZ}_B(r)\otimes P\)</span> as a <span class="math inline">\(B&#39;\)</span>-tensor, via the unit map <span class="math inline">\(k\otimes W\to W,\ c\otimes v\mapsto cv\)</span> at <span class="math inline">\(o\)</span>.</p>
+</div>
+<div id="pr:output" class="problem" data-tex-kind="problem" data-tex-number="13.3.2" data-progress-ids="[&quot;E42E&quot;,&quot;20261221T040000--inserting-a-midpoint__workbook.tex#pr:output&quot;]"><a class="stable-tag" href="tag/E42E.html" title="Stable tag: cite as Tag E42E">Tag E42E</a>
+<p><strong>Problem 13.3.2</strong>. For every integer <span class="math inline">\(N\ge1\)</span> exhibit a linear form <span class="math inline">\(\eta\)</span> on the space of <span class="math inline">\(U^N\)</span> at <span class="math inline">\(o\)</span> with <span class="math inline">\(\chi(\eta(U^N))=(Lf(M_*))^N\)</span>. Why is <span class="math inline">\(\eta(U^N)\)</span> nonzero even if the characteristic of <span class="math inline">\(k\)</span> divides <span class="math inline">\(L\)</span>?</p>
+</div>
+<p>Let <span class="math inline">\(N\ge1\)</span> be an integer. Take <span class="math inline">\(\eta\)</span> as in Problem <a href="#pr:output" data-reference-type="ref" data-reference="pr:output">13.3.2</a> and local maps <span class="math inline">\(g_x\)</span>, <span class="math inline">\(x\in B&#39;\)</span>, that take <span class="math inline">\(C V^N\)</span> to <span class="math inline">\(U^N\)</span>. To decompose <span class="math inline">\(C V^N\)</span> into monomials we use the block maps of <a href="20261221T020000--prescribing-upper-and-lower-bounds__workbook.html#eq:copies" data-reference-type="eqref" data-reference="e2-eq:copies">(11.1.1)</a> for <span class="math inline">\(C\)</span> and each <span class="math inline">\(c_j\)</span>, and the distributive isomorphisms at each point. For <span class="math inline">\(k\)</span>-spaces <span class="math inline">\(Z,Z_i\)</span> the distributive isomorphism <span class="math inline">\(Z\otimes(\bigoplus_i Z_i)\to\bigoplus_i(Z\otimes Z_i)\)</span> sends <span class="math inline">\(z\otimes(z_i)_i\)</span> to <span class="math inline">\((z\otimes z_i)_i\)</span>. With the direct sum as the left factor it sends <span class="math inline">\((z_i)_i\otimes z\)</span> to <span class="math inline">\((z_i\otimes z)_i\)</span>.</p>
+<p>For each word <span class="math inline">\(\mathbf{j}=(j_1,\ldots,j_N)\)</span> in <span class="math inline">\(\{1,\ldots,2s\}^N\)</span> write <span class="math inline">\(P_{\mathbf{j}}:=\prod_{\nu=1}^N M_{j_{\nu}}\)</span>. In products of padded tensors we remove the padded factors <span class="math inline">\(k\)</span> by the unit maps of Example <a href="#eg:identity" data-reference-type="ref" data-reference="eg:identity">13.1.2</a>.</p>
+<div id="pr:words" class="problem" data-tex-kind="problem" data-tex-number="13.3.3" data-progress-ids="[&quot;E42F&quot;,&quot;20261221T040000--inserting-a-midpoint__workbook.tex#pr:words&quot;]"><a class="stable-tag" href="tag/E42F.html" title="Stable tag: cite as Tag E42F">Tag E42F</a>
+<p><strong>Problem 13.3.3</strong>. Show that the block and distributive maps give an isomorphism from <span class="math inline">\(C V^N\)</span> to the direct sum on <span class="math inline">\(B&#39;\)</span> with <span class="math inline">\(C\prod_{\nu=1}^N c_{j_{\nu}}\)</span> copies of <span class="math inline">\(P_{\mathbf{j}}\)</span> for each <span class="math inline">\(\mathbf{j}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html">Chapter TEN 31</a></div><!-- used-in:end -->
+</div>
+<p>Choose one copy of <span class="math inline">\(P_{\mathbf{j}}\)</span> in Problem <a href="#pr:words" data-reference-type="ref" data-reference="pr:words">13.3.3</a>. For <span class="math inline">\(x\in B&#39;\)</span> write <span class="math inline">\(\beta_x\)</span> for the inclusion of its block at <span class="math inline">\(x\)</span> followed by the inverse of the isomorphism of that problem at <span class="math inline">\(x\)</span>. Write <span class="math inline">\(A\)</span> for the tensor obtained by applying <span class="math inline">\(g_x\circ\beta_x\)</span> at each <span class="math inline">\(x\in B&#39;\)</span> to this copy and then applying <span class="math inline">\(\eta\)</span> at <span class="math inline">\(o\)</span>. Write <span class="math inline">\(\xi:=\eta\circ g_o\circ\beta_o\)</span>.</p>
+<div id="pr:pull" class="problem" data-tex-kind="problem" data-tex-number="13.3.4" data-progress-ids="[&quot;E42G&quot;,&quot;20261221T040000--inserting-a-midpoint__workbook.tex#pr:pull&quot;]"><a class="stable-tag" href="tag/E42G.html" title="Stable tag: cite as Tag E42G">Tag E42G</a>
+<p><strong>Problem 13.3.4</strong>. Show that <span class="math inline">\(A\)</span> is the image of <span class="math inline">\(\xi(P_{\mathbf{j}})\)</span> under <span class="math inline">\(g_x\circ\beta_x\)</span>, <span class="math inline">\(x\in B\)</span>, and hence satisfies <span class="math display">\[\chi(A)\le\prod_{\nu=1}^N f(M_{j_{\nu}})\]</span> even when <span class="math inline">\(\xi\)</span> is not a tensor product of linear forms on the <span class="math inline">\(N\)</span> factors <span class="math inline">\(M_{j_{\nu}}\)</span>.</p>
+</div>
+<p>By linearity, <span class="math inline">\(\eta(U^N)\)</span> is the sum, in one tensor space, of the tensors <span class="math inline">\(A\)</span> of Problem <a href="#pr:pull" data-reference-type="ref" data-reference="pr:pull">13.3.4</a>, one for each copy of each <span class="math inline">\(P_{\mathbf{j}}\)</span>. In bases of the spaces of <span class="math inline">\(\eta(U^N)\)</span> these are arrays of one format. For <span class="math inline">\(m\ge1\)</span> such arrays <span class="math inline">\(A_1,\ldots,A_m\)</span>, Problem <a href="20261220T030000--copying-a-common-label__workbook.html#pr:fold" data-reference-type="ref" data-reference="cl-pr:fold">3.2.6</a> <span class="citation" data-cites="Euclidean">[<a href="#ref-Euclidean">Euclidean</a>, §2.2, Ordinary sums]</span> gives <span class="math inline">\(\chi(\sum_i A_i)\le\sum_i\chi(A_i)\)</span>.</p>
+<div id="pr:sum" class="problem" data-tex-kind="problem" data-tex-number="13.3.5" data-progress-ids="[&quot;E42H&quot;,&quot;20261221T040000--inserting-a-midpoint__workbook.tex#pr:sum&quot;]"><a class="stable-tag" href="tag/E42H.html" title="Stable tag: cite as Tag E42H">Tag E42H</a>
+<p><strong>Problem 13.3.5</strong>. For every integer <span class="math inline">\(N\ge1\)</span> prove <span class="math display">\[(Lf(M_*))^N\le C\Bigl(\sum_{j=1}^{2s} c_j f(M_j)\Bigr)^N .\]</span> Deduce <span class="math inline">\(2^N&lt;C\)</span> for every <span class="math inline">\(N\ge1\)</span>, a contradiction.</p>
+</div>
+<p>The contradiction in Problem <a href="#pr:sum" data-reference-type="ref" data-reference="pr:sum">13.3.5</a> proves the following midpoint case of <span class="citation" data-cites="Euclidean">[<a href="#ref-Euclidean">Euclidean</a>, Theorem 3.1, first assertion]</span>.</p>
+<div id="thm:midpoint" class="theorem" data-tex-kind="theorem" data-tex-number="13.3.1"><a class="stable-tag" href="tag/E42J.html" title="Stable tag: cite as Tag E42J">Tag E42J</a>
+<p><strong>Theorem 13.3.1</strong> (Inserting a midpoint). <em>Let <span class="math inline">\(k\)</span> be a field, <span class="math inline">\(B\)</span> a finite set, <span class="math inline">\(a,b\in B\)</span> distinct and <span class="math inline">\(o\notin B\)</span>. For every <span class="math inline">\(\chi\in X_B(k)\)</span> there exists <span class="math inline">\(\chi&#39;\in X_{B\cup\{o\}}(k)\)</span> satisfying <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(13.1.1)</a>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-insert">Problem 13.5.1</a>, <a href="#pr:back-fraction">Problem 13.5.2</a>; <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html">Chapter TEN 10</a>; <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html">Chapter TEN 31</a>; <a href="20270120T120000--three-pairings-of-four-sites__workbook.html">Chapter ZH 12</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:scale">§13.4. Passing to the metric quotient <a class="stable-tag" href="tag/E42K.html" title="Stable tag: cite as Tag E42K">Tag E42K</a></h1>
+<p>The pseudometric on <span class="math inline">\(B&#39;\)</span> given by <span class="math inline">\(\chi&#39;\)</span> can assign distance zero to <span class="math inline">\(o\)</span> and an old point. We pass to the metric quotient (Theorem <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#thm:quotient" data-reference-type="ref" data-reference="e1-thm:quotient">10.2.1</a>), which preserves the value of every tensor, and obtain a finite spectral space containing an isometric copy of <span class="math inline">\(B\)</span> and a midpoint of the images of <span class="math inline">\(a,b\)</span> (Corollary <a href="#cor:finite" data-reference-type="ref" data-reference="cor:finite">13.4.1</a>).</p>
+<p>Recall spectral spaces <span class="math inline">\((X,d,Q)\)</span> over <span class="math inline">\(k\)</span>, their widths <span class="math inline">\(w\)</span> and extensions (Definition <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#def:space" data-reference-type="ref" data-reference="e1-def:space">10.1.1</a>). Let <span class="math inline">\((B,d,Q)\)</span> be such a space with <span class="math inline">\(B\)</span> finite and let <span class="math inline">\(a,b\in B\)</span> be distinct. Write <span class="math inline">\(c:=w(B)&gt;0\)</span> and choose <span class="math inline">\(\chi\in X_B(k)\)</span> with <span class="math inline">\(Q(T)=c\log\chi(T)\)</span> for every nonzero <span class="math inline">\(B\)</span>-tensor <span class="math inline">\(T\)</span> (Definition <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#def:space" data-reference-type="ref" data-reference="e1-def:space">10.1.1</a>(ii), where <span class="math inline">\(a_B=w(B)\)</span> by <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#eq:finite" data-reference-type="eqref" data-reference="e1-eq:finite">(10.1.1)</a>). Take <span class="math inline">\(o\notin B\)</span>, write <span class="math inline">\(B&#39;:=B\cup\{o\}\)</span> and obtain <span class="math inline">\(\chi&#39;\)</span> from Theorem <a href="#thm:midpoint" data-reference-type="ref" data-reference="thm:midpoint">13.3.1</a>. Apply Theorem <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#thm:quotient" data-reference-type="ref" data-reference="e1-thm:quotient">10.2.1</a> to the spectral functional <span class="math inline">\(Q&#39;\)</span> associated with <span class="math inline">\((\chi&#39;,c)\)</span>. Write <span class="math inline">\(q\colon B&#39;\to Y\)</span> for its metric quotient (Definition <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#def:quotient" data-reference-type="ref" data-reference="e1-def:quotient">10.2.2</a>) and <span class="math inline">\(i:=q|_B\)</span>.</p>
+<div id="pr:restore" class="problem" data-tex-kind="problem" data-tex-number="13.4.1" data-progress-ids="[&quot;E42L&quot;,&quot;20261221T040000--inserting-a-midpoint__workbook.tex#pr:restore&quot;]"><a class="stable-tag" href="tag/E42L.html" title="Stable tag: cite as Tag E42L">Tag E42L</a>
+<p><strong>Problem 13.4.1</strong>. Show that <span class="math inline">\(i\)</span> is an extension with <span class="math inline">\(q(o)\)</span> a midpoint of <span class="math inline">\(i(a),i(b)\)</span>, including when <span class="math inline">\(q(o)\in q(B)\)</span>.</p>
+</div>
+<p>The quotient <span class="math inline">\(Y\)</span> in Problem <a href="#pr:restore" data-reference-type="ref" data-reference="pr:restore">13.4.1</a> is finite. This gives the following corollary, which is the step repeated in bisection.</p>
+<div id="cor:finite" class="corollary" data-tex-kind="corollary" data-tex-number="13.4.1">
+<p><strong>Corollary 13.4.1</strong>. <em>For any finite spectral space <span class="math inline">\(B\)</span> over a field <span class="math inline">\(k\)</span> and distinct <span class="math inline">\(a,b\in B\)</span> there is an extension <span class="math inline">\(i\colon B\to Y\)</span> (Definition <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#def:space" data-reference-type="ref" data-reference="e1-def:space">10.1.1</a>) with <span class="math inline">\(Y\)</span> finite and a midpoint of <span class="math inline">\(i(a),i(b)\)</span> in <span class="math inline">\(Y\)</span>.</em></p>
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Convexity.lean#L162"><code>widen</code></a> applies to a tensor functional on a finite set under the hypotheses of <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean#L73"><code>IsPrice</code></a>, including its comparison condition. For points <span class="math inline">\(a,b\)</span> of the set and <span class="math inline">\(0\le t\le1\)</span> it adjoins a point <span class="math inline">\(o\)</span> with <span class="math inline">\(d(a,o)=t\,d(a,b)\)</span> and <span class="math inline">\(d(o,b)=(1-t)d(a,b)\)</span>, preserving the functional on old tensors and the width of the whole set.</p>
+</div>
+<h1 id="sec:back">§13.5. Looking back <a class="stable-tag" href="tag/E42M.html" title="Stable tag: cite as Tag E42M">Tag E42M</a></h1>
+<p>Recall midpoint insertion for spectral points (Theorem <a href="#thm:midpoint" data-reference-type="ref" data-reference="thm:midpoint">13.3.1</a>) and for finite spectral spaces (Corollary <a href="#cor:finite" data-reference-type="ref" data-reference="cor:finite">13.4.1</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-insert" class="problem" data-tex-kind="problem" data-tex-number="13.5.1" data-progress-ids="[&quot;E42N&quot;,&quot;20261221T040000--inserting-a-midpoint__workbook.tex#pr:back-insert&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E42N.html" title="Stable tag: cite as Tag E42N">Tag E42N</a>
+<p><strong>Problem 13.5.1</strong>. <em>Reconstruct.</em> Prove the midpoint extension theorem (Theorem <a href="#thm:midpoint" data-reference-type="ref" data-reference="thm:midpoint">13.3.1</a>) assuming compactness of the spectrum (Lemma <a href="#lem:spectrum" data-reference-type="ref" data-reference="lem:spectrum">13.1.1</a>) and strict spectral comparison (Theorem <a href="#thm:strict" data-reference-type="ref" data-reference="thm:strict">13.2.1</a>).</p>
+</div>
+<div id="pr:back-fraction" class="problem" data-tex-kind="problem" data-tex-number="13.5.2" data-progress-ids="[&quot;E42P&quot;,&quot;20261221T040000--inserting-a-midpoint__workbook.tex#pr:back-fraction&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E42P.html" title="Stable tag: cite as Tag E42P">Tag E42P</a>
+<p><strong>Problem 13.5.2</strong>. <em>Vary it.</em> In Theorem <a href="#thm:midpoint" data-reference-type="ref" data-reference="thm:midpoint">13.3.1</a>, require <span class="math inline">\(\chi&#39;(\iota T)=\chi(T)\)</span> for every <span class="math inline">\(B\)</span>-tensor <span class="math inline">\(T\)</span>. For <span class="math inline">\(0\le t\le1\)</span> and <span class="math inline">\(h:=\chi(D_{ab})\)</span>, replace the two wire conditions by <span class="math inline">\(\chi&#39;(D_{ao})=h^t\)</span> and <span class="math inline">\(\chi&#39;(D_{bo})=h^{1-t}\)</span>. Prove that such a <span class="math inline">\(\chi&#39;\in X_{B&#39;}(k)\)</span> exists. Which inequality in the bound for <span class="math inline">\(\chi(\xi(M))\)</span> changes?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secwires">§<a href="#sec:wires" data-reference-type="ref" data-reference="sec:wires">13.1</a></h2>
+<dl>
+<dt><a href="#pr:matrix" data-reference-type="ref" data-reference="pr:matrix">13.1.1</a></dt>
+<dd>
+<p>Expand the two groups of wires in the word bases.</p>
+</dd>
+<dt><a href="#pr:bound" data-reference-type="ref" data-reference="pr:bound">13.1.2</a></dt>
+<dd>
+<p>For <span class="math inline">\(m:=\min(u,v)\)</span>, obtain <span class="math inline">\(A\le\mathrm{GHZ}_{\{a,b\}}(2^m)\)</span> by factoring <span class="math inline">\(A\)</span> through <span class="math inline">\(k^{2^m}\)</span>.</p>
+</dd>
+<dt><a href="#pr:balanced" data-reference-type="ref" data-reference="pr:balanced">13.1.3</a></dt>
+<dd>
+<p>Take the identity matrix in the word bases. For necessity compare the two exponents when <span class="math inline">\(h&gt;1\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secfailure">§<a href="#sec:failure" data-reference-type="ref" data-reference="sec:failure">13.2</a></h2>
+<dl>
+<dt><a href="#pr:tests" data-reference-type="ref" data-reference="pr:tests">13.2.1</a></dt>
+<dd>
+<p>Cover the compact spectrum by open sets on which one ratio or its reciprocal exceeds <span class="math inline">\(1\)</span> by a positive margin. Take a finite subcover.</p>
+</dd>
+<dt><a href="#pr:integers" data-reference-type="ref" data-reference="pr:integers">13.2.3</a></dt>
+<dd>
+<p>Use density of the rationals and a common denominator.</p>
+</dd>
+<dt><a href="#pr:opposite" data-reference-type="ref" data-reference="pr:opposite">13.2.4</a></dt>
+<dd>
+<p>Use opposite ends of the interval for the two comparisons.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secrestriction">§<a href="#sec:restriction" data-reference-type="ref" data-reference="sec:restriction">13.3</a></h2>
+<dl>
+<dt><a href="#pr:output" data-reference-type="ref" data-reference="pr:output">13.3.2</a></dt>
+<dd>
+<p>Permute factors at each point to separate the <span class="math inline">\(N\)</span> shared labels on <span class="math inline">\(B&#39;\)</span> from <span class="math inline">\(M_*^N\)</span>. Apply the form <span class="math inline">\(e_i\mapsto1\)</span> to each label at <span class="math inline">\(o\)</span>.</p>
+</dd>
+<dt><a href="#pr:pull" data-reference-type="ref" data-reference="pr:pull">13.3.4</a></dt>
+<dd>
+<p>Apply the bound once to <span class="math inline">\(P_{\mathbf{j}}\)</span> with the full linear form <span class="math inline">\(\xi\)</span> at <span class="math inline">\(o\)</span>.</p>
+</dd>
+<dt><a href="#pr:sum" data-reference-type="ref" data-reference="pr:sum">13.3.5</a></dt>
+<dd>
+<p>Sum over the copies of each <span class="math inline">\(P_{\mathbf{j}}\)</span> and expand the <span class="math inline">\(N\)</span>-th power.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secscale">§<a href="#sec:scale" data-reference-type="ref" data-reference="sec:scale">13.4</a></h2>
+<dl>
+<dt><a href="#pr:restore" data-reference-type="ref" data-reference="pr:restore">13.4.1</a></dt>
+<dd>
+<p>Compare <span class="math inline">\(q_*(\iota T)\)</span> with <span class="math inline">\(i_*T\)</span> for a <span class="math inline">\(B\)</span>-tensor <span class="math inline">\(T\)</span>. For the original tensor product <span class="math inline">\(W\)</span> in the fiber of <span class="math inline">\(q(o)\)</span>, use <span class="math inline">\(W\otimes k\to W\)</span>, <span class="math inline">\(v\otimes c\mapsto cv\)</span>, padding if necessary.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">13.5</a></h2>
+<dl>
+<dt><a href="#pr:back-insert" data-reference-type="ref" data-reference="pr:back-insert">13.5.1</a></dt>
+<dd>
+<p>Raise a ratio or its reciprocal to a large power, choose multiplicities, then pull a linear form at the new point back through the restriction and sum over blocks.</p>
+</dd>
+<dt><a href="#pr:back-fraction" data-reference-type="ref" data-reference="pr:back-fraction">13.5.2</a></dt>
+<dd>
+<p>Compare exponents, then check equality for equal wire counts.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-Euclidean">
+<p><span class="bib-label">[Euclidean]</span> OpenAI, <em>Euclidean geometry in the asymptotic spectrum of tensors</em>, preprint, 24 November 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

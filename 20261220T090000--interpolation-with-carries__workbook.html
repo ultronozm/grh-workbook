@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-7v+0F2l9x8Fs0F09PKBOXKzUIlEsvWiwDQjw8ojp8PI=' 'sha256-aSdwThxlbE+o1D3yBh+7Pr76CbdZ58cSR2VcW150M8k=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>TEN 9. Interpolation with carries</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"F":"\\mathbb{F}","Z":"\\mathbb{Z}","R":"\\mathbb{R}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261220T090000--interpolation-with-carries__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="TEN 9">
+<meta name="tex-site:chapter" content="TEN 9">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en","pageTerm":"erh-workbook/{stem}"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca","termPrefix":"erh-workbook"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261220T090000--interpolation-with-carries__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-24 02:45:23
+      <a href="20261220T090000--interpolation-with-carries__workbook.tex" class="my-link">tex</a>
+      <a href="20261220T090000--interpolation-with-carries__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20261220T090000--interpolation-with-carries__workbook.tex" class="my-link">history</a>
+
+      <a href="erh.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">TEN 9. Interpolation with carries <a class="stable-tag" href="tag/E3W7.html" title="Stable tag: cite as Tag E3W7">Tag E3W7</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:cost" id="toc-sec:cost">§9.1. The cost of additional copies</a></li>
+<li><a href="#sec:reduction" id="toc-sec:reduction">§9.2. Reduction to polynomial substitution</a></li>
+<li><a href="#sec:ghost" id="toc-sec:ghost">§9.3. Polynomial addition with carries</a></li>
+<li><a href="#sec:encoding" id="toc-sec:encoding">§9.4. Encoding a sequence of residues</a></li>
+<li><a href="#sec:interpolate" id="toc-sec:interpolate">§9.5. Interpolating the copies</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§9.6. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secreduction" id="toc-secreduction">§9.2</a></li>
+<li><a href="#secghost" id="toc-secghost">§9.3</a></li>
+<li><a href="#secencoding" id="toc-secencoding">§9.4</a></li>
+<li><a href="#secinterpolate" id="toc-secinterpolate">§9.5</a></li>
+<li><a href="#secback" id="toc-secback">§9.6</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Placed tensors and geometric tensor functionals (Chapters <a href="20261215T015000--tensors-over-a-set__workbook.html#chap" data-reference-type="ref" data-reference="ts-chap">ERH 2</a> and <a href="20261215T020000--geometric-tensor-functionals__workbook.html#chap" data-reference-type="ref" data-reference="gt-chap">ERH 3</a>), signals (Definition <a href="20261215T030000--the-excess-per-output__workbook.html#def:label" data-reference-type="ref" data-reference="ex-def:label">ERH 4.1.1</a>), contexts and copying (Definitions <a href="20261220T030000--copying-a-common-label__workbook.html#def:context" data-reference-type="ref" data-reference="cl-def:context">3.1.1</a> and <a href="20261220T030000--copying-a-common-label__workbook.html#def:context-copy" data-reference-type="ref" data-reference="cl-def:context-copy">3.1.2</a>), specialization (Problem <a href="20261220T030000--copying-a-common-label__workbook.html#pr:specialize" data-reference-type="ref" data-reference="cl-pr:specialize">3.3.3</a>) and elementary polynomial algebra. Let <span class="math inline">\(q\)</span> be prime and <span class="math inline">\(b\)</span> a positive integer. In asymptotic statements the tensor exponent <span class="math inline">\(N\)</span> tends to infinity, while <span class="math inline">\(q,b\)</span>, the functional and the data of Definition <a href="#def:copies" data-reference-type="ref" data-reference="def:copies">9.1.1</a> are fixed.</p>
+<h1 id="sec:cost">§9.1. The cost of additional copies <a class="stable-tag" href="tag/E3W8.html" title="Stable tag: cite as Tag E3W8">Tag E3W8</a></h1>
+<p>Write <span class="math inline">\(M:=\mathbb{Z}/q^b\)</span>, <span class="math inline">\(O:=(0,0)\)</span> and <span class="math inline">\(D:=(1,0)\)</span>. This chapter proves the marginal bound (Theorem <a href="#thm:marginal" data-reference-type="ref" data-reference="thm:marginal">9.5.1</a>), which Chapter <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html#chap" data-reference-type="ref" data-reference="cr-chap">TEN 8</a> quotes as Lemma <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html#lem:marginal" data-reference-type="ref" data-reference="cr-lem:marginal">8.4.1</a>. Let <span class="math inline">\(x\colon E\to M^a\)</span> be a signal in a context in which certain points hold certain integer linear forms <span class="math inline">\(L\circ x\)</span>, and copy further forms to further points. Then a geometric tensor functional over <span class="math inline">\(\mathbb{F}_q\)</span> increases at most as much as for the identity signal on <span class="math inline">\(M^a\)</span>, in the context at <span class="math inline">\(O\)</span> with label set <span class="math inline">\(M^a\)</span> to which the forms already held have been copied. In Chapter <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html#chap" data-reference-type="ref" data-reference="cr-chap">TEN 8</a> the forms are the shares of three reads of one signal (Definition <a href="20261220T060000--reading-a-finite-value__workbook.html#def:read" data-reference-type="ref" data-reference="rv-def:read">6.1.3</a>, Problem <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html#pr:forms" data-reference-type="ref" data-reference="cr-pr:forms">8.4.2</a>). Parts VI and VII use the bound for the third read after the first two (Problem <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html#pr:max" data-reference-type="ref" data-reference="cr-pr:max">8.4.3</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, proof of Theorem 6.6]</span>). The proof follows that of the copy bound in Section <a href="20261220T030000--copying-a-common-label__workbook.html#sec:grid" data-reference-type="ref" data-reference="cl-sec:grid">3.4</a>, with Witt vectors of length <span class="math inline">\(b\)</span> in place of elements of the field.</p>
+<p>Let <span class="math inline">\(J\)</span> be a geometric tensor functional over <span class="math inline">\(\mathbb{F}_q\)</span> (Definition <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">ERH 3.1.1</a>).</p>
+<p>We use contexts over <span class="math inline">\(\mathbb{F}_q\)</span> with a full central label (<span class="math inline">\(\Phi_O\)</span> injective), signals and copies (Definitions <a href="20261220T030000--copying-a-common-label__workbook.html#def:context" data-reference-type="ref" data-reference="cl-def:context">3.1.1</a>, <a href="20261220T030000--copying-a-common-label__workbook.html#def:context-copy" data-reference-type="ref" data-reference="cl-def:context-copy">3.1.2</a> and <a href="20261220T060000--reading-a-finite-value__workbook.html#def:context" data-reference-type="ref" data-reference="rv-def:context">6.1.2</a>). Every copy has index set <span class="math inline">\(M\)</span>.</p>
+<div id="def:copies" class="definition" data-tex-kind="definition" data-tex-number="9.1.1"><a class="stable-tag" href="tag/E3WA.html" title="Stable tag: cite as Tag E3WA">Tag E3WA</a>
+<p><strong>Definition 9.1.1</strong>. The <em>data for the marginal bound</em> are a context <span class="math inline">\(U_0\)</span> with label set <span class="math inline">\(E\)</span>, an integer <span class="math inline">\(a\ge1\)</span>, a signal <span class="math inline">\(x\colon E\to M^a\)</span> and two finite lists, the <em>old</em> list and the <em>new</em> list, of pairs <span class="math inline">\((L,z)\)</span>. Here <span class="math inline">\(z\in\mathbb{R}^2\)</span>, and <span class="math inline">\(L\colon M^a\to M\)</span> is given by <span class="math inline">\(L(v):=\sum_{i=1}^a n_i v_i\)</span> with specified <span class="math inline">\(n_i\in\mathbb{Z}\)</span>. Repetitions and empty lists are allowed. We require that <span class="math inline">\(z\)</span> hold <span class="math inline">\(L\circ x\)</span> in <span class="math inline">\(U_0\)</span> for every old pair <span class="math inline">\((L,z)\)</span>.</p>
+<p>Write <span class="math inline">\(L(x):=L\circ x\)</span>. Write <span class="math inline">\(U_1\)</span> for the context obtained from <span class="math inline">\(U_0\)</span> by copying <span class="math inline">\(L(x)\)</span> to <span class="math inline">\(z\)</span> for each new pair <span class="math inline">\((L,z)\)</span>. Write <span class="math inline">\(F\)</span> for the context <span class="math inline">\(\sum_{v\in M^a}e_v\)</span> at <span class="math inline">\(O\)</span> with label set <span class="math inline">\(M^a\)</span>. Write <span class="math inline">\(F_0\)</span> for the context obtained from <span class="math inline">\(F\)</span> by copying <span class="math inline">\(L\)</span> to <span class="math inline">\(z\)</span> for each old pair, and <span class="math inline">\(F_1\)</span> likewise for each pair of both lists.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#thm:marginal">Theorem 9.5.1</a>; Chapter TEN 8: <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html#lem:marginal">Lemma 8.4.1</a></div><!-- used-in:end -->
+</div>
+<p>In <span class="math inline">\(F\)</span> we take <span class="math inline">\(C_O=M^a\)</span>, <span class="math inline">\(\Phi_O=\mathrm{id}_{M^a}\)</span>, <span class="math inline">\(V_O=\mathbb{F}_q\)</span> and <span class="math inline">\(A_v=1\)</span>, using the unit map <span class="math inline">\(e_v\otimes c\mapsto ce_v\)</span>. We use the product basis isomorphism <span class="math inline">\(e_i\otimes e_m\mapsto e_{(i,m)}\)</span> for copies (Section <a href="20261220T030000--copying-a-common-label__workbook.html#sec:context" data-reference-type="ref" data-reference="cl-sec:context">3.1</a>). The four tensors <span class="math inline">\(U_0,U_1,F_0,F_1\)</span> are nonzero, since the maps <span class="math inline">\(e_m\mapsto1\)</span> on the copied factors send <span class="math inline">\(U_1\)</span> to <span class="math inline">\(U_0\)</span> and <span class="math inline">\(F_0,F_1\)</span> to <span class="math inline">\(F\)</span> (Problem <a href="20261220T030000--copying-a-common-label__workbook.html#pr:local" data-reference-type="ref" data-reference="cl-pr:local">3.1.1</a>). Thus their values are finite by (G1).</p>
+<p>For given <span class="math inline">\(J,a\)</span> and lists, how large can <span class="math inline">\(J(U_1)-J(U_0)\)</span> be as <span class="math inline">\(U_0,x\)</span> vary subject to Definition <a href="#def:copies" data-reference-type="ref" data-reference="def:copies">9.1.1</a>? We prove the following marginal bound <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 6.5]</span>. <span id="eq:goal" class="math display">\[\begin{equation}
+\label{eq:goal}\tag{9.1.1}
+  J(U_1)-J(U_0)\le J(F_1)-J(F_0).
+\end{equation}\]</span> Equality holds for <span class="math inline">\(U_0:=F_0\)</span> and <span class="math inline">\(x:=\mathrm{id}_{M^a}\)</span>. Indeed, <span class="math inline">\(z\)</span> holds <span class="math inline">\(L\)</span> in <span class="math inline">\(F_0\)</span> for every old pair <span class="math inline">\((L,z)\)</span>, since <span class="math inline">\(L\)</span> has been copied to <span class="math inline">\(z\)</span>, and the identity on indices gives <span class="math inline">\(U_1\cong F_1\)</span>.</p>
+<div id="eg:twice" class="example" data-tex-kind="example" data-tex-number="9.1.1">
+<p><strong>Example 9.1.1</strong>. Take <span class="math inline">\(q=b=2\)</span>, so <span class="math inline">\(M=\mathbb{Z}/4\)</span>, and <span class="math inline">\(a=1\)</span>. Write <span class="math inline">\(E:=\{0,1,2\}\)</span> and <span class="math inline">\(x(\omega):=\omega\bmod 4\)</span>. Let <span class="math inline">\(U_0\)</span> be the context on <span class="math inline">\(S=\{O,D\}\)</span> with <span class="math inline">\(C_O=E\)</span>, <span class="math inline">\(C_D=M\)</span>, <span class="math inline">\(\Phi_O=\mathrm{id}_E\)</span>, <span class="math inline">\(\Phi_D=2x\)</span>, <span class="math inline">\(V_O=V_D=\mathbb{F}_2\)</span> and <span class="math inline">\(A_{\omega}=1\otimes1\)</span>. The old list is the single pair <span class="math inline">\((v\mapsto2v,D)\)</span> and the new list is the single pair <span class="math inline">\((v\mapsto v,D)\)</span>. The point <span class="math inline">\(D\)</span> holds <span class="math inline">\(2x\)</span> since <span class="math inline">\(\Phi_D=2x\)</span>.</p>
+<p>Use the unit maps <span class="math inline">\(e_i\otimes c\mapsto ce_i\)</span> at both points and, in <span class="math inline">\(F_0\)</span>, the reindexing <span class="math inline">\(e_{(*,m)}\mapsto e_m\)</span> at <span class="math inline">\(D\)</span> for the old copy. The four tensors are then matrices with rows at <span class="math inline">\(O\)</span>, in label order, and columns at <span class="math inline">\(D\)</span>. The rows of <span class="math inline">\(U_0\)</span> are <span class="math inline">\(e_0,e_2,e_0\)</span> and those of <span class="math inline">\(U_1\)</span> are <span class="math inline">\(e_{(0,0)},e_{(2,1)},e_{(0,2)}\)</span>. The matrices <span class="math inline">\(F_0,F_1\)</span> have the same first three rows as <span class="math inline">\(U_0,U_1\)</span> and a fourth row, for <span class="math inline">\(v=3\)</span>, equal to <span class="math inline">\(e_2\)</span> in <span class="math inline">\(F_0\)</span> and <span class="math inline">\(e_{(2,3)}\)</span> in <span class="math inline">\(F_1\)</span>. The rows are standard basis vectors, so the ranks of <span class="math inline">\(U_0,U_1,F_0,F_1\)</span> are the numbers <span class="math inline">\(2,3,2,4\)</span> of distinct rows, and the values are the logarithms of the ranks (Theorem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#thm:two-points" data-reference-type="ref" data-reference="gt-thm:two-points">ERH 3.2.1</a>). Thus <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(9.1.1)</a> reads <span class="math inline">\(\log(3/2)\le\log 2\)</span>.</p>
+</div>
+<h1 id="sec:reduction">§9.2. Reduction to polynomial substitution <a class="stable-tag" href="tag/E3WB.html" title="Stable tag: cite as Tag E3WB">Tag E3WB</a></h1>
+<p>This section reduces <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(9.1.1)</a> to a degeneration between tensor powers (Problem <a href="#pr:reduce" data-reference-type="ref" data-reference="pr:reduce">9.2.1</a>). Write <span class="math inline">\(k:=\overline{\mathbb{F}}_q\)</span>. We use degenerations <span class="math inline">\(V\rightsquigarrow U\)</span> of placed tensors over <span class="math inline">\(\mathbb{F}_q\)</span>, padded to a common finite set containing <span class="math inline">\(O\)</span> and <span class="math inline">\(D\)</span> (Definition <a href="20261220T030000--copying-a-common-label__workbook.html#def:closure" data-reference-type="ref" data-reference="cl-def:closure">3.3.1</a>). We choose local bases and use the basis maps <span class="math inline">\(\mathbb{F}_q^m\otimes_{\mathbb{F}_q}k\to k^m\)</span>, <span class="math inline">\(e_i\otimes c\mapsto ce_i\)</span>, for base change (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:base-change" data-reference-type="ref" data-reference="ts-def:base-change">ERH 2.1.7</a>). Problem <a href="20261220T030000--copying-a-common-label__workbook.html#pr:specialize" data-reference-type="ref" data-reference="cl-pr:specialize">3.3.3</a>(ii)–(iii) gives the following lemma. Its proof uses Theorem <a href="20261220T040000--changing-the-field__workbook.html#thm:extension" data-reference-type="ref" data-reference="cf-thm:extension">4.2.2</a> to extend spectral points to <span class="math inline">\(k\)</span> <span class="citation" data-cites="Euclidean">[<a href="#ref-Euclidean">Euclidean</a>, Lemmas 2.1 and 2.3]</span>.</p>
+<div id="lem:specialize" class="lemma" data-tex-kind="lemma" data-tex-number="9.2.1"><a class="stable-tag" href="tag/E3WC.html" title="Stable tag: cite as Tag E3WC">Tag E3WC</a>
+<p><strong>Lemma 9.2.1</strong> (Specialization). <em>Let <span class="math inline">\(V,U\)</span> be nonzero placed tensors over <span class="math inline">\(\mathbb{F}_q\)</span>, padded to a common finite set of at least two points. If <span class="math inline">\(V\rightsquigarrow U\)</span> then <span class="math inline">\(J(U)\le J(V)\)</span> for every geometric tensor functional <span class="math inline">\(J\)</span> over <span class="math inline">\(\mathbb{F}_q\)</span>. To prove <span class="math inline">\(V\rightsquigarrow U\)</span> it suffices to give an array <span class="math inline">\(A(t)\)</span> of the format of <span class="math inline">\(U_k\)</span> with entries in <span class="math inline">\(k[t]\)</span> such that <span class="math inline">\(A(0)\)</span> is the array of <span class="math inline">\(U_k\)</span> in the chosen bases and <span class="math inline">\(A(t)\)</span> is a restriction of <span class="math inline">\(V_k\)</span> for every <span class="math inline">\(t\in k^{\times}\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:separate">Problem 9.5.5</a>, <a href="#pr:back-copies">Problem 9.6.1</a></div><!-- used-in:end -->
+</div>
+<p>The local maps that give <span class="math inline">\(A(t)\)</span> as a restriction of <span class="math inline">\(V_k\)</span> may depend on <span class="math inline">\(t\)</span> and need not be defined at <span class="math inline">\(t=0\)</span>. Only the entries of <span class="math inline">\(A(t)\)</span> must be polynomials in <span class="math inline">\(t\)</span>.</p>
+<div id="pr:reduce" class="problem" data-tex-kind="problem" data-tex-number="9.2.1" data-progress-ids="[&quot;E3WD&quot;,&quot;20261220T090000--interpolation-with-carries__workbook.tex#pr:reduce&quot;]"><a class="stable-tag" href="tag/E3WD.html" title="Stable tag: cite as Tag E3WD">Tag E3WD</a>
+<p><strong>Problem 9.2.1</strong>. Suppose that there is an integer <span class="math inline">\(c\ge1\)</span> such that for every integer <span class="math inline">\(N\ge1\)</span> we have <span id="eq:family" class="math display">\[\begin{equation}
+\label{eq:family}\tag{9.2.1}
+    U_0^{\otimes N}\otimes F_1^{\otimes(N+c)}
+    \rightsquigarrow U_1^{\otimes N}\otimes F_0^{\otimes N}.
+\end{equation}\]</span> Show that the left side of <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(9.1.1)</a> minus the right side is at most <span class="math inline">\(cJ(F_1)/N\)</span> for every <span class="math inline">\(N\ge1\)</span>, and deduce <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(9.1.1)</a>.</p>
+</div>
+<p>The terms of the right side of <a href="#eq:family" data-reference-type="eqref" data-reference="eq:family">(9.2.1)</a> are indexed by pairs <span class="math inline">\((\boldsymbol{\omega},u)\)</span> with <span class="math inline">\(\boldsymbol{\omega}=(\omega_1,\ldots,\omega_N)\in E^N\)</span> and <span class="math inline">\(u=(u_1,\ldots,u_N)\in(M^a)^N\)</span>, which range independently. Besides the indices and tensors of <span class="math inline">\(U_0^{\otimes N}\)</span>, the term for <span class="math inline">\((\boldsymbol{\omega},u)\)</span> carries the copies of <span class="math inline">\(L(x(\omega_j))\)</span>, <span class="math inline">\(1\le j\le N\)</span>, for the new pairs <span class="math inline">\((L,z)\)</span>, from <span class="math inline">\(U_1^{\otimes N}\)</span>, and the copies of <span class="math inline">\(L(u_j)\)</span> for the old pairs, from <span class="math inline">\(F_0^{\otimes N}\)</span>. The factor <span class="math inline">\(F_0^{\otimes N}\)</span> corresponds to the term <span class="math inline">\(J(F_0)\)</span> in <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(9.1.1)</a>. The terms of the left side are indexed by pairs <span class="math inline">\((\boldsymbol{\omega},y)\)</span> with <span class="math inline">\(y\in(M^a)^{N+c}\)</span>, and carry the copies of <span class="math inline">\(L(y_j)\)</span> for the pairs of both lists. The next example shows, for <span class="math inline">\(b=1\)</span>, how to obtain the copies of <span class="math inline">\(L(u)\)</span> for the old pairs and of <span class="math inline">\(L(x)\)</span> for the new pairs from those of <span class="math inline">\(L(y)\)</span>.</p>
+<div id="eg:scalar" class="example" data-tex-kind="example" data-tex-number="9.2.1">
+<p><strong>Example 9.2.1</strong>. Let <span class="math inline">\(b=1\)</span>, so that <span class="math inline">\(M=\mathbb{F}_q\subseteq k\)</span>, and evaluate each form <span class="math inline">\(L\)</span> on <span class="math inline">\(k^a\)</span> with the same integer coefficients. Let <span class="math inline">\(x,u\in k^a\)</span>. For <span class="math inline">\(t\in k^{\times}\)</span> write <span class="math inline">\(\gamma:=t^{-1}\)</span> and <span class="math inline">\(y:=u+\gamma x\)</span>. For an old pair we have <span class="math inline">\(L(y)-\gamma L(x)=L(u)\)</span>. For a new pair we have <span class="math inline">\(tL(y)=L(x)+tL(u)\)</span>. At <span class="math inline">\(t=0\)</span> the right sides are <span class="math inline">\(L(u)\)</span> for the old pairs and <span class="math inline">\(L(x)\)</span> for the new pairs. Section <a href="20261220T030000--copying-a-common-label__workbook.html#sec:grid" data-reference-type="ref" data-reference="cl-sec:grid">3.4</a> makes the substitution <span class="math inline">\(x+tu\)</span>, which equals <span class="math inline">\(ty\)</span>.</p>
+</div>
+<h1 id="sec:ghost">§9.3. Polynomial addition with carries <a class="stable-tag" href="tag/E3WE.html" title="Stable tag: cite as Tag E3WE">Tag E3WE</a></h1>
+<p>For <span class="math inline">\(b&gt;1\)</span> the map <span class="math inline">\(M\to\mathbb{F}_q^b\)</span> that sends a residue to its digits in base <span class="math inline">\(q\)</span> is not additive: in <span class="math inline">\(\mathbb{Z}/4\)</span> we have <span class="math inline">\(1+1=2\)</span>, whereas the digits of <span class="math inline">\(1\)</span> and <span class="math inline">\(1\)</span> add to zero modulo two. Example <a href="#eg:scalar" data-reference-type="ref" data-reference="eg:scalar">9.2.1</a> uses the addition of <span class="math inline">\(k^a\)</span>, so it does not extend to digits. We use instead the Witt vectors of length <span class="math inline">\(b\)</span> <span class="citation" data-cites="SeL">[<a href="#ref-SeL">SeL</a>, Ch. II, §6]</span>. This section constructs their group law on <span class="math inline">\(k^b\)</span>. It is given by polynomials with integer coefficients, and <span class="math inline">\((1,0,\ldots,0)\)</span> has order <span class="math inline">\(q^b\)</span>. The coordinates of a sum are determined successively by the requirement that the following polynomials be additive over <span class="math inline">\(\mathbb{Z}\)</span>.</p>
+<div id="def:ghost" class="definition" data-tex-kind="definition" data-tex-number="9.3.1"><a class="stable-tag" href="tag/E3WF.html" title="Stable tag: cite as Tag E3WF">Tag E3WF</a>
+<p><strong>Definition 9.3.1</strong>. For <span class="math inline">\(0\le j&lt;b\)</span> the <span class="math inline">\(j\)</span>th <em>ghost polynomial</em> in the indeterminates <span class="math inline">\(Z_0,\ldots,Z_{b-1}\)</span> over <span class="math inline">\(\mathbb{Z}\)</span> is <span class="math display">\[w_j(Z):=\sum_{i=0}^j q^i Z_i^{q^{j-i}}.\]</span> The <em>ghost components</em> on a ring <span class="math inline">\(R\)</span> are the maps <span class="math inline">\(w_j\colon R^b\to R\)</span> given by evaluation.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270101T020000--witt-vectors-and-jets__workbook.html">Chapter ABC 2</a>; <a href="20270101T070000--a-zero-estimate-in-the-base-slots__workbook.html">Chapter ABC 7</a></div><!-- used-in:end -->
+</div>
+<div id="eg:ghost" class="example" data-tex-kind="example" data-tex-number="9.3.1">
+<p><strong>Example 9.3.1</strong>. Take <span class="math inline">\(q=b=2\)</span>, so <span class="math inline">\(w_0(Z)=Z_0\)</span> and <span class="math inline">\(w_1(Z)=Z_0^2+2Z_1\)</span>. For pairs of indeterminates <span class="math inline">\(X,Y\)</span> over <span class="math inline">\(\mathbb{Z}\)</span>, the equations <span class="math inline">\(w_j(Z)=w_j(X)+w_j(Y)\)</span> first give <span class="math inline">\(Z_0=X_0+Y_0\)</span>. The equation for <span class="math inline">\(j=1\)</span> is <span class="math inline">\(Z_0^2+2Z_1=X_0^2+Y_0^2+2X_1+2Y_1\)</span>, and the cross term <span class="math inline">\(2X_0Y_0\)</span> of <span class="math inline">\(Z_0^2\)</span> gives <span class="math inline">\(Z_1=X_1+Y_1-X_0Y_0\)</span>.</p>
+</div>
+<p>In general, solving for <span class="math inline">\(Z_j\)</span> requires division by <span class="math inline">\(q^j\)</span>. Problem <a href="#pr:criterion" data-reference-type="ref" data-reference="pr:criterion">9.3.2</a> says when the division is possible. Let <span class="math inline">\(R\)</span> be a polynomial ring over <span class="math inline">\(\mathbb{Z}\)</span> in finitely many variables. Write <span class="math inline">\(\sigma\)</span> for the ring endomorphism of <span class="math inline">\(R\)</span> that fixes the integers and raises each variable to its <span class="math inline">\(q\)</span>th power.</p>
+<div id="pr:lift" class="problem" data-tex-kind="problem" data-tex-number="9.3.1" data-progress-ids="[&quot;E3WG&quot;,&quot;20261220T090000--interpolation-with-carries__workbook.tex#pr:lift&quot;]"><a class="stable-tag" href="tag/E3WG.html" title="Stable tag: cite as Tag E3WG">Tag E3WG</a>
+<p><strong>Problem 9.3.1</strong>. Let <span class="math inline">\(A,B\in R\)</span> with <span class="math inline">\(A\equiv B\pmod{q}\)</span>. Prove that <span class="math inline">\(A^{q^h}\equiv B^{q^h}\pmod{q^{h+1}}\)</span> for every integer <span class="math inline">\(h\ge0\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270101T020000--witt-vectors-and-jets__workbook.html">Chapter ABC 2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:criterion" class="problem" data-tex-kind="problem" data-tex-number="9.3.2" data-progress-ids="[&quot;E3WH&quot;,&quot;20261220T090000--interpolation-with-carries__workbook.tex#pr:criterion&quot;]"><a class="stable-tag" href="tag/E3WH.html" title="Stable tag: cite as Tag E3WH">Tag E3WH</a>
+<p><strong>Problem 9.3.2</strong>. Let <span class="math inline">\(d_0,\ldots,d_{b-1}\in R\)</span>. Show that the equations <span class="math inline">\(w_j(Z)=d_j\)</span> for <span class="math inline">\(0\le j&lt;b\)</span> have a unique solution <span class="math inline">\(Z\in R^b\)</span> if the following congruences hold for <span class="math inline">\(1\le j&lt;b\)</span>, and no solution otherwise. <span class="math display">\[d_j\equiv\sigma(d_{j-1})\pmod{q^j}.\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270101T020000--witt-vectors-and-jets__workbook.html">Chapter ABC 2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:add" class="problem" data-tex-kind="problem" data-tex-number="9.3.3" data-progress-ids="[&quot;E3WJ&quot;,&quot;20261220T090000--interpolation-with-carries__workbook.tex#pr:add&quot;]"><a class="stable-tag" href="tag/E3WJ.html" title="Stable tag: cite as Tag E3WJ">Tag E3WJ</a>
+<p><strong>Problem 9.3.3</strong>. Let <span class="math inline">\(X,Y\)</span> be <span class="math inline">\(b\)</span>-tuples of indeterminates. Show that there are <span class="math inline">\(P\in\mathbb{Z}[X,Y]^b\)</span> and <span class="math inline">\(I\in\mathbb{Z}[X]^b\)</span> with <span class="math inline">\(w_j(P(X,Y))=w_j(X)+w_j(Y)\)</span> and <span class="math inline">\(w_j(I(X))=-w_j(X)\)</span> for <span class="math inline">\(0\le j&lt;b\)</span>. Prove that over every field <span class="math inline">\(K\)</span>, <span class="math inline">\(P\)</span> gives an abelian group law on <span class="math inline">\(K^b\)</span> with identity <span class="math inline">\(0\)</span> and inverse <span class="math inline">\(I\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#def:witt">Definition 9.3.2</a>; <a href="20270101T020000--witt-vectors-and-jets__workbook.html">Chapter ABC 2</a></div><!-- used-in:end -->
+</div>
+<div id="def:witt" class="definition" data-tex-kind="definition" data-tex-number="9.3.2"><a class="stable-tag" href="tag/E3WK.html" title="Stable tag: cite as Tag E3WK">Tag E3WK</a>
+<p><strong>Definition 9.3.2</strong>. For a field <span class="math inline">\(k&#39;\)</span> of characteristic <span class="math inline">\(q\)</span>, the additive group of <em>Witt vectors of length <span class="math inline">\(b\)</span></em> is <span class="math inline">\(W_b(k&#39;):=(k&#39;)^b\)</span> with the addition <span class="math inline">\(P\)</span> and inverse <span class="math inline">\(I\)</span> of Problem <a href="#pr:add" data-reference-type="ref" data-reference="pr:add">9.3.3</a>. For a ring <span class="math inline">\(R\)</span> and <span class="math inline">\(\gamma\in R\)</span>, the <em>scaling</em> <span class="math inline">\([\gamma]\colon R^b\to R^b\)</span> is the map given by <span class="math inline">\([\gamma]Z:=(\gamma^{q^i}Z_i)_{0\le i&lt;b}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270101T020000--witt-vectors-and-jets__workbook.html">Chapter ABC 2</a>: <a href="20270101T020000--witt-vectors-and-jets__workbook.html#pr:teich">Problem 2.2.1</a></div><!-- used-in:end -->
+</div>
+<p>For the rest of this section let <span class="math inline">\(k&#39;\)</span> be a field of characteristic <span class="math inline">\(q\)</span>.</p>
+<div id="eg:carry" class="example" data-tex-kind="example" data-tex-number="9.3.2">
+<p><strong>Example 9.3.2</strong>. For <span class="math inline">\(q=b=2\)</span>, reducing the formulas of Example <a href="#eg:ghost" data-reference-type="ref" data-reference="eg:ghost">9.3.1</a> modulo two gives, for <span class="math inline">\(X,Y\in W_2(k&#39;)\)</span>, <span class="math display">\[\begin{aligned}
+      (X+Y)_0&amp;=X_0+Y_0,\\
+      (X+Y)_1&amp;=X_1+Y_1+X_0Y_0.
+    \end{aligned}\]</span> Thus <span class="math inline">\((1,0)+(1,0)=(0,1)\)</span>. For <span class="math inline">\(Z\in W_2(k&#39;)\)</span> and <span class="math inline">\(\gamma\in k&#39;\)</span>, the second coordinate of <span class="math inline">\([\gamma]Z\)</span> is <span class="math inline">\(\gamma^2 Z_1\)</span>.</p>
+</div>
+<p>Example <a href="#eg:scalar" data-reference-type="ref" data-reference="eg:scalar">9.2.1</a> uses <span class="math inline">\(\gamma L(x)=L(\gamma x)\)</span> and <span class="math inline">\(t(\gamma x)=x\)</span>. For Witt vectors the scaling <span class="math inline">\([\gamma]\)</span> replaces multiplication by <span class="math inline">\(\gamma\)</span>. It commutes with every integer linear form (Problem <a href="#pr:scale" data-reference-type="ref" data-reference="pr:scale">9.3.4</a>). The coordinate formula gives <span class="math inline">\([\gamma][\eta]=[\gamma\eta]\)</span> and <span class="math inline">\([1]=\mathrm{id}\)</span> for <span class="math inline">\(\gamma,\eta\in k&#39;\)</span>, so <span class="math inline">\([t][\gamma]=\mathrm{id}\)</span> when <span class="math inline">\(t\gamma=1\)</span>.</p>
+<div id="pr:scale" class="problem" data-tex-kind="problem" data-tex-number="9.3.4" data-progress-ids="[&quot;E3WL&quot;,&quot;20261220T090000--interpolation-with-carries__workbook.tex#pr:scale&quot;]"><a class="stable-tag" href="tag/E3WL.html" title="Stable tag: cite as Tag E3WL">Tag E3WL</a>
+<p><strong>Problem 9.3.4</strong>. Show that <span class="math inline">\(w_j([\gamma]Z)=\gamma^{q^j}w_j(Z)\)</span> in <span class="math inline">\(\mathbb{Z}[\gamma,Z]\)</span> for <span class="math inline">\(0\le j&lt;b\)</span>. Deduce that <span class="math inline">\([\gamma]\)</span> is an additive map on <span class="math inline">\(W_b(k&#39;)\)</span> for every <span class="math inline">\(\gamma\in k&#39;\)</span>, and hence that it commutes with every integer linear form.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270101T020000--witt-vectors-and-jets__workbook.html">Chapter ABC 2</a></div><!-- used-in:end -->
+</div>
+<p>To find the orders of Witt vectors we compute multiplication by <span class="math inline">\(q\)</span> in the additive group.</p>
+<div id="pr:shift" class="problem" data-tex-kind="problem" data-tex-number="9.3.5" data-progress-ids="[&quot;E3WM&quot;,&quot;20261220T090000--interpolation-with-carries__workbook.tex#pr:shift&quot;]"><a class="stable-tag" href="tag/E3WM.html" title="Stable tag: cite as Tag E3WM">Tag E3WM</a>
+<p><strong>Problem 9.3.5</strong>. For a tuple of indeterminates <span class="math inline">\(Z\)</span>, write <span class="math inline">\(qZ\)</span> for the sum of <span class="math inline">\(q\)</span> copies of <span class="math inline">\(Z\)</span> under <span class="math inline">\(P\)</span>. Write <span class="math inline">\(Z&#39;:=(0,Z_0^q,\ldots,Z_{b-2}^q)\)</span> for <span class="math inline">\(b&gt;1\)</span> and <span class="math inline">\(Z&#39;:=(0)\)</span> for <span class="math inline">\(b=1\)</span>. Show that in <span class="math inline">\(\mathbb{Z}[Z]\)</span> we have <span class="math inline">\((qZ)_j\equiv Z&#39;_j\pmod{q}\)</span> for <span class="math inline">\(0\le j&lt;b\)</span>. Deduce that <span class="math inline">\(qZ=Z&#39;\)</span> for <span class="math inline">\(Z\in W_b(k&#39;)\)</span>, and that <span class="math inline">\((1,0,\ldots,0)\)</span> has order <span class="math inline">\(q^b\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270101T020000--witt-vectors-and-jets__workbook.html">Chapter ABC 2</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:encoding">§9.4. Encoding a sequence of residues <a class="stable-tag" href="tag/E3WN.html" title="Stable tag: cite as Tag E3WN">Tag E3WN</a></h1>
+<p>To prove <a href="#eq:family" data-reference-type="eqref" data-reference="eq:family">(9.2.1)</a> we encode a sequence of <span class="math inline">\(N\)</span> residues in <span class="math inline">\(M\)</span> by one Witt vector, by a group isomorphism <span class="math inline">\(\iota_N\)</span> (Problem <a href="#pr:encode" data-reference-type="ref" data-reference="pr:encode">9.4.2</a>). We apply the same <span class="math inline">\(\iota_N\)</span> to each of the <span class="math inline">\(a\)</span> components. Since <span class="math inline">\(\iota_N\)</span> is additive, the encoding commutes with every integer linear form.</p>
+<p>Let <span class="math inline">\(N\ge1\)</span> be an integer. Write <span class="math inline">\(k_N:=\{s\in k:s^{q^N}=s\}\)</span> for the subfield of <span class="math inline">\(k\)</span> with <span class="math inline">\(q^N\)</span> elements and <span class="math inline">\(\Gamma_N:=W_b(k_N)\)</span>.</p>
+<div id="pr:field" class="problem" data-tex-kind="problem" data-tex-number="9.4.1" data-progress-ids="[&quot;E3WP&quot;,&quot;20261220T090000--interpolation-with-carries__workbook.tex#pr:field&quot;]"><a class="stable-tag" href="tag/E3WP.html" title="Stable tag: cite as Tag E3WP">Tag E3WP</a>
+<p><strong>Problem 9.4.1</strong>. Prove that <span class="math inline">\(q^b\Gamma_N=0\)</span> and that the first coordinate induces an isomorphism <span class="math inline">\(\Gamma_N/q\Gamma_N\to k_N\)</span> of additive groups.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:encode">Problem 9.4.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:encode" class="problem" data-tex-kind="problem" data-tex-number="9.4.2" data-progress-ids="[&quot;E3WQ&quot;,&quot;20261220T090000--interpolation-with-carries__workbook.tex#pr:encode&quot;]"><a class="stable-tag" href="tag/E3WQ.html" title="Stable tag: cite as Tag E3WQ">Tag E3WQ</a>
+<p><strong>Problem 9.4.2</strong>. Since <span class="math inline">\(q^b\Gamma_N=0\)</span> (Problem <a href="#pr:field" data-reference-type="ref" data-reference="pr:field">9.4.1</a>), repeated addition makes <span class="math inline">\(\Gamma_N\)</span> an <span class="math inline">\(M\)</span>-module. Let <span class="math inline">\(g_1,\ldots,g_N\in\Gamma_N\)</span> have first coordinates forming an <span class="math inline">\(\mathbb{F}_q\)</span>-basis of <span class="math inline">\(k_N\)</span>. Show that the <span class="math inline">\(M\)</span>-linear map <span class="math inline">\(\iota_N\colon M^N\to\Gamma_N\)</span> sending the <span class="math inline">\(i\)</span>th standard basis vector to <span class="math inline">\(g_i\)</span> is an isomorphism.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-copies">Problem 9.6.1</a></div><!-- used-in:end -->
+</div>
+<p>For each <span class="math inline">\(N\)</span> we choose one <span class="math inline">\(\iota_N\)</span> as in Problem <a href="#pr:encode" data-reference-type="ref" data-reference="pr:encode">9.4.2</a>. After base change to <span class="math inline">\(k\)</span>, the <span class="math inline">\(N\)</span> copies of one form at a point give a factor <span class="math inline">\((k^M)^{\otimes N}\)</span>. We reindex it by the basis isomorphism <span class="math inline">\((k^M)^{\otimes N}\to k^{\Gamma_N}\)</span> given for <span class="math inline">\(m_1,\ldots,m_N\in M\)</span> by <span class="math display">\[e_{m_1}\otimes\cdots\otimes e_{m_N}\mapsto
+  e_{\iota_N(m_1,\ldots,m_N)}.\]</span> For the interpolation we need vectors <span class="math inline">\(v_N(\zeta)\)</span>, defined for all <span class="math inline">\(\zeta\in W_b(k)\)</span> with entries polynomial in the coordinates of <span class="math inline">\(\zeta\)</span>, and a linear map that sends <span class="math inline">\(v_N(\zeta)\)</span> to <span class="math inline">\(e_{\zeta}\)</span> whenever <span class="math inline">\(\zeta\)</span> lies in the set <span class="math inline">\(k_N^b\)</span> underlying <span class="math inline">\(\Gamma_N\)</span>. Since <span class="math inline">\(k_N\)</span> has <span class="math inline">\(q^N\)</span> elements, we take the monomials of degree less than <span class="math inline">\(q^N\)</span> in each coordinate. Write <span class="math inline">\(D_N:=\{0,\ldots,q^N-1\}^b\)</span> and, for <span class="math inline">\(\zeta\in W_b(k)\)</span>, define <span class="math inline">\(v_N(\zeta)\in k^{D_N}\)</span> by <span class="math display">\[v_N(\zeta):=\Big(\prod_{i=0}^{b-1}\zeta_i^{d_i}\Big)_{d\in D_N}.\]</span></p>
+<div id="eg:grid" class="example" data-tex-kind="example" data-tex-number="9.4.1">
+<p><strong>Example 9.4.1</strong>. For <span class="math inline">\(q=b=2\)</span>, <span class="math inline">\(N=1\)</span>, choose <span class="math inline">\(\iota_1\)</span> with <span class="math inline">\(\iota_1(1)=(1,0)\)</span>. Then <span class="math inline">\(\iota_1\)</span> sends the residues <span class="math inline">\(0,1,2,3\)</span> to <span class="math inline">\((0,0),(1,0),(0,1),(1,1)\)</span>, respectively, by Example <a href="#eg:carry" data-reference-type="ref" data-reference="eg:carry">9.3.2</a>. With the monomials in the order <span class="math inline">\(1,\zeta_0,\zeta_1,\zeta_0\zeta_1\)</span> and these four <span class="math inline">\(\zeta\)</span> in this order, the columns <span class="math inline">\(v_1(\zeta)\)</span> form the matrix <span class="math display">\[\begin{pmatrix}
+      1&amp;1&amp;1&amp;1\\0&amp;1&amp;0&amp;1\\0&amp;0&amp;1&amp;1\\0&amp;0&amp;0&amp;1
+    \end{pmatrix}.\]</span></p>
+</div>
+<div id="pr:inverse" class="problem" data-tex-kind="problem" data-tex-number="9.4.3" data-progress-ids="[&quot;E3WR&quot;,&quot;20261220T090000--interpolation-with-carries__workbook.tex#pr:inverse&quot;]"><a class="stable-tag" href="tag/E3WR.html" title="Stable tag: cite as Tag E3WR">Tag E3WR</a>
+<p><strong>Problem 9.4.3</strong>. Show that the vectors <span class="math inline">\(v_N(\zeta)\)</span>, <span class="math inline">\(\zeta\in\Gamma_N\)</span>, form a basis of <span class="math inline">\(k^{D_N}\)</span>.</p>
+</div>
+<h1 id="sec:interpolate">§9.5. Interpolating the copies <a class="stable-tag" href="tag/E3WS.html" title="Stable tag: cite as Tag E3WS">Tag E3WS</a></h1>
+<p>This section proves <a href="#eq:family" data-reference-type="eqref" data-reference="eq:family">(9.2.1)</a>. Local maps over <span class="math inline">\(k\)</span> carry out the substitution of Example <a href="#eg:scalar" data-reference-type="ref" data-reference="eg:scalar">9.2.1</a>, with Witt vectors in place of elements of <span class="math inline">\(k\)</span>. Problem <a href="#pr:reduce" data-reference-type="ref" data-reference="pr:reduce">9.2.1</a> requires the number <span class="math inline">\(c\)</span> of extra factors of <span class="math inline">\(F_1\)</span> to be independent of <span class="math inline">\(N\)</span>.</p>
+<p>Let <span class="math inline">\(N,c\ge1\)</span> be integers. We base change the left side of <a href="#eq:family" data-reference-type="eqref" data-reference="eq:family">(9.2.1)</a> to <span class="math inline">\(k\)</span> (Problem <a href="20261215T015000--tensors-over-a-set__workbook.html#pr:base-change" data-reference-type="ref" data-reference="ts-pr:base-change">ERH 2.1.9</a>). The terms of <span class="math inline">\(U_0^{\otimes N}\)</span> are indexed by <span class="math inline">\(\boldsymbol{\omega}=(\omega_1,\ldots,\omega_N)\in E^N\)</span>. Write <span class="math inline">\(U_{0,\boldsymbol{\omega}}\)</span> for the term for <span class="math inline">\(\boldsymbol{\omega}\)</span>, the tensor product over <span class="math inline">\(j\)</span> of the terms <span class="math inline">\(\bigl(\bigotimes_z e_{\Phi_z(\omega_j)}\bigr)\otimes A_{\omega_j}\)</span> of <span class="math inline">\(U_0\)</span> (Definition <a href="20261220T030000--copying-a-common-label__workbook.html#def:context" data-reference-type="ref" data-reference="cl-def:context">3.1.1</a>). Write <span class="math inline">\(x_i\)</span> for component <span class="math inline">\(i\)</span> of <span class="math inline">\(x\)</span>. To <span class="math inline">\(\boldsymbol{\omega}\)</span> we attach <span class="math inline">\(\xi\in\Gamma_N^a\)</span> with components, for <span class="math inline">\(1\le i\le a\)</span>, <span class="math display">\[\xi_i:=\iota_N\big((x_i(\omega_j))_{j=1}^N\big).\]</span> Since <span class="math inline">\(\Phi_O\)</span> is injective, the indices at <span class="math inline">\(O\)</span> determine <span class="math inline">\(\boldsymbol{\omega}\)</span>, hence <span class="math inline">\(\xi\)</span>. We evaluate each form on Witt vectors with the same integer coefficients as in Definition <a href="#def:copies" data-reference-type="ref" data-reference="def:copies">9.1.1</a>. For each old pair <span class="math inline">\((L,z)\)</span>, the point <span class="math inline">\(z\)</span> holds <span class="math inline">\(L(x)\)</span>, so the indices at <span class="math inline">\(z\)</span> determine the sequence <span class="math inline">\((L(x(\omega_j)))_{j=1}^N\)</span>. Its image under <span class="math inline">\(\iota_N\)</span> is <span class="math inline">\(L(\xi)\)</span>, since <span class="math inline">\(\iota_N\)</span> is additive.</p>
+<p>For <span class="math inline">\(m\in\{N,N+c\}\)</span> the <em>basis reindexing</em> at <span class="math inline">\(O\)</span> is the isomorphism <span class="math inline">\((k^{M^a})^{\otimes m}\to k^{\Gamma_m^a}\)</span> sending <span class="math inline">\(e_{v_1}\otimes\cdots\otimes e_{v_m}\)</span> to <span class="math inline">\(e_y\)</span>. Here <span class="math inline">\(v_j=(v_{j,1},\ldots,v_{j,a})\in M^a\)</span>, and <span class="math inline">\(y\in\Gamma_m^a\)</span> has components <span class="math inline">\(y_i:=\iota_m((v_{j,i})_{j=1}^m)\)</span> for <span class="math inline">\(1\le i\le a\)</span>. We apply it with <span class="math inline">\(m=N+c\)</span> to the factor of <span class="math inline">\(F_1^{\otimes(N+c)}\)</span> at <span class="math inline">\(O\)</span>, so that the terms of <span class="math inline">\(F_1^{\otimes(N+c)}\)</span> are indexed by <span class="math inline">\(y\in\Gamma_{N+c}^a\)</span>. For each pair <span class="math inline">\((L,z)\)</span> we apply the basis isomorphism of Section <a href="#sec:encoding" data-reference-type="ref" data-reference="sec:encoding">9.4</a>, with <span class="math inline">\(N+c\)</span> in place of <span class="math inline">\(N\)</span>, to the <span class="math inline">\(N+c\)</span> copies of <span class="math inline">\(L\)</span> at <span class="math inline">\(z\)</span>. Since <span class="math inline">\(\iota_{N+c}\)</span> is additive, the resulting factor in the term for <span class="math inline">\(y\)</span> is <span class="math inline">\(e_{L(y)}\)</span>. After these reindexings the left side of <a href="#eq:family" data-reference-type="eqref" data-reference="eq:family">(9.2.1)</a> over <span class="math inline">\(k\)</span> is <span class="math display">\[\sum_{\boldsymbol{\omega}\in E^N}\ \sum_{y\in\Gamma_{N+c}^a}
+  U_{0,\boldsymbol{\omega}}\otimes e_y\otimes
+  \bigotimes_{(L,z)}e_{L(y)},\]</span> with <span class="math inline">\(e_y\)</span> at <span class="math inline">\(O\)</span>, one factor <span class="math inline">\(e_{L(y)}\)</span> at <span class="math inline">\(z\)</span> for each pair <span class="math inline">\((L,z)\)</span> of either list, and the factors at each point regrouped. The local maps below leave every <span class="math inline">\(U_{0,\boldsymbol{\omega}}\)</span> unchanged and replace only the factors <span class="math inline">\(e_y\)</span> and <span class="math inline">\(e_{L(y)}\)</span>.</p>
+<p>For <span class="math inline">\(t\in k^{\times}\)</span> write <span class="math inline">\(\gamma:=t^{-1}\)</span>. The scaling of Definition <a href="#def:witt" data-reference-type="ref" data-reference="def:witt">9.3.2</a> acts on <span class="math inline">\(W_b(k)^a\)</span> componentwise. As in Example <a href="#eg:scalar" data-reference-type="ref" data-reference="eg:scalar">9.2.1</a>, for <span class="math inline">\(u\in\Gamma_N^a\)</span> we want to substitute <span class="math inline">\(u+[\gamma]\xi\)</span> for <span class="math inline">\(y\)</span> and then set <span class="math inline">\(t=0\)</span>. But <span class="math inline">\(y\)</span> ranges over <span class="math inline">\(\Gamma_{N+c}^a\)</span>, and <span class="math inline">\(u+[\gamma]\xi\)</span> need not belong to this set. We therefore replace the copy factors by vectors with entries polynomial in <span class="math inline">\(y\)</span>, by <a href="#eq:local" data-reference-type="eqref" data-reference="eq:local">(9.5.1)</a>, and interpolate the entries of their tensor product (Problem <a href="#pr:substitute" data-reference-type="ref" data-reference="pr:substitute">9.5.3</a>).</p>
+<p>For each pair <span class="math inline">\((L,z)\)</span>, write <span class="math inline">\(r:=L(y)\)</span>. At <span class="math inline">\(z\)</span> replace the factor <span class="math inline">\(e_r\in k^{\Gamma_{N+c}}\)</span> by the following vector in <span class="math inline">\(k^{D_N}\)</span>. <span id="eq:local" class="math display">\[\begin{equation}
+\label{eq:local}\tag{9.5.1}
+  \begin{cases}
+    v_N\big(r-[\gamma]L(\xi)\big)&amp;\text{for an old pair},\\
+    v_N\big([t]r\big)&amp;\text{for a new pair}.
+  \end{cases}
+\end{equation}\]</span></p>
+<div id="pr:local" class="problem" data-tex-kind="problem" data-tex-number="9.5.1" data-progress-ids="[&quot;E3WT&quot;,&quot;20261220T090000--interpolation-with-carries__workbook.tex#pr:local&quot;]"><a class="stable-tag" href="tag/E3WT.html" title="Stable tag: cite as Tag E3WT">Tag E3WT</a>
+<p><strong>Problem 9.5.1</strong>. Show that for each point <span class="math inline">\(z\)</span> there is one <span class="math inline">\(k\)</span>-linear map, on the tensor product of the local spaces at <span class="math inline">\(z\)</span> on the left of <a href="#eq:family" data-reference-type="eqref" data-reference="eq:family">(9.2.1)</a>, that makes all the replacements <a href="#eq:local" data-reference-type="eqref" data-reference="eq:local">(9.5.1)</a> at <span class="math inline">\(z\)</span>, including those for repeated pairs, and leaves the other factors at <span class="math inline">\(z\)</span> unchanged.</p>
+</div>
+<div id="pr:degree" class="problem" data-tex-kind="problem" data-tex-number="9.5.2" data-progress-ids="[&quot;E3WU&quot;,&quot;20261220T090000--interpolation-with-carries__workbook.tex#pr:degree&quot;]"><a class="stable-tag" href="tag/E3WU.html" title="Stable tag: cite as Tag E3WU">Tag E3WU</a>
+<p><strong>Problem 9.5.2</strong>. Treat the <span class="math inline">\(ab\)</span> scalar coordinates of <span class="math inline">\(y\)</span> as indeterminates over <span class="math inline">\(k\)</span>. Show that there is an integer <span class="math inline">\(C\ge1\)</span>, depending only on <span class="math inline">\(q,b,a\)</span> and the two lists, such that for every <span class="math inline">\(N\ge1\)</span>, <span class="math inline">\(\xi\in\Gamma_N^a\)</span> and <span class="math inline">\(t\in k^{\times}\)</span>, each entry of the tensor product of the vectors <a href="#eq:local" data-reference-type="eqref" data-reference="eq:local">(9.5.1)</a> over both lists is a polynomial of degree at most <span class="math inline">\(C(q^N-1)\)</span> in each coordinate of <span class="math inline">\(y\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:substitute">Problem 9.5.3</a></div><!-- used-in:end -->
+</div>
+<div id="eg:degree" class="example" data-tex-kind="example" data-tex-number="9.5.1">
+<p><strong>Example 9.5.1</strong>. Take the forms of Example <a href="#eg:twice" data-reference-type="ref" data-reference="eg:twice">9.1.1</a>, with <span class="math inline">\(q=b=2\)</span> and <span class="math inline">\(a=1\)</span>. Then <span class="math inline">\(\xi\)</span> is a single Witt vector <span class="math inline">\((\xi_0,\xi_1)\)</span>, and similarly for <span class="math inline">\(y,u\)</span>. By Problem <a href="#pr:shift" data-reference-type="ref" data-reference="pr:shift">9.3.5</a> and Example <a href="#eg:carry" data-reference-type="ref" data-reference="eg:carry">9.3.2</a>, <span class="math inline">\(2y=(0,y_0^2)\)</span> and <span class="math inline">\(-(0,s)=(0,s)\)</span> for <span class="math inline">\(s\in k\)</span>. Thus the arguments of <span class="math inline">\(v_N\)</span> in <a href="#eq:local" data-reference-type="eqref" data-reference="eq:local">(9.5.1)</a> for the old pair and for the new pair are <span class="math inline">\((0,y_0^2+\gamma^2\xi_0^2)\)</span> and <span class="math inline">\((t y_0,t^2y_1)\)</span>. Each product entry has degrees at most <span class="math inline">\(3(2^N-1)\)</span> in <span class="math inline">\(y_0\)</span> and <span class="math inline">\(2^N-1\)</span> in <span class="math inline">\(y_1\)</span>, so <span class="math inline">\(C=3\)</span> suffices. With <span class="math inline">\(y=u+[\gamma]\xi\)</span>, the second coordinate of <span class="math inline">\([t]y\)</span> is <span class="math inline">\(t^2(u_1+\gamma u_0\xi_0+\gamma^2\xi_1)\)</span>, which equals <span class="math inline">\(\xi_1+t u_0\xi_0+t^2u_1\)</span>.</p>
+</div>
+<p>Take <span class="math inline">\(C\)</span> from Problem <a href="#pr:degree" data-reference-type="ref" data-reference="pr:degree">9.5.2</a> and choose one integer <span class="math inline">\(c\ge1\)</span> with <span class="math inline">\(q^c&gt;C\)</span>, for instance <span class="math inline">\(c=2\)</span> in Example <a href="#eg:degree" data-reference-type="ref" data-reference="eg:degree">9.5.1</a>. Then <span class="math inline">\(C(q^N-1)&lt;q^{N+c}\)</span> for every <span class="math inline">\(N\ge1\)</span>, so in each scalar coordinate the degree is less than the number of elements of <span class="math inline">\(k_{N+c}\)</span>.</p>
+<p>We use the one-variable interpolation formula of Problem <a href="20261220T030000--copying-a-common-label__workbook.html#pr:lagrange" data-reference-type="ref" data-reference="cl-pr:lagrange">3.4.1</a> with nodes <span class="math inline">\(k_{N+c}\)</span> in each of the <span class="math inline">\(ab\)</span> scalar coordinates, which we index by <span class="math inline">\(h\)</span>. For <span class="math inline">\(y\in\Gamma_{N+c}^a\)</span> and <span class="math inline">\(\zeta\in W_b(k)^a\)</span> write <span class="math display">\[\ell_y(\zeta):=\prod_h
+  \prod_{\substack{\alpha\in k_{N+c}\\\alpha\ne y_h}}
+  \frac{\zeta_h-\alpha}{y_h-\alpha}.\]</span> On the terms with given indices of <span class="math inline">\(U_0^{\otimes N}\)</span> at <span class="math inline">\(O\)</span>, which determine <span class="math inline">\(\xi\)</span>, we apply to the factor <span class="math inline">\(k^{\Gamma_{N+c}^a}\)</span> of <span class="math inline">\(F_1^{\otimes(N+c)}\)</span> the map <span class="math inline">\(k^{\Gamma_{N+c}^a}\to k^{\Gamma_N^a}\)</span> given by <span id="eq:center" class="math display">\[\begin{equation}
+\label{eq:center}\tag{9.5.2}
+  e_y\longmapsto
+  \sum_{u\in\Gamma_N^a}\ell_y(u+[\gamma]\xi)e_u.
+\end{equation}\]</span> This map and the replacements <a href="#eq:local" data-reference-type="eqref" data-reference="eq:local">(9.5.1)</a> at <span class="math inline">\(O\)</span> act on different factors, so together they define a local map at <span class="math inline">\(O\)</span>.</p>
+<div id="pr:substitute" class="problem" data-tex-kind="problem" data-tex-number="9.5.3" data-progress-ids="[&quot;E3WV&quot;,&quot;20261220T090000--interpolation-with-carries__workbook.tex#pr:substitute&quot;]"><a class="stable-tag" href="tag/E3WV.html" title="Stable tag: cite as Tag E3WV">Tag E3WV</a>
+<p><strong>Problem 9.5.3</strong>. Let <span class="math inline">\(\boldsymbol{\omega}\in E^N\)</span> and let <span class="math inline">\(f(y)\)</span> be an entry of the tensor product in Problem <a href="#pr:degree" data-reference-type="ref" data-reference="pr:degree">9.5.2</a>. Prove the interpolation identity for <span class="math inline">\(\zeta\in W_b(k)^a\)</span>, <span class="math display">\[\sum_{y\in\Gamma_{N+c}^a}\ell_y(\zeta)f(y)=f(\zeta).\]</span> Deduce that in the sum over <span class="math inline">\(y\)</span> for this <span class="math inline">\(\boldsymbol{\omega}\)</span>, the corresponding entry of the copy factors in the coefficient of <span class="math inline">\(e_u\)</span> at <span class="math inline">\(O\)</span>, for <span class="math inline">\(u\in\Gamma_N^a\)</span>, is <span class="math inline">\(f(u+[\gamma]\xi)\)</span>, even if <span class="math inline">\(k_N\not\subseteq k_{N+c}\)</span>.</p>
+</div>
+<div id="pr:cancel" class="problem" data-tex-kind="problem" data-tex-number="9.5.4" data-progress-ids="[&quot;E3WW&quot;,&quot;20261220T090000--interpolation-with-carries__workbook.tex#pr:cancel&quot;]"><a class="stable-tag" href="tag/E3WW.html" title="Stable tag: cite as Tag E3WW">Tag E3WW</a>
+<p><strong>Problem 9.5.4</strong>. Write <span class="math inline">\(A(t)\)</span> for the image of the left side of <a href="#eq:family" data-reference-type="eqref" data-reference="eq:family">(9.2.1)</a> over <span class="math inline">\(k\)</span> under <a href="#eq:local" data-reference-type="eqref" data-reference="eq:local">(9.5.1)</a> and <a href="#eq:center" data-reference-type="eqref" data-reference="eq:center">(9.5.2)</a>, for <span class="math inline">\(t\in k^{\times}\)</span>. Show that the entries of <span class="math inline">\(A(t)\)</span> are polynomials in <span class="math inline">\(t\)</span>, and that in the term of <span class="math inline">\(A(t)\)</span> for <span class="math inline">\(\boldsymbol{\omega}\in E^N\)</span> and <span class="math inline">\(u\in\Gamma_N^a\)</span> the factor for a pair <span class="math inline">\((L,z)\)</span> is <span class="math display">\[\begin{cases}
+      v_N(L(u))&amp;\text{for an old pair},\\
+      v_N\big(L(\xi)+[t]L(u)\big)&amp;\text{for a new pair}.
+    \end{cases}\]</span></p>
+</div>
+<p>By Problem <a href="#pr:inverse" data-reference-type="ref" data-reference="pr:inverse">9.4.3</a> there is a linear isomorphism <span class="math inline">\(B_N\colon k^{D_N}\to k^{\Gamma_N}\)</span> sending <span class="math inline">\(v_N(\zeta)\)</span> to <span class="math inline">\(e_{\zeta}\)</span> for <span class="math inline">\(\zeta\in\Gamma_N\)</span>.</p>
+<div id="pr:separate" class="problem" data-tex-kind="problem" data-tex-number="9.5.5" data-progress-ids="[&quot;E3WX&quot;,&quot;20261220T090000--interpolation-with-carries__workbook.tex#pr:separate&quot;]"><a class="stable-tag" href="tag/E3WX.html" title="Stable tag: cite as Tag E3WX">Tag E3WX</a>
+<p><strong>Problem 9.5.5</strong>. Show that after applying <span class="math inline">\(B_N\)</span> to each copy in <span class="math inline">\(A(t)\)</span> and setting <span class="math inline">\(t=0\)</span>, the old and new copies are <span class="math inline">\(e_{L(u)}\)</span> and <span class="math inline">\(e_{L(\xi)}\)</span>, respectively. Deduce that <span class="math inline">\(A(0)\)</span> is isomorphic to the base change of <span class="math inline">\(U_1^{\otimes N}\otimes F_0^{\otimes N}\)</span> to <span class="math inline">\(k\)</span>, and prove <a href="#eq:family" data-reference-type="eqref" data-reference="eq:family">(9.2.1)</a> by Lemma <a href="#lem:specialize" data-reference-type="ref" data-reference="lem:specialize">9.2.1</a>.</p>
+</div>
+<p>Problem <a href="#pr:separate" data-reference-type="ref" data-reference="pr:separate">9.5.5</a> proves <a href="#eq:family" data-reference-type="eqref" data-reference="eq:family">(9.2.1)</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, (6.3)]</span>. Problem <a href="#pr:reduce" data-reference-type="ref" data-reference="pr:reduce">9.2.1</a> now gives the following theorem <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 6.5]</span>.</p>
+<div id="thm:marginal" class="theorem" data-tex-kind="theorem" data-tex-number="9.5.1"><a class="stable-tag" href="tag/E3WY.html" title="Stable tag: cite as Tag E3WY">Tag E3WY</a>
+<p><strong>Theorem 9.5.1</strong> (Marginal bound). <em>Let <span class="math inline">\(q\)</span> be prime and <span class="math inline">\(b\ge1\)</span>. For all the data of Definition <a href="#def:copies" data-reference-type="ref" data-reference="def:copies">9.1.1</a> and every geometric tensor functional <span class="math inline">\(J\)</span> over <span class="math inline">\(\mathbb{F}_q\)</span>, <span class="math display">\[J(U_1)-J(U_0)\le J(F_1)-J(F_0).\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261220T010000--reduction-at-a-finite-place__workbook.html">Chapter TEN 1</a>; <a href="20261220T040000--changing-the-field__workbook.html">Chapter TEN 4</a>; <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html">Chapter TEN 8</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Marginal/WittPacking.lean#L128"><code>WittPacking.galois_pack</code></a> gives the additive encoding. <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Marginal/WittInterpolation.lean#L171"><code>WittPacking.interpolation</code></a> and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Marginal/Interpolation.lean#L70"><code>Marginal.kernels</code></a> interpolate products of polynomials that test equality of encoded labels on <span class="math inline">\(\Gamma_N\)</span> at specialization, dispensing with <span class="math inline">\(B_N\)</span>. <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Marginal/Bound.lean#L161"><code>Marginal.bound</code></a> gives the comparison over any field of characteristic <span class="math inline">\(q\)</span> in the form <span class="math inline">\(J(U_1)\le J(U_0)+(J(F_1)-J(F_0))\)</span>.</p>
+</div>
+<h1 id="sec:back">§9.6. Looking back <a class="stable-tag" href="tag/E3WZ.html" title="Stable tag: cite as Tag E3WZ">Tag E3WZ</a></h1>
+<p>Recall the marginal bound (Theorem <a href="#thm:marginal" data-reference-type="ref" data-reference="thm:marginal">9.5.1</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-copies" class="problem" data-tex-kind="problem" data-tex-number="9.6.1" data-progress-ids="[&quot;E3X2&quot;,&quot;20261220T090000--interpolation-with-carries__workbook.tex#pr:back-copies&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E3X2.html" title="Stable tag: cite as Tag E3X2">Tag E3X2</a>
+<p><strong>Problem 9.6.1</strong>. <em>Reconstruct.</em> Outline the proof of the marginal bound, assuming the common additive encoding by Witt vectors at each length (Problem <a href="#pr:encode" data-reference-type="ref" data-reference="pr:encode">9.4.2</a>) and polynomial specialization (Lemma <a href="#lem:specialize" data-reference-type="ref" data-reference="lem:specialize">9.2.1</a>). Explain why <span class="math inline">\(N+c\)</span> copies of <span class="math inline">\(F_1\)</span> suffice for <span class="math inline">\(N\)</span> copies of <span class="math inline">\(U_0\)</span> with <span class="math inline">\(c\)</span> independent of <span class="math inline">\(N\)</span>.</p>
+</div>
+<div id="pr:back-carry" class="problem" data-tex-kind="problem" data-tex-number="9.6.2" data-progress-ids="[&quot;E3X3&quot;,&quot;20261220T090000--interpolation-with-carries__workbook.tex#pr:back-carry&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E3X3.html" title="Stable tag: cite as Tag E3X3">Tag E3X3</a>
+<p><strong>Problem 9.6.2</strong>. <em>Extreme case.</em> When <span class="math inline">\(b=1\)</span>, how does the substitution in Section <a href="20261220T030000--copying-a-common-label__workbook.html#sec:grid" data-reference-type="ref" data-reference="cl-sec:grid">3.4</a> give the old and new arguments of <span class="math inline">\(v_N\)</span> for a form <span class="math inline">\(L\)</span>? For <span class="math inline">\(q=b=2\)</span>, which term in the addition law prevents the same argument from working separately on each digit?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secreduction">§<a href="#sec:reduction" data-reference-type="ref" data-reference="sec:reduction">9.2</a></h2>
+<dl>
+<dt><a href="#pr:reduce" data-reference-type="ref" data-reference="pr:reduce">9.2.1</a></dt>
+<dd>
+<p>Compare the two products by specialization, then use (G3).</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secghost">§<a href="#sec:ghost" data-reference-type="ref" data-reference="sec:ghost">9.3</a></h2>
+<dl>
+<dt><a href="#pr:lift" data-reference-type="ref" data-reference="pr:lift">9.3.1</a></dt>
+<dd>
+<p>Induct on <span class="math inline">\(h\)</span>, using the binomial theorem.</p>
+</dd>
+<dt><a href="#pr:criterion" data-reference-type="ref" data-reference="pr:criterion">9.3.2</a></dt>
+<dd>
+<p>For <span class="math inline">\(1\le j&lt;b\)</span>, check that <span class="math inline">\(w_j(Z)-q^jZ_j\)</span> and <span class="math inline">\(\sigma(w_{j-1}(Z))\)</span> are congruent modulo <span class="math inline">\(q^j\)</span>. Start with <span class="math inline">\(A^q\equiv\sigma(A)\pmod{q}\)</span> for <span class="math inline">\(A\in R\)</span> and lift the congruence through successive <span class="math inline">\(q\)</span>th powers.</p>
+</dd>
+<dt><a href="#pr:add" data-reference-type="ref" data-reference="pr:add">9.3.3</a></dt>
+<dd>
+<p>Use the uniqueness in Problem <a href="#pr:criterion" data-reference-type="ref" data-reference="pr:criterion">9.3.2</a> over polynomial rings over <span class="math inline">\(\mathbb{Z}\)</span>, before passing to <span class="math inline">\(K\)</span>.</p>
+</dd>
+<dt><a href="#pr:scale" data-reference-type="ref" data-reference="pr:scale">9.3.4</a></dt>
+<dd>
+<p>Compare the ghost components of <span class="math inline">\([\gamma]P(X,Y)\)</span> and <span class="math inline">\(P([\gamma]X,[\gamma]Y)\)</span> over <span class="math inline">\(\mathbb{Z}[\gamma,X,Y]\)</span> before specializing to <span class="math inline">\(k&#39;\)</span>.</p>
+</dd>
+<dt><a href="#pr:shift" data-reference-type="ref" data-reference="pr:shift">9.3.5</a></dt>
+<dd>
+<p>Over <span class="math inline">\(\mathbb{Z}[Z]\)</span> check that the difference <span class="math inline">\(w_j(qZ)-w_j(Z&#39;)\)</span> is <span class="math inline">\(q^{j+1}Z_j\)</span>. Lift the congruences for the earlier coordinates through successive <span class="math inline">\(q\)</span>th powers.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secencoding">§<a href="#sec:encoding" data-reference-type="ref" data-reference="sec:encoding">9.4</a></h2>
+<dl>
+<dt><a href="#pr:field" data-reference-type="ref" data-reference="pr:field">9.4.1</a></dt>
+<dd>
+<p>Compare the kernel with the image of the shift, using surjectivity of Frobenius on <span class="math inline">\(k_N\)</span>.</p>
+</dd>
+<dt><a href="#pr:encode" data-reference-type="ref" data-reference="pr:encode">9.4.2</a></dt>
+<dd>
+<p>Prove surjectivity by successive reduction modulo <span class="math inline">\(q\)</span>, then compare cardinalities.</p>
+</dd>
+<dt><a href="#pr:inverse" data-reference-type="ref" data-reference="pr:inverse">9.4.3</a></dt>
+<dd>
+<p>Order rows and columns lexicographically to get the tensor product of <span class="math inline">\(b\)</span> Vandermonde matrices <span class="math inline">\((s^d)_{0\le d&lt;q^N,\,s\in k_N}\)</span>. Apply the one-variable root bound to each factor.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secinterpolate">§<a href="#sec:interpolate" data-reference-type="ref" data-reference="sec:interpolate">9.5</a></h2>
+<dl>
+<dt><a href="#pr:local" data-reference-type="ref" data-reference="pr:local">9.5.1</a></dt>
+<dd>
+<p>Define the map on basis vectors. The indices at <span class="math inline">\(z\)</span> determine <span class="math inline">\(L(\xi)\)</span> for each old pair.</p>
+</dd>
+<dt><a href="#pr:degree" data-reference-type="ref" data-reference="pr:degree">9.5.2</a></dt>
+<dd>
+<p>Work over <span class="math inline">\(k[\xi,\gamma,\gamma^{-1}]\)</span> before specialization. Sum the degree bounds in each variable over all coordinates of the arguments of <span class="math inline">\(v_N\)</span> and all pairs. Use zero as a bound for a zero polynomial.</p>
+</dd>
+<dt><a href="#pr:substitute" data-reference-type="ref" data-reference="pr:substitute">9.5.3</a></dt>
+<dd>
+<p>Interpolate in one scalar coordinate at a time.</p>
+</dd>
+<dt><a href="#pr:cancel" data-reference-type="ref" data-reference="pr:cancel">9.5.4</a></dt>
+<dd>
+<p>Use the additivity of <span class="math inline">\([t]\)</span> and <span class="math inline">\([t][\gamma]=\mathrm{id}\)</span>.</p>
+</dd>
+<dt><a href="#pr:separate" data-reference-type="ref" data-reference="pr:separate">9.5.5</a></dt>
+<dd>
+<p>Apply <span class="math inline">\(B_N\)</span> and invert the basis maps at length <span class="math inline">\(N\)</span> on <span class="math inline">\(u\)</span> and the copies for all <span class="math inline">\(t\)</span>, keeping the context indices. Regroup by point and separate the sums over <span class="math inline">\(E^N\)</span> and <span class="math inline">\((M^a)^N\)</span> at zero.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">9.6</a></h2>
+<dl>
+<dt><a href="#pr:back-copies" data-reference-type="ref" data-reference="pr:back-copies">9.6.1</a></dt>
+<dd>
+<p>Retain the old copies for a free tuple, compare degrees with the number of nodes per coordinate, then specialize and divide by the tensor exponent.</p>
+</dd>
+<dt><a href="#pr:back-carry" data-reference-type="ref" data-reference="pr:back-carry">9.6.2</a></dt>
+<dd>
+<p>Expand the linear form on <span class="math inline">\(x+tu\)</span>; for an old copy subtract <span class="math inline">\(L(x)\)</span> and divide by <span class="math inline">\(t\)</span>, for a new copy set <span class="math inline">\(t=0\)</span>; then add <span class="math inline">\((1,0)\)</span> to itself in length two.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-Euclidean">
+<p><span class="bib-label">[Euclidean]</span> OpenAI, <em>Euclidean geometry in the asymptotic spectrum of tensors</em>, preprint, 24 November 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+<div class="bib-entry" id="ref-SeL">
+<p><span class="bib-label">[SeL]</span> J.-P. Serre, <em>Local Fields</em>, Grad. Texts in Math. 67, Springer, 1979.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

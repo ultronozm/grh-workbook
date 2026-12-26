@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kI59+HcIwZGwHRiwgfO4O5wb6rtqRGaZWmqxASOucuA=' 'sha256-qQD4FcFNwu6aBRFA2yK+ljazh7khcGH8YJEd0ICcV7c='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>ART 17. Moving digits along an orbit</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/lsernau/abc-lean/blob/6b1a33c/src/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/lsernau/abc-lean/blob/6b1a33c/src/#1}{#2}",2],"Q":"\\mathbb{Q}","R":"\\mathbb{R}","Z":"\\mathbb{Z}","p":"\\mathfrak{p}","cK":"\\mathcal{K}","one":"\\mathbf{1}","Info":"\\mathcal{I}","St":"\\mathrm{St}","pol":"\\operatorname{pol}","Xf":"X^{0}_{\\mathrm{f}}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20270105T150000--moving-digits-along-an-orbit__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="ART 17">
+<meta name="tex-site:chapter" content="ART 17">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20270105T150000--moving-digits-along-an-orbit__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-24 04:38:54
+      <a href="20270105T150000--moving-digits-along-an-orbit__workbook.tex" class="my-link">tex</a>
+      <a href="20270105T150000--moving-digits-along-an-orbit__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20270105T150000--moving-digits-along-an-orbit__workbook.tex" class="my-link">history</a>
+
+      <a href="artin.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">ART 17. Moving digits along an orbit <a class="stable-tag" href="tag/E928.html" title="Stable tag: cite as Tag E928">Tag E928</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:theorem" id="toc-sec:theorem">§17.1. Polygons and the theorem</a></li>
+<li><a href="#sec:same" id="toc-sec:same">§17.2. Points with the same local pairings</a></li>
+<li><a href="#sec:unseen" id="toc-sec:unseen">§17.3. What one period hides</a></li>
+<li><a href="#sec:periodic" id="toc-sec:periodic">§17.4. Periodicity</a></li>
+<li><a href="#sec:moving" id="toc-sec:moving">§17.5. Moving digits</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§17.6. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secback" id="toc-secback">§17.6</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<p>Chapter <a href="20270105T133000--the-term-of-one-prime-and-the-polygon-of-an-orbit__workbook.html#chap" data-reference-type="ref" data-reference="cv8-chap">ART 14</a> bounds the term of one prime <span class="math inline">\(p\)</span> in the prime side by local pairings at a prime <span class="math inline">\(\mathfrak{p}\)</span> over <span class="math inline">\(p\)</span>. For this it moves a polygon of digit weights from one period to a higher one along the Frobenius orbits, and needs that no local pairing of a centered point that depends only on a random variable with the digit point of the polygon decreases (Theorem <a href="20270105T133000--the-term-of-one-prime-and-the-polygon-of-an-orbit__workbook.html#thm:moving" data-reference-type="ref" data-reference="cv8-thm:moving">14.3.1</a>). This chapter proves that theorem. Inner products do change under such a move. For a random integer <span class="math inline">\(V\)</span> uniform modulo <span class="math inline">\(p^2\)</span>, the digit points that give the digit <span class="math inline">\(0\)</span> weight one over <span class="math inline">\((1,p]\)</span> and over <span class="math inline">\((p,p^2]\)</span> are orthogonal, while their local pairing is <span class="math inline">\(\log p\)</span> (Problem <a href="#pr:two-periods" data-reference-type="ref" data-reference="pr:two-periods">17.5.2</a>). The proof has three steps. First, let <span class="math inline">\(W\)</span> be uniform modulo <span class="math inline">\(p^n\)</span> given a random variable <span class="math inline">\(Z\)</span>. Adding the digit point at <span class="math inline">\(W\)</span> of a family on one period to a point that depends only on <span class="math inline">\(Z\)</span> changes none of its local pairings with such points (Proposition <a href="#prop:unseen" data-reference-type="ref" data-reference="prop:unseen">17.3.1</a>). Second, for weights at most <span class="math inline">\((n-j)\mu\)</span> on the digit <span class="math inline">\(j\)</span> over one period, the local pairings of <span class="math inline">\(\zeta_a(V)\)</span> depend only on <span class="math inline">\(V\bmod p^n\)</span> (Theorem <a href="#thm:periodic" data-reference-type="ref" data-reference="thm:periodic">17.4.1</a>); the proof uses a law of the cone, the shear (<a href="#dfr:K20" data-reference-type="ref" data-reference="dfr:K20">K20</a>). Third, the digits are moved one slope at a time (Proposition <a href="#prop:same" data-reference-type="ref" data-reference="prop:same">17.5.1</a>). Theorem <a href="#thm:periodic" data-reference-type="ref" data-reference="thm:periodic">17.4.1</a> also gives lower bounds for local pairings with a multiple of the information point of <span class="math inline">\(V\bmod p^n\)</span> (Propositions <a href="#prop:info" data-reference-type="ref" data-reference="prop:info">17.4.2</a> and <a href="#prop:lebesgue" data-reference-type="ref" data-reference="prop:lebesgue">17.4.3</a>); Chapter <a href="20270105T130000--the-index-inequality__workbook.html#chap" data-reference-type="ref" data-reference="cv7-chap">ART 13</a> uses the second at the cut-off prime of the index inequality, and Chapter <a href="20270105T153000--the-main-term-and-its-refund-at-an-auxiliary-prime__workbook.html#chap" data-reference-type="ref" data-reference="cv12-chap">ART 18</a> the first at an auxiliary prime.</p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>From Chapter <a href="20270105T103000--a-cone-of-flags-with-real-jumps__workbook.html#chap" data-reference-type="ref" data-reference="cv2-chap">ART 8</a>: CAT(0) cones (Definition <a href="20270105T103000--a-cone-of-flags-with-real-jumps__workbook.html#def:cone" data-reference-type="ref" data-reference="cv2-def:cone">8.1.1</a>) and Problems <a href="20270105T103000--a-cone-of-flags-with-real-jumps__workbook.html#pr:norm-sum" data-reference-type="ref" data-reference="cv2-pr:norm-sum">8.1.1</a>, <a href="20270105T103000--a-cone-of-flags-with-real-jumps__workbook.html#pr:cs" data-reference-type="ref" data-reference="cv2-pr:cs">8.1.2</a>, <a href="20270105T103000--a-cone-of-flags-with-real-jumps__workbook.html#pr:equal" data-reference-type="ref" data-reference="cv2-pr:equal">8.1.3</a> and <a href="20270105T103000--a-cone-of-flags-with-real-jumps__workbook.html#pr:rules" data-reference-type="ref" data-reference="cv2-pr:rules">8.1.5</a>; the sample space and independence (Definition <a href="20270105T103000--a-cone-of-flags-with-real-jumps__workbook.html#def:sample" data-reference-type="ref" data-reference="cv2-def:sample">8.3.1</a>); filtration cones (Definition <a href="20270105T103000--a-cone-of-flags-with-real-jumps__workbook.html#def:filtration-cone" data-reference-type="ref" data-reference="cv2-def:filtration-cone">8.4.1</a>) with the laws (<a href="20270105T103000--a-cone-of-flags-with-real-jumps__workbook.html#dfr:K3" data-reference-type="ref" data-reference="cv2-dfr:K3">K3</a>) and (<a href="20270105T103000--a-cone-of-flags-with-real-jumps__workbook.html#dfr:K5p" data-reference-type="ref" data-reference="cv2-dfr:K5p">K5′</a>), and Theorem <a href="20270105T103000--a-cone-of-flags-with-real-jumps__workbook.html#thm:exists" data-reference-type="ref" data-reference="cv2-thm:exists">8.4.1</a>. From Chapter <a href="20270105T110000--digits-of-a-random-integer__workbook.html#chap" data-reference-type="ref" data-reference="cv3-chap">ART 9</a>: profiles, their inner product, mass and Lebesgue weight <span class="math inline">\(\ell\)</span> (Definition <a href="20270105T110000--digits-of-a-random-integer__workbook.html#def:profile" data-reference-type="ref" data-reference="cv3-def:profile">9.1.1</a>), slabs (Section <a href="20270105T110000--digits-of-a-random-integer__workbook.html#sec:profiles" data-reference-type="ref" data-reference="cv3-sec:profiles">9.1</a>), sums of periods and “lies under” (Definition <a href="20270105T110000--digits-of-a-random-integer__workbook.html#def:period-sum" data-reference-type="ref" data-reference="cv3-def:period-sum">9.1.2</a>), interlaced profiles (Section <a href="20270105T110000--digits-of-a-random-integer__workbook.html#sec:profiles" data-reference-type="ref" data-reference="cv3-sec:profiles">9.1</a>), splitting families (Definition <a href="20270105T110000--digits-of-a-random-integer__workbook.html#def:sheets" data-reference-type="ref" data-reference="cv3-def:sheets">9.2.1</a>), uniformity modulo <span class="math inline">\(m\)</span> given a random variable (Section <a href="20270105T110000--digits-of-a-random-integer__workbook.html#sec:sheets" data-reference-type="ref" data-reference="cv3-sec:sheets">9.2</a>), the laws (<a href="20270105T110000--digits-of-a-random-integer__workbook.html#dfr:K13" data-reference-type="ref" data-reference="cv3-dfr:K13">K13</a>)–(<a href="20270105T110000--digits-of-a-random-integer__workbook.html#dfr:K17" data-reference-type="ref" data-reference="cv3-dfr:K17">K17</a>), full norm (Definition <a href="20270105T110000--digits-of-a-random-integer__workbook.html#def:full" data-reference-type="ref" data-reference="cv3-def:full">9.3.1</a>) and Problem <a href="20270105T110000--digits-of-a-random-integer__workbook.html#pr:info" data-reference-type="ref" data-reference="cv3-pr:info">9.3.1</a>. From Chapter <a href="20270105T120000--local-gains__workbook.html#chap" data-reference-type="ref" data-reference="cv5-chap">ART 11</a>: the laws (<a href="20270105T120000--local-gains__workbook.html#dfr:K10" data-reference-type="ref" data-reference="cv5-dfr:K10">K10</a>) and (<a href="20270105T120000--local-gains__workbook.html#dfr:K11" data-reference-type="ref" data-reference="cv5-dfr:K11">K11</a>), preserved pairs (Definition <a href="20270105T120000--local-gains__workbook.html#def:preserved" data-reference-type="ref" data-reference="cv5-def:preserved">11.1.1</a>) and Problems <a href="20270105T120000--local-gains__workbook.html#pr:diagonal" data-reference-type="ref" data-reference="cv5-pr:diagonal">11.1.2</a> and <a href="20270105T120000--local-gains__workbook.html#pr:increment" data-reference-type="ref" data-reference="cv5-pr:increment">11.1.3</a>. From Chapter <a href="20270105T133000--the-term-of-one-prime-and-the-polygon-of-an-orbit__workbook.html#chap" data-reference-type="ref" data-reference="cv8-chap">ART 14</a>: Frobenius orbits (Definition <a href="20270105T133000--the-term-of-one-prime-and-the-polygon-of-an-orbit__workbook.html#def:orbit" data-reference-type="ref" data-reference="cv8-def:orbit">14.2.1</a>), Frobenius permutations (Definition <a href="20270105T133000--the-term-of-one-prime-and-the-polygon-of-an-orbit__workbook.html#def:frobenius-perm" data-reference-type="ref" data-reference="cv8-def:frobenius-perm">14.1.2</a>), polygons (Definition <a href="20270105T133000--the-term-of-one-prime-and-the-polygon-of-an-orbit__workbook.html#def:polygon" data-reference-type="ref" data-reference="cv8-def:polygon">14.2.2</a>) and Theorem <a href="20270105T133000--the-term-of-one-prime-and-the-polygon-of-an-orbit__workbook.html#thm:moving" data-reference-type="ref" data-reference="cv8-thm:moving">14.3.1</a>. From Chapter <a href="20270105T140000--profiles-that-add-like-vectors__workbook.html#chap" data-reference-type="ref" data-reference="cv9-chap">ART 15</a>: functions superadditive on preserved pairs (Definition <a href="20270105T140000--profiles-that-add-like-vectors__workbook.html#def:local-pairing" data-reference-type="ref" data-reference="cv9-def:local-pairing">15.2.1</a>), Problems <a href="20270105T140000--profiles-that-add-like-vectors__workbook.html#pr:two-digits" data-reference-type="ref" data-reference="cv9-pr:two-digits">15.1.1</a> and <a href="20270105T140000--profiles-that-add-like-vectors__workbook.html#pr:red-pairing" data-reference-type="ref" data-reference="cv9-pr:red-pairing">15.2.1</a>, central families (Definition <a href="20270105T140000--profiles-that-add-like-vectors__workbook.html#def:central" data-reference-type="ref" data-reference="cv9-def:central">15.3.1</a>), Proposition <a href="20270105T140000--profiles-that-add-like-vectors__workbook.html#prop:assoc" data-reference-type="ref" data-reference="cv9-prop:assoc">15.3.2</a>, Theorem <a href="20270105T140000--profiles-that-add-like-vectors__workbook.html#thm:central" data-reference-type="ref" data-reference="cv9-thm:central">15.3.3</a> and multipliers (Definition <a href="20270105T140000--profiles-that-add-like-vectors__workbook.html#def:weight" data-reference-type="ref" data-reference="cv9-def:weight">15.4.1</a>). From Chapter <a href="20270105T143000--the-swap-how-frobenius-enters__workbook.html#chap" data-reference-type="ref" data-reference="cv10-chap">ART 16</a>: stacks (Definition <a href="20270105T143000--the-swap-how-frobenius-enters__workbook.html#def:stack2" data-reference-type="ref" data-reference="cv10-def:stack2">16.1.1</a>), the extension along the orbits (Definition <a href="20270105T143000--the-swap-how-frobenius-enters__workbook.html#def:carried" data-reference-type="ref" data-reference="cv10-def:carried">16.1.2</a>) and Theorem <a href="20270105T143000--the-swap-how-frobenius-enters__workbook.html#thm:orbits" data-reference-type="ref" data-reference="cv10-thm:orbits">16.1.1</a>.</p>
+<p>Throughout, <span class="math inline">\(L\)</span> is a number field, Galois over <span class="math inline">\(\mathbb{Q}\)</span>, and <span class="math inline">\(X\)</span> is a filtration cone for <span class="math inline">\(L\)</span> as in Theorem <a href="20270105T103000--a-cone-of-flags-with-real-jumps__workbook.html#thm:exists" data-reference-type="ref" data-reference="cv2-thm:exists">8.4.1</a>. We fix a prime number <span class="math inline">\(p\)</span>, a prime <span class="math inline">\(\mathfrak{p}\)</span> of <span class="math inline">\(L\)</span> over <span class="math inline">\(p\)</span>, a ring <span class="math inline">\(R\)</span> whose additive group is free of finite rank, with a <span class="math inline">\(\mathbb{Z}\)</span>-basis, a splitting family <span class="math inline">\(\Phi\)</span> for <span class="math inline">\(R\)</span> indexed by a finite set <span class="math inline">\(\mathcal{K}\)</span>, and a Frobenius permutation <span class="math inline">\(\phi\)</span> of <span class="math inline">\(\Phi\)</span> at <span class="math inline">\(\mathfrak{p}\)</span> (Definition <a href="20270105T133000--the-term-of-one-prime-and-the-polygon-of-an-orbit__workbook.html#def:frobenius-perm" data-reference-type="ref" data-reference="cv8-def:frobenius-perm">14.1.2</a>). The law (<a href="#dfr:K20" data-reference-type="ref" data-reference="dfr:K20">K20</a>) below does not involve <span class="math inline">\(\phi\)</span>. For <span class="math inline">\(R=\mathbb{Z}\)</span>, with its one sheet, the identity is a Frobenius permutation at every prime (Example <a href="20270105T133000--the-term-of-one-prime-and-the-polygon-of-an-orbit__workbook.html#eg:frobenius" data-reference-type="ref" data-reference="cv8-eg:frobenius">14.1.1</a> (i)). A random element of <span class="math inline">\(R\)</span> is a random variable on finitely many sites (Definition <a href="20270105T103000--a-cone-of-flags-with-real-jumps__workbook.html#def:sample" data-reference-type="ref" data-reference="cv2-def:sample">8.3.1</a>) with values in <span class="math inline">\(R\)</span>. For such <span class="math inline">\(V\)</span> write <span class="math inline">\(V\bmod p^n\)</span> for its class in <span class="math inline">\(R/p^nR\)</span>. For a family <span class="math inline">\(a\)</span> of profiles on <span class="math inline">\(\mathcal{K}\)</span> of compact support we write <span class="math inline">\(\zeta_a(V):=\zeta_a(\Phi V)\)</span> as in Chapter <a href="20270105T140000--profiles-that-add-like-vectors__workbook.html#chap" data-reference-type="ref" data-reference="cv9-chap">ART 15</a> (Definition <a href="20270105T110000--digits-of-a-random-integer__workbook.html#def:sheets" data-reference-type="ref" data-reference="cv3-def:sheets">9.2.1</a> and (<a href="20270105T110000--digits-of-a-random-integer__workbook.html#dfr:K13" data-reference-type="ref" data-reference="cv3-dfr:K13">K13</a>)). We write <span class="math inline">\(\beta\)</span> for the local pairing <span class="math inline">\(\beta_{\mathfrak{p}}\)</span>, <span class="math inline">\(\bar{x}\)</span> for the reduction of <span class="math inline">\(x\in X\)</span> at <span class="math inline">\(\mathfrak{p}\)</span> (<a href="20270105T120000--local-gains__workbook.html#dfr:K10" data-reference-type="ref" data-reference="cv5-dfr:K10">K10</a>), and <span class="math inline">\(X^{0}_{\mathrm{f}}\)</span> for the set of centered points of <span class="math inline">\(X\)</span> that depend only on some random variable. As in Section <a href="20270105T143000--the-swap-how-frobenius-enters__workbook.html#sec:statement" data-reference-type="ref" data-reference="cv10-sec:statement">16.1</a>, for a profile <span class="math inline">\(\theta\)</span> we write <span class="math inline">\(\theta^{\mathcal{K}}\)</span> for the family <span class="math inline">\((\theta)_{k\in\mathcal{K}}\)</span>. Multipliers <span class="math inline">\(g\)</span> on <span class="math inline">\(\mathcal{K}\)</span> and the families <span class="math inline">\(g\theta\)</span> are those of Definition <a href="20270105T140000--profiles-that-add-like-vectors__workbook.html#def:weight" data-reference-type="ref" data-reference="cv9-def:weight">15.4.1</a>: <span class="math inline">\((g\theta)_{k,j}(\mu)=g_k(\mu)\theta_j(\mu)\)</span>; we also write <span class="math inline">\(g(k,\mu)\)</span> for <span class="math inline">\(g_k(\mu)\)</span>.</p>
+<h1 id="sec:theorem">§17.1. Polygons and the theorem <a class="stable-tag" href="tag/E929.html" title="Stable tag: cite as Tag E929">Tag E929</a></h1>
+<p>Which families does Chapter <a href="20270105T133000--the-term-of-one-prime-and-the-polygon-of-an-orbit__workbook.html#chap" data-reference-type="ref" data-reference="cv8-chap">ART 14</a> move, and along what? This section recalls Theorem <a href="20270105T133000--the-term-of-one-prime-and-the-polygon-of-an-orbit__workbook.html#thm:moving" data-reference-type="ref" data-reference="cv8-thm:moving">14.3.1</a>, which this chapter proves. The polygons <span class="math inline">\(\operatorname{pol}_{m;(\eta,\eta&#39;]}(\rho)\)</span> with the slopes <span class="math inline">\(\rho\)</span> are those of Definition <a href="20270105T133000--the-term-of-one-prime-and-the-polygon-of-an-orbit__workbook.html#def:polygon" data-reference-type="ref" data-reference="cv8-def:polygon">14.2.2</a>; thus <span class="math inline">\(\operatorname{pol}_{m;(\eta,\eta&#39;]}(\rho)=\sum_{l&lt;m}\rho_l\mathbf{1}_{l+1;(\eta,\eta&#39;]}\)</span>.</p>
+<div id="def:stairs" class="definition" data-tex-kind="definition" data-tex-number="17.1.1"><a class="stable-tag" href="tag/E92A.html" title="Stable tag: cite as Tag E92A">Tag E92A</a>
+<p><strong>Definition 17.1.1</strong>. For <span class="math inline">\(m\ge0\)</span> and <span class="math inline">\(\eta&gt;0\)</span>, the <em>stairs</em> <span class="math inline">\(\mathrm{St}_{m,\eta}\)</span> is the polygon on <span class="math inline">\(m\)</span> digits over <span class="math inline">\((\eta,p\eta]\)</span> whose slopes all equal the multiplier <span class="math inline">\(\mu\mapsto\min(\mu,p\eta)\)</span>: the digit <span class="math inline">\(j&lt;m\)</span> has the weight <span class="math inline">\((m-j)\mu\)</span> at <span class="math inline">\(\mu\in(\eta,p\eta]\)</span>, and all other weights vanish.</p>
+</div>
+<p>If <span class="math inline">\(\rho_l(k,\mu)\le\mu\)</span> for all <span class="math inline">\(l\)</span>, <span class="math inline">\(k\)</span> and <span class="math inline">\(\mu\in(\eta,p\eta]\)</span>, then <span class="math inline">\(\operatorname{pol}_{m;(\eta,p\eta]}(\rho)\le\mathrm{St}_{m,\eta}\)</span>, since <span class="math inline">\(\sum_{j\le l&lt;m}\rho_l(k,\mu)\le(m-j)\mu\)</span> there for <span class="math inline">\(0\le j&lt;m\)</span>.</p>
+<p>For <span class="math inline">\(t&gt;0\)</span> and a multiplier <span class="math inline">\(g\)</span>, <span class="math inline">\(\widehat{g}\)</span> denotes the extension of <span class="math inline">\(g\)</span> along the orbits of <span class="math inline">\(T(k,\mu)=(\phi(k),\mu/p)\)</span> from <span class="math inline">\((t,pt]\)</span> (Definition <a href="20270105T143000--the-swap-how-frobenius-enters__workbook.html#def:carried" data-reference-type="ref" data-reference="cv10-def:carried">16.1.2</a>); it is additive and takes each constant multiplier to itself. If <span class="math inline">\(g_k(\mu)\le\mu\)</span> for all <span class="math inline">\(k\)</span> and <span class="math inline">\(\mu&gt;t\)</span>, then <span class="math inline">\(\widehat{g}_k(\mu)\le\mu\)</span> for all <span class="math inline">\(k\)</span> and <span class="math inline">\(\mu&gt;t\)</span>, since <span class="math inline">\(g_{\phi(k)}(\mu/p)\le\mu/p\)</span> for <span class="math inline">\(\mu&gt;pt\)</span>. For slopes <span class="math inline">\(\rho\)</span> we write <span class="math inline">\(\widehat{\rho}:=(\widehat{\rho}_0,\dots,\widehat{\rho}_{m-1})\)</span>.</p>
+<p>Problems <a href="#pr:constant-move" data-reference-type="ref" data-reference="pr:constant-move">17.5.1</a>–<a href="#pr:moving" data-reference-type="ref" data-reference="pr:moving">17.5.6</a> prove the following theorem. Its second hypothesis says that the slopes do not decrease up the orbits: <span class="math inline">\(\rho_l(T(k,\mu))\le\rho_l(k,\mu)\)</span>.</p>
+<div class="recalledtheorem">
+<p><strong>Theorem 1</strong> (Mov, moving a polygon up its orbits, recalled from Theorem <a href="20270105T133000--the-term-of-one-prime-and-the-polygon-of-an-orbit__workbook.html#thm:moving" data-reference-type="ref" data-reference="cv8-thm:moving">14.3.1</a>). <em>Let <span class="math inline">\(m\ge0\)</span>, and let <span class="math inline">\(\rho_0,\dots,\rho_{m-1}\)</span> be slopes with <span class="math display">\[\rho_l(k,\mu)\le\mu
+    \qquad\text{and}\qquad
+    \rho_l(\phi(k),\mu/p)\le\rho_l(k,\mu)\]</span> for all <span class="math inline">\(l\)</span>, <span class="math inline">\(k\)</span> and <span class="math inline">\(\mu&gt;0\)</span>. Let <span class="math inline">\(V\)</span> be a random element of <span class="math inline">\(R\)</span> that is uniform modulo <span class="math inline">\(p^{2m}\)</span>, and let <span class="math inline">\(0&lt;\eta\le\eta&#39;\)</span>. Then <span class="math display">\[\beta\bigl(y,\zeta_{\operatorname{pol}_{m;(\eta,p\eta]}(\rho)}(V)\bigr)\le
+    \beta\bigl(y,\zeta_{\operatorname{pol}_{m;(\eta&#39;,p\eta&#39;]}(\rho)}(V)\bigr)\]</span> for every <span class="math inline">\(y\in X^{0}_{\mathrm{f}}\)</span>.</em></p>
+</div>
+<h1 id="sec:same">§17.2. Points with the same local pairings <a class="stable-tag" href="tag/E92B.html" title="Stable tag: cite as Tag E92B">Tag E92B</a></h1>
+<p>The proof compares points through their local pairings with all points of <span class="math inline">\(X\)</span>. When do two points have the same local pairings, and when does adding a point to both preserve this relation?</p>
+<div id="def:same" class="definition" data-tex-kind="definition" data-tex-number="17.2.1"><a class="stable-tag" href="tag/E92C.html" title="Stable tag: cite as Tag E92C">Tag E92C</a>
+<p><strong>Definition 17.2.1</strong>. Points <span class="math inline">\(x,x&#39;\in X\)</span> have the <em>same local pairings</em>, written <span class="math inline">\(x\sim x&#39;\)</span>, if <span class="math inline">\(\beta(y,x)=\beta(y,x&#39;)\)</span> for every <span class="math inline">\(y\in X\)</span>.</p>
+</div>
+<p>This is an equivalence relation. By (K10)(e), <span class="math inline">\(x\sim x&#39;\)</span> if <span class="math inline">\(\lVert x\rVert^2+\lVert x&#39;\rVert^2\le2\beta(x,x&#39;)\)</span>.</p>
+<div id="pr:test" class="problem" data-tex-kind="problem" data-tex-number="17.2.1" data-progress-ids="[&quot;E92D&quot;,&quot;20270105T150000--moving-digits-along-an-orbit__workbook.tex#pr:test&quot;]"><a class="stable-tag" href="tag/E92D.html" title="Stable tag: cite as Tag E92D">Tag E92D</a>
+<p><strong>Problem 17.2.1</strong>. Let <span class="math inline">\(x,x&#39;\in X\)</span> with <span class="math inline">\(\lVert x\rVert^2\le\beta(x,x&#39;)\)</span> and <span class="math inline">\(\lVert x&#39;\rVert^2\le\beta(x&#39;,x)\)</span>. Show that <span class="math inline">\(x\sim x&#39;\)</span>.</p>
+</div>
+<p>By (<a href="20270105T120000--local-gains__workbook.html#dfr:K11" data-reference-type="ref" data-reference="cv5-dfr:K11">K11</a>)(a), if <span class="math inline">\(\beta(z,x)\le\langle z,x\rangle\)</span>, then <span class="math inline">\(\beta(y,x)+\langle y,z\rangle\le\beta(y,x\dotplus z)\)</span> for every <span class="math inline">\(y\in X\)</span>. The hypothesis holds for a preserved pair <span class="math inline">\((x,z)\)</span> by (<a href="20270105T120000--local-gains__workbook.html#dfr:K10" data-reference-type="ref" data-reference="cv5-dfr:K10">K10</a>)(a).</p>
+<div id="pr:add-exact" class="problem" data-tex-kind="problem" data-tex-number="17.2.2" data-progress-ids="[&quot;E92E&quot;,&quot;20270105T150000--moving-digits-along-an-orbit__workbook.tex#pr:add-exact&quot;]"><a class="stable-tag" href="tag/E92E.html" title="Stable tag: cite as Tag E92E">Tag E92E</a>
+<p><strong>Problem 17.2.2</strong>. Let <span class="math inline">\(x\sim x&#39;\)</span>, and let <span class="math inline">\(z\in X\)</span> with <span class="math inline">\(\beta(z,x)\le\langle z,x\rangle\)</span> and <span class="math inline">\(\beta(z,x&#39;)\le\langle z,x&#39;\rangle\)</span>. Show that <span class="math inline">\(x\dotplus z\sim x&#39;\dotplus z\)</span>.</p>
+</div>
+<h1 id="sec:unseen">§17.3. What one period hides <a class="stable-tag" href="tag/E92F.html" title="Stable tag: cite as Tag E92F">Tag E92F</a></h1>
+<p>Chapter <a href="20270105T140000--profiles-that-add-like-vectors__workbook.html#chap" data-reference-type="ref" data-reference="cv9-chap">ART 15</a> adds the digit points of central families to the second argument of <span class="math inline">\(\beta\)</span> like vectors. Let <span class="math inline">\(x\)</span> be a centered point depending only on a random variable <span class="math inline">\(Z\)</span>, and let <span class="math inline">\(W\)</span> be uniform modulo <span class="math inline">\(p^n\)</span> given <span class="math inline">\(Z\)</span>. Which pairings <span class="math inline">\(\beta(y,x)\)</span> with centered <span class="math inline">\(y\)</span> depending only on <span class="math inline">\(Z\)</span> change when we add to <span class="math inline">\(x\)</span> the digit point at <span class="math inline">\(W\)</span> of a family on the first <span class="math inline">\(n\)</span> digits over one period? None (Proposition <a href="#prop:unseen" data-reference-type="ref" data-reference="prop:unseen">17.3.1</a>). This section proves the proposition and two consequences: orthogonality after reduction (Corollary <a href="#cor:red-orth" data-reference-type="ref" data-reference="cor:red-orth">17.3.2</a>), and that <span class="math inline">\(\beta\)</span> does not decrease when the family increases (Proposition <a href="#prop:mono" data-reference-type="ref" data-reference="prop:mono">17.3.4</a>).</p>
+<p>The section uses Theorem <a href="20270105T140000--profiles-that-add-like-vectors__workbook.html#thm:central" data-reference-type="ref" data-reference="cv9-thm:central">15.3.3</a> for <span class="math inline">\(\beta\)</span> and for the function <span class="math inline">\((y,x)\mapsto\langle\bar{y},\bar{x}\rangle\)</span> of Problem <a href="20270105T140000--profiles-that-add-like-vectors__workbook.html#pr:red-pairing" data-reference-type="ref" data-reference="cv9-pr:red-pairing">15.2.1</a>, and Proposition <a href="20270105T140000--profiles-that-add-like-vectors__workbook.html#prop:assoc" data-reference-type="ref" data-reference="cv9-prop:assoc">15.3.2</a>. Let <span class="math inline">\(t&gt;0\)</span> and <span class="math inline">\(n\ge0\)</span>. The stacks of <span class="math inline">\(n\)</span> and of <span class="math inline">\(2n\)</span> digits with at most <span class="math inline">\(n\)</span> digits on <span class="math inline">\((t,pt]\)</span> (Definition <a href="20270105T143000--the-swap-how-frobenius-enters__workbook.html#def:stack2" data-reference-type="ref" data-reference="cv10-def:stack2">16.1.1</a>) are <span class="math inline">\(\mathbf{1}_{n;(t,pt]}\)</span> and <span class="math inline">\(\mathbf{1}_{n;(t,p^2t]}\)</span>. So by Theorem <a href="20270105T143000--the-swap-how-frobenius-enters__workbook.html#thm:orbits" data-reference-type="ref" data-reference="cv10-thm:orbits">16.1.1</a>, for every multiplier <span class="math inline">\(g\)</span>, the family <span class="math inline">\(g\mathbf{1}_{n;(t,pt]}=\widehat{g}\mathbf{1}_{n;(t,pt]}\)</span> is central under the sum <span class="math inline">\(\mathbf{1}_{n;(t,pt]}\)</span> of <span class="math inline">\(n\)</span> periods, and <span class="math inline">\(\widehat{g}\mathbf{1}_{n;(t,p^2t]}\)</span> is central under the sum <span class="math inline">\(\mathbf{1}_{n;(t,p^2t]}\)</span> of <span class="math inline">\(2n\)</span> periods.</p>
+<p>Problem <a href="#pr:unseen" data-reference-type="ref" data-reference="pr:unseen">17.3.1</a> proves the following.</p>
+<div id="prop:unseen" class="proposition" data-tex-kind="proposition" data-tex-number="17.3.1"><a class="stable-tag" href="tag/E92G.html" title="Stable tag: cite as Tag E92G">Tag E92G</a>
+<p><strong>Proposition 17.3.1</strong>. <em>Let <span class="math inline">\(t&gt;0\)</span> and <span class="math inline">\(n\ge0\)</span>, let <span class="math inline">\(b\)</span> be a family on <span class="math inline">\(\mathcal{K}\)</span> under the slab <span class="math inline">\(\mathbf{1}_{n;(t,pt]}\)</span>, let <span class="math inline">\(Z\)</span> be a random variable, let <span class="math inline">\(W\)</span> be a random element of <span class="math inline">\(R\)</span> that is uniform modulo <span class="math inline">\(p^n\)</span> given <span class="math inline">\(Z\)</span>, and let <span class="math inline">\(x\)</span>, <span class="math inline">\(y\)</span> be centered points that depend only on <span class="math inline">\(Z\)</span>. Then <span class="math inline">\(B(y,x\dotplus\zeta_b(W))=B(y,x)\)</span> for every function <span class="math inline">\(B\)</span> superadditive on preserved pairs at <span class="math inline">\(\mathfrak{p}\)</span>, in particular for <span class="math inline">\(\beta\)</span> and for <span class="math inline">\((y,x)\mapsto\langle\bar{y},\bar{x}\rangle\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:unseen">Problem 17.3.1</a>, <a href="#pr:red-orth">Problem 17.3.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:unseen" class="problem" data-tex-kind="problem" data-tex-number="17.3.1" data-progress-ids="[&quot;E92H&quot;,&quot;20270105T150000--moving-digits-along-an-orbit__workbook.tex#pr:unseen&quot;]"><a class="stable-tag" href="tag/E92H.html" title="Stable tag: cite as Tag E92H">Tag E92H</a>
+<p><strong>Problem 17.3.1</strong>. Prove Proposition <a href="#prop:unseen" data-reference-type="ref" data-reference="prop:unseen">17.3.1</a>.</p>
+</div>
+<div id="cor:red-orth" class="corollary" data-tex-kind="corollary" data-tex-number="17.3.2">
+<p><strong>Corollary 17.3.2</strong>. <em>Let <span class="math inline">\(t&gt;0\)</span> and <span class="math inline">\(n\ge0\)</span>, let <span class="math inline">\(b\)</span> be a family on <span class="math inline">\(\mathcal{K}\)</span> under <span class="math inline">\(\mathbf{1}_{n;(t,pt]}\)</span>, let <span class="math inline">\(a\)</span> be a family on <span class="math inline">\(\mathcal{K}\)</span> of compact support, and let <span class="math inline">\(V,W\)</span> be random elements of <span class="math inline">\(R\)</span> with <span class="math inline">\(W\)</span> uniform modulo <span class="math inline">\(p^n\)</span> given <span class="math inline">\(V\)</span>. Then <span class="math inline">\(\bigl\langle\overline{\zeta_a(V)},\overline{\zeta_b(W)}\bigr\rangle=0\)</span>.</em></p>
+</div>
+<div id="pr:red-orth" class="problem" data-tex-kind="problem" data-tex-number="17.3.2" data-progress-ids="[&quot;E92J&quot;,&quot;20270105T150000--moving-digits-along-an-orbit__workbook.tex#pr:red-orth&quot;]"><a class="stable-tag" href="tag/E92J.html" title="Stable tag: cite as Tag E92J">Tag E92J</a>
+<p><strong>Problem 17.3.2</strong>. Deduce Corollary <a href="#cor:red-orth" data-reference-type="ref" data-reference="cor:red-orth">17.3.2</a> from Proposition <a href="#prop:unseen" data-reference-type="ref" data-reference="prop:unseen">17.3.1</a>.</p>
+</div>
+<p>Problem <a href="#pr:cancel" data-reference-type="ref" data-reference="pr:cancel">17.3.3</a> deduces the following cancellation from Proposition <a href="#prop:unseen" data-reference-type="ref" data-reference="prop:unseen">17.3.1</a>.</p>
+<div id="prop:cancel" class="proposition" data-tex-kind="proposition" data-tex-number="17.3.3"><a class="stable-tag" href="tag/E92K.html" title="Stable tag: cite as Tag E92K">Tag E92K</a>
+<p><strong>Proposition 17.3.3</strong>. <em>Let <span class="math inline">\(t&gt;0\)</span> and <span class="math inline">\(n\ge0\)</span>, let <span class="math inline">\(b\)</span> be a family on <span class="math inline">\(\mathcal{K}\)</span> under <span class="math inline">\(\mathbf{1}_{n;(t,pt]}\)</span>, let <span class="math inline">\(x\)</span>, <span class="math inline">\(x&#39;\)</span> be centered points that depend only on a random variable <span class="math inline">\(Z\)</span>, and let <span class="math inline">\(W\)</span>, <span class="math inline">\(W&#39;\)</span> be random elements of <span class="math inline">\(R\)</span>, each uniform modulo <span class="math inline">\(p^n\)</span> given <span class="math inline">\(Z\)</span>. If <span class="math inline">\(x\dotplus\zeta_b(W)\sim x&#39;\dotplus\zeta_b(W&#39;)\)</span>, then <span class="math inline">\(x\sim x&#39;\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:cancel">Problem 17.3.3</a></div><!-- used-in:end -->
+</div>
+<div id="pr:cancel" class="problem" data-tex-kind="problem" data-tex-number="17.3.3" data-progress-ids="[&quot;E92L&quot;,&quot;20270105T150000--moving-digits-along-an-orbit__workbook.tex#pr:cancel&quot;]"><a class="stable-tag" href="tag/E92L.html" title="Stable tag: cite as Tag E92L">Tag E92L</a>
+<p><strong>Problem 17.3.3</strong>. Prove Proposition <a href="#prop:cancel" data-reference-type="ref" data-reference="prop:cancel">17.3.3</a>.</p>
+</div>
+<p>Proposition <a href="#prop:mono" data-reference-type="ref" data-reference="prop:mono">17.3.4</a> below says that <span class="math inline">\(\beta(y,\zeta_b(V))\)</span> does not decrease when a family <span class="math inline">\(b\)</span> on one period is replaced by a larger family under a sum of periods. Its proof uses an auxiliary random element <span class="math inline">\(S\)</span> of <span class="math inline">\(R\)</span>, constructed as follows. The sample space has infinitely many sites of each modulus (Definition <a href="20270105T103000--a-cone-of-flags-with-real-jumps__workbook.html#def:sample" data-reference-type="ref" data-reference="cv2-def:sample">8.3.1</a>). For any random variable <span class="math inline">\(Z\)</span> and integer <span class="math inline">\(n\ge0\)</span>, choose a finite set of sites determining <span class="math inline">\(Z\)</span>. Outside it choose distinct sites <span class="math inline">\((p^n,j)\)</span>, one for each basis vector of <span class="math inline">\(R\)</span>. Take for the corresponding coordinate of <span class="math inline">\(S\)</span> the least nonnegative representative of the residue at that site. Then <span class="math inline">\(S\)</span> is uniform modulo <span class="math inline">\(p^n\)</span> and independent of <span class="math inline">\(Z\)</span>.</p>
+<div id="prop:mono" class="proposition" data-tex-kind="proposition" data-tex-number="17.3.4"><a class="stable-tag" href="tag/E92M.html" title="Stable tag: cite as Tag E92M">Tag E92M</a>
+<p><strong>Proposition 17.3.4</strong>. <em>Let <span class="math inline">\(t&gt;0\)</span> and <span class="math inline">\(n\ge0\)</span>, let <span class="math inline">\(b\)</span> be a family on <span class="math inline">\(\mathcal{K}\)</span> under <span class="math inline">\(\mathbf{1}_{n;(t,pt]}\)</span>, let <span class="math inline">\(a\ge b\)</span> be a family on <span class="math inline">\(\mathcal{K}\)</span> under a sum <span class="math inline">\(\theta\)</span> of <span class="math inline">\(n\)</span> periods of ratio <span class="math inline">\(p\)</span>, and let <span class="math inline">\(V\)</span> be a random element of <span class="math inline">\(R\)</span> uniform modulo <span class="math inline">\(p^n\)</span>. Then <span class="math inline">\(\beta(y,\zeta_b(V))\le\beta(y,\zeta_a(V))\)</span> for every <span class="math inline">\(y\in X^{0}_{\mathrm{f}}\)</span>.</em></p>
+</div>
+<p>In Problems <a href="#pr:mono-start" data-reference-type="ref" data-reference="pr:mono-start">17.3.4</a> and <a href="#pr:mono" data-reference-type="ref" data-reference="pr:mono">17.3.5</a> take the data of Proposition <a href="#prop:mono" data-reference-type="ref" data-reference="prop:mono">17.3.4</a> and <span class="math inline">\(y\in X^{0}_{\mathrm{f}}\)</span>. Let <span class="math inline">\(y\)</span> depend only on a random variable <span class="math inline">\(Y\)</span>, let <span class="math inline">\(S\)</span> be a random element of <span class="math inline">\(R\)</span> uniform modulo <span class="math inline">\(p^n\)</span> and independent of <span class="math inline">\((V,Y)\)</span>, and write <span class="math inline">\(W:=V-S\)</span>.</p>
+<div id="pr:mono-start" class="problem" data-tex-kind="problem" data-tex-number="17.3.4" data-progress-ids="[&quot;E92N&quot;,&quot;20270105T150000--moving-digits-along-an-orbit__workbook.tex#pr:mono-start&quot;]"><a class="stable-tag" href="tag/E92N.html" title="Stable tag: cite as Tag E92N">Tag E92N</a>
+<p><strong>Problem 17.3.4</strong>. Show that the pair <span class="math inline">\((\zeta_b(V),\zeta_a(S))\)</span> is preserved, and that <span class="math inline">\(\beta(y,\zeta_b(V))\le\beta(y,\zeta_a(S)\dotplus\zeta_b(W))\)</span>.</p>
+</div>
+<div id="pr:mono" class="problem" data-tex-kind="problem" data-tex-number="17.3.5" data-progress-ids="[&quot;E92P&quot;,&quot;20270105T150000--moving-digits-along-an-orbit__workbook.tex#pr:mono&quot;]"><a class="stable-tag" href="tag/E92P.html" title="Stable tag: cite as Tag E92P">Tag E92P</a>
+<p><strong>Problem 17.3.5</strong>. Show that <span class="math inline">\(\beta(y,\zeta_a(S)\dotplus\zeta_b(W))\le\beta(y,\zeta_a(V))\)</span>.</p>
+</div>
+<h1 id="sec:periodic">§17.4. Periodicity <a class="stable-tag" href="tag/E92Q.html" title="Stable tag: cite as Tag E92Q">Tag E92Q</a></h1>
+<p>Let <span class="math inline">\(V\)</span> be uniform modulo <span class="math inline">\(p^n\)</span>. For which families <span class="math inline">\(a\)</span> on one period does <span class="math inline">\(\beta(y,\zeta_a(V))\)</span> depend only on <span class="math inline">\(V\bmod p^n\)</span>? It suffices that <span class="math inline">\(a\)</span> lie below the stairs <span class="math inline">\(\mathrm{St}_{n,t}\)</span> (Theorem <a href="#thm:periodic" data-reference-type="ref" data-reference="thm:periodic">17.4.1</a>). The tool is the following law.</p>
+<div id="dfr:K20" class="law" data-tex-kind="law" data-tex-number="K20">
+<p><strong>Law K20</strong> (Shear). <em>Let <span class="math inline">\(\Phi\)</span> be a splitting family for <span class="math inline">\(R\)</span> indexed by <span class="math inline">\(\mathcal{K}\)</span>. Let <span class="math inline">\(t&gt;0\)</span> and <span class="math inline">\(m\ge0\)</span>, let <span class="math inline">\(a\)</span> be a family on <span class="math inline">\(\mathcal{K}\)</span> under <span class="math inline">\(\mathbf{1}_{m;(t,pt]}\)</span>, and let <span class="math inline">\(c\)</span> be a family on <span class="math inline">\(\mathcal{K}\)</span> such that <span class="math inline">\(a_k\)</span> and <span class="math inline">\(c_k\)</span> are interlaced for every <span class="math inline">\(k\)</span> and <span class="math inline">\(a_{k,j}(\mu)\le c_{k,j}(\mu)+\mu\)</span> for all <span class="math inline">\(k\in\mathcal{K}\)</span>, <span class="math inline">\(j\ge0\)</span> and <span class="math inline">\(\mu&gt;0\)</span>. Let <span class="math inline">\((V,U)\)</span> be a random element of <span class="math inline">\(R\times R\)</span>, uniform modulo <span class="math inline">\(p^m\)</span>. Then <span class="math display">\[\zeta_a(V-pU)\dotplus\zeta_c(U)\sim\zeta_a(V)\dotplus\zeta_c(U).\]</span> (<a href="#lean:periodic">Lean details</a>)</em></p>
+</div>
+<p>The law comes from the construction of <span class="math inline">\(X\)</span> as follows. For <span class="math inline">\(t&lt;u&lt;pt\)</span>, write <span class="math inline">\(a&#39;\)</span> for the family equal to <span class="math inline">\(c\)</span> for <span class="math inline">\(\mu\le u\)</span> and to <span class="math inline">\(a\)</span> elsewhere, so that <span class="math inline">\(a&#39;\)</span> and <span class="math inline">\(c\)</span> can differ only on <span class="math inline">\((u,pt]\)</span>, an interval of ratio less than <span class="math inline">\(p\)</span>. The points <span class="math inline">\(\zeta_{a&#39;}(V+eU)\dotplus\zeta_c(U)\)</span>, <span class="math inline">\(e\in\mathbb{Z}\)</span>, are the fibers of one limit of filtrations of the trivial bundle on <span class="math inline">\(\mathbb{P}^1\)</span> with good reduction at <span class="math inline">\(\mathfrak{p}\)</span>. The bound on the weight differences and <span class="math inline">\(-p\equiv0\bmod\mathfrak{p}\)</span> give equal local pairings at <span class="math inline">\(e=-p\)</span> and <span class="math inline">\(e=0\)</span>. Letting <span class="math inline">\(u\)</span> decrease to <span class="math inline">\(t\)</span> gives the law (<a href="#lean:periodic">Lean details</a>).</p>
+<p>Problems <a href="#pr:stairs" data-reference-type="ref" data-reference="pr:stairs">17.4.1</a>–<a href="#pr:periodic" data-reference-type="ref" data-reference="pr:periodic">17.4.3</a> prove the following.</p>
+<div id="thm:periodic" class="theorem" data-tex-kind="theorem" data-tex-number="17.4.1"><a class="stable-tag" href="tag/E92U.html" title="Stable tag: cite as Tag E92U">Tag E92U</a>
+<p><strong>Theorem 17.4.1</strong> (Per). <em>Let <span class="math inline">\(t&gt;0\)</span> and <span class="math inline">\(n\ge0\)</span>, let <span class="math inline">\(a\le\mathrm{St}_{n,t}\)</span>, and let <span class="math inline">\(V\)</span> be a random element of <span class="math inline">\(R\)</span>, uniform modulo <span class="math inline">\(p^n\)</span>. Then <span class="math inline">\(\zeta_a(V)\sim\zeta_a(V+p^n\Delta)\)</span> for every random element <span class="math inline">\(\Delta\)</span> of <span class="math inline">\(R\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:shift">Problem 17.4.2</a>, <a href="#pr:periodic">Problem 17.4.3</a>, <a href="#pr:back-shear">Problem 17.6.1</a></div><!-- used-in:end -->
+</div>
+<div id="pr:stairs" class="problem" data-tex-kind="problem" data-tex-number="17.4.1" data-progress-ids="[&quot;E92R&quot;,&quot;20270105T150000--moving-digits-along-an-orbit__workbook.tex#pr:stairs&quot;]"><a class="stable-tag" href="tag/E92R.html" title="Stable tag: cite as Tag E92R">Tag E92R</a>
+<p><strong>Problem 17.4.1</strong>. Let <span class="math inline">\(t&gt;0\)</span>, let <span class="math inline">\(n\ge0\)</span> be an integer and let <span class="math inline">\(a\)</span> be a family on <span class="math inline">\(\mathcal{K}\)</span> with <span class="math inline">\(a\le\mathrm{St}_{n+1,t}\)</span>. Write <span class="math inline">\(b_{k,j}:=\min(a_{k,j},(\mathrm{St}_{n,t})_{k,j})\)</span>. Show that these functions form a family <span class="math inline">\(b\le\mathrm{St}_{n,t}\)</span>, that <span class="math inline">\(a_k\)</span> and <span class="math inline">\(b_k\)</span> are interlaced for every <span class="math inline">\(k\)</span>, and that <span class="math inline">\(a_{k,j}(\mu)\le b_{k,j}(\mu)+\mu\)</span> for all <span class="math inline">\(k\in\mathcal{K}\)</span>, <span class="math inline">\(j\ge0\)</span> and <span class="math inline">\(\mu&gt;0\)</span>. For <span class="math inline">\(a=\mathrm{St}_{2,t}\)</span>, show that <span class="math inline">\(b=\mathrm{St}_{1,t}\)</span>.</p>
+</div>
+<p>In Problem <a href="#pr:shift" data-reference-type="ref" data-reference="pr:shift">17.4.2</a> and the induction step from <span class="math inline">\(n\)</span> to <span class="math inline">\(n+1\)</span> in Problem <a href="#pr:periodic" data-reference-type="ref" data-reference="pr:periodic">17.4.3</a>, take <span class="math inline">\(t,n,a,b\)</span> as in Problem <a href="#pr:stairs" data-reference-type="ref" data-reference="pr:stairs">17.4.1</a>. Let <span class="math inline">\(V,\Delta\)</span> be random elements of <span class="math inline">\(R\)</span> with <span class="math inline">\(V\)</span> uniform modulo <span class="math inline">\(p^{n+1}\)</span>. Let <span class="math inline">\(Y\)</span> be uniform modulo <span class="math inline">\(p^{n+1}\)</span> and independent of <span class="math inline">\((V,\Delta)\)</span> (such a <span class="math inline">\(Y\)</span> exists, as before Proposition <a href="#prop:mono" data-reference-type="ref" data-reference="prop:mono">17.3.4</a>). Write <span class="math display">\[V&#39;:=V+p^{n+1}\Delta,\qquad Y&#39;:=Y+p^n\Delta,\qquad G:=V-pY .\]</span></p>
+<div id="pr:shift" class="problem" data-tex-kind="problem" data-tex-number="17.4.2" data-progress-ids="[&quot;E92S&quot;,&quot;20270105T150000--moving-digits-along-an-orbit__workbook.tex#pr:shift&quot;]"><a class="stable-tag" href="tag/E92S.html" title="Stable tag: cite as Tag E92S">Tag E92S</a>
+<p><strong>Problem 17.4.2</strong>. Suppose that Theorem <a href="#thm:periodic" data-reference-type="ref" data-reference="thm:periodic">17.4.1</a> holds for this <span class="math inline">\(n\)</span>. Show that <span class="math inline">\(G=V&#39;-pY&#39;\)</span> and <span class="math display">\[\zeta_a(V)\dotplus\zeta_b(Y)\sim\zeta_a(G)\dotplus\zeta_b(Y)
+    \sim\zeta_a(G)\dotplus\zeta_b(Y&#39;)\sim\zeta_a(V&#39;)\dotplus\zeta_b(Y&#39;).\]</span></p>
+</div>
+<div id="pr:periodic" class="problem" data-tex-kind="problem" data-tex-number="17.4.3" data-progress-ids="[&quot;E92T&quot;,&quot;20270105T150000--moving-digits-along-an-orbit__workbook.tex#pr:periodic&quot;]"><a class="stable-tag" href="tag/E92T.html" title="Stable tag: cite as Tag E92T">Tag E92T</a>
+<p><strong>Problem 17.4.3</strong>. Prove Theorem <a href="#thm:periodic" data-reference-type="ref" data-reference="thm:periodic">17.4.1</a> by induction on <span class="math inline">\(n\)</span>.</p>
+</div>
+<p>Let <span class="math inline">\(t&gt;0\)</span>, let <span class="math inline">\(n\ge0\)</span> be an integer and let <span class="math inline">\(V\)</span> be a random element of <span class="math inline">\(R\)</span> uniform modulo <span class="math inline">\(p^n\)</span>. The <em>least residue</em> of <span class="math inline">\(V\)</span> modulo <span class="math inline">\(p^n\)</span> is the random element <span class="math inline">\(A\)</span> of <span class="math inline">\(R\)</span> whose coordinates in the fixed <span class="math inline">\(\mathbb{Z}\)</span>-basis of <span class="math inline">\(R\)</span> are the least nonnegative residues modulo <span class="math inline">\(p^n\)</span> of those of <span class="math inline">\(V\)</span>. Since <span class="math inline">\(A-V\in p^nR\)</span>, Theorem <a href="#thm:periodic" data-reference-type="ref" data-reference="thm:periodic">17.4.1</a> gives <span class="math inline">\(\zeta_a(V)\sim\zeta_a(A)\)</span> for <span class="math inline">\(a\le\mathrm{St}_{n,t}\)</span>.</p>
+<p>The element <span class="math inline">\(A\)</span> is uniform on a box of <span class="math inline">\(p^{n\lvert\mathcal{K}\rvert}\)</span> elements (Definition <a href="20270105T110000--digits-of-a-random-integer__workbook.html#def:sheets" data-reference-type="ref" data-reference="cv3-def:sheets">9.2.1</a>), and each of <span class="math inline">\(A\)</span>, <span class="math inline">\(V\bmod p^n\)</span> is a function of the other. As in Problem <a href="20270105T110000--digits-of-a-random-integer__workbook.html#pr:info" data-reference-type="ref" data-reference="cv3-pr:info">9.3.1</a>, the squared norms of <span class="math inline">\(\zeta_{\mathbf{1}_{n;(t,pt]}^{\mathcal{K}}}(A)\)</span> and <span class="math inline">\(\mathcal{I}(V\bmod p^n)\)</span> and their inner product all equal <span class="math inline">\(n\lvert\mathcal{K}\rvert\log p\)</span> by (<a href="20270105T110000--digits-of-a-random-integer__workbook.html#dfr:K16" data-reference-type="ref" data-reference="cv3-dfr:K16">K16</a>)(a), (<a href="20270105T110000--digits-of-a-random-integer__workbook.html#dfr:K17" data-reference-type="ref" data-reference="cv3-dfr:K17">K17</a>), Problem <a href="20270105T110000--digits-of-a-random-integer__workbook.html#pr:period-mass" data-reference-type="ref" data-reference="cv3-pr:period-mass">9.1.1</a> (i) and (<a href="20270105T103000--a-cone-of-flags-with-real-jumps__workbook.html#dfr:K3" data-reference-type="ref" data-reference="cv2-dfr:K3">K3</a>)(b). Problem <a href="20270105T103000--a-cone-of-flags-with-real-jumps__workbook.html#pr:equal" data-reference-type="ref" data-reference="cv2-pr:equal">8.1.3</a> and (<a href="20270105T110000--digits-of-a-random-integer__workbook.html#dfr:K13" data-reference-type="ref" data-reference="cv3-dfr:K13">K13</a>)(a) now give <span id="eq:least" class="math display">\[\begin{equation}
+\label{eq:least}\tag{17.4.1}
+  \zeta_{s\mathbf{1}_{n;(t,pt]}^{\mathcal{K}}}(A)=s\,\mathcal{I}(V\bmod p^n)\qquad(s\ge0).
+\end{equation}\]</span></p>
+<p>Problems <a href="#pr:info" data-reference-type="ref" data-reference="pr:info">17.4.4</a> and <a href="#pr:lebesgue" data-reference-type="ref" data-reference="pr:lebesgue">17.4.5</a> prove two lower bounds for local pairings with multiples of <span class="math inline">\(\mathcal{I}(V\bmod p^n)\)</span>. Chapter <a href="20270105T153000--the-main-term-and-its-refund-at-an-auxiliary-prime__workbook.html#chap" data-reference-type="ref" data-reference="cv12-chap">ART 18</a> uses the first at the auxiliary prime <span class="math inline">\(Q&#39;\)</span>, and Chapter <a href="20270105T130000--the-index-inequality__workbook.html#chap" data-reference-type="ref" data-reference="cv7-chap">ART 13</a> the second at the cut-off prime <span class="math inline">\(Q\)</span>. In both propositions and problems keep <span class="math inline">\(t,n,V\)</span> as above and write <span class="math inline">\(F:=\mathcal{I}(V\bmod p^n)\)</span>.</p>
+<div id="prop:info" class="proposition" data-tex-kind="proposition" data-tex-number="17.4.2"><a class="stable-tag" href="tag/E92V.html" title="Stable tag: cite as Tag E92V">Tag E92V</a>
+<p><strong>Proposition 17.4.2</strong>. <em>Let <span class="math inline">\(m,r\ge0\)</span> be integers with <span class="math inline">\(n=m+r\)</span>, let <span class="math inline">\(\mathrm{top},s\)</span> be real numbers with <span class="math inline">\(\mathrm{top}\ge0\)</span> and <span class="math inline">\(m\,\mathrm{top}\le s\)</span>, and let <span class="math inline">\(b\)</span> be the profile with the weight <span class="math inline">\(m\min(\mu,\mathrm{top})\)</span> on the digits <span class="math inline">\(j&lt;r\)</span> at <span class="math inline">\(\mu\in(t,pt]\)</span>, and <span class="math inline">\(0\)</span> elsewhere. Then <span class="math inline">\(\langle y,\zeta_{b^{\mathcal{K}}}(V)\rangle\le\beta(y,sF)\)</span> for every <span class="math inline">\(y\in X^{0}_{\mathrm{f}}\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:info">Problem 17.4.4</a>; <a href="20270105T153000--the-main-term-and-its-refund-at-an-auxiliary-prime__workbook.html">Chapter ART 18</a></div><!-- used-in:end -->
+</div>
+<div id="pr:info" class="problem" data-tex-kind="problem" data-tex-number="17.4.4" data-progress-ids="[&quot;E92W&quot;,&quot;20270105T150000--moving-digits-along-an-orbit__workbook.tex#pr:info&quot;]"><a class="stable-tag" href="tag/E92W.html" title="Stable tag: cite as Tag E92W">Tag E92W</a>
+<p><strong>Problem 17.4.4</strong>. Prove Proposition <a href="#prop:info" data-reference-type="ref" data-reference="prop:info">17.4.2</a>.</p>
+</div>
+<div id="prop:lebesgue" class="proposition" data-tex-kind="proposition" data-tex-number="17.4.3"><a class="stable-tag" href="tag/E92X.html" title="Stable tag: cite as Tag E92X">Tag E92X</a>
+<p><strong>Proposition 17.4.3</strong>. <em>Let <span class="math inline">\(r\)</span> be an integer with <span class="math inline">\(0\le r\le n\)</span>, let <span class="math inline">\(t&lt;t&#39;\le pt\)</span>, let <span class="math inline">\(a\)</span> be a family on <span class="math inline">\(\mathcal{K}\)</span> under <span class="math inline">\(\mathbf{1}_{r;(t,t&#39;]}\)</span>, and let <span class="math inline">\(s\ge nt&#39;\)</span>. Then <span class="math inline">\((n-r)\,\ell(a)\le\beta(\zeta_a(V),sF)\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:lebesgue">Problem 17.4.5</a>; <a href="20270105T130000--the-index-inequality__workbook.html">Chapter ART 13</a></div><!-- used-in:end -->
+</div>
+<p>For <span class="math inline">\(R=\mathcal{O}_{L}^{\gamma}\)</span>, with a finite set <span class="math inline">\(\gamma\)</span> and the splitting family of conjugates (Example <a href="20270105T110000--digits-of-a-random-integer__workbook.html#eg:sheets" data-reference-type="ref" data-reference="cv3-eg:sheets">9.2.1</a> (iii)), Proposition <a href="#prop:lebesgue" data-reference-type="ref" data-reference="prop:lebesgue">17.4.3</a> gives Proposition <a href="20270105T130000--the-index-inequality__workbook.html#prop:Q" data-reference-type="ref" data-reference="cv7-prop:Q">13.3.2</a>. Indeed, for <span class="math inline">\(\mathfrak{p}\notin S_L\)</span> over an unramified <span class="math inline">\(p\)</span>, with <span class="math inline">\(S_L\)</span> as in the deduction of Theorem <a href="20270105T130000--the-index-inequality__workbook.html#thm:local" data-reference-type="ref" data-reference="cv7-thm:local">13.3.1</a> from Theorem <a href="20270105T133000--the-term-of-one-prime-and-the-polygon-of-an-orbit__workbook.html#thm:local" data-reference-type="ref" data-reference="cv8-thm:local">14.1.2</a>, Proposition <a href="20270105T133000--the-term-of-one-prime-and-the-polygon-of-an-orbit__workbook.html#prop:frob-conj" data-reference-type="ref" data-reference="cv8-prop:frob-conj">14.1.1</a> supplies a Frobenius permutation.</p>
+<div id="pr:lebesgue" class="problem" data-tex-kind="problem" data-tex-number="17.4.5" data-progress-ids="[&quot;E92Y&quot;,&quot;20270105T150000--moving-digits-along-an-orbit__workbook.tex#pr:lebesgue&quot;]"><a class="stable-tag" href="tag/E92Y.html" title="Stable tag: cite as Tag E92Y">Tag E92Y</a>
+<p><strong>Problem 17.4.5</strong>. Prove Proposition <a href="#prop:lebesgue" data-reference-type="ref" data-reference="prop:lebesgue">17.4.3</a>. For <span class="math inline">\(R=\mathbb{Z}\)</span>, <span class="math inline">\(p=5\)</span>, <span class="math inline">\(n=4\)</span>, <span class="math inline">\(r=1\)</span>, <span class="math inline">\(t=1\)</span>, <span class="math inline">\(t&#39;=2\)</span>, <span class="math inline">\(a=\mathbf{1}_{1;(1,2]}\)</span> and <span class="math inline">\(s=8\)</span>, show that the bound is <span class="math inline">\(3\)</span>, while <span class="math inline">\(\lVert\zeta_a(V)\rVert^2=\log2\approx0.6931\)</span>.</p>
+</div>
+<h1 id="sec:moving">§17.5. Moving digits <a class="stable-tag" href="tag/E92Z.html" title="Stable tag: cite as Tag E92Z">Tag E92Z</a></h1>
+<p>Theorem <a href="20270105T133000--the-term-of-one-prime-and-the-polygon-of-an-orbit__workbook.html#thm:moving" data-reference-type="ref" data-reference="cv8-thm:moving">14.3.1</a> moves a polygon from <span class="math inline">\((\eta,p\eta]\)</span> to <span class="math inline">\((\eta&#39;,p\eta&#39;]\)</span>. If the slopes are extended along the orbits from <span class="math inline">\((t,pt]\)</span> and <span class="math inline">\(\eta,\eta&#39;\in[t,pt]\)</span>, the digit points of the two polygons have the same local pairings (Proposition <a href="#prop:same" data-reference-type="ref" data-reference="prop:same">17.5.1</a>), and the theorem follows (Problem <a href="#pr:moving" data-reference-type="ref" data-reference="pr:moving">17.5.6</a>). The proof of the proposition adds the slopes one at a time: the slope <span class="math inline">\(\rho_l\)</span> is a weight on the digits <span class="math inline">\(j\le l\)</span>. In this section <span class="math inline">\(n\ge0\)</span> is an integer, <span class="math inline">\(t&gt;0\)</span>, <span class="math inline">\(s,s&#39;\in[t,pt]\)</span>, and for <span class="math inline">\(\xi&gt;0\)</span> we write <span class="math inline">\(\mathbf{1}^{\xi}_n:=\mathbf{1}_{n;(\xi,p\xi]}\)</span>.</p>
+<div id="pr:constant-move" class="problem" data-tex-kind="problem" data-tex-number="17.5.1" data-progress-ids="[&quot;E932&quot;,&quot;20270105T150000--moving-digits-along-an-orbit__workbook.tex#pr:constant-move&quot;]"><a class="stable-tag" href="tag/E932.html" title="Stable tag: cite as Tag E932">Tag E932</a>
+<p><strong>Problem 17.5.1</strong>. Let <span class="math inline">\(V\)</span> be uniform modulo <span class="math inline">\(p^n\)</span>, let <span class="math inline">\(\lambda\ge0\)</span> be real, and for <span class="math inline">\(\xi\in\{s,s&#39;\}\)</span> let <span class="math inline">\(a(\xi)\)</span> be a family on <span class="math inline">\(\mathcal{K}\)</span> with <span class="math inline">\(a(\xi)+\lambda(\mathbf{1}^{\xi}_n)^{\mathcal{K}}\le\mathrm{St}_{n,\xi}\)</span>. Suppose that <span class="math inline">\(\zeta_{a(s)}(V)\sim\zeta_{a(s&#39;)}(V)\)</span>. Show that <span class="math inline">\(\zeta_{a(s)+\lambda(\mathbf{1}^{s}_n)^{\mathcal{K}}}(V)\sim\zeta_{a(s&#39;)+\lambda(\mathbf{1}^{s&#39;}_n)^{\mathcal{K}}}(V)\)</span>.</p>
+</div>
+<div id="pr:two-periods" class="problem" data-tex-kind="problem" data-tex-number="17.5.2" data-progress-ids="[&quot;E933&quot;,&quot;20270105T150000--moving-digits-along-an-orbit__workbook.tex#pr:two-periods&quot;]"><a class="stable-tag" href="tag/E933.html" title="Stable tag: cite as Tag E933">Tag E933</a>
+<p><strong>Problem 17.5.2</strong>. Let <span class="math inline">\(R=\mathbb{Z}\)</span>, with its one sheet and <span class="math inline">\(\phi\)</span> the identity, let <span class="math inline">\(V\)</span> be uniform modulo <span class="math inline">\(p^2\)</span>, and let <span class="math inline">\(x\)</span> and <span class="math inline">\(x&#39;\)</span> be the digit points of <span class="math inline">\(\mathbf{1}_{1;(1,p]}\)</span> and of <span class="math inline">\(\mathbf{1}_{1;(p,p^2]}\)</span> at <span class="math inline">\(V\)</span>. Show that <span class="math inline">\(x\sim x&#39;\)</span> and that <span class="math inline">\(\beta(x,x&#39;)=\log p\)</span>, although <span class="math inline">\(\langle x,x&#39;\rangle=0\)</span> (Problem <a href="20270105T140000--profiles-that-add-like-vectors__workbook.html#pr:two-digits" data-reference-type="ref" data-reference="cv9-pr:two-digits">15.1.1</a>); for <span class="math inline">\(p=3\)</span>, <span class="math inline">\(\beta(x,x&#39;)\approx1.0986\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-third-period">Problem 17.6.3</a></div><!-- used-in:end -->
+</div>
+<div id="pr:varying" class="problem" data-tex-kind="problem" data-tex-number="17.5.3" data-progress-ids="[&quot;E934&quot;,&quot;20270105T150000--moving-digits-along-an-orbit__workbook.tex#pr:varying&quot;]"><a class="stable-tag" href="tag/E934.html" title="Stable tag: cite as Tag E934">Tag E934</a>
+<p><strong>Problem 17.5.3</strong>. Let <span class="math inline">\(V\)</span> be uniform modulo <span class="math inline">\(p^{2n}\)</span>, let <span class="math inline">\(a(\xi)\le\mathrm{St}_{n,\xi}\)</span> for <span class="math inline">\(\xi\in\{s,s&#39;\}\)</span>, let <span class="math inline">\(g\)</span> be a multiplier, and put <span class="math inline">\(x:=\zeta_{a(s)}(V)\)</span> and <span class="math inline">\(x&#39;:=\zeta_{a(s&#39;)}(V)\)</span>. Suppose that <span class="math inline">\(\zeta_{a(s)+\widehat{g}\mathbf{1}^{s}_n}(V)\sim\zeta_{a(s&#39;)+\widehat{g}\mathbf{1}^{s&#39;}_n}(V)\)</span>. Show that <span class="math inline">\(\lVert x\rVert^2\le\beta(x,x&#39;)\)</span>, and deduce that <span class="math inline">\(x\sim x&#39;\)</span>.</p>
+</div>
+<div id="pr:raise" class="problem" data-tex-kind="problem" data-tex-number="17.5.4" data-progress-ids="[&quot;E935&quot;,&quot;20270105T150000--moving-digits-along-an-orbit__workbook.tex#pr:raise&quot;]"><a class="stable-tag" href="tag/E935.html" title="Stable tag: cite as Tag E935">Tag E935</a>
+<p><strong>Problem 17.5.4</strong>. Let <span class="math inline">\(V\)</span> be uniform modulo <span class="math inline">\(p^{2(n+1)}\)</span>, let <span class="math inline">\(a(\xi)\le\mathrm{St}_{n,\xi}\)</span> for <span class="math inline">\(\xi\in\{s,s&#39;\}\)</span> with <span class="math inline">\(\zeta_{a(s)}(V)\sim\zeta_{a(s&#39;)}(V)\)</span>, and let <span class="math inline">\(g\)</span> be a multiplier with <span class="math inline">\(g_k(\mu)\le\mu\)</span> for all <span class="math inline">\(k\)</span> and <span class="math inline">\(\mu&gt;t\)</span>. Show that <span class="math inline">\(\zeta_{a(s)+\widehat{g}\mathbf{1}^{s}_{n+1}}(V)\sim\zeta_{a(s&#39;)+\widehat{g}\mathbf{1}^{s&#39;}_{n+1}}(V)\)</span>.</p>
+</div>
+<div id="prop:same" class="proposition" data-tex-kind="proposition" data-tex-number="17.5.1"><a class="stable-tag" href="tag/E936.html" title="Stable tag: cite as Tag E936">Tag E936</a>
+<p><strong>Proposition 17.5.1</strong>. <em>Let <span class="math inline">\(n\ge0\)</span>, let <span class="math inline">\(\rho_0,\dots,\rho_{n-1}\)</span> be slopes with <span class="math inline">\(\rho_l(k,\mu)\le\mu\)</span> for all <span class="math inline">\(l\)</span>, <span class="math inline">\(k\)</span> and <span class="math inline">\(\mu&gt;t\)</span>, and let <span class="math inline">\(V\)</span> be uniform modulo <span class="math inline">\(p^{2n}\)</span>. Then <span class="math inline">\(\zeta_{\operatorname{pol}_{n;(s,ps]}(\widehat{\rho})}(V)\sim\zeta_{\operatorname{pol}_{n;(s&#39;,ps&#39;]}(\widehat{\rho})}(V)\)</span> for all <span class="math inline">\(s,s&#39;\in[t,pt]\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:same">Problem 17.5.5</a>; <a href="20270105T143000--the-swap-how-frobenius-enters__workbook.html">Chapter ART 16</a></div><!-- used-in:end -->
+</div>
+<div id="pr:same" class="problem" data-tex-kind="problem" data-tex-number="17.5.5" data-progress-ids="[&quot;E937&quot;,&quot;20270105T150000--moving-digits-along-an-orbit__workbook.tex#pr:same&quot;]"><a class="stable-tag" href="tag/E937.html" title="Stable tag: cite as Tag E937">Tag E937</a>
+<p><strong>Problem 17.5.5</strong>. Prove Proposition <a href="#prop:same" data-reference-type="ref" data-reference="prop:same">17.5.1</a> by induction on <span class="math inline">\(n\)</span>.</p>
+</div>
+<div id="pr:moving" class="problem" data-tex-kind="problem" data-tex-number="17.5.6" data-progress-ids="[&quot;E938&quot;,&quot;20270105T150000--moving-digits-along-an-orbit__workbook.tex#pr:moving&quot;]"><a class="stable-tag" href="tag/E938.html" title="Stable tag: cite as Tag E938">Tag E938</a>
+<p><strong>Problem 17.5.6</strong>. Prove Theorem <a href="20270105T133000--the-term-of-one-prime-and-the-polygon-of-an-orbit__workbook.html#thm:moving" data-reference-type="ref" data-reference="cv8-thm:moving">14.3.1</a>, first for <span class="math inline">\(\eta&#39;\in[\eta,p\eta]\)</span>, then for all <span class="math inline">\(\eta&#39;\ge\eta\)</span>.</p>
+</div>
+<div id="rem:lean" class="leanremark" data-tex-kind="leanremark" data-tex-number="17.5">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="AL">[<a href="#ref-AL">AL</a>]</span>, with paths relative to <code>src/</code>:</p>
+<p><span id="lean:theorem" data-label="lean:theorem"></span><em>Polygons and the theorem.</em> Frobenius permutations are <a href="https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Lift/DigitPoint/Frobenius.lean#L43"><code>FiltrationCone.SplittingHoms.IsFrobenius</code></a>, and the identity on <span class="math inline">\(\mathbb{Z}\)</span> is one by <a href="https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Lift/DigitPoint/Frobenius.lean#L68"><code>FiltrationCone.isFrobenius_intCoordinates</code></a>. Polygons, stairs and extensions along the orbits are <a href="https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Lift/DigitPoint/Periods.lean#L77"><code>FiltrationCone.polygon</code></a>, <a href="https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Lift/DigitPoint/Periods.lean#L111"><code>FiltrationCone.stairs</code></a> and <a href="https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Lift/DigitPoint/Periods.lean#L184"><code>FiltrationCone.orbitExtension</code></a>, with the bounds <a href="https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Lift/DigitPoint/Periods.lean#L136"><code>polygon_le_stairs</code></a> and <a href="https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Lift/DigitPoint/Periods.lean#L200"><code>orbitExtension_le_self</code></a>. Theorem <a href="20270105T133000--the-term-of-one-prime-and-the-polygon-of-an-orbit__workbook.html#thm:moving" data-reference-type="ref" data-reference="cv8-thm:moving">14.3.1</a> is <a href="https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Zeta/FixedPrime/MoveDigits.lean#L235"><code>FiltrationCone.SplittingHoms.IsFrobenius.pairing_polygon_le</code></a>.</p>
+<p><span id="lean:same" data-label="lean:same"></span><em>Same local pairings.</em> The relation <span class="math inline">\(\sim\)</span> is <a href="https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Lift/FiltrationCone/LocalPairing.lean#L235"><code>CatZeroCone.BusemannPairing.SamePairing</code></a>; Problems <a href="#pr:test" data-reference-type="ref" data-reference="pr:test">17.2.1</a> and <a href="#pr:add-exact" data-reference-type="ref" data-reference="pr:add-exact">17.2.2</a> are <a href="https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Lift/FiltrationCone/LocalPairing.lean#L244"><code>samePairing_of_norm_sq_le</code></a> and <a href="https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Lift/FiltrationCone/LocalPairing.lean#L263"><code>SamePairing.coneAdd</code></a>.</p>
+<p><span id="lean:unseen" data-label="lean:unseen"></span><em>One period.</em> In <a href="https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Zeta/FixedPrime/PairingPeriodic.lean"><code>New/Zeta/FixedPrime/PairingPeriodic.lean</code></a>, with the prefix <code>FiltrationCone.SplittingHoms.IsFrobenius.</code>, Proposition <a href="#prop:unseen" data-reference-type="ref" data-reference="prop:unseen">17.3.1</a> is <a href="https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Zeta/FixedPrime/PairingPeriodic.lean#L72"><code>pairing_coneAdd_digitPoint_eq</code></a>, for every function superadditive on preserved pairs at <span class="math inline">\(\mathfrak{p}\)</span>. Corollary <a href="#cor:red-orth" data-reference-type="ref" data-reference="cor:red-orth">17.3.2</a> is <a href="https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Zeta/FixedPrime/PairingPeriodic.lean#L107"><code>inner_red_digitPoint_eq_zero</code></a>, Proposition <a href="#prop:cancel" data-reference-type="ref" data-reference="prop:cancel">17.3.3</a> is <a href="https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Zeta/FixedPrime/PairingPeriodic.lean#L91"><code>samePairing_of_coneAdd_digitPoint</code></a>, and Proposition <a href="#prop:mono" data-reference-type="ref" data-reference="prop:mono">17.3.4</a> is <a href="https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Zeta/FixedPrime/PairingPeriodic.lean#L118"><code>pairing_mono</code></a>, whose proof is the chain of Problems <a href="#pr:mono-start" data-reference-type="ref" data-reference="pr:mono-start">17.3.4</a> and <a href="#pr:mono" data-reference-type="ref" data-reference="pr:mono">17.3.5</a>.</p>
+<p><span id="lean:periodic" data-label="lean:periodic"></span><em>Periodicity.</em> The law (K20) is <a href="https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Lift/FullNorm/Shear.lean#L258"><code>FiltrationCone.SplittingHoms.samePairing_shear</code></a>; the head of <a href="https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Lift/FullNorm/Shear.lean"><code>New/Lift/FullNorm/Shear.lean</code></a> describes the limit of filtrations on <span class="math inline">\(\mathbb{P}^1\)</span>. Problem <a href="#pr:stairs" data-reference-type="ref" data-reference="pr:stairs">17.4.1</a> uses the minimum constructed in the proof of <a href="https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Lift/DigitPoint/Periods.lean#L144"><code>FiltrationCone.exists_interlaced_le_stairs</code></a>. Theorem <a href="#thm:periodic" data-reference-type="ref" data-reference="thm:periodic">17.4.1</a> is <a href="https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Zeta/FixedPrime/PairingPeriodic.lean#L174"><code>samePairing_add_smul</code></a>, its case of the least residue is <a href="https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Zeta/FixedPrime/PairingPeriodic.lean#L225"><code>samePairing_boxRep</code></a>, and <a href="#eq:least" data-reference-type="eqref" data-reference="eq:least">(17.4.1)</a> follows by scaling <a href="https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Lift/FullNorm/Rules.lean#L404"><code>FiltrationCone.IsPeriodSum.digitPoint_eq_info</code></a> for <span class="math inline">\(n\)</span> copies of <span class="math inline">\((t,pt]\)</span>. Propositions <a href="#prop:info" data-reference-type="ref" data-reference="prop:info">17.4.2</a> and <a href="#prop:lebesgue" data-reference-type="ref" data-reference="prop:lebesgue">17.4.3</a> are <a href="https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Zeta/FixedPrime/PairingPeriodic.lean#L238"><code>inner_digitPoint_le_pairing_info</code></a> and <a href="https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Zeta/FixedPrime/PairingPeriodic.lean#L267"><code>mul_lebesgueWeight_le_pairing_info</code></a>.</p>
+<p><span id="lean:moving" data-label="lean:moving"></span><em>Moving.</em> In <a href="https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Zeta/FixedPrime/MoveDigits.lean"><code>New/Zeta/FixedPrime/MoveDigits.lean</code></a>, with the same prefix, the arguments for Problems <a href="#pr:constant-move" data-reference-type="ref" data-reference="pr:constant-move">17.5.1</a>, <a href="#pr:varying" data-reference-type="ref" data-reference="pr:varying">17.5.3</a> and <a href="#pr:raise" data-reference-type="ref" data-reference="pr:raise">17.5.4</a> are those of <a href="https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Zeta/FixedPrime/MoveDigits.lean#L78"><code>samePairing_add_const</code></a>, <a href="https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Zeta/FixedPrime/MoveDigits.lean#L120"><code>norm_sq_le_pairing_of_add</code></a> and <a href="https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Zeta/FixedPrime/MoveDigits.lean#L167"><code>samePairing_add_smul_window</code></a>, and Proposition <a href="#prop:same" data-reference-type="ref" data-reference="prop:same">17.5.1</a> is <a href="https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Zeta/FixedPrime/MoveDigits.lean#L214"><code>samePairing_polygon</code></a>.</p>
+</div>
+<h1 id="sec:back">§17.6. Looking back <a class="stable-tag" href="tag/E939.html" title="Stable tag: cite as Tag E939">Tag E939</a></h1>
+<p>Recall Theorem <a href="20270105T133000--the-term-of-one-prime-and-the-polygon-of-an-orbit__workbook.html#thm:moving" data-reference-type="ref" data-reference="cv8-thm:moving">14.3.1</a>, the relation <span class="math inline">\(\sim\)</span> (Definition <a href="#def:same" data-reference-type="ref" data-reference="def:same">17.2.1</a>), Propositions <a href="#prop:unseen" data-reference-type="ref" data-reference="prop:unseen">17.3.1</a> and <a href="#prop:mono" data-reference-type="ref" data-reference="prop:mono">17.3.4</a>, the shear (<a href="#dfr:K20" data-reference-type="ref" data-reference="dfr:K20">K20</a>), Theorem <a href="#thm:periodic" data-reference-type="ref" data-reference="thm:periodic">17.4.1</a> and Proposition <a href="#prop:same" data-reference-type="ref" data-reference="prop:same">17.5.1</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-shear" class="problem" data-tex-kind="problem" data-tex-number="17.6.1" data-progress-ids="[&quot;E93A&quot;,&quot;20270105T150000--moving-digits-along-an-orbit__workbook.tex#pr:back-shear&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E93A.html" title="Stable tag: cite as Tag E93A">Tag E93A</a>
+<p><strong>Problem 17.6.1</strong>. <em>Reconstruct.</em> Outline the proof of Theorem <a href="#thm:periodic" data-reference-type="ref" data-reference="thm:periodic">17.4.1</a>: which law replaces <span class="math inline">\(V\)</span> by <span class="math inline">\(V-pY\)</span>, why the auxiliary random element <span class="math inline">\(Y\)</span> is needed, and which statement removes its digit points at the end. You may look up the law (K20).</p>
+</div>
+<div id="pr:back-square" class="problem" data-tex-kind="problem" data-tex-number="17.6.2" data-progress-ids="[&quot;E93B&quot;,&quot;20270105T150000--moving-digits-along-an-orbit__workbook.tex#pr:back-square&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E93B.html" title="Stable tag: cite as Tag E93B">Tag E93B</a>
+<p><strong>Problem 17.6.2</strong>. <em>Why this way?</em> Theorem <a href="20270105T133000--the-term-of-one-prime-and-the-polygon-of-an-orbit__workbook.html#thm:moving" data-reference-type="ref" data-reference="cv8-thm:moving">14.3.1</a> asks that <span class="math inline">\(V\)</span> be uniform modulo <span class="math inline">\(p^{2m}\)</span> for <span class="math inline">\(m\)</span> digits, not only modulo <span class="math inline">\(p^m\)</span>. Which step of the proof uses the larger modulus, and for which family?</p>
+</div>
+<div id="pr:back-third-period" class="problem" data-tex-kind="problem" data-tex-number="17.6.3" data-progress-ids="[&quot;E93C&quot;,&quot;20270105T150000--moving-digits-along-an-orbit__workbook.tex#pr:back-third-period&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E93C.html" title="Stable tag: cite as Tag E93C">Tag E93C</a>
+<p><strong>Problem 17.6.3</strong>. <em>Vary it.</em> In Problem <a href="#pr:two-periods" data-reference-type="ref" data-reference="pr:two-periods">17.5.2</a> replace <span class="math inline">\((p,p^2]\)</span> by <span class="math inline">\((p^2,p^3]\)</span>, and let <span class="math inline">\(V\)</span> be uniform modulo <span class="math inline">\(p^3\)</span>. Do <span class="math inline">\(x\)</span> and the new <span class="math inline">\(x&#39;\)</span> still have the same local pairings? Which uniformity of <span class="math inline">\(V\)</span> does each step use?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<dl>
+<dt><a href="#pr:test" data-reference-type="ref" data-reference="pr:test">17.2.1</a></dt>
+<dd>
+<p>By (K10)(a) and Problem <a href="20270105T103000--a-cone-of-flags-with-real-jumps__workbook.html#pr:cs" data-reference-type="ref" data-reference="cv2-pr:cs">8.1.2</a> for the reductions, which keep norms, <span class="math inline">\(\beta(x&#39;,x)\le\tfrac12(\lVert x\rVert^2+\lVert x&#39;\rVert^2)\)</span>. Compare <span class="math inline">\(\lVert x&#39;\rVert\)</span> with <span class="math inline">\(\lVert x\rVert\)</span>, then use (K10)(e).</p>
+</dd>
+<dt><a href="#pr:add-exact" data-reference-type="ref" data-reference="pr:add-exact">17.2.2</a></dt>
+<dd>
+<p>Write <span class="math inline">\(\lVert x\dotplus z\rVert^2=\langle x\dotplus z,x\rangle+\langle x\dotplus z,z\rangle\)</span> (Problem <a href="20270105T103000--a-cone-of-flags-with-real-jumps__workbook.html#pr:norm-sum" data-reference-type="ref" data-reference="cv2-pr:norm-sum">8.1.1</a>), bound the first term by <span class="math inline">\(\beta(x\dotplus z,x)=\beta(x\dotplus z,x&#39;)\)</span>, and apply (K11)(a) to <span class="math inline">\(x&#39;\)</span> and <span class="math inline">\(z\)</span>. Exchange <span class="math inline">\(x\)</span> and <span class="math inline">\(x&#39;\)</span>; Problem <a href="#pr:test" data-reference-type="ref" data-reference="pr:test">17.2.1</a>.</p>
+</dd>
+<dt><a href="#pr:unseen" data-reference-type="ref" data-reference="pr:unseen">17.3.1</a></dt>
+<dd>
+<p>Induct on <span class="math inline">\(n\)</span>. For <span class="math inline">\(n\ge1\)</span> write <span class="math inline">\(b=c+g\mathbf{1}_{n;(t,pt]}\)</span>, where <span class="math inline">\(g:=(b_{k,n-1})_{k\in\mathcal{K}}\)</span> is the multiplier given by the weights of the last digit. Check that <span class="math inline">\(c\)</span> is a family under <span class="math inline">\(\mathbf{1}_{n-1;(t,pt]}\)</span>. The family <span class="math inline">\(g\mathbf{1}_{n;(t,pt]}\)</span> is central under <span class="math inline">\(\mathbf{1}_{n;(t,pt]}\)</span>. Use Theorem <a href="20270105T140000--profiles-that-add-like-vectors__workbook.html#thm:central" data-reference-type="ref" data-reference="cv9-thm:central">15.3.3</a> with <span class="math inline">\(r=c\)</span> and <span class="math inline">\(r&#39;=0\)</span>. The element <span class="math inline">\(W\)</span> is uniform modulo <span class="math inline">\(p^{n-1}\)</span> given <span class="math inline">\(Z\)</span>.</p>
+</dd>
+<dt><a href="#pr:red-orth" data-reference-type="ref" data-reference="pr:red-orth">17.3.2</a></dt>
+<dd>
+<p>Proposition <a href="#prop:unseen" data-reference-type="ref" data-reference="prop:unseen">17.3.1</a> for <span class="math inline">\(\langle\bar{y},\bar{x}\rangle\)</span>, with <span class="math inline">\(Z=V\)</span>, <span class="math inline">\(x=0\)</span> and <span class="math inline">\(y=\zeta_a(V)\)</span>; (K13)(d).</p>
+</dd>
+<dt><a href="#pr:cancel" data-reference-type="ref" data-reference="pr:cancel">17.3.3</a></dt>
+<dd>
+<p>Proposition <a href="#prop:unseen" data-reference-type="ref" data-reference="prop:unseen">17.3.1</a>, twice, gives <span class="math inline">\(\beta(y,x)=\beta(y,x&#39;)\)</span> for every centered <span class="math inline">\(y\)</span> that depends only on <span class="math inline">\(Z\)</span>. Take <span class="math inline">\(y=x\)</span> and <span class="math inline">\(y=x&#39;\)</span>, and use <span class="math inline">\(\lVert x\rVert^2\le\beta(x,x)\)</span>.</p>
+</dd>
+<dt><a href="#pr:mono-start" data-reference-type="ref" data-reference="pr:mono-start">17.3.4</a></dt>
+<dd>
+<p>Corollary <a href="#cor:red-orth" data-reference-type="ref" data-reference="cor:red-orth">17.3.2</a>, with <span class="math inline">\(S\)</span> in the place of <span class="math inline">\(V\)</span> and <span class="math inline">\(V\)</span> in that of <span class="math inline">\(W\)</span>, and the inequalities of (K10) and of (K13)(b), at the full norm of (K16). Then Problem <a href="20270105T120000--local-gains__workbook.html#pr:increment" data-reference-type="ref" data-reference="cv5-pr:increment">11.1.3</a>, and (K15)(b) for <span class="math inline">\((S,W)\)</span>, which is uniform modulo <span class="math inline">\(p^n\)</span>.</p>
+</dd>
+<dt><a href="#pr:mono" data-reference-type="ref" data-reference="pr:mono">17.3.5</a></dt>
+<dd>
+<p>Choose <span class="math inline">\(s\ge0\)</span> bounding all weights of <span class="math inline">\(a\)</span> and write <span class="math inline">\(c:=s\theta^{\mathcal{K}}\)</span>, so <span class="math inline">\(c\ge a\)</span>. Pass through <span class="math inline">\(\beta\bigl(y,(\zeta_a(S)\dotplus\zeta_b(W))\dotplus\zeta_c(W)\bigr)\)</span> and <span class="math inline">\(\beta\bigl(y,\zeta_a(V)\dotplus\zeta_{b+c}(W)\bigr)\)</span>. Add <span class="math inline">\(\zeta_c(W)\)</span> by Problem <a href="20270105T120000--local-gains__workbook.html#pr:increment" data-reference-type="ref" data-reference="cv5-pr:increment">11.1.3</a>, with <span class="math inline">\(x=\zeta_a(S)\)</span> and <span class="math inline">\(Z=S\)</span> in Theorem <a href="20270105T140000--profiles-that-add-like-vectors__workbook.html#thm:central" data-reference-type="ref" data-reference="cv9-thm:central">15.3.3</a> (ii). Then Proposition <a href="20270105T140000--profiles-that-add-like-vectors__workbook.html#prop:assoc" data-reference-type="ref" data-reference="cv9-prop:assoc">15.3.2</a> and (K15)(b) for <span class="math inline">\((W,S)\)</span>, with <span class="math inline">\(a\le b+c\)</span>. Finally Theorem <a href="20270105T140000--profiles-that-add-like-vectors__workbook.html#thm:central" data-reference-type="ref" data-reference="cv9-thm:central">15.3.3</a> and Proposition <a href="#prop:unseen" data-reference-type="ref" data-reference="prop:unseen">17.3.1</a>, with <span class="math inline">\(Z=(V,Y)\)</span>.</p>
+</dd>
+<dt><a href="#pr:stairs" data-reference-type="ref" data-reference="pr:stairs">17.4.1</a></dt>
+<dd>
+<p>Check the inequalities digit by digit. For <span class="math inline">\(0\le j\le n\)</span> over <span class="math inline">\((t,pt]\)</span> use <span class="math inline">\((n+1-j)\mu=(n-j)\mu+\mu\)</span> and <span class="math inline">\((\mathrm{St}_{n+1,t})_{k,j+1}=(\mathrm{St}_{n,t})_{k,j}\)</span>.</p>
+</dd>
+<dt><a href="#pr:shift" data-reference-type="ref" data-reference="pr:shift">17.4.2</a></dt>
+<dd>
+<p>The law (K20) with <span class="math inline">\(m=n+1\)</span>, for <span class="math inline">\((V,Y)\)</span> and for <span class="math inline">\((V&#39;,Y&#39;)\)</span>; the theorem for <span class="math inline">\(n\)</span> and <span class="math inline">\(b\)</span> gives <span class="math inline">\(\zeta_b(Y)\sim\zeta_b(Y&#39;)\)</span>. To add <span class="math inline">\(\zeta_a(G)\)</span>, use Problem <a href="#pr:add-exact" data-reference-type="ref" data-reference="pr:add-exact">17.2.2</a>: <span class="math inline">\(\beta(\zeta_a(G),\zeta_b(Y))\le0\)</span> by (<a href="20270105T120000--local-gains__workbook.html#dfr:K10" data-reference-type="ref" data-reference="cv5-dfr:K10">K10</a>)(a) and Corollary <a href="#cor:red-orth" data-reference-type="ref" data-reference="cor:red-orth">17.3.2</a>, since <span class="math inline">\(G\)</span> is uniform modulo <span class="math inline">\(p^{n+1}\)</span> given <span class="math inline">\(Y\)</span> (as <span class="math inline">\(V\)</span> is uniform modulo <span class="math inline">\(p^{n+1}\)</span> and independent of <span class="math inline">\(Y\)</span>); also <span class="math inline">\(\beta(\zeta_a(G),\zeta_b(Y&#39;))=\beta(\zeta_a(G),\zeta_b(Y))\)</span>, as <span class="math inline">\(\zeta_b(Y)\sim\zeta_b(Y&#39;)\)</span>; and <span class="math inline">\(\langle\zeta_a(G),\zeta_b(U)\rangle\ge0\)</span> for <span class="math inline">\(U=Y,Y&#39;\)</span> by (K13)(b).</p>
+</dd>
+<dt><a href="#pr:periodic" data-reference-type="ref" data-reference="pr:periodic">17.4.3</a></dt>
+<dd>
+<p>For <span class="math inline">\(n=0\)</span>, <span class="math inline">\(a=0\)</span>. Then Problems <a href="#pr:stairs" data-reference-type="ref" data-reference="pr:stairs">17.4.1</a> and <a href="#pr:shift" data-reference-type="ref" data-reference="pr:shift">17.4.2</a>, and Proposition <a href="#prop:cancel" data-reference-type="ref" data-reference="prop:cancel">17.3.3</a> with <span class="math inline">\(Z=(V,\Delta)\)</span>.</p>
+</dd>
+<dt><a href="#pr:info" data-reference-type="ref" data-reference="pr:info">17.4.4</a></dt>
+<dd>
+<p>Check <span class="math inline">\(b^{\mathcal{K}}\le\mathrm{St}_{n,t}\)</span>. Then <span class="math inline">\(\langle y,\zeta_{b^{\mathcal{K}}}(V)\rangle\le\beta(y,\zeta_{b^{\mathcal{K}}}(V))=\beta(y,\zeta_{b^{\mathcal{K}}}(A))\)</span> for the least residue <span class="math inline">\(A\)</span>; Proposition <a href="#prop:mono" data-reference-type="ref" data-reference="prop:mono">17.3.4</a> with the family <span class="math inline">\(s\mathbf{1}_{n;(t,pt]}^{\mathcal{K}}\)</span>; <a href="#eq:least" data-reference-type="eqref" data-reference="eq:least">(17.4.1)</a>.</p>
+</dd>
+<dt><a href="#pr:lebesgue" data-reference-type="ref" data-reference="pr:lebesgue">17.4.5</a></dt>
+<dd>
+<p>Proposition <a href="#prop:info" data-reference-type="ref" data-reference="prop:info">17.4.2</a> with <span class="math inline">\(y=\zeta_a(V)\)</span>, <span class="math inline">\(m=n-r\)</span> and <span class="math inline">\(\mathrm{top}=t&#39;\)</span>. For its profile <span class="math inline">\(b\)</span>, the full norm of (K16) and (K14) give <span class="math inline">\(\langle\zeta_a(V),\zeta_{b^{\mathcal{K}}}(V)\rangle=\langle a,b^{\mathcal{K}}\rangle\)</span>, and <span class="math inline">\(\min(\mu,t&#39;)=\mu\)</span> where <span class="math inline">\(a\ne0\)</span>.</p>
+</dd>
+<dt><a href="#pr:constant-move" data-reference-type="ref" data-reference="pr:constant-move">17.5.1</a></dt>
+<dd>
+<p>Pass to the least residue <span class="math inline">\(A\)</span> by Theorem <a href="#thm:periodic" data-reference-type="ref" data-reference="thm:periodic">17.4.1</a>. By (K14) and <a href="#eq:least" data-reference-type="eqref" data-reference="eq:least">(17.4.1)</a>, adding <span class="math inline">\(\lambda(\mathbf{1}^{\xi}_n)^{\mathcal{K}}\)</span> adds the same point <span class="math inline">\(\lambda\,\mathcal{I}(V\bmod p^n)\)</span> for <span class="math inline">\(\xi=s\)</span> and <span class="math inline">\(\xi=s&#39;\)</span>, and the pairs are preserved by Theorem <a href="20270105T140000--profiles-that-add-like-vectors__workbook.html#thm:central" data-reference-type="ref" data-reference="cv9-thm:central">15.3.3</a> (ii), as <span class="math inline">\(\lambda(\mathbf{1}^{\xi}_n)^{\mathcal{K}}\)</span> is central. Problem <a href="#pr:add-exact" data-reference-type="ref" data-reference="pr:add-exact">17.2.2</a>.</p>
+</dd>
+<dt><a href="#pr:two-periods" data-reference-type="ref" data-reference="pr:two-periods">17.5.2</a></dt>
+<dd>
+<p>Problem <a href="#pr:constant-move" data-reference-type="ref" data-reference="pr:constant-move">17.5.1</a> with <span class="math inline">\(n=1\)</span>, <span class="math inline">\(t=1\)</span>, <span class="math inline">\(a=0\)</span> and <span class="math inline">\(\lambda=1\)</span>; then Problem <a href="20270105T120000--local-gains__workbook.html#pr:diagonal" data-reference-type="ref" data-reference="cv5-pr:diagonal">11.1.2</a> and the full norm of (K16).</p>
+</dd>
+<dt><a href="#pr:varying" data-reference-type="ref" data-reference="pr:varying">17.5.3</a></dt>
+<dd>
+<p>Put <span class="math inline">\(\theta:=\mathbf{1}_{n;(t,p^2t]}\)</span> and <span class="math inline">\(u:=\widehat{g}\theta\)</span>. Show <span class="math display">\[\lVert x\rVert^2+\langle a(s),u\rangle=\langle x,\zeta_{a(s)+\widehat{g}\mathbf{1}^{s}_n}(V)\rangle,\]</span> then pass through <span class="math display">\[\beta(x,\zeta_{a(s&#39;)+\widehat{g}\mathbf{1}^{s&#39;}_n}(V))\le\beta(x,\zeta_{a(s&#39;)+u}(V))\]</span> by Proposition <a href="#prop:mono" data-reference-type="ref" data-reference="prop:mono">17.3.4</a> for <span class="math inline">\(2n\)</span> periods, and remove <span class="math inline">\(u\)</span> by Theorem <a href="20270105T140000--profiles-that-add-like-vectors__workbook.html#thm:central" data-reference-type="ref" data-reference="cv9-thm:central">15.3.3</a> (i) with both background points zero, <span class="math inline">\(r&#39;=a(s)\)</span>, <span class="math inline">\(r=a(s&#39;)\)</span> and a constant conditioning variable.</p>
+</dd>
+<dt><a href="#pr:raise" data-reference-type="ref" data-reference="pr:raise">17.5.4</a></dt>
+<dd>
+<p>Induction on an integer <span class="math inline">\(d\ge0\)</span> with <span class="math inline">\(g\le dt\)</span>. For <span class="math inline">\(d=0\)</span> the multiplier vanishes. For <span class="math inline">\(d\ge1\)</span>, <span class="math inline">\((g-t)_+\le(d-1)t\)</span>. Raise by the constant <span class="math inline">\(t\)</span> (Problem <a href="#pr:constant-move" data-reference-type="ref" data-reference="pr:constant-move">17.5.1</a>), note <span class="math inline">\((g-t)_++t=g+(t-g)_+\)</span>, extend along the orbits and lower by <span class="math inline">\(\widehat{(t-g)_+}\)</span> (Problem <a href="#pr:varying" data-reference-type="ref" data-reference="pr:varying">17.5.3</a>).</p>
+</dd>
+<dt><a href="#pr:same" data-reference-type="ref" data-reference="pr:same">17.5.5</a></dt>
+<dd>
+<p>Write <span class="math inline">\(\rho_{&lt;n}:=(\rho_l)_{0\le l&lt;n}\)</span>. For <span class="math inline">\(\xi=s,s&#39;\)</span> use <span class="math inline">\(\operatorname{pol}_{n+1;(\xi,p\xi]}(\widehat{\rho})=\operatorname{pol}_{n;(\xi,p\xi]}(\widehat{\rho_{&lt;n}})+\widehat{\rho}_n\mathbf{1}^{\xi}_{n+1}\)</span>, then Problem <a href="#pr:raise" data-reference-type="ref" data-reference="pr:raise">17.5.4</a> with <span class="math inline">\(g=\rho_n\)</span>.</p>
+</dd>
+<dt><a href="#pr:moving" data-reference-type="ref" data-reference="pr:moving">17.5.6</a></dt>
+<dd>
+<p>First take <span class="math inline">\(\eta&#39;\in[\eta,p\eta]\)</span> and extend the slopes along the orbits from <span class="math inline">\((\eta,p\eta]\)</span>, that is, with <span class="math inline">\(t=\eta\)</span>. The extended slopes are at most <span class="math inline">\(\rho\)</span>, and equal to <span class="math inline">\(\rho\)</span> on <span class="math inline">\((\eta,p\eta]\)</span>; use Propositions <a href="#prop:same" data-reference-type="ref" data-reference="prop:same">17.5.1</a> and <a href="#prop:mono" data-reference-type="ref" data-reference="prop:mono">17.3.4</a>. For general <span class="math inline">\(\eta&#39;\ge\eta\)</span>, take an integer <span class="math inline">\(e\ge0\)</span> with <span class="math inline">\(p^e\eta\le\eta&#39;&lt;p^{e+1}\eta\)</span> and compare successively at <span class="math inline">\(\eta,p\eta,\ldots,p^e\eta,\eta&#39;\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">17.6</a></h2>
+<dl>
+<dt><a href="#pr:back-shear" data-reference-type="ref" data-reference="pr:back-shear">17.6.1</a></dt>
+<dd>
+<p>In the step from <span class="math inline">\(n\)</span> to <span class="math inline">\(n+1\)</span>, shift <span class="math inline">\(V\)</span> by <span class="math inline">\(p^{n+1}\Delta\)</span> and the auxiliary element by <span class="math inline">\(p^n\Delta\)</span>. Compare the two shears, apply periodicity for <span class="math inline">\(n\)</span> digits to the auxiliary element, then cancel using uniformity modulo <span class="math inline">\(p^n\)</span> given <span class="math inline">\((V,\Delta)\)</span>.</p>
+</dd>
+<dt><a href="#pr:back-square" data-reference-type="ref" data-reference="pr:back-square">17.6.2</a></dt>
+<dd>
+<p>Look for a family that covers two adjacent periods at once.</p>
+</dd>
+<dt><a href="#pr:back-third-period" data-reference-type="ref" data-reference="pr:back-third-period">17.6.3</a></dt>
+<dd>
+<p>Move one period at a time, with <span class="math inline">\(t=1\)</span> and then <span class="math inline">\(t=p\)</span>.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-AL">
+<p><span class="bib-label">[AL]</span> L. Sernau, with Claude, <em>abc, Riemann, Vojta and related theorems, in Lean 4</em>, <a href="https://github.com/lsernau/abc-lean" class="uri">https://github.com/lsernau/abc-lean</a>, commit <code>6b1a33c</code>; a rewriting of the Lean proofs in the release of Alpöge et al., <a href="https://math.mit.edu/~drew/alpoge-anon-claude/" class="uri">https://math.mit.edu/~drew/alpoge-anon-claude/</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

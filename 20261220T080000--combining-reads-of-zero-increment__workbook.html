@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-KA90NuuC/vanqhnmCoEJ3KEBBrW/H61bZc7ebM9iSjU=' 'sha256-aSdwThxlbE+o1D3yBh+7Pr76CbdZ58cSR2VcW150M8k=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>TEN 8. Combining reads of zero increment</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"F":"\\mathbb{F}","R":"\\mathbb{R}","Z":"\\mathbb{Z}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261220T080000--combining-reads-of-zero-increment__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="TEN 8">
+<meta name="tex-site:chapter" content="TEN 8">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en","pageTerm":"erh-workbook/{stem}"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca","termPrefix":"erh-workbook"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261220T080000--combining-reads-of-zero-increment__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-24 02:45:23
+      <a href="20261220T080000--combining-reads-of-zero-increment__workbook.tex" class="my-link">tex</a>
+      <a href="20261220T080000--combining-reads-of-zero-increment__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20261220T080000--combining-reads-of-zero-increment__workbook.tex" class="my-link">history</a>
+
+      <a href="erh.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">TEN 8. Combining reads of zero increment <a class="stable-tag" href="tag/E3V8.html" title="Stable tag: cite as Tag E3V8">Tag E3V8</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:rules" id="toc-sec:rules">§8.1. Rules for combining reads</a></li>
+<li><a href="#sec:product" id="toc-sec:product">§8.2. Products and intersections</a></li>
+<li><a href="#sec:fresh" id="toc-sec:fresh">§8.3. Three reads of a fresh label</a></li>
+<li><a href="#sec:max" id="toc-sec:max">§8.4. The maximum in an arbitrary context</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§8.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secrules" id="toc-secrules">§8.1</a></li>
+<li><a href="#secproduct" id="toc-secproduct">§8.2</a></li>
+<li><a href="#secfresh" id="toc-secfresh">§8.3</a></li>
+<li><a href="#secmax" id="toc-secmax">§8.4</a></li>
+<li><a href="#secback" id="toc-secback">§8.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>We use placed tensors and restrictions (Definitions <a href="20261215T015000--tensors-over-a-set__workbook.html#def:placed" data-reference-type="ref" data-reference="ts-def:placed">ERH 2.1.5</a> and <a href="20261215T015000--tensors-over-a-set__workbook.html#def:restriction" data-reference-type="ref" data-reference="ts-def:restriction">ERH 2.1.2</a>), contexts and copies (Definitions <a href="20261220T030000--copying-a-common-label__workbook.html#def:context" data-reference-type="ref" data-reference="cl-def:context">3.1.1</a> and <a href="20261220T030000--copying-a-common-label__workbook.html#def:context-copy" data-reference-type="ref" data-reference="cl-def:context-copy">3.1.2</a>) and finite reads (Chapter <a href="20261220T060000--reading-a-finite-value__workbook.html#chap" data-reference-type="ref" data-reference="rv-chap">TEN 6</a>). Chapter <a href="20261220T090000--interpolation-with-carries__workbook.html#chap" data-reference-type="ref" data-reference="ic-chap">TEN 9</a> proves the marginal bound we use in Section <a href="#sec:max" data-reference-type="ref" data-reference="sec:max">8.4</a>. Its proof does not use this chapter.</p>
+<h1 id="sec:rules">§8.1. Rules for combining reads <a class="stable-tag" href="tag/E3V9.html" title="Stable tag: cite as Tag E3V9">Tag E3V9</a></h1>
+<p>Let <span class="math inline">\(q\)</span> be prime and <span class="math inline">\(J\)</span> a geometric tensor functional over <span class="math inline">\(\mathbb{F}_q\)</span>. We use (G1)–(G6) of Definition <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">ERH 3.1.1</a>. Write <span class="math inline">\(O:=(0,0)\)</span> and <span class="math inline">\(D:=(1,0)\)</span>.</p>
+<p>A read of a signal <span class="math inline">\(x\)</span> on a profile <span class="math inline">\(f\)</span> is free if its normalized increment is zero (Definition <a href="#def:read" data-reference-type="ref" data-reference="def:read">8.1.2</a>). This chapter gives four rules that produce pairs <span class="math inline">\((x,f)\)</span>, with <span class="math inline">\(x\)</span> a signal in a finite cyclic <span class="math inline">\(q\)</span>-group. We then say that <span class="math inline">\(x\)</span> is known on <span class="math inline">\(f\)</span> (Definition <a href="#def:known" data-reference-type="ref" data-reference="def:known">8.1.3</a>). The main result (Theorem <a href="#thm:knowledge" data-reference-type="ref" data-reference="thm:knowledge">8.4.2</a>) is that finitely many reads, each of a signal on a profile on which it is known, are jointly free in every extension of the context (Definition <a href="#def:context" data-reference-type="ref" data-reference="def:context">8.1.1</a>).</p>
+<p>Parts VI and VII use the rules as follows. A signal in a ring of integers is split into summands (Corollary <a href="20261219T060000--splitting-an-integer-by-direction__workbook.html#cor:fan" data-reference-type="ref" data-reference="c6-cor:fan">ERH 43.4.1</a>), whose residues are read in a cyclic group of order <span class="math inline">\(q^b\)</span>, <span class="math inline">\(b\ge1\)</span> (Problem <a href="20261219T010000--sharing-a-difference__workbook.html#pr:cyclic" data-reference-type="ref" data-reference="c1-pr:cyclic">ERH 38.1.3</a>). Suppose that the sum <span class="math inline">\(y=\sum_{i=1}^{\ell}x_i\)</span>, <span class="math inline">\(\ell\ge2\)</span>, is known on <span class="math inline">\(h\)</span> and each <span class="math inline">\(x_i\)</span> on <span class="math inline">\(f_i\)</span>, and that at each <span class="math inline">\(P\in\mathbb{R}^2\)</span> at most one <span class="math inline">\(i\)</span> satisfies <span class="math inline">\(f_i(P)&lt;h(P)\)</span>. Then every <span class="math inline">\(x_i\)</span> is known on <span class="math inline">\(h\)</span> (Problem <a href="#pr:recover" data-reference-type="ref" data-reference="pr:recover">8.4.5</a>) <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, end of §6.4, Corollary 15.2 and §20.7.2]</span>. The proof applies the rule for the maximum of two profiles to <span class="math inline">\(x_i\)</span>, known on <span class="math inline">\(f_i\)</span>, and to the same signal written as <span class="math inline">\(y-\sum_{j\ne i}x_j\)</span>. In Corollary <a href="20261219T060000--splitting-an-integer-by-direction__workbook.html#cor:fan" data-reference-type="ref" data-reference="c6-cor:fan">ERH 43.4.1</a>, the support functions of the polytopes holding the summands have a common lower bound, each outside its own open sector, and these sectors are disjoint. Problems <a href="20261219T070000--three-inductions-on-the-same-product__workbook.html#pr:retain" data-reference-type="ref" data-reference="c7-pr:retain">ERH 44.4.6</a> and <a href="20261219T210000--a-correction-with-zero-read-increment__workbook.html#pr:local" data-reference-type="ref" data-reference="c21-pr:local">ERH 58.3.4</a> use this to recover a profile by subtraction.</p>
+<p>This section states the rules and proves that rules (i) and (ii) and the first half of rule (iv) give free reads. For each rule we compare reading the signal of its conclusion before and after reading the signals of its premises (Problem <a href="#pr:premises" data-reference-type="ref" data-reference="pr:premises">8.1.2</a>).</p>
+<p>A read enlarges the label set and appends indices. The following definition allows every enlargement of this kind.</p>
+<div id="def:context" class="definition" data-tex-kind="definition" data-tex-number="8.1.1"><a class="stable-tag" href="tag/E3VA.html" title="Stable tag: cite as Tag E3VA">Tag E3VA</a>
+<p><strong>Definition 8.1.1</strong> (Contexts and extensions). We use contexts over <span class="math inline">\(\mathbb{F}_q\)</span> with a full central label, signals, copies and fresh labels as in Definition <a href="20261220T060000--reading-a-finite-value__workbook.html#def:context" data-reference-type="ref" data-reference="rv-def:context">6.1.2</a>. Let <span class="math inline">\(T\)</span> be such a context on a finite <span class="math inline">\(S\subset\mathbb{R}^2\)</span> with label set <span class="math inline">\(E\)</span> and index maps <span class="math inline">\(\Phi_z\colon E\to C_z\)</span>. An <em>extension</em> of <span class="math inline">\(T\)</span> is a context <span class="math inline">\(T&#39;\)</span> with label set <span class="math inline">\(E&#39;\)</span> and index maps <span class="math inline">\(\Phi&#39;_z\)</span>, together with a map <span class="math inline">\(\pi\colon E&#39;\to E\)</span> such that at each <span class="math inline">\(z\in\mathbb{R}^2\)</span>, after padding to include <span class="math inline">\(z\)</span>, <span class="math inline">\(\Phi_z\circ\pi\)</span> factors through <span class="math inline">\(\Phi&#39;_z\)</span>. The <em>pullback</em> to this extension of a signal <span class="math inline">\(x\)</span> on <span class="math inline">\(E\)</span> is <span class="math inline">\(x\circ\pi\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#def:known">Definition 8.1.3</a>; <a href="20261219T010000--sharing-a-difference__workbook.html">Chapter ERH 38</a>; <a href="20261219T030000--a-digit-read-after-a-carry__workbook.html">Chapter ERH 40</a>; <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html">Chapter ERH 41</a>; <a href="20261219T060000--splitting-an-integer-by-direction__workbook.html">Chapter ERH 43</a>; Chapter ERH 44: <a href="20261219T070000--three-inductions-on-the-same-product__workbook.html#thm:joint">Theorem 44.5.1</a> <details><summary>and 2 more</summary><div><a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html">Chapter ERH 52</a>; <a href="20261219T210000--a-correction-with-zero-read-increment__workbook.html">Chapter ERH 58</a></div></details></div><!-- used-in:end -->
+</div>
+<p>We use the support function <span class="math inline">\(h_U\)</span> and measure <span class="math inline">\(\mu\)</span> of Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:width" data-reference-type="ref" data-reference="ts-def:width">ERH 2.2.1</a>. Every profile <span class="math inline">\(f\)</span> has a representation <span class="math inline">\(R=(R_i)_{i=1}^{\ell}\)</span> by polytopes containing <span class="math inline">\(O\)</span> (Definition <a href="20261220T060000--reading-a-finite-value__workbook.html#def:profile" data-reference-type="ref" data-reference="rv-def:profile">6.1.1</a> and Problem <a href="20261220T060000--reading-a-finite-value__workbook.html#pr:represent" data-reference-type="ref" data-reference="rv-pr:represent">6.1.2</a>).</p>
+<div id="def:read" class="definition" data-tex-kind="definition" data-tex-number="8.1.2"><a class="stable-tag" href="tag/E3VB.html" title="Stable tag: cite as Tag E3VB">Tag E3VB</a>
+<p><strong>Definition 8.1.2</strong> (Free reads). Recall the read <span class="math inline">\(T[x;R]\)</span>, its shares, baseline and normalized increment from Definition <a href="20261220T060000--reading-a-finite-value__workbook.html#def:read" data-reference-type="ref" data-reference="rv-def:read">6.1.3</a>. A read of <span class="math inline">\(x\colon E\to M\)</span> on <span class="math inline">\(R\)</span> in <span class="math inline">\(T\)</span>, with <span class="math inline">\(M\)</span> a finite abelian group, is <em>free</em> if <span class="math inline">\(I_J^T(x;R)=0\)</span>. Finitely many reads of signals <span class="math inline">\(x_j\)</span> on lists <span class="math inline">\(R^{(j)}\)</span> are <em>jointly free</em> if their joint normalized increment <span class="math inline">\(I_J^T((x_j,R^{(j)})_j)\)</span> is zero.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261219T010000--sharing-a-difference__workbook.html">Chapter ERH 38</a>; <a href="20261219T030000--a-digit-read-after-a-carry__workbook.html">Chapter ERH 40</a></div><!-- used-in:end -->
+</div>
+<div id="eg:two" class="example" data-tex-kind="example" data-tex-number="8.1.1">
+<p><strong>Example 8.1.1</strong>. Take <span class="math inline">\(q=2\)</span>, <span class="math inline">\(U:=[O,D]\)</span>, <span class="math inline">\(M:=\mathbb{Z}/2\)</span> and <span class="math inline">\(R:=(U,U)\)</span>. In the one-label context of Example <a href="20261220T060000--reading-a-finite-value__workbook.html#eg:bit" data-reference-type="ref" data-reference="rv-eg:bit">6.1.3</a>, the read of the constant signal <span class="math inline">\(1\)</span> has the share pairs <span class="math inline">\(01,10\)</span> and the read of the zero signal has <span class="math inline">\(00,11\)</span>. Both reads are matrices with rows at <span class="math inline">\(O\)</span> and columns at <span class="math inline">\(D\)</span>. After deleting the zero rows and columns and ordering the rest by the share pairs, both become the identity of size two, so both reads have value <span class="math inline">\(\log 2\)</span> (Theorem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#thm:two-points" data-reference-type="ref" data-reference="gt-thm:two-points">ERH 3.2.1</a>). The second value is the baseline, and the one-label context has value zero. Thus the read of <span class="math inline">\(1\)</span> is free.</p>
+</div>
+<p>For profiles <span class="math inline">\(f,g\)</span>, recall the infimal convolution <span class="math inline">\((f*g)(P)=\inf_{Q\in\mathbb{R}^2}(f(Q)+g(P-Q))\)</span> (Section <a href="20261218T010000--finite-sectors-and-powers__workbook.html#sec:profiles" data-reference-type="ref" data-reference="b1-sec:profiles">ERH 26.4</a>). Problem <a href="#pr:split" data-reference-type="ref" data-reference="pr:split">8.2.3</a> shows that <span class="math inline">\(f*g\)</span> is a profile and gives a decomposition attaining the infimum.</p>
+<div id="def:known" class="definition" data-tex-kind="definition" data-tex-number="8.1.3"><a class="stable-tag" href="tag/E3VC.html" title="Stable tag: cite as Tag E3VC">Tag E3VC</a>
+<p><strong>Definition 8.1.3</strong> (Knowledge). Let <span class="math inline">\(T\)</span> be a context with label set <span class="math inline">\(E\)</span> (Definition <a href="#def:context" data-reference-type="ref" data-reference="def:context">8.1.1</a>). In the following rules <span class="math inline">\(M,N,M&#39;\)</span> are finite cyclic <span class="math inline">\(q\)</span>-groups, <span class="math inline">\(U\)</span> is a polytope containing <span class="math inline">\(O\)</span> and <span class="math inline">\(f,g\)</span> are profiles. A signal <span class="math inline">\(x\colon E\to M\)</span> is <em>known on</em> <span class="math inline">\(f\)</span> in <span class="math inline">\(T\)</span> if the pair <span class="math inline">\((x,f)\)</span> follows in finitely many steps from the following rules for signals on <span class="math inline">\(E\)</span> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 6.6]</span>.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> If <span class="math inline">\(U\)</span> holds <span class="math inline">\(x\)</span>, then <span class="math inline">\(x\)</span> is known on <span class="math inline">\(h_U\)</span>. A constant signal is known on every profile.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> If <span class="math inline">\(x\)</span> is known on <span class="math inline">\(f\)</span> and <span class="math inline">\(\varphi\colon M\to N\)</span> is additive, then <span class="math inline">\(\varphi(x)\)</span> is known on <span class="math inline">\(f\)</span>. If <span class="math inline">\(x,y\)</span> in the same group are known on <span class="math inline">\(f,g\)</span>, respectively, then <span class="math inline">\(x+y\)</span> is known on <span class="math inline">\(\min(f,g)\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iii)</span> If <span class="math inline">\(x\colon E\to M\)</span> and <span class="math inline">\(y\colon E\to N\)</span> are known on <span class="math inline">\(f,g\)</span>, respectively, and <span class="math inline">\(\beta\colon M\times N\to M&#39;\)</span> is biadditive, then <span class="math inline">\(\beta(x,y)\)</span> is known on <span class="math inline">\(f*g\)</span>. Here <span class="math inline">\(\beta(x,y)(\omega):=\beta(x(\omega),y(\omega))\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iv)</span> If <span class="math inline">\(x\)</span> is known on <span class="math inline">\(f\)</span> and <span class="math inline">\(g\le f\)</span>, then <span class="math inline">\(x\)</span> is known on <span class="math inline">\(g\)</span>. If <span class="math inline">\(x\)</span> is known on both <span class="math inline">\(f,g\)</span>, it is known on <span class="math inline">\(\max(f,g)\)</span>.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:premises">Problem 8.1.2</a>, <a href="#pr:induction">Problem 8.4.4</a>, <a href="#thm:knowledge">Theorem 8.4.2</a>; <a href="20261219T010000--sharing-a-difference__workbook.html">Chapter ERH 38</a>: <a href="20261219T010000--sharing-a-difference__workbook.html#pr:cyclic">Problem 38.1.3</a>; <a href="20261219T030000--a-digit-read-after-a-carry__workbook.html">Chapter ERH 40</a> <details><summary>and 6 more</summary><div>Chapter ERH 40: <a href="20261219T030000--a-digit-read-after-a-carry__workbook.html#pr:back-assembly">Problem 40.5.1</a>; <a href="20261219T070000--three-inductions-on-the-same-product__workbook.html">Chapter ERH 44</a>; <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html">Chapter ERH 52</a>; <a href="20261219T210000--a-correction-with-zero-read-increment__workbook.html">Chapter ERH 58</a>: <a href="20261219T210000--a-correction-with-zero-read-increment__workbook.html#def:known">Definition 58.1.2</a>; <a href="20261220T010000--reduction-at-a-finite-place__workbook.html">Chapter TEN 1</a></div></details></div><!-- used-in:end -->
+</div>
+<p>Rules (i) and (ii) give the following consequence of a read.</p>
+<div id="cor:read-known" class="corollary" data-tex-kind="corollary" data-tex-number="8.1.1">
+<p><strong>Corollary 8.1.1</strong>. <em>Let <span class="math inline">\(x\colon E\to M\)</span> be a signal in a finite cyclic <span class="math inline">\(q\)</span>-group and <span class="math inline">\(R\)</span> a list representing <span class="math inline">\(f\)</span>. In <span class="math inline">\(T[x;R]\)</span>, each <span class="math inline">\(R_i\)</span> holds the share <span class="math inline">\(u_i\)</span>, and <span class="math inline">\(x\circ\pi=\sum_i u_i\)</span> is known on <span class="math inline">\(f\)</span>, where <span class="math inline">\(\pi\colon E[x;R]\to E\)</span> is the projection.</em></p>
+</div>
+<div id="eg:split" class="example" data-tex-kind="example" data-tex-number="8.1.2">
+<p><strong>Example 8.1.2</strong>. Take <span class="math inline">\(q=2\)</span>, <span class="math inline">\(M:=\mathbb{Z}/4\)</span>, <span class="math inline">\(E:=M^2\)</span> and the context at <span class="math inline">\(O\)</span> with <span class="math inline">\(\Phi_O=\mathrm{id}_E\)</span>, <span class="math inline">\(V_O=\mathbb{F}_2\)</span> and <span class="math inline">\(A_{\omega}=1\)</span> for all <span class="math inline">\(\omega\in E\)</span>. The unit map <span class="math inline">\(e_{\omega}\otimes c\mapsto ce_{\omega}\)</span> gives an isomorphism of its tensor with the vector <span class="math inline">\(\sum_{\omega\in E}e_{\omega}\)</span> at <span class="math inline">\(O\)</span>. Write <span class="math inline">\(x_1,x_2\colon E\to M\)</span> for the two projections and <span class="math inline">\(y:=x_1+x_2\)</span>. Copy <span class="math inline">\(x_1,x_2,y\)</span> to <span class="math inline">\((1,1),(1,-1),D\)</span>, respectively. By rule (i) each is known on the support function of the segment from <span class="math inline">\(O\)</span> to its point. With <span class="math inline">\(c_+:=\max(c,0)\)</span> for <span class="math inline">\(c\in\mathbb{R}\)</span>, these functions are <span class="math inline">\(f(s,r):=(s+r)_+\)</span>, <span class="math inline">\(g(s,r):=(s-r)_+\)</span> and <span class="math inline">\(h(s,r):=s_+\)</span>, respectively. By rule (ii), <span class="math inline">\(x_1=y-x_2\)</span> is also known on <span class="math inline">\(\min(h,g)\)</span>. At <span class="math inline">\(P=(1,-2)\)</span> we have <span class="math inline">\(\min(h,g)(P)=1\)</span> but <span class="math inline">\(f(P)=0\)</span>. Thus by rule (iv) <span class="math inline">\(x_1\)</span> is known on <span class="math inline">\(\max(f,\min(h,g))\)</span>, which is larger than <span class="math inline">\(f\)</span> at <span class="math inline">\(P\)</span>, although <span class="math inline">\(D\)</span> does not hold <span class="math inline">\(x_1\)</span>: the labels <span class="math inline">\((0,0)\)</span> and <span class="math inline">\((1,3)\)</span> have the same index at <span class="math inline">\(D\)</span> since <span class="math inline">\(y=0\)</span> on both, but <span class="math inline">\(x_1\)</span> is <span class="math inline">\(0\)</span> on the first and <span class="math inline">\(1\)</span> on the second.</p>
+</div>
+<p>For induction on the rules we use the following consequences of Theorem <a href="20261220T060000--reading-a-finite-value__workbook.html#thm:read" data-reference-type="ref" data-reference="rv-thm:read">6.2.2</a> and Problem <a href="20261220T060000--reading-a-finite-value__workbook.html#pr:subtract" data-reference-type="ref" data-reference="rv-pr:subtract">6.1.6</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 6.3(1), (3) and its proof]</span>.</p>
+<div id="lem:read" class="lemma" data-tex-kind="lemma" data-tex-number="8.1.2"><a class="stable-tag" href="tag/E3VD.html" title="Stable tag: cite as Tag E3VD">Tag E3VD</a>
+<p><strong>Lemma 8.1.2</strong>. <em>Let <span class="math inline">\(T\)</span> be a context with label set <span class="math inline">\(E\)</span>, <span class="math inline">\(M\)</span> a finite abelian group, <span class="math inline">\(x\colon E\to M\)</span> a signal and <span class="math inline">\(R\)</span> a representation of <span class="math inline">\(f\)</span>. The normalized increment <span class="math inline">\(I_J^T(x;R)\)</span> depends on <span class="math inline">\(R\)</span> only through <span class="math inline">\(f\)</span>. Write <span class="math inline">\(I_J^T(x;f)\)</span> for it. For profiles <span class="math inline">\(f\le g\)</span>, <span class="math inline">\(0\le I_J^T(x;f)\le I_J^T(x;g)\)</span>. If <span class="math inline">\(R_i\)</span> holds <span class="math inline">\(v_i\colon E\to M\)</span> for each <span class="math inline">\(i\)</span> and <span class="math inline">\(x=\sum_i v_i\)</span>, then <span class="math inline">\(I_J^T(x;R)=0\)</span>. The joint normalized increment is also independent of the chosen representations.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-third-read">Problem 8.5.1</a></div><!-- used-in:end -->
+</div>
+<div id="pr:order" class="problem" data-tex-kind="problem" data-tex-number="8.1.1" data-progress-ids="[&quot;E3VE&quot;,&quot;20261220T080000--combining-reads-of-zero-increment__workbook.tex#pr:order&quot;]"><a class="stable-tag" href="tag/E3VE.html" title="Stable tag: cite as Tag E3VE">Tag E3VE</a>
+<p><strong>Problem 8.1.1</strong>. Recall that each read gives a context with a full central label, and that permuting finitely many reads of signals on <span class="math inline">\(E\)</span> gives isomorphic final tensors and the same joint normalized increment (paragraphs after Example <a href="20261220T060000--reading-a-finite-value__workbook.html#eg:shares" data-reference-type="ref" data-reference="rv-eg:shares">6.1.4</a>). Show that if finitely many reads are jointly free, then in every order each read is free in the context produced by the reads before it.</p>
+</div>
+<p>An extension of an extension of <span class="math inline">\(T\)</span> is an extension of <span class="math inline">\(T\)</span>, with the composite label map. A read <span class="math inline">\(T[x;R]\)</span> is an extension of <span class="math inline">\(T\)</span>, with the projection <span class="math inline">\(E[x;R]\to E\)</span> as label map, since each index of <span class="math inline">\(T\)</span> is a component of the index of the read. In an extension, to read a signal on <span class="math inline">\(E\)</span> is to read its pullback. For a pair <span class="math inline">\((x,f)\)</span>, the read of <span class="math inline">\(x\)</span> on <span class="math inline">\(f\)</span> is the read on any representation of <span class="math inline">\(f\)</span>, on which its normalized increment does not depend (Lemma <a href="#lem:read" data-reference-type="ref" data-reference="lem:read">8.1.2</a>). For a rule of Definition <a href="#def:known" data-reference-type="ref" data-reference="def:known">8.1.3</a>, a <em>premise read</em> is the read of a pair in its premises, and the <em>conclusion read</em> is the read of the pair in its conclusion. In the next problems <span class="math inline">\(M,N\)</span> are finite cyclic <span class="math inline">\(q\)</span>-groups.</p>
+<div id="pr:premises" class="problem" data-tex-kind="problem" data-tex-number="8.1.2" data-progress-ids="[&quot;E3VF&quot;,&quot;20261220T080000--combining-reads-of-zero-increment__workbook.tex#pr:premises&quot;]"><a class="stable-tag" href="tag/E3VF.html" title="Stable tag: cite as Tag E3VF">Tag E3VF</a>
+<p><strong>Problem 8.1.2</strong>. For a rule of Definition <a href="#def:known" data-reference-type="ref" data-reference="def:known">8.1.3</a> suppose that in every extension each premise read is free on its own and the conclusion read is free after the premise reads. Show that the conclusion read is free on its own in every extension.</p>
+</div>
+<p>Problems <a href="#pr:initial" data-reference-type="ref" data-reference="pr:initial">8.1.3</a> and <a href="#pr:add" data-reference-type="ref" data-reference="pr:add">8.1.4</a> show that rules (i) and (ii) hold when “<span class="math inline">\(x\)</span> is known on <span class="math inline">\(f\)</span>” is replaced by “the read of <span class="math inline">\(x\)</span> on <span class="math inline">\(f\)</span> is free in every extension”. By Lemma <a href="#lem:read" data-reference-type="ref" data-reference="lem:read">8.1.2</a>, if the read of <span class="math inline">\(x\)</span> on <span class="math inline">\(f\)</span> is free and <span class="math inline">\(g\le f\)</span>, then the read of <span class="math inline">\(x\)</span> on <span class="math inline">\(g\)</span> is free. Thus the first half of rule (iv) holds in the same sense.</p>
+<div id="pr:initial" class="problem" data-tex-kind="problem" data-tex-number="8.1.3" data-progress-ids="[&quot;E3VG&quot;,&quot;20261220T080000--combining-reads-of-zero-increment__workbook.tex#pr:initial&quot;]"><a class="stable-tag" href="tag/E3VG.html" title="Stable tag: cite as Tag E3VG">Tag E3VG</a>
+<p><strong>Problem 8.1.3</strong>. Suppose a polytope <span class="math inline">\(U\ni O\)</span> holds <span class="math inline">\(x\colon E\to M\)</span> and <span class="math inline">\(f=h_U\)</span>, or <span class="math inline">\(x\)</span> is constant and <span class="math inline">\(f\)</span> is any profile. Prove that reading <span class="math inline">\(x\)</span> on <span class="math inline">\(f\)</span> is free in every extension.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:induction">Problem 8.4.4</a></div><!-- used-in:end -->
+</div>
+<div id="pr:add" class="problem" data-tex-kind="problem" data-tex-number="8.1.4" data-progress-ids="[&quot;E3VH&quot;,&quot;20261220T080000--combining-reads-of-zero-increment__workbook.tex#pr:add&quot;]"><a class="stable-tag" href="tag/E3VH.html" title="Stable tag: cite as Tag E3VH">Tag E3VH</a>
+<p><strong>Problem 8.1.4</strong>. Suppose reading <span class="math inline">\(x\colon E\to M\)</span> on <span class="math inline">\(f\)</span> is free in every extension. Prove the same for reading <span class="math inline">\(\varphi(x)\)</span> on <span class="math inline">\(f\)</span> for an additive map <span class="math inline">\(\varphi\colon M\to N\)</span>, and for reading <span class="math inline">\(x+y\)</span> on <span class="math inline">\(\min(f,g)\)</span> if reading <span class="math inline">\(y\colon E\to M\)</span> on <span class="math inline">\(g\)</span> is free in every extension.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:induction">Problem 8.4.4</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:product">§8.2. Products and intersections <a class="stable-tag" href="tag/E3VJ.html" title="Stable tag: cite as Tag E3VJ">Tag E3VJ</a></h1>
+<p>Part VII uses rule (iii) to multiply residues (Problem <a href="20261219T210000--a-correction-with-zero-read-increment__workbook.html#pr:letter" data-reference-type="ref" data-reference="c21-pr:letter">ERH 58.3.2</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §20.7.2]</span>). For signals <span class="math inline">\(x,y\)</span> and a biadditive map <span class="math inline">\(\beta\)</span> as in that rule, write <span class="math inline">\(u_i,v_j\)</span> for the shares of <span class="math inline">\(x,y\)</span> on lists <span class="math inline">\(R,R&#39;\)</span> representing <span class="math inline">\(f,g\)</span>, respectively. To read <span class="math inline">\(\beta(x,y)\)</span> on <span class="math inline">\(f*g\)</span>, we make <span class="math inline">\(R_i\cap R&#39;_j\)</span> hold <span class="math inline">\(\beta(u_i,v_j)\)</span>. The list of these intersections represents <span class="math inline">\(f*g\)</span> (Problem <a href="#pr:split" data-reference-type="ref" data-reference="pr:split">8.2.3</a>).</p>
+<p>For polytopes <span class="math inline">\(U,V\)</span> containing <span class="math inline">\(O\)</span> we prove <span class="math inline">\(h_U*h_V=h_{U\cap V}\)</span>, with the infimum attained (compare the final case of Problem <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:match" data-reference-type="ref" data-reference="b1-pr:match">ERH 26.4.1</a>). For <span class="math inline">\(P=P_1+P_2\)</span> in the plane, each <span class="math inline">\(u\in U\cap V\)</span> satisfies <span class="math inline">\(u\cdot P\le h_U(P_1)+h_V(P_2)\)</span>. Thus <span class="math inline">\(h_{U\cap V}\le h_U*h_V\)</span>. Problem <a href="#pr:split" data-reference-type="ref" data-reference="pr:split">8.2.3</a> constructs a decomposition <span class="math inline">\(P=P_1+P_2\)</span> for which equality holds.</p>
+<div id="pr:lower" class="problem" data-tex-kind="problem" data-tex-number="8.2.1" data-progress-ids="[&quot;E3VK&quot;,&quot;20261220T080000--combining-reads-of-zero-increment__workbook.tex#pr:lower&quot;]"><a class="stable-tag" href="tag/E3VK.html" title="Stable tag: cite as Tag E3VK">Tag E3VK</a>
+<p><strong>Problem 8.2.1</strong>. For <span class="math inline">\(U=[O,(1,1)]\)</span>, <span class="math inline">\(V=[O,(1,-1)]\)</span> and <span class="math inline">\(P=(1,0)\)</span>, find <span class="math inline">\(P_1,P_2\)</span> with <span class="math inline">\(P=P_1+P_2\)</span> and <span class="math inline">\(h_U(P_1)+h_V(P_2)=0\)</span>. Thus <span class="math inline">\((h_U*h_V)(P)=0\)</span>, although <span class="math inline">\(\min(h_U,h_V)(P)=1\)</span>.</p>
+</div>
+<p>For the reverse inequality we describe <span class="math inline">\(U,V\)</span> by half-planes.</p>
+<div id="pr:halfplanes" class="fact" data-tex-kind="fact" data-tex-number="8.2.1">
+<p><strong>Fact 8.2.1</strong>. <em>The polytopes <span class="math inline">\(U\)</span> and <span class="math inline">\(V\)</span> are intersections of finitely many closed half-planes, and <span class="math inline">\(U\cap V\)</span> is a polytope (Fact <a href="20261220T030000--copying-a-common-label__workbook.html#fact:polytope" data-reference-type="ref" data-reference="cl-fact:polytope">3.5.1</a>).</em></p>
+</div>
+<p>The next problem proves the case of Farkas’ lemma that we need.</p>
+<div id="pr:active" class="problem" data-tex-kind="problem" data-tex-number="8.2.2" data-progress-ids="[&quot;E3VL&quot;,&quot;20261220T080000--combining-reads-of-zero-increment__workbook.tex#pr:active&quot;]"><a class="stable-tag" href="tag/E3VL.html" title="Stable tag: cite as Tag E3VL">Tag E3VL</a>
+<p><strong>Problem 8.2.2</strong>. Let <span class="math inline">\(P\in\mathbb{R}^2\)</span>. Choose finite half-plane descriptions of <span class="math inline">\(U,V\)</span> and let <span class="math inline">\(u_0\)</span> maximize <span class="math inline">\(P\cdot u\)</span> on <span class="math inline">\(U\cap V\)</span>. An inequality <span class="math inline">\(n\cdot u\le c\)</span> in either system is <em>active</em> if <span class="math inline">\(n\cdot u_0=c\)</span>. Write <span class="math inline">\(\mathcal{N}\)</span> for the cone of nonnegative combinations of the active normals.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> Show that each element of <span class="math inline">\(\mathcal{N}\)</span> is a nonnegative combination of linearly independent active normals. Deduce that <span class="math inline">\(\mathcal{N}\)</span> is closed.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> If <span class="math inline">\(P\notin\mathcal{N}\)</span>, show that for a nearest point <span class="math inline">\(w\in\mathcal{N}\)</span> to <span class="math inline">\(P\)</span>, moving from <span class="math inline">\(u_0\)</span> a small positive distance in the direction <span class="math inline">\(P-w\)</span> stays in <span class="math inline">\(U\cap V\)</span> and increases <span class="math inline">\(P\cdot u\)</span>. Deduce <span class="math inline">\(P\in\mathcal{N}\)</span>.</p></li>
+</ol>
+</div>
+<div id="pr:split" class="problem" data-tex-kind="problem" data-tex-number="8.2.3" data-progress-ids="[&quot;E3VM&quot;,&quot;20261220T080000--combining-reads-of-zero-increment__workbook.tex#pr:split&quot;]"><a class="stable-tag" href="tag/E3VM.html" title="Stable tag: cite as Tag E3VM">Tag E3VM</a>
+<p><strong>Problem 8.2.3</strong>. Show that for every <span class="math inline">\(P\in\mathbb{R}^2\)</span> there are <span class="math inline">\(P_1,P_2\in\mathbb{R}^2\)</span> with <span class="math inline">\(P_1+P_2=P\)</span> and <span class="math display">\[h_U(P_1)+h_V(P_2)=h_{U\cap V}(P).\]</span> Deduce that <span class="math inline">\(h_U*h_V=h_{U\cap V}\)</span>, with the infimum attained. For the lists <span class="math inline">\(R,R&#39;\)</span>, infimal convolution commutes with finite minima in each argument (Problem <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:pl" data-reference-type="ref" data-reference="b1-pr:pl">ERH 26.4.3</a>). Deduce <span class="math display">\[f*g=\min_{i,j}h_{R_i\cap R&#39;_j}.\]</span> Each intersection is a polytope containing <span class="math inline">\(O\)</span> (Fact <a href="#pr:halfplanes" data-reference-type="ref" data-reference="pr:halfplanes">8.2.1</a>), so <span class="math inline">\(f*g\)</span> is a profile.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261219T070000--three-inductions-on-the-same-product__workbook.html">Chapter ERH 44</a>; <a href="20261219T210000--a-correction-with-zero-read-increment__workbook.html">Chapter ERH 58</a></div><!-- used-in:end -->
+</div>
+<p>A vertex of <span class="math inline">\(R_i\cap R&#39;_j\)</span> need not be a vertex of either polytope. To copy both shares there without increasing <span class="math inline">\(J\)</span>, we use the following consequence of the copy bound.</p>
+<div id="lem:insert" class="lemma" data-tex-kind="lemma" data-tex-number="8.2.1"><a class="stable-tag" href="tag/E3VN.html" title="Stable tag: cite as Tag E3VN">Tag E3VN</a>
+<p><strong>Lemma 8.2.1</strong>. <em>If a polytope <span class="math inline">\(U\)</span> holds a signal <span class="math inline">\(x\colon E\to C\)</span> in <span class="math inline">\(T\)</span>, with <span class="math inline">\(C\)</span> finite, then <span class="math inline">\(J(T[x\mathbin{\text{@}}F])=J(T)\)</span> for every finite <span class="math inline">\(F\subseteq U\)</span> (Lemma <a href="20261220T060000--reading-a-finite-value__workbook.html#lem:copy" data-reference-type="ref" data-reference="rv-lem:copy">6.1.1</a>).</em></p>
+</div>
+<p>Problem <a href="#pr:product" data-reference-type="ref" data-reference="pr:product">8.2.4</a> shows that rule (iii) holds in the sense stated before Problem <a href="#pr:initial" data-reference-type="ref" data-reference="pr:initial">8.1.3</a>.</p>
+<div id="pr:product" class="problem" data-tex-kind="problem" data-tex-number="8.2.4" data-progress-ids="[&quot;E3VP&quot;,&quot;20261220T080000--combining-reads-of-zero-increment__workbook.tex#pr:product&quot;]"><a class="stable-tag" href="tag/E3VP.html" title="Stable tag: cite as Tag E3VP">Tag E3VP</a>
+<p><strong>Problem 8.2.4</strong>. Suppose that reading <span class="math inline">\(x\)</span> on <span class="math inline">\(f\)</span> and reading <span class="math inline">\(y\)</span> on <span class="math inline">\(g\)</span> are each free in every extension. Prove that reading <span class="math inline">\(\beta(x,y)\)</span> on <span class="math inline">\(f*g\)</span> is free on its own in every extension.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:induction">Problem 8.4.4</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:fresh">§8.3. Three reads of a fresh label <a class="stable-tag" href="tag/E3VQ.html" title="Stable tag: cite as Tag E3VQ">Tag E3VQ</a></h1>
+<p>The second half of rule (iv) takes the maximum of two profiles. We first treat a fresh label <span class="math inline">\(y\)</span> in a finite abelian group <span class="math inline">\(M\)</span>. After reading <span class="math inline">\(y\)</span> on profiles <span class="math inline">\(f,g\)</span>, what is the normalized increment of reading <span class="math inline">\(y\)</span> on <span class="math inline">\(\max(f,g)\)</span>?</p>
+<div id="lem:baseline" class="lemma" data-tex-kind="lemma" data-tex-number="8.3.1"><a class="stable-tag" href="tag/E3VR.html" title="Stable tag: cite as Tag E3VR">Tag E3VR</a>
+<p><strong>Lemma 8.3.1</strong>. <em>Let <span class="math inline">\(R\)</span> represent <span class="math inline">\(f\)</span> and write <span class="math inline">\(\lambda:=\log\lvert M\rvert\)</span>. Then <span class="math inline">\(B_J(R;M)=\lambda\int(\sum_i h_{R_i}-f)\,d\mu\)</span> (Theorem <a href="20261220T070000--the-zero-sum-tensor__workbook.html#thm:baseline" data-reference-type="ref" data-reference="zs-thm:baseline">7.5.1</a>). If <span class="math inline">\(y\)</span> is a fresh label in <span class="math inline">\(M\)</span> that has not been copied, then <span class="math inline">\(I_J(y;f)=\lambda\int f\,d\mu\)</span> (Corollary <a href="20261220T060000--reading-a-finite-value__workbook.html#cor:fresh" data-reference-type="ref" data-reference="rv-cor:fresh">6.2.3</a>) <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Equation (6.2) and Corollary 6.4]</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-third-read">Problem 8.5.1</a></div><!-- used-in:end -->
+</div>
+<p>Adjoin a fresh label <span class="math inline">\(y\)</span> in <span class="math inline">\(M\)</span> to the one-label context of Example <a href="20261220T060000--reading-a-finite-value__workbook.html#eg:bit" data-reference-type="ref" data-reference="rv-eg:bit">6.1.3</a>. The resulting context is isomorphic to <span class="math inline">\(\sum_{a\in M}e_a\)</span> at <span class="math inline">\(O\)</span> and has value zero (Problem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#pr:one-point" data-reference-type="ref" data-reference="gt-pr:one-point">ERH 3.1.3</a>). Write <span class="math inline">\(u,v\)</span> for the tuples of shares of <span class="math inline">\(y\)</span> in its reads on <span class="math inline">\(R=(R_i)_{i=1}^{\ell}\)</span> and <span class="math inline">\(R&#39;=(R&#39;_j)_{j=1}^{\ell&#39;}\)</span>, which represent <span class="math inline">\(f,g\)</span>, respectively.</p>
+<div id="pr:negate" class="problem" data-tex-kind="problem" data-tex-number="8.3.1" data-progress-ids="[&quot;E3VS&quot;,&quot;20261220T080000--combining-reads-of-zero-increment__workbook.tex#pr:negate&quot;]"><a class="stable-tag" href="tag/E3VS.html" title="Stable tag: cite as Tag E3VS">Tag E3VS</a>
+<p><strong>Problem 8.3.1</strong>. Read <span class="math inline">\(y\)</span> on <span class="math inline">\(R\)</span> and then on <span class="math inline">\(R&#39;\)</span>. Using the change of indices of Problem <a href="20261220T060000--reading-a-finite-value__workbook.html#pr:fresh" data-reference-type="ref" data-reference="rv-pr:fresh">6.1.4</a> for each read, show that the resulting tensor and <span class="math inline">\(Z((R,R&#39;);M)\)</span> are restrictions of each other, where <span class="math inline">\((R,R&#39;)\)</span> denotes the concatenation of the lists.</p>
+</div>
+<div id="pr:joint" class="problem" data-tex-kind="problem" data-tex-number="8.3.2" data-progress-ids="[&quot;E3VT&quot;,&quot;20261220T080000--combining-reads-of-zero-increment__workbook.tex#pr:joint&quot;]"><a class="stable-tag" href="tag/E3VT.html" title="Stable tag: cite as Tag E3VT">Tag E3VT</a>
+<p><strong>Problem 8.3.2</strong>. Show that the two reads have joint normalized increment <span class="math display">\[(\log\lvert M\rvert)\int\max(f,g)\,d\mu .\]</span></p>
+</div>
+<p>To compare this joint normalized increment with that of a single read, recall that <span class="math inline">\(R&#39;&#39;:=(R_i\vee R&#39;_j)_{i,j}\)</span> represents <span class="math inline">\(\max(f,g)\)</span> (Problem <a href="20261220T060000--reading-a-finite-value__workbook.html#pr:hulls" data-reference-type="ref" data-reference="rv-pr:hulls">6.2.2</a>), where <span class="math inline">\(U\vee V=\operatorname{conv}(U\cup V)\)</span> (Problem <a href="20261220T070000--the-zero-sum-tensor__workbook.html#pr:sums" data-reference-type="ref" data-reference="zs-pr:sums">7.2.1</a>). Write <span class="math inline">\(w_{ij}\)</span> for the shares of <span class="math inline">\(y\)</span> on <span class="math inline">\(R&#39;&#39;\)</span>.</p>
+<div id="pr:third" class="problem" data-tex-kind="problem" data-tex-number="8.3.3" data-progress-ids="[&quot;E3VU&quot;,&quot;20261220T080000--combining-reads-of-zero-increment__workbook.tex#pr:third&quot;]"><a class="stable-tag" href="tag/E3VU.html" title="Stable tag: cite as Tag E3VU">Tag E3VU</a>
+<p><strong>Problem 8.3.3</strong>. Prove that after reading the fresh label <span class="math inline">\(y\)</span> on <span class="math inline">\(R\)</span> and then on <span class="math inline">\(R&#39;\)</span>, reading <span class="math inline">\(y\)</span> on <span class="math inline">\(R&#39;&#39;\)</span> is free.</p>
+</div>
+<h1 id="sec:max">§8.4. The maximum in an arbitrary context <a class="stable-tag" href="tag/E3VV.html" title="Stable tag: cite as Tag E3VV">Tag E3VV</a></h1>
+<p>This section proves the second half of rule (iv) for an arbitrary signal <span class="math inline">\(y\)</span> in a finite cyclic <span class="math inline">\(q\)</span>-group. By Problem <a href="#pr:third" data-reference-type="ref" data-reference="pr:third">8.3.3</a> the third read, on <span class="math inline">\(\max(f,g)\)</span>, is free for a fresh label. It has the same baseline for <span class="math inline">\(y\)</span>, and normalized increments are nonnegative (Lemma <a href="#lem:read" data-reference-type="ref" data-reference="lem:read">8.1.2</a>). It therefore suffices to show that the third read increases <span class="math inline">\(J\)</span> at most as much for <span class="math inline">\(y\)</span> as for a fresh label. For this we use the following bound for copies of linear forms <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 6.5]</span>, proved in Chapter <a href="20261220T090000--interpolation-with-carries__workbook.html#chap" data-reference-type="ref" data-reference="ic-chap">TEN 9</a> (Theorem <a href="20261220T090000--interpolation-with-carries__workbook.html#thm:marginal" data-reference-type="ref" data-reference="ic-thm:marginal">9.5.1</a>).</p>
+<div id="lem:marginal" class="lemma" data-tex-kind="lemma" data-tex-number="8.4.1"><a class="stable-tag" href="tag/E3VW.html" title="Stable tag: cite as Tag E3VW">Tag E3VW</a>
+<p><strong>Lemma 8.4.1</strong> (Marginal bound). <em>Let <span class="math inline">\(b\ge1\)</span> be an integer and write <span class="math inline">\(M:=\mathbb{Z}/q^b\)</span>. Let <span class="math inline">\(U_0\)</span> be a context with label set <span class="math inline">\(E\)</span>, let <span class="math inline">\(a\ge1\)</span> be an integer and let <span class="math inline">\(x\colon E\to M^a\)</span> be a signal. Let two finite lists be given, the <em>old</em> and the <em>new</em> list, whose entries are pairs <span class="math inline">\((L,z)\)</span> with <span class="math inline">\(z\in\mathbb{R}^2\)</span> and <span class="math inline">\(L\colon M^a\to M\)</span> given by <span class="math inline">\(L(v)=\sum_{i=1}^a n_i v_i\)</span> with specified <span class="math inline">\(n_i\in\mathbb{Z}\)</span>. Repetitions and empty lists are allowed. Suppose that <span class="math inline">\(z\)</span> holds <span class="math inline">\(L\circ x\)</span> in <span class="math inline">\(U_0\)</span> for every old pair <span class="math inline">\((L,z)\)</span>. These are the data of Definition <a href="20261220T090000--interpolation-with-carries__workbook.html#def:copies" data-reference-type="ref" data-reference="ic-def:copies">9.1.1</a>. Every copy below has index set <span class="math inline">\(M\)</span>.</em></p>
+<p><em>Write <span class="math inline">\(U_1\)</span> for the context obtained from <span class="math inline">\(U_0\)</span> by copying <span class="math inline">\(L\circ x\)</span> to <span class="math inline">\(z\)</span> for each new pair <span class="math inline">\((L,z)\)</span>. Write <span class="math inline">\(F\)</span> for the context <span class="math inline">\(\sum_{v\in M^a}e_v\)</span> at <span class="math inline">\(O\)</span> with label set <span class="math inline">\(M^a\)</span>. Write <span class="math inline">\(F_0\)</span> for the context obtained from <span class="math inline">\(F\)</span> by copying <span class="math inline">\(L\)</span> to <span class="math inline">\(z\)</span> for each old pair, and <span class="math inline">\(F_1\)</span> likewise for each pair of both lists. Then <span class="math display">\[J(U_1)-J(U_0)\le J(F_1)-J(F_0).\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-third-read">Problem 8.5.1</a>; <a href="20261220T090000--interpolation-with-carries__workbook.html">Chapter TEN 9</a></div><!-- used-in:end -->
+</div>
+<p>If the group is trivial, every read is free: the unit maps <span class="math inline">\(v\otimes e_*\mapsto v\)</span> remove every factor that the read adds, so the increase in <span class="math inline">\(J\)</span> and the baseline are both zero. For a cyclic group of order <span class="math inline">\(q^b\)</span>, <span class="math inline">\(b\ge1\)</span>, choose a generator <span class="math inline">\(m\)</span>. The isomorphism <span class="math inline">\(c\mapsto cm\)</span> from <span class="math inline">\(\mathbb{Z}/q^b\)</span> to the group reindexes the bases by <span class="math inline">\(e_{cm}\mapsto e_c\)</span>. We may therefore assume <span class="math inline">\(M=\mathbb{Z}/q^b\)</span>.</p>
+<p>Let <span class="math inline">\(y\)</span> be a signal in <span class="math inline">\(M\)</span> in any context. Write <span class="math inline">\(T_2\)</span> for the context obtained by reading <span class="math inline">\(y\)</span> on <span class="math inline">\(R\)</span> and then on <span class="math inline">\(R&#39;\)</span>, with shares <span class="math inline">\(u_i,v_j\)</span>, and <span class="math inline">\(T_3\)</span> for the context obtained from <span class="math inline">\(T_2\)</span> by reading <span class="math inline">\(y\)</span> on <span class="math inline">\(R&#39;&#39;\)</span>, with shares <span class="math inline">\(w_{ij}\)</span> (Section <a href="#sec:fresh" data-reference-type="ref" data-reference="sec:fresh">8.3</a>). To apply Lemma <a href="#lem:marginal" data-reference-type="ref" data-reference="lem:marginal">8.4.1</a>, the shares <span class="math inline">\(w_{ij}\)</span> must be signals on the label set before they are copied. Over each label of <span class="math inline">\(T_2\)</span>, the shares <span class="math inline">\(w_{ij}\)</span> other than the last, <span class="math inline">\(w_{\ell\ell&#39;}\)</span>, range independently over <span class="math inline">\(M\)</span>. We therefore adjoin them as a fresh label.</p>
+<div id="pr:central" class="problem" data-tex-kind="problem" data-tex-number="8.4.1" data-progress-ids="[&quot;E3VX&quot;,&quot;20261220T080000--combining-reads-of-zero-increment__workbook.tex#pr:central&quot;]"><a class="stable-tag" href="tag/E3VX.html" title="Stable tag: cite as Tag E3VX">Tag E3VX</a>
+<p><strong>Problem 8.4.1</strong>. Write <span class="math inline">\(d:=\ell\ell&#39;-1\)</span>, and write <span class="math inline">\(U_0\)</span> for the context obtained from <span class="math inline">\(T_2\)</span> by adjoining a fresh label <span class="math inline">\(t\)</span> in <span class="math inline">\(M^d\)</span>. Prove that <span class="math inline">\(J(U_0)=J(T_2)\)</span>, including when <span class="math inline">\(d=0\)</span>.</p>
+</div>
+<p>Write <span class="math inline">\(a:=\ell+\ell&#39;+d-1\)</span>. On the label set of <span class="math inline">\(U_0\)</span> take the signal in <span class="math inline">\(M^a\)</span> <span class="math display">\[x:=\bigl(y,(u_i)_{i&lt;\ell},(v_j)_{j&lt;\ell&#39;},t\bigr).\]</span> We index the entries of <span class="math inline">\(t\)</span> by the pairs <span class="math inline">\((i,j)\ne(\ell,\ell&#39;)\)</span> in lexicographic order and write <span class="math inline">\(w_{ij}\)</span> for them. The last share of each read is <span class="math inline">\(y\)</span> minus the sum of the other shares of that read, so every share is <span class="math inline">\(L\circ x\)</span> for an integer linear form <span class="math inline">\(L\)</span>. In Lemma <a href="#lem:marginal" data-reference-type="ref" data-reference="lem:marginal">8.4.1</a> each share gives the pairs <span class="math inline">\((L,z)\)</span>, where <span class="math inline">\(L\)</span> is its form and <span class="math inline">\(z\)</span> runs over the vertices of its polytope. The old list consists of the pairs for the shares on <span class="math inline">\(R\)</span> and <span class="math inline">\(R&#39;\)</span>, and the new list of those for the shares on <span class="math inline">\(R&#39;&#39;\)</span>. For every old pair <span class="math inline">\((L,z)\)</span>, the point <span class="math inline">\(z\)</span> holds <span class="math inline">\(L\circ x\)</span> in <span class="math inline">\(U_0\)</span> by Definition <a href="20261220T060000--reading-a-finite-value__workbook.html#def:read" data-reference-type="ref" data-reference="rv-def:read">6.1.3</a>.</p>
+<div id="pr:forms" class="problem" data-tex-kind="problem" data-tex-number="8.4.2" data-progress-ids="[&quot;E3VY&quot;,&quot;20261220T080000--combining-reads-of-zero-increment__workbook.tex#pr:forms&quot;]"><a class="stable-tag" href="tag/E3VY.html" title="Stable tag: cite as Tag E3VY">Tag E3VY</a>
+<p><strong>Problem 8.4.2</strong>. Write <span class="math inline">\(T_2^*,T_3^*\)</span> for <span class="math inline">\(T_2,T_3\)</span> when <span class="math inline">\(y\)</span> is a fresh label in <span class="math inline">\(M\)</span> adjoined to the one-label context of Example <a href="20261220T060000--reading-a-finite-value__workbook.html#eg:bit" data-reference-type="ref" data-reference="rv-eg:bit">6.1.3</a> and not copied. Show that <span class="math inline">\(J(U_1)=J(T_3)\)</span>, <span class="math inline">\(J(F_0)=J(T_2^*)\)</span> and <span class="math inline">\(J(F_1)=J(T_3^*)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261220T090000--interpolation-with-carries__workbook.html">Chapter TEN 9</a></div><!-- used-in:end -->
+</div>
+<div id="pr:max" class="problem" data-tex-kind="problem" data-tex-number="8.4.3" data-progress-ids="[&quot;E3VZ&quot;,&quot;20261220T080000--combining-reads-of-zero-increment__workbook.tex#pr:max&quot;]"><a class="stable-tag" href="tag/E3VZ.html" title="Stable tag: cite as Tag E3VZ">Tag E3VZ</a>
+<p><strong>Problem 8.4.3</strong>. Prove that the read of <span class="math inline">\(y\)</span> on <span class="math inline">\(R&#39;&#39;\)</span> in <span class="math inline">\(T_2\)</span> is free. If the reads of <span class="math inline">\(y\)</span> on <span class="math inline">\(f\)</span> and on <span class="math inline">\(g\)</span> are free in every extension, deduce the same for the read on <span class="math inline">\(\max(f,g)\)</span> alone.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:induction">Problem 8.4.4</a>; <a href="20261220T090000--interpolation-with-carries__workbook.html">Chapter TEN 9</a></div><!-- used-in:end -->
+</div>
+<div id="pr:induction" class="problem" data-tex-kind="problem" data-tex-number="8.4.4" data-progress-ids="[&quot;E9M3&quot;,&quot;20261220T080000--combining-reads-of-zero-increment__workbook.tex#pr:induction&quot;]"><a class="stable-tag" href="tag/E9M3.html" title="Stable tag: cite as Tag E9M3">Tag E9M3</a>
+<p><strong>Problem 8.4.4</strong>. Prove by induction on the rules of Definition <a href="#def:known" data-reference-type="ref" data-reference="def:known">8.1.3</a> that if <span class="math inline">\(x\)</span> is known on <span class="math inline">\(f\)</span>, the read of <span class="math inline">\(x\)</span> on <span class="math inline">\(f\)</span> is free in every extension (Problems <a href="#pr:initial" data-reference-type="ref" data-reference="pr:initial">8.1.3</a>, <a href="#pr:add" data-reference-type="ref" data-reference="pr:add">8.1.4</a>, <a href="#pr:product" data-reference-type="ref" data-reference="pr:product">8.2.4</a> and <a href="#pr:max" data-reference-type="ref" data-reference="pr:max">8.4.3</a>). Deduce that finitely many such reads are jointly free in every extension.</p>
+</div>
+<p>Problem <a href="#pr:induction" data-reference-type="ref" data-reference="pr:induction">8.4.4</a> gives the following theorem <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 6.6]</span>.</p>
+<div id="thm:knowledge" class="theorem" data-tex-kind="theorem" data-tex-number="8.4.2"><a class="stable-tag" href="tag/E3W2.html" title="Stable tag: cite as Tag E3W2">Tag E3W2</a>
+<p><strong>Theorem 8.4.2</strong>. <em>Let <span class="math inline">\(q\)</span> be prime and <span class="math inline">\(J\)</span> any geometric tensor functional over <span class="math inline">\(\mathbb{F}_q\)</span>. Let <span class="math inline">\(T_0\)</span> be a context with label set <span class="math inline">\(E\)</span>. For <span class="math inline">\(1\le j\le n\)</span>, <span class="math inline">\(n\ge1\)</span>, let <span class="math inline">\(x_j\colon E\to M_j\)</span> be a signal in a finite cyclic <span class="math inline">\(q\)</span>-group, known on a profile <span class="math inline">\(f_j\)</span> in <span class="math inline">\(T_0\)</span> (Definition <a href="#def:known" data-reference-type="ref" data-reference="def:known">8.1.3</a>). Let <span class="math inline">\(T\)</span> be any extension of <span class="math inline">\(T_0\)</span> with label map <span class="math inline">\(\pi\colon E&#39;\to E\)</span>, including <span class="math inline">\(T_0\)</span> with the identity map. For any representations <span class="math inline">\(R^{(j)}\)</span> of <span class="math inline">\(f_j\)</span>, write <span class="math inline">\(T&#39;\)</span> for the result of reading the signals <span class="math inline">\(x_j\circ\pi\)</span> in <span class="math inline">\(T\)</span> on the respective lists. Then <span class="math display">\[J(T&#39;)-J(T)=\sum_{j=1}^n B_J(R^{(j)};M_j).\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261219T010000--sharing-a-difference__workbook.html">Chapter ERH 38</a>; <a href="20261219T030000--a-digit-read-after-a-carry__workbook.html">Chapter ERH 40</a>: <a href="20261219T030000--a-digit-read-after-a-carry__workbook.html#pr:back-assembly">Problem 40.5.1</a>; Chapter ERH 44: <a href="20261219T070000--three-inductions-on-the-same-product__workbook.html#thm:joint">Theorem 44.5.1</a>; <a href="20261219T210000--a-correction-with-zero-read-increment__workbook.html">Chapter ERH 58</a>: <a href="20261219T210000--a-correction-with-zero-read-increment__workbook.html#pr:joint">Problem 58.6.4</a> <details><summary>and 1 more</summary><div><a href="20261220T010000--reduction-at-a-finite-place__workbook.html">Chapter TEN 1</a></div></details></div><!-- used-in:end -->
+</div>
+<div id="pr:recover" class="problem" data-tex-kind="problem" data-tex-number="8.4.5" data-progress-ids="[&quot;E3W3&quot;,&quot;20261220T080000--combining-reads-of-zero-increment__workbook.tex#pr:recover&quot;]"><a class="stable-tag" href="tag/E3W3.html" title="Stable tag: cite as Tag E3W3">Tag E3W3</a>
+<p><strong>Problem 8.4.5</strong>. Let <span class="math inline">\(y=\sum_{i=1}^{\ell}x_i\)</span>, <span class="math inline">\(\ell\ge2\)</span>, for signals <span class="math inline">\(x_i\colon E\to M\)</span> in one finite cyclic <span class="math inline">\(q\)</span>-group. Suppose <span class="math inline">\(y\)</span> is known on <span class="math inline">\(h\)</span> and each <span class="math inline">\(x_i\)</span> on <span class="math inline">\(f_i\)</span> in the same context. If the sets <span class="math inline">\(\{P:f_i(P)&lt;h(P)\}\)</span> are pairwise disjoint, prove that all <span class="math inline">\(x_i\)</span> are known on <span class="math inline">\(h\)</span> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, example after Theorem 6.6]</span>. Deduce that copying <span class="math inline">\(x_1,x_2\)</span> to <span class="math inline">\(D\)</span> in Example <a href="#eg:split" data-reference-type="ref" data-reference="eg:split">8.1.2</a> preserves <span class="math inline">\(J\)</span>. For this, recall that a read on a one-entry list has zero baseline and the same value of <span class="math inline">\(J\)</span> as the copy to its polytope (Problem <a href="20261220T060000--reading-a-finite-value__workbook.html#pr:short" data-reference-type="ref" data-reference="rv-pr:short">6.1.3</a>), and that a copy at <span class="math inline">\(O\)</span> does not change <span class="math inline">\(J\)</span> (Problem <a href="20261220T030000--copying-a-common-label__workbook.html#pr:local" data-reference-type="ref" data-reference="cl-pr:local">3.1.1</a>).</p>
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Read/FreeCost.lean#L150"><code>ColdPrice.fresh_third</code></a> gives zero increment on the maximum after the two reads of a fresh label in a finite abelian group. For a signal in <span class="math inline">\(\mathbb{Z}/q^b\)</span> in a centered label tensor (Definition <a href="20261215T030000--the-excess-per-output__workbook.html#def:label" data-reference-type="ref" data-reference="ex-def:label">ERH 4.1.1</a>), <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Marginal/ThirdRead.lean#L122"><code>Price.maskCost_marginal</code></a> bounds the third normalized increment by that for a fresh label with the same three lists. With nonnegativity and freeness of the two premise reads in every extension by a centered label tensor, this gives the maximum rule <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Read/FreeCost.lean#L163"><code>ColdPrice.valid_sup</code></a>. For a signal known on a profile, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Read/Soundness.lean#L90"><code>View.Knows.valid</code></a> gives zero increment for its pullback in every such extension.</p>
+</div>
+<h1 id="sec:back">§8.5. Looking back <a class="stable-tag" href="tag/E3W4.html" title="Stable tag: cite as Tag E3W4">Tag E3W4</a></h1>
+<p>Recall the rules for knowledge (Definition <a href="#def:known" data-reference-type="ref" data-reference="def:known">8.1.3</a>) and their consequence for simultaneous reads (Theorem <a href="#thm:knowledge" data-reference-type="ref" data-reference="thm:knowledge">8.4.2</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-third-read" class="problem" data-tex-kind="problem" data-tex-number="8.5.1" data-progress-ids="[&quot;E3W5&quot;,&quot;20261220T080000--combining-reads-of-zero-increment__workbook.tex#pr:back-third-read&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E3W5.html" title="Stable tag: cite as Tag E3W5">Tag E3W5</a>
+<p><strong>Problem 8.5.1</strong>. <em>Reconstruct.</em> Let <span class="math inline">\(y\)</span> be a signal in a finite cyclic <span class="math inline">\(q\)</span>-group. Suppose the reads of <span class="math inline">\(y\)</span> on <span class="math inline">\(f,g\)</span> are each free in every extension. Outline why its read on <span class="math inline">\(\max(f,g)\)</span> is free in every extension, specifying the orders of the three reads. You may look up the definitions of reads and knowledge and assume the increment bounds and vanishing criterion (Lemma <a href="#lem:read" data-reference-type="ref" data-reference="lem:read">8.1.2</a>), the baseline and fresh label formulas (Lemma <a href="#lem:baseline" data-reference-type="ref" data-reference="lem:baseline">8.3.1</a>) and the bound for copies of linear forms (Lemma <a href="#lem:marginal" data-reference-type="ref" data-reference="lem:marginal">8.4.1</a>).</p>
+</div>
+<div id="pr:back-projection" class="problem" data-tex-kind="problem" data-tex-number="8.5.2" data-progress-ids="[&quot;E3W6&quot;,&quot;20261220T080000--combining-reads-of-zero-increment__workbook.tex#pr:back-projection&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E3W6.html" title="Stable tag: cite as Tag E3W6">Tag E3W6</a>
+<p><strong>Problem 8.5.2</strong>. <em>Why this way?</em> Let <span class="math inline">\(M\)</span> be a nontrivial finite cyclic <span class="math inline">\(q\)</span>-group and <span class="math inline">\(d\ge1\)</span>. Why does the linear map <span class="math inline">\(\mathbb{F}_q^{M^d}\to\mathbb{F}_q\)</span>, <span class="math inline">\(e_t\mapsto1\)</span>, recover the original tensor after copying a signal with index set <span class="math inline">\(M^d\)</span> at <span class="math inline">\(O\)</span>, but fail after adjoining the fresh factor <span class="math inline">\(\sum_{t\in M^d}e_t\)</span> there?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secrules">§<a href="#sec:rules" data-reference-type="ref" data-reference="sec:rules">8.1</a></h2>
+<dl>
+<dt><a href="#pr:order" data-reference-type="ref" data-reference="pr:order">8.1.1</a></dt>
+<dd>
+<p>Telescope the changes in <span class="math inline">\(J\)</span> and use nonnegativity.</p>
+</dd>
+<dt><a href="#pr:premises" data-reference-type="ref" data-reference="pr:premises">8.1.2</a></dt>
+<dd>
+<p>Consider the joint normalized increment with the conclusion read last, then first.</p>
+</dd>
+<dt><a href="#pr:initial" data-reference-type="ref" data-reference="pr:initial">8.1.3</a></dt>
+<dd>
+<p>For a constant signal take one constant summand and the others zero.</p>
+</dd>
+<dt><a href="#pr:add" data-reference-type="ref" data-reference="pr:add">8.1.4</a></dt>
+<dd>
+<p>Apply the map to each share. For a sum, concatenate the lists.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secproduct">§<a href="#sec:product" data-reference-type="ref" data-reference="sec:product">8.2</a></h2>
+<dl>
+<dt><a href="#pr:lower" data-reference-type="ref" data-reference="pr:lower">8.2.1</a></dt>
+<dd>
+<p>Split along the two diagonals.</p>
+</dd>
+<dt><a href="#pr:active" data-reference-type="ref" data-reference="pr:active">8.2.2</a></dt>
+<dd>
+<p>In (i) eliminate a linear dependence among the normals. In (ii) differentiate the squared distance to <span class="math inline">\(P\)</span>.</p>
+</dd>
+<dt><a href="#pr:split" data-reference-type="ref" data-reference="pr:split">8.2.3</a></dt>
+<dd>
+<p>Split a nonnegative combination for <span class="math inline">\(P\)</span> according to the two half-plane descriptions. Pair the two partial sums with <span class="math inline">\(u_0\)</span>.</p>
+</dd>
+<dt><a href="#pr:product" data-reference-type="ref" data-reference="pr:product">8.2.4</a></dt>
+<dd>
+<p>Copy <span class="math inline">\(u_i,v_j\)</span> on <span class="math inline">\(R_i\cap R&#39;_j\)</span> after the premise reads. Compare <span class="math inline">\(J\)</span> with and without the copies before and after the product read.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secfresh">§<a href="#sec:fresh" data-reference-type="ref" data-reference="sec:fresh">8.3</a></h2>
+<dl>
+<dt><a href="#pr:negate" data-reference-type="ref" data-reference="pr:negate">8.3.1</a></dt>
+<dd>
+<p>Negate <span class="math inline">\(v\)</span> at <span class="math inline">\(O\)</span> and each <span class="math inline">\(v_j\)</span> wherever copied. Remove and restore <span class="math inline">\(y\)</span> via <span class="math inline">\(\sum_i u_i=y\)</span> and the product basis maps <span class="math inline">\(e_a\otimes e_b\mapsto e_{(a,b)}\)</span>.</p>
+</dd>
+<dt><a href="#pr:third" data-reference-type="ref" data-reference="pr:third">8.3.3</a></dt>
+<dd>
+<p>Read on <span class="math inline">\(R&#39;&#39;\)</span> first. Copy <span class="math inline">\(w_{ij}\)</span> on <span class="math inline">\(R_i,R&#39;_j\)</span>. Both the row sums and the column sums decompose <span class="math inline">\(y\)</span>. Compare the remaining reads with and without the copies, then the orders.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secmax">§<a href="#sec:max" data-reference-type="ref" data-reference="sec:max">8.4</a></h2>
+<dl>
+<dt><a href="#pr:central" data-reference-type="ref" data-reference="pr:central">8.4.1</a></dt>
+<dd>
+<p>Use (G3) and the value at one point.</p>
+</dd>
+<dt><a href="#pr:forms" data-reference-type="ref" data-reference="pr:forms">8.4.2</a></dt>
+<dd>
+<p>Delete or restore determined indices at <span class="math inline">\(O\)</span>. In <span class="math inline">\(F_0\)</span> separate the factor <span class="math inline">\(\sum_{t\in M^d}e_t\)</span> by the product basis map <span class="math inline">\(e_{(c,t)}\mapsto e_c\otimes e_t\)</span>.</p>
+</dd>
+<dt><a href="#pr:max" data-reference-type="ref" data-reference="pr:max">8.4.3</a></dt>
+<dd>
+<p>Subtract <span class="math inline">\(B_J(R&#39;&#39;;M)\)</span> from both sides of the bound for copies of linear forms.</p>
+</dd>
+<dt><a href="#pr:induction" data-reference-type="ref" data-reference="pr:induction">8.4.4</a></dt>
+<dd>
+<p>Each read gives a further extension. Telescope as after Example <a href="20261220T060000--reading-a-finite-value__workbook.html#eg:shares" data-reference-type="ref" data-reference="rv-eg:shares">6.1.4</a>.</p>
+</dd>
+<dt><a href="#pr:recover" data-reference-type="ref" data-reference="pr:recover">8.4.5</a></dt>
+<dd>
+<p>Use <span class="math inline">\(x_i=y-\sum_{j\ne i}x_j\)</span> to obtain <span class="math inline">\(\max(f_i,\min(h,\min_{j\ne i}f_j))\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">8.5</a></h2>
+<dl>
+<dt><a href="#pr:back-third-read" data-reference-type="ref" data-reference="pr:back-third-read">8.5.1</a></dt>
+<dd>
+<p>Compare the joint normalized increments for the two orders with a fresh label, bound the third increment for an arbitrary signal, then read the maximum first.</p>
+</dd>
+<dt><a href="#pr:back-projection" data-reference-type="ref" data-reference="pr:back-projection">8.5.2</a></dt>
+<dd>
+<p>Count the terms over each old label, then take the count in the coefficient field.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

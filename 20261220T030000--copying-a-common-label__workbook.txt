@@ -1,0 +1,948 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\soft}{\operatorname{soft}}
+\title{Copying a common label}
+\newcommand{\at}{\mathbin{\text{@}}}
+
+\paragraph{Prerequisites.}
+We use Chapters~\ref{ts-chap}--\ref{ex-chap} on placed tensors,
+geometric tensor functionals and centered label tensors, the product
+topology and
+Tychonoff's theorem \cite[\S\S19, 26--27, 37]{Mu}.  We quote
+Theorem~\ref{thm:field} from Chapter~\ref{cf-chap}.  Its proof uses
+only Section~\ref{sec:spectrum} of the present chapter.
+
+\section{The cost of a copy}\label{sec:context}
+
+This chapter proves the copy bound of Chapter~\ref{ex-chap}
+(Lemma~\ref{ex-lem:label-copy-bound}) in the generality that Parts~III,
+IV and~VI use.  Let \(T\) be a centered label tensor on \(E\) with
+labeling \(\Phi\) (Definition~\ref{ex-def:label}).  Write \(S_0\) for
+its support and \(B_b,\Phi_b\) for its index set and map at \(b\in\R^2\).
+Let \(f\) be a signal on \(E\).  Recall when a point or a polytope
+holds \(f\) in \(T\) (Definition~\ref{ex-def:label-holding}) and the
+tensor \(T[f\at S']\) obtained by copying \(f\) to a finite set
+\(S'\subset\R^2\) with finite index set \(C\supseteq f(E)\)
+(Definition~\ref{ex-def:label-copying}).  For a geometric
+tensor functional \(p\) over a field \(k\) we write \(p(T):=p(T_k)\),
+as in Definition~\ref{ex-def:label}.
+
+Part~III copies the residues of the low signals to their destinations
+(Definitions~\ref{ex-def:copydata} and~\ref{ex-def:Tplus}), and Part~VI
+copies a function of several signals to the vertices of the
+intersection of the polytopes holding them, when it is nonempty
+\cite[\S15.1]{ERH}.
+Section~\ref{sec:intersection} treats both applications.  How much can \(p(T)\) increase when we copy
+\(f\) to \(S'\)?
+
+Recall the width \(W(A)=\int\max_{b\in A}b\cdot P\,d\mu(P)\) of a
+nonempty compact \(A\subset\R^2\), where \(\mu\) is half arc length
+on the unit circle (Definition~\ref{ts-def:width}).  It satisfies
+\(W(A)=W(\operatorname{conv}A)\) and \(W(\{x,y\})=\lvert x-y\rvert\)
+for \(x,y\in\R^2\) (Problems~\ref{ts-pr:width-hull}
+and~\ref{ts-pr:width-segment}).
+
+The main result (Theorem~\ref{thm:copy}) contains the following
+statement, which is Lemma~\ref{ex-lem:label-copy-bound} together with
+a lower bound.  Let \(\varnothing\ne S\subseteq S'\) and write
+\(r:=\lvert C\rvert\).  If every point of \(S\) holds \(f\) in \(T\), then
+\begin{equation}\label{eq:goal}
+  0\le p(T[f\at S'])-p(T)\le (W(S')-W(S))\log r .
+\end{equation}
+The lower bound holds because \(T\) is a restriction of \(T[f\at S']\)
+(Problem~\ref{pr:local}).  We prove the upper bound in
+Section~\ref{sec:grid}.
+
+\begin{example}\label{eg:binary}
+  Write \(O:=(0,0)\) and \(D:=(1,0)\).  Take \(E=C=\{0,1\}\),
+  \(T=e_0+e_1\) at \(O\) with index \(i\) for label \(i\), and
+  \(f(i):=i\).  The reindexing \(e_{(*,i)}\mapsto e_i\) at \(D\)
+  gives an isomorphism of \(T[f\at D]\) with the identity matrix of
+  size two at \(O,D\).  By Theorem~\ref{gt-thm:two-points}, \(p\)
+  takes the value \(\lvert x-y\rvert\log\rho\) on a matrix of rank
+  \(\rho\ge1\) over \(k\) with rows and columns at distinct
+  \(x,y\in\R^2\).
+  Since \(p(T)=0\) (Problem~\ref{gt-pr:one-point}), we have
+  \(p(T[f\at D])-p(T)=\log 2\).  Since \(O\) holds \(f\), copying
+  \(f\) to \(O\) as well does not change \(p\)
+  (Problem~\ref{ex-pr:label-local-copy}).  Thus equality holds on the
+  right of \eqref{eq:goal} with \(S=\{O\}\), \(S'=\{O,D\}\).
+  Now take \(S:=\{O,D\}\) and \(S':=S\cup\{z\}\) for \(z\in\R^2\).
+  Copy \(f\) in \(T[f\at D]\) to \(S'\) with the same index set \(C\).
+  For \(z=D/2\), \(2D\) or \((0,1)\), the upper bound in
+  \eqref{eq:goal} is \(0\), \(\log 2\) or \((\log 2)/\sqrt{2}\),
+  respectively (Problem~\ref{ts-pr:width-perimeter}).  It is attained:
+  the new tensor and \(\GHZ_{S'}(2)\) are restrictions of each other,
+  with value \(W(S')\log 2\) (Problem~\ref{gt-pr:ghz-value}).
+\end{example}
+
+Part~IV needs the bound for sums indexed by sequences of labels
+\cite[\S8.3.1]{ERH}.  Besides the basis vectors \(e_{\Phi_b(\omega)}\),
+the summand for a sequence \(\omega\) carries a further tensor factor
+\(A_{\omega}\) that can depend on the entire sequence.  We therefore
+prove the bound for the following tensors.
+
+For a finite set \(B\), a \emph{\(B\)-tensor} is a \(\Sigma\)-tensor
+with \(\Sigma:=B\) (Definition~\ref{ts-def:xtensor}).
+
+\begin{definition}[Context]\label{def:context}
+  Let \(k\) be a field and \(B\) a finite set.  A \emph{context} on
+  \(B\) over \(k\) consists of the following data \cite[\S6.1]{ERH}
+  \begin{itemize}
+  \item a finite nonempty set \(E\),
+  \item for each \(b\in B\), a finite nonempty index set \(C_b\), a
+    map \(\Phi_b\colon E\to C_b\) and a nonzero finite-dimensional
+    \(k\)-space \(V_b\), and
+  \item for each \(\omega\in E\), a tensor
+    \(A_{\omega}\in\bigotimes_{b\in B}V_b\),
+  \end{itemize}
+  such that the following condition holds.  The \(B\)-tensor
+  with support \(B\) and element
+  \[
+    U:=\sum_{\omega\in E}
+    \Bigl(\bigotimes_{b\in B}e_{\Phi_b(\omega)}\Bigr)\otimes A_{\omega}
+    \in\bigotimes_{b\in B}(k^{C_b}\otimes V_b)
+  \]
+  is nonzero.  Here we form the sum in
+  \(\bigl(\bigotimes_b k^{C_b}\bigr)\otimes\bigl(\bigotimes_b V_b\bigr)\)
+  and use the regrouping
+  \((\bigotimes_b u_b)\otimes(\bigotimes_b v_b)\mapsto
+  \bigotimes_b(u_b\otimes v_b)\).
+  We denote the context by \(U\).  As in Definitions~\ref{ex-def:label}
+  and~\ref{ex-def:label-holding}, \(\Phi_b(\omega)\) is the
+  \emph{index} of \(\omega\) at \(b\), a \emph{signal} is a map \(f\)
+  from \(E\) to a set, and \(b\in B\) \emph{holds} \(f\) in \(U\) if
+  \(f\) factors through \(\Phi_b\).
+\end{definition}
+
+A signal \(f\) is what \cite[\S6.1]{ERH} calls a \emph{value}.
+No condition relates the tensors \(A_{\omega}\) to the indices: they
+may vary arbitrarily with \(\omega\), even between terms with the same
+index at every point.
+
+\begin{example}\label{eg:extra}
+  Take \(B=\{O,D\}\), \(k=\mathbb{Q}\), \(E=C_O=\{0,1\}\),
+  \(\Phi_O(i)=i\), \(C_D=\{*\}\), \(\Phi_D(i)=*\), \(V_O=k\),
+  \(V_D=k^2\), \(A_0=1\otimes(1,1)\) and \(A_1=1\otimes(1,3)\).
+  The unit maps \(e_i\otimes c\mapsto ce_i\) at \(O\) and
+  \(e_*\otimes v\mapsto v\) at \(D\) give
+  \[
+    U\cong e_0\otimes(1,1)+e_1\otimes(1,3),
+  \]
+  the matrix \(M\) of Example~\ref{ts-eg:reduction} with rows at
+  \(O\) and columns at \(D\).  Only \(O\) holds the signal
+  \(f(i):=i\).  The two vectors at \(D\) are linearly independent,
+  but the index at \(D\) is the same in both terms.
+\end{example}
+
+The \emph{padding} of a context to a finite set \(B'\supseteq B\) is
+the context on \(B'\) with \(C_b:=\{*\}\), \(\Phi_b(\omega):=*\) and
+\(V_b:=k\) for \(b\in B'\setminus B\), and with
+\(A_{\omega}\otimes\bigotimes_{b\in B'\setminus B}1\) in place of
+\(A_{\omega}\).  The unit maps \(k^{C_b}\otimes k\to k\),
+\(e_*\otimes c\mapsto c\), give an isomorphism of its tensor with
+the padding of the tensor \(U\) to \(B'\)
+(Definition~\ref{ts-def:xtensor}).
+
+\begin{definition}[Copying a signal in a context]\label{def:context-copy}
+  Let \(U\) be a context on \(B\) over \(k\), let \(f\colon E\to C\)
+  be a signal with \(C\) finite, and let \(S'\subseteq B\).  To
+  \emph{copy} \(f\) to \(S'\), replace \(C_b,\Phi_b\) by
+  \(C_b\times C,(\Phi_b,f)\) for \(b\in S'\), keeping \(E\), the
+  \(V_b\) and the \(A_{\omega}\) unchanged.  Write \(U[f\at S']\)
+  for the tensor of the new data.  It is nonzero, so the new data
+  form a context (Problem~\ref{pr:local}).
+  For signals \(f_i\colon E\to C_i\) with \(C_i\) finite and sets
+  \(S_i\subseteq B\), \(1\le i\le n\), \(n\ge1\), write
+  \(U[f_i\at S_i]_{i=1}^n\) for the result of copying \(f_1\) to
+  \(S_1\), then \(f_2\) to \(S_2\), and so on.
+\end{definition}
+
+At \(b\in S'\) the \emph{product basis isomorphism}
+\[
+  k^{C_b}\otimes k^C\longrightarrow k^{C_b\times C},
+  \qquad e_i\otimes e_j\longmapsto e_{(i,j)},
+\]
+takes \(e_{\Phi_b(\omega)}\otimes e_{f(\omega)}\) to the new basis
+vector \(e_{(\Phi_b(\omega),f(\omega))}\).  Thus copying \(f\) to
+\(S'\) appends the factor \(e_{f(\omega)}\) at each point of \(S'\) in
+the term for \(\omega\).
+
+\begin{example}\label{eg:extra-copy}
+  In Example~\ref{eg:extra} copy \(f\) to \(B\) with index set
+  \(C:=\{0,1\}\).  The unit map at \(O\) gives an isomorphism of
+  \(U[f\at B]\) with the matrix
+  \[
+    e_{(0,0)}\otimes\bigl(e_{(*,0)}\otimes(1,1)\bigr)
+    +e_{(1,1)}\otimes\bigl(e_{(*,1)}\otimes(1,3)\bigr)
+    \in k^{C_O\times C}\otimes\bigl(k^{C_D\times C}\otimes k^2\bigr),
+  \]
+  which has rank two over every field.  Over \(\mathbb{Q}\) the
+  matrix \(U\) also has rank two, so the copy does not change the
+  value of a geometric tensor functional
+  (Theorem~\ref{gt-thm:two-points}), although
+  Theorem~\ref{thm:copy} with \(S=\{O\}\), \(S'=B\) allows an increase
+  of \(\log 2\).  With the same data over \(k=\mathbb{Z}/2\), where
+  \((1,3)=(1,1)\), \(U\) has rank one and the increase is \(\log 2\).
+\end{example}
+
+For tensors \(U,V\) write \(U\le V\) if \(U\) is a restriction of \(V\)
+(Definition~\ref{ts-def:restriction}).
+
+\begin{problem}\label{pr:local}
+  For a context \(U\) on \(B\), a signal \(f\colon E\to C\) with \(C\)
+  finite and \(S'\subseteq B\), show that \(U\le U[f\at S']\).
+  In particular, \(U[f\at S']\ne0\).  If every point of \(S'\)
+  holds \(f\), show that also \(U[f\at S']\le U\).
+\end{problem}
+% End problem: E3QS
+
+\section{Spectral points}\label{sec:spectrum}
+
+To prove \eqref{eq:goal} in Section~\ref{sec:grid} we interpolate
+polynomials, possibly at more points than a finite field \(k\) contains.
+We therefore work over an algebraic closure of \(k\).  A geometric
+tensor functional over \(k\) assigns no value to a tensor over the
+closure.  For this reason we prove the bound for a class of
+functionals that extend to every larger field
+(Theorem~\ref{thm:field}), the spectral functionals of
+Definition~\ref{def:functional}.  On nonzero tensors a spectral
+functional is a nonnegative multiple of the logarithm of a spectral
+point (Definition~\ref{def:spectrum}).
+On tensors supported in a finite planar set \(B\) with at least two
+points, \(p\) belongs to this class because \(\exp(p/W(B))\) is a
+spectral point (Problem~\ref{pr:plane}).
+
+Let \(B\) be a finite set with \(\lvert B\rvert\ge2\).  We use the
+tensor product and the direct sum \(\oplus_B\) of \(B\)-tensors
+(Definitions~\ref{ts-def:tensor-product} and~\ref{ts-def:directsum}).
+For \(\varnothing\ne S\subseteq B\) and an integer \(r\ge1\), recall
+the shared label
+\(\GHZ_S(r):=\sum_{i=1}^r\bigotimes_{b\in S}e_i\in\bigotimes_{b\in S}k^r\),
+which is isomorphic to the direct sum on \(S\) of \(r\) copies of the unit
+(Definition~\ref{ts-def:directsum}).
+
+An \emph{array} of \emph{format} \((n_b)_{b\in B}\), with integers
+\(n_b\ge1\), is an element of \(\bigotimes_{b\in B}k^{n_b}\), regarded
+as a \(B\)-tensor with support \(B\).  After padding to \(B\), a choice
+of bases of its spaces makes any \(B\)-tensor isomorphic to an array,
+which we call an array \emph{of} the tensor.
+
+\begin{definition}\label{def:spectrum}
+  A \emph{spectral point} on \(B\) over \(k\) is a function \(\chi\)
+  on \(B\)-tensors over \(k\) with values in \(\R_{\ge0}\) satisfying
+  the following conditions for all \(B\)-tensors \(U,V\) over \(k\),
+  where \(0\) is any zero tensor and \(1\) is the unit.
+  \[
+    \begin{gathered}
+      \chi(0)=0,\quad\chi(1)=1,\quad
+      U\le V\ \Longrightarrow\ \chi(U)\le\chi(V),\\
+      \chi(U\otimes V)=\chi(U)\chi(V),\qquad
+      \chi(U\oplus_B V)=\chi(U)+\chi(V).
+    \end{gathered}
+  \]
+  The \emph{spectrum} \(X_B(k)\) is the set of spectral points on
+  \(B\) over \(k\), with the coarsest topology for which
+  \(\chi\mapsto\chi(T)\) is continuous for every array \(T\)
+  \cite[\S2.1]{Euclidean}.
+\end{definition}
+
+For a partition \(B=B_1\sqcup B_2\) into two nonempty parts, the
+\emph{flattening} of an array \(T\) across the partition is the
+matrix whose rows are indexed by tuples \((i_b)_{b\in B_1}\), whose
+columns are indexed by tuples \((i_b)_{b\in B_2}\), and whose entry
+at these indices is the coefficient of \(\bigotimes_{b\in B}e_{i_b}\)
+in \(T\).
+
+\begin{example}\label{eg:cut}
+  For \(B=\{1,2,3\}\) and the partition \(\{1\}\sqcup\{2,3\}\), with
+  the column pairs in lexicographic order, the flattening of
+  \(\GHZ_B(2)\) has rows \((1,0,0,0)\), \((0,0,0,1)\).
+\end{example}
+
+\begin{problem}\label{pr:rank}
+  Fix a partition \(B=B_1\sqcup B_2\) into two nonempty parts.
+  Show that the rank of the flattening of an array of a \(B\)-tensor
+  \(T\) does not depend on the bases, and that this rank, as a
+  function of \(T\), is a spectral point.
+\end{problem}
+% End problem: E3QV
+
+\begin{problem}\label{pr:bounds}
+  Show that every spectral point \(\chi\) satisfies
+  \(\chi(T)=\chi(T')\) for isomorphic \(T,T'\), so that \(\chi\)
+  is determined by its values on arrays, and that
+  \(1\le\chi(T)\le\prod_{b\in B}n_b\) for each nonzero array \(T\)
+  of format \((n_b)_{b\in B}\).
+\end{problem}
+% End problem: E3QW
+
+Chapter~\ref{cf-chap} uses compactness of \(X_B(k)\) to extend
+spectral points to a larger field (Theorem~\ref{thm:field}).  To
+prove compactness we apply the following fact to the intervals
+given by Problem~\ref{pr:bounds}.
+
+\begin{fact}[Tychonoff]\label{fact:product}
+  For any family of real numbers \(a_i\le b_i\), every closed subspace
+  of \(\prod_i[a_i,b_i]\) is compact in the product topology
+  \cite[Theorem~26.2, Corollary~27.2 and Theorem~37.3]{Mu}.
+\end{fact}
+
+\begin{problem}\label{pr:compact}
+  For an array \(T\) of format \((n_b)_{b\in B}\) write
+  \(I_T:=[1,\prod_b n_b]\) if \(T\ne0\) and \(I_T:=\{0\}\) if \(T=0\).
+  Show that \(\chi\mapsto(\chi(T))_T\) is a homeomorphism of \(X_B(k)\)
+  onto a closed subset of \(\prod_T I_T\), and deduce from
+  Fact~\ref{fact:product} that \(X_B(k)\) is compact.
+\end{problem}
+% End problem: E3QX
+
+To recover \(p\) from a spectral point we take a multiple of its
+logarithm.
+
+\begin{definition}\label{def:functional}
+  Let \(\chi\in X_B(k)\) and let \(a\ge0\) be real.  The \emph{spectral
+    functional} associated with \((\chi,a)\) is the function \(Q\) on
+  \(B\)-tensors over \(k\) with values in \(\R\cup\{-\infty\}\)
+  defined by \(Q(0):=-\infty\) and
+  \(Q(T):=a\log\chi(T)\) for \(T\ne0\).  Its \emph{width} is the
+  function \(w\) on nonempty subsets \(S\subseteq B\) defined by
+  \(w(S):=Q(\GHZ_S(2))/\log 2\).  A \emph{spectral functional on \(B\)
+    over \(k\)} is a function \(Q\) arising in this way.
+\end{definition}
+
+\begin{example}\label{eg:cutwidth}
+  Take \(a=1\) and \(\chi\) the rank of the flattening across
+  \(\{1\}\sqcup\{2,3\}\) in Example~\ref{eg:cut}.  Then \(w(B)=1\)
+  and \(w(\{1\})=0\), since padding \(\GHZ_{\{1\}}(2)\) at \(2,3\)
+  gives the rank-one column \((1,1)^{\mathsf{T}}\).
+\end{example}
+
+The factor \(a\) equals \(w(B)\) (Problem~\ref{pr:diagonal}).
+With \(a=W(B)\), a geometric tensor functional on tensors supported in
+a finite planar \(B\) with at least two points is a spectral
+functional (Problem~\ref{pr:plane}).
+Recall the conditions (G1)--(G5) of Definition~\ref{gt-def:gtf}.  A
+geometric tensor functional \(p\) is \(-\infty\) exactly at zero,
+invariant under isomorphism, additive on tensor products and monotone
+for restriction.  For placed tensors \(T_1,\dots,T_n\) over \(k\),
+\(n\ge1\), supported in a finite nonempty \(B\subset\R^2\), with
+\(c_j:=p(T_j)\), (G4) gives
+\[
+  p\Bigl(\bigoplus_B T_j\Bigr)=\soft_{W(B)}(c_1,\dots,c_n)=
+  \begin{cases}
+    W(B)\log\sum_j\exp(c_j/W(B)),&W(B)>0,\\
+    \max_j c_j,&W(B)=0.
+  \end{cases}
+\]
+For a finite nonempty \(S\subset\R^2\) and an integer \(r\ge1\),
+Problem~\ref{gt-pr:ghz-value} gives
+\[
+  p(\GHZ_S(r))=W(S)\log r .
+\]
+By Problem~\ref{gt-pr:one-point}, \(p(T)=0\) for every nonzero
+placed tensor \(T\) supported on at most one point.
+
+\begin{problem}\label{pr:plane}
+  For finite \(B\subset\R^2\) with at least two points show \(W(B)>0\),
+  and prove that \(\chi(T):=\exp(p(T)/W(B))\) is a spectral point
+  on \(B\) over \(k\).  This is \(\phi_B\) in the remark after
+  Definition~\ref{gt-def:gtf}.  Deduce that the spectral functional
+  associated with \((\chi,W(B))\) equals \(p\) on placed tensors
+  supported in \(B\), and that its width equals \(W\) on nonempty
+  subsets of \(B\).
+\end{problem}
+% End problem: E3QZ
+
+For any spectral point \(\chi\), additivity on direct sums on \(B\)
+gives \(\chi(\GHZ_B(r))=r\chi(1)=r\).  For the copy bound we need
+the value on shared labels supported on subsets of \(B\).
+
+\begin{problem}\label{pr:diagonal}
+  For \(\chi\in X_B(k)\), \(\varnothing\ne S\subseteq B\) and integer
+  \(r\ge1\), show
+  \[
+    \chi(\GHZ_S(r))=r^{e_S},\qquad
+    e_S:=\frac{\log\chi(\GHZ_S(2))}{\log 2}.
+  \]
+  Deduce \(w(B)=a\) and \(Q(\GHZ_S(r))=w(S)\log r\) for every
+  spectral functional.
+\end{problem}
+% End problem: E3R2
+
+\begin{example}\label{eg:three-points}
+  For \(\lvert B\rvert=2\), an array of a nonzero \(B\)-tensor is a
+  matrix of some rank \(\rho\ge1\), and it and \(\GHZ_B(\rho)\) are
+  restrictions of each other (Problem~\ref{gt-pr:matrix-normal-form}).
+  Hence every spectral point on \(B\) is the rank.  Now take
+  \(B=\{1,2,3\}\) and write \(G_S\) for \(\GHZ_S(2)\) padded to \(B\).
+  For \(i\in B\) write \(\chi_i\) for the rank of the flattening
+  across \(\{i\}\sqcup(B\setminus\{i\})\) (Problem~\ref{pr:rank}).
+  Place \(B\) in the plane by \(\pi(1):=O\), \(\pi(2):=D\),
+  \(\pi(3):=(0,1)\), so that \(W(\pi(B))=1+1/\sqrt{2}\)
+  (Problem~\ref{ts-pr:width-perimeter}).  Pushforward along \(\pi\)
+  preserves products, direct sums and restrictions
+  (Problems~\ref{ts-pr:pushforward-maps}
+  and~\ref{ts-pr:pushforward-sum}).  Thus, for a geometric tensor
+  functional \(p\) over \(k\), the function
+  \(\chi_{\pi}(T):=\exp\bigl(p(\pi_*T)/W(\pi(B))\bigr)\) is a spectral
+  point on \(B\) by Problem~\ref{pr:plane}, with
+  \(\chi_{\pi}(G_S)=2^{W(\pi(S))/W(\pi(B))}\)
+  (Problem~\ref{gt-pr:ghz-value}).  These four spectral points take
+  the following values.
+  \[
+    \begin{array}{c|cccc}
+      &G_{\{1,2\}}&G_{\{1,3\}}&G_{\{2,3\}}&G_B\\ \hline
+      \chi_1&2&2&1&2\\
+      \chi_2&2&1&2&2\\
+      \chi_3&1&2&2&2\\
+      \chi_{\pi}&2^{2-\sqrt{2}}&2^{2-\sqrt{2}}&2^{2\sqrt{2}-2}&2
+    \end{array}
+  \]
+\end{example}
+
+Problem~\ref{pr:closure} applies the following bound to a linear
+combination of tensor powers.
+
+\begin{problem}\label{pr:fold}
+  For \(\chi\in X_B(k)\), a real \(a\ge0\), the spectral functional
+  \(Q\) associated with \((\chi,a)\) and \(n\ge1\) arrays
+  \(T_1,\dots,T_n\) of one format, show
+  \[
+    \chi\Bigl(\sum_j T_j\Bigr)\le\sum_j\chi(T_j),\qquad
+    Q\Bigl(\sum_j T_j\Bigr)\le\max_j Q(T_j)+a\log n .
+  \]
+\end{problem}
+% End problem: E3R3
+
+\section{Specialization}\label{sec:closure}
+
+Section~\ref{sec:grid} separates the copies of a signal from a shared
+label by constructing an array \(U(t)\) whose entries are
+polynomials in \(t\) and which, over an algebraically closed field, is a
+restriction of one \(B\)-tensor \(V\) for every \(t\ne0\).  For a
+spectral functional \(Q\) over that field, monotonicity gives
+\(Q(U(t))\le Q(V)\) for \(t\ne0\).  Does the bound hold at \(t=0\)?
+Problem~\ref{pr:closure} shows that it does, and
+Problem~\ref{pr:specialize} deduces the bound for spectral functionals
+over \(k\).
+
+Over an infinite field, if local maps with Laurent polynomial entries
+take \(V\) to a polynomial curve of degree at most \(d\) with value
+\(U\) at zero, Bini's interpolation in Chapter~\ref{fx-chap} gives
+\(U^{\otimes n}\le(V^{\otimes n})^{\oplus(nd+1)}\) for \(d,n\ge1\),
+with the direct sum on \(B\) (Problem~\ref{fx-pr:bini}).
+
+Fix an algebraic closure \(\overline{k}\) of \(k\).  It is infinite.
+
+\begin{definition}[Degeneration]\label{def:closure}
+  Let \(\mathcal{A}\) be a set of arrays of one format over an
+  algebraically closed field.  Its \emph{Zariski closure}
+  \(\overline{\mathcal{A}}\) is the common zero set in that format of
+  all polynomials in the entries that vanish on \(\mathcal{A}\), with
+  coefficients in the given field.
+
+  Let \(U,V\) be \(B\)-tensors over \(k\).  Pad both to \(B\) and choose
+  bases.  Under the basis isomorphisms
+  \(k^m\otimes_k\overline{k}\to\overline{k}^{m}\),
+  \(e_i\otimes c\mapsto ce_i\), the array of a base change to
+  \(\overline{k}\) has the same entries as the array over \(k\)
+  (Definition~\ref{ts-def:base-change}).  Write \((n_b)_{b\in B}\)
+  for the format of the array of \(U_{\overline{k}}\).
+  We call \(U\) a \emph{degeneration} of \(V\), and write
+  \(V\rightsquigarrow U\), if this array lies in the Zariski closure
+  of the set of arrays of format \((n_b)_{b\in B}\) over
+  \(\overline{k}\) that are restrictions of \(V_{\overline{k}}\).
+\end{definition}
+
+Changing bases in \(V\) leaves the set of restrictions unchanged.
+Changing bases in \(U\) acts on arrays by an invertible linear map,
+which carries Zariski closures to Zariski closures.  Thus the
+condition is independent of the bases.
+
+\begin{example}\label{eg:curve}
+  Over \(\mathbb{C}\), \(\operatorname{diag}(1,0)\) lies in the closure
+  of the matrices \(\operatorname{diag}(1,t)\) for \(t\ne0\).
+  A polynomial in the entries that vanishes on them gives a
+  polynomial in \(t\) with infinitely many roots, which therefore
+  vanishes at \(t=0\).  Each \(\operatorname{diag}(1,t)\) is a
+  restriction of \(\operatorname{diag}(1,1)\), by left multiplication
+  by \(\operatorname{diag}(1,t)\).  Thus
+  \(\operatorname{diag}(1,1)\rightsquigarrow\operatorname{diag}(1,0)\).
+\end{example}
+
+To control the number of summands when we apply Problem~\ref{pr:fold}
+to \(U^{\otimes j}\) for \(U\in\overline{\mathcal{A}}\), we bound the
+dimension of the span of the \(T^{\otimes j}\) with \(T\in\mathcal{A}\).
+
+\begin{problem}\label{pr:span}
+  Over an algebraically closed field let \(\mathcal{A}\) be a set of
+  arrays of one format \((n_b)_{b\in B}\), with
+  \(m_0:=\prod_{b\in B}n_b\) entries per array.
+  For each \(j\ge1\) show that the span of \(T^{\otimes j}\) for
+  \(T\in\mathcal{A}\) has dimension at most \(\binom{j+m_0-1}{m_0-1}\)
+  and contains \(U^{\otimes j}\) for every \(U\in\overline{\mathcal{A}}\).
+\end{problem}
+% End problem: E3R6
+
+\begin{problem}\label{pr:closure}
+  In the setting of Problem~\ref{pr:span} let \(c\in\R\) and let \(Q\)
+  be a spectral functional on \(B\) over the given field.
+  If \(Q(T)\le c\) on \(\mathcal{A}\), prove \(Q(U)\le c\)
+  on \(\overline{\mathcal{A}}\) \cite[Lemma~2.1]{Euclidean}.
+\end{problem}
+% End problem: E3R7
+
+To apply Problem~\ref{pr:closure} over \(\overline{k}\) to a spectral
+functional over \(k\), we use the following theorem
+\cite[Lemma~2.3]{Euclidean}.  Chapter~\ref{cf-chap} proves it
+(Theorem~\ref{cf-thm:extension}).
+
+\begin{theorem}[Field extension]\label{thm:field}
+  For every field extension \(k\subseteq k'\), finite \(B\) with
+  \(\lvert B\rvert\ge2\) and spectral point \(\chi\) on \(B\) over \(k\),
+  there is a spectral point \(\chi'\) on \(B\) over \(k'\) such that
+  \[
+    \chi'(T_{k'})=\chi(T)\qquad\text{for every \(B\)-tensor \(T\) over \(k\)}.
+  \]
+\end{theorem}
+
+\begin{problem}\label{pr:specialize}
+  Let \(U,V\) be \(B\)-tensors over \(k\).
+  \begin{itemize}
+  \item[(i)] Show that \(V\rightsquigarrow U\) implies \(Q(U)\le Q(V)\)
+    for every spectral functional \(Q\) over \(k\).
+  \item[(ii)] Deduce the same inequality for any geometric tensor
+    functional over \(k\) on placed tensors padded to a finite planar
+    \(B\) of at least two points.
+  \item[(iii)] Let \(U(t)\) be an array of the format of \(U_{\overline{k}}\)
+    with entries in \(\overline{k}[t]\) such that \(U(0)\) is the array
+    of \(U_{\overline{k}}\) in the chosen bases and \(U(t)\) is a
+    restriction of \(V_{\overline{k}}\) for every \(t\in\overline{k}^{\times}\).
+    Show that \(V\rightsquigarrow U\).
+  \end{itemize}
+\end{problem}
+% End problem: E3R9
+
+\section{Separating two labels}\label{sec:grid}
+
+This section proves the upper bound in \eqref{eq:goal} for contexts.
+Let \(U\) be a context over \(k\) on a finite set \(B\), with
+\(\varnothing\ne S\subseteq S'\subseteq B\).
+Let \(f\colon E\to C\) be a signal, with \(C\) finite, that every
+point of \(S\) holds.  Write \(r:=\lvert C\rvert\),
+\(\ell:=(1+\lvert S'\rvert)r\) and \(U':=U[f\at S']\).
+We first prove the following degeneration for one copy of \(U\), from
+the proof of \cite[Lemma~6.1]{ERH}.
+\begin{equation}\label{eq:deg-one}
+  U\otimes\GHZ_{S'}(\ell)\rightsquigarrow U'\otimes\GHZ_S(r).
+\end{equation}
+Let \(Q\) be a spectral functional with width \(w\).  It is additive
+on products and satisfies \(Q(\GHZ_S(r))=w(S)\log r\)
+(Problem~\ref{pr:diagonal}).  On the left of \eqref{eq:deg-one},
+the copies of \(f\) are made from the shared label on \(S'\), which
+adds \(w(S')\log\ell\) to \(Q(U)\).  On the right, \(U'\) occurs
+together with a shared label on \(S\) of size \(r\), which adds
+\(w(S)\log r\) to \(Q(U')\).  This is the source of the term
+\(-w(S)\log r\) in the upper bound.
+The factor \(1+\lvert S'\rvert\) in \(\ell\) leaves a further term
+\(w(S')\log(1+\lvert S'\rvert)\), which Problem~\ref{pr:estimate}
+removes by applying \eqref{eq:deg-one} to tensor powers of \(U\).
+
+Choose subsets \(X,Y\subset\overline{k}\) of sizes \(r,\ell\),
+respectively.  Enumerate them as \(X=\{u_1,\dots,u_r\}\) and
+\(Y=\{y_1,\dots,y_{\ell}\}\).  After base change to \(\overline{k}\),
+index the bases of the two shared labels in \eqref{eq:deg-one} by
+\(Y\) and \(X\), using the reindexings \(e_j\mapsto e_{y_j}\) for
+\(\GHZ_{S'}(\ell)\) and \(e_j\mapsto e_{u_j}\) for \(\GHZ_S(r)\).
+Choose a bijection \(\iota\colon C\to X\).  For \(\omega\in E\) write
+\(x=x(\omega):=\iota(f(\omega))\).  Since every point of \(S\) holds
+\(f\), the index \(\Phi_b(\omega)\) determines \(x\) at each
+\(b\in S\).
+
+\begin{problem}\label{pr:lagrange}
+  For \(y\in Y\) write
+  \(L_y(z):=\prod_{y'\in Y\setminus\{y\}}\frac{z-y'}{y-y'}\).
+  Show that \(\sum_{y\in Y}L_y(z)y^j=z^j\) for \(0\le j<\ell\).
+\end{problem}
+% End problem: E3RB
+
+Write \(U=\sum_{\omega\in E}U_{\omega}\) with
+\(U_{\omega}:=\bigl(\bigotimes_{b\in B}e_{\Phi_b(\omega)}\bigr)\otimes A_{\omega}\),
+the summands in Definition~\ref{def:context}.  After base change to
+\(\overline{k}\) and the reindexing on \(S'\), the element of
+\(U\otimes\GHZ_{S'}(\ell)\) is
+\[
+  \sum_{\omega\in E}U_{\omega}\otimes
+  \Bigl(\sum_{y\in Y}\bigotimes_{b\in S'}e_y\Bigr),
+\]
+with the regrouping of Definition~\ref{def:context} at each point.
+Choose any \(s_0\in S\); when \(B\subset\R^2\) it need not be the
+origin.  For \(z\in\overline{k}\) write
+\(v(z):=(z^j)_{0\le j<r}\in\overline{k}^{r}\).  For each
+\(t\in\overline{k}^{\times}\) we apply a local map at each point of
+\(S'\).  These maps keep every \(U_{\omega}\) and replace only the
+displayed vectors \(e_y\).  At each point of \(S'\), the vector
+\(e_y\) in the term for \(\omega\) and \(y\) is replaced by the
+following vector, which lies in \(\overline{k}^{X}\) at \(s_0\) and
+in \(\overline{k}^{r}\) elsewhere on \(S'\).
+\begin{equation}\label{eq:maps}
+  \begin{cases}
+    \displaystyle\sum_{u\in X}L_y(x+tu)e_u &\text{at }s_0,\\
+    v\bigl((y-x)/t\bigr)&\text{on } S\setminus\{s_0\},\\
+    v(y)&\text{on } S'\setminus S .
+  \end{cases}
+\end{equation}
+The vectors at the points of \(S\) depend on \(\omega\) through
+\(x=x(\omega)\), which the index there determines.  Those on
+\(S'\setminus S\) do not depend on \(\omega\).  Problem~\ref{pr:maps}
+shows that linear maps with this effect exist.
+
+Away from \(s_0\) the coordinates of the new vectors are polynomials
+in \(y\).  The map at \(s_0\) substitutes \(y=x+tu\) in them, for each
+\(u\in X\) (Problem~\ref{pr:substitute}).  At a point of \(S\) the
+index determines \(x\), so a linear map there can depend on \(x\), and
+we take polynomials in \((y-x)/t\), which is \(u\) at \(y=x+tu\).  At
+a point of \(S'\setminus S\) the index need not determine \(x\), and
+we take polynomials in \(y\) itself, by one map for all terms.  At
+\(y=x+tu\) these are polynomials in \(t\) whose values at \(t=0\)
+depend only on \(x\).  The element \(x+tu\) need not lie in \(Y\).
+The coefficients \(L_y(x+tu)\) compute the value of a polynomial at
+\(x+tu\) from its values on \(Y\): Lagrange interpolation on \(Y\)
+is exact for polynomials of degree less than \(\ell\)
+(Problem~\ref{pr:lagrange}).  Problem~\ref{pr:maps} shows that the
+degrees that occur are less than \(\ell\).  Exact interpolation needs
+only \(\ell>(\lvert S'\rvert-1)(r-1)\); the choice
+\(\ell=(1+\lvert S'\rvert)r\) follows \cite[proof of Lemma~6.1]{ERH}.
+
+\begin{problem}\label{pr:maps}
+  For each \(b\in S'\) and \(t\in\overline{k}^{\times}\), show that
+  there is a linear map on the space at \(b\) of
+  \(U\otimes\GHZ_{S'}(\ell)\) over \(\overline{k}\) that acts on every
+  term as in \eqref{eq:maps}.  Its values on basis vectors that occur
+  in no term are arbitrary.  Show that each coordinate of the tensor
+  product of the new
+  vectors on \(S'\setminus\{s_0\}\) is a polynomial in \(y\) of degree
+  at most \((\lvert S'\rvert-1)(r-1)<\ell\).
+\end{problem}
+% End problem: E3RC
+
+Fix \(\omega\in E\) and \(t\in\overline{k}^{\times}\), and suppress
+\(U_{\omega}\), which the maps do not change.  For \(y\in\overline{k}\)
+write
+\[
+  P_x(y):=\bigotimes_{b\in S\setminus\{s_0\}}v\Bigl(\frac{y-x}{t}\Bigr)
+  \otimes\bigotimes_{b\in S'\setminus S}v(y)
+  \in\bigotimes_{b\in S'\setminus\{s_0\}}\overline{k}^{r}
+\]
+for the tensor product of the new vectors away from \(s_0\).  After
+the maps away from \(s_0\) and before the map at \(s_0\), the term
+for \(\omega\) is
+\(\sum_{y\in Y}e_y\otimes P_x(y)\), with \(e_y\) at \(s_0\).  The map
+at \(s_0\) replaces each \(e_y\) by a combination of all the \(e_u\):
+the index \(u\) ranges over \(X\) independently of \(\omega\), and only
+the coefficients depend on \(x\).
+
+\begin{example}\label{eg:grid}
+  Take \(k=\mathbb{Q}\), \(r=2\), \(\lvert S\rvert=2\),
+  \(\lvert S'\rvert=3\), as for the copy from \(\{O,D\}\) to
+  \(\{O,D,z\}\) in Example~\ref{eg:binary}.  Take \(X=\{0,1\}\) and
+  \(Y=\{0,\dots,7\}\), so that \(\ell=8\).  Here \(v(z)=(1,z)\).  For
+  \(x=u=1\) and \(t=1/8\), the new vectors on \(S'\setminus\{s_0\}\) are
+  \(v(8(y-1))\) and \(v(y)\), and the product of their last
+  coordinates is \(8(y-1)y\).  Interpolating this polynomial at
+  \(x+tu=9/8\) gives
+  \(\sum_{y\in Y}L_y(9/8)\cdot8(y-1)y=9/8=u(x+tu)\), the product of
+  the last coordinates of \(v(u)\) and \(v(x+tu)\), as
+  Problem~\ref{pr:substitute} asserts in general.
+\end{example}
+
+\begin{problem}\label{pr:substitute}
+  Show that the map at \(s_0\) carries
+  \(\sum_{y\in Y}e_y\otimes P_x(y)\) to
+  \(\sum_{u\in X}e_u\otimes P_x(x+tu)\), and that \(P_x(x+tu)\) is
+  the tensor product of \(v(u)\) at each point of \(S\setminus\{s_0\}\)
+  and \(v(x+tu)\) at each point of \(S'\setminus S\).
+\end{problem}
+% End problem: E3RD
+
+\begin{problem}\label{pr:recover}
+  Restore the sum over \(\omega\in E\).  Deduce from
+  Problem~\ref{pr:substitute} that for \(t\in\overline{k}^{\times}\)
+  the maps of Problem~\ref{pr:maps} carry the element of
+  \(U\otimes\GHZ_{S'}(\ell)\) to
+  \[
+    U(t):=\sum_{\omega\in E}U_{\omega}\otimes\sum_{u\in X}
+    \Bigl(e_u\otimes\bigotimes_{b\in S\setminus\{s_0\}}v(u)
+    \otimes\bigotimes_{b\in S'\setminus S}v(x+tu)\Bigr),
+  \]
+  with \(x=x(\omega)\) and \(e_u\) at \(s_0\), and that the entries of
+  \(U(t)\) in fixed bases are polynomials in \(t\).  Show that at
+  \(t=0\) the factors on \(S'\setminus S\) no longer involve \(u\),
+  so that \(\sum_{u\in X}e_u\otimes\bigotimes_{b\in S\setminus\{s_0\}}v(u)\),
+  which does not involve \(\omega\), comes out of the sum over
+  \(\omega\) as a tensor factor on \(S\).  Show that the vectors
+  \(v(z)\), \(z\in X\), form a basis of
+  \(\overline{k}^{r}\), and deduce that \(U(0)\) is isomorphic to
+  \(U[f\at S'\setminus S]\otimes\GHZ_S(r)\) over \(\overline{k}\).
+  Prove \eqref{eq:deg-one} by Problems~\ref{pr:local}
+  and~\ref{pr:specialize}.
+\end{problem}
+% End problem: E3RE
+
+\begin{problem}\label{pr:estimate}
+  Let \(Q\) be a spectral functional on \(B\) over \(k\) with width
+  \(w\).
+  \begin{itemize}
+  \item[(i)] Deduce from \eqref{eq:deg-one} and
+    Problems~\ref{pr:specialize} and~\ref{pr:diagonal} that
+    \[
+      Q(U')-Q(U)\le(w(S')-w(S))\log r+w(S')\log(1+\lvert S'\rvert).
+    \]
+  \item[(ii)] Let \(N\ge1\).  For
+    \(\boldsymbol{\omega}=(\omega_1,\dots,\omega_N)\in E^N\) write
+    \(U_{\boldsymbol{\omega}}:=\bigotimes_{i=1}^NU_{\omega_i}\), so
+    that
+    \(U^{\otimes N}=\sum_{\boldsymbol{\omega}\in E^N}U_{\boldsymbol{\omega}}\).
+    Show that regrouping and the product basis isomorphisms
+    \((k^{C_b})^{\otimes N}\to k^{C_b^N}\) make \(U^{\otimes N}\)
+    isomorphic to a context on \(B\) with \(E^N\) in place of \(E\),
+    in which every point of \(S\) holds the signal
+    \(\boldsymbol{\omega}\mapsto(f(\omega_i))_{i=1}^N\) with index set
+    \(C^N\), and that copying this signal to \(S'\) gives a tensor
+    isomorphic to \((U')^{\otimes N}\).  Write \(d_*:=r^N\) and
+    \(\ell_*:=(1+\lvert S'\rvert)d_*\).  Deduce from
+    \eqref{eq:deg-one} for this context that
+    \begin{equation}\label{eq:deg}
+      U^{\otimes N}\otimes\GHZ_{S'}(\ell_*)
+      \rightsquigarrow(U')^{\otimes N}\otimes\GHZ_S(d_*).
+    \end{equation}
+  \item[(iii)] Deduce that
+    \[
+      N(Q(U')-Q(U))\le
+      (w(S')-w(S))\log d_*+w(S')\log(1+\lvert S'\rvert).
+    \]
+    Divide by \(N\) and let \(N\to\infty\) to obtain
+    \(Q(U')-Q(U)\le(w(S')-w(S))\log r\).
+  \end{itemize}
+  For the copy from \(\{O\}\) to \(\{O,D\}\) in
+  Example~\ref{eg:binary}, with \(Q=p\) and \(r=2\), check that
+  \(\ell=6\), that the bound in (i) is \(\log 6\), and that the bound
+  in (iii) divided by \(N\) is \(\log 2+(\log 3)/N\), while the
+  increase is \(\log 2\).
+\end{problem}
+% End problem: E3RF
+
+Problems~\ref{pr:local} and~\ref{pr:estimate} give the following theorem
+for spectral functionals.  Problem~\ref{pr:plane} then gives it for a
+geometric tensor functional when \(\lvert B\rvert\ge2\).  When
+\(\lvert B\rvert=1\), both \(U\) and \(U[f\at S']\) have value \(0\)
+(Problems~\ref{pr:local} and~\ref{gt-pr:one-point}).
+The upper bound is \cite[Lemma~6.1]{ERH}.
+
+\begin{theorem}[Copy bound]\label{thm:copy}
+  Let \(k\) be a field.  Suppose either
+  \begin{itemize}
+  \item[(a)] \(B\) is a finite set with \(\lvert B\rvert\ge2\), \(Q\) is
+    a spectral functional on \(B\) over \(k\) and \(w\) is its width, or
+  \item[(b)] \(B\subset\R^2\) is finite, \(Q\) is a geometric tensor
+    functional over \(k\) and \(w:=W\).
+  \end{itemize}
+  Let \(U\) be a context on \(B\) over \(k\), let
+  \(\varnothing\ne S\subseteq S'\subseteq B\), and let \(f\colon E\to C\)
+  be a signal, with \(C\) finite, that every point of \(S\) holds.  Then
+  \[
+    0\le Q(U[f\at S'])-Q(U)\le(w(S')-w(S))\log\lvert C\rvert .
+  \]
+\end{theorem}
+
+For the centered label tensor \(T\) in \eqref{eq:goal}, pad \(T_k\) to
+\(B:=S_0\cup S'\) and take the context \(U\) on \(B\) with the same
+\(E\) and \(\Phi_b\), \(C_b:=B_b\), \(V_b:=k\) and
+\(A_{\omega}:=\bigotimes_{b\in B}1\).  For each local index set \(I\),
+the basis maps \(\mathbb{Z}^{I}\otimes_{\mathbb{Z}}k\to k^I\),
+\(e_i\otimes c\mapsto ce_i\), and the unit maps
+\(k^I\otimes k\to k^I\), \(u\otimes c\mapsto cu\), give
+\(U\cong T_k\) and \(U[f\at S']\cong (T[f\at S'])_k\).
+Thus Theorem~\ref{thm:copy} gives \eqref{eq:goal}.
+
+\section{Destinations and intersections}\label{sec:intersection}
+
+The copy bound has three consequences used later.  First, for the
+residue copies in Part~III, Problems~\ref{ex-pr:label-one-copy}
+and~\ref{ex-pr:label-telescope} use Theorem~\ref{thm:copy} in the
+form of Lemma~\ref{ex-lem:label-copy-bound} to give
+\(0\le J(T^{\mathrm{low}})-J(T)\le\mathcal{B}_{\mathrm{low}}\)
+for every geometric tensor functional \(J\) over \(\mathbb{F}_q\)
+in the notation of Definitions~\ref{ex-def:Tplus} and~\ref{ex-def:excess}.
+Second, the width is submodular on intersecting sets
+(Corollary~\ref{cor:submod}).  Third, copying a function of several
+signals to the vertices of the intersection of the polytopes holding
+them, when this intersection is nonempty, does not change the value of
+\(p\) (Problem~\ref{pr:intersect}).  Part~VI uses this.
+
+To bound the width of a union in terms of the widths of the two sets
+and a common subset, we apply the copy bound to a shared label of size
+two on one of the sets \cite[\S16.1.1]{ERH}.
+
+\begin{problem}\label{pr:submod}
+  Let \(Q,w\) be as in Theorem~\ref{thm:copy}.
+  Take \(B_0,S'\subseteq B\) in the spectral case and finite planar
+  \(B_0,S'\) in the geometric case.  Let \(\varnothing\ne S\subseteq B_0\cap S'\).
+  Regard \(\GHZ_{B_0}(2)\), padded to \(B\) or to \(B_0\cup S'\),
+  respectively, as a context with \(E=\{1,2\}\) and \(\Phi_b(i)=i\)
+  for \(b\in B_0\).  Show that after copying the signal \(f(i):=i\)
+  to \(S'\) with index set \(E\), the resulting tensor and
+  \(\GHZ_{B_0\cup S'}(2)\) are restrictions of each other.
+  Deduce that the increase in \(Q\) is
+  \((w(B_0\cup S')-w(B_0))\log 2\).  Apply Theorem~\ref{thm:copy}
+  to bound this increase by \((w(S')-w(S))\log 2\).
+\end{problem}
+% End problem: E3RJ
+
+Problem~\ref{pr:submod} gives the following corollary
+\cite[(6.1)]{ERH}.
+\begin{corollary}[Submodularity on intersecting sets]\label{cor:submod}
+  Let \(w\) be the width of a spectral functional on a finite set \(B\)
+  of at least two points, or take the planar width \(w:=W\) on \(B:=\R^2\).
+  For finite \(B_0,S'\subseteq B\) and
+  \(\varnothing\ne S\subseteq B_0\cap S'\),
+  \[
+    w(B_0\cup S')-w(B_0)\le w(S')-w(S).
+  \]
+\end{corollary}
+
+We use the following standard facts about polytopes.
+
+\begin{fact}\label{fact:polytope}\label{pr:vertices}
+  A subset of \(\R^2\) is a polytope if and only if it is a nonempty
+  bounded intersection of finitely many closed half-planes
+  \cite[Theorem~1.1]{Zi}.  In particular, if \(n\ge1\) polytopes
+  have a common point, their intersection is a polytope.
+  Every polytope is the convex hull of its finite set of vertices
+  \cite[Proposition~2.2]{Zi}.
+\end{fact}
+
+For the intersection in Part~VI, recall that adjoining finitely many
+points of a polytope to its vertex set leaves the width unchanged
+(Fact~\ref{fact:polytope} and Problem~\ref{ts-pr:width-hull}).
+
+\begin{problem}\label{pr:intersect}
+  Let \(U\) be a context on a finite \(B\subset\R^2\) and \(p\)
+  a geometric tensor functional, both over \(k\).
+  For \(1\le i\le n\), \(n\ge1\), let \(f_i\colon E\to C_i\) be a
+  signal with \(C_i\) finite and let \(R_i\) be a polytope.
+  Suppose that \(\operatorname{vert}R_i\subseteq B\) and that every
+  vertex of \(R_i\) holds \(f_i\) in \(U\), for each \(i\).
+  For arbitrary finite \(A_i\subseteq R_i\), write \(U_0\) for the
+  padding of \(U\) to \(B\cup\bigcup_i A_i\).  Prove
+  \(p\bigl(U_0[f_i\at A_i]_{i=1}^n\bigr)=p(U)\).
+
+  Suppose \(R:=\bigcap_{i=1}^n R_i\ne\varnothing\), so that \(R\)
+  is a polytope (Fact~\ref{fact:polytope}).  Write \(U_0\) for the
+  padding of \(U\) to \(B\cup\operatorname{vert}R\).  For any
+  \(g\colon\prod_i C_i\to C\) with \(C\) finite, prove that
+  \[
+    p\bigl(U_0[(g\circ(f_1,\dots,f_n))\at\operatorname{vert}R]\bigr)=p(U).
+  \]
+\end{problem}
+% End problem: E3RK
+
+\begin{leanremark}
+  For the trivial absolute value,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/SpectralPrice/Specialization.lean}{23}{\nolinkurl{Price.val_specialize}}
+  in \cite{OL} gives the inequality of Problem~\ref{pr:specialize} for
+  polynomial specialization over an infinite extension.  For the upper
+  bound in Theorem~\ref{thm:copy}, the index at each point
+  of \(S\) must determine the signal on nonzero array entries in
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/SpectralPrice/Reveal.lean}{16}{\nolinkurl{Price.val_reveal}}
+  and on all terms in
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Marginal/LocalCost.lean}{23}{\nolinkurl{Price.cost_reveal}}.
+  The lower bound follows by discarding the copies.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall specialization (Problem~\ref{pr:specialize}) and the copy
+bound (Theorem~\ref{thm:copy}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-retain}
+  \emph{Reconstruct.}  Assuming the inequality for polynomial
+  specialization (Problem~\ref{pr:specialize}), reconstruct the proof
+  of the copy bound for a signal \(f\) with index set of size \(r\).
+  Here every point of a nonempty set \(S\subseteq S'\) holds \(f\),
+  and \(f\) is copied to \(S'\).  Which tensor in the degeneration
+  contributes
+  the term \(-w(S)\log r\)?
+\end{problem}
+% End problem: E3RM
+
+\begin{problem}\label{pr:back-cut}
+  \emph{Extreme case.}  Let \(B=\{1,2,3\}\) and let \(Q\) be the
+  logarithm of the rank of the flattening across \(\{1\}\sqcup\{2,3\}\).
+  Show that \(w(\{2,3\})=0\) and \(w(B)=1\).
+  Start with \(\sum_{i=0}^1 e_i\otimes e_i\) at \(2,3\).  Show that
+  copying the signal \(f(i):=i\) to \(B\) increases \(Q\) by \(\log 2\).
+  Deduce that equality holds on the right in Theorem~\ref{thm:copy}
+  with \(S=\{2,3\}\), \(S'=B\).
+\end{problem}
+% End problem: E3RN
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:spectrum}}
+\begin{description}
+\item[\ref{pr:rank}] Block matrices and Kronecker products.
+\item[\ref{pr:bounds}] Extract one entry and expand in basis tensors.
+\item[\ref{pr:diagonal}] Compare \(r^j\) with neighboring powers of two.
+\end{description}
+
+\subsection*{\S\ref{sec:closure}}
+\begin{description}
+\item[\ref{pr:span}] Degree \(j\) monomials and linear forms annihilating the span.
+\item[\ref{pr:closure}] A basis of powers and the bound for ordinary sums.
+\item[\ref{pr:specialize}] Field extension and the root bound for polynomials.
+\end{description}
+
+\subsection*{\S\ref{sec:grid}}
+\begin{description}
+\item[\ref{pr:maps}] Define the map on \(e_c\otimes w\otimes e_y\),
+  for \(c\in C_b\), \(w\in V_b\) and \(y\in Y\), by the rule for the
+  terms with index \(c\) at \(b\), and extend linearly.
+\item[\ref{pr:substitute}] Lagrange interpolation in \(y\), one
+  coordinate of \(P_x\) at a time.
+\item[\ref{pr:recover}] The Vandermonde determinant.  Change basis on
+  \(S'\setminus\{s_0\}\) independently of \(t\), then apply
+  \(\iota^{-1}\) and the product basis isomorphism of
+  Section~\ref{sec:context}.
+\item[\ref{pr:estimate}] In (ii), regroup the \(N\) factors at each
+  point; in (iii), use additivity of \(Q\) on tensor powers.
+\end{description}
+
+\subsection*{\S\ref{sec:intersection}}
+\begin{description}
+\item[\ref{pr:intersect}] Take \(A_i:=\operatorname{vert}R\) in the
+  first part.  Once each vertex of \(R\) holds every \(f_i\), it holds
+  the composite.  Compare the tensors with and without the copies of
+  the \(f_i\) by Problem~\ref{pr:local}.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-retain}] Interpolate at the signal plus \(t\) times
+  an independent index, set \(t=0\), compare the two shared labels, and
+  pass to tensor powers to remove the constant factor.
+\item[\ref{pr:back-cut}] Pad the original label at the row point, then
+  compare ranks after copying.
+\end{description}
+
+\begin{thebibliography}{Euclidean}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[Mu]{Mu} J.~R.~Munkres, \emph{Topology}, 2nd ed., Prentice Hall, 2000.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Zi]{Zi} G.~M.~Ziegler, \emph{Lectures on Polytopes}, Graduate Texts in Mathematics~152, Springer, 1995.
+\end{thebibliography}

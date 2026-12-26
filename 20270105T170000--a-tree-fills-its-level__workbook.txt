@@ -1,0 +1,853 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/lsernau/abc-lean/blob/6b1a33c/src/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/lsernau/abc-lean/blob/6b1a33c/src/#1}{#2}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\OL}{\mathcal{O}_{L}}
+\newcommand{\Oc}{\mathcal{O}}
+\newcommand{\cK}{\mathcal{K}}
+\newcommand{\Info}{\mathcal{I}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\fib}{\operatorname{fib}}
+\newcommand{\pdeg}{\operatorname{pdeg}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\st}{\operatorname{st}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\tent}{\operatorname{tent}}
+\title{A tree fills its level}
+
+Let \(r_0\le\dots\le r_{n-1}\) be nondecreasing weights in
+\([0,\tfrac12]\), and let \(2^n\) divide \(\lvert\cK\rvert\).
+Theorem~Tr of Chapter~\ref{cv12-chap} (Theorem~\ref{cv12-thm:tree})
+says that the family \(p^{\cK}\) has the main term
+(Definition~\ref{cv12-def:has-main-term}).  Here the profile \(p\)
+equals the roof \(\omega\) on the digits \(j<f(\mu)\) and vanishes on
+the others, and \(f\) is a measurable integer-valued count that
+differs from the level \(\Psi_n(\varpi/\mu)\) by at most two.  Under a mass bound,
+Chapter~\ref{cv13-chap} bounds the height of a tree by this main
+term up to errors
+(Theorem~\ref{cv13-thm:tree-height}), and Chapter~\ref{cv14-chap}
+estimates the Lebesgue weight of \(p\)
+(Proposition~\ref{cv14-prop:level-mass}).  It remains to show that the
+tree lies near the digit point of \(p\).  Chapter~\ref{cv16-chap}
+deduces this from bounds for the mass of the tree and for clips
+(Theorem~\ref{cv16-thm:mass} and Lemma~\ref{cv16-lem:clip}) and a
+bound for the missed mass of the tree on \(p^{\cK}\)
+(Definition~\ref{def:missed}).  This chapter proves the last bound
+(Theorem~\ref{thm:fills}).  For a tree of \(n\) steps with weights in
+\([0,\tfrac12]\), the missed mass on \(a^{\cK}\) is at most
+\(\lvert\cK\rvert n/Q'^{3\varkappa}\) for every profile \(a\le\omega\)
+that vanishes on the digits \(j\ge\Psi_n(\varpi/\mu)+2\).
+
+Section~\ref{sec:wall} computes the fiber at \(I\) of the weights of
+a step on the digit points of a random pair of full norm for the box.
+The input is a lemma, cited from the Lean formalization, that certain
+weights on these digit points are semistable.
+Section~\ref{sec:step} states a cited proposition that bounds the
+missed mass of a clipped step by two missed masses of the old
+centered family.  Its proof tests the
+fiber against the pull-back of a pencil by a map with odd
+ramification.  Section~\ref{sec:walk} iterates this bound.  Per
+coordinate the bound is a weighted average over two digit counts, as
+for a random walk with mean displacement minus half the tent, and a
+quadratic function of the digit count bounds the iterates.
+
+\paragraph{Prerequisites.}
+From Chapter~\ref{cv2-chap}: CAT(0) cones and splitting
+(Definitions~\ref{cv2-def:cone} and~\ref{cv2-def:splits}) and Problems~\ref{cv2-pr:norm-sum},
+\ref{cv2-pr:equal}, \ref{cv2-pr:expand}, \ref{cv2-pr:rules},
+\ref{cv2-pr:flags} and~\ref{cv2-pr:assoc}; random variables and local permutations
+(Definitions~\ref{cv2-def:sample} and~\ref{cv2-def:local}); the laws (\ref{cv2-dfr:K2})
+and~(\ref{cv2-dfr:K3}), and Problem~\ref{cv2-pr:subcone}.  From
+Chapter~\ref{cv3-chap}: profiles, families of profiles, their inner
+product and the condition of lying under a profile
+(Definitions~\ref{cv3-def:profile} and~\ref{cv3-def:period-sum}),
+slabs and interlacing (Section~\ref{cv3-sec:profiles},
+Problem~\ref{cv3-pr:interlaced}), digit points with the
+laws (\ref{cv3-dfr:K13})--(\ref{cv3-dfr:K16}), and full norm
+(Definition~\ref{cv3-def:full}).  From Chapter~\ref{cv12-chap}:
+parameters (Definition~\ref{cv12-def:parameters}), the box
+\(\chi_{\varkappa}\) and the roof \(\omega\) (Definition~\ref{cv12-def:roof}),
+uniform points of cubes (after Problem~\ref{cv12-pr:norm}),
+Problem~\ref{cv12-pr:cube-full} and the tent function \(\tent\)
+(Section~\ref{cv12-sec:chain}).  From Chapter~\ref{cv13-chap}:
+Harder--Narasimhan fibers \(\fib^{h}_{s}\) with the laws
+(\ref{cv13-dfr:K21}) and (\ref{cv13-dfr:K21p}),
+Problems~\ref{cv13-pr:equal-weights} and~\ref{cv13-pr:shift}, centered
+families (Definition~\ref{cv13-def:family}), the linear forms \(\ell_v\) and
+partners \(p_v\) of a step and Lemma~\ref{cv13-lem:step}, steps
+\(\st_r\), clips \(\cl_{q'}\) and trees
+(Definitions~\ref{cv13-def:step}, \ref{cv13-def:clip}
+and~\ref{cv13-def:tree}).  From Chapter~\ref{cv14-chap}: the
+line subbundles \(S_f\) of Section~\ref{cv14-sec:model}, their parabolic degree and excess
+(Definition~\ref{cv14-def:par-degree}),
+Problems~\ref{cv14-pr:count} and~\ref{cv14-pr:pullback-excess},
+Proposition~\ref{cv14-prop:odd-map} and the levels \(\Psi_t\)
+(Definition~\ref{cv14-def:level}).
+
+Throughout, \(L\) is a number field, Galois over \(\Q\), in which
+\(-1\) is a square, \(X\) is a filtration cone for \(L\) as in
+Theorem~\ref{cv2-thm:exists}, and parameters
+\(Q',\varkappa,n,\varpi,I\) for \(L\) are fixed, with
+\(R=\varkappa n\).  In this chapter \(q\) and \(q'\) denote positive
+integer moduli.  The ratio of the windows does not occur.  The letter \(\cK\) denotes a
+finite set of coordinates.  As in Theorem~\ref{cv12-thm:tree},
+\(b_0^{\cK}\) repeats a profile \(b_0\) on all coordinates.
+For a family of profiles \(b\) of compact support on \(\cK\) and a
+random vector \(V\) in \(\OL^{\cK}\) we write
+\(\langle b,\omega\rangle\) for \(\langle b,\omega^{\cK}\rangle\) and
+\(\zeta_{\omega}(V)\) for \(\zeta_{\omega^{\cK}}(V)\).  We write
+\(\GL_{\cK}(\OL)\) for the group of \(\OL\)-linear bijections of
+\(\OL^{\cK}\).
+
+Recall the notation preceding Lemma~\ref{cv13-lem:step}.
+For a residue pair \(Z=(U,V)\) on \((\Z/q)^{\cK\sqcup\cK}\)
+the forms \(\ell_v(Z)\) are formed from the
+least representatives \(\tilde{U},\tilde{V}\), whereas \(p_v(Z)\)
+is \(U\) or \(V\).  Restriction to the two copies of \(\cK\) gives
+the coordinate isomorphism
+\(\OL^{\cK\sqcup\cK}\to\OL^{\cK}\times\OL^{\cK}\).
+For a pair \(W=(W_1,W_2)\) in this product we write
+\(\ell_v(W):=W_1+vW_2\) for \(v\in\{0,1,-1\}\),
+\(\ell_{\infty}(W):=W_2\), \(p_0(W)=p_{-1}(W):=W_1\) and
+\(p_1(W)=p_{\infty}(W):=W_2\).
+
+\section{The wall}\label{sec:wall}
+
+The proof of Proposition~\ref{prop:missed-step} needs the fiber at
+\(I\) of the weights of a step on the digit points of a random pair
+\(W\) of full norm for the box (Corollary~\ref{cor:fibre-wall}).
+For which weights on the digit points of the four forms of \(W\) do we
+know the fiber at \(I\)?  We know it for semistable weights
+(Definition~\ref{def:lines}), and the weights \(x+1,x,x,x+1\) at
+\(0,1,-1,\infty\) are semistable for every \(x\ge0\)
+(Lemma~\ref{lem:wall}).
+
+In the model of Section~\ref{cv14-sec:model} over \(L\), let
+\(x',x\ge0\).  Give the constant line \(S_v\) at \(v\) weight \(x'\)
+for \(v=0,\infty\) and \(x\) for \(v=\pm1\), so that the slope is
+\(x'+x\).  Let \(A\ge B\ge1\) be odd integers, and let \(\varphi\) be
+a map of Proposition~\ref{cv14-prop:odd-map} with \(2\alpha+1=A\)
+and \(2i+1=B\), of degree \(d:=A+B-1\).  Since
+\(2(A-1)+2(B-1)=2d-2\), equality holds in the Hurwitz bound
+recalled after that proposition, so the ramification indices are
+\(A\) at \(0,\infty\) and \(B\) at \(\pm1\).  Since \(\varphi\) fixes
+all four points,
+\[
+  \pdeg(S_{\varphi})=2\min(x',A)+2\min(x,B)-(A+B-1).
+\]
+
+\begin{problem}\label{pr:peaks}
+  Show that \(S_{\varphi}\) has the excess
+  \(1-\lvert A-x'\rvert-\lvert B-x\rvert\).  Deduce that at the weights
+  \((x',x)=(A,B)\) it exceeds the slope by exactly one.  Show that the
+  maps for consecutive pairs in the sequence
+  \((1,1),(3,1),(3,3),(5,3),\dots\) take \(I\) alternately to \(I\) and
+  to \(-I\).
+\end{problem}
+% End problem: E96L
+
+A \emph{peak} is a pair of the sequence
+\((1,1),(3,1),(3,3),(5,3),\dots\), that is, a pair \((A,B)\)
+of positive odd integers with \(A-B\in\{0,2\}\).
+The line \((x',x)=(x+1,x)\), \(x\ge0\), passes through the midpoints
+\((2,1),(3,2),(4,3),\dots\) of consecutive peaks; it is the
+\emph{wall}.
+
+\begin{problem}\label{pr:wall-model}
+  Let \(x\ge0\), with the weights \(x+1\) at \(0,\infty\) and \(x\) at
+  \(\pm1\).  Show that every constant line has excess at most
+  \(-x\), and that no \(S_{\varphi}\) of Problem~\ref{pr:peaks}
+  has positive excess.  Show that \(S_z\cong\Oc(-1)\) has excess
+  \(0\) exactly for \(x\le1\), and the \(S_{\varphi}\) with
+  \((A,B)=(3,1)\) exactly for \(1\le x\le2\).  At \(x=\tfrac32\) check
+  the parabolic degrees \(3\) and \(4\), against the slope \(4\).
+\end{problem}
+% End problem: E96M
+
+Problem~\ref{pr:wall-model} tests only these subbundles of the model.
+In the cone, semistability is
+defined through fibers, and Lemma~\ref{lem:wall} below gives it for
+all weights on the wall.
+
+\begin{definition}\label{def:lines}
+  Points \(u_0,u_1,u_{-1},u_{\infty}\in X\) are \emph{lines of the
+    plane} \(m\in X\) if they have equal norms and
+  \(u_v\dotplus u_{v'}=m\) whenever \(v\ne v'\).  For real numbers
+  \(x_v\ge0\), the weights \(x_vu_v\) at the points \(v=0,1,-1,\infty\)
+  of \(\PP^1(L)\) are \emph{semistable} for \(m\) if
+  \(\fib^{1}_{s}\bigl((x_vu_v)_v\bigr)=\bigl(\tfrac12\sum_vx_v\bigr)m\)
+  for every \(s\in\PP^1(L)\) other than \(0,1,-1,\infty\).
+\end{definition}
+
+For example, if \(H_0,H_1,H_{-1},H_{\infty}\) are distinct lines of
+the plane \(k^2\) over a field \(k\), the filtrations \(\one_{H_v}\)
+are lines of the plane \(\one_{k^2}\) in the cone
+\(\mathcal{F}(k^2)\) of Definition~\ref{cv2-def:flag-cone}, by
+Theorem~\ref{cv2-thm:flags} and Problem~\ref{cv2-pr:flags}.
+
+For a random pair \(W\) of vectors in \(\OL^{\cK}\) and a marked
+point \(v\), write
+\(\zeta(\ell_v):=\zeta_{(\varpi\omega)^{\cK}}(\ell_v(W))\) and
+\(\zeta(W):=\zeta_{(\varpi\omega)^{\cK\sqcup\cK}}(W)\).
+The profile \(\varpi\omega\) equals \(\mu\) on the box.
+
+The following lemma is cited from \cite{AL}
+(\hyperref[lean:wall]{Lean details}).
+
+\begin{lemma}[the wall; cited]\label{lem:wall}
+  Let \(W\) be a random pair of vectors in \(\OL^{\cK}\) with full
+  norm for \(\chi_{\varkappa}^{\cK\sqcup\cK}\).
+  \begin{itemize}
+  \item[(i)] The points \(\zeta(\ell_v)\), \(v=0,1,-1,\infty\), are lines
+    of the plane \(\zeta(W)\).
+  \item[(ii)] For every real \(x\ge0\), the weights
+    \((x+1)\zeta(\ell_0)\), \(x\zeta(\ell_1)\), \(x\zeta(\ell_{-1})\),
+    \((x+1)\zeta(\ell_{\infty})\) at \(0,1,-1,\infty\) are semistable for
+    \(\zeta(W)\).
+  \end{itemize}
+\end{lemma}
+
+The proof of (ii) uses the odd maps of
+Proposition~\ref{cv14-prop:odd-map} and a \emph{curve of jets}, the
+limit \(\mathcal{J}\) in the following statement.  Let a pair
+\(W\) have full norm for one profile on all coordinates, and let
+\(a\), \(c\) be interlaced families with \(a\) under that profile.
+Then there is a limit \(\mathcal{J}\) of filtrations of the trivial bundle
+on \(\PP^1\) by subbundles, of finite degree, with three properties
+(\hyperref[lean:wall]{Lean details}).  Its fiber at each
+\(s\in\OL\) is the digit point of \((W_1+sW_2,W_2)\) with \(a\) on the first
+vector and \(c\) on the second.  Every lower bound
+\(\langle\cdot,o\rangle\ge b\) common to these fibers holds for
+\(\mathcal{J}\) against the constant filtration of \(o\).  For
+parabolic weights at distinct points that meet a local criterion with
+values \(b_1,b_2,\ldots\), the parabolic degree of \(\mathcal{J}\) is at
+least \(\sum_i b_i-\sum_{k\in\cK}\sum_{j\ge0}\int_0^{\infty}(a_{k,j}-c_{k,j})\,d\mu\).
+
+To apply this statement,
+the proof adds a common profile \(N\) under the box to
+\(\varpi\omega\) and \(0\) so that \(\varpi\omega+N,N\) interlace.
+For these profiles on each pair of coordinates, the pull-backs of
+\(\mathcal{J}\) by the maps of Proposition~\ref{cv14-prop:odd-map}
+give parabolic degree bounds at the peaks.  The alternating images
+\(I,-I\) of \(I\) and the inner product bounds show that consecutive
+pull-backs sum to the constant filtration with fiber
+\(\zeta(W)\dotplus 2\zeta_{N^{\cK\sqcup\cK}}(W)\).
+The proof deduces semistability at each midpoint of the wall from
+semistability at the preceding one, and then removes the contribution
+of \(N\).
+
+\begin{problem}\label{pr:halves}
+  Let \(u,u'\) be lines of a plane \(m\) with distinct indices.  (i) Show that
+  \(\langle u,m\rangle=\tfrac12\lVert m\rVert^2\), and that
+  \((a+b)u\dotplus bu'=au\dotplus bm\) for all \(a,b\ge0\).  (ii) Let
+  \(u_0,u_1,u_{-1},u_{\infty}\) be lines of \(m\) and \(x\ge\tfrac12\).
+  Show that the weights \(xu_v\dotplus\tfrac12u_{\iota(v)}\) of a step,
+  where \(\iota(0)=\iota(-1):=0\) and \(\iota(1)=\iota(\infty):=\infty\), are
+  \((x+\tfrac12)u_v\) at \(0,\infty\) and
+  \((x-\tfrac12)u_v\dotplus\tfrac12m\) at \(\pm1\).
+\end{problem}
+% End problem: E96Q
+
+Lemma~\ref{lem:wall} and Problems~\ref{pr:halves},
+\ref{cv13-pr:equal-weights} and~\ref{cv13-pr:shift} give the fiber
+of the weights of a step on the digit points of a pair.
+
+\begin{corollary}\label{cor:fibre-wall}
+  Let \(W\) be as in Lemma~\ref{lem:wall}.  For \(x\ge0\) and
+  \(\gamma_v\ge0\), the fiber at \(I\) in the unit
+  \(\varpi\) of the weights
+  \(\bigl(x\zeta_{\omega}(\ell_v(W))\dotplus\tfrac12\zeta_{\omega}(p_v(W))\bigr)\dotplus\gamma_v\zeta_{\omega}(W)\)
+  at \(v=0,1,-1,\infty\) is
+  \(\bigl(2x+1+\sum_v\gamma_v\bigr)\zeta_{\omega}(W)\).
+\end{corollary}
+
+\begin{problem}\label{pr:fibre-wall}
+  Prove Corollary~\ref{cor:fibre-wall}.
+\end{problem}
+% End problem: E96R
+
+\section{What one step misses}\label{sec:step}
+
+A tree is built by steps.  If a centered family misses some part of
+the roof (Definition~\ref{def:missed}), how much does its step miss
+after clipping?  Proposition~\ref{prop:missed-step} bounds it by two
+missed masses of the family, with coefficients \(1-\vartheta\) and
+\(1+\vartheta\) for a value \(\vartheta\) of the tent function.
+
+\begin{definition}\label{def:missed}
+  Let \(q\ge1\), let \(y\) be a centered family on \((\Z/q)^{\cK}\), and
+  let \(g\in\GL_{\cK}(\OL)\).  Let \(E\) be a uniform point of the cube
+  of side \(Q'^{R+8n}\) in \(\Z^{\cK}\), and let \(Z\) be a random
+  variable uniform on \((\Z/q)^{\cK}\) and independent of \(E\), with
+  least residues \(\tilde{Z}\).  For a family of profiles \(b\) on \(\cK\) that lies
+  under the box, the \emph{missed mass} of \(y\) on \(b\) in the coordinates \(g\) is
+  \[
+    M_g(b;y):=\langle b,\omega\rangle
+    -\bigl\langle\zeta_{\omega}(gE)\dotplus y(Z),\ \zeta_b(gE+g\tilde{Z})\bigr\rangle .
+  \]
+  We write \(M:=M_g\) for \(g\) the identity.
+\end{definition}
+
+Picture \(y\) as a function \(y_{k,j}(\mu)\) below the roof.  In this
+picture, with \(s_+:=\max(s,0)\), \(M(b;y)\) is
+\(\sum_{k,j}\int b_{k,j}(\omega_j-y_{k,j})_+\,d\mu/\mu\),
+the part of \(\langle b,\omega\rangle\) that \(y\) falls short of.  The
+shift \(E\) lets centered families on different moduli \(q\) be
+compared.  For two independent copies of \(gE\), the pair has full
+norm for the box (Problem~\ref{cv12-pr:cube-full}), so
+Corollary~\ref{cor:fibre-wall} computes the fiber of the weights of a
+step on its digit points.
+
+\begin{problem}\label{pr:missed-choice}
+  Show that \(M_g(b;y)\) does not depend on the choice of \(E\) and
+  \(Z\) in Definition~\ref{def:missed}.
+\end{problem}
+% End problem: E9AG
+
+The following rules are cited
+(\hyperref[lean:missed]{Lean details}).
+
+\begin{lemma}[rules for missed masses; cited]\label{lem:rules}
+  Let \(y\) be a centered family on \((\Z/q)^{\cK}\),
+  \(g\in\GL_{\cK}(\OL)\), and let \(b\), \(b'\) be families on \(\cK\)
+  under the box.
+  \begin{itemize}
+  \item[(i)] If \(b\le b'\), then
+    \(M_g(b;y)\le M_g(b';y)\le M_g(b;y)+\langle b',\omega\rangle-\langle b,\omega\rangle\).
+  \item[(ii)] If \(b\le b_1+\dots+b_N\) with families \(b_i\) under
+    the box, then \(M_g(b;y)\le\sum_{i=1}^N M_g(b_i;y)\).
+  \end{itemize}
+\end{lemma}
+
+In the picture both rules are evident, because \((\omega-y)_+\) does
+not depend on \(b\).  The proofs use the full norm of the shift
+\(gE\) for the box on every coordinate and the absorption law
+(\ref{cv3-dfr:K15}).
+
+For a profile \(b_0\) of compact support,
+(\ref{cv3-dfr:K13})~(e) gives
+\(\zeta_{b_0^{\cK}}(hV)=\zeta_{b_0^{\cK}}(V)\) for every
+\(h\in\GL_{\cK}(\OL)\) and every random vector \(V\) in \(\OL^{\cK}\),
+and hence, for \(b_0\) under the box,
+\begin{equation}\label{eq:same-coords}
+  M_g(b_0^{\cK};y)=M(b_0^{\cK};y).
+\end{equation}
+
+For \(g\in\GL_{\cK}(\OL)\) write \(g^{\sharp}\in\GL_{\cK\sqcup\cK}(\OL)\)
+for the map \((w_1,w_2)\mapsto(gw_1+I\,gw_2,\,gw_2)\).
+A step takes the fiber at \(I\) (Lemma~\ref{cv13-lem:step}), and at
+\(s=I\) the curve of jets for \(W\) has first vector \(W_1+IW_2\).
+The missed mass of a step is therefore taken in the coordinates
+\(g^{\sharp}\).  For families
+\(a\), \(c\) on \(\cK\), \((a,c)\) denotes the family on
+\(\cK\sqcup\cK\) that is \(a\) on the first copy and \(c\) on the
+second.
+
+For a step of weight \(x\varrho\), the coefficient of each
+information point \(\Info(\ell_v(Z))\) is \(x\) in units of
+\(\varrho>0\) (Lemma~\ref{cv13-lem:step}).
+The test of the fiber in the proof of
+Proposition~\ref{prop:missed-step} counts a weight only up to an odd
+order of contact.  The proof therefore first changes the weight \(x\)
+of the lines to \(\max(x,e)\) at \(0,\infty\) and to \(\min(x,e)\) at
+\(\pm1\), for a number \(e\) of Problem~\ref{pr:trade}: the order
+itself if \(\tent(x)\ne0\), and \(x+\tfrac12\), with order \(1\), if
+\(\tent(x)=0\).
+For \(x,e\ge0\) write
+\(\tau_v:=(e-x)_+\) for \(v=0,\infty\),
+\(\tau_v:=(x-e)_+\) for \(v=\pm1\), and \(\tau'_v:=\tfrac12-\tau_v\).
+
+\begin{problem}\label{pr:trade}
+  Let \(x\ge0\).  Show that there is \(e\ge0\) with
+  \(2\lvert x-e\rvert+\tent(x)=1\), and that \(e\) can be taken to be
+  an odd integer if \(\tent(x)\ne0\), and \(e=x+\tfrac12\) if
+  \(\tent(x)=0\).  For \(x=0.8\), \(2.7\), \(2\) give \(e\) and
+  \(\tent(x)\).
+  Show that \(\sum_v\tau_v=1-\tent(x)\) and
+  \(\sum_v\tau'_v=1+\tent(x)\), and for \(x=0.8\) check that
+  \(\tau=(0.2,0,0,0.2)\) and \(\tau'=(0.3,0.5,0.5,0.3)\) at
+  \(0,1,-1,\infty\).
+\end{problem}
+% End problem: E96V
+
+The proof of the following proposition in \cite{AL} uses the curve
+of jets of Section~\ref{sec:wall}
+(\hyperref[lean:missed]{Lean details}).
+
+\begin{proposition}[what one step misses; cited]\label{prop:missed-step}
+  Let \(\varrho>0\), \(\varepsilon\ge0\) and \(x\ge0\).  Let \(a\), \(c\)
+  be families on \(\cK\) under the box, with \(a_k\), \(c_k\)
+  interlaced for each \(k\), such that
+  \(\omega_j(\mu)\le\varrho\le(1+\varepsilon)\omega_j(\mu)\)
+  for every \(k\in\cK\), \(j\ge0\) and \(\mu>0\) with
+  \(a_{k,j}(\mu)\ne0\), and
+  \(a=c\) if \(\tent(x)=0\).  Let \(q,q'\ge1\) be integers, \(y\) a
+  centered family on \((\Z/q)^{\cK}\) and \(g\in\GL_{\cK}(\OL)\).  Then
+  \begin{multline*}
+    M_{g^{\sharp}}\bigl((a,c);\cl_{q'}(\st_{x\varrho}(y))\bigr)
+    \le(1-\tent(x))M_g(a;y)+(1+\tent(x))M_g(c;y)\\
+    +(2x+1)\varepsilon\bigl(\langle a,\omega\rangle+\langle c,\omega\rangle\bigr).
+  \end{multline*}
+\end{proposition}
+
+For \(a=c\) the bound is \(2M_g(a;y)\) plus the error, the sum of
+what \(y\) misses on the two copies of \(\cK\).  For \(\tent(x)=1\)
+it is \(2M_g(c;y)\) plus the error, also when \(a\) has one digit
+more than \(c\) (Problem~\ref{pr:T1}).
+
+In the proof, at each point \(v\), \(\tau_v\) times a line is added
+to the half of the old centered family at \(v\): for \(v=\pm1\) the
+line \(v\), whose weight drops by \(\tau_v\); for \(v=0,\infty\) the
+line at the other of these two points, while the weight of the line
+\(v\) rises by \(\tau_v\).
+Corollary~\ref{cor:fibre-wall} gives the fiber of the new weights on
+the shift.  The proof tests this fiber against the pull-back of the
+curve of jets by a map of Proposition~\ref{cv14-prop:odd-map} that
+fixes \(I\), with ramification \(e\) at all four points if
+\(\tent(x)>0\) and \(1\) if \(\tent(x)=0\) (then \(a=c\)).  Let \(W\)
+be built from two independent copies of \((gE,g\tilde{Z})\).  The
+pull-back is a test subbundle, so the inner product of the fiber with
+the digit point of \((W_1+IW_2,W_2)\), with \(a\) on the first vector
+and \(c\) on the second, is at least the parabolic degree of the
+pull-back.  A weight on a line counts up to the order of contact, and the
+degree of the pull-back is \(2e-1\) times
+\(\langle a,\omega\rangle-\langle c,\omega\rangle\).  The shares \(\tau_v\)
+of the old centered family, tested beside a line, add at most
+\(\tau_vM_g(a;y)\) to the bound, and the shares \(\tau'_v\), tested
+alone, at most \(\tau'_vM_g(c;y)\).  By Problem~\ref{pr:trade} these
+add up to the coefficients \(1\mp\tent(x)\) of the proposition
+(\hyperref[lean:missed]{Lean details}).
+
+\begin{problem}\label{pr:T1}
+  Let \(x\) be a positive odd integer, so that \(\tent(x)=1\).
+  Let \(J'=(u_1,u_0]\subseteq(\varpi/Q'^{\varkappa},\varpi]\)
+  with \(u_1<u_0\), let \(\varrho>0\), \(\varepsilon\ge0\) with
+  \(\mu/\varpi\le\varrho\le(1+\varepsilon)\mu/\varpi\) on \(J'\),
+  and write \(N_h:=\one_{h;J'}\) for integers \(0\le h\le n\).
+  (i) Let \(y\) be a centered family on \((\Z/q)^{\cK}\),
+  \(g\in\GL_{\cK}(\OL)\) and \(0\le h<n\) an integer with
+  \(M_g(N_h^{\cK};y)=0\).  Show that
+  \(M_{g^{\sharp}}\bigl((N_{h+1}^{\cK},N_h^{\cK});\cl_{q'}(\st_{x\varrho}(y))\bigr)\le F\),
+  where
+  \(F:=(2x+1)\varepsilon(\langle N_{h+1}^{\cK},\omega\rangle+\langle N_h^{\cK},\omega\rangle)\).
+  (ii) Take two steps of weight \(x\varrho\) from the zero family on \((\Z/q)^{\cK}\),
+  clipping first to \(q'\) and then to a positive integer \(q''\).
+  Write \(F_1\) for \(F\) of (i) with \(h=0\), and
+  \(F_2:=(2x+1)\varepsilon\bigl(\langle(N_2^{\cK},N_1^{\cK}),\omega\rangle+\langle(N_1^{\cK},N_0^{\cK}),\omega\rangle\bigr)\).
+  Show that the result,
+  tested with \(N_2,N_1,N_1,N_0\) on the four copies of \(\cK\), misses
+  at most \(2F_1+F_2\) in the coordinates \((g^{\sharp})^{\sharp}\) for
+  \(g\) the identity.
+\end{problem}
+% End problem: E96X
+
+\section{The walk}\label{sec:walk}
+
+How much of the roof on the digits below its level plus two does a
+tree miss?  In Proposition~\ref{prop:missed-step} a step doubles the
+number of coordinates, so apart from the error the bound per
+coordinate is an average with weights \((1\mp\tent(x))/2\).  We apply
+it to two digit counts that differ by one when the tent is positive
+and are equal otherwise.  Going back one step, the digit count then
+moves as in a random walk, with mean displacement \(-\tent(x)/2\).
+On a short range of \(\mu\) the tents are nearly constant, and one
+quadratic function of the digit count bounds the missed masses
+(Proposition~\ref{prop:potential}).
+
+A \emph{short range} is an interval \(J=(\mu_1,\mu_0]\) with
+\(\varpi/Q'^{\varkappa}\le\mu_1<\mu_0\le\varpi\) and
+\(\varpi/\mu_1-\varpi/\mu_0\le1/(4n^2)\).  For real \(h\) the
+\emph{cut} \(D_h\) is the slab
+\(\one_{\min(\lceil h\rceil_+,n);J}\), with weight one on the digits
+\(j<\min(\lceil h\rceil_+,n)\) over \(J\), where
+\(\lceil h\rceil_+:=\max(\lceil h\rceil,0)\).  Since
+\(\omega=\mu/\varpi\) on the box,
+\[
+  \langle D_h,\omega\rangle=\min(\lceil h\rceil_+,n)\,\delta_J,\qquad
+  \delta_J:=\frac{\mu_0-\mu_1}{\varpi}.
+\]
+In Problems~\ref{pr:range-step}--\ref{pr:one-cut}, \(J\) is a short
+range, and \(D_{\mathbf{h}}\) denotes the family \((D_{h_k})_{k\in\cK}\)
+for a tuple \(\mathbf{h}=(h_k)_{k\in\cK}\) of real numbers.
+
+\begin{problem}\label{pr:range-step}
+  Let \(y\) be a centered family on \((\Z/q)^{\cK}\),
+  \(g\in\GL_{\cK}(\OL)\) and \(0\le r\le\tfrac12\).
+  Write \(\vartheta:=\tent(r\varpi/\mu_0)\).
+  Let \(\mathbf{h},\mathbf{h}'\in\R^{\cK}\) satisfy
+  \(h'_k\le h_k\le h'_k+1\) for every \(k\), with
+  \(\mathbf{h}=\mathbf{h}'\) if \(\vartheta=0\).  Show that
+  the step tested with \(D_{h_k}\) on the first copy and \(D_{h'_k}\)
+  on the second misses
+  \[
+    M_{g^{\sharp}}\bigl((D_{\mathbf{h}},D_{\mathbf{h}'});\cl_{q'}(\st_r(y))\bigr)
+    \le(1-\vartheta)M_g(D_{\mathbf{h}};y)+(1+\vartheta)M_g(D_{\mathbf{h}'};y)+\lvert\cK\rvert\frac{\delta_J}{\sqrt{n}}.
+  \]
+\end{problem}
+% End problem: E96Z
+
+\begin{problem}\label{pr:spread}
+  Let \(y\) be a centered family on \((\Z/q)^{\cK}\),
+  \(g\in\GL_{\cK}(\OL)\) and \(\mathbf{h},\mathbf{h}'\in\R^{\cK}\).
+  Show that
+  \[
+    M_g(D_{\mathbf{h}};y)\le M_g(D_{\mathbf{h}'};y)+\frac{\delta_J}{\sqrt{n}}\sum_{k\in\cK}\bigl((h_k-h'_k)^2+2n\bigr).
+  \]
+\end{problem}
+% End problem: E972
+
+\begin{problem}\label{pr:convex}
+  Let \(0\le\vartheta\le1\), \(u\in\R\), and \(\sigma:=\tfrac12\) if
+  \(\vartheta\ne0\), \(\sigma:=0\) if \(\vartheta=0\).  Show that
+  \[
+    (1-\vartheta)(u+\sigma)^2+(1+\vartheta)(u-\sigma)^2
+    =2\bigl(u-\tfrac{\vartheta}{2}\bigr)^2+1-\bigl(\tfrac{\vartheta^2}{2}+1-2\sigma^2\bigr)
+    \le2\bigl(u-\tfrac{\vartheta}{2}\bigr)^2+1 .
+  \]
+\end{problem}
+% End problem: E973
+
+In the next proposition the cut on the coordinate \(k\) is shifted by
+a number \(\sigma_k\), built step by step.  For a step of weight
+\(r\), write \(\vartheta:=\tent(r\varpi/\mu_0)\).  If
+\(\vartheta\ne0\), the step adds \(\tfrac12\) to the shifts on its
+first copy and subtracts \(\tfrac12\) on its second.  Otherwise it
+keeps the shifts.
+
+\begin{proposition}\label{prop:potential}
+  Let \(r_0,\dots,r_{t-1}\in[0,\tfrac12]\), let \(y\) be a tree of \(t\)
+  steps with these weights on a set \(\cK\) of coordinates
+  (Definition~\ref{cv13-def:tree}), and put
+  \(\Psi:=\Psi_t(\varpi/\mu_0)\).  There are
+  \(g\in\GL_{\cK}(\OL)\) and real numbers \(\sigma_k\), \(k\in\cK\),
+  with \(\sum_k\sigma_k^2\le\lvert\cK\rvert t/2\), such that for every
+  real \(h\),
+  \[
+    M_g\bigl((D_{h+\sigma_k})_{k\in\cK};y\bigr)
+    \le\lvert\cK\rvert\frac{\delta_J}{\sqrt{n}}\bigl((h-\Psi)^2+t+2n\bigr).
+  \]
+\end{proposition}
+
+\begin{problem}\label{pr:potential}
+  Prove Proposition~\ref{prop:potential}.
+\end{problem}
+% End problem: E975
+
+\begin{example}\label{eg:shifts}
+  Take \(r_0=r_1=\tfrac12\) as in Example~\ref{cv14-eg:two-steps}
+  and a short range \(J\) ending at \(\mu_0=\varpi/2\).
+  In Problem~\ref{pr:T1}~(ii) take \(J'=J\), \(x=1\),
+  \(\varrho=\tfrac12\), \(\varepsilon=\mu_0/\mu_1-1\) and successive
+  moduli \(Q'^3,Q'^2,Q'\).  Both tents are \(1\) and
+  \(\Psi_2(\varpi/\mu_0)=1\).  Adding \(\pm\tfrac12\) at each
+  step gives shifts \(1,0,0,-1\) per original coordinate, with
+  \(\sum\sigma_k^2=2\le4\cdot\tfrac22\), and at \(h=1\) the cuts
+  \(h+\sigma_k\) are \(2,1,1,0\): the counts of Problem~\ref{pr:T1}.
+\end{example}
+
+\begin{problem}\label{pr:one-cut}
+  Let \(y\) be a tree of \(n\) steps with weights \(r_0,\dots,r_{n-1}\) in \([0,\tfrac12]\)
+  on \(\cK\), and \(h:=\Psi_n(\varpi/\mu_0)+3\).  Show that
+  \(M(D_h^{\cK};y)\le1000\,\lvert\cK\rvert\sqrt{n}\,\delta_J\).
+\end{problem}
+% End problem: E976
+
+Partition \([1,Q'^{\varkappa})\) in the variable \(\varpi/\mu\) into
+intervals of length \(1/(4n^2)\).  The corresponding short ranges
+cover the box, and the sum of their \(\delta_J\) is less than
+one.
+
+\begin{theorem}\label{thm:fills}
+  Let \(r_0,\dots,r_{n-1}\in[0,\tfrac12]\), let \(y\) be a tree of \(n\)
+  steps with these weights on \(\cK\), and let \(a\le\omega\) be a
+  profile with \(a_j(\mu)=0\) whenever
+  \(j\ge\Psi_n(\varpi/\mu)+2\).  Then
+  \[
+    M(a^{\cK};y)\le\frac{\lvert\cK\rvert\,n}{Q'^{3\varkappa}} .
+  \]
+\end{theorem}
+
+\begin{problem}\label{pr:fills}
+  (i) For the weights of Theorem~\ref{thm:fills}, let \(\mu\in J\) for a short range \(J\).  Show that
+  \(\Psi_n(\varpi/\mu)\le\Psi_n(\varpi/\mu_0)+1\).  (ii) Prove
+  Theorem~\ref{thm:fills}.
+\end{problem}
+% End problem: E978
+
+\begin{leanremark}
+  \raggedright \begin{sloppypar}
+    \setlength{\parskip}{3pt}
+    
+    \noindent\phantomsection\label{rem:lean}
+    In \cite{AL}, with paths relative to \texttt{src/}:
+
+    \noindent\phantomsection\label{lean:wall}\emph{The wall.}  The
+    comment on lines 14--19 of
+    \leanfile{New/Zeta/HeightUpperBound/Tree/Instability.lean}{\nolinkurl{New/Zeta/HeightUpperBound/Tree/Instability.lean}}
+    computes the equal-weight excess of Problem~\ref{cv14-pr:pullback-excess}.
+    For the weights at a peak,
+    \leansrc{New/Zeta/HeightUpperBound/Tree/Wall.lean}{108}{\nolinkurl{IsPeak}}
+    requires a filtration of finite degree satisfying a lower
+    bound on its parabolic degree.
+    \leansrc{New/Zeta/HeightUpperBound/Tree/Wall.lean}{39}{\nolinkurl{IsLinePair}}
+    gives the pairwise condition of Definition~\ref{def:lines}.
+    The constant Harder--Narasimhan filtration in
+    \leansrc{New/Zeta/HeightUpperBound/Tree/Step.lean}{44}{\nolinkurl{IsSemistable}}
+    gives the stated equality at each unmarked fiber.
+    Lemma~\ref{lem:wall} is
+    \leansrc{New/Zeta/HeightUpperBound/Tree/FourLines.lean}{88}{\nolinkurl{isLinePair_digitPoint}}
+    and
+    \leansrc{New/Zeta/HeightUpperBound/Tree/FourLines.lean}{245}{\nolinkurl{HeightBoundParameters.isSemistable}},
+    using
+    \leansrc{New/Zeta/HeightUpperBound/Tree/FourLines.lean}{231}{\nolinkurl{HeightBoundParameters.exists_interlaced_roof_add}}
+    to obtain \(N\) and
+    \leansrc{New/Zeta/HeightUpperBound/Tree/Step.lean}{74}{\nolinkurl{IsSemistable.of_coneAdd}}
+    to remove its contribution.  In the abstract argument
+    \leansrc{New/Zeta/HeightUpperBound/Tree/Wall.lean}{356}{\nolinkurl{isSemistable_wall}}
+    uses the passage between peaks in
+    \leansrc{New/Zeta/HeightUpperBound/Tree/Wall.lean}{290}{\nolinkurl{isSemistable_wall_of_isPeak}}
+    and the pull-back bound
+    \leansrc{New/Zeta/HeightUpperBound/Tree/OddPullback.lean}{56}{\nolinkurl{MeetsConditions.exists_le_parabolicDegree}}.
+    The curve of jets is
+    \leansrc{New/Lift/FullNorm/Curve.lean}{73}{\nolinkurl{IsJetCurve}},
+    which exists by
+    \leansrc{New/Lift/FullNorm/Curve.lean}{98}{\nolinkurl{exists_isJetCurve}}.
+    For the local criterion and the parabolic degree bound see
+    \leansrc{New/Lift/DigitPoint/ParabolicDegree.lean}{111}{\nolinkurl{IsLocalDegreeCondition}}
+    and
+    \leansrc{New/Lift/Pencil/Conditions.lean}{45}{\nolinkurl{MeetsConditions}}.
+    Problem~\ref{pr:halves} is
+    \leansrc{New/Zeta/HeightUpperBound/Tree/Wall.lean}{70}{\nolinkurl{IsLinePair.inner_sum}}
+    and
+    \leansrc{New/Zeta/HeightUpperBound/Tree/Wall.lean}{65}{\nolinkurl{IsLinePair.add_smul_coneAdd}}.
+    The family version of Corollary~\ref{cor:fibre-wall} is
+    \leansrc{New/Zeta/HeightUpperBound/Tree/FourLines.lean}{307}{\nolinkurl{HeightBoundParameters.fibre_eq}},
+    from the case of lines of a plane in the hint,
+    \leansrc{New/Zeta/HeightUpperBound/Tree/Wall.lean}{256}{\nolinkurl{hnFiltration_eq_const_of_wall}},
+    with
+    \leansrc{New/Zeta/HeightUpperBound/Tree/Wall.lean}{241}{\nolinkurl{isSemistable_partner}}
+    and
+    \leansrc{New/Zeta/HeightUpperBound/Tree/Step.lean}{66}{\nolinkurl{IsSemistable.coneAdd}}.
+
+    \noindent\phantomsection\label{lean:missed}\emph{One step.}
+    Definition~\ref{def:missed} is
+    \leansrc{New/Zeta/HeightUpperBound/Charts.lean}{337}{\nolinkurl{missedMass}},
+    taken with the roof in
+    \leansrc{New/Zeta/HeightUpperBound/Tree/Clip.lean}{122}{\nolinkurl{HeightBoundParameters.missed}};
+    the Lean states the rules for a \emph{chart},
+    \leansrc{New/Zeta/HeightUpperBound/Charts.lean}{84}{\nolinkurl{HasIsometricDigits}},
+    a map \(\phi\colon\Gamma\to\OL^{\cK}\) from a finite nonempty set
+    such that \(\phi(D)\) has full norm for the box on all coordinates
+    whenever \(D\) is uniform on \(\Gamma\).  The rules
+    of Lemma~\ref{lem:rules} are
+    \leansrc{New/Zeta/HeightUpperBound/Charts.lean}{457}{\nolinkurl{missedMass_mono}}
+    with
+    \leansrc{New/Zeta/HeightUpperBound/Charts.lean}{509}{\nolinkurl{missedMass_le_add}},
+    and
+    \leansrc{New/Zeta/HeightUpperBound/Charts.lean}{464}{\nolinkurl{missedMass_le_sum}};
+    equation~\eqref{eq:same-coords} follows by applying
+    \leansrc{New/Zeta/HeightUpperBound/Charts.lean}{121}{\nolinkurl{digitFamily_const_comp}} twice,
+    and full norm for \(gE\) follows from
+    \leansrc{New/Zeta/HeightUpperBound/Parameters.lean}{368}{\nolinkurl{HeightBoundParameters.hasIsometricDigits_cubePoint}}
+    and
+    \leansrc{New/Zeta/HeightUpperBound/Charts.lean}{132}{\nolinkurl{HasIsometricDigits.linearEquiv_comp}}.
+    For the pairs \(P,W\) see
+    \leansrc{New/Zeta/HeightUpperBound/Tree/Defs.lean}{223}{\nolinkurl{hasIsometricDigits_onBoth}}
+    and
+    \leansrc{New/Zeta/HeightUpperBound/Charts.lean}{205}{\nolinkurl{HasIsometricDigits.add}}.
+    The choice of \(e\) in Problem~\ref{pr:trade} is
+    \leansrc{New/Zeta/HeightUpperBound/Tree/Instability.lean}{74}{\nolinkurl{exists_trade}}.
+    Proposition~\ref{prop:missed-step} is
+    \leansrc{New/Zeta/HeightUpperBound/Tree/Defs.lean}{434}{\nolinkurl{HeightBoundParameters.missed_step_le}},
+    and the map \(g^{\sharp}\) is
+    \leansrc{New/Zeta/HeightUpperBound/Tree/Defs.lean}{138}{\nolinkurl{HeightBoundParameters.stepCoords}}.
+    The proof of the proposition regroups the traded weights
+    (\leansrc{New/Zeta/HeightUpperBound/Tree/Defs.lean}{174}{\nolinkurl{traded_eq}},
+    \leansrc{New/Zeta/HeightUpperBound/Tree/Defs.lean}{231}{\nolinkurl{HeightBoundParameters.fibre_traded}},
+    with the componentwise sums
+    \leansrc{New/ModP/Family/Basic.lean}{431}{\nolinkurl{CenteredFamily.prod_add_prod}}
+    and fibers
+    \leansrc{New/Zeta/HeightUpperBound/Tree/FamilyFibre.lean}{54}{\nolinkurl{HeightBoundParameters.fibre_prod}}),
+    tests the old points
+    (\leansrc{New/Zeta/HeightUpperBound/Tree/Defs.lean}{306}{\nolinkurl{le_inner_old}},
+    \leansrc{New/Zeta/HeightUpperBound/Tree/Defs.lean}{337}{\nolinkurl{le_inner_line_coneAdd_old}})
+    and the fiber against the pencil
+    (\leansrc{New/Zeta/HeightUpperBound/Tree/FourLines.lean}{394}{\nolinkurl{HeightBoundParameters.le_inner_fibre}},
+    from
+    \leansrc{New/Zeta/HeightUpperBound/Tree/FourLines.lean}{171}{\nolinkurl{le_inner_fibre_hnFiltration}}
+    and
+    \leansrc{New/Zeta/HeightUpperBound/Tree/FourLines.lean}{217}{\nolinkurl{HeightBoundParameters.orbitDegreeBound_eq}}),
+    adds the shares in
+    \leansrc{New/Zeta/HeightUpperBound/Tree/Defs.lean}{377}{\nolinkurl{HeightBoundParameters.missedMass_traded_le}},
+    and uses two further rules for missed masses: a clip does not
+    raise them,
+    \leansrc{New/Zeta/HeightUpperBound/Tree/Clip.lean}{130}{\nolinkurl{missed_clipped_le}},
+    and under the roof condition of Proposition~\ref{prop:missed-step},
+    \leansrc{New/Zeta/HeightUpperBound/Charts.lean}{477}{\nolinkurl{missedMass_le_add_smul_one}}
+    bounds the mass missed by \(y'\) for \(\omega\) by that missed by
+    \(y'\dotplus\theta\varrho\Info\) for \((1+\theta)\omega\)
+    plus \(\theta\varepsilon\langle b,\omega\rangle\).
+    Here \(y':=\st_{x\varrho}(y)\), \(b:=(a,c)\)
+    and \(\theta:=2\max(x,e)\le2x+1\).
+
+    \noindent\phantomsection\label{lean:walk}\emph{The walk.}  In
+    \leanfile{New/Zeta/HeightUpperBound/Tree/FillsLevel.lean}{\nolinkurl{New/Zeta/HeightUpperBound/Tree/FillsLevel.lean}}
+    the range \(y\le\varpi/\mu<y+\eta\) has endpoints
+    \(y=\varpi/\mu_0\), \(y+\eta=\varpi/\mu_1\).
+    Problem~\ref{pr:range-step} is
+    \leansrc{New/Zeta/HeightUpperBound/Tree/FillsLevel.lean}{151}{\nolinkurl{missed_step_digits_le}},
+    with the interlacing of cuts
+    \leansrc{New/Zeta/HeightUpperBound/Tree/FillsLevel.lean}{134}{\nolinkurl{interlaced_digits}};
+    Problem~\ref{pr:spread} is
+    \leansrc{New/Zeta/HeightUpperBound/Tree/FillsLevel.lean}{112}{\nolinkurl{missed_digits_le_add}},
+    with
+    \leansrc{New/Zeta/HeightUpperBound/Tree/FillsLevel.lean}{95}{\nolinkurl{logInner_digits_le}};
+    Proposition~\ref{prop:potential} is
+    \leansrc{New/Zeta/HeightUpperBound/Tree/FillsLevel.lean}{198}{\nolinkurl{exists_missed_digits_le}}.
+    Its proof uses the inequality of Problem~\ref{pr:convex}
+    on lines 243--244 of the same file.
+    Problem~\ref{pr:one-cut} is
+    \leansrc{New/Zeta/HeightUpperBound/Tree/FillsLevel.lean}{262}{\nolinkurl{missed_digits_le}};
+    Problem~\ref{pr:fills}~(i) is
+    \leansrc{New/Zeta/HeightUpperBound/Tree/FillsLevel.lean}{288}{\nolinkurl{level_le}},
+    with
+    \leansrc{New/Zeta/HeightUpperBound/Tree/Instability.lean}{53}{\nolinkurl{tent_le_add}};
+    Theorem~\ref{thm:fills} is
+    \leansrc{New/Zeta/HeightUpperBound/Tree/FillsLevel.lean}{308}{\nolinkurl{HeightBoundParameters.missed_tree_le}},
+    with the bound
+    \leansrc{New/Zeta/HeightUpperBound/Parameters.lean}{285}{\nolinkurl{mul_sqrt_le_errorUnit_sq}}.
+  \end{sloppypar}
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the wall (Lemma~\ref{lem:wall} and
+Corollary~\ref{cor:fibre-wall}), the missed mass
+(Definition~\ref{def:missed}), what one step misses
+(Proposition~\ref{prop:missed-step}), the potential
+(Proposition~\ref{prop:potential}) and Theorem~\ref{thm:fills}.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-fills}
+  \emph{Reconstruct.}  Outline the proof of Theorem~\ref{thm:fills}
+  from Proposition~\ref{prop:missed-step}: what the potential is, how
+  the cuts move at a step and why, what a common cut for all
+  coordinates costs, and how the ranges are added up.  You may look up
+  the definition of the missed mass.
+\end{problem}
+% End problem: E97A
+
+\begin{problem}\label{pr:back-record}
+  \emph{Why this way?}  Definition~\ref{def:missed} tests the centered family
+  \(y\) on \(gE+g\tilde{Z}\) beside \(\zeta_{\omega}(gE)\), not on \(g\tilde{Z}\)
+  alone.  Where in the proof of Proposition~\ref{prop:missed-step} is
+  the shift \(E\) used, and what would be unknown without it?
+\end{problem}
+% End problem: E97B
+
+\begin{problem}\label{pr:back-first}
+  \emph{Vary it.}  Suppose that the only pull-back allowed in
+  the one-step estimate is the identity, with order \(1\) and test
+  line \(S_z\cong\Oc(-1)\) in the model.  Where its excess is
+  positive take \(e=1\), and elsewhere take \(a=c\) and
+  \(e=x+\tfrac12\) as in the vanishing case of Problem~\ref{pr:trade}.
+  Which function would replace \(\tent(x)\) in
+  Proposition~\ref{prop:missed-step}, and which level would the
+  argument of Section~\ref{sec:walk} then show that a tree fills?
+\end{problem}
+% End problem: E97C
+
+\section*{Hints}
+
+\begin{description}
+\item[\ref{pr:peaks}] \(2\min(x',A)-A-x'=-\lvert A-x'\rvert\).  The map
+  has degree \(d=A+B-1\) and takes \(I\) to \(I^{d}\).
+\item[\ref{pr:wall-model}] For the excess use Problem~\ref{pr:peaks}:
+  \(\lvert A-x-1\rvert+\lvert B-x\rvert\ge\lvert A-B-1\rvert\), and
+  \(A-B\) is even.
+\item[\ref{pr:halves}] For (i), expand \(\lVert m\rVert^2\) and
+  \(\langle u,m\rangle\) by Problem~\ref{cv2-pr:norm-sum}; then write
+  \((a+b)u=au\dotplus bu\) and use Problem~\ref{cv2-pr:assoc},
+  checking that \(bu\), \(bu'\) split \(au\).  For (ii), (i) with
+  \(a=x-\tfrac12\), \(b=\tfrac12\).
+\item[\ref{pr:fibre-wall}] First let \(u_v\) be lines of a plane \(m\)
+  such that the weights \((x+1)u_0,xu_1,xu_{-1},(x+1)u_{\infty}\) are
+  semistable for \(m\) for every real \(x\ge0\), and find the fiber at
+  \(I\) of \((xu_v\dotplus\tfrac12u_{\iota(v)})\dotplus\gamma_vm\).  For
+  \(x\ge\tfrac12\), Problem~\ref{pr:halves} and semistability at
+  \(x-\tfrac12\), then Problem~\ref{cv13-pr:shift} with \(o=m\).  For
+  \(x<\tfrac12\), write all weights as combinations of \(u_0\) and
+  \(u_{\infty}\) plus multiples of \(m\), by
+  Problem~\ref{pr:halves}~(i); then Problem~\ref{cv13-pr:equal-weights}
+  for the multiples of \(u_0\), and Problem~\ref{cv13-pr:shift} for
+  those of \(u_{\infty}\) and of \(m\); multiples of one point combine
+  by Problems~\ref{cv2-pr:assoc} and~\ref{cv2-pr:rules}.  Then take the lines of
+  Lemma~\ref{lem:wall}, and divide by \(\varpi\) with
+  (\ref{cv3-dfr:K13})~(a) and (\ref{cv13-dfr:K21})~(a).
+\item[\ref{pr:missed-choice}] Two choices of \((E,Z)\) differ by a
+  local permutation \(\pi\), as after
+  Definition~\ref{cv13-def:family}.  Then (\ref{cv3-dfr:K13})(d), the
+  equivariance of \(y\) and Problem~\ref{cv2-pr:subcone} show that
+  \(\pi\) moves each point in the definition to the corresponding one
+  and keeps inner products.
+\item[\ref{pr:trade}] When \(\tent(x)>0\), take the odd integer nearest
+  to \(x\).  In both cases use
+  \(\lvert x-e\rvert=(x-e)_++(e-x)_+\).
+\item[\ref{pr:T1}] Proposition~\ref{prop:missed-step}; the slabs
+  \(N_{h+1}\) and \(N_h\) are interlaced.  For (ii), the zero family
+  tested with \(N_0=0\) misses nothing, and the second step is tested
+  with \((N_1,N_0)\) as its \(c\).
+\item[\ref{pr:range-step}] Proposition~\ref{prop:missed-step} with
+  \(\varrho=\mu_0/\varpi\), \(x=r\varpi/\mu_0\) and
+  \(\varepsilon=\mu_0/\mu_1-1\); the cuts are interlaced by
+  Problem~\ref{cv3-pr:interlaced}.  For the error use
+  \(\varpi/\mu_0\ge1\) and \(\langle D_{h_k},\omega\rangle\le n\delta_J\)
+  on each coordinate of each copy.
+\item[\ref{pr:spread}] Pass through the cuts at \(\min(h_k,h'_k)\) by
+  Lemma~\ref{lem:rules}~(i).  At most \(\lceil\lvert h_k-h'_k\rvert\rceil\)
+  digits are added on the coordinate \(k\), and
+  \(2\lvert u\rvert\le\sqrt{n}+u^2/\sqrt{n}\).
+\item[\ref{pr:convex}] Expand both sides; use \(\vartheta\sigma=\vartheta/2\).
+\item[\ref{pr:potential}] Induction on \(t\).  For \(t=0\) the cut at
+  \(0\) tests nothing; move it by Problem~\ref{pr:spread}.  At a step
+  with \(\vartheta=\tent(r_t\varpi/\mu_0)\), take \(g^{\sharp}\) and the shifts
+  \(\sigma_k\pm\sigma\) on the two copies, with \(\sigma\) as in
+  Problem~\ref{pr:convex}; apply Problem~\ref{pr:range-step}, the
+  induction hypothesis at \(h\pm\sigma\), and Problem~\ref{pr:convex}
+  with \(u=h-\Psi_t(\varpi/\mu_0)\).  The level rises by \(\vartheta/2\).
+\item[\ref{pr:one-cut}] By equation~\eqref{eq:same-coords},
+  \(M(D_h^{\cK};y)=M_g(D_h^{\cK};y)\) for the \(g\) of
+  Proposition~\ref{prop:potential}; then Problem~\ref{pr:spread} from
+  \(h\) to \(h+\sigma_k\), and Proposition~\ref{prop:potential} with
+  \(t=n\) at \(h-\Psi=3\).
+\item[\ref{pr:fills}] For (i), \(\tent\) is \(2\)-Lipschitz and
+  \(r_i\le\tfrac12\).  For (ii), cut \([1,Q'^{\varkappa})\) into the ranges
+  \(1+i/(4n^2)\le\varpi/\mu<1+(i+1)/(4n^2)\); show that \(a\) lies
+  below the sum of the cuts of Problem~\ref{pr:one-cut}, and use
+  Lemma~\ref{lem:rules}~(ii) and \(Q'^{2(3\varkappa+1)}\le n\),
+  \(Q'\ge1000\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-fills}] After division by the doubled coordinate
+  count, the two cuts have probabilities \((1\mp\vartheta)/2\).
+  They are one apart if \(\vartheta>0\) and equal otherwise.
+  The mean square of the shifted argument exceeds the square of
+  its mean by at most \(\tfrac12\).
+  The shifts have mean square at most \(t/2\), and the numbers
+  \(\delta_J\) of the ranges in a partition add up to less than one.
+\item[\ref{pr:back-record}] Look for the place where a fiber is known
+  exactly (Corollary~\ref{cor:fibre-wall}), and for what is known of a
+  fiber at \(I\) without it.
+\item[\ref{pr:back-first}] Keep only the positive part of the excess
+  for order one.  Compare with the first tent of
+  Problem~\ref{cv14-pr:first-tent}.
+\end{description}
+
+\begin{thebibliography}{AL}
+\bibitem[AL]{AL} L.~Sernau, with Claude, \emph{abc, Riemann, Vojta and related theorems, in Lean~4}, \url{https://github.com/lsernau/abc-lean}, commit \texttt{6b1a33c}; a rewriting of the Lean proofs in the release of Alp\"oge et al., \url{https://math.mit.edu/~drew/alpoge-anon-claude/}.
+\end{thebibliography}

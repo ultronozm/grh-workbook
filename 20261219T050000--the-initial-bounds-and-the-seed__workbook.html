@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-aSdwThxlbE+o1D3yBh+7Pr76CbdZ58cSR2VcW150M8k=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-nSzMb/f8syQv1pgbLZwWDWX561WJI4p0UusdBXOG+IA='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>ERH 42. The initial bounds and the seed</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"Q":"\\mathbb{Q}","Z":"\\mathbb{Z}","R":"\\mathbb{R}","F":"\\mathbb{F}","GHZ":"\\mathrm{GHZ}","Kin":"K_{\\mathrm{in}}","Tl":"T^{\\mathrm{low}}","Bl":"\\mathcal{B}_{\\mathrm{low}}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261219T050000--the-initial-bounds-and-the-seed__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="ERH 42">
+<meta name="tex-site:chapter" content="ERH 42">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en","pageTerm":"erh-workbook/{stem}"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca","termPrefix":"erh-workbook"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261219T050000--the-initial-bounds-and-the-seed__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-24 02:45:23
+      <a href="20261219T050000--the-initial-bounds-and-the-seed__workbook.tex" class="my-link">tex</a>
+      <a href="20261219T050000--the-initial-bounds-and-the-seed__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20261219T050000--the-initial-bounds-and-the-seed__workbook.tex" class="my-link">history</a>
+
+      <a href="erh.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">ERH 42. The initial bounds and the seed <a class="stable-tag" href="tag/E385.html" title="Stable tag: cite as Tag E385">Tag E385</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:target" id="toc-sec:target">§42.1. Two increments</a></li>
+<li><a href="#sec:splits" id="toc-sec:splits">§42.2. The cost of splitting</a></li>
+<li><a href="#sec:sizes" id="toc-sec:sizes">§42.3. Sizes and accumulated error</a></li>
+<li><a href="#sec:move" id="toc-sec:move">§42.4. Moving a copy before the splits</a></li>
+<li><a href="#sec:seed" id="toc-sec:seed">§42.5. The last multiplication</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§42.6. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secsizes" id="toc-secsizes">§42.3</a></li>
+<li><a href="#secmove" id="toc-secmove">§42.4</a></li>
+<li><a href="#secseed" id="toc-secseed">§42.5</a></li>
+<li><a href="#secback" id="toc-secback">§42.6</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Chapters <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#chap" data-reference-type="ref" data-reference="fr-chap">ERH 1</a>–<a href="20261215T060000--the-proof-from-four-statements__workbook.html#chap" data-reference-type="ref" data-reference="pf-chap">ERH 7</a>, <a href="20261219T010000--sharing-a-difference__workbook.html#chap" data-reference-type="ref" data-reference="c1-chap">ERH 38</a> and <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#chap" data-reference-type="ref" data-reference="c4-chap">ERH 41</a>, and the copy bound (Theorem <a href="20261220T030000--copying-a-common-label__workbook.html#thm:copy" data-reference-type="ref" data-reference="cl-thm:copy">TEN 3.4.1</a>). We use the standing data and fixed quantities of Chapter <a href="20261219T010000--sharing-a-difference__workbook.html#chap" data-reference-type="ref" data-reference="c1-chap">ERH 38</a>, with <span class="math inline">\(q\)</span> large in terms of <span class="math inline">\(K\)</span> and <span class="math inline">\(\delta\)</span>, and the construction and notation of Chapter <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#chap" data-reference-type="ref" data-reference="c4-chap">ERH 41</a>, including <span class="math inline">\(C_0\)</span> (Problem <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#pr:scales" data-reference-type="ref" data-reference="c4-pr:scales">41.3.1</a>). For <span class="math inline">\(H,J\)</span> over <span class="math inline">\(K,\mathbb{F}_q\)</span> in Theorem <a href="20261215T060000--the-proof-from-four-statements__workbook.html#thm:pair" data-reference-type="ref" data-reference="pf-thm:pair">7.1.3</a> we use only (G1)–(G6) of Definition <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">3.1.1</a>. We quote the integer splits from Chapter <a href="20261219T060000--splitting-an-integer-by-direction__workbook.html#chap" data-reference-type="ref" data-reference="c6-chap">ERH 43</a> and the mirror bound from Chapter <a href="20261219T110000--reflecting-the-place-of-a-permuted-label__workbook.html#chap" data-reference-type="ref" data-reference="c11-chap">ERH 48</a>. In <a href="#eq:mirror" data-reference-type="eqref" data-reference="eq:mirror">(42.1.2)</a> the number <span class="math inline">\(n\)</span> of lanes is chosen after <span class="math inline">\(X,j,F\)</span>. Implied constants are independent of <span class="math inline">\(n\)</span>.</p>
+<h1 id="sec:target">§42.1. Two increments <a class="stable-tag" href="tag/E386.html" title="Stable tag: cite as Tag E386">Tag E386</a></h1>
+<p>This chapter proves parts (i) and (ii) of Lemma <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#lem:bounds" data-reference-type="ref" data-reference="c4-lem:bounds">41.5.1</a> (Proposition <a href="#prop:initial" data-reference-type="ref" data-reference="prop:initial">42.5.1</a>). For the circuit of Chapter <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#chap" data-reference-type="ref" data-reference="c4-chap">ERH 41</a>, Definition <a href="20261219T010000--sharing-a-difference__workbook.html#def:full" data-reference-type="ref" data-reference="c1-def:full">38.3.2</a>(ii) follows from the comparison <a href="#eq:initial" data-reference-type="eqref" data-reference="eq:initial">(42.1.1)</a>. The same argument gives the lower bound <a href="#eq:mirror" data-reference-type="eqref" data-reference="eq:mirror">(42.1.2)</a> for copying the permuted input <span class="math inline">\(b\)</span>. Problem <a href="20261219T080000--the-increment-of-the-leading-coefficient__workbook.html#pr:digit" data-reference-type="ref" data-reference="c8-pr:digit">45.5.6</a> uses it to bound below the joint normalized increment in <span class="math inline">\(J\)</span> of the read of <span class="math inline">\(o\bmod\alpha\)</span> on <span class="math inline">\(R^{-1/2}F\)</span> in Definition <a href="20261219T010000--sharing-a-difference__workbook.html#def:full" data-reference-type="ref" data-reference="c1-def:full">38.3.2</a>(iv). For this normalization we subtract one baseline per lane (Section <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#sec:digit" data-reference-type="ref" data-reference="c4-sec:digit">41.1</a>).</p>
+<p>Let <span class="math inline">\(X\in\mathcal{X}\)</span> be sufficiently large, <span class="math inline">\(m\le j&lt;N\)</span> an integer and <span class="math inline">\(F\)</span> an allowed profile (Definition <a href="20261219T010000--sharing-a-difference__workbook.html#def:allowed" data-reference-type="ref" data-reference="c1-def:allowed">38.2.1</a>). Recall the degree <span class="math inline">\(k_f\)</span>, precision <span class="math inline">\(R\)</span> and <span class="math inline">\(B=R^{C_0}\)</span> from Sections <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#sec:digit" data-reference-type="ref" data-reference="c4-sec:digit">41.1</a> and <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#sec:sets" data-reference-type="ref" data-reference="c4-sec:sets">41.3</a> and <a href="20261219T010000--sharing-a-difference__workbook.html#eq:precision" data-reference-type="eqref" data-reference="c1-eq:precision">(38.3.1)</a>, with <span class="math inline">\(k_f\le R\le B\)</span>. We use sectors <span class="math inline">\(C(I)\)</span>, points <span class="math inline">\(P=(s,r)\)</span>, support functions <span class="math inline">\(h_U\)</span> and widths <span class="math inline">\(W(U)=\int h_U\,d\mu\)</span> as in Section <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#sec:digit" data-reference-type="ref" data-reference="c4-sec:digit">41.1</a> and Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:width" data-reference-type="ref" data-reference="ts-def:width">2.2.1</a>.</p>
+<p>For <span class="math inline">\(n\ge1\)</span> lanes (Section <a href="20261219T010000--sharing-a-difference__workbook.html#sec:digit" data-reference-type="ref" data-reference="c1-sec:digit">38.3</a>) recall the inputs <span class="math inline">\(Y,\pi\)</span> and, for low <span class="math inline">\(j\)</span>, <span class="math inline">\(A_0\)</span> of Section <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#sec:sets" data-reference-type="ref" data-reference="c4-sec:sets">41.3</a>, the permuted input <span class="math inline">\(b=\pi Y\)</span> and the filtered power <span class="math inline">\(o\)</span> (Definition <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#def:power" data-reference-type="ref" data-reference="c4-def:power">41.4.4</a>). For a copy of <span class="math inline">\(b\)</span> we group the lane copies by the product basis map <span class="math inline">\(\bigotimes_{\ell=1}^n e_{b_{\ell}}\mapsto e_b\)</span>. For low <span class="math inline">\(j\)</span> the low signals are <span class="math inline">\(x_{\ell}=(A_0+\alpha Y)_{\ell}\)</span> with <span class="math inline">\(U_{\ell}=K_{\mathrm{in}}\)</span> and <span class="math inline">\(V_{\ell}=10k_fD\)</span> for <span class="math inline">\(1\le\ell\le n\)</span>. For high <span class="math inline">\(j\)</span> the list is empty. As in Section <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#sec:filter" data-reference-type="ref" data-reference="c4-sec:filter">41.4</a>, <span class="math inline">\(T\)</span> includes all circuit copies, even those of discarded packets, before the residue copies. In <span class="math inline">\(T^{\mathrm{low}}\)</span> each <span class="math inline">\(x_{\ell}\bmod\alpha\)</span> is copied to <span class="math inline">\(V_{\ell}\)</span> with index set <span class="math inline">\(\mathbb{F}_q\)</span>, and <span class="math inline">\(\mathcal{B}_{\mathrm{low}}\)</span> is the corresponding allowance (Definitions <a href="20261215T030000--the-excess-per-output__workbook.html#def:copydata" data-reference-type="ref" data-reference="ex-def:copydata">4.2.1</a>, <a href="20261215T030000--the-excess-per-output__workbook.html#def:Tplus" data-reference-type="ref" data-reference="ex-def:Tplus">4.2.2</a> and <a href="20261215T030000--the-excess-per-output__workbook.html#def:excess" data-reference-type="ref" data-reference="ex-def:excess">4.3.1</a>).</p>
+<p>How much can the splits in the filtered power change the increment from copying <span class="math inline">\(b\)</span> to <span class="math inline">\(V=(-1,1)\)</span> (Section <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#sec:finish" data-reference-type="ref" data-reference="c4-sec:finish">41.5</a>)? We seek the first estimate below for every integer <span class="math inline">\(n\ge1\)</span> and the second for all <span class="math inline">\(n\)</span> sufficiently large in terms of <span class="math inline">\(X,j,F\)</span>. <span id="eq:mirror"></span><span id="eq:initial" class="math display">\[\begin{align}
+  J(T^{\mathrm{low}})-H(T)&amp;=\mathcal{B}_{\mathrm{low}}+O(nB^{-120}),\label{eq:initial}\tag{42.1.1}\\
+  J(T^{\mathrm{low}}[b\mathbin{\text{@}}V])-J(T^{\mathrm{low}})
+             &amp;\ge n\left((\log q)\int_{s&gt;0,\ r&gt;s}(r-s)\,d\mu-O(B^{-120})\right).
+               \label{eq:mirror}\tag{42.1.2}
+\end{align}\]</span></p>
+<p>For high <span class="math inline">\(j\)</span>, Section <a href="#sec:seed" data-reference-type="ref" data-reference="sec:seed">42.5</a> verifies conditions (ii)–(v) of Definition <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#def:seed" data-reference-type="ref" data-reference="c4-def:seed">41.2.2</a> for the last multiplication <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Definition 15.3]</span>. Part VII uses the resulting seed.</p>
+<h1 id="sec:splits">§42.2. The cost of splitting <a class="stable-tag" href="tag/E387.html" title="Stable tag: cite as Tag E387">Tag E387</a></h1>
+<p>Both <a href="#eq:initial" data-reference-type="eqref" data-reference="eq:initial">(42.1.1)</a> and <a href="#eq:mirror" data-reference-type="eqref" data-reference="eq:mirror">(42.1.2)</a> compare the increments of the same splits with and without earlier copies. We use the increment error of a step, defined in Chapter <a href="20261219T060000--splitting-an-integer-by-direction__workbook.html#chap" data-reference-type="ref" data-reference="c6-chap">ERH 43</a> (Definition <a href="20261219T060000--splitting-an-integer-by-direction__workbook.html#def:error" data-reference-type="ref" data-reference="c6-def:error">43.2.1</a>) and stated before Lemma <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#lem:splits" data-reference-type="ref" data-reference="c4-lem:splits">41.3.1</a>. We use centered label tensors, signals and copies as in Definitions <a href="20261215T030000--the-excess-per-output__workbook.html#def:label" data-reference-type="ref" data-reference="ex-def:label">4.1.1</a>–<a href="20261215T030000--the-excess-per-output__workbook.html#def:label-copying" data-reference-type="ref" data-reference="ex-def:label-copying">4.1.3</a>, evaluating <span class="math inline">\(H,J\)</span> after base change to their respective fields.</p>
+<p>Adjoining a fresh label in a finite nonempty set <span class="math inline">\(C\)</span>, with the label itself as its index at each point of a finite <span class="math inline">\(S&#39;\subset\mathbb{R}^2\)</span> containing <span class="math inline">\(O\)</span>, multiplies the tensor by <span class="math inline">\(\mathrm{GHZ}_{S&#39;}(C)\)</span> up to the product basis and unit isomorphisms of Problem <a href="20261215T030000--the-excess-per-output__workbook.html#pr:label-sharp" data-reference-type="ref" data-reference="ex-pr:label-sharp">4.3.5</a> (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:directsum" data-reference-type="ref" data-reference="ts-def:directsum">2.1.6</a>). By (G2), (G3) and Problem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#pr:ghz-value" data-reference-type="ref" data-reference="gt-pr:ghz-value">3.1.1</a> this adds <span class="math inline">\(W(S&#39;)\log\lvert C\rvert\)</span> to both <span class="math inline">\(H\)</span> and <span class="math inline">\(J\)</span> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §§4.1–4.2, §13.3]</span>.</p>
+<div id="eg:error" class="example" data-tex-kind="example" data-tex-number="42.2.1">
+<p><strong>Example 42.2.1</strong>. Adjoining a fresh label in <span class="math inline">\(\{1,2,3\}\)</span> at <span class="math inline">\(O\)</span> and copying it to <span class="math inline">\(2D\)</span> gives nominal increment <span class="math inline">\(2\log 3\)</span> and error zero, since <span class="math inline">\(\int s_+\,d\mu=1\)</span>.</p>
+</div>
+<p>As in Chapter <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#chap" data-reference-type="ref" data-reference="c4-chap">ERH 41</a>, copying a signal to a point of a polytope that holds it changes neither <span class="math inline">\(H\)</span> nor <span class="math inline">\(J\)</span> (Problem <a href="20261215T030000--the-excess-per-output__workbook.html#pr:label-one-copy" data-reference-type="ref" data-reference="ex-pr:label-one-copy">4.3.4</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 6.1]</span>). Chapter <a href="20261219T060000--splitting-an-integer-by-direction__workbook.html#chap" data-reference-type="ref" data-reference="c6-chap">ERH 43</a> proves the following bounds <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 15.1, (15.1), Corollary 15.2]</span>. We use log size bounds as in Definition <a href="20261219T010000--sharing-a-difference__workbook.html#def:log-size" data-reference-type="ref" data-reference="c1-def:log-size">38.1.1</a>, <span class="math inline">\(U\vee U&#39;\)</span> for the convex hull of <span class="math inline">\(U\cup U&#39;\)</span> and <span class="math inline">\(\operatorname{rad}(U)\)</span> for the radius of <span class="math inline">\(U\)</span> (Sections <a href="20261219T060000--splitting-an-integer-by-direction__workbook.html#sec:target" data-reference-type="ref" data-reference="c6-sec:target">43.1</a> and <a href="20261219T060000--splitting-an-integer-by-direction__workbook.html#sec:box" data-reference-type="ref" data-reference="c6-sec:box">43.3</a>).</p>
+<div id="lem:exact" class="lemma" data-tex-kind="lemma" data-tex-number="42.2.1"><a class="stable-tag" href="tag/E388.html" title="Stable tag: cite as Tag E388">Tag E388</a>
+<p><strong>Lemma 42.2.1</strong> (Integer splits, Lemma <a href="20261219T060000--splitting-an-integer-by-direction__workbook.html#lem:split" data-reference-type="ref" data-reference="c6-lem:split">43.3.1</a> and Corollary <a href="20261219T060000--splitting-an-integer-by-direction__workbook.html#cor:fan" data-reference-type="ref" data-reference="c6-cor:fan">43.4.1</a>). <em>Let <span class="math inline">\(\Lambda\)</span> be <span class="math inline">\(\mathbb{Z}\)</span> or <span class="math inline">\(\mathcal{O}_K\)</span> with a chosen integral basis of length <span class="math inline">\(a\)</span>. Let <span class="math inline">\(T\)</span> be a centered label tensor on <span class="math inline">\(E\)</span> and let <span class="math inline">\(U\ni O\)</span> be a polytope that holds <span class="math inline">\(x\colon E\to\Lambda\)</span> in <span class="math inline">\(T\)</span>, with log size bound <span class="math inline">\(h\ge0\)</span> for <span class="math inline">\(x\)</span>. There is a constant <span class="math inline">\(C&gt;0\)</span> depending only on the ring and basis such that the following hold.</em></p>
+<ol>
+<li><p><em>(i) For polytopes <span class="math inline">\(A&#39;,B&#39;\)</span> and <span class="math inline">\(\ell_0\ge1\)</span> write <span class="math inline">\(U_1:=U\vee A&#39;\)</span>, <span class="math inline">\(U_2:=U\vee B&#39;\)</span>, <span class="math inline">\(N_0:=\lceil e^{h+\ell_0}\rceil\)</span> and <span class="math inline">\(B_{\mathrm{box}}:=\{0,\ldots,N_0-1\}^a\)</span>. In the box split of Section <a href="20261219T060000--splitting-an-integer-by-direction__workbook.html#sec:box" data-reference-type="ref" data-reference="c6-sec:box">43.3</a> the fresh label in <span class="math inline">\(B_{\mathrm{box}}\)</span> gives the coordinates of <span class="math inline">\(x_1\)</span> in the chosen basis. This step, with or without the extra copies of <span class="math inline">\(x_1\)</span> at <span class="math inline">\(\operatorname{vert}U\setminus\operatorname{vert}U_1\)</span>, gives <span class="math inline">\(x\circ\pi_E=x_1+x_2\)</span> in <span class="math inline">\(\Lambda\)</span>, where <span class="math inline">\(\pi_E\colon E\times B_{\mathrm{box}}\to E\)</span> is projection. Each <span class="math inline">\(U_i\)</span> holds <span class="math inline">\(x_i\)</span> in the resulting tensor, and each <span class="math inline">\(x_i\)</span> has log size at most <span class="math inline">\(h+\ell_0+C\)</span>. The step admits nominal increment <span class="math inline">\(a\log N_0\,W(U_1\vee U_2)\)</span> with increment error at most <span class="math display">\[C(h+\ell_0)\int(\min(h_{A&#39;},h_{B&#39;})-h_U)_+\,d\mu
+      +C e^{-\ell_0}\operatorname{rad}(B&#39;).\]</span></em></p></li>
+<li><p><em>(ii) Given a fan <span class="math inline">\((F_i)_{i=1}^{b_f}\)</span> of closed arcs covering the unit circle with nonempty pairwise disjoint interiors and an antipodal pair among the endpoints (Definition <a href="20261219T060000--splitting-an-integer-by-direction__workbook.html#def:packet" data-reference-type="ref" data-reference="c6-def:packet">43.1.1</a>), <span class="math inline">\(D_0\ge1\)</span> and <span class="math inline">\(0&lt;\epsilon\le1\)</span>, write <span class="math inline">\(Q_0:=(2+h)b_fD_0/\epsilon\)</span>. There is a finite sequence of steps of total increment error at most <span class="math inline">\(\epsilon\)</span> giving a centered label tensor <span class="math inline">\(T&#39;\)</span> on <span class="math inline">\(E&#39;\)</span> with projection <span class="math inline">\(\pi_E\colon E&#39;\to E\)</span> and one packet per arc in <span class="math inline">\(T&#39;\)</span>, with <span class="math inline">\(x\circ\pi_E=\sum_{i=1}^{b_f}x_i\)</span> in <span class="math inline">\(\Lambda\)</span>. The following bounds hold for each <span class="math inline">\(i\)</span>.</em></p>
+<ol>
+<li><p><em>(a) The signal <span class="math inline">\(x_i\)</span> has log size at most <span class="math inline">\(h+C\log(b_f+1)\log Q_0\)</span>. The polytope <span class="math inline">\(U_i:=\operatorname{conv}(U\cup S_i)\)</span> holds <span class="math inline">\(x_i\)</span>, where <span class="math inline">\(S_i\subset\mathbb{R}^2\)</span> has at most <span class="math inline">\(C\log(b_f+1)\)</span> points of norm at most <span class="math inline">\(Q_0^C\)</span>. The same sets <span class="math inline">\(S_i\)</span> work for all <span class="math inline">\(T,x,U\)</span> with the given fan, <span class="math inline">\(h,D_0,\epsilon\)</span>, ring and basis.</em></p></li>
+<li><p><em>(b) Outside the open sector of <span class="math inline">\(F_i\)</span>, including its boundary, <span class="math inline">\(h_{U_i}(P)\ge D_0\lVert P\rVert\)</span>.</em></p></li>
+</ol></li>
+</ol>
+</div>
+<h1 id="sec:sizes">§42.3. Sizes and accumulated error <a class="stable-tag" href="tag/E389.html" title="Stable tag: cite as Tag E389">Tag E389</a></h1>
+<p>For <a href="#eq:initial" data-reference-type="eqref" data-reference="eq:initial">(42.1.1)</a> and <a href="#eq:mirror" data-reference-type="eqref" data-reference="eq:mirror">(42.1.2)</a> we sum the split errors. How many splits are there and how large are their inputs? We use the constants <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#eq:scales" data-reference-type="eqref" data-reference="c4-eq:scales">(41.3.1)</a>, the sets <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#eq:sets" data-reference-type="eqref" data-reference="c4-eq:sets">(41.3.2)</a> and the construction of Definitions <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#def:gap" data-reference-type="ref" data-reference="c4-def:gap">41.3.1</a>–<a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#def:power" data-reference-type="ref" data-reference="c4-def:power">41.4.4</a>. Write <span class="math inline">\(b_f\)</span> for the number of arcs in Definition <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#def:fan" data-reference-type="ref" data-reference="c4-def:fan">41.4.1</a>. At stage <span class="math inline">\(2\le i\le k_f\)</span> the gate splits the coordinatewise product <span class="math inline">\(xy&#39;\)</span> of each pair of accepted packets with regular bins <span class="math inline">\(I_x\subseteq[-U_0,-\rho_g]\)</span> and <span class="math inline">\(I_y\subseteq[\rho_g,U_0]\)</span>. It retains a packet <span class="math inline">\(w\)</span> with regular bin <span class="math inline">\(I_w\)</span> if some <span class="math inline">\((a_x,a_y,a_w)\in I_x\times I_y\times I_w\)</span> satisfies the test of Definition <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#def:gate" data-reference-type="ref" data-reference="c4-def:gate">41.4.2</a> <span id="eq:test" class="math display">\[\begin{equation}
+\label{eq:test}\tag{42.3.1}
+  \left|\frac{a_y-a_w}{a_y-a_x}-\frac{1}{i}\right|\le\chi .
+\end{equation}\]</span> For low <span class="math inline">\(j\)</span> write <span class="math inline">\(\sum_{h=0}^{k_f}C_hZ^h\)</span> for the polynomial output of Section <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#sec:filter" data-reference-type="ref" data-reference="c4-sec:filter">41.4</a>, so that <span class="math inline">\(o=C_{k_f}\)</span> (Problem <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#pr:lower" data-reference-type="ref" data-reference="c4-pr:lower">41.4.2</a>).</p>
+<div id="pr:count" class="problem" data-tex-kind="problem" data-tex-number="42.3.1" data-progress-ids="[&quot;E38A&quot;,&quot;20261219T050000--the-initial-bounds-and-the-seed__workbook.tex#pr:count&quot;]"><a class="stable-tag" href="tag/E38A.html" title="Stable tag: cite as Tag E38A">Tag E38A</a>
+<p><strong>Problem 42.3.1</strong>. Show that <span class="math inline">\(b_f=\lceil2U_0/w_f\rceil+3=O(B^{380})\)</span>. Show that per lane there are <span class="math inline">\(O(k_f^2b_f^2)=O(B^{762})\)</span> scalar fan splits, of total increment error <span class="math inline">\(O(B^{-138})\)</span>.</p>
+</div>
+<p>The initial gap split is stage one.</p>
+<div id="pr:stage" class="problem" data-tex-kind="problem" data-tex-number="42.3.2" data-progress-ids="[&quot;E38B&quot;,&quot;20261219T050000--the-initial-bounds-and-the-seed__workbook.tex#pr:stage&quot;]"><a class="stable-tag" href="tag/E38B.html" title="Stable tag: cite as Tag E38B">Tag E38B</a>
+<p><strong>Problem 42.3.2</strong>. For <span class="math inline">\(2\le i\le k_f\)</span> let <span class="math inline">\(h_*\)</span> bound the log sizes through stage <span class="math inline">\(i-1\)</span>. In any initial part of stage <span class="math inline">\(i\)</span> in which every split performed has <span class="math inline">\(h\le B^4\)</span>, show that each fan split has <span class="math inline">\(Q_0=O(B^{6284})\)</span> and all entries and coefficients computed so far, including any input ready for the next split, have log size at most <span class="math inline">\(h_*+O(\log^2 B)\)</span>.</p>
+</div>
+<div id="pr:induct" class="problem" data-tex-kind="problem" data-tex-number="42.3.3" data-progress-ids="[&quot;E38C&quot;,&quot;20261219T050000--the-initial-bounds-and-the-seed__workbook.tex#pr:induct&quot;]"><a class="stable-tag" href="tag/E38C.html" title="Stable tag: cite as Tag E38C">Tag E38C</a>
+<p><strong>Problem 42.3.3</strong>. Prove a log size bound <span class="math inline">\(O(i\log^2 B)\)</span> through stage <span class="math inline">\(i\)</span>, showing that no gap or fan split, even partway through a stage, is the first with an input of log size <span class="math inline">\(h&gt;B^4\)</span>. Show that the radii and vertex counts of the holding polytopes specified by the filtered power are polynomially bounded in <span class="math inline">\(B\)</span>, hence in <span class="math inline">\(m\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html">Chapter ERH 41</a></div><!-- used-in:end -->
+</div>
+<div id="pr:gap" class="problem" data-tex-kind="problem" data-tex-number="42.3.4" data-progress-ids="[&quot;E38D&quot;,&quot;20261219T050000--the-initial-bounds-and-the-seed__workbook.tex#pr:gap&quot;]"><a class="stable-tag" href="tag/E38D.html" title="Stable tag: cite as Tag E38D">Tag E38D</a>
+<p><strong>Problem 42.3.4</strong>. Show that the support functions of the two gap segments are both positive only for <span class="math inline">\(s&gt;0,\ \lvert r\rvert&lt;3\rho_gs\)</span>, where their minimum is at most <span class="math inline">\(3B^{10}\)</span> on the unit circle. Prove that there are <span class="math inline">\(O(k_f^2)\)</span> scalar gap splits per lane, each of increment error <span class="math inline">\(O(B^{-186})\)</span>, and that the total increment error of all gap and fan splits in all <span class="math inline">\(n\)</span> lanes is <span class="math inline">\(O(nB^{-138})\)</span>.</p>
+</div>
+<p>For low <span class="math inline">\(j\)</span> we need a bound for <span class="math inline">\(z\)</span> at every embedding, so we use the balanced generator <span class="math inline">\(\beta_j\)</span> of Section <a href="20261219T010000--sharing-a-difference__workbook.html#sec:roles" data-reference-type="ref" data-reference="c1-sec:roles">38.1</a>. Recall from Section <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#sec:filter" data-reference-type="ref" data-reference="c4-sec:filter">41.4</a> that <span class="math display">\[z=\sum_{h=0}^{k_f}\beta_j\alpha^{h-k_f}C_h .\]</span> Each multiplier lies in <span class="math inline">\(\mathcal{O}_K\)</span> (Problem <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#pr:lower" data-reference-type="ref" data-reference="c4-pr:lower">41.4.2</a>).</p>
+<div id="pr:output" class="problem" data-tex-kind="problem" data-tex-number="42.3.5" data-progress-ids="[&quot;E38E&quot;,&quot;20261219T050000--the-initial-bounds-and-the-seed__workbook.tex#pr:output&quot;]"><a class="stable-tag" href="tag/E38E.html" title="Stable tag: cite as Tag E38E">Tag E38E</a>
+<p><strong>Problem 42.3.5</strong>. Prove the log size bounds <span class="math inline">\(O(\log^2 R)\)</span> for <span class="math inline">\(o\)</span> when <span class="math inline">\(j\)</span> is high and <span class="math inline">\(jc_q+O(m\log^2 m)\)</span> for <span class="math inline">\(z\)</span> when <span class="math inline">\(j\)</span> is low.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html">Chapter ERH 41</a></div><!-- used-in:end -->
+</div>
+<p>For low <span class="math inline">\(j\)</span> we check the frequency band and budget in Definition <a href="20261219T010000--sharing-a-difference__workbook.html#def:full" data-reference-type="ref" data-reference="c1-def:full">38.3.2</a>(a). Recall <span class="math inline">\(v_{\ell}=10m\)</span>, <span class="math inline">\(\mathcal{F}_{\ell}=L/m\)</span> and <span class="math inline">\(\varphi_{\ell}=m^{-\xi}/m\)</span> (Section <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#sec:filter" data-reference-type="ref" data-reference="c4-sec:filter">41.4</a>). By (R2) and (R4) of Definition <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#def:regular" data-reference-type="ref" data-reference="fr-def:regular">1.2.4</a>, <span class="math inline">\(L\)</span> is a fundamental band for <span class="math inline">\(q\)</span> with at most <span class="math inline">\(m^{\kappa}\)</span> components for fixed <span class="math inline">\(\kappa&gt;0\)</span>, and <span class="math display">\[L\subseteq[m^{-\xi},m^{\xi}],\qquad
+  \bigcup_{d\in\mathbb{Z}}q^dL=(0,\infty),\qquad \int_L d t/t=\log q .\]</span></p>
+<div id="pr:cost" class="problem" data-tex-kind="problem" data-tex-number="42.3.6" data-progress-ids="[&quot;E38F&quot;,&quot;20261219T050000--the-initial-bounds-and-the-seed__workbook.tex#pr:cost&quot;]"><a class="stable-tag" href="tag/E38F.html" title="Stable tag: cite as Tag E38F">Tag E38F</a>
+<p><strong>Problem 42.3.6</strong>. Show that the low data of the filtered power satisfy (A2)–(A4) and (A6) of Definition <a href="20261215T050000--admissible-families__workbook.html#def:adm-size" data-reference-type="ref" data-reference="ad-def:adm-size">6.1.1</a>, with at most <span class="math inline">\(m^{\kappa}\)</span> components in each <span class="math inline">\(\mathcal{F}_{\ell}\)</span>, a common fixed log size bound <span class="math inline">\(\eta_{\ell}=\eta\)</span> and one fixed exponent <span class="math inline">\(C_{\mathrm{QP}}&gt;0\)</span>. Show that the total cost in (A5) is <span class="math inline">\(O(nm^{1+\xi})\)</span>, hence meets the tighter budget of Definition <a href="20261219T010000--sharing-a-difference__workbook.html#def:full" data-reference-type="ref" data-reference="c1-def:full">38.3.2</a>(a) <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Definition 13.1]</span> <span class="math display">\[\sum_{\ell=1}^n\frac{1+\eta_{\ell}}{\varphi_{\ell}}
+    \int_{s&gt;0,\ 20ms\ge h_{K_{\mathrm{in}}}(P)}s\,d\mu
+    \le nm^{1+10\xi}.\]</span></p>
+</div>
+<h1 id="sec:move">§42.4. Moving a copy before the splits <a class="stable-tag" href="tag/E38G.html" title="Stable tag: cite as Tag E38G">Tag E38G</a></h1>
+<p>For <a href="#eq:initial" data-reference-type="eqref" data-reference="eq:initial">(42.1.1)</a> we move the residue copies before the splits. For <a href="#eq:mirror" data-reference-type="eqref" data-reference="eq:mirror">(42.1.2)</a> we move the copy of <span class="math inline">\(b\)</span>, with the residue copies present in both orders. How much does this change the increments?</p>
+<p>Projection onto the initial labels pulls back <span class="math inline">\(b\)</span> and the residues without changing their images. If the steps use the same index sets, bounds, copied signals and points in both orders, the final tensors are isomorphic by permuting the appended indices at each point (Definition <a href="20261215T030000--the-excess-per-output__workbook.html#def:label-copying" data-reference-type="ref" data-reference="ex-def:label-copying">4.1.3</a>). For each split the two increases lie in one interval of length at most the step error, whether we compare <span class="math inline">\(H\)</span> with <span class="math inline">\(J\)</span> or <span class="math inline">\(J\)</span> with itself (Definition <a href="20261219T060000--splitting-an-integer-by-direction__workbook.html#def:error" data-reference-type="ref" data-reference="c6-def:error">43.2.1</a>). Thus the two sums of split increments differ by <span class="math inline">\(O(nB^{-138})\)</span> (Problem <a href="#pr:gap" data-reference-type="ref" data-reference="pr:gap">42.3.4</a>).</p>
+<p>Write <span class="math inline">\(T_{\mathrm{in}}\)</span> for the tensor of the fresh labels <span class="math inline">\(\pi\)</span> on <span class="math inline">\(S\)</span> and <span class="math inline">\(Y\)</span> on <span class="math inline">\(K_{\mathrm{in}}\)</span>, with <span class="math inline">\(A_0\)</span> and the copies of the <span class="math inline">\(x_{\ell}\)</span> on <span class="math inline">\(K_{\mathrm{in}}\)</span> for low <span class="math inline">\(j\)</span> (Sections <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#sec:sets" data-reference-type="ref" data-reference="c4-sec:sets">41.3</a> and <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#sec:filter" data-reference-type="ref" data-reference="c4-sec:filter">41.4</a>). Write <span class="math inline">\(T_{\mathrm{in}}^{\mathrm{low}}\)</span> for it with the residue copies. The copies needed to apply <span class="math inline">\(\pi\)</span> on <span class="math inline">\(K_c\)</span> and <span class="math inline">\(\pi^{-1}\)</span> on <span class="math inline">\(K_{\uparrow}\)</span> leave both functionals unchanged (Problem <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#pr:controller" data-reference-type="ref" data-reference="c4-pr:controller">41.3.4</a>).</p>
+<div id="pr:initial" class="problem" data-tex-kind="problem" data-tex-number="42.4.1" data-progress-ids="[&quot;E38H&quot;,&quot;20261219T050000--the-initial-bounds-and-the-seed__workbook.tex#pr:initial&quot;]"><a class="stable-tag" href="tag/E38H.html" title="Stable tag: cite as Tag E38H">Tag E38H</a>
+<p><strong>Problem 42.4.1</strong>. Show that <span class="math inline">\(H(T_{\mathrm{in}})=J(T_{\mathrm{in}})\)</span>. For low <span class="math inline">\(j\)</span> show that the bijection of Problem <a href="20261219T010000--sharing-a-difference__workbook.html#pr:cyclic" data-reference-type="ref" data-reference="c1-pr:cyclic">38.1.3</a> for exponent one reindexes the residue copies at <span class="math inline">\(10k_fD\)</span> as a copy of <span class="math inline">\(A_0\)</span>. Prove that for <span class="math inline">\(p=H,J\)</span>, <span class="math display">\[p(T_{\mathrm{in}}^{\mathrm{low}})-p(T_{\mathrm{in}})
+    =\mathcal{B}_{\mathrm{low}}=n(\log q)\int(10k_fs-h_{K_{\mathrm{in}}}(P))_+\,d\mu .\]</span> For high <span class="math inline">\(j\)</span> the increase and <span class="math inline">\(\mathcal{B}_{\mathrm{low}}\)</span> are both zero. Prove <a href="#eq:initial" data-reference-type="eqref" data-reference="eq:initial">(42.1.1)</a> in both cases and deduce <span class="math inline">\(J(T^{\mathrm{low}})\ge H(T)+\mathcal{B}_{\mathrm{low}}-O(n/R)\)</span> (Definition <a href="20261219T010000--sharing-a-difference__workbook.html#def:full" data-reference-type="ref" data-reference="c1-def:full">38.3.2</a>(ii), <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Definition 13.1]</span>).</p>
+</div>
+<p>For the copy of <span class="math inline">\(b\)</span> we use the data of Definition <a href="20261219T110000--reflecting-the-place-of-a-permuted-label__workbook.html#def:data" data-reference-type="ref" data-reference="c11-def:data">48.1.1</a>, writing <span class="math inline">\(K&#39;_0,K&#39;_1,S&#39;\)</span> for the finite sets there. Let <span class="math inline">\(T_0\ge1\)</span> be real and <span class="math inline">\(K&#39;_0\subseteq K&#39;_1\)</span>, <span class="math inline">\(S&#39;\)</span> finite sets in the plane such that the following conditions hold.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> <span class="math inline">\(K&#39;_0\)</span> contains <span class="math inline">\(O\)</span>, lies in the closed upper half-plane and satisfies <span class="math inline">\(h_{K&#39;_0}(P)=0\)</span> for <span class="math inline">\(s&gt;0,\ r\le-s\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> <span class="math inline">\(h_{K&#39;_1}(P)=h_{K&#39;_0}(P)\)</span> for <span class="math inline">\(s&gt;0,\ r\ge-T_0s\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iii)</span> <span class="math inline">\(S&#39;\)</span> contains <span class="math inline">\(O\)</span> and lies in the closed lower half-plane. The interval <span class="math inline">\(\operatorname{conv}\{x:(x,0)\in S&#39;\}\)</span> contains <span class="math inline">\([-T_0,T_0]\)</span> and the horizontal projection of <span class="math inline">\(K&#39;_0\)</span>.</p></li>
+</ol>
+<p>For <span class="math inline">\(n\ge1\)</span> the fresh labels <span class="math inline">\(Y\in\mathbb{F}_q^n\)</span> and <span class="math inline">\(\pi\)</span> in the group <span class="math inline">\(\mathfrak{S}_n\)</span> of lane permutations give the product <span class="math inline">\(\mathbb{T}_n:=\mathrm{GHZ}_{K&#39;_1}(\mathbb{F}_q^n)\otimes\mathrm{GHZ}_{S&#39;}(\mathfrak{S}_n)\)</span>. The increase in <span class="math inline">\(J\)</span> from copying <span class="math inline">\(\pi Y\)</span> to <span class="math inline">\(V\)</span> is <span class="math inline">\(C_n:=J(\mathbb{T}_n[\pi Y\mathbin{\text{@}}V])-J(\mathbb{T}_n)\)</span>.</p>
+<p>Chapter <a href="20261219T110000--reflecting-the-place-of-a-permuted-label__workbook.html#chap" data-reference-type="ref" data-reference="c11-chap">ERH 48</a> proves the following bound <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 16.1, (16.1)]</span>.</p>
+<div id="thm:mirror" class="theorem" data-tex-kind="theorem" data-tex-number="42.4.1"><a class="stable-tag" href="tag/E38J.html" title="Stable tag: cite as Tag E38J">Tag E38J</a>
+<p><strong>Theorem 42.4.1</strong> (Mirror bound, Theorem <a href="20261219T110000--reflecting-the-place-of-a-permuted-label__workbook.html#thm:mirror" data-reference-type="ref" data-reference="c11-thm:mirror">48.4.1</a>). <em>For the data of Definition <a href="20261219T110000--reflecting-the-place-of-a-permuted-label__workbook.html#def:data" data-reference-type="ref" data-reference="c11-def:data">48.1.1</a>, the limit <span class="math inline">\(\lim_{n\to\infty}C_n/(n\log q)\)</span> exists and <span class="math display">\[\lim_{n\to\infty}\frac{C_n}{n\log q}
+    \ge\frac{1}{2}\left(\sqrt{2}-\frac{T_0+1}{\sqrt{T_0^2+1}}\right)
+    \ge \int_{s&gt;0,\ r&gt;s}(r-s)\,d\mu-\frac{1}{2T_0}.\]</span> The middle term equals <span class="math inline">\(\int_{s&gt;0,\ s&lt;r\le T_0s}(r-s)\,d\mu\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-permuted">Problem 42.6.1</a>; <a href="20261219T010000--sharing-a-difference__workbook.html">Chapter ERH 38</a></div><!-- used-in:end -->
+</div>
+<p>For the polytopes in <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#eq:sets" data-reference-type="eqref" data-reference="c4-eq:sets">(41.3.2)</a> take <span class="math inline">\(K&#39;_0:=\operatorname{vert}K_0\)</span>, <span class="math inline">\(K&#39;_1:=K&#39;_0\cup\{W_0(-T_0,-1)\}\)</span> and <span class="math inline">\(S&#39;:=\{O\}\cup\operatorname{vert}S\)</span>. Reduction modulo <span class="math inline">\(q\)</span> gives the basis reindexing <span class="math inline">\(e_Y\mapsto e_{Y\bmod q}\)</span> for <span class="math inline">\(Y\in\{0,\ldots,q-1\}^n\)</span>, and likewise for <span class="math inline">\(\pi Y\)</span>.</p>
+<div id="pr:sets" class="problem" data-tex-kind="problem" data-tex-number="42.4.2" data-progress-ids="[&quot;E38K&quot;,&quot;20261219T050000--the-initial-bounds-and-the-seed__workbook.tex#pr:sets&quot;]"><a class="stable-tag" href="tag/E38K.html" title="Stable tag: cite as Tag E38K">Tag E38K</a>
+<p><strong>Problem 42.4.2</strong>. Verify (i)–(iii) for <span class="math inline">\(K&#39;_0,K&#39;_1,S&#39;\)</span> and show that <span class="math inline">\(\operatorname{conv}K&#39;_1=K_{\mathrm{in}}\)</span>. Prove that for both low and high <span class="math inline">\(j\)</span>, <span class="math display">\[J(T_{\mathrm{in}}^{\mathrm{low}}[b\mathbin{\text{@}}V])-J(T_{\mathrm{in}}^{\mathrm{low}})=C_n .\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261219T110000--reflecting-the-place-of-a-permuted-label__workbook.html">Chapter ERH 48</a></div><!-- used-in:end -->
+</div>
+<p>We need an error <span class="math inline">\(O(B^{-120})\)</span> per lane in <a href="#eq:mirror" data-reference-type="eqref" data-reference="eq:mirror">(42.1.2)</a> because the secant estimate of Problem <a href="20261219T080000--the-increment-of-the-leading-coefficient__workbook.html#pr:slope" data-reference-type="ref" data-reference="c8-pr:slope">45.5.1</a> divides it by <span class="math inline">\(B^{-105}\)</span>, leaving <span class="math inline">\(O(B^{-15})\)</span> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §17.2, §18.2.3]</span>.</p>
+<div id="pr:finite" class="problem" data-tex-kind="problem" data-tex-number="42.4.3" data-progress-ids="[&quot;E38L&quot;,&quot;20261219T050000--the-initial-bounds-and-the-seed__workbook.tex#pr:finite&quot;]"><a class="stable-tag" href="tag/E38L.html" title="Stable tag: cite as Tag E38L">Tag E38L</a>
+<p><strong>Problem 42.4.3</strong>. Deduce <a href="#eq:mirror" data-reference-type="eqref" data-reference="eq:mirror">(42.1.2)</a> for each <span class="math inline">\(X,j,F\)</span> and every sufficiently large <span class="math inline">\(n\)</span> depending on <span class="math inline">\(X,j,F\)</span>, with an implied constant independent of <span class="math inline">\(X,j,F,n\)</span>. No rate in <span class="math inline">\(n\)</span> is required.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261219T110000--reflecting-the-place-of-a-permuted-label__workbook.html">Chapter ERH 48</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:seed">§42.5. The last multiplication <a class="stable-tag" href="tag/E38M.html" title="Stable tag: cite as Tag E38M">Tag E38M</a></h1>
+<p>For high <span class="math inline">\(j\)</span> we prove (ii)–(v) of Definition <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#def:seed" data-reference-type="ref" data-reference="c4-def:seed">41.2.2</a> for the last stage <span class="math inline">\(i=k_f=q\)</span>. Part VII needs the inequalities of (iii) for every triple of slopes in the bins of a retained packet, but the gate tests one triple. Why does one triple passing <a href="#eq:test" data-reference-type="eqref" data-reference="eq:test">(42.3.1)</a> suffice for every triple to pass with twice the tolerance?</p>
+<div id="eg:slopes" class="example" data-tex-kind="example" data-tex-number="42.5.1">
+<p><strong>Example 42.5.1</strong>. At <span class="math inline">\(i=4\)</span>, bins containing <span class="math inline">\(-2,2,1\)</span>, respectively, pass the test since <span class="math inline">\((2-1)/(2-(-2))=1/4\)</span>. Replacing <span class="math inline">\(1\)</span> by <span class="math inline">\(1+u&#39;\)</span> in the same bin changes the ratio by <span class="math inline">\(-u&#39;/4\)</span>.</p>
+</div>
+<p>For a retained <span class="math inline">\(w\)</span> from the split of <span class="math inline">\(xy&#39;\)</span>, write <span class="math inline">\(d_{xy}:=\operatorname{dist}(I_x,I_y)\)</span>. Since <span class="math inline">\(I_x\subseteq[-U_0,-\rho_g]\)</span> and <span class="math inline">\(I_y\subseteq[\rho_g,U_0]\)</span>, we have <span class="math inline">\(d_{xy}\ge2\rho_g\)</span>.</p>
+<div id="pr:stable" class="problem" data-tex-kind="problem" data-tex-number="42.5.1" data-progress-ids="[&quot;E38N&quot;,&quot;20261219T050000--the-initial-bounds-and-the-seed__workbook.tex#pr:stable&quot;]"><a class="stable-tag" href="tag/E38N.html" title="Stable tag: cite as Tag E38N">Tag E38N</a>
+<p><strong>Problem 42.5.1</strong>. At any stage <span class="math inline">\(2\le i\le k_f\)</span>, let <span class="math inline">\((a_x,a_y,a_w)\in I_x\times I_y\times I_w\)</span> satisfy <a href="#eq:test" data-reference-type="eqref" data-reference="eq:test">(42.3.1)</a>. Show that the ratio in <a href="#eq:test" data-reference-type="eqref" data-reference="eq:test">(42.3.1)</a> lies in <span class="math inline">\([0,1]\)</span> and differs from the ratio at any other triple in that product by at most <span class="math inline">\(2w_f/d_{xy}=O(B^{-50})\)</span>. Deduce that every triple satisfies <a href="#eq:test" data-reference-type="eqref" data-reference="eq:test">(42.3.1)</a> with <span class="math inline">\(2\chi\)</span> in place of <span class="math inline">\(\chi\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261219T070000--three-inductions-on-the-same-product__workbook.html">Chapter ERH 44</a></div><!-- used-in:end -->
+</div>
+<p>For the last multiplication take high <span class="math inline">\(j\)</span> and <span class="math inline">\(i=k_f=q\)</span>. Write <span class="math inline">\(M:=B^{210}\)</span>. For each retained <span class="math inline">\(w\)</span> from a product <span class="math inline">\(xy&#39;\)</span>, write <span class="math inline">\(h_x,h_{y&#39;},h_w\)</span> for the support functions of the corresponding packet polytopes.</p>
+<div id="pr:intervals" class="problem" data-tex-kind="problem" data-tex-number="42.5.2" data-progress-ids="[&quot;E38P&quot;,&quot;20261219T050000--the-initial-bounds-and-the-seed__workbook.tex#pr:intervals&quot;]"><a class="stable-tag" href="tag/E38P.html" title="Stable tag: cite as Tag E38P">Tag E38P</a>
+<p><strong>Problem 42.5.2</strong>. Show that for every retained <span class="math inline">\(w\)</span> and every <span class="math inline">\((a_x,a_y,a_w)\in I_x\times I_y\times I_w\)</span>, <span class="math display">\[a_x&lt;a_w&lt;a_y,\qquad
+    \frac{1}{2q}\le\frac{a_y-a_w}{a_y-a_x}\le\frac{2}{q} .\]</span> Prove that <span class="math inline">\(I_x,I_y,I_w\)</span> have positive lengths at most <span class="math inline">\(d_{xy}/q^2\)</span> and that <span class="math inline">\(M\ge1000q\)</span> bounds <span class="math inline">\(1/d_{xy}\)</span> and the magnitudes of all six endpoints.</p>
+</div>
+<div id="pr:supports" class="problem" data-tex-kind="problem" data-tex-number="42.5.3" data-progress-ids="[&quot;E38Q&quot;,&quot;20261219T050000--the-initial-bounds-and-the-seed__workbook.tex#pr:supports&quot;]"><a class="stable-tag" href="tag/E38Q.html" title="Stable tag: cite as Tag E38Q">Tag E38Q</a>
+<p><strong>Problem 42.5.3</strong>. For every retained <span class="math inline">\(w\)</span> from <span class="math inline">\(xy&#39;\)</span>, prove that <span class="math inline">\(h_x,h_{y&#39;}\)</span> are at least <span class="math inline">\(M^{10}\lVert P\rVert\)</span> outside the interiors of <span class="math inline">\(C(I_x),C(I_y)\)</span>, respectively, and that <span class="math inline">\(h_w\ge100\)</span> outside the interior of <span class="math inline">\(C(I_w)\)</span> on <span class="math inline">\(1/2\le s\le2\)</span>.</p>
+<p>Show that <span class="math inline">\(xy&#39;-w\)</span> is a finite sum of signals into <span class="math inline">\(\mathbb{Z}^n\subseteq\mathcal{O}_K^n\)</span> with the following property. For each summand some polytope <span class="math inline">\(U\)</span> holds it and satisfies <span class="math inline">\(h_U(P)\ge100\)</span> for all <span class="math inline">\(P\in C(I_w)\)</span> with <span class="math inline">\(1/2\le s\le2\)</span>, including points on both boundary rays.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html">Chapter ERH 41</a></div><!-- used-in:end -->
+</div>
+<p>Part VII attaches one set of low signals to each entry of the list of first packets in Definition <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#def:seed" data-reference-type="ref" data-reference="c4-def:seed">41.2.2</a>(v). The list has one entry, <span class="math inline">\(x\)</span> with its bin and polytope, for each branch (row <span class="math inline">\(\mathrm{I}\)</span> or <span class="math inline">\(\mathrm{II}\)</span> of Definition <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#def:power" data-reference-type="ref" data-reference="c4-def:power">41.4.4</a>) and each first-factor bin used by a retained term at the last stage, however many lanes and terms use it.</p>
+<div id="pr:list" class="problem" data-tex-kind="problem" data-tex-number="42.5.4" data-progress-ids="[&quot;E38R&quot;,&quot;20261219T050000--the-initial-bounds-and-the-seed__workbook.tex#pr:list&quot;]"><a class="stable-tag" href="tag/E38R.html" title="Stable tag: cite as Tag E38R">Tag E38R</a>
+<p><strong>Problem 42.5.4</strong>. (i) Show that <span class="math inline">\(o\)</span> is a signed sum of at most <span class="math inline">\(2b_f^3\)</span> packets <span class="math inline">\(w\)</span> with signs independent of the label, permuting only the first branch by <span class="math inline">\(\pi\)</span>, which <span class="math inline">\(S\supseteq\{\pm1000D\}\)</span> holds. Show that <span class="math inline">\(x,y&#39;,w\)</span> have log sizes <span class="math inline">\(O(\log^2 R)\)</span>.</p>
+<p>(ii) Show that, summing over the entries of this list, <span class="math display">\[\sum_x\int_{C(I_x)}s\,d\mu\le2.\]</span></p>
+</div>
+<p>Problems <a href="#pr:count" data-reference-type="ref" data-reference="pr:count">42.3.1</a>–<a href="#pr:list" data-reference-type="ref" data-reference="pr:list">42.5.4</a> give the following bounds for the filtered power <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §17.4, (17.4)]</span>.</p>
+<div id="prop:initial" class="proposition" data-tex-kind="proposition" data-tex-number="42.5.1"><a class="stable-tag" href="tag/E38S.html" title="Stable tag: cite as Tag E38S">Tag E38S</a>
+<p><strong>Proposition 42.5.1</strong> (Initial bounds). <em>For all sufficiently large <span class="math inline">\(X\)</span>, every integer <span class="math inline">\(m\le j&lt;N\)</span> and every allowed <span class="math inline">\(F\)</span>, the filtered power of Definition <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#def:power" data-reference-type="ref" data-reference="c4-def:power">41.4.4</a> satisfies <a href="#eq:initial" data-reference-type="eqref" data-reference="eq:initial">(42.1.1)</a>, the log size bound <span class="math inline">\(O(i\log^2B)\)</span> through every stage <span class="math inline">\(i\)</span> and polynomial bounds in <span class="math inline">\(B\)</span> on the radii and vertex counts of its holding polytopes, for every <span class="math inline">\(n\ge1\)</span>. For all such <span class="math inline">\(n\)</span> the following hold.</em></p>
+<ol>
+<li><p><em>(i) For low <span class="math inline">\(j\)</span> the low data and <span class="math inline">\(z\)</span> satisfy (a) and (b) of Definition <a href="20261219T010000--sharing-a-difference__workbook.html#def:full" data-reference-type="ref" data-reference="c1-def:full">38.3.2</a>, with log size bound <span class="math inline">\(jc_q+O(m\log^2 m)\)</span> for <span class="math inline">\(z\)</span>.</em></p></li>
+<li><p><em>(ii) For high <span class="math inline">\(j\)</span>, <span class="math inline">\(o\)</span> has log size bound <span class="math inline">\(O(\log^2 R)\)</span> and conditions (ii)–(v) of Definition <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#def:seed" data-reference-type="ref" data-reference="c4-def:seed">41.2.2</a> hold with <span class="math inline">\(M=B^{210}\)</span> and at most <span class="math inline">\(2b_f^3\)</span> terms, both polynomially bounded in <span class="math inline">\(R\)</span>.</em></p></li>
+</ol>
+<p><em>For each <span class="math inline">\(X,j,F\)</span>, <a href="#eq:mirror" data-reference-type="eqref" data-reference="eq:mirror">(42.1.2)</a> holds for all sufficiently large <span class="math inline">\(n\)</span>, with an implied constant independent of <span class="math inline">\(X,j,F,n\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html">Chapter ERH 41</a>; Chapter ERH 45: <a href="20261219T080000--the-increment-of-the-leading-coefficient__workbook.html#lem:copy">Lemma 45.1.2</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Integration/Realization.lean#L212"><code>birth</code></a> gives the initial lower bound with loss <span class="math inline">\(n/B^{120}\)</span>. For the copy of the permuted input, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Integration/Realization.lean#L220"><code>reveal_lb</code></a> shows that the increment after splitting is at least the increment before splitting minus <span class="math inline">\(n/B^{120}\)</span>. <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Geometry/Fraction.lean#L33"><code>Retain.stable</code></a> gives the tolerance <span class="math inline">\(2\chi\)</span>.</p>
+</div>
+<h1 id="sec:back">§42.6. Looking back <a class="stable-tag" href="tag/E38T.html" title="Stable tag: cite as Tag E38T">Tag E38T</a></h1>
+<p>Recall the mirror bound after splitting and the support bounds for the summands of <span class="math inline">\(xy&#39;-w\)</span> in the last multiplication (Proposition <a href="#prop:initial" data-reference-type="ref" data-reference="prop:initial">42.5.1</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-permuted" class="problem" data-tex-kind="problem" data-tex-number="42.6.1" data-progress-ids="[&quot;E38U&quot;,&quot;20261219T050000--the-initial-bounds-and-the-seed__workbook.tex#pr:back-permuted&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E38U.html" title="Stable tag: cite as Tag E38U">Tag E38U</a>
+<p><strong>Problem 42.6.1</strong>. <em>Reconstruct.</em> Given the mirror bound (Theorem <a href="#thm:mirror" data-reference-type="ref" data-reference="thm:mirror">42.4.1</a>) and a total increment error <span class="math inline">\(O(nB^{-138})\)</span>, recover the lower bound <a href="#eq:mirror" data-reference-type="eqref" data-reference="eq:mirror">(42.1.2)</a>. You may look up the input polytopes.</p>
+</div>
+<div id="pr:back-boundary" class="problem" data-tex-kind="problem" data-tex-number="42.6.2" data-progress-ids="[&quot;E38V&quot;,&quot;20261219T050000--the-initial-bounds-and-the-seed__workbook.tex#pr:back-boundary&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E38V.html" title="Stable tag: cite as Tag E38V">Tag E38V</a>
+<p><strong>Problem 42.6.2</strong>. <em>Vary it.</em> Suppose each packet’s support bound held only outside the cone of nonnegative multiples of its closed arc. On <span class="math inline">\(1/2\le s\le2\)</span>, would the estimate for the summands of <span class="math inline">\(xy&#39;-w\)</span> still follow on a boundary ray shared by <span class="math inline">\(w\)</span> and another packet of the same product split?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secsizes">§<a href="#sec:sizes" data-reference-type="ref" data-reference="sec:sizes">42.3</a></h2>
+<dl>
+<dt><a href="#pr:count" data-reference-type="ref" data-reference="pr:count">42.3.1</a></dt>
+<dd>
+<p>Count pairs before coefficients.</p>
+</dd>
+<dt><a href="#pr:stage" data-reference-type="ref" data-reference="pr:stage">42.3.2</a></dt>
+<dd>
+<p>Start with <span class="math inline">\(\log q\)</span> before the initial gap split. Use coefficient convolution with the degree-one factor and count at most <span class="math inline">\(2b_f^3\)</span> terms in <span class="math inline">\(R_i\)</span>.</p>
+</dd>
+<dt><a href="#pr:gap" data-reference-type="ref" data-reference="pr:gap">42.3.4</a></dt>
+<dd>
+<p>The angular length of the overlap.</p>
+</dd>
+<dt><a href="#pr:output" data-reference-type="ref" data-reference="pr:output">42.3.5</a></dt>
+<dd>
+<p>Bound both <span class="math inline">\(\lvert\sigma(\alpha)\rvert\)</span> and its reciprocal.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secmove">§<a href="#sec:move" data-reference-type="ref" data-reference="sec:move">42.4</a></h2>
+<dl>
+<dt><a href="#pr:initial" data-reference-type="ref" data-reference="pr:initial">42.4.1</a></dt>
+<dd>
+<p>Omit the locally determined copies of the <span class="math inline">\(x_{\ell}\)</span> when evaluating either functional. Compare the widths before and after the residue copies, then the sums of split increments.</p>
+</dd>
+<dt><a href="#pr:sets" data-reference-type="ref" data-reference="pr:sets">42.4.2</a></dt>
+<dd>
+<p>Check the pairing with <span class="math inline">\(W_0(-T_0,-1)\)</span>. Copy <span class="math inline">\(Y\)</span> to any missing points of <span class="math inline">\(K&#39;_1\)</span> in both tensors. For low <span class="math inline">\(j\)</span> cancel the independent factor for <span class="math inline">\(A_0\)</span> with its residue copies.</p>
+</dd>
+<dt><a href="#pr:finite" data-reference-type="ref" data-reference="pr:finite">42.4.3</a></dt>
+<dd>
+<p>Allow <span class="math inline">\(B^{-120}\)</span> in <span class="math inline">\(C_n/n\)</span> for convergence to the limit. Compare the two orders of copying and splitting.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secseed">§<a href="#sec:seed" data-reference-type="ref" data-reference="sec:seed">42.5</a></h2>
+<dl>
+<dt><a href="#pr:stable" data-reference-type="ref" data-reference="pr:stable">42.5.1</a></dt>
+<dd>
+<p>Multiply the difference of the ratios by the new denominator and collect the three changes of slope.</p>
+</dd>
+<dt><a href="#pr:supports" data-reference-type="ref" data-reference="pr:supports">42.5.3</a></dt>
+<dd>
+<p>The other packets of the same split.</p>
+</dd>
+<dt><a href="#pr:list" data-reference-type="ref" data-reference="pr:list">42.5.4</a></dt>
+<dd>
+<p>Disjoint interiors within each fan.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">42.6</a></h2>
+<dl>
+<dt><a href="#pr:back-permuted" data-reference-type="ref" data-reference="pr:back-permuted">42.6.1</a></dt>
+<dd>
+<p>Telescoping and the mirror limit.</p>
+</dd>
+<dt><a href="#pr:back-boundary" data-reference-type="ref" data-reference="pr:back-boundary">42.6.2</a></dt>
+<dd>
+<p>Continuity of a finite maximum.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

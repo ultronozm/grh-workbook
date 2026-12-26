@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-VMlRIcAnOlM6JZ1mOPQVDMx9EudxW/uoDnGvJfIqXNw=' 'sha256-aSdwThxlbE+o1D3yBh+7Pr76CbdZ58cSR2VcW150M8k=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>TEN 26. Lifting matrix entries to a larger field</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"Q":"\\mathbb{Q}","R":"\\mathbb{R}","C":"\\mathbb{C}","Oc":"\\mathcal{O}","E":"\\mathbb{E}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="TEN 26">
+<meta name="tex-site:chapter" content="TEN 26">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en","pageTerm":"erh-workbook/{stem}"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca","termPrefix":"erh-workbook"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-24 02:45:23
+      <a href="20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.tex" class="my-link">tex</a>
+      <a href="20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.tex" class="my-link">history</a>
+
+      <a href="erh.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">TEN 26. Lifting matrix entries to a larger field <a class="stable-tag" href="tag/E4D5.html" title="Stable tag: cite as Tag E4D5">Tag E4D5</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:target" id="toc-sec:target">§26.1. One contribution to the trace</a></li>
+<li><a href="#sec:entry" id="toc-sec:entry">§26.2. One random algebraic integer</a></li>
+<li><a href="#sec:distinguished" id="toc-sec:distinguished">§26.3. The distinguished embeddings</a></li>
+<li><a href="#sec:remaining" id="toc-sec:remaining">§26.4. The remaining embeddings</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§26.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#sectarget" id="toc-sectarget">§26.1</a></li>
+<li><a href="#secentry" id="toc-secentry">§26.2</a></li>
+<li><a href="#secdistinguished" id="toc-secdistinguished">§26.3</a></li>
+<li><a href="#secremaining" id="toc-secremaining">§26.4</a></li>
+<li><a href="#secback" id="toc-secback">§26.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Tensor products and restrictions (Chapter <a href="20261215T015000--tensors-over-a-set__workbook.html#chap" data-reference-type="ref" data-reference="ts-chap">ERH 2</a>), blocked comparison (Definition <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#def:blocked" data-reference-type="ref" data-reference="f7-def:blocked">25.2.2</a>), number fields <span class="citation" data-cites="Milne">[<a href="#ref-Milne">Milne</a>, Chs. 2, 4–6]</span> and finite probability. We use the notation of Section <a href="20261222T010000--one-functional-for-all-number-fields__workbook.html#sec:target" data-reference-type="ref" data-reference="f1-sec:target">19.1</a> for arrays, formats, products and norms (Definitions <a href="20261217T010000--one-comparison-pair__workbook.html#def:array" data-reference-type="ref" data-reference="a1-def:array">ERH 12.2.1</a> and <a href="20261222T010000--one-functional-for-all-number-fields__workbook.html#def:format" data-reference-type="ref" data-reference="f1-def:format">19.1.1</a>). Write <span class="math inline">\(\mathcal{O}_L\)</span> for the ring of integers of a number field <span class="math inline">\(L\)</span>, <span class="math inline">\(E_L(U)\)</span> for the space of arrays over <span class="math inline">\(L\)</span> in the format of an array <span class="math inline">\(U\)</span>, and <span class="math inline">\(\dim U\)</span> for the number of entries of <span class="math inline">\(U\)</span>. Integral arrays and matrices have entries in <span class="math inline">\(\mathcal{O}_L\)</span> (Section <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#sec:tile" data-reference-type="ref" data-reference="f7-sec:tile">25.1</a>).</p>
+<h1 id="sec:target">§26.1. One contribution to the trace <a class="stable-tag" href="tag/E4D6.html" title="Stable tag: cite as Tag E4D6">Tag E4D6</a></h1>
+<p>This chapter proves Theorem <a href="#thm:lift" data-reference-type="ref" data-reference="thm:lift">26.4.1</a>, which Chapter <a href="20261222T090000--the-trace-and-the-two-errors__workbook.html#chap" data-reference-type="ref" data-reference="f9-chap">TEN 27</a> uses to prove the trace comparison (Theorem <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#thm:trace" data-reference-type="ref" data-reference="f7-thm:trace">25.6.1</a>). In the comparison <span class="math inline">\(D_0^j\preceq R_j\)</span> of <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#eq:R" data-reference-type="eqref" data-reference="f7-eq:R">(25.4.1)</a>, the blocked terms whose outputs sum to <span class="math inline">\(P_n\)</span> (Section <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#sec:contradiction" data-reference-type="ref" data-reference="f7-sec:contradiction">25.6</a>) have integral matrices, but their scalars may have denominators. At infinity the scalars and the products of the matrices can grow exponentially in <span class="math inline">\(n\)</span>.</p>
+<p>Let <span class="math inline">\(F&#39;\)</span> be a totally imaginary number field and write <span class="math inline">\(\mathcal{O}:=\mathcal{O}_{F&#39;}\)</span>. For <span class="math inline">\(v\mid\infty\)</span> we also write <span class="math inline">\(v\colon F&#39;\hookrightarrow\mathbb{C}\)</span> for one embedding in the conjugate pair of <span class="math inline">\(v\)</span>, chosen once. For a finite extension <span class="math inline">\(F&#39;&#39;/F&#39;\)</span> of degree <span class="math inline">\(d&#39;\)</span>, write <span class="math inline">\(W_v\)</span> for the set of embeddings <span class="math inline">\(w\colon F&#39;&#39;\hookrightarrow\mathbb{C}\)</span> extending <span class="math inline">\(v\)</span>, and <span class="math inline">\(w\mid v\)</span> for <span class="math inline">\(w\in W_v\)</span>. A <em>distinguished extension</em> of <span class="math inline">\(v\)</span> is a chosen <span class="math inline">\(w_v\in W_v\)</span>.</p>
+<p>We replace <span class="math inline">\(P_n\)</span> by <span class="math inline">\(P&#39;=\Phi(R_j^n)\)</span> over such an extension, where <span class="math inline">\(\Phi\)</span> is a sum of maps with matrices and scalars in <span class="math inline">\(\mathcal{O}_{F&#39;&#39;}\)</span>. We want <span class="math inline">\(w_v(P&#39;)\)</span> close to <span class="math inline">\(v(P_n)\)</span> and <span class="math inline">\(w(P&#39;)\)</span> close to zero for every other <span class="math inline">\(w\mid v\)</span>. The reason is that <span class="math inline">\(\lvert W_v\rvert=d&#39;\)</span> and the entrywise field trace satisfies <span class="citation" data-cites="Milne">[<a href="#ref-Milne">Milne</a>, Corollary 2.20]</span> <span class="math display">\[v(\operatorname{Tr}_{F&#39;&#39;/F&#39;}P&#39;)=\sum_{w\mid v}w(P&#39;).\]</span> Thus the trace approximates <span class="math inline">\(P_n\)</span> at infinity (Problem <a href="20261222T090000--the-trace-and-the-two-errors__workbook.html#pr:arch" data-reference-type="ref" data-reference="f9-pr:arch">27.2.1</a>). The entrywise field trace of the matrix of <span class="math inline">\(\Phi\)</span> has entries in <span class="math inline">\(\mathcal{O}\)</span> <span class="citation" data-cites="Milne">[<a href="#ref-Milne">Milne</a>, Corollary 2.21]</span>, so applying it does not increase <span class="math inline">\(\lVert\cdot\rVert_u\)</span> at a finite place <span class="math inline">\(u\)</span> (Problem <a href="20261222T090000--the-trace-and-the-two-errors__workbook.html#pr:finite" data-reference-type="ref" data-reference="f9-pr:finite">27.2.2</a>).</p>
+<p>We lift matrix entries and scalars by rounding at random in the lattice <span class="math inline">\(\mathcal{O}_{F&#39;&#39;}\)</span> (Section <a href="#sec:entry" data-reference-type="ref" data-reference="sec:entry">26.2</a>). An element close to its target at <span class="math inline">\(w_v\)</span> can be large at the other embeddings. There, independence and mean zero make the cross terms in a second moment vanish (Section <a href="#sec:remaining" data-reference-type="ref" data-reference="sec:remaining">26.4</a>).</p>
+<p>For an array <span class="math inline">\(A\)</span> over <span class="math inline">\(F&#39;&#39;\)</span> and <span class="math inline">\(w\in W_v\)</span>, write <span class="math inline">\(\lVert w(A)\rVert_2\)</span> for the Euclidean norm of the entries <span class="math inline">\(w(A_i)\)</span>. For <span class="math inline">\(A\)</span> over <span class="math inline">\(F&#39;\)</span> this is <span class="math inline">\(\lVert A\rVert_v\)</span>. For an array <span class="math inline">\(U\)</span> over <span class="math inline">\(F&#39;\)</span> and a field extension <span class="math inline">\(L/F&#39;\)</span>, we regard arrays over <span class="math inline">\(F&#39;\)</span> in the format of <span class="math inline">\(U\)</span> as arrays over <span class="math inline">\(L\)</span> by the basis isomorphism <span class="math inline">\(E_{F&#39;}(U)\otimes_{F&#39;}L\to E_L(U)\)</span>, <span class="math inline">\(e_i\otimes a\mapsto ae_i\)</span>.</p>
+<p>Let <span class="math inline">\(D_0\)</span> be a nonzero integral array over <span class="math inline">\(F&#39;\)</span> on at least two points. For integers <span class="math inline">\(c,j\ge1\)</span> and <span class="math inline">\(0&lt;\epsilon&lt;1\)</span>, write <span class="math inline">\(h:=(c+4)j\)</span>, <span class="math inline">\(\tau:=\epsilon/100\)</span>. Assume <span class="math inline">\(j^2\ge100\max\{h,\log\dim(D_0^j),1\}\)</span>, as holds for large <span class="math inline">\(j\)</span> with <span class="math inline">\(c,\epsilon,D_0\)</span> fixed since <span class="math inline">\(\dim(D_0^j)=(\dim D_0)^j\)</span>. Let <span class="math inline">\(R_j\ne0\)</span> be an array over <span class="math inline">\(F&#39;\)</span> on a set <span class="math inline">\(S\)</span> of <span class="math inline">\(s:=\lvert S\rvert\)</span> points containing those of <span class="math inline">\(D_0\)</span>. Pad <span class="math inline">\(D_0\)</span> by <span class="math inline">\(1\in F&#39;\)</span> with singleton index sets at new points (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:xtensor" data-reference-type="ref" data-reference="ts-def:xtensor">ERH 2.1.1</a>). For <span class="math inline">\(n\ge1\)</span> copies of <span class="math inline">\(R_j\)</span>, regroup the output at each leg <span class="math inline">\(E\)</span> of <span class="math inline">\(D_0\)</span> by concatenation <span class="math inline">\((E^{\otimes j})^{\otimes n}\to E^{\otimes jn}\)</span>. Choose an integer <span class="math inline">\(b\ge1\)</span>. We keep <span class="math inline">\(F&#39;,D_0,c,\epsilon,j,R_j,b\)</span> fixed as <span class="math inline">\(n\)</span> varies.</p>
+<div id="def:term" class="definition" data-tex-kind="definition" data-tex-number="26.1.1"><a class="stable-tag" href="tag/E4D7.html" title="Stable tag: cite as Tag E4D7">Tag E4D7</a>
+<p><strong>Definition 26.1.1</strong> (Terms on a partition). A <em>seed partition</em> is a partition of <span class="math inline">\(\{1,\dots,n\}\)</span> into seeds of size at most <span class="math inline">\(b\)</span> (Definition <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#def:blocked" data-reference-type="ref" data-reference="f7-def:blocked">25.2.2</a>). For a field <span class="math inline">\(L\supseteq F&#39;\)</span>, a <em>term over <span class="math inline">\(L\)</span></em> for a seed partition is a blocked term from <span class="math inline">\(R_j^n\)</span> to the format of <span class="math inline">\(D_0^{jn}\)</span> with matrices and scalar over <span class="math inline">\(L\)</span> that respects the seed partition (Definition <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#def:blocked-term" data-reference-type="ref" data-reference="f7-def:blocked-term">25.2.1</a>). We call its blocks <em>parts</em>. Write <span class="math inline">\(\mathcal{I}\)</span> for the partition into parts, <span class="math inline">\(l_I:=\lvert I\rvert\)</span> for the length of <span class="math inline">\(I\in\mathcal{I}\)</span>, <span class="math inline">\(M_{I,x}\)</span> for its matrix at <span class="math inline">\(x\in S\)</span> and <span class="math inline">\(M_I:=\bigotimes_{x\in S}M_{I,x}\)</span>. For a term with scalar <span class="math inline">\(z\)</span>, the output on any <span class="math inline">\(A\in E_L(R_j^n)\)</span> is the image of <span class="math inline">\(A\)</span> under the map <span class="math inline">\(z\bigotimes_{I\in\mathcal{I}}M_I\)</span> to <span class="math inline">\(E_L(D_0^{jn})\)</span>. At each point the permutations group inputs in increasing position order within each part and restore the output groups of <span class="math inline">\(j\)</span> factors to position order.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:blocks">Problem 26.1.1</a>, <a href="#thm:lift">Theorem 26.4.1</a>; <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html">Chapter TEN 25</a>; <a href="20261222T090000--the-trace-and-the-two-errors__workbook.html">Chapter TEN 27</a>: <a href="20261222T090000--the-trace-and-the-two-errors__workbook.html#lem:lift">Lemma 27.2.1</a></div><!-- used-in:end -->
+</div>
+<div id="eg:parts" class="example" data-tex-kind="example" data-tex-number="26.1.1">
+<p><strong>Example 26.1.1</strong>. For <span class="math inline">\(b=2\)</span>, seeds <span class="math inline">\(\{1,4\},\{2\},\{3\}\)</span> and parts <span class="math inline">\(\{1,4\},\{2,3\}\)</span>, choose at each point two matrices from the leg of <span class="math inline">\(R_j^2\)</span> to that of <span class="math inline">\(D_0^{2j}\)</span>. They act on positions <span class="math inline">\(1,4\)</span> and <span class="math inline">\(2,3\)</span>, respectively.</p>
+</div>
+<p>Recall blocked comparison (Definition <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#def:blocked" data-reference-type="ref" data-reference="f7-def:blocked">25.2.2</a>, <span class="citation" data-cites="Arithmetic">[<a href="#ref-Arithmetic">Arithmetic</a>, Definition A.2]</span>). For integral arrays <span class="math inline">\(U,V\)</span> over <span class="math inline">\(F&#39;\)</span> on <span class="math inline">\(S\)</span>, the condition at accuracy <span class="math inline">\(2h\)</span>, rate <span class="math inline">\(\tau\)</span> and seed bound <span class="math inline">\(b\)</span> asks for integers <span class="math inline">\(M,n_0\ge1\)</span> and a finite set <span class="math inline">\(\mathcal{G}\)</span> of integral matrices such that for every <span class="math inline">\(n\ge n_0\)</span> and every seed partition there are arrays <span class="math inline">\(P_n,G_n,L_n\)</span> over <span class="math inline">\(F&#39;\)</span> in the format of <span class="math inline">\(U^n\)</span> satisfying, for every entry index <span class="math inline">\(i\)</span> and <span class="math inline">\(v\mid\infty\)</span>, <span id="eq:D" class="math display">\[\begin{equation}
+\label{eq:D}\tag{26.1.1}
+  \begin{aligned}
+    U^n&amp;=P_n+G_n+L_n,\\
+    (G_n)_i&amp;\in2^{2hn}\mathcal{O},\\
+    \lvert(L_n)_i\rvert_v&amp;\le2^{-2hn},
+  \end{aligned}
+\end{equation}\]</span> where <span class="math inline">\(P_n\)</span> is the ordinary sum of the outputs of at most <span class="math inline">\(e^{\tau n}\)</span> blocked terms from <span class="math inline">\(V^n\)</span> respecting the seed partition, with matrices in <span class="math inline">\(\mathcal{G}\)</span>, blocks of length at most <span class="math inline">\(M\)</span> and scalars <span class="math inline">\(z\in F&#39;\)</span> satisfying <span class="math inline">\(2^{Mn}z\in\mathcal{O}\)</span> and <span class="math inline">\(\lvert z\rvert_v\le e^{Mn}\)</span> at infinity. We have <span class="math inline">\(U\preceq V\)</span> if the condition holds for every positive integer accuracy and seed bound and every positive real rate. This depends only on the classes of <span class="math inline">\(U,V\)</span> under mutual restriction (Lemma <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#lem:preorder" data-reference-type="ref" data-reference="f7-lem:preorder">25.2.1</a>).</p>
+<div id="eg:scale" class="example" data-tex-kind="example" data-tex-number="26.1.2">
+<p><strong>Example 26.1.2</strong>. For integral <span class="math inline">\(U\)</span> and <span class="math inline">\(V:=2U\)</span>, the term with the seeds as blocks, identity matrices and <span class="math inline">\(z:=2^{-n}\)</span> gives <span class="math inline">\(P_n=U^n\)</span>, <span class="math inline">\(G_n=L_n=0\)</span> and <span class="math inline">\(M=b\)</span>.</p>
+</div>
+<p>Of the hypotheses of Theorem <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#thm:trace" data-reference-type="ref" data-reference="f7-thm:trace">25.6.1</a>, this chapter assumes only <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#eq:R" data-reference-type="eqref" data-reference="f7-eq:R">(25.4.1)</a> at the chosen <span class="math inline">\(j\)</span>, with the norm bound for every <span class="math inline">\(v\mid\infty\)</span>. <span id="eq:R" class="math display">\[\begin{equation}
+\label{eq:R}\tag{26.1.2}
+  D_0^j\preceq R_j,\qquad \lVert R_j\rVert_v\le e^{-10j^2}.
+\end{equation}\]</span> Choose an integer <span class="math inline">\(d\ge1\)</span> with <span class="math inline">\(dR_j\)</span> integral <span class="citation" data-cites="Milne">[<a href="#ref-Milne">Milne</a>, Proposition 2.6]</span>. Scaling at one point by <span class="math inline">\(d\)</span> and back by <span class="math inline">\(1/d\)</span> gives mutual restriction, so we can take <span class="math inline">\(U:=D_0^j\)</span>, <span class="math inline">\(V:=dR_j\)</span> in <a href="#eq:D" data-reference-type="eqref" data-reference="eq:D">(26.1.1)</a> (Lemma <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#lem:preorder" data-reference-type="ref" data-reference="f7-lem:preorder">25.2.1</a>). By Problem <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#pr:restore" data-reference-type="ref" data-reference="f7-pr:restore">25.2.2</a> the same <span class="math inline">\(P_n\)</span> is obtained from <span class="math inline">\(R_j^n\)</span> by replacing <span class="math inline">\(z\)</span> by <span class="math inline">\(d^nz\)</span> in each term. Increase <span class="math inline">\(M\)</span> by <span class="math inline">\(\lceil\log d\rceil\)</span> so that <span class="math inline">\(e^{Mn}\)</span> bounds the new scalar moduli at infinity. We now fix <span class="math inline">\(M,n_0,\mathcal{G}\)</span> and write <span class="math inline">\(z\)</span> for the new scalar.</p>
+<p>We seek one finite extension <span class="math inline">\(F&#39;&#39;/F&#39;\)</span> and choices <span class="math inline">\(w_v\)</span> such that for every large <span class="math inline">\(n\)</span> and seed partition we can choose <span class="math inline">\(P_n\)</span> in <a href="#eq:D" data-reference-type="eqref" data-reference="eq:D">(26.1.1)</a> and a sum <span class="math inline">\(P&#39;\)</span> of outputs on <span class="math inline">\(R_j^n\)</span> of terms with matrices and scalars in <span class="math inline">\(\mathcal{O}_{F&#39;&#39;}\)</span> that satisfy the following bounds for every entry index <span class="math inline">\(i\)</span> and <span class="math inline">\(v\mid\infty\)</span>. <span id="eq:goal" class="math display">\[\begin{equation}
+\label{eq:goal}\tag{26.1.3}
+  \begin{aligned}
+    \lvert w_v(P&#39;_i)-v((P_n)_i)\rvert&amp;\le 2^{-2hn},\\
+    \lvert w(P&#39;_i)\rvert&amp;\le e^{-3j^2n}\quad(w\mid v,\ w\ne w_v).
+  \end{aligned}
+\end{equation}\]</span></p>
+<p>The original matrices can be large at infinity. We group blocks into long parts, since the error in approximating an entry by an algebraic integer decreases exponentially in the length (Definition <a href="#def:lift" data-reference-type="ref" data-reference="def:lift">26.2.1</a>). An upper bound on the lengths leaves only finitely many products and permutations of matrices in <span class="math inline">\(\mathcal{G}\)</span>.</p>
+<div id="pr:blocks" class="problem" data-tex-kind="problem" data-tex-number="26.1.1" data-progress-ids="[&quot;E4D8&quot;,&quot;20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.tex#pr:blocks&quot;]"><a class="stable-tag" href="tag/E4D8.html" title="Stable tag: cite as Tag E4D8">Tag E4D8</a>
+<p><strong>Problem 26.1.1</strong>. Let <span class="math inline">\(d_0&gt;M\)</span> and <span class="math inline">\(n\ge\max\{n_0,d_0\}\)</span> be integers. Show that each blocked term giving <span class="math inline">\(P_n\)</span> can be regrouped into a term over <span class="math inline">\(F&#39;\)</span> (Definition <a href="#def:term" data-reference-type="ref" data-reference="def:term">26.1.1</a>) with the same map and scalar, whose parts are unions of whole blocks and have between <span class="math inline">\(d_0\)</span> and <span class="math inline">\(3d_0\)</span> elements each. Show that one finite set of integral matrices depending only on <span class="math inline">\(d_0\)</span> and <span class="math inline">\(\mathcal{G}\)</span> suffices for all such <span class="math inline">\(n\)</span> and seed partitions.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html">Chapter TEN 25</a></div><!-- used-in:end -->
+</div>
+<div id="pr:sizes" class="problem" data-tex-kind="problem" data-tex-number="26.1.2" data-progress-ids="[&quot;E4D9&quot;,&quot;20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.tex#pr:sizes&quot;]"><a class="stable-tag" href="tag/E4D9.html" title="Stable tag: cite as Tag E4D9">Tag E4D9</a>
+<p><strong>Problem 26.1.2</strong>. Take for <span class="math inline">\(M_{I,x}\)</span> the tensor product of the block matrices at <span class="math inline">\(x\)</span> on the blocks in <span class="math inline">\(I\)</span>, permuted into position order. Show that there is a <span class="math inline">\(C\ge M\)</span> independent of <span class="math inline">\(d_0,n\)</span> and the seeds such that at every <span class="math inline">\(v\mid\infty\)</span> the scalars satisfy <span class="math inline">\(\lvert v(z)\rvert\le e^{Cn}\)</span> and the row counts, column counts and entry moduli of <span class="math inline">\(v(M_{I,x})\)</span> and <span class="math inline">\(v(M_I)\)</span> are at most <span class="math inline">\(e^{Cl_I}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html">Chapter TEN 25</a></div><!-- used-in:end -->
+</div>
+<div id="pr:operator" class="problem" data-tex-kind="problem" data-tex-number="26.1.3" data-progress-ids="[&quot;E4DA&quot;,&quot;20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.tex#pr:operator&quot;]"><a class="stable-tag" href="tag/E4DA.html" title="Stable tag: cite as Tag E4DA">Tag E4DA</a>
+<p><strong>Problem 26.1.3</strong>. In one term choose parts of total length <span class="math inline">\(k\)</span>. For each <span class="math inline">\(v\mid\infty\)</span>, show that the tensor product of their <span class="math inline">\(v(M_I)\)</span> has Euclidean operator norm at most <span class="math inline">\(e^{C&#39;k}\)</span>, where <span class="math inline">\(C&#39;:=2C\)</span>.</p>
+</div>
+<h1 id="sec:entry">§26.2. One random algebraic integer <a class="stable-tag" href="tag/E4DB.html" title="Stable tag: cite as Tag E4DB">Tag E4DB</a></h1>
+<p>Section <a href="#sec:remaining" data-reference-type="ref" data-reference="sec:remaining">26.4</a> bounds the second moment of a sum by a sum of squares. For this the lifted entries must be independent of mean zero at <span class="math inline">\(w\in W_v\setminus\{w_v\}\)</span>. For <span class="math inline">\(B&#39;,\sigma&gt;0\)</span> and large integers <span class="math inline">\(l\)</span>, what degree <span class="math inline">\(d&#39;\)</span> suffices to approximate prescribed complex targets at the <span class="math inline">\(w_v\)</span> by a random algebraic integer with error at most <span class="math inline">\(e^{-B&#39;l}\)</span> and modulus at most <span class="math inline">\(e^{\sigma l}\)</span> at the other extensions?</p>
+<div id="def:lift" class="definition" data-tex-kind="definition" data-tex-number="26.2.1"><a class="stable-tag" href="tag/E4DC.html" title="Stable tag: cite as Tag E4DC">Tag E4DC</a>
+<p><strong>Definition 26.2.1</strong>. Fix <span class="math inline">\(F&#39;&#39;/F&#39;\)</span>, the <span class="math inline">\(w_v\)</span>, real <span class="math inline">\(B&#39;,\sigma&gt;0\)</span> and an integer <span class="math inline">\(l\ge1\)</span>. A <em>lift</em> of complex targets <span class="math inline">\((t_v)_{v\mid\infty}\)</span> at length <span class="math inline">\(l\)</span> is a random variable <span class="math inline">\(\gamma\)</span> with finite support in <span class="math inline">\(\mathcal{O}_{F&#39;&#39;}\)</span> such that the following conditions hold for every <span class="math inline">\(v\mid\infty\)</span>.</p>
+<ul>
+<li><p><span class="math inline">\(\lvert w_v(\gamma)-t_v\rvert\le e^{-B&#39;l}\)</span> for every outcome.</p></li>
+<li><p>For <span class="math inline">\(w\in W_v\setminus\{w_v\}\)</span>, <span class="math inline">\(\mathbb{E}w(\gamma)=0\)</span> and <span class="math inline">\(\lvert w(\gamma)\rvert\le e^{\sigma l}\)</span> for every outcome.</p></li>
+</ul>
+</div>
+<div id="eg:quadratic" class="example" data-tex-kind="example" data-tex-number="26.2.1">
+<p><strong>Example 26.2.1</strong>. Take <span class="math inline">\(F&#39;=\mathbb{Q}(i)\)</span> with its inclusion in <span class="math inline">\(\mathbb{C}\)</span> and <span class="math inline">\(F&#39;&#39;=\mathbb{Q}(i,\sqrt{2})\)</span>. Distinguish the extension sending <span class="math inline">\(\sqrt{2}\)</span> to the positive root. For <span class="math inline">\(l=1\)</span>, <span class="math inline">\(B&#39;=\log 2\)</span> and <span class="math inline">\(\sigma=\log 4\)</span>, lift <span class="math inline">\(t=1\)</span> by choosing <span class="math inline">\(1\)</span> with probability <span class="math inline">\(\sqrt{2}/(1+\sqrt{2})\)</span> and <span class="math inline">\(\sqrt{2}\)</span> otherwise. The error is at most <span class="math inline">\(\sqrt{2}-1&lt;1/2\)</span>. At the other extension the two images <span class="math inline">\(1,-\sqrt{2}\)</span> have mean zero and modulus at most <span class="math inline">\(\sqrt{2}&lt;4\)</span>.</p>
+</div>
+<p>For each <span class="math inline">\(v\)</span>, a lift is allowed the tolerance <span class="math inline">\(e^{-B&#39;l}\)</span> at <span class="math inline">\(w_v\)</span> and <span class="math inline">\(e^{\sigma l}\)</span> at each other extension, with product <span class="math inline">\(e^{-B&#39;l}e^{(d&#39;-1)\sigma l}\)</span>. We want this product to grow with <span class="math inline">\(l\)</span>, that is, <span class="math inline">\((d&#39;-1)\sigma&gt;B&#39;\)</span>, since a nonzero algebraic integer has product of moduli at least one over all embeddings (Fact <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#fact:norm" data-reference-type="ref" data-reference="fr-fact:norm">ERH 1.5.1</a>). The log tolerances then have positive mean. After we subtract the mean, Dirichlet’s unit theorem approximates them by the logarithms of a unit (Fact <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#fact:units" data-reference-type="ref" data-reference="fr-fact:units">ERH 1.5.2</a>). We multiply an integral basis by this unit to make it small enough for rounding. To increase <span class="math inline">\(d&#39;\)</span> after choosing <span class="math inline">\(B&#39;,\sigma\)</span>, recall that for a prime <span class="math inline">\(p\)</span> and a primitive <span class="math inline">\(p\)</span>th root <span class="math inline">\(\zeta_p\)</span>, <span class="math inline">\([\mathbb{Q}(\zeta_p):\mathbb{Q}]=p-1\)</span> <span class="citation" data-cites="Milne">[<a href="#ref-Milne">Milne</a>, Proposition 6.2(a)]</span>.</p>
+<div id="pr:degree" class="problem" data-tex-kind="problem" data-tex-number="26.2.1" data-progress-ids="[&quot;E4DD&quot;,&quot;20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.tex#pr:degree&quot;]"><a class="stable-tag" href="tag/E4DD.html" title="Stable tag: cite as Tag E4DD">Tag E4DD</a>
+<p><strong>Problem 26.2.1</strong>. Show that <span class="math inline">\(F&#39;(\zeta_p)\)</span> has degree over <span class="math inline">\(F&#39;\)</span> at least <span class="math inline">\((p-1)/[F&#39;:\mathbb{Q}]\)</span>. Deduce that for all <span class="math inline">\(B&#39;,\sigma&gt;0\)</span> there is a finite extension <span class="math inline">\(F&#39;&#39;/F&#39;\)</span> of degree <span class="math inline">\(d&#39;\)</span> with <span class="math inline">\((d&#39;-1)\sigma&gt;B&#39;\)</span>.</p>
+</div>
+<p>Take any finite extension <span class="math inline">\(F&#39;&#39;/F&#39;\)</span> with <span class="math inline">\((d&#39;-1)\sigma&gt;B&#39;\)</span> and choose the <span class="math inline">\(w_v\)</span>. Since <span class="math inline">\(F&#39;\)</span> is totally imaginary, <span class="math inline">\(\mathcal{W}:=\bigcup_{v\mid\infty}W_v\)</span> contains one embedding per conjugate pair for <span class="math inline">\(F&#39;&#39;\)</span>. The first lattice of Fact <a href="#fact:lattices" data-reference-type="ref" data-reference="fact:lattices">26.2.1</a> gives real coordinates in which to round, and the second gives a unit by which to scale the basis.</p>
+<div id="fact:lattices" class="fact" data-tex-kind="fact" data-tex-number="26.2.1">
+<p><strong>Fact 26.2.1</strong>. <em>Let <span class="math inline">\(L\)</span> be a totally imaginary number field and <span class="math inline">\(A\)</span> a set of one embedding per conjugate pair. Consider the sets <span class="math display">\[\begin{aligned}
+      \{(w(y))_{w\in A}:y\in\mathcal{O}_L\}&amp;\subset\mathbb{C}^A,\\
+      \{(\log\lvert w(u)\rvert)_{w\in A}:u\in\mathcal{O}_L^{\times}\}
+                                   &amp;\subset\{r\in\mathbb{R}^A:\textstyle\sum_w r_w=0\}.
+    \end{aligned}\]</span> These are full lattices in the indicated spaces, that is, integer spans of real bases (Fact <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#fact:units" data-reference-type="ref" data-reference="fr-fact:units">ERH 1.5.2</a>, <span class="citation" data-cites="Milne">[<a href="#ref-Milne">Milne</a>, Proposition 4.26 and Theorem 5.9]</span>).</em></p>
+</div>
+<p>For <span class="math inline">\(w\in\mathcal{W}\)</span> write <span class="math inline">\(r_w:=-B&#39;\)</span> at the distinguished extensions and <span class="math inline">\(r_w:=\sigma\)</span> elsewhere. Since each <span class="math inline">\(v\)</span> has <span class="math inline">\(d&#39;\)</span> extensions, the mean of the <span class="math inline">\(r_w\)</span> is <span class="math inline">\(m&#39;:=((d&#39;-1)\sigma-B&#39;)/d&#39;&gt;0\)</span>.</p>
+<div id="pr:unit" class="problem" data-tex-kind="problem" data-tex-number="26.2.2" data-progress-ids="[&quot;E4DE&quot;,&quot;20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.tex#pr:unit&quot;]"><a class="stable-tag" href="tag/E4DE.html" title="Stable tag: cite as Tag E4DE">Tag E4DE</a>
+<p><strong>Problem 26.2.2</strong>. Show that there exists <span class="math inline">\(A_0\ge0\)</span> such that for every <span class="math inline">\(l\ge1\)</span> there is a unit <span class="math inline">\(u_l\in\mathcal{O}_{F&#39;&#39;}^{\times}\)</span> such that <span class="math display">\[\bigl\lvert\log\lvert w(u_l)\rvert-l(r_w-m&#39;)\bigr\rvert\le A_0\]</span> for every <span class="math inline">\(w\in\mathcal{W}\)</span>.</p>
+</div>
+<div id="pr:basis" class="problem" data-tex-kind="problem" data-tex-number="26.2.3" data-progress-ids="[&quot;E4DF&quot;,&quot;20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.tex#pr:basis&quot;]"><a class="stable-tag" href="tag/E4DF.html" title="Stable tag: cite as Tag E4DF">Tag E4DF</a>
+<p><strong>Problem 26.2.3</strong>. For an integral basis <span class="math inline">\(b_1,\dots,b_N\)</span> of <span class="math inline">\(F&#39;&#39;\)</span>, <span class="math inline">\(N:=[F&#39;&#39;:\mathbb{Q}]\)</span>, show that the <span class="math inline">\(u_l b_i\)</span> form an integral basis and that for some <span class="math inline">\(A_1\)</span> independent of <span class="math inline">\(l\)</span>, <span class="math display">\[\sum_{i=1}^N\lvert w(u_l b_i)\rvert
+    \le A_1 e^{-m&#39;l}e^{r_w l}\qquad(w\in\mathcal{W}).\]</span></p>
+</div>
+<p>We round at random in the basis <span class="math inline">\(u_l b_i\)</span>, in such a way that each coordinate keeps its mean. Write <span class="math inline">\(a_{w_v}:=t_v\)</span> and <span class="math inline">\(a_w:=0\)</span> elsewhere in <span class="math inline">\(\mathcal{W}\)</span>. By Fact <a href="#fact:lattices" data-reference-type="ref" data-reference="fact:lattices">26.2.1</a> and Problem <a href="#pr:basis" data-reference-type="ref" data-reference="pr:basis">26.2.3</a> there are unique real <span class="math inline">\(y_i\)</span> with <span class="math inline">\(a_w=\sum_i y_i w(u_l b_i)\)</span> for all <span class="math inline">\(w\in\mathcal{W}\)</span>. Independently for each <span class="math inline">\(i\)</span>, we take <span class="math inline">\(Y_i:=\lfloor y_i\rfloor+1\)</span> with probability <span class="math inline">\(y_i-\lfloor y_i\rfloor\)</span> and <span class="math inline">\(Y_i:=\lfloor y_i\rfloor\)</span> otherwise. Write <span class="math inline">\(\gamma:=\sum_i Y_i u_l b_i\)</span>.</p>
+<div id="pr:round" class="problem" data-tex-kind="problem" data-tex-number="26.2.4" data-progress-ids="[&quot;E4DG&quot;,&quot;20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.tex#pr:round&quot;]"><a class="stable-tag" href="tag/E4DG.html" title="Stable tag: cite as Tag E4DG">Tag E4DG</a>
+<p><strong>Problem 26.2.4</strong>. Prove that for all large <span class="math inline">\(l\)</span>, independently of the targets, <span class="math inline">\(\gamma\)</span> is a lift. Prove that for each such <span class="math inline">\(l\)</span> and <span class="math inline">\(H&gt;0\)</span> the outcomes of <span class="math inline">\(\gamma\)</span> for all targets with <span class="math inline">\(\max_v\lvert t_v\rvert\le H\)</span> lie in one finite set.</p>
+</div>
+<p>Problems <a href="#pr:unit" data-reference-type="ref" data-reference="pr:unit">26.2.2</a>–<a href="#pr:round" data-reference-type="ref" data-reference="pr:round">26.2.4</a> give the following lemma <span class="citation" data-cites="Arithmetic">[<a href="#ref-Arithmetic">Arithmetic</a>, §A6]</span>.</p>
+<div id="lem:lift" class="lemma" data-tex-kind="lemma" data-tex-number="26.2.1"><a class="stable-tag" href="tag/E4DH.html" title="Stable tag: cite as Tag E4DH">Tag E4DH</a>
+<p><strong>Lemma 26.2.1</strong>. <em>Fix <span class="math inline">\(B&#39;,\sigma&gt;0\)</span>, any finite extension <span class="math inline">\(F&#39;&#39;/F&#39;\)</span> with <span class="math inline">\((d&#39;-1)\sigma&gt;B&#39;\)</span> and distinguished extensions <span class="math inline">\(w_v\)</span>. For all sufficiently large integers <span class="math inline">\(l\)</span> every complex target tuple admits a lift at length <span class="math inline">\(l\)</span>. For each such <span class="math inline">\(l\)</span> and each <span class="math inline">\(H&gt;0\)</span> there is a finite set <span class="math inline">\(S_{l,H}\subset\mathcal{O}_{F&#39;&#39;}\)</span> containing every outcome of the lifts of targets with <span class="math inline">\(\max_v\lvert t_v\rvert\le H\)</span>.</em></p>
+</div>
+<h1 id="sec:distinguished">§26.3. The distinguished embeddings <a class="stable-tag" href="tag/E4DJ.html" title="Stable tag: cite as Tag E4DJ">Tag E4DJ</a></h1>
+<p>The first bound in <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(26.1.3)</a> requires exponentially small error in <span class="math inline">\(n\)</span>, but the error bound <span class="math inline">\(e^{-B&#39;d_0}\)</span> on one entry at length <span class="math inline">\(d_0\)</span> is independent of <span class="math inline">\(n\)</span>. We expand the product over the parts <span class="math inline">\(I\)</span> of each term in the differences <span class="math inline">\(\Delta_I\)</span> between the original and the lifted matrices. We keep the products in which the parts carrying a difference have total length at most <span class="math inline">\(\theta n\)</span>. Each discarded product then contains differences on a positive fraction of the positions.</p>
+<p>Choose <span class="math inline">\(0&lt;\theta&lt;1\)</span> and <span class="math inline">\(\sigma&gt;0\)</span> so small that <span id="eq:budget" class="math display">\[\begin{equation}
+\label{eq:budget}\tag{26.3.1}
+  C&#39;\theta+(s+1)\sigma&lt;j^2.
+\end{equation}\]</span> At the other embeddings the left side allows a factor <span class="math inline">\(e^{C&#39;\theta n}\)</span> for original matrices on at most <span class="math inline">\(\theta n\)</span> positions and <span class="math inline">\(e^{(s+1)\sigma n}\)</span> for lifted entries at <span class="math inline">\(s\)</span> points and one scalar (Problem <a href="#pr:operator" data-reference-type="ref" data-reference="pr:operator">26.1.3</a>, Definition <a href="#def:lift" data-reference-type="ref" data-reference="def:lift">26.2.1</a>). For the distinguished embeddings write <span class="math inline">\(A:=(s+2)(C+2)\)</span> and choose <span class="math inline">\(B&#39;&gt;0\)</span> with <span class="math inline">\(B&#39;\theta&gt;A+C+3+2h\log 2\)</span>. Next choose <span class="math inline">\(F&#39;&#39;/F&#39;\)</span> with <span class="math inline">\((d&#39;-1)\sigma&gt;B&#39;\)</span> (Problem <a href="#pr:degree" data-reference-type="ref" data-reference="pr:degree">26.2.1</a>) and the <span class="math inline">\(w_v\)</span>. Take any integer <span class="math inline">\(d_0&gt;M\)</span> so large that Lemma <a href="#lem:lift" data-reference-type="ref" data-reference="lem:lift">26.2.1</a> applies at all <span class="math inline">\(l\ge d_0\)</span> and that <span class="math inline">\(3^{1/d_0}\le e^{\tau}\)</span>, which bounds the number of summands after expansion. For <span class="math inline">\(n\ge\max\{n_0,d_0\}\)</span> and a given seed partition, choose the terms giving <span class="math inline">\(P_n\)</span> and group their blocks as in Problem <a href="#pr:blocks" data-reference-type="ref" data-reference="pr:blocks">26.1.1</a>.</p>
+<p>In each term we lift the scalar <span class="math inline">\(z\)</span> at length <span class="math inline">\(n\)</span> and each entry of <span class="math inline">\(M_{I,x}\)</span> at length <span class="math inline">\(l_I\)</span>, using their images under the <span class="math inline">\(v\)</span> as targets. For all matrix entries of each length <span class="math inline">\(l\in[d_0,3d_0]\)</span> we use one set <span class="math inline">\(S_{l,H}\)</span> with <span class="math inline">\(H:=e^{Cl}\)</span> (Problem <a href="#pr:sizes" data-reference-type="ref" data-reference="pr:sizes">26.1.2</a>, Lemma <a href="#lem:lift" data-reference-type="ref" data-reference="lem:lift">26.2.1</a>). The lifts <span class="math inline">\(\widehat{z}\)</span> and the entries of <span class="math inline">\(\widehat{M}_{I,x}\)</span> are independent across original terms, parts, points and matrix positions. An entry that occurs in two places is lifted twice, independently. Over <span class="math inline">\(F&#39;&#39;\)</span> write <span class="math inline">\(\widehat{M}_I:=\bigotimes_x\widehat{M}_{I,x}\)</span> and <span class="math inline">\(\Delta_I:=M_I-\widehat{M}_I\)</span>.</p>
+<div id="pr:telescoping" class="problem" data-tex-kind="problem" data-tex-number="26.3.1" data-progress-ids="[&quot;E4DK&quot;,&quot;20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.tex#pr:telescoping&quot;]"><a class="stable-tag" href="tag/E4DK.html" title="Stable tag: cite as Tag E4DK">Tag E4DK</a>
+<p><strong>Problem 26.3.1</strong>. Write <span class="math inline">\(\lVert B\rVert_{\mathrm{F}}:=
+  (\sum_{a,b}\lvert B_{ab}\rvert^2)^{1/2}\)</span> for the Frobenius norm of a complex matrix <span class="math inline">\(B\)</span>. It bounds the Euclidean operator norm by Cauchy–Schwarz on each row. For each part <span class="math inline">\(I\)</span> write <span class="math inline">\(l:=l_I\)</span>. Prove that for every outcome and every <span class="math inline">\(v\mid\infty\)</span>, <span class="math display">\[\begin{aligned}
+      \lVert w_v(\widehat{M}_I)\rVert_{\mathrm{F}}&amp;\le e^{Al},\\
+      \lVert w_v(\Delta_I)\rVert_{\mathrm{F}}&amp;\le e^{(A-B&#39;)l}.
+    \end{aligned}\]</span></p>
+</div>
+<p>Write <span class="math inline">\(\widetilde{P}\)</span> for the sum of outputs after replacing only the scalars <span class="math inline">\(z\)</span> by <span class="math inline">\(\widehat{z}\)</span>. In each map we expand <span class="math inline">\(\bigotimes_I M_I=\bigotimes_I(\widehat{M}_I+\Delta_I)\)</span>. We retain the product with differences on precisely <span class="math inline">\(\mathcal{J}\subseteq\mathcal{I}\)</span> if and only if <span class="math inline">\(k(\mathcal{J}):=\sum_{I\in\mathcal{J}}l_I\le\theta n\)</span>. Since <span class="math inline">\(\Delta_I\)</span> is not a tensor product of matrices at the points, we expand each retained <span class="math inline">\(\Delta_I=M_I-\widehat{M}_I\)</span> with the same draw. The summand for <span class="math inline">\(\mathcal{H}\subseteq\mathcal{J}\)</span> uses <span class="math inline">\(M_I\)</span> on <span class="math inline">\(\mathcal{H}\)</span>, <span class="math inline">\(\widehat{M}_I\)</span> elsewhere and scalar <span class="math inline">\((-1)^{\lvert\mathcal{J}\setminus\mathcal{H}\rvert}\widehat{z}\)</span>. Write <span class="math inline">\(\Phi\)</span> for the sum of these maps over all original terms, retained sets <span class="math inline">\(\mathcal{J}\)</span> and subsets <span class="math inline">\(\mathcal{H}\)</span>, and <span class="math inline">\(P&#39;:=\Phi(R_j^n)\)</span>.</p>
+<div id="eg:two" class="example" data-tex-kind="example" data-tex-number="26.3.1">
+<p><strong>Example 26.3.1</strong>. To illustrate the truncation alone, take two parts of equal length numbered <span class="math inline">\(1,2\)</span> and cutoff <span class="math inline">\(\theta=1/2\)</span>, without imposing <a href="#eq:budget" data-reference-type="eqref" data-reference="eq:budget">(26.3.1)</a>. The three retained sets are <span class="math inline">\(\varnothing,\{1\},\{2\}\)</span>. Before scalar multiplication their <span class="math inline">\(1+2+2\)</span> summands combine to <span class="math display">\[M_1\otimes\widehat{M}_2+\widehat{M}_1\otimes M_2
+    -\widehat{M}_1\otimes\widehat{M}_2.\]</span> The omitted product is <span class="math inline">\(\Delta_1\otimes\Delta_2\)</span>.</p>
+</div>
+<p>Every summand of <span class="math inline">\(\Phi\)</span> has <span class="math inline">\(k(\mathcal{H})\le k(\mathcal{J})\le\theta n\)</span>. The matrices of Problem <a href="#pr:blocks" data-reference-type="ref" data-reference="pr:blocks">26.1.1</a> and the finite sets of lifted entries in bounded dimensions give one finite list of integral matrices independent of <span class="math inline">\(n\)</span> and the seeds. By Problem <a href="#pr:sizes" data-reference-type="ref" data-reference="pr:sizes">26.1.2</a>, Definition <a href="#def:lift" data-reference-type="ref" data-reference="def:lift">26.2.1</a> and conjugation, the signed lifted scalars are integral and have modulus at most <span class="math inline">\(e^{(C+1+\sigma)n}\)</span> at every embedding.</p>
+<div id="pr:count" class="problem" data-tex-kind="problem" data-tex-number="26.3.2" data-progress-ids="[&quot;E4DL&quot;,&quot;20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.tex#pr:count&quot;]"><a class="stable-tag" href="tag/E4DL.html" title="Stable tag: cite as Tag E4DL">Tag E4DL</a>
+<p><strong>Problem 26.3.2</strong>. Show that each original term contributes at most <span class="math inline">\(3^{n/d_0}\le e^{\tau n}\)</span> summands to <span class="math inline">\(\Phi\)</span>, so that <span class="math inline">\(\Phi\)</span> has at most <span class="math inline">\(e^{2\tau n}\)</span> summands in total.</p>
+</div>
+<p>Since sums of squares factor in product bases, <a href="#eq:R" data-reference-type="eqref" data-reference="eq:R">(26.1.2)</a> gives <span class="math inline">\(\lVert R_j^n\rVert_v=\lVert R_j\rVert_v^n\le e^{-10j^2n}\)</span> at every <span class="math inline">\(v\mid\infty\)</span>.</p>
+<div id="pr:tail" class="problem" data-tex-kind="problem" data-tex-number="26.3.3" data-progress-ids="[&quot;E4DM&quot;,&quot;20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.tex#pr:tail&quot;]"><a class="stable-tag" href="tag/E4DM.html" title="Stable tag: cite as Tag E4DM">Tag E4DM</a>
+<p><strong>Problem 26.3.3</strong>. For every outcome and every <span class="math inline">\(v\mid\infty\)</span> write <span class="math inline">\(E_1:=w_v(\widetilde{P})-v(P_n)\)</span> and <span class="math inline">\(E_2:=w_v(P&#39;)-w_v(\widetilde{P})\)</span>. Show that <span class="math inline">\((E_1+E_2)_i\)</span> satisfies the first bound in <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(26.1.3)</a> for large <span class="math inline">\(n\)</span>, with <span class="math display">\[\begin{aligned}
+      \lVert E_1\rVert_2&amp;\le e^{(C&#39;+\tau-B&#39;)n},\\
+      \lVert E_2\rVert_2&amp;\le e^{(A+C+1+\tau+\log 2-B&#39;\theta)n}.
+    \end{aligned}\]</span></p>
+</div>
+<h1 id="sec:remaining">§26.4. The remaining embeddings <a class="stable-tag" href="tag/E4DN.html" title="Stable tag: cite as Tag E4DN">Tag E4DN</a></h1>
+<p>We seek one outcome satisfying the second bound in <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(26.1.3)</a> for all entries and remaining embeddings. Fix <span class="math inline">\(v\mid\infty\)</span> and <span class="math inline">\(w\in W_v\setminus\{w_v\}\)</span>. At <span class="math inline">\(w\)</span>, lifted entries on <span class="math inline">\(I\)</span> have modulus at most <span class="math inline">\(e^{\sigma l_I}\)</span>. After summing over the columns of the original matrices, how can we avoid a factor counting the columns of the lifted ones?</p>
+<div id="eg:signs" class="example" data-tex-kind="example" data-tex-number="26.4.1">
+<p><strong>Example 26.4.1</strong>. If <span class="math inline">\(X,Y\)</span> are independent uniform signs, then <span class="math inline">\(\mathbb{E}\lvert 3X+4Y\rvert^2=25\)</span>. Using the same sign twice gives <span class="math inline">\(49\)</span>.</p>
+</div>
+<p>Fix a summand of <span class="math inline">\(\Phi\)</span>, that is, an original term and sets <span class="math inline">\(\mathcal{H}\subseteq\mathcal{J}\)</span>, independently of the draws. For an output index <span class="math inline">\(i\)</span> write <span class="math inline">\(i_I\)</span> for its row on <span class="math inline">\(I\)</span> under the permutations of Definition <a href="#def:term" data-reference-type="ref" data-reference="def:term">26.1.1</a>. The <em>contraction</em> of <span class="math inline">\(w(R_j^n)\)</span> on <span class="math inline">\(\mathcal{H}\)</span> is the array <span class="math inline">\(T\)</span> obtained by summing over the input columns on each <span class="math inline">\(I\in\mathcal{H}\)</span> against row <span class="math inline">\(i_I\)</span> of <span class="math inline">\(w(M_I)=v(M_I)\)</span>. Only original matrices enter and we omit the scalar, so <span class="math inline">\(T\)</span> is deterministic.</p>
+<div id="pr:contract" class="problem" data-tex-kind="problem" data-tex-number="26.4.1" data-progress-ids="[&quot;E4DP&quot;,&quot;20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.tex#pr:contract&quot;]"><a class="stable-tag" href="tag/E4DP.html" title="Stable tag: cite as Tag E4DP">Tag E4DP</a>
+<p><strong>Problem 26.4.1</strong>. Show that <span class="math inline">\(T\)</span>, an array indexed by the input columns on the parts outside <span class="math inline">\(\mathcal{H}\)</span>, satisfies <span class="math display">\[\lVert T\rVert_2\le e^{(-10j^2+C&#39;\theta)n}.\]</span></p>
+</div>
+<div id="pr:diagonal" class="problem" data-tex-kind="problem" data-tex-number="26.4.2" data-progress-ids="[&quot;E4DQ&quot;,&quot;20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.tex#pr:diagonal&quot;]"><a class="stable-tag" href="tag/E4DQ.html" title="Stable tag: cite as Tag E4DQ">Tag E4DQ</a>
+<p><strong>Problem 26.4.2</strong>. For an index <span class="math inline">\(u=(u_I)_{I\in\mathcal{I}\setminus\mathcal{H}}\)</span> of <span class="math inline">\(T\)</span>, write <span class="math inline">\(X_u\)</span> for the product of the entries of <span class="math inline">\(w(\widehat{M}_{I,x})\)</span> in the row and column given by the <span class="math inline">\(x\)</span>-components of <span class="math inline">\(i_I,u_I\)</span>, over the remaining parts <span class="math inline">\(I\)</span> and all points <span class="math inline">\(x\)</span>. Write <span class="math display">\[Z:=(-1)^{\lvert\mathcal{J}\setminus\mathcal{H}\rvert}w(\widehat{z})\sum_u T_u X_u\]</span> for this summand’s contribution to <span class="math inline">\(w(P&#39;_i)\)</span>. Show that <span class="math inline">\(\mathbb{E}(X_u\overline{X_{u&#39;}})=0\)</span> for <span class="math inline">\(u\ne u&#39;\)</span> and deduce the second moment bounds <span class="math display">\[\begin{aligned}
+      \mathbb{E}\Bigl\lvert\sum_u T_u X_u\Bigr\rvert^2&amp;\le e^{2s\sigma n}\lVert T\rVert_2^2,\\
+      \sqrt{\mathbb{E}\lvert Z\rvert^2}&amp;\le e^{(-10j^2+C&#39;\theta+(s+1)\sigma)n}.
+    \end{aligned}\]</span></p>
+</div>
+<div id="pr:choice" class="problem" data-tex-kind="problem" data-tex-number="26.4.3" data-progress-ids="[&quot;E4DR&quot;,&quot;20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.tex#pr:choice&quot;]"><a class="stable-tag" href="tag/E4DR.html" title="Stable tag: cite as Tag E4DR">Tag E4DR</a>
+<p><strong>Problem 26.4.3</strong>. For a given <span class="math inline">\(n\)</span> and seed partition write <span class="math inline">\(E\)</span> for the event that the second bound in <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(26.1.3)</a> fails for at least one entry <span class="math inline">\(i\)</span> and one <span class="math inline">\(w\in W_v\setminus\{w_v\}\)</span> for some <span class="math inline">\(v\mid\infty\)</span>. Under <a href="#eq:budget" data-reference-type="eqref" data-reference="eq:budget">(26.3.1)</a>, prove that <span class="math inline">\((\mathbb{E}\lvert w(P&#39;_i)\rvert^2)^{1/2}\le e^{-8j^2n}\)</span> for each such pair even when summands share draws. Deduce by the union bound <span class="math display">\[\Pr(E)\le\lvert\mathcal{W}\rvert e^{j^2n/100} e^{-10j^2n}.\]</span> Hence for every large <span class="math inline">\(n\)</span> and each seed partition some outcome satisfies <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(26.1.3)</a> for all entries and all <span class="math inline">\(v\mid\infty\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:blocks" data-reference-type="ref" data-reference="pr:blocks">26.1.1</a>–<a href="#pr:choice" data-reference-type="ref" data-reference="pr:choice">26.4.3</a> prove the following <span class="citation" data-cites="Arithmetic">[<a href="#ref-Arithmetic">Arithmetic</a>, §A6]</span>.</p>
+<div id="thm:lift" class="theorem" data-tex-kind="theorem" data-tex-number="26.4.1"><a class="stable-tag" href="tag/E4DS.html" title="Stable tag: cite as Tag E4DS">Tag E4DS</a>
+<p><strong>Theorem 26.4.1</strong> (Lifting the matrices). <em>Let <span class="math inline">\(F&#39;\)</span> be a totally imaginary number field and <span class="math inline">\(D_0\)</span> a nonzero integral array over <span class="math inline">\(F&#39;\)</span> on at least two points. Let <span class="math inline">\(c,j,b\ge1\)</span> be integers and <span class="math inline">\(0&lt;\epsilon&lt;1\)</span>. Write <span class="math inline">\(h:=(c+4)j\)</span> and <span class="math inline">\(\tau:=\epsilon/100\)</span>, and suppose <span class="math inline">\(j^2\ge100\max\{h,\log\dim(D_0^j),1\}\)</span>. Let <span class="math inline">\(R_j\ne0\)</span> be an array over <span class="math inline">\(F&#39;\)</span> on the points of <span class="math inline">\(D_0\)</span> and possibly further points, satisfying <a href="#eq:R" data-reference-type="eqref" data-reference="eq:R">(26.1.2)</a> after padding <span class="math inline">\(D_0\)</span> to these points.</em></p>
+<p><em>Then there are a finite extension <span class="math inline">\(F&#39;&#39;/F&#39;\)</span>, a distinguished extension <span class="math inline">\(w_v\)</span> of each <span class="math inline">\(v\mid\infty\)</span> and a constant <span class="math inline">\(K_1\ge1\)</span> such that for every sufficiently large integer <span class="math inline">\(d_0\)</span> there are a finite set of matrices over <span class="math inline">\(\mathcal{O}_{F&#39;&#39;}\)</span> and an integer <span class="math inline">\(n_1\ge1\)</span> with the following property. For every <span class="math inline">\(n\ge n_1\)</span> and every seed partition with bound <span class="math inline">\(b\)</span> there are arrays <span class="math inline">\(P_n,G_n,L_n\)</span> over <span class="math inline">\(F&#39;\)</span> and <span class="math inline">\(P&#39;\)</span> over <span class="math inline">\(F&#39;&#39;\)</span> in the format of <span class="math inline">\(D_0^{jn}\)</span> satisfying <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(26.1.3)</a> and <span class="math inline">\(D_0^{jn}=P_n+G_n+L_n\)</span>. For every entry index <span class="math inline">\(i\)</span> and <span class="math inline">\(v\mid\infty\)</span>, <span class="math inline">\((G_n)_i\in2^{2hn}\mathcal{O}\)</span> and <span class="math inline">\(\lvert(L_n)_i\rvert_v\le2^{-2hn}\)</span>.</em></p>
+<p><em>Moreover <span class="math inline">\(P&#39;=\Phi(R_j^n)\)</span> for an <span class="math inline">\(F&#39;&#39;\)</span>-linear map <span class="math inline">\(\Phi\colon E_{F&#39;&#39;}(R_j^n)\to E_{F&#39;&#39;}(D_0^{jn})\)</span> obtained by summing the maps of at most <span class="math inline">\(e^{2\tau n}\)</span> blocked terms over <span class="math inline">\(F&#39;&#39;\)</span> for that seed partition (Definition <a href="#def:term" data-reference-type="ref" data-reference="def:term">26.1.1</a>). Each uses parts of lengths in <span class="math inline">\([d_0,3d_0]\)</span>, matrices in this set and a scalar in <span class="math inline">\(\mathcal{O}_{F&#39;&#39;}\)</span> of modulus at most <span class="math inline">\(e^{K_1n}\)</span> at every embedding.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-lift-order">Problem 26.5.1</a>; <a href="20261222T010000--one-functional-for-all-number-fields__workbook.html">Chapter TEN 19</a>; <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html">Chapter TEN 25</a>; <a href="20261222T090000--the-trace-and-the-two-errors__workbook.html">Chapter TEN 27</a>: <a href="20261222T090000--the-trace-and-the-two-errors__workbook.html#lem:lift">Lemma 27.2.1</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/Local.lean#L23"><code>LocalIndex</code></a> indexes all complex embeddings and one dyadic condition. At an embedding <span class="math inline">\(v\)</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/Local.lean#L171"><code>LocalBound</code></a> for an array <span class="math inline">\(U\)</span> and <span class="math inline">\(a\in\mathbb{R}\)</span> means <span class="math inline">\(\sum_i\lvert v(U_i)\rvert^2\le(2^a)^2\)</span>. For the estimate before Problem <a href="#pr:tail" data-reference-type="ref" data-reference="pr:tail">26.3.3</a>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/Local.lean#L283"><code>LocalBound.pow</code></a> gives <span class="math inline">\(\lVert U^n\rVert_v\le2^{na}\)</span> from <span class="math inline">\(\lVert U\rVert_v\le2^a\)</span>.</p>
+</div>
+<h1 id="sec:back">§26.5. Looking back <a class="stable-tag" href="tag/E4DT.html" title="Stable tag: cite as Tag E4DT">Tag E4DT</a></h1>
+<p>Recall the lift of one entry (Lemma <a href="#lem:lift" data-reference-type="ref" data-reference="lem:lift">26.2.1</a>) and the two estimates for the output (Theorem <a href="#thm:lift" data-reference-type="ref" data-reference="thm:lift">26.4.1</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-lift-order" class="problem" data-tex-kind="problem" data-tex-number="26.5.1" data-progress-ids="[&quot;E4DU&quot;,&quot;20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.tex#pr:back-lift-order&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E4DU.html" title="Stable tag: cite as Tag E4DU">Tag E4DU</a>
+<p><strong>Problem 26.5.1</strong>. <em>Reconstruct.</em> Given the comparison and small norm in <a href="#eq:R" data-reference-type="eqref" data-reference="eq:R">(26.1.2)</a> and the two lattices (Fact <a href="#fact:lattices" data-reference-type="ref" data-reference="fact:lattices">26.2.1</a>), outline the proof of Theorem <a href="#thm:lift" data-reference-type="ref" data-reference="thm:lift">26.4.1</a>. Explain the order of choice of the fraction of positions, the precision, the field and the part lengths.</p>
+</div>
+<div id="pr:back-lift-independence" class="problem" data-tex-kind="problem" data-tex-number="26.5.2" data-progress-ids="[&quot;E4DV&quot;,&quot;20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.tex#pr:back-lift-independence&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E4DV.html" title="Stable tag: cite as Tag E4DV">Tag E4DV</a>
+<p><strong>Problem 26.5.2</strong>. <em>Why this way?</em> At which step could reusing a lift for equal entries in different columns cost a factor <span class="math inline">\(\sqrt{r}\)</span> in root mean square for a row of length <span class="math inline">\(r\)</span>? Give an example with a deterministic input of norm one and a nonconstant centered entry as in Example <a href="#eg:quadratic" data-reference-type="ref" data-reference="eg:quadratic">26.2.1</a>.</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="sectarget">§<a href="#sec:target" data-reference-type="ref" data-reference="sec:target">26.1</a></h2>
+<dl>
+<dt><a href="#pr:blocks" data-reference-type="ref" data-reference="pr:blocks">26.1.1</a></dt>
+<dd>
+<p>Greedy grouping and the overshoot bound.</p>
+</dd>
+<dt><a href="#pr:sizes" data-reference-type="ref" data-reference="pr:sizes">26.1.2</a></dt>
+<dd>
+<p>Products of entries in the original finite list.</p>
+</dd>
+<dt><a href="#pr:operator" data-reference-type="ref" data-reference="pr:operator">26.1.3</a></dt>
+<dd>
+<p>Cauchy–Schwarz on each row.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secentry">§<a href="#sec:entry" data-reference-type="ref" data-reference="sec:entry">26.2</a></h2>
+<dl>
+<dt><a href="#pr:degree" data-reference-type="ref" data-reference="pr:degree">26.2.1</a></dt>
+<dd>
+<p>The tower law.</p>
+</dd>
+<dt><a href="#pr:unit" data-reference-type="ref" data-reference="pr:unit">26.2.2</a></dt>
+<dd>
+<p>A fundamental parallelepiped.</p>
+</dd>
+<dt><a href="#pr:round" data-reference-type="ref" data-reference="pr:round">26.2.4</a></dt>
+<dd>
+<p>Linearity of expectation and discreteness of a lattice.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secdistinguished">§<a href="#sec:distinguished" data-reference-type="ref" data-reference="sec:distinguished">26.3</a></h2>
+<dl>
+<dt><a href="#pr:telescoping" data-reference-type="ref" data-reference="pr:telescoping">26.3.1</a></dt>
+<dd>
+<p>Telescope a product of <span class="math inline">\(s\)</span> entries.</p>
+</dd>
+<dt><a href="#pr:count" data-reference-type="ref" data-reference="pr:count">26.3.2</a></dt>
+<dd>
+<p>Count the nested subsets before cancellation.</p>
+</dd>
+<dt><a href="#pr:tail" data-reference-type="ref" data-reference="pr:tail">26.3.3</a></dt>
+<dd>
+<p>Count subsets before expanding the differences back.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secremaining">§<a href="#sec:remaining" data-reference-type="ref" data-reference="sec:remaining">26.4</a></h2>
+<dl>
+<dt><a href="#pr:contract" data-reference-type="ref" data-reference="pr:contract">26.4.1</a></dt>
+<dd>
+<p>Hold the remaining input columns constant and use the operator norm bound on the original parts.</p>
+</dd>
+<dt><a href="#pr:diagonal" data-reference-type="ref" data-reference="pr:diagonal">26.4.2</a></dt>
+<dd>
+<p>One differing column.</p>
+</dd>
+<dt><a href="#pr:choice" data-reference-type="ref" data-reference="pr:choice">26.4.3</a></dt>
+<dd>
+<p>The triangle inequality in <span class="math inline">\(L^2\)</span>, then Markov’s inequality.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">26.5</a></h2>
+<dl>
+<dt><a href="#pr:back-lift-order" data-reference-type="ref" data-reference="pr:back-lift-order">26.5.1</a></dt>
+<dd>
+<p>Bound the original maps, balance the tolerances, truncate the expansion, then take second moments.</p>
+</dd>
+<dt><a href="#pr:back-lift-independence" data-reference-type="ref" data-reference="pr:back-lift-independence">26.5.2</a></dt>
+<dd>
+<p>Use a constant input vector, then compare independent draws with one common draw.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-Arithmetic">
+<p><span class="bib-label">[Arithmetic]</span> OpenAI, <em>Adelic comparison for tensors and Hodge filtrations</em>, preprint, 11 December 2026 edition, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-Milne">
+<p><span class="bib-label">[Milne]</span> J. S. Milne, <em>Algebraic Number Theory</em>, version 3.08, 2020, <a href="https://www.jmilne.org/math/CourseNotes/ANT.pdf" class="uri">https://www.jmilne.org/math/CourseNotes/ANT.pdf</a>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-ZCbqN7FIAdkLbtBn7z2ojV8rurlSugvv7HUoCeuqHG4=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kI59+HcIwZGwHRiwgfO4O5wb6rtqRGaZWmqxASOucuA='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>ABC 16. Decoding with unrestricted channels</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"Z":"\\mathbb{Z}","F":"\\mathbb{F}","G":"\\mathrm{G}","zz":"\\mathfrak{z}","nf":"\\operatorname{nf}","nrm":["\\lVert #1\\rVert",1],"cA":"\\mathcal{A}","cT":"\\mathcal{T}","Lc":"\\mathcal{L}","Bc":"\\mathcal{B}","Ic":"\\mathcal{I}","Dec":"\\mathcal{D}","Good":"\\mathcal{G}","bomega":"\\boldsymbol{\\omega}","bx":"\\mathbf{x}","one":"\\mathbf{1}","Pol":"\\mathrm{Pol}","wt":"\\operatorname{wt}","sm":["\\lvert #1\\rvert_{\\mathrm{sm}}",1],"cd":["\\lvert #1\\rvert_{\\mathrm{C}}",1],"Tr":"\\mathsf{T}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20270101T160000--decoding-with-unrestricted-channels__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="ABC 16">
+<meta name="tex-site:chapter" content="ABC 16">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20270101T160000--decoding-with-unrestricted-channels__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-24 03:30:14
+      <a href="20270101T160000--decoding-with-unrestricted-channels__workbook.tex" class="my-link">tex</a>
+      <a href="20270101T160000--decoding-with-unrestricted-channels__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20270101T160000--decoding-with-unrestricted-channels__workbook.tex" class="my-link">history</a>
+
+      <a href="abc.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">ABC 16. Decoding with unrestricted channels <a class="stable-tag" href="tag/E6U5.html" title="Stable tag: cite as Tag E6U5">Tag E6U5</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:polar" id="toc-sec:polar">§16.1. The polarization lemma and the polarized certificate</a></li>
+<li><a href="#sec:theta" id="toc-sec:theta">§16.2. The corner entry after a mask</a></li>
+<li><a href="#sec:decoder" id="toc-sec:decoder">§16.3. The decoder</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§16.4. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secpolar" id="toc-secpolar">§16.1</a></li>
+<li><a href="#sectheta" id="toc-sectheta">§16.2</a></li>
+<li><a href="#secdecoder" id="toc-secdecoder">§16.3</a></li>
+<li><a href="#secback" id="toc-secback">§16.4</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>From Chapter <a href="20270101T020000--witt-vectors-and-jets__workbook.html#chap" data-reference-type="ref" data-reference="ab2-chap">ABC 2</a>: scalar polynomials on <span class="math inline">\(W^m\)</span>, their weights and weighted degree (Definition <a href="20270101T020000--witt-vectors-and-jets__workbook.html#def:scalar" data-reference-type="ref" data-reference="ab2-def:scalar">2.3.1</a>), translates and congruences through a weight at a point (Definition <a href="20270101T020000--witt-vectors-and-jets__workbook.html#def:jet" data-reference-type="ref" data-reference="ab2-def:jet">2.4.1</a>), and the integer map <span class="math inline">\(\iota\colon\mathbb{Z}\to W_s(\mathbb{F}_p)\)</span> (Definition <a href="20270101T020000--witt-vectors-and-jets__workbook.html#def:integer-map" data-reference-type="ref" data-reference="ab2-def:integer-map">2.1.2</a> and Theorem <a href="20270101T020000--witt-vectors-and-jets__workbook.html#thm:integer" data-reference-type="ref" data-reference="ab2-thm:integer">2.1.1</a>), applied entry by entry to integer matrices. Definition <a href="20270101T030000--the-proof-from-two-statements__workbook.html#def:certificate" data-reference-type="ref" data-reference="ab3-def:certificate">3.2.1</a> and Theorem <a href="20270101T030000--the-proof-from-two-statements__workbook.html#thm:O" data-reference-type="ref" data-reference="ab3-thm:O">3.2.1</a>. From Chapter <a href="20270101T120000--central-translations-and-normal-forms__workbook.html#chap" data-reference-type="ref" data-reference="ab12-chap">ABC 12</a>: the group <span class="math inline">\(\mathrm{G}(A)\)</span>, the central translation <span class="math inline">\(\mathfrak{z}(y)\)</span> and the elementary moves <span class="math inline">\(e_1(x),\dots,e_s(x)\)</span> (Definition <a href="20270101T120000--central-translations-and-normal-forms__workbook.html#def:group" data-reference-type="ref" data-reference="ab12-def:group">12.1.1</a>), the set <span class="math inline">\(\mathcal{L}(A)\)</span> (Definition <a href="20270101T120000--central-translations-and-normal-forms__workbook.html#def:H" data-reference-type="ref" data-reference="ab12-def:H">12.2.1</a>), the normal form <span class="math inline">\(\operatorname{nf}\)</span> (Definition <a href="20270101T120000--central-translations-and-normal-forms__workbook.html#def:normal" data-reference-type="ref" data-reference="ab12-def:normal">12.2.2</a>), Lemma <a href="20270101T120000--central-translations-and-normal-forms__workbook.html#lem:N" data-reference-type="ref" data-reference="ab12-lem:N">12.2.1</a>(iii), Corollary <a href="20270101T120000--central-translations-and-normal-forms__workbook.html#cor:N" data-reference-type="ref" data-reference="ab12-cor:N">12.2.2</a>(i),(ii), Problem <a href="20270101T120000--central-translations-and-normal-forms__workbook.html#pr:s-two" data-reference-type="ref" data-reference="ab12-pr:s-two">12.2.4</a>, the Carnot degree (Definition <a href="20270101T120000--central-translations-and-normal-forms__workbook.html#def:weights" data-reference-type="ref" data-reference="ab12-def:weights">12.3.1</a>) and Proposition <a href="20270101T120000--central-translations-and-normal-forms__workbook.html#prop:W" data-reference-type="ref" data-reference="ab12-prop:W">12.3.1</a>(i). From Chapter <a href="20270101T130000--packets-of-jets__workbook.html#chap" data-reference-type="ref" data-reference="ab13-chap">ABC 13</a>, for <span class="math inline">\(s\)</span>, <span class="math inline">\(q\)</span>, a real <span class="math inline">\(0&lt;a&#39;&lt;1/2\)</span> (the aperture) and a prime <span class="math inline">\(p\)</span>: the ring <span class="math inline">\(\mathbb{F}_p[x]\)</span> of polynomials in the coordinates of <span class="math inline">\(\mathcal{L}\)</span>, the point <span class="math inline">\(\mathbf{x}\in\mathcal{L}(\mathbb{F}_p[x])\)</span> with these coordinates, the small weight <span class="math inline">\(\lvert I\rvert_{\mathrm{sm}}\)</span> and the Carnot degree <span class="math inline">\(\lvert I\rvert_{\mathrm{C}}\)</span> of a monomial <span class="math inline">\(x^I\)</span>, with <span class="math inline">\(\lvert I\rvert_{\mathrm{sm}}\le\lvert I\rvert_{\mathrm{C}}\le s\lvert I\rvert_{\mathrm{sm}}\)</span>, the space <span class="math inline">\(\mathrm{Pol}\)</span> and the ambient space <span class="math inline">\(V=\operatorname{Hom}(\mathrm{Pol},\mathbb{F}_p)\)</span> (Definition <a href="20270101T130000--packets-of-jets__workbook.html#def:ambient" data-reference-type="ref" data-reference="ab13-def:ambient">13.1.1</a>), the normal-form increment <span class="math inline">\(\Delta\)</span>, the coefficient functionals <span class="math inline">\(\chi_{g,I}\)</span>, the packets <span class="math inline">\(\mathcal{B}_g\)</span>, the set <span class="math inline">\(\mathcal{I}(a&#39;)\)</span>, the integer <span class="math inline">\(b\)</span>, the tests <span class="math inline">\(x^I\)</span> (<span class="math inline">\(I\in\mathcal{I}(a&#39;)\)</span>), the basis vectors <span class="math inline">\(e_I\)</span> of <span class="math inline">\(\mathbb{F}_p^b\)</span> and the projection <span class="math inline">\(\pi\)</span> (Definition <a href="20270101T130000--packets-of-jets__workbook.html#def:packet" data-reference-type="ref" data-reference="ab13-def:packet">13.1.2</a>), and Problem <a href="20270101T130000--packets-of-jets__workbook.html#pr:span" data-reference-type="ref" data-reference="ab13-pr:span">13.2.3</a>. The coordinates of the corner entry <span class="math inline">\((1,s+1)\)</span> of <span class="math inline">\(\mathcal{L}\)</span> are written <span class="math inline">\(x_{1\,s+1,k}\)</span> (<span class="math inline">\(0\le k&lt;s\)</span>). From Chapter <a href="20270101T140000--transports-between-lists-of-masks__workbook.html#chap" data-reference-type="ref" data-reference="ab14-chap">ABC 14</a>: a mask is an element of <span class="math inline">\(\mathrm{G}(\mathbb{Z})\)</span> (Definition <a href="20270101T140000--transports-between-lists-of-masks__workbook.html#def:list" data-reference-type="ref" data-reference="ab14-def:list">14.1.1</a>), and <span class="math inline">\(\mathcal{B}_g:=\mathcal{B}_{\iota(g)}\)</span> for a mask <span class="math inline">\(g\)</span>. From Chapter <a href="20270101T150000--one-list-of-inputs-for-all-labels__workbook.html#chap" data-reference-type="ref" data-reference="ab15-chap">ABC 15</a>: sign matrices, the moment conditions and the encoded integers <span class="math inline">\(y_{ij}\)</span> (Definition <a href="20270101T150000--one-list-of-inputs-for-all-labels__workbook.html#def:sign" data-reference-type="ref" data-reference="ab15-def:sign">15.1.1</a> and Example <a href="20270101T150000--one-list-of-inputs-for-all-labels__workbook.html#eg:sign" data-reference-type="ref" data-reference="ab15-eg:sign">15.1.1</a>), and Lemma <a href="20270101T150000--one-list-of-inputs-for-all-labels__workbook.html#lem:D" data-reference-type="ref" data-reference="ab15-lem:D">15.1.2</a> with the conditions <a href="20270101T150000--one-list-of-inputs-for-all-labels__workbook.html#eq:decoder-params" data-reference-type="eqref" data-reference="ab15-eq:decoder-params">(15.1.2)</a> on <span class="math inline">\(\gamma&#39;,a&#39;,\beta&#39;\)</span>. Tensor products and duals of finite-dimensional vector spaces.</p>
+<h1 id="sec:polar">§16.1. The polarization lemma and the polarized certificate <a class="stable-tag" href="tag/E6U6.html" title="Stable tag: cite as Tag E6U6">Tag E6U6</a></h1>
+<p>Lemma <a href="20270101T150000--one-list-of-inputs-for-all-labels__workbook.html#lem:D" data-reference-type="ref" data-reference="ab15-lem:D">15.1.2</a> asserts that there is a linear map on <span class="math inline">\(V^{\otimes n}\otimes\mathbb{F}_p^r\)</span> that kills <span class="math inline">\(v\otimes(\bar{S}_{i,1}-\bar{S}_{i,\ell})w\)</span> and sends <span class="math inline">\(v\otimes\bar{S}_{i_*,1}w\)</span> to <span class="math inline">\(\pi^{\otimes n}(v)\otimes w\)</span>. Here <span class="math inline">\(v=v_1\otimes\dots\otimes v_n\)</span> with <span class="math inline">\(v_j\)</span> in the packet <span class="math inline">\(\mathcal{B}_{\omega_j\mathfrak{z}(y_{ij})}\)</span> for all but at most <span class="math inline">\(\beta&#39;n\)</span> channels <span class="math inline">\(j\)</span>, and <span class="math inline">\(v_j\in V\)</span> arbitrary for the others. A certificate <span class="math inline">\(\Gamma\)</span> is a matrix of polynomials of weighted degree at most <span class="math inline">\(C_*TP\)</span> on <span class="math inline">\(W^f\)</span> that satisfies congruences at the points <span class="math inline">\(\iota(z_i)\in W_s(\mathbb{F}_p)^f\)</span>, through weight <span class="math inline">\(\rho TP\)</span>. An arbitrary vector of <span class="math inline">\(V\)</span> is a combination of coefficient functionals <span class="math inline">\(\chi_{g,I}\)</span> with <span class="math inline">\(\lvert I\rvert_{\mathrm{sm}}\)</span> up to <span class="math inline">\(4s^2qP\)</span> (Problem <a href="20270101T130000--packets-of-jets__workbook.html#pr:span" data-reference-type="ref" data-reference="ab13-pr:span">13.2.3</a>). Which matrix of polynomials on <span class="math inline">\(W^n\)</span> satisfies the congruences of <span class="math inline">\(\Gamma\)</span> at the points <span class="math inline">\(\iota(\mathcal{A}z_i)\)</span>, in the increments of all <span class="math inline">\(n\)</span> channels, and has monomials whose weight in the slots of each channel is bounded independently of <span class="math inline">\(n\)</span> and <span class="math inline">\(T\)</span>? The bound is needed because <span class="math inline">\(V\)</span> is the dual of the polynomials of Carnot degree at most <span class="math inline">\(4s^2qP\)</span> on <span class="math inline">\(\mathcal{L}\)</span>, and <span class="math inline">\(4s^2qP\)</span> does not grow with <span class="math inline">\(T\)</span> (Problem <a href="#pr:pol" data-reference-type="ref" data-reference="pr:pol">16.3.1</a>). Lemma <a href="#lem:P" data-reference-type="ref" data-reference="lem:P">16.1.1</a> and Proposition <a href="#prop:polarized" data-reference-type="ref" data-reference="prop:polarized">16.1.2</a> answer: the matrix <span class="math inline">\(\mathcal{T}\Gamma\)</span>, whose monomials have weight at most <span class="math inline">\(sqP\)</span> in the slots of each channel.</p>
+<div id="def:notation" class="definition" data-tex-kind="definition" data-tex-number="16.1.1"><a class="stable-tag" href="tag/E6U7.html" title="Stable tag: cite as Tag E6U7">Tag E6U7</a>
+<p><strong>Definition 16.1.1</strong>. Throughout ABC Part V, <span class="math inline">\(s\ge2\)</span>, <span class="math inline">\(b_0\)</span>, <span class="math inline">\(T_0\)</span>, <span class="math inline">\(C_*\)</span> and <span class="math inline">\(\rho\)</span> are as in Theorem <a href="20270101T030000--the-proof-from-two-statements__workbook.html#thm:O" data-reference-type="ref" data-reference="ab3-thm:O">3.2.1</a>, <span class="math inline">\(p\)</span> is a prime, <span class="math inline">\(P:=p^{s-1}\)</span> and <span class="math inline">\(c:=10^{-4}\)</span>. Labels are written <span class="math inline">\(i\)</span> (<span class="math inline">\(1\le i\le N\)</span>), channels <span class="math inline">\(j\)</span> (<span class="math inline">\(1\le j\le n\)</span>), input coordinates <span class="math inline">\(l\)</span> (<span class="math inline">\(1\le l\le f\)</span>) and slots <span class="math inline">\(k\)</span> (<span class="math inline">\(0\le k&lt;s\)</span>), and <span class="math inline">\(\mathcal{A}=(a_{jl})\)</span> is an <span class="math inline">\(n\times f\)</span> sign matrix with rows <span class="math inline">\(a_1,\dots,a_n\)</span>.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> We write <span class="math inline">\(\mathbb{F}_p[X]\)</span> for the ring of scalar polynomials on <span class="math inline">\(W^f\)</span>, in indeterminates <span class="math inline">\(X_{l,k}\)</span> of weight <span class="math inline">\(p^k\)</span>, and <span class="math inline">\(\mathbb{F}_p[Y]\)</span> for that of scalar polynomials on <span class="math inline">\(W^n\)</span>, in indeterminates <span class="math inline">\(Y_{j,k}\)</span> of weight <span class="math inline">\(p^k\)</span>. The <em>channel weight</em> <span class="math inline">\(\operatorname{wt}_j\)</span> of a monomial in the <span class="math inline">\(Y_{j,k}\)</span> is the weight of its factor in <span class="math inline">\(Y_{j,0},\dots,Y_{j,s-1}\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> For a ring <span class="math inline">\(A\)</span>, the map <span class="math inline">\(\mathcal{A}\colon W_s(A)^f\to W_s(A)^n\)</span> is <span class="math inline">\((\mathcal{A}Z)_j:=\sum_{l=1}^fa_{jl}Z_l\)</span>, with Witt sums and negatives.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(c)</span> For an integer <span class="math inline">\(q\ge2\)</span>, <span class="math inline">\(D_0:=\lfloor cnqP\rfloor\)</span> and <span class="math inline">\(d_0:=\lfloor cnq\rfloor\)</span>.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270101T180000--coefficient-operators-on-witt-vectors__workbook.html">Chapter ABC 18</a>; <a href="20270101T190000--polarization-from-a-retraction__workbook.html">Chapter ABC 19</a>; <a href="20270101T200000--from-linear-forms-to-the-witt-system__workbook.html">Chapter ABC 20</a>; <a href="20270101T210000--a-retraction-for-linear-forms__workbook.html">Chapter ABC 21</a></div><!-- used-in:end -->
+</div>
+<p>Definition <a href="20270101T020000--witt-vectors-and-jets__workbook.html#def:scalar" data-reference-type="ref" data-reference="ab2-def:scalar">2.3.1</a> writes <span class="math inline">\(X_{h,j}\)</span> for our <span class="math inline">\(X_{l,k}\)</span>. For <span class="math inline">\(p=3\)</span> and <span class="math inline">\(s=2\)</span> the monomial <span class="math inline">\(Y_{1,0}^2Y_{1,1}Y_{2,1}\)</span> has weight <span class="math inline">\(8\)</span>, with <span class="math inline">\(\operatorname{wt}_1=5\)</span>, <span class="math inline">\(\operatorname{wt}_2=3\)</span> and <span class="math inline">\(\operatorname{wt}_j=0\)</span> for <span class="math inline">\(j\ge3\)</span>.</p>
+<p>The following is <span class="citation" data-cites="abc">[<a href="#ref-abc">abc</a>, Lemma 5.1]</span> in the form in which <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span> records it; Chapters <a href="20270101T180000--coefficient-operators-on-witt-vectors__workbook.html#chap" data-reference-type="ref" data-reference="ab18-chap">ABC 18</a>–<a href="20270101T210000--a-retraction-for-linear-forms__workbook.html#chap" data-reference-type="ref" data-reference="ab21-chap">ABC 21</a> prove it.</p>
+<div id="lem:P" class="lemma" data-tex-kind="lemma" data-tex-number="16.1.1"><a class="stable-tag" href="tag/E6U8.html" title="Stable tag: cite as Tag E6U8">Tag E6U8</a>
+<p><strong>Lemma 16.1.1</strong> (P, polarization). <em>Let <span class="math inline">\(f,n\ge1\)</span> and <span class="math inline">\(q\ge2\)</span> be integers, and let <span class="math inline">\(\mathcal{A}\)</span> be an <span class="math inline">\(n\times f\)</span> sign matrix satisfying the moment conditions. For every prime <span class="math inline">\(p\)</span> sufficiently large in terms of <span class="math inline">\(q\)</span> and <span class="math inline">\(\mathcal{A}\)</span> there is an <span class="math inline">\(\mathbb{F}_p\)</span>-linear map <span class="math inline">\(\mathcal{T}\)</span> from the scalar polynomials on <span class="math inline">\(W^f\)</span> of weighted degree at most <span class="math inline">\(D_0\)</span> to <span class="math inline">\(\mathbb{F}_p[Y]\)</span> such that the following conditions hold.</em></p>
+<ol>
+<li><p><em>(P1) <span class="math inline">\(\mathcal{T}1=1\)</span>.</em></p></li>
+<li><p><em>(P2) For every <span class="math inline">\(h\)</span> of weighted degree at most <span class="math inline">\(D_0\)</span>, every monomial of <span class="math inline">\(\mathcal{T}h\)</span> has channel weight at most <span class="math inline">\(sqP\)</span> in every channel.</em></p></li>
+<li><p><em>(P3) Let <span class="math inline">\(z\in W_s(\mathbb{F}_p)^f\)</span>, let <span class="math inline">\(\eta\ge0\)</span> be real, and let <span class="math inline">\(h,h&#39;\)</span> have weighted degree at most <span class="math inline">\(D_0\)</span>. If <span class="math inline">\(h\equiv h&#39;\)</span> at <span class="math inline">\(z\)</span> through weight <span class="math inline">\(\eta\)</span>, then <span class="math inline">\(\mathcal{T}h\equiv\mathcal{T}h&#39;\)</span> at <span class="math inline">\(\mathcal{A}z\)</span> through weight <span class="math inline">\(\eta\)</span>.</em></p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:polarized">Problem 16.1.4</a>, <a href="#prop:polarized">Proposition 16.1.2</a>, <a href="#pr:back-plan">Problem 16.4.1</a>; <a href="20270101T150000--one-list-of-inputs-for-all-labels__workbook.html">Chapter ABC 15</a>; <a href="20270101T170000--sign-matrices-with-two-moments__workbook.html">Chapter ABC 17</a>; <a href="20270101T180000--coefficient-operators-on-witt-vectors__workbook.html">Chapter ABC 18</a> <details><summary>and 5 more</summary><div><a href="20270101T190000--polarization-from-a-retraction__workbook.html">Chapter ABC 19</a>: <a href="20270101T190000--polarization-from-a-retraction__workbook.html#pr:jets">Problem 19.3.5</a>, <a href="20270101T190000--polarization-from-a-retraction__workbook.html#prop:transpose">Proposition 19.3.1</a>; <a href="20270101T200000--from-linear-forms-to-the-witt-system__workbook.html">Chapter ABC 20</a>; <a href="20270101T210000--a-retraction-for-linear-forms__workbook.html">Chapter ABC 21</a></div></details></div><!-- used-in:end -->
+</div>
+<h4 id="plan-of-abc-part-v." data-workbook-navigation>Plan of ABC Part V.</h4>
+<p>Part V proves Lemmas <a href="20270101T150000--one-list-of-inputs-for-all-labels__workbook.html#lem:S" data-reference-type="ref" data-reference="ab15-lem:S">15.1.1</a> and <a href="20270101T150000--one-list-of-inputs-for-all-labels__workbook.html#lem:D" data-reference-type="ref" data-reference="ab15-lem:D">15.1.2</a> and defers nothing; after it, the only unproved statement used in the proof of Proposition <a href="20270101T150000--one-list-of-inputs-for-all-labels__workbook.html#prop:A" data-reference-type="ref" data-reference="ab15-prop:A">15.2.1</a> is Lemma <a href="20270101T140000--transports-between-lists-of-masks__workbook.html#lem:X" data-reference-type="ref" data-reference="ab14-lem:X">14.3.1</a>.</p>
+<ul>
+<li><p>Chapter <a href="20270101T170000--sign-matrices-with-two-moments__workbook.html#chap" data-reference-type="ref" data-reference="ab17-chap">ABC 17</a> proves Lemma <a href="20270101T150000--one-list-of-inputs-for-all-labels__workbook.html#lem:S" data-reference-type="ref" data-reference="ab15-lem:S">15.1.1</a>, and Proposition <a href="20270101T170000--sign-matrices-with-two-moments__workbook.html#prop:M" data-reference-type="ref" data-reference="ab17-prop:M">17.3.1</a>: if <span class="math inline">\(\mathcal{A}\)</span> satisfies the moment conditions, then <span class="math inline">\(\mathcal{A}^{\mathsf{T}}\mathcal{A}=nI_f\)</span>, and <span class="math inline">\(\sum_j\epsilon_j(a_j\cdot v)^2\ge0.65\,n\lVert v\rVert_2^2\)</span> for <span class="math inline">\(v\in\mathbb{R}^f\)</span> and signs <span class="math inline">\(\epsilon_j\in\{\pm1\}\)</span> of which at most <span class="math inline">\(n/100\)</span> equal <span class="math inline">\(-1\)</span>.</p></li>
+<li><p>This chapter deduces Lemma <a href="20270101T150000--one-list-of-inputs-for-all-labels__workbook.html#lem:D" data-reference-type="ref" data-reference="ab15-lem:D">15.1.2</a> from Lemma <a href="#lem:P" data-reference-type="ref" data-reference="lem:P">16.1.1</a>.</p></li>
+<li><p>Chapters <a href="20270101T180000--coefficient-operators-on-witt-vectors__workbook.html#chap" data-reference-type="ref" data-reference="ab18-chap">ABC 18</a>–<a href="20270101T210000--a-retraction-for-linear-forms__workbook.html#chap" data-reference-type="ref" data-reference="ab21-chap">ABC 21</a> prove Lemma <a href="#lem:P" data-reference-type="ref" data-reference="lem:P">16.1.1</a>. Chapter <a href="20270101T180000--coefficient-operators-on-witt-vectors__workbook.html#chap" data-reference-type="ref" data-reference="ab18-chap">ABC 18</a> constructs a perfect pairing between the scalar polynomials on <span class="math inline">\(W^m\)</span> of weighted degree at most <span class="math inline">\(d&lt;p^s\)</span> and polynomials in <span class="math inline">\(sm\)</span> variables (Proposition <a href="20270101T180000--coefficient-operators-on-witt-vectors__workbook.html#prop:B" data-reference-type="ref" data-reference="ab18-prop:B">18.4.1</a>). Chapter <a href="20270101T190000--polarization-from-a-retraction__workbook.html#chap" data-reference-type="ref" data-reference="ab19-chap">ABC 19</a> obtains <span class="math inline">\(\mathcal{T}\)</span> as the transpose of a linear map between such spaces of polynomials for <span class="math inline">\(m=n\)</span> and <span class="math inline">\(m=f\)</span> (Lemma <a href="20270101T190000--polarization-from-a-retraction__workbook.html#lem:R" data-reference-type="ref" data-reference="ab19-lem:R">19.2.1</a> and Proposition <a href="20270101T190000--polarization-from-a-retraction__workbook.html#prop:transpose" data-reference-type="ref" data-reference="ab19-prop:transpose">19.3.1</a>). Chapter <a href="20270101T200000--from-linear-forms-to-the-witt-system__workbook.html#chap" data-reference-type="ref" data-reference="ab20-chap">ABC 20</a> constructs that map from one for the linear forms <span class="math inline">\(\sum_ja_{jl}x_j\)</span> in <span class="math inline">\(n\)</span> variables (Lemma <a href="20270101T200000--from-linear-forms-to-the-witt-system__workbook.html#lem:F" data-reference-type="ref" data-reference="ab20-lem:F">20.1.1</a>), and Chapter <a href="20270101T210000--a-retraction-for-linear-forms__workbook.html#chap" data-reference-type="ref" data-reference="ab21-chap">ABC 21</a> constructs the latter from Proposition <a href="20270101T170000--sign-matrices-with-two-moments__workbook.html#prop:M" data-reference-type="ref" data-reference="ab17-prop:M">17.3.1</a>.</p></li>
+</ul>
+<p>The next two problems take <span class="math inline">\(s=1\)</span> in place of <span class="math inline">\(s\ge2\)</span>, which Definitions <a href="20270101T020000--witt-vectors-and-jets__workbook.html#def:scalar" data-reference-type="ref" data-reference="ab2-def:scalar">2.3.1</a> and <a href="20270101T020000--witt-vectors-and-jets__workbook.html#def:jet" data-reference-type="ref" data-reference="ab2-def:jet">2.4.1</a> allow; then <span class="math inline">\(P=1\)</span>, <span class="math inline">\(W_1(A)=A\)</span>, the weight of a monomial is its degree, and <span class="math inline">\(\mathcal{A}\)</span> acts on <span class="math inline">\(A^f\)</span> as a matrix.</p>
+<div id="pr:diagonal" class="problem" data-tex-kind="problem" data-tex-number="16.1.1" data-progress-ids="[&quot;E6U9&quot;,&quot;20270101T160000--decoding-with-unrestricted-channels__workbook.tex#pr:diagonal&quot;]"><a class="stable-tag" href="tag/E6U9.html" title="Stable tag: cite as Tag E6U9">Tag E6U9</a>
+<p><strong>Problem 16.1.1</strong>. Let <span class="math inline">\(s=1\)</span>, <span class="math inline">\(f=1\)</span>, <span class="math inline">\(\mathcal{A}=(1,\dots,1)^{\mathsf{T}}\)</span> and <span class="math inline">\(p&gt;n\)</span>. For <span class="math inline">\(0\le m\le n\)</span> write <span class="math inline">\(\sigma_m:=\binom nm^{-1}\sum_{\lvert J\rvert=m}\prod_{j\in J}Y_j\)</span>, the sum over the subsets <span class="math inline">\(J\)</span> of <span class="math inline">\(\{1,\dots,n\}\)</span> with <span class="math inline">\(m\)</span> elements. Show that <span class="math inline">\(\sigma_m(Z,\dots,Z)=Z^m\)</span> and <span class="math display">\[\sigma_m(Y+Z\mathbf{1})=\sum_{e=0}^m\binom me\sigma_e(Y)Z^{m-e},
+    \qquad \mathbf{1}:=(1,\dots,1).\]</span> Deduce that <span class="math inline">\(\mathcal{T}(Z^m):=\sigma_m\)</span> defines a linear map satisfying (P1)–(P3) with <span class="math inline">\(D_0\)</span> replaced by <span class="math inline">\(n\)</span> and <span class="math inline">\(sqP\)</span> by <span class="math inline">\(1\)</span>. Check: for <span class="math inline">\(n=3\)</span> and <span class="math inline">\(p=5\)</span>, <span class="math inline">\(\sigma_2=2(Y_1Y_2+Y_1Y_3+Y_2Y_3)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-directions">Problem 16.4.2</a>; <a href="20270101T190000--polarization-from-a-retraction__workbook.html">Chapter ABC 19</a>: <a href="20270101T190000--polarization-from-a-retraction__workbook.html#pr:diagonal-transpose">Problem 19.3.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:naive" class="problem" data-tex-kind="problem" data-tex-number="16.1.2" data-progress-ids="[&quot;E6UA&quot;,&quot;20270101T160000--decoding-with-unrestricted-channels__workbook.tex#pr:naive&quot;]"><a class="stable-tag" href="tag/E6UA.html" title="Stable tag: cite as Tag E6UA">Tag E6UA</a>
+<p><strong>Problem 16.1.2</strong>. Let <span class="math inline">\(s=1\)</span> and <span class="math inline">\(p\nmid n\)</span>, and suppose <span class="math inline">\(\mathcal{A}^{\mathsf{T}}\mathcal{A}=nI_f\)</span> (Chapter <a href="20270101T170000--sign-matrices-with-two-moments__workbook.html#chap" data-reference-type="ref" data-reference="ab17-chap">ABC 17</a> deduces this from the second moment, Proposition <a href="20270101T170000--sign-matrices-with-two-moments__workbook.html#prop:M" data-reference-type="ref" data-reference="ab17-prop:M">17.3.1</a>(i)); check it for the matrix of Example <a href="20270101T150000--one-list-of-inputs-for-all-labels__workbook.html#eg:sign" data-reference-type="ref" data-reference="ab15-eg:sign">15.1.1</a>. Show that <span class="math inline">\(h\mapsto h(\mathcal{A}^{\mathsf{T}}Y/n)\)</span> satisfies (P1) and (P3), and that for <span class="math inline">\(h=Z_1^m\)</span> the coefficient of <span class="math inline">\(Y_j^m\)</span> in <span class="math inline">\(h(\mathcal{A}^{\mathsf{T}}Y/n)\)</span> is <span class="math inline">\((a_{j1}/n)^m\ne0\)</span>, so that <span class="math inline">\(h(\mathcal{A}^{\mathsf{T}}Y/n)\)</span> has a monomial of channel weight <span class="math inline">\(m\)</span> in every channel.</p>
+</div>
+<div id="pr:encode" class="problem" data-tex-kind="problem" data-tex-number="16.1.3" data-progress-ids="[&quot;E6UB&quot;,&quot;20270101T160000--decoding-with-unrestricted-channels__workbook.tex#pr:encode&quot;]"><a class="stable-tag" href="tag/E6UB.html" title="Stable tag: cite as Tag E6UB">Tag E6UB</a>
+<p><strong>Problem 16.1.3</strong>. Show that <span class="math inline">\(\mathcal{A}\colon W_s(A)^f\to W_s(A)^n\)</span> is additive and that <span class="math inline">\(\mathcal{A}\iota(z)=\iota(\mathcal{A}z)\)</span> for <span class="math inline">\(z\in\mathbb{Z}^f\)</span>, so that <span class="math inline">\(\iota(y_{ij})=(\mathcal{A}\iota(z_i))_j\)</span>. For the matrix and the point <span class="math inline">\(z_1=(3,-5)\)</span> of Example <a href="20270101T150000--one-list-of-inputs-for-all-labels__workbook.html#eg:sign" data-reference-type="ref" data-reference="ab15-eg:sign">15.1.1</a>, with <span class="math inline">\(p=3\)</span> and <span class="math inline">\(s=2\)</span>, check that <span class="math inline">\((\iota(y_{1j}))_{j}=((1,2),(2,0),(2,0),(1,2))\)</span>.</p>
+</div>
+<div id="pr:polarized" class="problem" data-tex-kind="problem" data-tex-number="16.1.4" data-progress-ids="[&quot;E6UC&quot;,&quot;20270101T160000--decoding-with-unrestricted-channels__workbook.tex#pr:polarized&quot;]"><a class="stable-tag" href="tag/E6UC.html" title="Stable tag: cite as Tag E6UC">Tag E6UC</a>
+<p><strong>Problem 16.1.4</strong>. Let <span class="math inline">\(f,n,q,\mathcal{A}\)</span> and <span class="math inline">\(p\)</span> be as in Lemma <a href="#lem:P" data-reference-type="ref" data-reference="lem:P">16.1.1</a>, with its map <span class="math inline">\(\mathcal{T}\)</span>, and let <span class="math inline">\(T\)</span> be a multiple of <span class="math inline">\(T_0\)</span> with <span class="math inline">\(C_*T\le cnq\)</span>. Let <span class="math inline">\(\Gamma\)</span> be a certificate of degree <span class="math inline">\(C_*TP\)</span> and radius <span class="math inline">\(\rho TP\)</span> for points <span class="math inline">\(z_1,\dots,z_N\in\mathbb{Z}^f\)</span>, matrices <span class="math inline">\(\bar{S}_{i,\ell}\in\operatorname{Mat}_{r\times d}(\mathbb{F}_p)\)</span> and a target <span class="math inline">\(i_*\)</span>, and let <span class="math inline">\(\mathcal{T}\Gamma\)</span> be obtained by applying <span class="math inline">\(\mathcal{T}\)</span> entry by entry. Show that <span class="math inline">\(\mathcal{T}\Gamma\)</span> is defined, that <span class="math inline">\(\mathcal{T}(\Gamma S)=(\mathcal{T}\Gamma)S\)</span> for every <span class="math inline">\(S\in\operatorname{Mat}_{r\times d}(\mathbb{F}_p)\)</span>, and that <span class="math inline">\((\mathcal{T}\Gamma)(\bar{S}_{i,1}-\bar{S}_{i,\ell})\equiv0\)</span> at <span class="math inline">\(\iota(\mathcal{A}z_i)\)</span> and <span class="math inline">\((\mathcal{T}\Gamma)\bar{S}_{i_*,1}\equiv I_d\)</span> at <span class="math inline">\(\iota(\mathcal{A}z_{i_*})\)</span>, through weight <span class="math inline">\(\rho TP\)</span>. Show that <span class="math inline">\(C_*T\le cnq\)</span> holds when <span class="math inline">\(\gamma&#39;,a&#39;,\beta&#39;\)</span> satisfy <a href="20270101T150000--one-list-of-inputs-for-all-labels__workbook.html#eq:decoder-params" data-reference-type="eqref" data-reference="ab15-eq:decoder-params">(15.1.2)</a> and <span class="math inline">\(T\le2\gamma&#39;nq\)</span>.</p>
+</div>
+<p>Problem <a href="#pr:polarized" data-reference-type="ref" data-reference="pr:polarized">16.1.4</a> gives the following <span class="citation" data-cites="abc">[<a href="#ref-abc">abc</a>, end of §5.5]</span>.</p>
+<div id="prop:polarized" class="proposition" data-tex-kind="proposition" data-tex-number="16.1.2"><a class="stable-tag" href="tag/E6UD.html" title="Stable tag: cite as Tag E6UD">Tag E6UD</a>
+<p><strong>Proposition 16.1.2</strong>. <em>Let <span class="math inline">\(\mathcal{T}\)</span> be as in Lemma <a href="#lem:P" data-reference-type="ref" data-reference="lem:P">16.1.1</a>, let <span class="math inline">\(T\)</span> be a multiple of <span class="math inline">\(T_0\)</span> with <span class="math inline">\(C_*T\le cnq\)</span>, and let <span class="math inline">\(\Gamma\)</span> be a certificate of degree <span class="math inline">\(C_*TP\)</span> and radius <span class="math inline">\(\rho TP\)</span> for points <span class="math inline">\(z_1,\dots,z_N\in\mathbb{Z}^f\)</span>, matrices <span class="math inline">\(\bar{S}_{i,\ell}\)</span> and a target <span class="math inline">\(i_*\)</span>, as in Definition <a href="20270101T030000--the-proof-from-two-statements__workbook.html#def:certificate" data-reference-type="ref" data-reference="ab3-def:certificate">3.2.1</a>. Then, through weight <span class="math inline">\(\rho TP\)</span>, <span class="math display">\[\begin{align*}
+    (\mathcal{T}\Gamma)(\bar{S}_{i,1}-\bar{S}_{i,\ell})&amp;\equiv0\ \text{ at }\iota(\mathcal{A}z_i)
+    &amp;&amp;(1\le i\le N,\ 1\le\ell\le b_0),\\
+    (\mathcal{T}\Gamma)\bar{S}_{i_*,1}&amp;\equiv I_d\ \text{ at }\iota(\mathcal{A}z_{i_*}).
+\end{align*}\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270101T210000--a-retraction-for-linear-forms__workbook.html">Chapter ABC 21</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:theta">§16.2. The corner entry after a mask <a class="stable-tag" href="tag/E6UE.html" title="Stable tag: cite as Tag E6UE">Tag E6UE</a></h1>
+<p>The entries of <span class="math inline">\(\mathcal{T}\Gamma\)</span> are scalar polynomials on <span class="math inline">\(W^n\)</span>, while the space <span class="math inline">\(V\)</span> of Lemma <a href="20270101T150000--one-list-of-inputs-for-all-labels__workbook.html#lem:D" data-reference-type="ref" data-reference="ab15-lem:D">15.1.2</a> is the dual of a space of polynomials on <span class="math inline">\(\mathcal{L}\)</span>. We therefore substitute a polynomial map <span class="math inline">\(\mathcal{L}\to W_s\)</span> for the Witt variable of each channel. In channel <span class="math inline">\(j\)</span> the packet is taken at <span class="math inline">\(\iota(\omega_j)\mathfrak{z}(\iota(y_{ij}))\)</span>, and by Corollary <a href="20270101T120000--central-translations-and-normal-forms__workbook.html#cor:N" data-reference-type="ref" data-reference="ab12-cor:N">12.2.2</a>(ii) the central translation by <span class="math inline">\(\iota(y_{ij})\)</span> changes only the corner entry of a normal form. Which polynomial map <span class="math inline">\(\mathcal{L}\to W_s\)</span> takes the value <span class="math inline">\(\iota(y_{ij})+\Delta_{1,s+1}\)</span> at the point <span class="math inline">\(\operatorname{nf}(\iota(\omega_j)\mathfrak{z}(\iota(y_{ij}))\Delta)\)</span>, where <span class="math inline">\(\Delta_{1,s+1}\)</span> is the corner entry of the normal-form increment <span class="math inline">\(\Delta\)</span>, and what is the Carnot degree of its slots?</p>
+<div id="def:theta" class="definition" data-tex-kind="definition" data-tex-number="16.2.1"><a class="stable-tag" href="tag/E6UF.html" title="Stable tag: cite as Tag E6UF">Tag E6UF</a>
+<p><strong>Definition 16.2.1</strong>. For <span class="math inline">\(\omega\in\mathrm{G}(\mathbb{Z})\)</span>, <span class="math inline">\(\theta_{\omega}\in W_s(\mathbb{F}_p[x])\)</span> is the <span class="math inline">\((1,s+1)\)</span> entry of <span class="math inline">\(\operatorname{nf}(\iota(\omega)^{-1}\mathbf{x})\)</span>. For a ring <span class="math inline">\(A\)</span> in which <span class="math inline">\(p=0\)</span> and <span class="math inline">\(L\in\mathcal{L}(A)\)</span>, <span class="math inline">\(\theta_{\omega}(L)\in W_s(A)\)</span> is obtained from <span class="math inline">\(\theta_{\omega}\)</span> by substituting the coordinates of <span class="math inline">\(L\)</span> for those of <span class="math inline">\(\mathbf{x}\)</span>, slot by slot.</p>
+</div>
+<div id="eg:theta" class="example" data-tex-kind="example" data-tex-number="16.2.1">
+<p><strong>Example 16.2.1</strong>. Take <span class="math inline">\(s=2\)</span>. Since <span class="math inline">\(\operatorname{nf}(\mathbf{x})=\mathbf{x}\)</span>, <span class="math inline">\(\theta_1=(x_{13,0},x_{13,1})\)</span>. Take <span class="math inline">\(p=3\)</span> and <span class="math inline">\(\omega=e_1(1)\)</span>. Then <span class="math inline">\(\iota(\omega)^{-1}=e_1(\iota(-1))=e_1([2])\)</span>, the product <span class="math inline">\(\iota(\omega)^{-1}\mathbf{x}\)</span> has corner entry <span class="math inline">\((x_{13,0},x_{13,1})+[-x_{23,0}]\)</span>, and Problem <a href="20270101T120000--central-translations-and-normal-forms__workbook.html#pr:s-two" data-reference-type="ref" data-reference="ab12-pr:s-two">12.2.4</a> gives <span class="math display">\[\theta_{\omega}=\bigl(x_{13,0}-x_{23,0},\;
+    x_{13,1}+x_{13,0}^2x_{23,0}-x_{13,0}x_{23,0}^2\bigr),\]</span> with slots of Carnot degree <span class="math inline">\(2\)</span> and <span class="math inline">\(6\)</span>.</p>
+</div>
+<div id="pr:theta" class="problem" data-tex-kind="problem" data-tex-number="16.2.1" data-progress-ids="[&quot;E6UG&quot;,&quot;20270101T160000--decoding-with-unrestricted-channels__workbook.tex#pr:theta&quot;]"><a class="stable-tag" href="tag/E6UG.html" title="Stable tag: cite as Tag E6UG">Tag E6UG</a>
+<p><strong>Problem 16.2.1</strong>. Let <span class="math inline">\(\omega\in\mathrm{G}(\mathbb{Z})\)</span>. Show that <span class="math inline">\(\theta_{\omega}(L)\)</span> is the corner entry of <span class="math inline">\(\operatorname{nf}(\iota(\omega)^{-1}L)\)</span> for every <span class="math inline">\(L\in\mathcal{L}(A)\)</span>. Let <span class="math inline">\(y\in W_s(\mathbb{F}_p)\)</span> and <span class="math inline">\(g:=\iota(\omega)\mathfrak{z}(y)\)</span>. Show that, in <span class="math inline">\(W_s(\mathbb{F}_p[\Delta])\)</span>, <span class="math display">\[\theta_{\omega}\bigl(\operatorname{nf}(g\Delta)\bigr)=y+\Delta_{1,s+1},\qquad
+    \Delta_{1,s+1}:=(\Delta_{1\,s+1,0},\dots,\Delta_{1\,s+1,s-1}),\]</span> where <span class="math inline">\(\Delta_{1\,s+1,k}\)</span> has small weight <span class="math inline">\(p^k\)</span>, the weight of slot <span class="math inline">\(k\)</span> in Definition <a href="20270101T020000--witt-vectors-and-jets__workbook.html#def:scalar" data-reference-type="ref" data-reference="ab2-def:scalar">2.3.1</a>.</p>
+</div>
+<div id="pr:theta-degree" class="problem" data-tex-kind="problem" data-tex-number="16.2.2" data-progress-ids="[&quot;E6UH&quot;,&quot;20270101T160000--decoding-with-unrestricted-channels__workbook.tex#pr:theta-degree&quot;]"><a class="stable-tag" href="tag/E6UH.html" title="Stable tag: cite as Tag E6UH">Tag E6UH</a>
+<p><strong>Problem 16.2.2</strong>. Let <span class="math inline">\(\omega\in\mathrm{G}(\mathbb{Z})\)</span>. Show that slot <span class="math inline">\(k\)</span> of <span class="math inline">\(\theta_{\omega}\)</span> has Carnot degree at most <span class="math inline">\(sp^k\)</span>. Deduce that a monomial of weight <span class="math inline">\(m\)</span> in <span class="math inline">\(Y_{j,0},\dots,Y_{j,s-1}\)</span> becomes, after the substitution of slot <span class="math inline">\(k\)</span> of <span class="math inline">\(\theta_{\omega}\)</span> for <span class="math inline">\(Y_{j,k}\)</span> (<span class="math inline">\(0\le k&lt;s\)</span>), a polynomial of Carnot degree at most <span class="math inline">\(sm\)</span>. Check the second claim on Example <a href="#eg:theta" data-reference-type="ref" data-reference="eg:theta">16.2.1</a>: the monomial <span class="math inline">\(Y_{j,0}Y_{j,1}\)</span>, of weight <span class="math inline">\(4\)</span>, becomes a polynomial of Carnot degree <span class="math inline">\(8\)</span>.</p>
+</div>
+<h1 id="sec:decoder">§16.3. The decoder <a class="stable-tag" href="tag/E6UJ.html" title="Stable tag: cite as Tag E6UJ">Tag E6UJ</a></h1>
+<p>Chapter <a href="20270101T150000--one-list-of-inputs-for-all-labels__workbook.html#chap" data-reference-type="ref" data-reference="ab15-chap">ABC 15</a> uses Lemma <a href="20270101T150000--one-list-of-inputs-for-all-labels__workbook.html#lem:D" data-reference-type="ref" data-reference="ab15-lem:D">15.1.2</a> for every tuple <span class="math inline">\(\boldsymbol{\omega}\)</span> in a finite subset of <span class="math inline">\(\mathrm{G}(\mathbb{Z})^n\)</span> (Problem <a href="20270101T150000--one-list-of-inputs-for-all-labels__workbook.html#pr:decoders" data-reference-type="ref" data-reference="ab15-pr:decoders">15.5.1</a>). The entries of <span class="math inline">\(\mathcal{T}\Gamma\)</span> are polynomials on <span class="math inline">\(W^n\)</span>, and <span class="math inline">\(V^{\otimes n}\)</span> pairs with polynomials in <span class="math inline">\(n\)</span> copies of the coordinates of <span class="math inline">\(\mathcal{L}\)</span>. From which such polynomials does pairing with <span class="math inline">\(v\)</span> produce a linear map with the two properties of Lemma <a href="20270101T150000--one-list-of-inputs-for-all-labels__workbook.html#lem:D" data-reference-type="ref" data-reference="ab15-lem:D">15.1.2</a>? Definition <a href="#def:decoder" data-reference-type="ref" data-reference="def:decoder">16.3.2</a> answers: the entries of <span class="math inline">\(x^IF&#39;\)</span>, where <span class="math inline">\(F&#39;\)</span> is obtained from <span class="math inline">\(\mathcal{T}\Gamma\)</span> by substituting <span class="math inline">\(\theta_{\omega_j}\)</span> in channel <span class="math inline">\(j\)</span> (Definition <a href="#def:readout" data-reference-type="ref" data-reference="def:readout">16.3.1</a>) and <span class="math inline">\(x^I\)</span> runs through the products of one test in each channel.</p>
+<p>Write <span class="math inline">\(\mathbb{F}_p[x^{(1)},\dots,x^{(n)}]\)</span> for the polynomial ring in <span class="math inline">\(n\)</span> copies of the coordinates of <span class="math inline">\(\mathcal{L}\)</span>, one for each channel, <span class="math inline">\(\mathbf{x}^{(j)}\)</span> for the point of <span class="math inline">\(\mathcal{L}\)</span> with the coordinates of copy <span class="math inline">\(j\)</span>, and <span class="math inline">\(x^{(1)I_1}\cdots x^{(n)I_n}\)</span> for its monomials, where <span class="math inline">\(I_j\in\mathbb{Z}_{\ge0}^{\mathcal{S}}\)</span> and <span class="math inline">\(\mathcal{S}\)</span> is the index set of the coordinates. The <em>Carnot degree in channel <span class="math inline">\(j\)</span></em> of this monomial is <span class="math inline">\(\lvert I_j\rvert_{\mathrm{C}}\)</span>, and that of a polynomial is the largest among its monomials. We write <span class="math inline">\(\mathrm{Pol}_n\)</span> for the span of the monomials with <span class="math inline">\(\lvert I_j\rvert_{\mathrm{C}}\le4s^2qP\)</span> for every <span class="math inline">\(j\)</span>. The linear map <span class="math inline">\(\mathrm{Pol}^{\otimes n}\to\mathrm{Pol}_n\)</span>, <span class="math inline">\(\phi_1\otimes\dots\otimes\phi_n\mapsto\phi_1(\mathbf{x}^{(1)})\cdots\phi_n(\mathbf{x}^{(n)})\)</span>, takes a basis of products of monomials to the basis of monomials, so it is bijective; together with the canonical isomorphism <span class="math inline">\(V^{\otimes n}\to\operatorname{Hom}(\mathrm{Pol}^{\otimes n},\mathbb{F}_p)\)</span> it gives the pairing <span class="math display">\[\langle v_1\otimes\dots\otimes v_n,\;
+  \phi_1(\mathbf{x}^{(1)})\cdots\phi_n(\mathbf{x}^{(n)})\rangle
+  =\prod_{j=1}^n\langle v_j,\phi_j\rangle\qquad(v_j\in V,\ \phi_j\in\mathrm{Pol})\]</span> between <span class="math inline">\(V^{\otimes n}\)</span> and <span class="math inline">\(\mathrm{Pol}_n\)</span>. Similarly <span class="math inline">\(\mathbb{F}_p[\Delta^{(1)},\dots,\Delta^{(n)}]\)</span> has <span class="math inline">\(n\)</span> copies of the indeterminates of <span class="math inline">\(\mathbb{F}_p[\Delta]\)</span>, <span class="math inline">\(\Delta^{(j)}\in\mathcal{L}(\mathbb{F}_p[\Delta^{(1)},\dots,\Delta^{(n)}])\)</span> is the point with the coordinates of copy <span class="math inline">\(j\)</span>, and the <em>total small weight</em> of <span class="math inline">\(\Delta^{(1)\alpha_1}\cdots\Delta^{(n)\alpha_n}\)</span> is <span class="math inline">\(\sum_j\lvert \alpha_j\rvert_{\mathrm{sm}}\)</span>. For <span class="math inline">\(\phi\in\mathbb{F}_p[x^{(1)},\dots,x^{(n)}]\)</span> and <span class="math inline">\(L_j\in\mathcal{L}(A)\)</span>, <span class="math inline">\(\phi(L_1,\dots,L_n)\)</span> is obtained by substituting the coordinates of <span class="math inline">\(L_j\)</span> for those of <span class="math inline">\(\mathbf{x}^{(j)}\)</span>.</p>
+<div id="def:readout" class="definition" data-tex-kind="definition" data-tex-number="16.3.1"><a class="stable-tag" href="tag/E6UK.html" title="Stable tag: cite as Tag E6UK">Tag E6UK</a>
+<p><strong>Definition 16.3.1</strong>. Let <span class="math inline">\(\boldsymbol{\omega}=(\omega_1,\dots,\omega_n)\in\mathrm{G}(\mathbb{Z})^n\)</span>, and let <span class="math inline">\(\Gamma&#39;\)</span> be a <span class="math inline">\(d\times r\)</span> matrix over <span class="math inline">\(\mathbb{F}_p[Y]\)</span> every monomial of which has channel weight at most <span class="math inline">\(sqP\)</span> in every channel. The <em>read-out</em> of <span class="math inline">\(\Gamma&#39;\)</span> at <span class="math inline">\(\boldsymbol{\omega}\)</span> is the <span class="math inline">\(d\times r\)</span> matrix <span class="math display">\[F&#39;:=\Gamma&#39;\bigl(\theta_{\omega_1}(\mathbf{x}^{(1)}),\dots,
+    \theta_{\omega_n}(\mathbf{x}^{(n)})\bigr)\]</span> over <span class="math inline">\(\mathbb{F}_p[x^{(1)},\dots,x^{(n)}]\)</span>, obtained by substituting slot <span class="math inline">\(k\)</span> of <span class="math inline">\(\theta_{\omega_j}(\mathbf{x}^{(j)})\)</span> for <span class="math inline">\(Y_{j,k}\)</span>.</p>
+</div>
+<p>For <span class="math inline">\(I=(I_1,\dots,I_n)\)</span> write <span class="math inline">\(x^I:=x^{(1)I_1}\cdots x^{(n)I_n}\)</span> and <span class="math inline">\(e_I:=e_{I_1}\otimes\dots\otimes e_{I_n}\)</span>.</p>
+<div id="pr:pol" class="problem" data-tex-kind="problem" data-tex-number="16.3.1" data-progress-ids="[&quot;E6UL&quot;,&quot;20270101T160000--decoding-with-unrestricted-channels__workbook.tex#pr:pol&quot;]"><a class="stable-tag" href="tag/E6UL.html" title="Stable tag: cite as Tag E6UL">Tag E6UL</a>
+<p><strong>Problem 16.3.1</strong>. Let <span class="math inline">\(F&#39;\)</span> be a read-out. Show that for <span class="math inline">\(I\in\mathcal{I}(a&#39;)^n\)</span> every entry of <span class="math inline">\(x^IF&#39;\)</span> has Carnot degree at most <span class="math inline">\((sa&#39;+s^2)qP\le4s^2qP\)</span> in every channel, and so lies in <span class="math inline">\(\mathrm{Pol}_n\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:channel-bound">Problem 16.3.8</a></div><!-- used-in:end -->
+</div>
+<div id="def:decoder" class="definition" data-tex-kind="definition" data-tex-number="16.3.2"><a class="stable-tag" href="tag/E6UM.html" title="Stable tag: cite as Tag E6UM">Tag E6UM</a>
+<p><strong>Definition 16.3.2</strong>. Let <span class="math inline">\(F&#39;\)</span> be the read-out of <span class="math inline">\(\Gamma&#39;\)</span> at <span class="math inline">\(\boldsymbol{\omega}\)</span>. The <em>decoder</em> of <span class="math inline">\(\Gamma&#39;\)</span> at <span class="math inline">\(\boldsymbol{\omega}\)</span> is the linear map <span class="math inline">\(\mathcal{D}_{\boldsymbol{\omega}}\colon V^{\otimes n}\otimes\mathbb{F}_p^r\to
+  (\mathbb{F}_p^b)^{\otimes n}\otimes\mathbb{F}_p^d\)</span> with <span class="math display">\[\mathcal{D}_{\boldsymbol{\omega}}(v\otimes u):=\sum_{I\in\mathcal{I}(a&#39;)^n}
+    e_I\otimes\langle v,x^IF&#39;\rangle u
+    \qquad(v\in V^{\otimes n},\ u\in\mathbb{F}_p^r),\]</span> where <span class="math inline">\(\langle v,x^IF&#39;\rangle\in\operatorname{Mat}_{d\times r}(\mathbb{F}_p)\)</span> is the pairing taken entry by entry.</p>
+</div>
+<div id="pr:joint" class="problem" data-tex-kind="problem" data-tex-number="16.3.2" data-progress-ids="[&quot;E6UN&quot;,&quot;20270101T160000--decoding-with-unrestricted-channels__workbook.tex#pr:joint&quot;]"><a class="stable-tag" href="tag/E6UN.html" title="Stable tag: cite as Tag E6UN">Tag E6UN</a>
+<p><strong>Problem 16.3.2</strong>. Let <span class="math inline">\(g_1,\dots,g_n\in\mathrm{G}(W_s(\mathbb{F}_p))\)</span>, <span class="math inline">\(\alpha_1,\dots,\alpha_n\in\mathbb{Z}_{\ge0}^{\mathcal{S}}\)</span> and <span class="math inline">\(\phi\in\mathrm{Pol}_n\)</span>. Show that <span class="math inline">\(\langle\chi_{g_1,\alpha_1}\otimes\dots\otimes\chi_{g_n,\alpha_n},\phi\rangle\)</span> is the coefficient of <span class="math inline">\(\Delta^{(1)\alpha_1}\cdots\Delta^{(n)\alpha_n}\)</span> in <span class="math inline">\(\phi(\operatorname{nf}(g_1\Delta^{(1)}),\dots,\operatorname{nf}(g_n\Delta^{(n)}))\)</span>.</p>
+</div>
+<p>Until the end of this section, let <span class="math inline">\(\gamma&#39;,a&#39;,\beta&#39;\)</span>, <span class="math inline">\(f,n,q\)</span>, <span class="math inline">\(\mathcal{A}\)</span>, <span class="math inline">\(T\)</span>, <span class="math inline">\(p\)</span>, <span class="math inline">\(N,r,d\)</span>, <span class="math inline">\(z_i\)</span>, <span class="math inline">\(\bar{S}_{i,\ell}\)</span> and <span class="math inline">\(i_*\)</span> be as in Lemma <a href="20270101T150000--one-list-of-inputs-for-all-labels__workbook.html#lem:D" data-reference-type="ref" data-reference="ab15-lem:D">15.1.2</a>, with <span class="math inline">\(p\)</span> large enough for Lemma <a href="#lem:P" data-reference-type="ref" data-reference="lem:P">16.1.1</a>, let <span class="math inline">\(\Gamma\)</span> be a certificate of degree <span class="math inline">\(C_*TP\)</span> and radius <span class="math inline">\(\rho TP\)</span> for the target <span class="math inline">\(i_*\)</span>, and let <span class="math inline">\(\boldsymbol{\omega}\in\mathrm{G}(\mathbb{Z})^n\)</span>. Let <span class="math inline">\(\mathcal{T}\)</span> be as in Lemma <a href="#lem:P" data-reference-type="ref" data-reference="lem:P">16.1.1</a> and <span class="math inline">\(\Gamma&#39;:=\mathcal{T}\Gamma\)</span>. It is defined by Problem <a href="#pr:polarized" data-reference-type="ref" data-reference="pr:polarized">16.1.4</a>, and by (P2) every monomial of its entries has channel weight at most <span class="math inline">\(sqP\)</span> in every channel. Let <span class="math inline">\(F&#39;\)</span> be its read-out and <span class="math inline">\(\mathcal{D}_{\boldsymbol{\omega}}\)</span> its decoder at <span class="math inline">\(\boldsymbol{\omega}\)</span>, and write <span class="math inline">\(g_{ij}:=\iota(\omega_j\mathfrak{z}(y_{ij}))=\iota(\omega_j)\mathfrak{z}(\iota(y_{ij}))\)</span>. Write <span class="math inline">\(\Delta^{\mathrm{c}}\in W_s(\mathbb{F}_p[\Delta^{(1)},\dots,\Delta^{(n)}])^n\)</span> for the tuple with entries <span class="math inline">\(\Delta^{\mathrm{c}}_j:=\Delta^{(j)}_{1,s+1}\)</span>, the corner entry of <span class="math inline">\(\Delta^{(j)}\)</span>, and <span class="math display">\[F&#39;_i:=F&#39;\bigl(\operatorname{nf}(g_{i1}\Delta^{(1)}),\dots,\operatorname{nf}(g_{in}\Delta^{(n)})\bigr)
+  \qquad(1\le i\le N).\]</span> For <span class="math inline">\(v=v_1\otimes\dots\otimes v_n\)</span> with <span class="math inline">\(v_j\in V\)</span>, a channel <span class="math inline">\(j\)</span> with <span class="math inline">\(v_j\notin\mathcal{B}_{g_{ij}}\)</span> is an <em>unrestricted channel</em> of <span class="math inline">\(v\)</span> for the label <span class="math inline">\(i\)</span>. Thus <span class="math inline">\(\mathcal{G}_{i,\boldsymbol{\omega}}\)</span> is spanned by the products <span class="math inline">\(v\)</span> with at most <span class="math inline">\(\beta&#39;n\)</span> unrestricted channels for <span class="math inline">\(i\)</span>. Problems <a href="#pr:translate" data-reference-type="ref" data-reference="pr:translate">16.3.3</a>–<a href="#pr:target" data-reference-type="ref" data-reference="pr:target">16.3.6</a> show that <span class="math inline">\(\mathcal{D}_{\boldsymbol{\omega}}\)</span> has the two properties of Lemma <a href="20270101T150000--one-list-of-inputs-for-all-labels__workbook.html#lem:D" data-reference-type="ref" data-reference="ab15-lem:D">15.1.2</a>, which is <span class="citation" data-cites="abc">[<a href="#ref-abc">abc</a>, Lemma 6.3]</span> for masks in <span class="math inline">\(\mathrm{G}(\mathbb{Z})\)</span>.</p>
+<div id="pr:translate" class="problem" data-tex-kind="problem" data-tex-number="16.3.3" data-progress-ids="[&quot;E6UP&quot;,&quot;20270101T160000--decoding-with-unrestricted-channels__workbook.tex#pr:translate&quot;]"><a class="stable-tag" href="tag/E6UP.html" title="Stable tag: cite as Tag E6UP">Tag E6UP</a>
+<p><strong>Problem 16.3.3</strong>. Show that <span class="math inline">\(F&#39;_i=(\mathcal{T}\Gamma)(\iota(\mathcal{A}z_i)+\Delta^{\mathrm{c}})\)</span>, the translate of <span class="math inline">\(\mathcal{T}\Gamma\)</span> at <span class="math inline">\(\iota(\mathcal{A}z_i)\)</span> with the slots of <span class="math inline">\(\Delta^{\mathrm{c}}_j\)</span>, of small weights <span class="math inline">\(1,p,\dots,P\)</span>, as increments. Deduce that every monomial of <span class="math inline">\(F&#39;_i(\bar{S}_{i,1}-\bar{S}_{i,\ell})\)</span> and of <span class="math inline">\(F&#39;_{i_*}\bar{S}_{i_*,1}-I_d\)</span> has total small weight greater than <span class="math inline">\(\rho TP\)</span>, and that the same holds after multiplication by any element of <span class="math inline">\(\mathbb{F}_p[\Delta^{(1)},\dots,\Delta^{(n)}]\)</span>.</p>
+</div>
+<div id="pr:budget" class="problem" data-tex-kind="problem" data-tex-number="16.3.4" data-progress-ids="[&quot;E6UQ&quot;,&quot;20270101T160000--decoding-with-unrestricted-channels__workbook.tex#pr:budget&quot;]"><a class="stable-tag" href="tag/E6UQ.html" title="Stable tag: cite as Tag E6UQ">Tag E6UQ</a>
+<p><strong>Problem 16.3.4</strong>. Show that <span class="math inline">\(\mathcal{G}_{i,\boldsymbol{\omega}}\)</span> is spanned by the tensors <span class="math inline">\(\chi_{g_{i1},\alpha_1}\otimes\dots\otimes\chi_{g_{in},\alpha_n}\)</span> for which there is a set <span class="math inline">\(J\)</span> of at most <span class="math inline">\(\beta&#39;n\)</span> channels with <span class="math inline">\(\lvert \alpha_j\rvert_{\mathrm{sm}}\le a&#39;qP\)</span> for <span class="math inline">\(j\notin J\)</span> and <span class="math inline">\(\lvert \alpha_j\rvert_{\mathrm{C}}\le4s^2qP\)</span> for <span class="math inline">\(j\in J\)</span>. Show that each of these tensors has <span class="math inline">\(\sum_j\lvert \alpha_j\rvert_{\mathrm{sm}}\le(a&#39;+4s^2\beta&#39;)nqP&lt;\rho\gamma&#39;nqP\le\rho TP\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:instance">Problem 16.3.7</a>, <a href="#pr:channel-bound">Problem 16.3.8</a>; <a href="20270101T210000--a-retraction-for-linear-forms__workbook.html">Chapter ABC 21</a></div><!-- used-in:end -->
+</div>
+<div id="pr:kills" class="problem" data-tex-kind="problem" data-tex-number="16.3.5" data-progress-ids="[&quot;E6UR&quot;,&quot;20270101T160000--decoding-with-unrestricted-channels__workbook.tex#pr:kills&quot;]"><a class="stable-tag" href="tag/E6UR.html" title="Stable tag: cite as Tag E6UR">Tag E6UR</a>
+<p><strong>Problem 16.3.5</strong>. Show that <span class="math inline">\(\mathcal{D}_{\boldsymbol{\omega}}(v\otimes(\bar{S}_{i,1}-\bar{S}_{i,\ell})w)=0\)</span> for all <span class="math inline">\(i,\ell\)</span>, <span class="math inline">\(v\in\mathcal{G}_{i,\boldsymbol{\omega}}\)</span> and <span class="math inline">\(w\in\mathbb{F}_p^d\)</span>.</p>
+</div>
+<div id="pr:target" class="problem" data-tex-kind="problem" data-tex-number="16.3.6" data-progress-ids="[&quot;E6US&quot;,&quot;20270101T160000--decoding-with-unrestricted-channels__workbook.tex#pr:target&quot;]"><a class="stable-tag" href="tag/E6US.html" title="Stable tag: cite as Tag E6US">Tag E6US</a>
+<p><strong>Problem 16.3.6</strong>. Show that <span class="math inline">\(\langle v,x^IF&#39;\bar{S}_{i_*,1}\rangle=\langle v,x^I\rangle
+  I_d\)</span> for <span class="math inline">\(v\in\mathcal{G}_{i_*,\boldsymbol{\omega}}\)</span> and <span class="math inline">\(I\in\mathcal{I}(a&#39;)^n\)</span>, and deduce <span class="math inline">\(\mathcal{D}_{\boldsymbol{\omega}}(v\otimes\bar{S}_{i_*,1}w)=\pi^{\otimes n}(v)\otimes w\)</span> for <span class="math inline">\(w\in\mathbb{F}_p^d\)</span>. Conclude Lemma <a href="20270101T150000--one-list-of-inputs-for-all-labels__workbook.html#lem:D" data-reference-type="ref" data-reference="ab15-lem:D">15.1.2</a>, with a threshold for <span class="math inline">\(p\)</span> depending only on <span class="math inline">\(q\)</span> and <span class="math inline">\(\mathcal{A}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270101T210000--a-retraction-for-linear-forms__workbook.html">Chapter ABC 21</a></div><!-- used-in:end -->
+</div>
+<div id="pr:instance" class="problem" data-tex-kind="problem" data-tex-number="16.3.7" data-progress-ids="[&quot;E6UT&quot;,&quot;20270101T160000--decoding-with-unrestricted-channels__workbook.tex#pr:instance&quot;]"><a class="stable-tag" href="tag/E6UT.html" title="Stable tag: cite as Tag E6UT">Tag E6UT</a>
+<p><strong>Problem 16.3.7</strong>. Let <span class="math inline">\(s=2\)</span>, <span class="math inline">\(C_*=\rho=1\)</span> and <span class="math inline">\(T_0=1\)</span>. Show that <span class="math inline">\((\gamma&#39;,a&#39;,\beta&#39;)=(5\cdot10^{-5},10^{-5},10^{-6})\)</span> satisfies <a href="20270101T150000--one-list-of-inputs-for-all-labels__workbook.html#eq:decoder-params" data-reference-type="eqref" data-reference="ab15-eq:decoder-params">(15.1.2)</a>, with <span class="math inline">\(a&#39;+4s^2\beta&#39;=2.6\cdot10^{-5}\)</span>. For <span class="math inline">\(n=16\)</span> and <span class="math inline">\(q=625\)</span>, show that <span class="math inline">\(T=1\)</span> is the only <span class="math inline">\(T\)</span> that Lemma <a href="20270101T150000--one-list-of-inputs-for-all-labels__workbook.html#lem:D" data-reference-type="ref" data-reference="ab15-lem:D">15.1.2</a> allows, that <span class="math inline">\(D_0=C_*TP=P\)</span>, and that <span class="math inline">\(\beta&#39;n&lt;1\)</span>, so that the tensors of Problem <a href="#pr:budget" data-reference-type="ref" data-reference="pr:budget">16.3.4</a> have <span class="math inline">\(J=\varnothing\)</span>. For <span class="math inline">\(n=2^{20}\)</span> and <span class="math inline">\(q=2\)</span>, show that the allowed <span class="math inline">\(T\)</span> are <span class="math inline">\(105\le T\le209\)</span>, that a tensor of Problem <a href="#pr:budget" data-reference-type="ref" data-reference="pr:budget">16.3.4</a> may have <span class="math inline">\(\lvert J\rvert=1\)</span>, and that in Problem <a href="#pr:budget" data-reference-type="ref" data-reference="pr:budget">16.3.4</a> the channel in <span class="math inline">\(J\)</span> contributes at most <span class="math inline">\(4s^2qP=32P\)</span> to <span class="math inline">\(\sum_j\lvert \alpha_j\rvert_{\mathrm{sm}}\)</span>, while <span class="math inline">\(\rho TP\ge105P\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:channel-bound">Problem 16.3.8</a>; <a href="20270101T210000--a-retraction-for-linear-forms__workbook.html">Chapter ABC 21</a>: <a href="20270101T210000--a-retraction-for-linear-forms__workbook.html#pr:chain">Problem 21.5.1</a></div><!-- used-in:end -->
+</div>
+<div id="pr:channel-bound" class="problem" data-tex-kind="problem" data-tex-number="16.3.8" data-progress-ids="[&quot;E6UU&quot;,&quot;20270101T160000--decoding-with-unrestricted-channels__workbook.tex#pr:channel-bound&quot;]"><a class="stable-tag" href="tag/E6UU.html" title="Stable tag: cite as Tag E6UU">Tag E6UU</a>
+<p><strong>Problem 16.3.8</strong>. Let <span class="math inline">\(s\)</span>, <span class="math inline">\(C_*\)</span>, <span class="math inline">\(\rho\)</span> and <span class="math inline">\(T_0\)</span> be as in Problem <a href="#pr:instance" data-reference-type="ref" data-reference="pr:instance">16.3.7</a>, and suppose that (P2) bounded the channel weight only by <span class="math inline">\(C_*TP\)</span>. Show that Problem <a href="#pr:pol" data-reference-type="ref" data-reference="pr:pol">16.3.1</a> would need the cutoff <span class="math inline">\((sa&#39;q+sC_*T)P\)</span> in place of <span class="math inline">\(4s^2qP\)</span>, and that one unrestricted channel could then contribute up to this cutoff to <span class="math inline">\(\sum_j\lvert \alpha_j\rvert_{\mathrm{sm}}\)</span> in Problem <a href="#pr:budget" data-reference-type="ref" data-reference="pr:budget">16.3.4</a>, more than <span class="math inline">\(sC_*TP=2TP\)</span> and so more than the radius <span class="math inline">\(\rho TP=TP\)</span>.</p>
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, the structure <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Polar/Statement.lean#L24"><code>Polarization</code></a> is the conclusion of Lemma <a href="#lem:P" data-reference-type="ref" data-reference="lem:P">16.1.1</a>; its fields <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Polar/Statement.lean#L27"><code>one</code></a>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Polar/Statement.lean#L28"><code>deg</code></a> and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Polar/Statement.lean#L29"><code>jet</code></a> are (P1)–(P3), with <span class="math inline">\(D_0\)</span> replaced by the real number <span class="math inline">\(nqP/10^4\)</span> and the channel bound <span class="math inline">\(sqP\)</span>. <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Polar/Statement.lean#L33"><code>PolarStatement</code></a> quantifies it over <span class="math inline">\(\mathcal{A}\)</span>, <span class="math inline">\(s\)</span> and <span class="math inline">\(q\)</span>, and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Polar.lean#L22"><code>polar</code></a> proves it. Certificates are <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Certificate.lean#L24"><code>HasCert</code></a>. <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Decoder/Spec.lean#L28"><code>Packet.Robust</code></a> asks for decoders as in <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Decoder/Decode.lean#L27"><code>HasDecode</code></a> from a polarization, a certificate for every target and the inequality <span class="math inline">\((a&#39;+4s^2\beta&#39;)nqP\le\rho TP\)</span>, with masks in <span class="math inline">\(\mathrm{G}(\mathbb{Z})\)</span> as in Lemma <a href="20270101T150000--one-list-of-inputs-for-all-labels__workbook.html#lem:D" data-reference-type="ref" data-reference="ab15-lem:D">15.1.2</a>. The field <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Decoder/Orbit.lean#L49"><code>Orbit.center</code></a> supplies <span class="math inline">\(\theta_{\omega}\)</span> with Problems <a href="#pr:theta" data-reference-type="ref" data-reference="pr:theta">16.2.1</a> and <a href="#pr:theta-degree" data-reference-type="ref" data-reference="pr:theta-degree">16.2.2</a>; <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Decoder/Transfer.lean#L88"><code>exists_transfer</code></a> composes the polarization with these substitutions, and its conclusion <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Decoder/JetDecode.lean#L90"><code>Residual</code></a> is the Carnot bound <span class="math inline">\(s^2qP\)</span> per channel together with Problem <a href="#pr:translate" data-reference-type="ref" data-reference="pr:translate">16.3.3</a>. The weight count of Problem <a href="#pr:budget" data-reference-type="ref" data-reference="pr:budget">16.3.4</a> is <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Decoder/JetDecode.lean#L61"><code>joint_budget</code></a>, the map of Definition <a href="#def:decoder" data-reference-type="ref" data-reference="def:decoder">16.3.2</a> is <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Decoder/Inflate.lean#L121"><code>inflate</code></a>, and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Decoder/Inflate.lean#L158"><code>inflate_correct</code></a> with <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Decoder/JetDecode.lean#L96"><code>readJets</code></a> is Problems <a href="#pr:joint" data-reference-type="ref" data-reference="pr:joint">16.3.2</a>, <a href="#pr:kills" data-reference-type="ref" data-reference="pr:kills">16.3.5</a> and <a href="#pr:target" data-reference-type="ref" data-reference="pr:target">16.3.6</a>. <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Decoder/Robust.lean#L124"><code>FrameData.robust</code></a> derives the decoding from the sections of Chapter <a href="20270101T130000--packets-of-jets__workbook.html#chap" data-reference-type="ref" data-reference="ab13-chap">ABC 13</a> for every aperture <span class="math inline">\(0\le a&#39;\le1\)</span>, and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Decoder/Robust.lean#L131"><code>spec_of_orbit_frame</code></a> and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Decoder/Main.lean#L18"><code>decoder</code></a> combine it with the packets of Chapter <a href="20270101T130000--packets-of-jets__workbook.html#chap" data-reference-type="ref" data-reference="ab13-chap">ABC 13</a>.</p>
+</div>
+<h1 id="sec:back">§16.4. Looking back <a class="stable-tag" href="tag/E6UV.html" title="Stable tag: cite as Tag E6UV">Tag E6UV</a></h1>
+<p>Recall Lemma <a href="#lem:P" data-reference-type="ref" data-reference="lem:P">16.1.1</a>, Proposition <a href="#prop:polarized" data-reference-type="ref" data-reference="prop:polarized">16.1.2</a> and Definition <a href="#def:decoder" data-reference-type="ref" data-reference="def:decoder">16.3.2</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-plan" class="problem" data-tex-kind="problem" data-tex-number="16.4.1" data-progress-ids="[&quot;E6UW&quot;,&quot;20270101T160000--decoding-with-unrestricted-channels__workbook.tex#pr:back-plan&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E6UW.html" title="Stable tag: cite as Tag E6UW">Tag E6UW</a>
+<p><strong>Problem 16.4.1</strong>. <em>Reconstruct.</em> State Lemma <a href="#lem:P" data-reference-type="ref" data-reference="lem:P">16.1.1</a> and prove Lemma <a href="20270101T150000--one-list-of-inputs-for-all-labels__workbook.html#lem:D" data-reference-type="ref" data-reference="ab15-lem:D">15.1.2</a> from it. Say where (P1), (P2) and (P3), and the first and the last inequality of <a href="20270101T150000--one-list-of-inputs-for-all-labels__workbook.html#eq:decoder-params" data-reference-type="eqref" data-reference="ab15-eq:decoder-params">(15.1.2)</a>, are used. You may look up the definitions of the packets and of the read-out.</p>
+</div>
+<div id="pr:back-directions" class="problem" data-tex-kind="problem" data-tex-number="16.4.2" data-progress-ids="[&quot;E6UX&quot;,&quot;20270101T160000--decoding-with-unrestricted-channels__workbook.tex#pr:back-directions&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E6UX.html" title="Stable tag: cite as Tag E6UX">Tag E6UX</a>
+<p><strong>Problem 16.4.2</strong>. <em>Why this way?</em> Let <span class="math inline">\(s=1\)</span>, <span class="math inline">\(n=2\)</span>, <span class="math inline">\(f=1\)</span>, <span class="math inline">\(\mathcal{A}=(1,1)^{\mathsf{T}}\)</span> and <span class="math inline">\(p&gt;2\)</span>, and let <span class="math inline">\(\mathcal{T}\)</span> be the map of Problem <a href="#pr:diagonal" data-reference-type="ref" data-reference="pr:diagonal">16.1.1</a>. Show that <span class="math inline">\(Y_1-Y_2\)</span> vanishes on the image of <span class="math inline">\(\mathcal{A}\)</span> but is not congruent to <span class="math inline">\(0\)</span> at <span class="math inline">\((0,0)\)</span> through weight <span class="math inline">\(1\)</span>, and deduce that <span class="math inline">\(\mathcal{T}&#39;h:=\mathcal{T}h+\frac{dh}{dZ}(1)\,(Y_1-Y_2)\)</span> satisfies (P1), (P2) (with <span class="math inline">\(sqP\)</span> replaced by <span class="math inline">\(1\)</span>) and <span class="math inline">\((\mathcal{T}&#39;h)(Z,Z)=h(Z)\)</span>, but not (P3). The map <span class="math inline">\(h\mapsto h(Y_1)\)</span> satisfies (P1) and (P3), and its value at <span class="math inline">\(Y_1=Y_2=Z\)</span> is <span class="math inline">\(h(Z)\)</span>: which condition fails for it, and which problem of Section <a href="#sec:decoder" data-reference-type="ref" data-reference="sec:decoder">16.3</a> uses that condition?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secpolar">§<a href="#sec:polar" data-reference-type="ref" data-reference="sec:polar">16.1</a></h2>
+<dl>
+<dt><a href="#pr:diagonal" data-reference-type="ref" data-reference="pr:diagonal">16.1.1</a></dt>
+<dd>
+<p>A set with <span class="math inline">\(e\)</span> elements lies in <span class="math inline">\(\binom{n-e}{m-e}\)</span> sets with <span class="math inline">\(m\)</span> elements, and <span class="math inline">\(\binom{n-e}{m-e}/\binom nm=\binom me/\binom ne\)</span>. For (P3), <span class="math inline">\(\mathcal{T}\)</span> takes homogeneous polynomials to homogeneous polynomials of the same degree; set <span class="math inline">\(Y:=\Delta\)</span> and <span class="math inline">\(Z:=z\)</span> in the identity.</p>
+</dd>
+<dt><a href="#pr:naive" data-reference-type="ref" data-reference="pr:naive">16.1.2</a></dt>
+<dd>
+<p>The translate at <span class="math inline">\(\mathcal{A}z\)</span> is <span class="math inline">\(h(z+\mathcal{A}^{\mathsf{T}}\Delta/n)\)</span>, and a homogeneous linear substitution of the increments does not lower degrees.</p>
+</dd>
+<dt><a href="#pr:encode" data-reference-type="ref" data-reference="pr:encode">16.1.3</a></dt>
+<dd>
+<p><span class="math inline">\(\iota\)</span> is a ring map. For the check reduce modulo <span class="math inline">\(9\)</span> (Theorem <a href="20270101T020000--witt-vectors-and-jets__workbook.html#thm:integer" data-reference-type="ref" data-reference="ab2-thm:integer">2.1.1</a>), and find slot <span class="math inline">\(1\)</span> from the ghost component <span class="math inline">\(x_0^3+3x_1\)</span>.</p>
+</dd>
+<dt><a href="#pr:polarized" data-reference-type="ref" data-reference="pr:polarized">16.1.4</a></dt>
+<dd>
+<p>An entry of <span class="math inline">\(\Gamma S\)</span> is a linear combination of entries of <span class="math inline">\(\Gamma\)</span>, and degrees are integers. Apply (P3) with <span class="math inline">\(z:=\iota(z_i)\)</span>, the entries of <span class="math inline">\(\Gamma(\bar{S}_{i,1}-\bar{S}_{i,\ell})\)</span> and <span class="math inline">\(h&#39;:=0\)</span>, then with the entries of <span class="math inline">\(\Gamma\bar{S}_{i_*,1}\)</span> and the constants <span class="math inline">\(0,1\)</span>, and use Problem <a href="#pr:encode" data-reference-type="ref" data-reference="pr:encode">16.1.3</a>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="sectheta">§<a href="#sec:theta" data-reference-type="ref" data-reference="sec:theta">16.2</a></h2>
+<dl>
+<dt><a href="#pr:theta" data-reference-type="ref" data-reference="pr:theta">16.2.1</a></dt>
+<dd>
+<p>The ring map <span class="math inline">\(\mathbb{F}_p[x]\to A\)</span> taking <span class="math inline">\(\mathbf{x}\)</span> to <span class="math inline">\(L\)</span> commutes with Witt operations and normal forms (Lemma <a href="20270101T120000--central-translations-and-normal-forms__workbook.html#lem:N" data-reference-type="ref" data-reference="ab12-lem:N">12.2.1</a>(iii)). Then Corollary <a href="20270101T120000--central-translations-and-normal-forms__workbook.html#cor:N" data-reference-type="ref" data-reference="ab12-cor:N">12.2.2</a>(i) removes <span class="math inline">\(\iota(\omega)\)</span>, (ii) moves <span class="math inline">\(\mathfrak{z}(y)\)</span> out, and <span class="math inline">\(\operatorname{nf}(\Delta)=\Delta\)</span>.</p>
+</dd>
+<dt><a href="#pr:theta-degree" data-reference-type="ref" data-reference="pr:theta-degree">16.2.2</a></dt>
+<dd>
+<p>Proposition <a href="20270101T120000--central-translations-and-normal-forms__workbook.html#prop:W" data-reference-type="ref" data-reference="ab12-prop:W">12.3.1</a>(i) for <span class="math inline">\(\operatorname{nf}(YY&#39;)\)</span>, then substitute the slots of <span class="math inline">\(\iota(\omega)^{-1}\)</span> (constants) for those of <span class="math inline">\(Y\)</span> and the coordinates of <span class="math inline">\(\mathbf{x}\)</span> (or <span class="math inline">\(0\)</span>) for the slots of <span class="math inline">\(Y&#39;\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secdecoder">§<a href="#sec:decoder" data-reference-type="ref" data-reference="sec:decoder">16.3</a></h2>
+<dl>
+<dt><a href="#pr:pol" data-reference-type="ref" data-reference="pr:pol">16.3.1</a></dt>
+<dd>
+<p>Problem <a href="#pr:theta-degree" data-reference-type="ref" data-reference="pr:theta-degree">16.2.2</a> with <span class="math inline">\(m\le sqP\)</span>, and <span class="math inline">\(\lvert I_j\rvert_{\mathrm{C}}\le s\lvert I_j\rvert_{\mathrm{sm}}\le sa&#39;qP\)</span> for the tests.</p>
+</dd>
+<dt><a href="#pr:joint" data-reference-type="ref" data-reference="pr:joint">16.3.2</a></dt>
+<dd>
+<p>Both sides are linear in <span class="math inline">\(\phi\)</span>. For <span class="math inline">\(\phi=\phi_1(\mathbf{x}^{(1)})\cdots\phi_n(\mathbf{x}^{(n)})\)</span> the substituted factors lie in disjoint sets of indeterminates.</p>
+</dd>
+<dt><a href="#pr:translate" data-reference-type="ref" data-reference="pr:translate">16.3.3</a></dt>
+<dd>
+<p>Substitution is a ring map, so first substitute the <span class="math inline">\(\theta_{\omega_j}\)</span> and use Problem <a href="#pr:theta" data-reference-type="ref" data-reference="pr:theta">16.2.1</a> in each channel, then Problem <a href="#pr:encode" data-reference-type="ref" data-reference="pr:encode">16.1.3</a>. For the weights use Proposition <a href="#prop:polarized" data-reference-type="ref" data-reference="prop:polarized">16.1.2</a>; every indeterminate has positive small weight.</p>
+</dd>
+<dt><a href="#pr:budget" data-reference-type="ref" data-reference="pr:budget">16.3.4</a></dt>
+<dd>
+<p>Expand each factor in the generators of <span class="math inline">\(\mathcal{B}_{g_{ij}}\)</span> or of <span class="math inline">\(V\)</span> (Problem <a href="20270101T130000--packets-of-jets__workbook.html#pr:span" data-reference-type="ref" data-reference="ab13-pr:span">13.2.3</a>). Then <span class="math inline">\(\lvert I\rvert_{\mathrm{sm}}\le\lvert I\rvert_{\mathrm{C}}\)</span>, <a href="20270101T150000--one-list-of-inputs-for-all-labels__workbook.html#eq:decoder-params" data-reference-type="eqref" data-reference="ab15-eq:decoder-params">(15.1.2)</a> and <span class="math inline">\(T\ge\gamma&#39;nq\)</span>.</p>
+</dd>
+<dt><a href="#pr:kills" data-reference-type="ref" data-reference="pr:kills">16.3.5</a></dt>
+<dd>
+<p>Move the constant matrix inside the pairing, reduce to the spanning tensors of Problem <a href="#pr:budget" data-reference-type="ref" data-reference="pr:budget">16.3.4</a>, and combine Problems <a href="#pr:joint" data-reference-type="ref" data-reference="pr:joint">16.3.2</a> and <a href="#pr:translate" data-reference-type="ref" data-reference="pr:translate">16.3.3</a>.</p>
+</dd>
+<dt><a href="#pr:target" data-reference-type="ref" data-reference="pr:target">16.3.6</a></dt>
+<dd>
+<p>Split <span class="math inline">\(F&#39;\bar{S}_{i_*,1}=I_d
+  +(F&#39;\bar{S}_{i_*,1}-I_d)\)</span>. For a product tensor, <span class="math inline">\(\langle v,x^I\rangle\)</span> is a product of coordinates of the vectors <span class="math inline">\(\pi(v_j)\)</span>.</p>
+</dd>
+<dt><a href="#pr:instance" data-reference-type="ref" data-reference="pr:instance">16.3.7</a></dt>
+<dd>
+<p><span class="math inline">\(c/(2C_*)=5\cdot10^{-5}\)</span>, <span class="math inline">\(\gamma&#39;nq\)</span> equals <span class="math inline">\(1/2\)</span> and <span class="math inline">\(104.8576\)</span>, and <span class="math inline">\(\beta&#39;n=1.048576\)</span> for <span class="math inline">\(n=2^{20}\)</span>.</p>
+</dd>
+<dt><a href="#pr:channel-bound" data-reference-type="ref" data-reference="pr:channel-bound">16.3.8</a></dt>
+<dd>
+<p>Repeat Problem <a href="#pr:pol" data-reference-type="ref" data-reference="pr:pol">16.3.1</a>; a monomial in the coordinates of step <span class="math inline">\(1\)</span> has small weight equal to its Carnot degree.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">16.4</a></h2>
+<dl>
+<dt><a href="#pr:back-plan" data-reference-type="ref" data-reference="pr:back-plan">16.4.1</a></dt>
+<dd>
+<p>Polarize the certificate, substitute <span class="math inline">\(\theta_{\omega_j}\)</span> in channel <span class="math inline">\(j\)</span>, pair with products of tests, and compare the total small weight of a spanning tensor of <span class="math inline">\(\mathcal{G}_{i,\boldsymbol{\omega}}\)</span> with the radius.</p>
+</dd>
+<dt><a href="#pr:back-directions" data-reference-type="ref" data-reference="pr:back-directions">16.4.2</a></dt>
+<dd>
+<p><span class="math inline">\(\frac{dh}{dZ}(1)\)</span> need not vanish when <span class="math inline">\(h\equiv0\)</span> at <span class="math inline">\(0\)</span>; try <span class="math inline">\(h=Z^2\)</span>. For <span class="math inline">\(h(Y_1)\)</span>, look at the degree in <span class="math inline">\(Y_1\)</span>.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-abc">
+<p><span class="bib-label">[abc]</span> OpenAI, <em>The abc conjecture</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [abc], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

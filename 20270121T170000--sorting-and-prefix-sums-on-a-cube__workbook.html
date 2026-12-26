@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-OZQ+bynSvBK+khA1rwgw790b0UCJKKs9o5YZwRUIhf8=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kI59+HcIwZGwHRiwgfO4O5wb6rtqRGaZWmqxASOucuA='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>ZH 28. Sorting and shifting on a cube</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/suquark/understanding-rh/blob/72c2dc6/#1\\#L#2}{#3}",3],"Z":"\\mathbb{Z}","one":"\\mathbf{1}","bits":"\\{0,1\\}","Kc":"\\mathcal{K}","blank":"\\sqcup","flip":["#1\\oplus2^{#2}",2]}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20270121T170000--sorting-and-prefix-sums-on-a-cube__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="ZH 28">
+<meta name="tex-site:chapter" content="ZH 28">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20270121T170000--sorting-and-prefix-sums-on-a-cube__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-26 07:02:32
+      <a href="20270121T170000--sorting-and-prefix-sums-on-a-cube__workbook.tex" class="my-link">tex</a>
+      <a href="20270121T170000--sorting-and-prefix-sums-on-a-cube__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20270121T170000--sorting-and-prefix-sums-on-a-cube__workbook.tex" class="my-link">history</a>
+
+      <a href="erh.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">ZH 28. Sorting and shifting on a cube <a class="stable-tag" href="tag/EAH6.html" title="Stable tag: cite as Tag EAH6">Tag EAH6</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:cube" id="toc-sec:cube">§28.1. Arrays indexed by a cube</a></li>
+<li><a href="#sec:sort" id="toc-sec:sort">§28.2. Sorting</a></li>
+<li><a href="#sec:shift" id="toc-sec:shift">§28.3. Shifting by one address</a></li>
+<li><a href="#sec:runs" id="toc-sec:runs">§28.4. Totals in runs</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§28.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#seccube" id="toc-seccube">§28.1</a></li>
+<li><a href="#secsort" id="toc-secsort">§28.2</a></li>
+<li><a href="#secshift" id="toc-secshift">§28.3</a></li>
+<li><a href="#secruns" id="toc-secruns">§28.4</a></li>
+<li><a href="#secback" id="toc-secback">§28.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>No other chapter; Chapter <a href="20270121T140000--a-signed-count-on-the-cube-and-its-first-compression__workbook.html#chap" data-reference-type="ref" data-reference="zo14-chap">ZH 25</a> explains where the cube comes from. We use binary expansions of integers. For a condition <span class="math inline">\(P\)</span> we write <span class="math inline">\(\mathbf{1}_P\)</span> for the number that is <span class="math inline">\(1\)</span> when <span class="math inline">\(P\)</span> holds and <span class="math inline">\(0\)</span> otherwise. Throughout the chapter <span class="math inline">\(b&#39;\ge0\)</span> is an integer. An <em>index</em> is an integer <span class="math inline">\(a\)</span> with <span class="math inline">\(0\le a&lt;2^{b&#39;}\)</span>; we write <span class="math inline">\(a=\sum_{d=0}^{b&#39;-1}a_d2^d\)</span> with <span class="math inline">\(a_d\in\{0,1\}\)</span> and call <span class="math inline">\(a_d\)</span> <em>bit <span class="math inline">\(d\)</span></em> of <span class="math inline">\(a\)</span>. For <span class="math inline">\(0\le d&lt;b&#39;\)</span> we write <span class="math inline">\(a\oplus 2^{d}\)</span> for the index that differs from <span class="math inline">\(a\)</span> in bit <span class="math inline">\(d\)</span> and in no other bit. An <em>array</em> of length <span class="math inline">\(2^{b&#39;}\)</span> with entries in a set <span class="math inline">\(E\)</span> is a family <span class="math inline">\(y=(y_a)\)</span> of elements of <span class="math inline">\(E\)</span>, one for each index <span class="math inline">\(a\)</span>; we write it as the list <span class="math inline">\(y_0,y_1,\dots,y_{2^{b&#39;}-1}\)</span>.</p>
+<p>In Chapter <a href="20270121T180000--a-count-that-contains-every-shorter-count__workbook.html#chap" data-reference-type="ref" data-reference="zo18-chap">ZH 29</a> each of the <span class="math inline">\(2^{\ell}\)</span> addresses of Chapter <a href="20270121T140000--a-signed-count-on-the-cube-and-its-first-compression__workbook.html#chap" data-reference-type="ref" data-reference="zo14-chap">ZH 25</a> holds a block of consecutive entries of one array, and every computation on the array must be checked from data at one address and at the <span class="math inline">\(\ell\)</span> addresses that differ from it in one bit. There the entries are sorted by name, and for each name the sum of the entries with that name is compared with a bound. This chapter supplies two tools, following <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>, §15.5]</span>: a sort in <span class="math inline">\(b&#39;(b&#39;+1)/2\)</span> steps (Proposition <a href="#prop:sort" data-reference-type="ref" data-reference="prop:sort">28.2.1</a>, Batcher’s bitonic network <span class="citation" data-cites="Kn">[<a href="#ref-Kn">Kn</a>, §5.3.4]</span>) and a move of each entry to the next address in <span class="math inline">\(\ell\)</span> steps (Proposition <a href="#prop:shift" data-reference-type="ref" data-reference="prop:shift">28.3.1</a>). Each step computes the new entry at <span class="math inline">\(a\)</span> from the old entries at <span class="math inline">\(a\)</span> and at <span class="math inline">\(a\oplus 2^{d}\)</span> for one bit <span class="math inline">\(d\)</span>. Section <a href="#sec:runs" data-reference-type="ref" data-reference="sec:runs">28.4</a> combines the two tools into the test of the sums. Theorem <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#thm:bitonic" data-reference-type="ref" data-reference="b02-thm:bitonic">CMP 2.3.1</a> states the same sort for Parts XII–XVII; its layers are stages in the sense of Definition <a href="#def:stage" data-reference-type="ref" data-reference="def:stage">28.1.1</a>.</p>
+<h1 id="sec:cube">§28.1. Arrays indexed by a cube <a class="stable-tag" href="tag/EAH7.html" title="Stable tag: cite as Tag EAH7">Tag EAH7</a></h1>
+<p>This section defines stages and shows that a stage combines entries at one address or at two addresses that differ in one bit.</p>
+<div id="def:stage" class="definition" data-tex-kind="definition" data-tex-number="28.1.1"><a class="stable-tag" href="tag/EAH8.html" title="Stable tag: cite as Tag EAH8">Tag EAH8</a>
+<p><strong>Definition 28.1.1</strong>. Let <span class="math inline">\(E,E&#39;\)</span> be sets and let <span class="math inline">\(d\)</span> be an integer with <span class="math inline">\(0\le d&lt;b&#39;\)</span>. A <em>stage in bit <span class="math inline">\(d\)</span></em> is a map <span class="math inline">\(\Phi\)</span> from the arrays of length <span class="math inline">\(2^{b&#39;}\)</span> with entries in <span class="math inline">\(E\)</span> to the arrays of length <span class="math inline">\(2^{b&#39;}\)</span> with entries in <span class="math inline">\(E&#39;\)</span> with the following property: for each index <span class="math inline">\(a\)</span> there is a function <span class="math inline">\(\varphi_a\colon E\times E\to E&#39;\)</span> such that <span class="math display">\[\Phi(y)_a=\varphi_a\bigl(y_a,\,y_{a\oplus 2^{d}}\bigr)
+    \qquad\text{for every array \(y\) and every index \(a\).}\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#def:sort">Definition 28.2.1</a>; <a href="20270121T180000--a-count-that-contains-every-shorter-count__workbook.html">Chapter ZH 29</a></div><!-- used-in:end -->
+</div>
+<div id="eg:stage" class="example" data-tex-kind="example" data-tex-number="28.1.1">
+<p><strong>Example 28.1.1</strong>. Let <span class="math inline">\(b&#39;=2\)</span> and <span class="math inline">\(E=E&#39;=\mathbb{Z}\)</span>. The pairs <span class="math inline">\(\{a,a\oplus 2^{1}\}\)</span> are <span class="math inline">\(\{0,2\}\)</span> and <span class="math inline">\(\{1,3\}\)</span>, and the map <span class="math display">\[(y_0,y_1,y_2,y_3)\longmapsto
+    \bigl(\min(y_0,y_2),\ \min(y_1,y_3),\ \max(y_0,y_2),\
+    \max(y_1,y_3)\bigr)\]</span> is a stage in bit <span class="math inline">\(1\)</span>. The map that exchanges <span class="math inline">\(y_0\)</span> and <span class="math inline">\(y_3\)</span> is not a stage in bit <span class="math inline">\(0\)</span> or in bit <span class="math inline">\(1\)</span>: its entry at the index <span class="math inline">\(0\)</span> is <span class="math inline">\(y_3\)</span>, which is not a function of <span class="math inline">\((y_0,y_1)\)</span> or of <span class="math inline">\((y_0,y_2)\)</span>.</p>
+</div>
+<p>Let <span class="math inline">\(\ell\)</span> be an integer with <span class="math inline">\(0\le\ell\le b&#39;\)</span>. The <em>address</em> of an index <span class="math inline">\(a\)</span> is the word <span class="math inline">\((a_{b&#39;-1},\dots,a_{b&#39;-\ell})\)</span> of its <span class="math inline">\(\ell\)</span> highest bits, and the <em>offset</em> of <span class="math inline">\(a\)</span> is the word <span class="math inline">\((a_{b&#39;-\ell-1},\dots,a_0)\)</span> of its other bits. Thus the addresses are the elements of <span class="math inline">\(\{0,1\}^{\ell}\)</span>, each address is the address of <span class="math inline">\(2^{b&#39;-\ell}\)</span> consecutive indices, and the addresses increase with the index.</p>
+<div id="pr:index" class="problem" data-tex-kind="problem" data-tex-number="28.1.1" data-progress-ids="[&quot;EAH9&quot;,&quot;20270121T170000--sorting-and-prefix-sums-on-a-cube__workbook.tex#pr:index&quot;]"><a class="stable-tag" href="tag/EAH9.html" title="Stable tag: cite as Tag EAH9">Tag EAH9</a>
+<p><strong>Problem 28.1.1</strong>. Let <span class="math inline">\(a\)</span> be an index and <span class="math inline">\(0\le d&lt;b&#39;\)</span>. Show that <span class="math inline">\(a\)</span> and <span class="math inline">\(a\oplus 2^{d}\)</span> have the same address if <span class="math inline">\(d&lt;b&#39;-\ell\)</span>, and that they have the same offset and addresses that differ in exactly one bit if <span class="math inline">\(d\ge b&#39;-\ell\)</span>. Check that for <span class="math inline">\(b&#39;=3\)</span>, <span class="math inline">\(\ell=2\)</span> and <span class="math inline">\(a=5\)</span> the indices <span class="math inline">\(a\oplus 2^{0}=4\)</span>, <span class="math inline">\(a\oplus 2^{1}=7\)</span>, <span class="math inline">\(a\oplus 2^{2}=1\)</span> have addresses <span class="math inline">\((1,0)\)</span>, <span class="math inline">\((1,1)\)</span>, <span class="math inline">\((0,0)\)</span> and offsets <span class="math inline">\((0)\)</span>, <span class="math inline">\((1)\)</span>, <span class="math inline">\((1)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270121T180000--a-count-that-contains-every-shorter-count__workbook.html">Chapter ZH 29</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:sort">§28.2. Sorting <a class="stable-tag" href="tag/EAHA.html" title="Stable tag: cite as Tag EAHA">Tag EAHA</a></h1>
+<p>This section defines a sequence of <span class="math inline">\(b&#39;(b&#39;+1)/2\)</span> stages and proves that it sorts every array (Proposition <a href="#prop:sort" data-reference-type="ref" data-reference="prop:sort">28.2.1</a>). Let <span class="math inline">\(\mathcal{K}\)</span> be a totally ordered set, whose elements we call <em>keys</em>. Until Problem <a href="#pr:depth" data-reference-type="ref" data-reference="pr:depth">28.2.6</a> the entries of the arrays are keys. An array is <em>nondecreasing</em> on a set of consecutive indices if <span class="math inline">\(y_a\le y_{a+1}\)</span> whenever <span class="math inline">\(a\)</span> and <span class="math inline">\(a+1\)</span> are in the set, and <em>nonincreasing</em> if <span class="math inline">\(y_a\ge y_{a+1}\)</span> there.</p>
+<p>For <span class="math inline">\(0\le e\le b&#39;\)</span>, a <em>block of level <span class="math inline">\(e\)</span></em> is a set of indices of the form <span class="math inline">\(\{c2^e,\,c2^e+1,\dots,(c+1)2^e-1\}\)</span> with <span class="math inline">\(0\le c&lt;2^{b&#39;-e}\)</span>. The <em>position</em> of an index <span class="math inline">\(a\)</span> of this block is <span class="math inline">\(a-c2^e\)</span>. For <span class="math inline">\(e\ge1\)</span> the <em>first half</em> of the block consists of its indices of position less than <span class="math inline">\(2^{e-1}\)</span>, and the <em>second half</em> of the others; both are blocks of level <span class="math inline">\(e-1\)</span>. Two indices of a block of level <span class="math inline">\(e\)</span> are <em>opposite</em> if their positions differ by <span class="math inline">\(2^{e-1}\)</span>, that is, if they differ in bit <span class="math inline">\(e-1\)</span> only.</p>
+<div id="def:sort" class="definition" data-tex-kind="definition" data-tex-number="28.2.1"><a class="stable-tag" href="tag/EAHB.html" title="Stable tag: cite as Tag EAHB">Tag EAHB</a>
+<p><strong>Definition 28.2.1</strong>. Let <span class="math inline">\(0\le d&lt;b&#39;\)</span>, let <span class="math inline">\(a\)</span> be an index with <span class="math inline">\(a_d=0\)</span>, and put <span class="math inline">\(a&#39;:=a+2^d\)</span>. The <em>upward comparison</em> of the pair <span class="math inline">\(\{a,a&#39;\}\)</span> replaces the entries <span class="math inline">\((y_a,y_{a&#39;})\)</span> of an array by <span class="math inline">\((\min(y_a,y_{a&#39;}),\max(y_a,y_{a&#39;}))\)</span>, and the <em>downward comparison</em> replaces them by <span class="math inline">\((\max(y_a,y_{a&#39;}),\min(y_a,y_{a&#39;}))\)</span>.</p>
+<p>An <em>operation in bit <span class="math inline">\(d\)</span></em> applies a comparison, upward or downward, to each pair of a set of pairs <span class="math inline">\(\{a,a+2^d\}\)</span> with <span class="math inline">\(a_d=0\)</span>. An operation in bit <span class="math inline">\(d\)</span> is a stage in bit <span class="math inline">\(d\)</span> (Definition <a href="#def:stage" data-reference-type="ref" data-reference="def:stage">28.1.1</a>), since the new entry at each index <span class="math inline">\(a\)</span> depends only on the old entries at <span class="math inline">\(a\)</span> and at <span class="math inline">\(a\oplus 2^{d}\)</span>.</p>
+<p>Let <span class="math inline">\(B\)</span> be a block of level <span class="math inline">\(e\)</span>. The <em>upward merge</em> of <span class="math inline">\(B\)</span> is the following sequence of <span class="math inline">\(e\)</span> operations: for <span class="math inline">\(d=e-1,e-2,\dots,0\)</span>, in this order, apply the upward comparison to every pair <span class="math inline">\(\{a,a+2^d\}\)</span> with <span class="math inline">\(a\in B\)</span> and <span class="math inline">\(a_d=0\)</span>. The <em>downward merge</em> of <span class="math inline">\(B\)</span> is the same sequence with downward comparisons. We call both a <em>bitonic merge</em>.</p>
+<p>The <em>upward sort</em> and the <em>downward sort</em> of <span class="math inline">\(B\)</span> are defined by recursion on <span class="math inline">\(e\)</span>. For <span class="math inline">\(e=0\)</span> they do nothing. For <span class="math inline">\(e\ge1\)</span>, perform the upward sort of the first half of <span class="math inline">\(B\)</span> and the downward sort of the second half of <span class="math inline">\(B\)</span> together, the <span class="math inline">\(k\)</span>th operation of the one with the <span class="math inline">\(k\)</span>th operation of the other. Then apply the upward merge of <span class="math inline">\(B\)</span> for the upward sort of <span class="math inline">\(B\)</span>, and the downward merge of <span class="math inline">\(B\)</span> for the downward sort of <span class="math inline">\(B\)</span>.</p>
+</div>
+<p>The first operation of a merge of <span class="math inline">\(B\)</span> compares opposite indices of <span class="math inline">\(B\)</span>, and the remaining operations are the merges of the two halves of <span class="math inline">\(B\)</span>, in the same direction. By induction on <span class="math inline">\(e\)</span>, the upward and the downward sort of a block of level <span class="math inline">\(e\)</span> both consist of operations in the bits <span class="math inline">\(e&#39;-1,e&#39;-2,\dots,0\)</span> for <span class="math inline">\(e&#39;=1,\dots,e\)</span>, in this order, so the <span class="math inline">\(k\)</span>th operations of the sorts of the two halves are in the same bit and together form one operation.</p>
+<div id="eg:four" class="example" data-tex-kind="example" data-tex-number="28.2.1">
+<p><strong>Example 28.2.1</strong>. Let <span class="math inline">\(b&#39;=2\)</span>. The upward sort of the block <span class="math inline">\(\{0,1,2,3\}\)</span> has three operations. The first is the upward comparison of <span class="math inline">\(\{0,1\}\)</span> together with the downward comparison of <span class="math inline">\(\{2,3\}\)</span>; the second and the third form the upward merge, namely the upward comparisons of <span class="math inline">\(\{0,2\}\)</span> and <span class="math inline">\(\{1,3\}\)</span> and then those of <span class="math inline">\(\{0,1\}\)</span> and <span class="math inline">\(\{2,3\}\)</span>. They are stages in the bits <span class="math inline">\(0,1,0\)</span>. The array <span class="math inline">\(4,2,3,1\)</span> becomes <span class="math display">\[2,4,3,1\qquad\text{then}\qquad 2,1,3,4\qquad\text{then}\qquad
+    1,2,3,4.\]</span></p>
+</div>
+<div id="pr:eight" class="problem" data-tex-kind="problem" data-tex-number="28.2.1" data-progress-ids="[&quot;EAHC&quot;,&quot;20270121T170000--sorting-and-prefix-sums-on-a-cube__workbook.tex#pr:eight&quot;]"><a class="stable-tag" href="tag/EAHC.html" title="Stable tag: cite as Tag EAHC">Tag EAHC</a>
+<p><strong>Problem 28.2.1</strong>. Let <span class="math inline">\(b&#39;=3\)</span>. Show that the upward sort of the block of level <span class="math inline">\(3\)</span> consists of six stages, in the bits <span class="math inline">\(0,1,0,2,1,0\)</span>, and apply them to the array <span class="math inline">\(3,7,4,8,6,2,1,5\)</span>. The arrays after the third and the fourth stage are <span class="math display">\[3,4,7,8,6,5,2,1\qquad\text{and}\qquad 3,4,2,1,6,5,7,8,\]</span> and the array after the sixth stage is <span class="math inline">\(1,2,\dots,8\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:interval">Problem 28.2.3</a></div><!-- used-in:end -->
+</div>
+<p>The result of a comparison depends only on the order of the two keys. For two indices <span class="math inline">\(a,c\)</span>, <span class="math inline">\(y_a\le y_c\)</span> holds if and only if <span class="math inline">\(y_c\ge\tau\)</span> for every key <span class="math inline">\(\tau\)</span> with <span class="math inline">\(y_a\ge\tau\)</span>. For a key <span class="math inline">\(\tau\)</span>, the <em>indicator at the threshold <span class="math inline">\(\tau\)</span></em> of an array <span class="math inline">\(y\)</span> of keys is the array of zeros and ones <span class="math inline">\((\mathbf{1}_{y_a\ge\tau})_a\)</span>. Zeros and ones are ordered by <span class="math inline">\(0&lt;1\)</span>.</p>
+<div id="pr:thresholds" class="problem" data-tex-kind="problem" data-tex-number="28.2.2" data-progress-ids="[&quot;EAHD&quot;,&quot;20270121T170000--sorting-and-prefix-sums-on-a-cube__workbook.tex#pr:thresholds&quot;]"><a class="stable-tag" href="tag/EAHD.html" title="Stable tag: cite as Tag EAHD">Tag EAHD</a>
+<p><strong>Problem 28.2.2</strong>. Let <span class="math inline">\(y\)</span> be an array of keys.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> Show that <span class="math inline">\(y\)</span> is nondecreasing on a block if and only if, for every key <span class="math inline">\(\tau\)</span>, its indicator at the threshold <span class="math inline">\(\tau\)</span> is nondecreasing on that block.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> Let <span class="math inline">\(y&#39;\)</span> be obtained from <span class="math inline">\(y\)</span> by an upward or a downward comparison of a pair. Show that for every key <span class="math inline">\(\tau\)</span> the indicator of <span class="math inline">\(y&#39;\)</span> at <span class="math inline">\(\tau\)</span> is obtained from the indicator of <span class="math inline">\(y\)</span> at <span class="math inline">\(\tau\)</span> by the same comparison.</p></li>
+</ol>
+</div>
+<p>By Problem <a href="#pr:thresholds" data-reference-type="ref" data-reference="pr:thresholds">28.2.2</a>, a sequence of comparisons sorts every array of keys if it sorts every array of zeros and ones. An array of zeros and ones is a <em>cyclic interval</em> on a block of level <span class="math inline">\(e\)</span> if there are integers <span class="math inline">\(s\)</span> and <span class="math inline">\(k\)</span> with <span class="math inline">\(0\le k\le2^e\)</span> such that the entry is <span class="math inline">\(1\)</span> exactly at the indices of the block whose position is congruent modulo <span class="math inline">\(2^e\)</span> to one of <span class="math inline">\(s,s+1,\dots,s+k-1\)</span>. An array of keys is <em>bitonic</em> on a block if for every key <span class="math inline">\(\tau\)</span> its indicator at the threshold <span class="math inline">\(\tau\)</span> is a cyclic interval on that block. For <span class="math inline">\(e=3\)</span> the arrays <span class="math inline">\(0,0,1,1,1,0,0,0\)</span> and <span class="math inline">\(1,1,0,0,0,0,1,1\)</span> are cyclic intervals with <span class="math inline">\((s,k)=(2,3)\)</span> and <span class="math inline">\((6,4)\)</span>, and <span class="math inline">\(0,1,0,1,0,0,0,0\)</span> is not a cyclic interval.</p>
+<div id="pr:interval" class="problem" data-tex-kind="problem" data-tex-number="28.2.3" data-progress-ids="[&quot;EAHE&quot;,&quot;20270121T170000--sorting-and-prefix-sums-on-a-cube__workbook.tex#pr:interval&quot;]"><a class="stable-tag" href="tag/EAHE.html" title="Stable tag: cite as Tag EAHE">Tag EAHE</a>
+<p><strong>Problem 28.2.3</strong>. Let <span class="math inline">\(y\)</span> be an array of keys that is nondecreasing on the first half of a block <span class="math inline">\(B\)</span> of level <span class="math inline">\(e\ge1\)</span> and nonincreasing on the second half. Show that <span class="math inline">\(y\)</span> is bitonic on <span class="math inline">\(B\)</span>. For the array <span class="math inline">\(3,4,7,8,6,5,2,1\)</span> of Problem <a href="#pr:eight" data-reference-type="ref" data-reference="pr:eight">28.2.1</a>, check that the ones of the indicators at the thresholds <span class="math inline">\(3\)</span>, <span class="math inline">\(5\)</span>, <span class="math inline">\(7\)</span> are the first six entries, the third to the sixth entry, and the third and fourth entries.</p>
+</div>
+<div id="pr:half" class="problem" data-tex-kind="problem" data-tex-number="28.2.4" data-progress-ids="[&quot;EAHF&quot;,&quot;20270121T170000--sorting-and-prefix-sums-on-a-cube__workbook.tex#pr:half&quot;]"><a class="stable-tag" href="tag/EAHF.html" title="Stable tag: cite as Tag EAHF">Tag EAHF</a>
+<p><strong>Problem 28.2.4</strong>. Let <span class="math inline">\(y\)</span> be an array of zeros and ones that is a cyclic interval with <span class="math inline">\(k\)</span> ones on a block <span class="math inline">\(B\)</span> of level <span class="math inline">\(e\ge1\)</span>, and apply the upward comparison to every pair of opposite indices of <span class="math inline">\(B\)</span>.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> Suppose that <span class="math inline">\(k\le2^{e-1}\)</span>. Show that afterwards all entries on the first half of <span class="math inline">\(B\)</span> are <span class="math inline">\(0\)</span>, and that the array is a cyclic interval with <span class="math inline">\(k\)</span> ones on the second half.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> Suppose that <span class="math inline">\(k&gt;2^{e-1}\)</span>. Show that afterwards all entries on the second half of <span class="math inline">\(B\)</span> are <span class="math inline">\(1\)</span>, and that the array is a cyclic interval with <span class="math inline">\(k-2^{e-1}\)</span> ones on the first half.</p></li>
+</ol>
+</div>
+<div id="pr:merge" class="problem" data-tex-kind="problem" data-tex-number="28.2.5" data-progress-ids="[&quot;EAHG&quot;,&quot;20270121T170000--sorting-and-prefix-sums-on-a-cube__workbook.tex#pr:merge&quot;]"><a class="stable-tag" href="tag/EAHG.html" title="Stable tag: cite as Tag EAHG">Tag EAHG</a>
+<p><strong>Problem 28.2.5</strong>. Let <span class="math inline">\(B\)</span> be a block of level <span class="math inline">\(e\)</span>.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> Show that the upward merge of <span class="math inline">\(B\)</span> turns every array of keys that is bitonic on <span class="math inline">\(B\)</span> into an array that is nondecreasing on <span class="math inline">\(B\)</span>, and that the downward merge turns it into an array that is nonincreasing on <span class="math inline">\(B\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> Deduce that the upward sort of <span class="math inline">\(B\)</span> turns every array of keys into an array that is nondecreasing on <span class="math inline">\(B\)</span>, and the downward sort into one that is nonincreasing on <span class="math inline">\(B\)</span>.</p></li>
+</ol>
+</div>
+<div id="pr:depth" class="problem" data-tex-kind="problem" data-tex-number="28.2.6" data-progress-ids="[&quot;EAHH&quot;,&quot;20270121T170000--sorting-and-prefix-sums-on-a-cube__workbook.tex#pr:depth&quot;]"><a class="stable-tag" href="tag/EAHH.html" title="Stable tag: cite as Tag EAHH">Tag EAHH</a>
+<p><strong>Problem 28.2.6</strong>. Show that the upward sort of the block of level <span class="math inline">\(b&#39;\)</span> consists of <span class="math inline">\(b&#39;(b&#39;+1)/2\le b&#39;^2\)</span> stages. For <span class="math inline">\(e=1,2,\dots,b&#39;\)</span> in this order, consider the stages in the bits <span class="math inline">\(e-1,e-2,\dots,0\)</span>. Show that in the stage in bit <span class="math inline">\(d\)</span> with this <span class="math inline">\(e\)</span> the comparison of a pair <span class="math inline">\(\{a,a+2^d\}\)</span> with <span class="math inline">\(a_d=0\)</span> is upward if <span class="math inline">\(e=b&#39;\)</span> or <span class="math inline">\(a_e=0\)</span>, and downward otherwise. The numbers of stages for <span class="math inline">\(b&#39;=1,2,3,4\)</span> are <span class="math inline">\(1,3,6,10\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270121T180000--a-count-that-contains-every-shorter-count__workbook.html">Chapter ZH 29</a></div><!-- used-in:end -->
+</div>
+<p>Chapter <a href="20270121T180000--a-count-that-contains-every-shorter-count__workbook.html#chap" data-reference-type="ref" data-reference="zo18-chap">ZH 29</a> sorts entries that contain more than their key, and several entries may have the same key. Let <span class="math inline">\(E\)</span> be a set with a map <span class="math inline">\(\kappa\colon E\to\mathcal{K}\)</span>; we call <span class="math inline">\(\kappa(y)\)</span> the key of <span class="math inline">\(y\in E\)</span>. For arrays with entries in <span class="math inline">\(E\)</span> a comparison of a pair compares the keys of the two entries; it leaves both entries in place if their keys are equal or already in the required order, and exchanges the two entries otherwise. Entries with equal keys need not keep their order: for <span class="math inline">\(b&#39;=2\)</span> the upward sort turns <span class="math inline">\((0,\mathsf{a}),(1,\mathsf{b}),(0,\mathsf{c}),(0,\mathsf{d})\)</span>, with the key in the first place, into <span class="math inline">\((0,\mathsf{a}),(0,\mathsf{d}),(0,\mathsf{c}),(1,\mathsf{b})\)</span>.</p>
+<div id="pr:payload" class="problem" data-tex-kind="problem" data-tex-number="28.2.7" data-progress-ids="[&quot;EAHJ&quot;,&quot;20270121T170000--sorting-and-prefix-sums-on-a-cube__workbook.tex#pr:payload&quot;]"><a class="stable-tag" href="tag/EAHJ.html" title="Stable tag: cite as Tag EAHJ">Tag EAHJ</a>
+<p><strong>Problem 28.2.7</strong>. Let <span class="math inline">\(y\)</span> be an array with entries in <span class="math inline">\(E\)</span>, and let <span class="math inline">\(y&#39;\)</span> be the result of the upward sort of the block of level <span class="math inline">\(b&#39;\)</span>. Show that <span class="math inline">\(y&#39;\)</span> is determined by <span class="math inline">\(y\)</span>, that there is a permutation <span class="math inline">\(\pi\)</span> of the indices with <span class="math inline">\(y&#39;_a=y_{\pi(a)}\)</span> for every <span class="math inline">\(a\)</span>, and that <span class="math inline">\(\kappa(y&#39;_0)\le\kappa(y&#39;_1)\le\dots\le\kappa(y&#39;_{2^{b&#39;}-1})\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:thresholds" data-reference-type="ref" data-reference="pr:thresholds">28.2.2</a>–<a href="#pr:payload" data-reference-type="ref" data-reference="pr:payload">28.2.7</a> give the following.</p>
+<div id="prop:sort" class="proposition" data-tex-kind="proposition" data-tex-number="28.2.1"><a class="stable-tag" href="tag/EAHK.html" title="Stable tag: cite as Tag EAHK">Tag EAHK</a>
+<p><strong>Proposition 28.2.1</strong>. <em>Let <span class="math inline">\(E\)</span> be a set with a map <span class="math inline">\(\kappa\)</span> to a totally ordered set. The upward sort of the block of level <span class="math inline">\(b&#39;\)</span> is a sequence of <span class="math inline">\(b&#39;(b&#39;+1)/2\)</span> stages on the arrays of length <span class="math inline">\(2^{b&#39;}\)</span> with entries in <span class="math inline">\(E\)</span>. The bit of each stage, and for each pair whether its comparison is upward or downward, depend only on <span class="math inline">\(b&#39;\)</span> and on the number of the stage. The sequence turns every array <span class="math inline">\(y\)</span> into an array <span class="math inline">\(y&#39;\)</span>, determined by <span class="math inline">\(y\)</span>, that is a rearrangement of <span class="math inline">\(y\)</span> and satisfies <span class="math inline">\(\kappa(y&#39;_0)\le\kappa(y&#39;_1)\le\dots\le\kappa(y&#39;_{2^{b&#39;}-1})\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270121T180000--a-count-that-contains-every-shorter-count__workbook.html">Chapter ZH 29</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:shift">§28.3. Shifting by one address <a class="stable-tag" href="tag/EATV.html" title="Stable tag: cite as Tag EATV">Tag EATV</a></h1>
+<p>After a sort, the test of Section <a href="#sec:runs" data-reference-type="ref" data-reference="sec:runs">28.4</a> compares the entries at the indices <span class="math inline">\(a-1\)</span> and <span class="math inline">\(a\)</span>, which can differ in many bits (<span class="math inline">\(3\)</span> and <span class="math inline">\(4\)</span> differ in three). This section moves every entry from an address <span class="math inline">\(p\)</span> to the address <span class="math inline">\(p+1\)</span> in <span class="math inline">\(\ell\)</span> stages <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>, §15.5]</span>. In this section the arrays have length <span class="math inline">\(2^{\ell}\)</span>, with one entry at each address <span class="math inline">\(p\in\{0,1\}^{\ell}\)</span>, which we identify with the integer <span class="math inline">\(\sum_jp_j2^j\)</span>; a stage in bit <span class="math inline">\(j\)</span>, for <span class="math inline">\(0\le j&lt;\ell\)</span>, is defined as in Definition <a href="#def:stage" data-reference-type="ref" data-reference="def:stage">28.1.1</a> with <span class="math inline">\(\ell\)</span> in place of <span class="math inline">\(b&#39;\)</span>. Addition is modulo <span class="math inline">\(2^{\ell}\)</span>.</p>
+<div id="prop:shift" class="proposition" data-tex-kind="proposition" data-tex-number="28.3.1"><a class="stable-tag" href="tag/EATW.html" title="Stable tag: cite as Tag EATW">Tag EATW</a>
+<p><strong>Proposition 28.3.1</strong>. <em>For <span class="math inline">\(0\le j&lt;\ell\)</span> let <span class="math inline">\(\Sigma_j\)</span> be the map that exchanges the entries at <span class="math inline">\(p\)</span> and at <span class="math inline">\(p\oplus 2^{j}\)</span> for every address <span class="math inline">\(p\)</span> whose bits <span class="math inline">\(0,1,\dots,j-1\)</span> are all <span class="math inline">\(1\)</span>, and leaves the other entries in place. Then each <span class="math inline">\(\Sigma_j\)</span> is a stage in bit <span class="math inline">\(j\)</span>, and <span class="math inline">\(\Sigma_0\circ\Sigma_1\circ\dots\circ\Sigma_{\ell-1}\)</span>, which applies <span class="math inline">\(\Sigma_{\ell-1}\)</span> first, maps every array <span class="math inline">\(y\)</span> to the array <span class="math inline">\(y&#39;\)</span> with <span class="math inline">\(y&#39;_{p+1}=y_p\)</span> for every address <span class="math inline">\(p\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:carry">Problem 28.3.1</a>; <a href="20270121T180000--a-count-that-contains-every-shorter-count__workbook.html">Chapter ZH 29</a></div><!-- used-in:end -->
+</div>
+<div id="pr:carry" class="problem" data-tex-kind="problem" data-tex-number="28.3.1" data-progress-ids="[&quot;EATX&quot;,&quot;20270121T170000--sorting-and-prefix-sums-on-a-cube__workbook.tex#pr:carry&quot;]"><a class="stable-tag" href="tag/EATX.html" title="Stable tag: cite as Tag EATX">Tag EATX</a>
+<p><strong>Problem 28.3.1</strong>. Prove Proposition <a href="#prop:shift" data-reference-type="ref" data-reference="prop:shift">28.3.1</a>. For <span class="math inline">\(\ell=3\)</span>, check that the array <span class="math inline">\(\mathsf{a},\mathsf{b},\dots,\mathsf{h}\)</span> becomes <span class="math display">\[\mathsf{a}\mathsf{b}\mathsf{c}\mathsf{h}\mathsf{e}\mathsf{f}\mathsf{g}\mathsf{d},\qquad
+    \mathsf{a}\mathsf{h}\mathsf{c}\mathsf{b}\mathsf{e}\mathsf{d}\mathsf{g}\mathsf{f},\qquad
+    \mathsf{h}\mathsf{a}\mathsf{b}\mathsf{c}\mathsf{d}\mathsf{e}\mathsf{f}\mathsf{g}\]</span> after <span class="math inline">\(\Sigma_2\)</span>, <span class="math inline">\(\Sigma_1\)</span> and <span class="math inline">\(\Sigma_0\)</span>.</p>
+</div>
+<h1 id="sec:runs">§28.4. Totals in runs <a class="stable-tag" href="tag/EAHR.html" title="Stable tag: cite as Tag EAHR">Tag EAHR</a></h1>
+<p>This section tests that, in a list of integer amounts sorted by name, the total for each name is at most a bound for that name; the test reads data at one address and at its neighbors only <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>, §15.5]</span>. Let <span class="math inline">\(\mathcal{K}\)</span> be a totally ordered set, the set of <em>names</em>, and let a <em>bound</em> <span class="math inline">\(\lambda(\alpha)\in\mathbb{Z}_{\ge0}\)</span> be given for each name <span class="math inline">\(\alpha\)</span>. Let <span class="math inline">\(y\)</span> be an array whose entries are pairs <span class="math inline">\((\alpha,q)\)</span> of a name and an integer <em>amount</em>, sorted by name (Proposition <a href="#prop:sort" data-reference-type="ref" data-reference="prop:sort">28.2.1</a>). A <em>run</em> is a set of consecutive indices whose entries have one common name and that is contained in no larger such set; its <em>first member</em> and its <em>last member</em> are its smallest and its largest index, and its <em>total</em> is the sum of the amounts of its entries. The condition to be tested is <span id="eq:run-test" class="math display">\[\begin{equation}
+\label{eq:run-test}\tag{28.4.1}
+  \text{the total of every run with name \(\alpha\) is at most
+    \(\lambda(\alpha)\).}
+\end{equation}\]</span> Since <span class="math inline">\(y\)</span> is sorted by name, the indices whose entries have the name <span class="math inline">\(\alpha\)</span> form a single run if <span class="math inline">\(\alpha\)</span> occurs and no run otherwise. Thus <a href="#eq:run-test" data-reference-type="eqref" data-reference="eq:run-test">(28.4.1)</a> says that for every name <span class="math inline">\(\alpha\)</span> the sum of the amounts of the entries with name <span class="math inline">\(\alpha\)</span> is at most <span class="math inline">\(\lambda(\alpha)\)</span>. For a name that occurs in no entry this sum is <span class="math inline">\(0\le\lambda(\alpha)\)</span>.</p>
+<p>The <em>running totals</em> of <span class="math inline">\(y\)</span> are the integers <span class="math inline">\(s_a\)</span> defined by <span class="math inline">\(s_a:=q_a\)</span> if <span class="math inline">\(a\)</span> is the first member of its run and <span class="math inline">\(s_a:=s_{a-1}+q_a\)</span> otherwise, where <span class="math inline">\(q_a\)</span> is the amount at <span class="math inline">\(a\)</span>. An index <span class="math inline">\(a\ge1\)</span> is the first member of its run if and only if the names at <span class="math inline">\(a-1\)</span> and at <span class="math inline">\(a\)</span> differ, and then <span class="math inline">\(a-1\)</span> is the last member of its run.</p>
+<div id="pr:runs" class="problem" data-tex-kind="problem" data-tex-number="28.4.1" data-progress-ids="[&quot;EAHT&quot;,&quot;20270121T170000--sorting-and-prefix-sums-on-a-cube__workbook.tex#pr:runs&quot;]"><a class="stable-tag" href="tag/EAHT.html" title="Stable tag: cite as Tag EAHT">Tag EAHT</a>
+<p><strong>Problem 28.4.1</strong>. </p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> Let <span class="math inline">\(a\)</span> be an index of a run. Show that <span class="math inline">\(s_a\)</span> is the sum of the amounts at the indices <span class="math inline">\(a&#39;\le a\)</span> of that run. Deduce that <a href="#eq:run-test" data-reference-type="eqref" data-reference="eq:run-test">(28.4.1)</a> holds if and only if <span class="math inline">\(s_a\le\lambda(\alpha)\)</span> at the last member <span class="math inline">\(a\)</span> of every run, <span class="math inline">\(\alpha\)</span> being its name.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> A run has three entries with the amounts <span class="math inline">\(5,-4,3\)</span>, in this order, and bound <span class="math inline">\(4\)</span>. Check that the numbers <span class="math inline">\(s_a\)</span> are <span class="math inline">\(5,1,4\)</span>, so that the run passes the test of (a), although <span class="math inline">\(s_a\)</span> exceeds the bound at its first member.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270121T180000--a-count-that-contains-every-shorter-count__workbook.html">Chapter ZH 29</a></div><!-- used-in:end -->
+</div>
+<p>Now let <span class="math inline">\(0\le\ell\le b&#39;\)</span> and use the addresses of Section <a href="#sec:cube" data-reference-type="ref" data-reference="sec:cube">28.1</a>. The <em>local rules</em> at an index <span class="math inline">\(a\ge1\)</span> are: if the names at <span class="math inline">\(a-1\)</span> and <span class="math inline">\(a\)</span> agree, then <span class="math inline">\(s_a=s_{a-1}+q_a\)</span>; if they differ, then <span class="math inline">\(s_a=q_a\)</span> and <span class="math inline">\(s_{a-1}\le\lambda(\alpha)\)</span>, where <span class="math inline">\(\alpha\)</span> is the name at <span class="math inline">\(a-1\)</span>. At <span class="math inline">\(a=0\)</span> the rule is <span class="math inline">\(s_0=q_0\)</span>, and at the last index <span class="math inline">\(2^{b&#39;}-1\)</span> it includes <span class="math inline">\(s_{2^{b&#39;}-1}\le\lambda(\alpha)\)</span> for its name <span class="math inline">\(\alpha\)</span>. The rules at <span class="math inline">\(a\)</span> read the entries and totals at <span class="math inline">\(a\)</span> and at <span class="math inline">\(a-1\)</span>. If <span class="math inline">\(a\)</span> is not the first index of its address, then <span class="math inline">\(a-1\)</span> has the same address. The rules at the first index of an address <span class="math inline">\(p\ne0\)</span> read the pair (entry, total) at the last index of the address <span class="math inline">\(p-1\)</span>. Proposition <a href="#prop:shift" data-reference-type="ref" data-reference="prop:shift">28.3.1</a>, applied to the array of these pairs, one for each address, moves this pair to <span class="math inline">\(p\)</span>. At the address <span class="math inline">\(0\)</span> the pair brought from the address <span class="math inline">\(2^{\ell}-1\)</span> is not used.</p>
+<div id="pr:forced-entries" class="problem" data-tex-kind="problem" data-tex-number="28.4.2" data-progress-ids="[&quot;EATY&quot;,&quot;20270121T170000--sorting-and-prefix-sums-on-a-cube__workbook.tex#pr:forced-entries&quot;]"><a class="stable-tag" href="tag/EATY.html" title="Stable tag: cite as Tag EATY">Tag EATY</a>
+<p><strong>Problem 28.4.2</strong>. Let <span class="math inline">\(y\)</span> be an array of length <span class="math inline">\(2^{b&#39;}\)</span> of pairs (name, amount). Suppose that integers <span class="math inline">\(t_a\)</span>, one for each index, and arrays <span class="math inline">\(z^{(0)},z^{(1)},\dots,z^{(\ell)}\)</span> of length <span class="math inline">\(2^{\ell}\)</span> satisfy: <span class="math inline">\(z^{(0)}\)</span> is the array of the pairs <span class="math inline">\((y_a,t_a)\)</span> at the last indices <span class="math inline">\(a\)</span> of the addresses; <span class="math inline">\(z^{(k)}\)</span> is <span class="math inline">\(\Sigma_{\ell-k}\)</span> applied to <span class="math inline">\(z^{(k-1)}\)</span> for <span class="math inline">\(1\le k\le\ell\)</span>; and the local rules hold at every index with <span class="math inline">\(t\)</span> in place of <span class="math inline">\(s\)</span>, the pair at the last index of <span class="math inline">\(p-1\)</span> being read in <span class="math inline">\(z^{(\ell)}\)</span> at <span class="math inline">\(p\)</span>. Show that <span class="math inline">\(t_a=s_a\)</span> for every <span class="math inline">\(a\)</span>, that the arrays <span class="math inline">\(z^{(k)}\)</span> are determined by <span class="math inline">\(y\)</span>, and that such <span class="math inline">\(t\)</span> and <span class="math inline">\(z^{(k)}\)</span> exist if and only if <a href="#eq:run-test" data-reference-type="eqref" data-reference="eq:run-test">(28.4.1)</a> holds.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270121T180000--a-count-that-contains-every-shorter-count__workbook.html">Chapter ZH 29</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. The Lean files of the repository <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>]</span> contain the sorting network in the file <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Identities/Batcher.lean"><code>RH/Tensor/Identities/Batcher.lean</code></a>. The functions <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Identities/Batcher.lean#L85"><code>merge</code></a> and <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Identities/Batcher.lean#L92"><code>sort</code></a> are the merge and the sort of Definition <a href="#def:sort" data-reference-type="ref" data-reference="def:sort">28.2.1</a>, with a Boolean argument for the direction. <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Identities/Batcher.lean#L187"><code>sort_perm</code></a> states that the output is a rearrangement of the input, <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Identities/Batcher.lean#L348"><code>sort_bits</code></a> that an array of Boolean values is sorted, and <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Identities/Batcher.lean#L371"><code>sort_monotone</code></a> that the upward sort of an array with entries in a linear order is monotone; the proof of the last uses thresholds as in Problem <a href="#pr:thresholds" data-reference-type="ref" data-reference="pr:thresholds">28.2.2</a>. <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Identities/Batcher.lean#L416"><code>partner_local</code></a> and <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Identities/Batcher.lean#L423"><code>partner_cross</code></a> are the two cases of Problem <a href="#pr:index" data-reference-type="ref" data-reference="pr:index">28.1.1</a>. <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Identities/Batcher.lean#L657"><code>length_layers</code></a> bounds the number of stages by <span class="math inline">\(b&#39;^2\)</span>, and <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Identities/Batcher.lean#L659"><code>layers_fold</code></a> states that performing the stages one after another is the upward sort; the rule <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Identities/Batcher.lean#L599"><code>Layer.minSel</code></a> for the direction of a comparison is that of Problem <a href="#pr:depth" data-reference-type="ref" data-reference="pr:depth">28.2.6</a>. The shift is <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Simulation/HostNetwork.lean#L375"><code>shift</code></a>, with <span class="math inline">\(\ell\)</span> stages (<a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Simulation/HostNetwork.lean#L386"><code>shift_depth</code></a>) and output <span class="math inline">\(y&#39;_{p+1}=y_p\)</span> (<a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Simulation/HostNetwork.lean#L388"><code>shift_output</code></a>); it takes the bits from low to high, with the borrow condition of subtracting one in place of the carry condition of Proposition <a href="#prop:shift" data-reference-type="ref" data-reference="prop:shift">28.3.1</a>. The local rules of Section <a href="#sec:runs" data-reference-type="ref" data-reference="sec:runs">28.4</a> are <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Simulation/HostCargo.lean#L148"><code>Cargo.Step</code></a>, which tests the total of the last member of a run at the next index and, at the index <span class="math inline">\(0\)</span>, the total at the last index; <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Simulation/HostCargo.lean#L243"><code>Cargo.steps_iff</code></a> is Problem <a href="#pr:forced-entries" data-reference-type="ref" data-reference="pr:forced-entries">28.4.2</a> for one array without addresses, and <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Simulation/HostCargo.lean#L335"><code>Cargo.check_iff</code></a> adds the sort and the shift, distributed over the addresses.</p>
+</div>
+<h1 id="sec:back">§28.5. Looking back <a class="stable-tag" href="tag/EAHW.html" title="Stable tag: cite as Tag EAHW">Tag EAHW</a></h1>
+<p>Recall stages (Definition <a href="#def:stage" data-reference-type="ref" data-reference="def:stage">28.1.1</a>), the sort (Definition <a href="#def:sort" data-reference-type="ref" data-reference="def:sort">28.2.1</a>, Proposition <a href="#prop:sort" data-reference-type="ref" data-reference="prop:sort">28.2.1</a>) and the shift (Proposition <a href="#prop:shift" data-reference-type="ref" data-reference="prop:shift">28.3.1</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-sort" class="problem" data-tex-kind="problem" data-tex-number="28.5.1" data-progress-ids="[&quot;EAHX&quot;,&quot;20270121T170000--sorting-and-prefix-sums-on-a-cube__workbook.tex#pr:back-sort&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EAHX.html" title="Stable tag: cite as Tag EAHX">Tag EAHX</a>
+<p><strong>Problem 28.5.1</strong>. <em>Reconstruct.</em> Prove that the upward merge of a block turns an array that is nondecreasing on the first half of the block and nonincreasing on the second half into an array that is nondecreasing on the block. Say which property of arrays of zeros and ones is preserved from one operation of the merge to the next, and why it suffices to treat zeros and ones.</p>
+</div>
+<div id="pr:back-partial" class="problem" data-tex-kind="problem" data-tex-number="28.5.2" data-progress-ids="[&quot;EAHY&quot;,&quot;20270121T170000--sorting-and-prefix-sums-on-a-cube__workbook.tex#pr:back-partial&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EAHY.html" title="Stable tag: cite as Tag EAHY">Tag EAHY</a>
+<p><strong>Problem 28.5.2</strong>. <em>Vary it.</em> In Section <a href="#sec:runs" data-reference-type="ref" data-reference="sec:runs">28.4</a>, replace the test at the last member of each run by the test <span class="math inline">\(s_a\le\lambda(\alpha)\)</span> at every member <span class="math inline">\(a\)</span>. Show that a run with the amounts <span class="math inline">\(5,-4,3\)</span> and the bound <span class="math inline">\(4\)</span> is rejected and that the same amounts in the order <span class="math inline">\(-4,5,3\)</span> are accepted. Deduce that the changed test is not equivalent to <a href="#eq:run-test" data-reference-type="eqref" data-reference="eq:run-test">(28.4.1)</a>, and that its result depends on the order of the entries inside a run, which the sort by name does not prescribe.</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="seccube">§<a href="#sec:cube" data-reference-type="ref" data-reference="sec:cube">28.1</a></h2>
+<dl>
+<dt><a href="#pr:index" data-reference-type="ref" data-reference="pr:index">28.1.1</a></dt>
+<dd>
+<p>The address consists of the bits <span class="math inline">\(b&#39;-\ell,\dots,b&#39;-1\)</span> and the offset of the bits <span class="math inline">\(0,\dots,b&#39;-\ell-1\)</span>; the index <span class="math inline">\(a\oplus 2^{d}\)</span> changes one of them. Write <span class="math inline">\(5\)</span>, <span class="math inline">\(4\)</span>, <span class="math inline">\(7\)</span>, <span class="math inline">\(1\)</span> with three binary digits.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secsort">§<a href="#sec:sort" data-reference-type="ref" data-reference="sec:sort">28.2</a></h2>
+<dl>
+<dt><a href="#pr:eight" data-reference-type="ref" data-reference="pr:eight">28.2.1</a></dt>
+<dd>
+<p>The first stage compares <span class="math inline">\(\{0,1\}\)</span> and <span class="math inline">\(\{4,5\}\)</span> upward and <span class="math inline">\(\{2,3\}\)</span> and <span class="math inline">\(\{6,7\}\)</span> downward. The second and third stages are the upward merge of <span class="math inline">\(\{0,1,2,3\}\)</span> together with the downward merge of <span class="math inline">\(\{4,5,6,7\}\)</span>, as in Example <a href="#eg:four" data-reference-type="ref" data-reference="eg:four">28.2.1</a>.</p>
+</dd>
+<dt><a href="#pr:thresholds" data-reference-type="ref" data-reference="pr:thresholds">28.2.2</a></dt>
+<dd>
+<p>For (a), if <span class="math inline">\(y_a&gt;y_{a+1}\)</span> take <span class="math inline">\(\tau=y_a\)</span>. For (b), the map <span class="math inline">\(y\mapsto\mathbf{1}_{y\ge\tau}\)</span> from keys to <span class="math inline">\(\{0,1\}\)</span> is nondecreasing, so it maps the smaller of two keys to the smaller of their two images.</p>
+</dd>
+<dt><a href="#pr:interval" data-reference-type="ref" data-reference="pr:interval">28.2.3</a></dt>
+<dd>
+<p>At a threshold the ones of the first half are its last entries and the ones of the second half are its first entries, so at each threshold the ones form one interval of consecutive positions.</p>
+</dd>
+<dt><a href="#pr:half" data-reference-type="ref" data-reference="pr:half">28.2.4</a></dt>
+<dd>
+<p>A set of at most <span class="math inline">\(2^{e-1}\)</span> consecutive residues modulo <span class="math inline">\(2^e\)</span> contains at most one index of each opposite pair, and reduction modulo <span class="math inline">\(2^{e-1}\)</span> maps it to consecutive residues. For (b), the zeros of a cyclic interval form a cyclic interval; exchange the roles of <span class="math inline">\(0\)</span> and <span class="math inline">\(1\)</span> and of the two halves.</p>
+</dd>
+<dt><a href="#pr:merge" data-reference-type="ref" data-reference="pr:merge">28.2.5</a></dt>
+<dd>
+<p>For (a), induct on <span class="math inline">\(e\)</span>. By Problems <a href="#pr:thresholds" data-reference-type="ref" data-reference="pr:thresholds">28.2.2</a>(b) and <a href="#pr:half" data-reference-type="ref" data-reference="pr:half">28.2.4</a>, after the first operation the array is bitonic on each half, and at every threshold the first half is all zeros or the second half is all ones. For the downward merge reverse the order of the keys. An array bitonic for one order is bitonic for the other, since <span class="math inline">\(\{a:y_a&gt;\tau\}\)</span> is <span class="math inline">\(\{a:y_a\ge\sigma\}\)</span> for the least entry <span class="math inline">\(\sigma&gt;\tau\)</span> or is empty, and the complement of a cyclic interval is one. For (b), induct on <span class="math inline">\(e\)</span> with Problem <a href="#pr:interval" data-reference-type="ref" data-reference="pr:interval">28.2.3</a>.</p>
+</dd>
+<dt><a href="#pr:depth" data-reference-type="ref" data-reference="pr:depth">28.2.6</a></dt>
+<dd>
+<p>Write <span class="math inline">\(c_e\)</span> for the number of operations of a sort of a block of level <span class="math inline">\(e\)</span>; then <span class="math inline">\(c_e=c_{e-1}+e\)</span>. A block of level <span class="math inline">\(e&lt;b&#39;\)</span> is the first half of a block of level <span class="math inline">\(e+1\)</span> if and only if bit <span class="math inline">\(e\)</span> of its indices is <span class="math inline">\(0\)</span>.</p>
+</dd>
+<dt><a href="#pr:payload" data-reference-type="ref" data-reference="pr:payload">28.2.7</a></dt>
+<dd>
+<p>Each comparison either leaves two entries in place or exchanges them, by a rule that reads only their keys; apply Problem <a href="#pr:merge" data-reference-type="ref" data-reference="pr:merge">28.2.5</a>(b) to the array of keys.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secshift">§<a href="#sec:shift" data-reference-type="ref" data-reference="sec:shift">28.3</a></h2>
+<dl>
+<dt><a href="#pr:carry" data-reference-type="ref" data-reference="pr:carry">28.3.1</a></dt>
+<dd>
+<p>The condition on <span class="math inline">\(p\)</span> holds for <span class="math inline">\(p\)</span> if and only if it holds for <span class="math inline">\(p\oplus 2^{j}\)</span>. Follow the entry that starts at <span class="math inline">\(p\)</span>: when <span class="math inline">\(\Sigma_j\)</span> acts, bits <span class="math inline">\(0,\dots,j-1\)</span> of its current address are still those of <span class="math inline">\(p\)</span>, so it moves exactly when adding <span class="math inline">\(1\)</span> to <span class="math inline">\(p\)</span> carries into bit <span class="math inline">\(j\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secruns">§<a href="#sec:runs" data-reference-type="ref" data-reference="sec:runs">28.4</a></h2>
+<dl>
+<dt><a href="#pr:runs" data-reference-type="ref" data-reference="pr:runs">28.4.1</a></dt>
+<dd>
+<p>Induct along the run. In (b) the totals are <span class="math inline">\(5\)</span>, <span class="math inline">\(5-4\)</span>, <span class="math inline">\(5-4+3\)</span>.</p>
+</dd>
+<dt><a href="#pr:forced-entries" data-reference-type="ref" data-reference="pr:forced-entries">28.4.2</a></dt>
+<dd>
+<p>By Proposition <a href="#prop:shift" data-reference-type="ref" data-reference="prop:shift">28.3.1</a> the pair read at <span class="math inline">\(p\ne0\)</span> is <span class="math inline">\((y_a,t_a)\)</span> for the last index <span class="math inline">\(a\)</span> of <span class="math inline">\(p-1\)</span>. Then induct on the index: the rule at <span class="math inline">\(a\)</span> fixes <span class="math inline">\(t_a\)</span> from <span class="math inline">\(t_{a-1}\)</span>. The tests in the rules are those of Problem <a href="#pr:runs" data-reference-type="ref" data-reference="pr:runs">28.4.1</a>(a).</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">28.5</a></h2>
+<dl>
+<dt><a href="#pr:back-sort" data-reference-type="ref" data-reference="pr:back-sort">28.5.1</a></dt>
+<dd>
+<p>Pass to the indicator at each threshold; show that the ones form a cyclic interval; follow one comparison of opposite indices in the two cases of at most half and more than half ones; then recurse on the two halves.</p>
+</dd>
+<dt><a href="#pr:back-partial" data-reference-type="ref" data-reference="pr:back-partial">28.5.2</a></dt>
+<dd>
+<p>Compute the partial totals in both orders, compare each with the bound, and compare the total with the bound.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-Kn">
+<p><span class="bib-label">[Kn]</span> D. E. Knuth, <em>The Art of Computer Programming, Volume 3: Sorting and Searching</em>, 2nd ed., Addison–Wesley, 1998.</p>
+</div>
+<div class="bib-entry" id="ref-Z">
+<p><span class="bib-label">[Z]</span> S. Zhuang, <em>A constructive bound for weighted prime sums in the tensor proof of the Riemann hypothesis</em>, version 2, 2026, <a href="https://github.com/suquark/understanding-rh/tree/72c2dc6" class="uri">https://github.com/suquark/understanding-rh/tree/72c2dc6</a>, commit <code>72c2dc6</code>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

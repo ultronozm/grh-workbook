@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-aSdwThxlbE+o1D3yBh+7Pr76CbdZ58cSR2VcW150M8k=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-oS2pAeP5b/9Qe3p7gkzPi+r5FU4aOevP8wFKAOi/lVs='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>TEN 27. The trace and the two errors</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"Q":"\\mathbb{Q}","R":"\\mathbb{R}","C":"\\mathbb{C}","Oc":"\\mathcal{O}","Tr":"\\operatorname{Tr}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261222T090000--the-trace-and-the-two-errors__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="TEN 27">
+<meta name="tex-site:chapter" content="TEN 27">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en","pageTerm":"erh-workbook/{stem}"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca","termPrefix":"erh-workbook"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261222T090000--the-trace-and-the-two-errors__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-23 23:38:41
+      <a href="20261222T090000--the-trace-and-the-two-errors__workbook.tex" class="my-link">tex</a>
+      <a href="20261222T090000--the-trace-and-the-two-errors__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20261222T090000--the-trace-and-the-two-errors__workbook.tex" class="my-link">history</a>
+
+      <a href="erh.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">TEN 27. The trace and the two errors <a class="stable-tag" href="tag/E4DW.html" title="Stable tag: cite as Tag E4DW">Tag E4DW</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:target" id="toc-sec:target">§27.1. The comparison to prove</a></li>
+<li><a href="#sec:trace" id="toc-sec:trace">§27.2. One array over the ground field</a></li>
+<li><a href="#sec:sim" id="toc-sec:sim">§27.3. Expressing the local arrays by simulation</a></li>
+<li><a href="#sec:crt" id="toc-sec:crt">§27.4. One approximation at all finite places</a></li>
+<li><a href="#sec:round" id="toc-sec:round">§27.5. Rounding after subtraction</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§27.6. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#sectrace" id="toc-sectrace">§27.2</a></li>
+<li><a href="#secsim" id="toc-secsim">§27.3</a></li>
+<li><a href="#seccrt" id="toc-seccrt">§27.4</a></li>
+<li><a href="#secround" id="toc-secround">§27.5</a></li>
+<li><a href="#secback" id="toc-secback">§27.6</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Tensor products and restrictions (Chapter <a href="20261215T015000--tensors-over-a-set__workbook.html#chap" data-reference-type="ref" data-reference="ts-chap">ERH 2</a>), blocked comparison and chunk lists (Definitions <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#def:blocked" data-reference-type="ref" data-reference="f7-def:blocked">25.2.2</a> and <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#def:chunks" data-reference-type="ref" data-reference="f7-def:chunks">25.4.1</a>), lifting matrices (Theorem <a href="20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.html#thm:lift" data-reference-type="ref" data-reference="f8-thm:lift">26.4.1</a>), ideals and places <span class="citation" data-cites="Milne">[<a href="#ref-Milne">Milne</a>, Chs. 1–3, 7–8]</span>. As <span class="math inline">\(n\to\infty\)</span>, we keep fixed the integer <span class="math inline">\(j\)</span> with its hidden points, <span class="math inline">\(R_j\)</span> and chunk lists, the accuracy <span class="math inline">\(c\)</span>, rate <span class="math inline">\(\epsilon\)</span> and seed bound <span class="math inline">\(b\)</span> of Definition <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#def:blocked" data-reference-type="ref" data-reference="f7-def:blocked">25.2.2</a>, the extension <span class="math inline">\(F&#39;&#39;/F&#39;\)</span> and the minimum length <span class="math inline">\(d_0\)</span> of Lemma <a href="#lem:lift" data-reference-type="ref" data-reference="lem:lift">27.2.1</a>. The constants and finite lists are independent of <span class="math inline">\(n\)</span> and the seed partition.</p>
+<h1 id="sec:target">§27.1. The comparison to prove <a class="stable-tag" href="tag/E4DX.html" title="Stable tag: cite as Tag E4DX">Tag E4DX</a></h1>
+<p>This chapter proves the trace comparison (Theorem <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#thm:trace" data-reference-type="ref" data-reference="f7-thm:trace">25.6.1</a>, restated below as Theorem <a href="#thm:trace" data-reference-type="ref" data-reference="thm:trace">27.1.1</a>). Problem <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#pr:contradiction" data-reference-type="ref" data-reference="f7-pr:contradiction">25.6.1</a> applies it to exclude tile data. For the arrays <span class="math inline">\(D_0,Y_0\)</span> and the functional <span class="math inline">\(\mathcal{H}\)</span> of Theorem <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#thm:retained" data-reference-type="ref" data-reference="f7-thm:retained">25.4.1</a>, the comparison <span class="math inline">\(D_0\preceq Y_0\)</span> and modularity (Definition <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#def:modular" data-reference-type="ref" data-reference="f7-def:modular">25.3.1</a>) give <span class="math inline">\(\mathcal{H}(D_0)\le\mathcal{H}(Y_0)\)</span>, which contradicts <span class="math inline">\(\mathcal{H}(Y_0)&lt;\mathcal{H}(D_0)\)</span>.</p>
+<p>Let <span class="math inline">\(F&#39;\subset\overline{\mathbb{Q}}\)</span> be a totally imaginary number field with ring of integers <span class="math inline">\(\mathcal{O}:=\mathcal{O}_{F&#39;}\)</span>, and let <span class="math inline">\(\Omega\)</span> be a finite set of finite places of <span class="math inline">\(F&#39;\)</span> containing all places over <span class="math inline">\(2\)</span>. We use the notation of Section <a href="20261222T010000--one-functional-for-all-number-fields__workbook.html#sec:target" data-reference-type="ref" data-reference="f1-sec:target">19.1</a> for arrays, formats, products and norms <span class="math inline">\(\lVert\cdot\rVert_v\)</span>, and the words <em>integral</em> and <em>integral at <span class="math inline">\(v\)</span></em> as in Section <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#sec:tile" data-reference-type="ref" data-reference="f7-sec:tile">25.1</a>. As in Chapter <a href="20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.html#chap" data-reference-type="ref" data-reference="f8-chap">TEN 26</a>, write <span class="math inline">\(\dim X\)</span> for the number of entries of an array <span class="math inline">\(X\)</span>. At each infinite place <span class="math inline">\(v\)</span> choose a representative embedding <span class="math inline">\(v\colon F&#39;\hookrightarrow\mathbb{C}\)</span>.</p>
+<p>Recall blocked terms and blocked comparison (Definitions <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#def:blocked-term" data-reference-type="ref" data-reference="f7-def:blocked-term">25.2.1</a> and <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#def:blocked" data-reference-type="ref" data-reference="f7-def:blocked">25.2.2</a>, <span class="citation" data-cites="Arithmetic">[<a href="#ref-Arithmetic">Arithmetic</a>, Definition A.2]</span>). For integral arrays <span class="math inline">\(X,Y\)</span> over <span class="math inline">\(F&#39;\)</span> on a finite set <span class="math inline">\(B\)</span> with <span class="math inline">\(\lvert B\rvert\ge2\)</span>, the condition at accuracy <span class="math inline">\(c\)</span>, rate <span class="math inline">\(\epsilon\)</span> and seed bound <span class="math inline">\(b\)</span> asks for integers <span class="math inline">\(M,n_0\ge1\)</span> and a finite set of integral matrices such that for every integer <span class="math inline">\(n\ge n_0\)</span> and every partition of <span class="math inline">\(\{1,\ldots,n\}\)</span> into seeds of size at most <span class="math inline">\(b\)</span> there are arrays <span class="math inline">\(P_n,G_n,L_n\)</span> over <span class="math inline">\(F&#39;\)</span> in the format of <span class="math inline">\(X^n\)</span> with, for every entry <span class="math inline">\(i\)</span> and every <span class="math inline">\(v\mid\infty\)</span>, <span id="eq:D" class="math display">\[\begin{equation}
+\label{eq:D}\tag{27.1.1}
+  \begin{aligned}
+    X^n&amp;=P_n+G_n+L_n,\\
+    (G_n)_i&amp;\in2^{cn}\mathcal{O},\\
+    \lvert(L_n)_i\rvert_v&amp;\le2^{-cn},
+  \end{aligned}
+\end{equation}\]</span> where <span class="math inline">\(P_n\)</span> is the ordinary sum of the outputs of at most <span class="math inline">\(e^{\epsilon n}\)</span> blocked terms from <span class="math inline">\(Y^n\)</span> with matrices in this set. Each term has its own partition into blocks of size at most <span class="math inline">\(M\)</span>, each a union of seeds, and a scalar <span class="math inline">\(z\in F&#39;\)</span> with <span class="math inline">\(2^{Mn}z\in\mathcal{O}\)</span> and <span class="math inline">\(\lvert z\rvert_v\le e^{Mn}\)</span> for all <span class="math inline">\(v\mid\infty\)</span>. We have <span class="math inline">\(X\preceq Y\)</span> if the condition holds for all integers <span class="math inline">\(c,b\ge1\)</span> and all real <span class="math inline">\(\epsilon&gt;0\)</span>. This depends only on the classes of <span class="math inline">\(X,Y\)</span> under mutual restriction (Section <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#sec:blocks" data-reference-type="ref" data-reference="f7-sec:blocks">25.2</a>, Theorem <a href="20261222T150000--composition-with-prescribed-partitions__workbook.html#thm:order" data-reference-type="ref" data-reference="f15-thm:order">33.3.1</a>, <span class="citation" data-cites="Arithmetic">[<a href="#ref-Arithmetic">Arithmetic</a>, Lemma A.3]</span>).</p>
+<p>Let <span class="math inline">\(D_0,Y_0\)</span> be nonzero integral arrays on a finite set <span class="math inline">\(B\subset\mathbb{R}^2\)</span> with <span class="math inline">\(\lvert B\rvert\ge2\)</span>. As in Section <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#sec:retained" data-reference-type="ref" data-reference="f7-sec:retained">25.4</a>, for an integer <span class="math inline">\(j\ge1\)</span> let <span class="math inline">\(R_j\ne0\)</span> be an array over <span class="math inline">\(F&#39;\)</span> on <span class="math inline">\(B\sqcup X_j\)</span>, with <span class="math inline">\(B\)</span> the retained points and <span class="math inline">\(X_j\)</span> a finite set of hidden points. For comparisons on this set we pad <span class="math inline">\(D_0,Y_0\)</span> by <span class="math inline">\(1\in F&#39;\)</span> at each hidden point (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:xtensor" data-reference-type="ref" data-reference="ts-def:xtensor">ERH 2.1.1</a>). On each leg <span class="math inline">\(W\)</span> we use the regrouping <span class="math inline">\((W^{\otimes j})^{\otimes n}\to W^{\otimes jn}\)</span> in position order, so that <span class="math inline">\((D_0^j)^n\)</span> has the format of <span class="math inline">\(D_0^{jn}\)</span>. The output of a blocked term from <span class="math inline">\(R_j^n\)</span> to the format of <span class="math inline">\(D_0^{jn}\)</span> has the leg <span class="math inline">\(F&#39;\)</span> at each hidden point. We remove these legs by the unit maps <span class="math inline">\(E\otimes_{F&#39;}F&#39;\to E\)</span>, <span class="math inline">\(u\otimes a\mapsto au\)</span>, where <span class="math inline">\(E\)</span> is the product of the remaining legs.</p>
+<p>To approximate <span class="math inline">\(R_j^n\)</span> at finite places, recall chunks, their weights and closures, and the chunk lists <span class="math inline">\(\mathcal{L}_{v,l}\)</span> of size at most <span class="math inline">\((l+1)^a\)</span> for a common integer <span class="math inline">\(a\ge1\)</span> (Definition <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#def:chunks" data-reference-type="ref" data-reference="f7-def:chunks">25.4.1</a>). For <span class="math inline">\(v\in\Omega\)</span>, <span class="math inline">\(n\ge1\)</span> and a partition <span class="math inline">\(\mathcal{I}\)</span> of <span class="math inline">\(\{1,\ldots,n\}\)</span>, form the sum of the products <span class="math inline">\(\bigotimes_{I\in\mathcal{I}}A_I\)</span> over all choices of one chunk <span class="math inline">\((A_I,q_I)\)</span> from <span class="math inline">\(\mathcal{L}_{v,\lvert I\rvert}\)</span> for each <span class="math inline">\(I\)</span> with <span class="math inline">\(\sum_Iq_I\ge0\)</span>. By definition of chunk lists this sum is the same array <span class="math inline">\(\mathcal{C}_{v,n}\)</span> in the format of <span class="math inline">\(R_j^n\)</span> for every <span class="math inline">\(\mathcal{I}\)</span>. Hence for each blocked term over an extension of <span class="math inline">\(F&#39;\)</span> (Definition <a href="20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.html#def:term" data-reference-type="ref" data-reference="f8-def:term">26.1.1</a>) we can take <span class="math inline">\(\mathcal{I}\)</span> to be the partition of that term into parts.</p>
+<div id="eg:weights" class="example" data-tex-kind="example" data-tex-number="27.1.1">
+<p><strong>Example 27.1.1</strong>. Suppose <span class="math inline">\(R_j=A+A&#39;\)</span> with <span class="math inline">\(A,A&#39;\)</span> in the format of <span class="math inline">\(R_j\)</span>. As in Example <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#eg:weights" data-reference-type="ref" data-reference="f7-eg:weights">25.4.1</a>, for <span class="math inline">\(l\ge1\)</span> and <span class="math inline">\(0\le r\le l\)</span> take the sum of the <span class="math inline">\(\binom{l}{r}\)</span> products of <span class="math inline">\(l\)</span> factors of which <span class="math inline">\(r\)</span> are <span class="math inline">\(A\)</span> and <span class="math inline">\(l-r\)</span> are <span class="math inline">\(A&#39;\)</span>. Give this sum weight <span class="math inline">\(2r-l\)</span> and write <span class="math inline">\(c_{l,r}\)</span> for the resulting chunk. The lists <span class="math inline">\(\mathcal{L}_{v,l}:=(c_{l,0},\ldots,c_{l,l})\)</span> are chunk lists with <span class="math inline">\(a=1\)</span>. For every partition <span class="math inline">\(\mathcal{I}\)</span>, a word (Section <a href="20261222T020000--forcing-the-value-of-every-shared-label__workbook.html#sec:words" data-reference-type="ref" data-reference="f2-sec:words">20.5</a>) with <span class="math inline">\(k\)</span> letters <span class="math inline">\(A\)</span> in <span class="math inline">\(n\)</span> positions occurs in exactly one product <span class="math inline">\(\bigotimes_{I\in\mathcal{I}}A_I\)</span>, and this product has total weight <span class="math inline">\(2k-n\)</span>. Thus <span class="math inline">\(\mathcal{C}_{v,n}\)</span> is the sum of the products with at least <span class="math inline">\(n/2\)</span> factors <span class="math inline">\(A\)</span>. For <span class="math inline">\(n=2\)</span> both partitions give <span class="math inline">\(A\otimes A+A\otimes A&#39;+A&#39;\otimes A\)</span>.</p>
+</div>
+<p>Corollary <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#cor:simulation" data-reference-type="ref" data-reference="f7-cor:simulation">25.5.2</a> <span class="citation" data-cites="Arithmetic">[<a href="#ref-Arithmetic">Arithmetic</a>, Corollary A.9]</span> writes products of closures as sums of outputs of blocked terms from powers of <span class="math inline">\(Y_0\)</span>. The trace comparison takes its conclusion as a hypothesis on the chunk lists. The following definition states this hypothesis, with <span class="math inline">\(\eta,C,m\)</span> for the <span class="math inline">\(\epsilon,C_{\epsilon},b_1\)</span> there.</p>
+<div id="def:sim" class="definition" data-tex-kind="definition" data-tex-number="27.1.1"><a class="stable-tag" href="tag/E4DY.html" title="Stable tag: cite as Tag E4DY">Tag E4DY</a>
+<p><strong>Definition 27.1.1</strong> (Simulation). Chunk lists for <span class="math inline">\(R_j\)</span> <em>admit simulation</em> for <span class="math inline">\(D_0,Y_0\)</span> if the following holds for every <span class="math inline">\(v\in\Omega\)</span>, every real <span class="math inline">\(\eta&gt;0\)</span> and every finite list <span class="math inline">\(W_1,\ldots,W_k\)</span> of closures of chunks from the lists at <span class="math inline">\(v\)</span>, where <span class="math inline">\(W_i\)</span> has length <span class="math inline">\(l_i\)</span>, weight <span class="math inline">\(q_i\)</span> and the format of <span class="math inline">\(D_0^{jl_i}\)</span>. There are integers <span class="math inline">\(C,M,m\ge1\)</span> and a finite set of integral matrices with the following property. For every nonempty finite sequence <span class="math inline">\((i_t)_t\)</span> of list indices with <span class="math inline">\(\sum_t q_{i_t}\ge0\)</span> and total length <span class="math inline">\(n:=\sum_t l_{i_t}\)</span>, repetitions allowed, there is an ordinary sum in the format of <span class="math inline">\(D_0^{jn}\)</span> <span class="math display">\[\bigotimes_t W_{i_t}=\sum_{r=1}^N z_r T_r\]</span> with <span class="math inline">\(1\le N\le Ce^{\eta n}\)</span>, scalars <span class="math inline">\(z_r\in F&#39;\)</span> such that <span class="math inline">\(m^n z_r\in\mathcal{O}\)</span> and <span class="math inline">\(\lvert z_r\rvert_w\le e^{Mn}\)</span> for all <span class="math inline">\(w\mid\infty\)</span>, and arrays <span class="math inline">\(T_r\)</span> of the following form. Each <span class="math inline">\(T_r\)</span> is the output of a blocked term from <span class="math inline">\((Y_0^j)^n\)</span> to the format of <span class="math inline">\((D_0^j)^n\)</span> with scalar one and matrices in this set. Each block consists of the positions of whole chunk occurrences of total length at most <span class="math inline">\(M\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#thm:trace">Theorem 27.1.1</a>, <a href="#pr:back-trace-errors">Problem 27.6.1</a></div><!-- used-in:end -->
+</div>
+<div id="eg:simulate" class="example" data-tex-kind="example" data-tex-number="27.1.2">
+<p><strong>Example 27.1.2</strong>. In Example <a href="#eg:weights" data-reference-type="ref" data-reference="eg:weights">27.1.1</a> take no hidden points, one index per point and sole entries <span class="math inline">\(2,1/2,1,1\)</span> for <span class="math inline">\(A,A&#39;,D_0,Y_0\)</span>, respectively. The identity maps give the two length-one closures <span class="math inline">\(2\)</span> and <span class="math inline">\(1/2\)</span> of weights <span class="math inline">\(1,-1\)</span>. A nonempty sequence with <span class="math inline">\(r\)</span> entries <span class="math inline">\(2\)</span> and <span class="math inline">\(t\le r\)</span> entries <span class="math inline">\(1/2\)</span> has <span class="math inline">\(n=r+t\)</span> and product <span class="math inline">\(2^{r-t}\)</span>. For this list take <span class="math inline">\(C=M=m=1\)</span>, singleton blocks, identity matrices and one scalar <span class="math inline">\(z:=2^{r-t}\le2^n\le e^n\)</span>.</p>
+</div>
+<p>The following is Theorem <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#thm:trace" data-reference-type="ref" data-reference="f7-thm:trace">25.6.1</a>. We use the argument of <span class="citation" data-cites="Arithmetic">[<a href="#ref-Arithmetic">Arithmetic</a>, §A6, pp. 18–20]</span> in the case where <span class="math inline">\(R_j\)</span> is small at every infinite place by <a href="#eq:R" data-reference-type="eqref" data-reference="eq:R">(27.1.2)</a>, so that no chunk lists are needed there.</p>
+<div id="thm:trace" class="theorem" data-tex-kind="theorem" data-tex-number="27.1.1"><a class="stable-tag" href="tag/E4DZ.html" title="Stable tag: cite as Tag E4DZ">Tag E4DZ</a>
+<p><strong>Theorem 27.1.1</strong> (Trace comparison). <em>Let <span class="math inline">\(D_0,Y_0\)</span> be nonzero integral arrays on a finite set <span class="math inline">\(B\subset\mathbb{R}^2\)</span> with <span class="math inline">\(\lvert B\rvert\ge2\)</span>. Suppose that for every sufficiently large integer <span class="math inline">\(j\)</span> there are finitely many hidden points, an array <span class="math inline">\(R_j\ne0\)</span> over <span class="math inline">\(F&#39;\)</span> on their union with <span class="math inline">\(B\)</span> that is integral at every finite place outside <span class="math inline">\(\Omega\)</span>, and chunk lists for <span class="math inline">\(R_j\)</span> (Definition <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#def:chunks" data-reference-type="ref" data-reference="f7-def:chunks">25.4.1</a>) admitting simulation (Definition <a href="#def:sim" data-reference-type="ref" data-reference="def:sim">27.1.1</a>), with the following properties. On the enlarged set, with <span class="math inline">\(D_0\)</span> padded, we have the following comparison and norm bound, the latter for every <span class="math inline">\(v\mid\infty\)</span>. <span id="eq:R" class="math display">\[\begin{equation}
+\label{eq:R}\tag{27.1.2}
+    D_0^j\preceq R_j,\qquad \lVert R_j\rVert_v\le e^{-10j^2}.
+\end{equation}\]</span> For every <span class="math inline">\(v\in\Omega\)</span> and every integer <span class="math inline">\(n\ge1\)</span>, <span id="eq:F" class="math display">\[\begin{equation}
+\label{eq:F}\tag{27.1.3}
+    \lVert R_j^n-\mathcal{C}_{v,n}\rVert_v\le e^{-10j^2n}.
+\end{equation}\]</span> Then <span class="math inline">\(D_0\preceq Y_0\)</span> on <span class="math inline">\(B\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: Chapter TEN 25: <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#thm:trace">Theorem 25.6.1</a></div><!-- used-in:end -->
+</div>
+<p>How can approximations made separately at the places of <span class="math inline">\(\Omega\)</span> give one sum of outputs of blocked terms with one error divisible by a large power of two and another small at infinity? We first make two reductions. By Lemma <a href="20261222T140000--from-spectral-inequalities-to-maps-on-blocks__workbook.html#lem:batch" data-reference-type="ref" data-reference="f14-lem:batch">32.3.2</a> it suffices to meet the condition for <span class="math inline">\(D_0^j,Y_0^j\)</span> for one <span class="math inline">\(j\)</span> chosen in terms of the accuracy and rate. For large <span class="math inline">\(n\)</span>, <a href="#eq:R" data-reference-type="eqref" data-reference="eq:R">(27.1.2)</a> gives <span class="math inline">\(D_0^{jn}=P_n+G_n+L_n\)</span> as in <a href="#eq:D" data-reference-type="eqref" data-reference="eq:D">(27.1.1)</a>, with <span class="math inline">\(P_n\)</span> a sum of outputs of blocked terms from <span class="math inline">\(R_j^n\)</span>. Theorem <a href="20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.html#thm:lift" data-reference-type="ref" data-reference="f8-thm:lift">26.4.1</a> replaces the maps giving <span class="math inline">\(P_n\)</span> by a map <span class="math inline">\(\Phi\)</span> over a finite extension <span class="math inline">\(F&#39;&#39;\)</span> of <span class="math inline">\(F&#39;\)</span>, whose matrix has entries in <span class="math inline">\(\mathcal{O}_{F&#39;&#39;}\)</span>.</p>
+<p>The answer has four steps. Section <a href="#sec:trace" data-reference-type="ref" data-reference="sec:trace">27.2</a> takes the trace to <span class="math inline">\(F&#39;\)</span>. The array <span class="math inline">\(U:=\operatorname{Tr}\Phi(R_j^n)\)</span> is close to <span class="math inline">\(P_n\)</span> at infinity and close to <span class="math inline">\(V_v:=\operatorname{Tr}\Phi(\mathcal{C}_{v,n})\)</span> at each <span class="math inline">\(v\in\Omega\)</span>. Section <a href="#sec:sim" data-reference-type="ref" data-reference="sec:sim">27.3</a> writes each <span class="math inline">\(V_v\)</span> as a sum of outputs on <span class="math inline">\(Y_0^{jn}\)</span> by simulation. Section <a href="#sec:crt" data-reference-type="ref" data-reference="sec:crt">27.4</a> uses the Chinese remainder theorem to combine these sums into one array <span class="math inline">\(V\)</span> with <span class="math inline">\(U-V\)</span> divisible by a large power of two. Section <a href="#sec:round" data-reference-type="ref" data-reference="sec:round">27.5</a> rounds the scalars of <span class="math inline">\(V\)</span> so that their denominators are powers of two.</p>
+<h1 id="sec:trace">§27.2. One array over the ground field <a class="stable-tag" href="tag/E4E2.html" title="Stable tag: cite as Tag E4E2">Tag E4E2</a></h1>
+<p>At <span class="math inline">\(v\in\Omega\)</span> a matrix with entries in <span class="math inline">\(\mathcal{O}\)</span> does not increase <span class="math inline">\(\lVert\cdot\rVert_v\)</span>. By <a href="#eq:F" data-reference-type="eqref" data-reference="eq:F">(27.1.3)</a> its outputs on <span class="math inline">\(R_j^n\)</span> and on <span class="math inline">\(\mathcal{C}_{v,n}\)</span> therefore differ by at most <span class="math inline">\(e^{-10j^2n}\)</span> in that norm. The map taking <span class="math inline">\(R_j^n\)</span> to <span class="math inline">\(P_n\)</span> is not of this kind, since the scalars of its blocked terms may have denominators at the places over <span class="math inline">\(2\)</span>. We therefore seek one matrix with entries in <span class="math inline">\(\mathcal{O}\)</span> whose output on <span class="math inline">\(R_j^n\)</span> approximates <span class="math inline">\(P_n\)</span> at every infinite place. It will be the entrywise trace of the matrix of the map <span class="math inline">\(\Phi\)</span> of Theorem <a href="20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.html#thm:lift" data-reference-type="ref" data-reference="f8-thm:lift">26.4.1</a>.</p>
+<p>By the following lemma one power suffices for each accuracy and rate, independently of the seed bound.</p>
+<div class="recalledlemma">
+<p><strong>Lemma 1</strong> (Lemma <a href="20261222T140000--from-spectral-inequalities-to-maps-on-blocks__workbook.html#lem:batch" data-reference-type="ref" data-reference="f14-lem:batch">32.3.2</a>, <span><span class="citation" data-cites="Arithmetic">[<a href="#ref-Arithmetic">Arithmetic</a>, proof of Lemma A.4, p. 10, and §A6, p. 18]</span></span>). <em>Let <span class="math inline">\(U,V\)</span> be nonzero integral <span class="math inline">\(B\)</span>-arrays over <span class="math inline">\(F&#39;\)</span>. Suppose for every integer <span class="math inline">\(c\ge1\)</span> and <span class="math inline">\(0&lt;\epsilon&lt;1\)</span> there is an integer <span class="math inline">\(j&gt;1\)</span> such that for every integer <span class="math inline">\(b\ge1\)</span> the condition for <span class="math inline">\(U^j,V^j\)</span> in the product bases holds at accuracy <span class="math inline">\((c+1)j\)</span>, rate <span class="math inline">\(\epsilon\)</span> and seed bound <span class="math inline">\(b\)</span>. Then <span class="math inline">\(U\preceq V\)</span>.</em></p>
+</div>
+<p>Assume the hypotheses of Theorem <a href="#thm:trace" data-reference-type="ref" data-reference="thm:trace">27.1.1</a> and let <span class="math inline">\(c\ge1\)</span>, <span class="math inline">\(0&lt;\epsilon&lt;1\)</span> be as in the lemma. Write <span class="math inline">\(\tau:=\epsilon/100\)</span>. Choose an integer <span class="math inline">\(j&gt;1\)</span> for which the hypotheses hold and such that, with <span class="math inline">\(h:=(c+4)j\)</span>, <span class="math display">\[j^2\ge100\max\{h,\log\dim(D_0^j),1\}.\]</span> This is possible since <span class="math inline">\(\dim(D_0^j)=(\dim D_0)^j\)</span>. Now let <span class="math inline">\(b\ge1\)</span> be any integer seed bound. Choose an integer <span class="math inline">\(d\ge1\)</span> with <span class="math inline">\(dR_j\)</span> integral <span class="citation" data-cites="Milne">[<a href="#ref-Milne">Milne</a>, Proposition 2.6]</span>. Scaling at one point by <span class="math inline">\(d\)</span> and back by <span class="math inline">\(1/d\)</span> gives mutual restriction. Since <span class="math inline">\(D_0^j\preceq R_j\)</span>, the condition for <span class="math inline">\(D_0^j,dR_j\)</span> holds at accuracy <span class="math inline">\(2h\)</span>, rate <span class="math inline">\(\tau\)</span> and seed bound <span class="math inline">\(b\)</span>. By Problem <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#pr:restore" data-reference-type="ref" data-reference="f7-pr:restore">25.2.2</a> the condition then holds for <span class="math inline">\(D_0^j,R_j\)</span> with the same <span class="math inline">\(P_n,G_n,L_n\)</span>. A blocked term from <span class="math inline">\((dR_j)^n\)</span> with scalar <span class="math inline">\(z\)</span> has the same output as the blocked term from <span class="math inline">\(R_j^n\)</span> with the same blocks and matrices and scalar <span class="math inline">\(d^nz\)</span>. At an infinite place the norm is multiplicative on tensor products, so <a href="#eq:R" data-reference-type="eqref" data-reference="eq:R">(27.1.2)</a> gives <span class="math inline">\(\lVert R_j^n\rVert_v=\lVert R_j\rVert_v^n\le e^{-10j^2n}\)</span>.</p>
+<p>For a finite extension <span class="math inline">\(F&#39;&#39;/F&#39;\)</span> write <span class="math inline">\(d&#39;:=[F&#39;&#39;:F&#39;]\)</span> and <span class="math inline">\(w\mid v\)</span> if the embedding <span class="math inline">\(w\colon F&#39;&#39;\hookrightarrow\mathbb{C}\)</span> extends the chosen embedding <span class="math inline">\(v\)</span> (Section <a href="20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.html#sec:target" data-reference-type="ref" data-reference="f8-sec:target">26.1</a>). A <em>distinguished extension</em> of <span class="math inline">\(v\)</span> is a chosen <span class="math inline">\(w_v\mid v\)</span>. For an array <span class="math inline">\(A\)</span> we use the same basis isomorphism of array spaces <span class="math inline">\(E_{F&#39;}(A)\otimes_{F&#39;}F&#39;&#39;\to E_{F&#39;&#39;}(A)\)</span>, <span class="math inline">\(e_i\otimes a\mapsto ae_i\)</span>, as in that section. Theorem <a href="20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.html#thm:lift" data-reference-type="ref" data-reference="f8-thm:lift">26.4.1</a> uses the bound <span class="math inline">\(\lVert R_j^n\rVert_v\le e^{-10j^2n}\)</span> to make the lifted output small at every extension <span class="math inline">\(w\ne w_v\)</span> of <span class="math inline">\(v\)</span>. It gives the following lemma.</p>
+<div id="lem:lift" class="lemma" data-tex-kind="lemma" data-tex-number="27.2.1"><a class="stable-tag" href="tag/E4E3.html" title="Stable tag: cite as Tag E4E3">Tag E4E3</a>
+<p><strong>Lemma 27.2.1</strong> (Lifted maps, Theorem <a href="20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.html#thm:lift" data-reference-type="ref" data-reference="f8-thm:lift">26.4.1</a>). <em>With <span class="math inline">\(c,\epsilon,j,h,\tau,b\)</span> as above, assume <a href="#eq:R" data-reference-type="eqref" data-reference="eq:R">(27.1.2)</a> and <span class="math inline">\(j^2\ge100\max\{h,\log\dim(D_0^j),1\}\)</span>. Then there are a finite extension <span class="math inline">\(F&#39;&#39;/F&#39;\)</span>, a distinguished extension <span class="math inline">\(w_v\mid v\)</span> of each <span class="math inline">\(v\mid\infty\)</span> and a constant <span class="math inline">\(K_1\ge1\)</span> such that for every sufficiently large integer <span class="math inline">\(d_0\)</span> there are a finite set of matrices over <span class="math inline">\(\mathcal{O}_{F&#39;&#39;}\)</span> and an integer <span class="math inline">\(n_1\ge1\)</span> with the following property. For every <span class="math inline">\(n\ge n_1\)</span> and every seed partition with bound <span class="math inline">\(b\)</span> there are arrays <span class="math inline">\(P_n,G_n,L_n\)</span> over <span class="math inline">\(F&#39;\)</span> and <span class="math inline">\(P&#39;\)</span> over <span class="math inline">\(F&#39;&#39;\)</span> in the format of <span class="math inline">\(D_0^{jn}\)</span> satisfying <span class="math inline">\(D_0^{jn}=P_n+G_n+L_n\)</span>. For every entry index <span class="math inline">\(i\)</span> and <span class="math inline">\(v\mid\infty\)</span>, <span class="math inline">\((G_n)_i\in2^{2hn}\mathcal{O}\)</span>, <span class="math inline">\(\lvert(L_n)_i\rvert_v\le2^{-2hn}\)</span> and <span class="math display">\[\begin{aligned}
+      \lvert w_v(P&#39;_i)-v((P_n)_i)\rvert&amp;\le2^{-2hn},\\
+      \lvert w(P&#39;_i)\rvert&amp;\le e^{-3j^2n}\quad(w\mid v,\ w\ne w_v).
+    \end{aligned}\]</span></em></p>
+<p><em>Moreover <span class="math inline">\(P&#39;=\Phi(R_j^n)\)</span> for an <span class="math inline">\(F&#39;&#39;\)</span>-linear map <span class="math inline">\(\Phi\colon E_{F&#39;&#39;}(R_j^n)\to E_{F&#39;&#39;}(D_0^{jn})\)</span> obtained by summing the maps of at most <span class="math inline">\(e^{2\tau n}\)</span> blocked terms over <span class="math inline">\(F&#39;&#39;\)</span> for that seed partition (Definition <a href="20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.html#def:term" data-reference-type="ref" data-reference="f8-def:term">26.1.1</a>). The parts are unions of seeds of total length in <span class="math inline">\([d_0,3d_0]\)</span>. Each term uses matrices in this set and a scalar <span class="math inline">\(z\in\mathcal{O}_{F&#39;&#39;}\)</span> of modulus at most <span class="math inline">\(e^{K_1n}\)</span> at every embedding.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-trace-errors">Problem 27.6.1</a></div><!-- used-in:end -->
+</div>
+<div id="fact:trace" class="fact" data-tex-kind="fact" data-tex-number="27.2.1">
+<p><strong>Fact 27.2.1</strong>. <em>The field trace <span class="math inline">\(\operatorname{Tr}:=\operatorname{Tr}_{F&#39;&#39;/F&#39;}\)</span> satisfies <span class="math inline">\(v(\operatorname{Tr}x)=\sum_{w\mid v}w(x)\)</span> for <span class="math inline">\(x\in F&#39;&#39;\)</span>, with <span class="math inline">\(d&#39;\)</span> summands, and <span class="math inline">\(\operatorname{Tr}(\mathcal{O}_{F&#39;&#39;})\subseteq\mathcal{O}\)</span> <span class="citation" data-cites="Milne">[<a href="#ref-Milne">Milne</a>, Corollaries 2.20–2.21]</span>.</em></p>
+</div>
+<div id="eg:trace" class="example" data-tex-kind="example" data-tex-number="27.2.1">
+<p><strong>Example 27.2.1</strong>. Over <span class="math inline">\(F&#39;:=\mathbb{Q}(i)\)</span> take <span class="math inline">\(\alpha:=(1+\sqrt{5})/2\)</span> and <span class="math inline">\(F&#39;&#39;:=F&#39;(\alpha)\)</span>. The two contributions to <span class="math inline">\(\operatorname{Tr}(\alpha^4)\)</span> are <span class="math inline">\((7\pm3\sqrt{5})/2\)</span>. Their sum is <span class="math inline">\(7\)</span>.</p>
+</div>
+<p>With the data of Lemma <a href="#lem:lift" data-reference-type="ref" data-reference="lem:lift">27.2.1</a>, write <span class="math inline">\(U:=\operatorname{Tr}P&#39;\)</span> and <span class="math inline">\(V_v:=\operatorname{Tr}\Phi(\mathcal{C}_{v,n})\)</span> for <span class="math inline">\(v\in\Omega\)</span>. We take traces entrywise and remove hidden scalar legs by the unit maps of Section <a href="#sec:target" data-reference-type="ref" data-reference="sec:target">27.1</a>.</p>
+<div id="pr:arch" class="problem" data-tex-kind="problem" data-tex-number="27.2.1" data-progress-ids="[&quot;E4E4&quot;,&quot;20261222T090000--the-trace-and-the-two-errors__workbook.tex#pr:arch&quot;]"><a class="stable-tag" href="tag/E4E4.html" title="Stable tag: cite as Tag E4E4">Tag E4E4</a>
+<p><strong>Problem 27.2.1</strong>. For <span class="math inline">\(v\mid\infty\)</span>, every entry <span class="math inline">\(i\)</span> and all large <span class="math inline">\(n\)</span>, prove <span class="math display">\[\lvert U_i-(P_n)_i\rvert_v\le2^{-2hn}+(d&#39;-1)e^{-3j^2n}\le2^{-hn}.\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html">Chapter TEN 25</a>; <a href="20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.html">Chapter TEN 26</a></div><!-- used-in:end -->
+</div>
+<div id="pr:finite" class="problem" data-tex-kind="problem" data-tex-number="27.2.2" data-progress-ids="[&quot;E4E5&quot;,&quot;20261222T090000--the-trace-and-the-two-errors__workbook.tex#pr:finite&quot;]"><a class="stable-tag" href="tag/E4E5.html" title="Stable tag: cite as Tag E4E5">Tag E4E5</a>
+<p><strong>Problem 27.2.2</strong>. Show that <span class="math inline">\(U\)</span> and <span class="math inline">\(V_v\)</span> are the images of <span class="math inline">\(R_j^n\)</span> and <span class="math inline">\(\mathcal{C}_{v,n}\)</span> under one matrix with entries in <span class="math inline">\(\mathcal{O}\)</span>, the entrywise trace of the matrix of <span class="math inline">\(\Phi\)</span>. Deduce that <span class="math inline">\(U\)</span> is integral at every finite place outside <span class="math inline">\(\Omega\)</span> and that <span class="math inline">\(\lVert U-V_v\rVert_v\le e^{-10j^2n}\)</span> for <span class="math inline">\(v\in\Omega\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html">Chapter TEN 25</a>; <a href="20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.html">Chapter TEN 26</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:sim">§27.3. Expressing the local arrays by simulation <a class="stable-tag" href="tag/E4E6.html" title="Stable tag: cite as Tag E4E6">Tag E4E6</a></h1>
+<p>Simulation (Definition <a href="#def:sim" data-reference-type="ref" data-reference="def:sim">27.1.1</a>) applies to products of closures, which are formed with matrices over <span class="math inline">\(F&#39;\)</span>, while <span class="math inline">\(\Phi\)</span> has matrices over <span class="math inline">\(F&#39;&#39;\)</span>. We expand <span class="math inline">\(V_v\)</span> into such products and count the summands.</p>
+<div id="pr:quadratic" class="problem" data-tex-kind="problem" data-tex-number="27.3.1" data-progress-ids="[&quot;E4E7&quot;,&quot;20261222T090000--the-trace-and-the-two-errors__workbook.tex#pr:quadratic&quot;]"><a class="stable-tag" href="tag/E4E7.html" title="Stable tag: cite as Tag E4E7">Tag E4E7</a>
+<p><strong>Problem 27.3.1</strong>. In Example <a href="#eg:trace" data-reference-type="ref" data-reference="eg:trace">27.2.1</a> let <span class="math inline">\(A_0,A_1\)</span> be matrices of the same size over <span class="math inline">\(F&#39;\)</span>, and likewise <span class="math inline">\(B_0,B_1\)</span>. For <span class="math inline">\(A:=A_0+\alpha A_1\)</span> and <span class="math inline">\(B_*:=B_0+\alpha B_1\)</span>, show that <span class="math display">\[\operatorname{Tr}(A\otimes B_*)=\sum_{r,t=0}^1 c_{rt} A_r\otimes B_t,\]</span> with <span class="math inline">\((c_{rt})=\begin{pmatrix}2&amp;1\\1&amp;3\end{pmatrix}\)</span>, whereas the coefficient matrix for <span class="math inline">\(\operatorname{Tr}(A)\otimes\operatorname{Tr}(B_*)\)</span> is <span class="math inline">\(\begin{pmatrix}4&amp;2\\2&amp;1\end{pmatrix}\)</span>.</p>
+</div>
+<p>Fix <span class="math inline">\(v\in\Omega\)</span>. Choose an <span class="math inline">\(F&#39;\)</span>-basis <span class="math inline">\(\alpha_1,\ldots,\alpha_{d&#39;}\)</span> of <span class="math inline">\(F&#39;&#39;\)</span> in <span class="math inline">\(\mathcal{O}_{F&#39;&#39;}\)</span> by clearing denominators <span class="citation" data-cites="Milne">[<a href="#ref-Milne">Milne</a>, Proposition 2.6]</span>. In each term of <span class="math inline">\(\Phi\)</span> expand <span class="math inline">\(\mathcal{C}_{v,n}\)</span> along the partition of that term into parts (Definition <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#def:chunks" data-reference-type="ref" data-reference="f7-def:chunks">25.4.1</a>). For each part <span class="math inline">\(I\)</span> and point <span class="math inline">\(x\)</span>, write the matrix of the term as <span class="math inline">\(M_{I,x}=\sum_{r=1}^{d&#39;}\alpha_r M_{I,x,r}\)</span> with <span class="math inline">\(M_{I,x,r}\)</span> over <span class="math inline">\(F&#39;\)</span>. Substituting both expansions into <span class="math inline">\(\Phi(\mathcal{C}_{v,n})\)</span> and taking the trace writes <span class="math inline">\(V_v\)</span> as a sum with one summand for each choice of a term of <span class="math inline">\(\Phi\)</span>, a chunk for each part <span class="math inline">\(I\)</span> and a basis index <span class="math inline">\(r(I,x)\)</span> for each part <span class="math inline">\(I\)</span> and point <span class="math inline">\(x\)</span>. These are the <em>expanded summands</em> of <span class="math inline">\(V_v\)</span>.</p>
+<div id="pr:counts" class="problem" data-tex-kind="problem" data-tex-number="27.3.2" data-progress-ids="[&quot;E4E8&quot;,&quot;20261222T090000--the-trace-and-the-two-errors__workbook.tex#pr:counts&quot;]"><a class="stable-tag" href="tag/E4E8.html" title="Stable tag: cite as Tag E4E8">Tag E4E8</a>
+<p><strong>Problem 27.3.2</strong>. With <span class="math inline">\(s\)</span> the number of points, hidden ones included, show that each term of <span class="math inline">\(\Phi\)</span> gives at most <span class="math inline">\((3d_0+1)^{an/d_0}(d&#39;)^{sn/d_0}\)</span> expanded summands, with the first factor bounding the choices of chunks and the second the choices of basis indices. Deduce that if <span class="math inline">\(d_0\)</span> is large enough in terms of <span class="math inline">\(a,s,d&#39;,\tau\)</span>, each factor is at most <span class="math inline">\(e^{\tau n}\)</span>.</p>
+</div>
+<p>Choose <span class="math inline">\(d_0\)</span> as in Problem <a href="#pr:counts" data-reference-type="ref" data-reference="pr:counts">27.3.2</a>.</p>
+<div id="pr:closures" class="problem" data-tex-kind="problem" data-tex-number="27.3.3" data-progress-ids="[&quot;E4E9&quot;,&quot;20261222T090000--the-trace-and-the-two-errors__workbook.tex#pr:closures&quot;]"><a class="stable-tag" href="tag/E4E9.html" title="Stable tag: cite as Tag E4E9">Tag E4E9</a>
+<p><strong>Problem 27.3.3</strong>. </p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> Show that each expanded summand is <span class="math inline">\(\operatorname{Tr}(z\prod_{I,x}\alpha_{r(I,x)})\)</span> times a product of closures of chunks at <span class="math inline">\(v\)</span> of nonnegative total weight, where <span class="math inline">\(z\)</span> is the scalar of the term. The closure for <span class="math inline">\(I\)</span> has the format of <span class="math inline">\(D_0^{j\lvert I\rvert}\)</span> and its factors occupy the positions of <span class="math inline">\(I\)</span> in increasing order. Show that the closures that occur for all <span class="math inline">\(n\)</span>, seed partitions and terms form a finite list depending on <span class="math inline">\(v\)</span> and <span class="math inline">\(d_0\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> Prove that the coefficient lies in <span class="math inline">\(\mathcal{O}\)</span> and has modulus at most <span class="math inline">\(e^{Kn}\)</span> at every infinite place, for some <span class="math inline">\(K\ge1\)</span> independent of <span class="math inline">\(n\)</span> and the seed partition.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html">Chapter TEN 25</a></div><!-- used-in:end -->
+</div>
+<div id="pr:simulate" class="problem" data-tex-kind="problem" data-tex-number="27.3.4" data-progress-ids="[&quot;E4EA&quot;,&quot;20261222T090000--the-trace-and-the-two-errors__workbook.tex#pr:simulate&quot;]"><a class="stable-tag" href="tag/E4EA.html" title="Stable tag: cite as Tag E4EA">Tag E4EA</a>
+<p><strong>Problem 27.3.4</strong>. Prove that there are integers <span class="math inline">\(C,m,M\ge1\)</span>, a real <span class="math inline">\(K\ge1\)</span> and a finite set of integral matrices with the following property for all sufficiently large <span class="math inline">\(n\)</span>, all seed partitions with bound <span class="math inline">\(b\)</span> and all <span class="math inline">\(v\in\Omega\)</span>. There is an expansion <span class="math display">\[V_v=\sum_{r=1}^{N_v}z_{vr}T_{vr}\]</span> with <span class="math inline">\(N_v\le Ce^{5\tau n}\)</span>, <span class="math inline">\(z_{vr}\in F&#39;\)</span> and <span class="math inline">\(m^n z_{vr}\in\mathcal{O}\)</span>. Each <span class="math inline">\(T_{vr}\)</span> is the integral output of a blocked term from <span class="math inline">\((Y_0^j)^n\)</span> to the format of <span class="math inline">\((D_0^j)^n\)</span> with scalar one and matrices in this set. Each block has at most <span class="math inline">\(M\)</span> positions and is a union of whole parts of the corresponding term of <span class="math inline">\(\Phi\)</span>, hence a union of seeds. Its matrices act in increasing position order even when the parts interlace. The entries of <span class="math inline">\(T_{vr}\)</span> and the <span class="math inline">\(z_{vr}\)</span> have modulus at most <span class="math inline">\(e^{Kn}\)</span> at every infinite place.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:modulus">Problem 27.4.1</a>, <a href="#pr:finish">Problem 27.5.3</a>; <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html">Chapter TEN 25</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:crt">§27.4. One approximation at all finite places <a class="stable-tag" href="tag/E4EB.html" title="Stable tag: cite as Tag E4EB">Tag E4EB</a></h1>
+<p>We need a linear combination <span class="math inline">\(V\)</span> of the <span class="math inline">\(T_{vr}\)</span> of Problem <a href="#pr:simulate" data-reference-type="ref" data-reference="pr:simulate">27.3.4</a> with <span class="math inline">\(U-V\)</span> entrywise in <span class="math inline">\(2^{hn}\mathcal{O}\)</span>. How can we make <span class="math inline">\(\lVert V-V_v\rVert_v\le2^{-2hn}\)</span> for every <span class="math inline">\(v\in\Omega\)</span> while keeping the coefficients integral at every finite place outside <span class="math inline">\(\Omega\)</span> and, for the rounding in Section <a href="#sec:round" data-reference-type="ref" data-reference="sec:round">27.5</a>, bounded exponentially in <span class="math inline">\(n\)</span> at infinity?</p>
+<div id="fact:crt" class="fact" data-tex-kind="fact" data-tex-number="27.4.1">
+<p><strong>Fact 27.4.1</strong>. <em>Every nonzero fractional ideal of <span class="math inline">\(\mathcal{O}\)</span> factors uniquely into integer powers of nonzero prime ideals <span class="citation" data-cites="Milne">[<a href="#ref-Milne">Milne</a>, Theorems 3.20 and 3.29]</span>. For a finite place <span class="math inline">\(u\)</span> above a rational prime <span class="math inline">\(p\)</span>, recall <span class="math inline">\(\mathfrak{p}_u=\{x\in\mathcal{O}:\lvert x\rvert_u&lt;1\}\)</span> (Section <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#sec:local" data-reference-type="ref" data-reference="rf-sec:local">1.1</a>). For <span class="math inline">\(x\in {F&#39;}^{\times}\)</span> write <span class="math inline">\(\operatorname{ord}_{\mathfrak{p}_u}(x)\)</span> for the exponent of <span class="math inline">\(\mathfrak{p}_u\)</span> in <span class="math inline">\((x)\)</span>, and write <span class="math inline">\(e_u:=\operatorname{ord}_{\mathfrak{p}_u}(p)\)</span>. The absolute value <span class="math inline">\(\lvert\cdot\rvert_u\)</span> on <span class="math inline">\({F&#39;}^{\times}\)</span> is a power of the function <span class="math inline">\(x\mapsto p^{-\operatorname{ord}_{\mathfrak{p}_u}(x)}\)</span> <span class="citation" data-cites="Milne">[<a href="#ref-Milne">Milne</a>, Example 3.26(c), Theorem 7.14 and pp. 111–112]</span>. Since <span class="math inline">\(\lvert p\rvert_u=p^{-1}\)</span> (Fact <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#fact:local" data-reference-type="ref" data-reference="rf-fact:local">1.1.1</a>), that power is <span class="math inline">\(1/e_u\)</span>. Thus for <span class="math inline">\(x\in\mathcal{O}\)</span> and <span class="math inline">\(a\in\mathbb{Z}_{\ge0}\)</span>, <span class="math inline">\(x\in\mathfrak{p}_u^a\iff\lvert x\rvert_u\le p^{-a/e_u}\)</span>. By factorization, <span class="math inline">\(x\in F&#39;\)</span> belongs to <span class="math inline">\(\mathcal{O}\)</span> exactly when <span class="math inline">\(\lvert x\rvert_u\le1\)</span> at every finite <span class="math inline">\(u\)</span>. By the Chinese remainder theorem <span class="citation" data-cites="Milne">[<a href="#ref-Milne">Milne</a>, Theorem 1.14]</span>, for pairwise coprime nonzero ideals <span class="math inline">\(\mathfrak{a}_1,\ldots,
+  \mathfrak{a}_r\)</span> of <span class="math inline">\(\mathcal{O}\)</span> the reduction map <span class="math inline">\(\mathcal{O}/\prod_i\mathfrak{a}_i\to\prod_i\mathcal{O}/\mathfrak{a}_i\)</span> is bijective.</em></p>
+</div>
+<div id="eg:crt" class="example" data-tex-kind="example" data-tex-number="27.4.1">
+<p><strong>Example 27.4.1</strong>. To approximate <span class="math inline">\(1/10\)</span> at <span class="math inline">\(2\)</span> and zero at <span class="math inline">\(3\)</span> within <span class="math inline">\(1/4\)</span>, take <span class="math inline">\(225/10\)</span>. The numerator is <span class="math inline">\(1\)</span> modulo <span class="math inline">\(8\)</span>, zero modulo <span class="math inline">\(9\)</span> and zero modulo <span class="math inline">\(5\)</span>. The errors have absolute values <span class="math inline">\(1/16\)</span> at <span class="math inline">\(2\)</span> and <span class="math inline">\(1/9\)</span> at <span class="math inline">\(3\)</span>. The factor <span class="math inline">\(5\)</span> of the denominator cancels, so <span class="math inline">\(225/10\)</span> is integral at <span class="math inline">\(5\)</span>.</p>
+</div>
+<div id="pr:modulus" class="problem" data-tex-kind="problem" data-tex-number="27.4.1" data-progress-ids="[&quot;E4EC&quot;,&quot;20261222T090000--the-trace-and-the-two-errors__workbook.tex#pr:modulus&quot;]"><a class="stable-tag" href="tag/E4EC.html" title="Stable tag: cite as Tag E4EC">Tag E4EC</a>
+<p><strong>Problem 27.4.1</strong>. For a coefficient in Problem <a href="#pr:simulate" data-reference-type="ref" data-reference="pr:simulate">27.3.4</a> write <span class="math inline">\(z:=z_{vr}\)</span>. Write <span class="math inline">\(S\)</span> for the set of rational primes below <span class="math inline">\(\Omega\)</span> and <span class="math inline">\(q_0:=m\prod_{p\in S}p^{2h}\)</span>. Consider the following congruences for <span class="math inline">\(y\in\mathcal{O}\)</span>. For each prime ideal <span class="math inline">\(\mathfrak{p}_u\)</span> dividing <span class="math inline">\((q_0)\)</span>, <span class="math display">\[y\equiv
+    \begin{cases}
+      m^nz &amp; (u=v),\\
+      0 &amp; (u\ne v)
+    \end{cases}
+    \pmod{\mathfrak{p}_u^{\operatorname{ord}_{\mathfrak{p}_u}(q_0^n)}}.\]</span> Prove that solutions exist and that for each solution <span class="math inline">\(z&#39;:=y/m^n\)</span> is integral at every finite place outside <span class="math inline">\(\Omega\)</span> and satisfies <span class="math display">\[\begin{aligned}
+      \lvert z&#39;-z\rvert_v&amp;\le2^{-2hn},\\
+      \lvert z&#39;\rvert_u&amp;\le2^{-2hn}\quad(u\in\Omega\setminus\{v\}).
+    \end{aligned}\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:representative">Problem 27.4.2</a></div><!-- used-in:end -->
+</div>
+<p>Recall that <span class="math inline">\(\mathcal{O}\)</span> is free of rank <span class="math inline">\([F&#39;:\mathbb{Q}]\)</span> over <span class="math inline">\(\mathbb{Z}\)</span> (Fact <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#fact:norm" data-reference-type="ref" data-reference="fr-fact:norm">ERH 1.5.1</a>, <span class="citation" data-cites="Milne">[<a href="#ref-Milne">Milne</a>, Proposition 2.29]</span>).</p>
+<div id="pr:representative" class="problem" data-tex-kind="problem" data-tex-number="27.4.2" data-progress-ids="[&quot;E4ED&quot;,&quot;20261222T090000--the-trace-and-the-two-errors__workbook.tex#pr:representative&quot;]"><a class="stable-tag" href="tag/E4ED.html" title="Stable tag: cite as Tag E4ED">Tag E4ED</a>
+<p><strong>Problem 27.4.2</strong>. Choose a <span class="math inline">\(\mathbb{Z}\)</span>-basis of <span class="math inline">\(\mathcal{O}\)</span>. Prove that there is a real <span class="math inline">\(K\ge1\)</span> such that every solution <span class="math inline">\(y\)</span> in Problem <a href="#pr:modulus" data-reference-type="ref" data-reference="pr:modulus">27.4.1</a> has a representative <span class="math inline">\(y&#39;\in y+q_0^n\mathcal{O}\)</span> with coordinates in <span class="math inline">\([0,q_0^n)\)</span> satisfying the same congruences and <span class="math inline">\(\lvert y&#39;/m^n\rvert_w\le e^{Kn}\)</span> at every infinite place <span class="math inline">\(w\)</span>, for all <span class="math inline">\(n\)</span> and coefficients in that problem.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:patch">Problem 27.4.3</a></div><!-- used-in:end -->
+</div>
+<div id="pr:patch" class="problem" data-tex-kind="problem" data-tex-number="27.4.3" data-progress-ids="[&quot;E4EE&quot;,&quot;20261222T090000--the-trace-and-the-two-errors__workbook.tex#pr:patch&quot;]"><a class="stable-tag" href="tag/E4EE.html" title="Stable tag: cite as Tag E4EE">Tag E4EE</a>
+<p><strong>Problem 27.4.3</strong>. For each <span class="math inline">\(z_{vr}\)</span> take a numerator <span class="math inline">\(y&#39;_{vr}\)</span> as in Problem <a href="#pr:representative" data-reference-type="ref" data-reference="pr:representative">27.4.2</a>. Write <span class="math inline">\(z&#39;_{vr}:=y&#39;_{vr}/m^n\)</span> and <span class="math display">\[V:=\sum_{v\in\Omega}\sum_{r=1}^{N_v}z&#39;_{vr}T_{vr}.\]</span> Show that <span class="math inline">\(V\)</span> is integral at every finite place outside <span class="math inline">\(\Omega\)</span> and <span class="math inline">\(\lVert V-V_v\rVert_v\le2^{-2hn}\)</span> for <span class="math inline">\(v\in\Omega\)</span>.</p>
+</div>
+<div id="pr:divisible" class="problem" data-tex-kind="problem" data-tex-number="27.4.4" data-progress-ids="[&quot;E4EF&quot;,&quot;20261222T090000--the-trace-and-the-two-errors__workbook.tex#pr:divisible&quot;]"><a class="stable-tag" href="tag/E4EF.html" title="Stable tag: cite as Tag E4EF">Tag E4EF</a>
+<p><strong>Problem 27.4.4</strong>. Prove that <span class="math inline">\((U-V)_i\in2^{hn}\mathcal{O}\)</span> for every entry <span class="math inline">\(i\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T020000--forcing-the-value-of-every-shared-label__workbook.html">Chapter TEN 20</a>; <a href="20261222T060000--reduction-to-a-tile__workbook.html">Chapter TEN 24</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:round">§27.5. Rounding after subtraction <a class="stable-tag" href="tag/E4EG.html" title="Stable tag: cite as Tag E4EG">Tag E4EG</a></h1>
+<p>The coefficients <span class="math inline">\(z&#39;_{vr}\)</span> in Problem <a href="#pr:patch" data-reference-type="ref" data-reference="pr:patch">27.4.3</a> may have odd prime factors in their denominators, whereas a blocked term of size at most <span class="math inline">\(M\)</span> has a scalar <span class="math inline">\(z\)</span> with <span class="math inline">\(2^{Mn}z\in\mathcal{O}\)</span> (Definition <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#def:blocked-term" data-reference-type="ref" data-reference="f7-def:blocked-term">25.2.1</a>). How can we round the coefficients of <span class="math inline">\(V\)</span> without changing the divisible error <span class="math inline">\(U-V\)</span>? We write <span class="math inline">\(P_n=(U-V)+V+(P_n-U)\)</span> and round only the coefficients of the middle term <span class="math inline">\(V\)</span>. The rounding then changes only the error that must be small at infinity.</p>
+<p>To bound the total error from rounding all the coefficients at once, we use the following estimate. As in Section <a href="20261222T150000--composition-with-prescribed-partitions__workbook.html#sec:test" data-reference-type="ref" data-reference="f15-sec:test">33.1</a>, write <span class="math inline">\(F&#39;_{\infty}:=\prod_{v\mid\infty}F&#39;_v\)</span>, use the diagonal map <span class="math inline">\(F&#39;\to F&#39;_{\infty}\)</span> and write <span class="math inline">\(\|\cdot\|\)</span> for the maximum modulus over entries and infinite places, also for scalars.</p>
+<div class="recalledlemma">
+<p><strong>Lemma 2</strong> (Lemma <a href="20261222T150000--composition-with-prescribed-partitions__workbook.html#lem:round" data-reference-type="ref" data-reference="f15-lem:round">33.2.1</a>, <span><span class="citation" data-cites="Arithmetic">[<a href="#ref-Arithmetic">Arithmetic</a>, §A2, p. 9, after Definition A.2]</span></span>). <em>Let <span class="math inline">\(C&#39;,h&#39;&gt;0\)</span>. There is an integer <span class="math inline">\(M&#39;\ge1\)</span>, depending only on <span class="math inline">\(F&#39;,C&#39;,h&#39;\)</span>, such that for all integers <span class="math inline">\(n\ge1\)</span> and <span class="math inline">\(1\le N\le e^{C&#39;n}\)</span>, all integral arrays <span class="math inline">\(T_1,\ldots,T_N\)</span> of one format and all <span class="math inline">\(z_1,\ldots,z_N\in F&#39;_{\infty}\)</span> with <span class="math inline">\(\|T_r\|,\|z_r\|\le e^{C&#39;n}\)</span>, there exist <span class="math inline">\(\tilde{z}_r\in F&#39;\)</span> with <span class="math inline">\(2^{M&#39;n}\tilde{z}_r\in\mathcal{O}\)</span> and <span class="math inline">\(\|\tilde{z}_r\|\le e^{M&#39;n}\)</span> such that <span class="math display">\[\Bigl\|\sum_{r=1}^N(z_r-\tilde{z}_r)T_r\Bigr\|\le2^{-h&#39;n}.\]</span></em></p>
+</div>
+<div id="pr:early" class="problem" data-tex-kind="problem" data-tex-number="27.5.1" data-progress-ids="[&quot;E4EH&quot;,&quot;20261222T090000--the-trace-and-the-two-errors__workbook.tex#pr:early&quot;]"><a class="stable-tag" href="tag/E4EH.html" title="Stable tag: cite as Tag E4EH">Tag E4EH</a>
+<p><strong>Problem 27.5.1</strong>. Take <span class="math inline">\(x=y=1/3\)</span> and round <span class="math inline">\(y\)</span> to <span class="math inline">\(y&#39;=3/8\)</span>. Show that <span class="math inline">\(x-y&#39;\)</span> has modulus <span class="math inline">\(1/24\)</span> at infinity, but that <span class="math inline">\(\lvert x-y&#39;\rvert_v=8\)</span> at <span class="math inline">\(v\mid2\)</span>, whereas <span class="math inline">\(\lvert x-y\rvert_v=0\)</span>.</p>
+</div>
+<div id="pr:split" class="problem" data-tex-kind="problem" data-tex-number="27.5.2" data-progress-ids="[&quot;E4EJ&quot;,&quot;20261222T090000--the-trace-and-the-two-errors__workbook.tex#pr:split&quot;]"><a class="stable-tag" href="tag/E4EJ.html" title="Stable tag: cite as Tag E4EJ">Tag E4EJ</a>
+<p><strong>Problem 27.5.2</strong>. With <span class="math inline">\(h&#39;:=h\)</span>, show that for some integer <span class="math inline">\(M&#39;\ge1\)</span> independent of <span class="math inline">\(n\)</span> and the seed partition there are coefficients <span class="math inline">\(\tilde{z}_{vr}\in F&#39;\)</span> with <span class="math inline">\(2^{M&#39;n}\tilde{z}_{vr}\in\mathcal{O}\)</span> and <span class="math inline">\(\|\tilde{z}_{vr}\|\le e^{M&#39;n}\)</span> such that, writing <span class="math display">\[\widetilde{V}:=\sum_{v\in\Omega}\sum_{r=1}^{N_v}\tilde{z}_{vr}T_{vr},\]</span> we have <span class="math inline">\(\|V-\widetilde{V}\|\le2^{-h&#39;n}\)</span> and <span class="math display">\[D_0^{jn}=\widetilde{V}+(G_n+U-V)+(L_n+P_n-U+V-\widetilde{V}).\]</span> Prove that the first parenthesis has entries in <span class="math inline">\(2^{hn}\mathcal{O}\)</span> and the second has norm at most <span class="math inline">\(2^{-2hn}+2\cdot2^{-hn}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:finish">Problem 27.5.3</a>; <a href="20261222T150000--composition-with-prescribed-partitions__workbook.html">Chapter TEN 33</a></div><!-- used-in:end -->
+</div>
+<p>By Lemma <a href="20261222T140000--from-spectral-inequalities-to-maps-on-blocks__workbook.html#lem:batch" data-reference-type="ref" data-reference="f14-lem:batch">32.3.2</a>, the following problem proves Theorem <a href="#thm:trace" data-reference-type="ref" data-reference="thm:trace">27.1.1</a>, since <span class="math inline">\(j\)</span> was chosen before <span class="math inline">\(b\)</span> for each <span class="math inline">\(c,\epsilon\)</span>.</p>
+<div id="pr:finish" class="problem" data-tex-kind="problem" data-tex-number="27.5.3" data-progress-ids="[&quot;E4EK&quot;,&quot;20261222T090000--the-trace-and-the-two-errors__workbook.tex#pr:finish&quot;]"><a class="stable-tag" href="tag/E4EK.html" title="Stable tag: cite as Tag E4EK">Tag E4EK</a>
+<p><strong>Problem 27.5.3</strong>. Prove that the decomposition in Problem <a href="#pr:split" data-reference-type="ref" data-reference="pr:split">27.5.2</a> satisfies the condition of Definition <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#def:blocked" data-reference-type="ref" data-reference="f7-def:blocked">25.2.2</a> for <span class="math inline">\(D_0^j,Y_0^j\)</span> at accuracy <span class="math inline">\((c+1)j\)</span>, rate <span class="math inline">\(\epsilon\)</span> and seed bound <span class="math inline">\(b\)</span>, with at most <span class="math inline">\(\lvert\Omega\rvert C e^{5\tau n}\le e^{\epsilon n}\)</span> terms for large <span class="math inline">\(n\)</span>, where <span class="math inline">\(C\)</span> is from Problem <a href="#pr:simulate" data-reference-type="ref" data-reference="pr:simulate">27.3.4</a>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T140000--from-spectral-inequalities-to-maps-on-blocks__workbook.html">Chapter TEN 32</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Height/Arithmetic.lean#L110"><code>glue</code></a> combines local approximations to an integral array with one multiplier per finite place in the given set and no bound at infinity. Here <span class="math inline">\(U\)</span> need only be integral outside <span class="math inline">\(\Omega\)</span> and we approximate each coefficient separately to control its size at infinity.</p>
+</div>
+<h1 id="sec:back">§27.6. Looking back <a class="stable-tag" href="tag/E4EL.html" title="Stable tag: cite as Tag E4EL">Tag E4EL</a></h1>
+<p>Recall trace comparison (Theorem <a href="#thm:trace" data-reference-type="ref" data-reference="thm:trace">27.1.1</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-trace-errors" class="problem" data-tex-kind="problem" data-tex-number="27.6.1" data-progress-ids="[&quot;E4EM&quot;,&quot;20261222T090000--the-trace-and-the-two-errors__workbook.tex#pr:back-trace-errors&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E4EM.html" title="Stable tag: cite as Tag E4EM">Tag E4EM</a>
+<p><strong>Problem 27.6.1</strong>. <em>Reconstruct.</em> Outline the proof of the condition for <span class="math inline">\(D_0^j,Y_0^j\)</span> from the lifted maps (Lemma <a href="#lem:lift" data-reference-type="ref" data-reference="lem:lift">27.2.1</a>), simulation (Definition <a href="#def:sim" data-reference-type="ref" data-reference="def:sim">27.1.1</a>) and rounding (Lemma <a href="20261222T150000--composition-with-prescribed-partitions__workbook.html#lem:round" data-reference-type="ref" data-reference="f15-lem:round">33.2.1</a>). Explain where each error comes from and why the term count stays below <span class="math inline">\(e^{\epsilon n}\)</span> for large <span class="math inline">\(n\)</span> at rate <span class="math inline">\(\epsilon\)</span>. You may look up the definitions of blocked comparison and chunks (Definitions <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#def:blocked" data-reference-type="ref" data-reference="f7-def:blocked">25.2.2</a> and <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#def:chunks" data-reference-type="ref" data-reference="f7-def:chunks">25.4.1</a>).</p>
+</div>
+<div id="pr:back-trace-degree" class="problem" data-tex-kind="problem" data-tex-number="27.6.2" data-progress-ids="[&quot;E4EN&quot;,&quot;20261222T090000--the-trace-and-the-two-errors__workbook.tex#pr:back-trace-degree&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E4EN.html" title="Stable tag: cite as Tag E4EN">Tag E4EN</a>
+<p><strong>Problem 27.6.2</strong>. <em>Why this way?</em> Why take the trace from <span class="math inline">\(F&#39;&#39;\)</span> to <span class="math inline">\(F&#39;\)</span> without dividing by the degree <span class="math inline">\(d&#39;\)</span>?</p>
+<ul>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> For <span class="math inline">\(x\in\mathcal{O}_{F&#39;&#39;}\)</span>, which rational primes <span class="math inline">\(p\)</span> can have <span class="math inline">\(\lvert\operatorname{Tr}(x)/d&#39;\rvert_u&gt;1\)</span> at some <span class="math inline">\(u\mid p\)</span>? Give a quadratic example.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> What coefficient would <span class="math inline">\(w_v(P&#39;_i)\)</span> have in <span class="math inline">\(v(\operatorname{Tr}(P&#39;_i)/d&#39;)\)</span> for the distinguished extension <span class="math inline">\(w_v\)</span> of <span class="math inline">\(v\mid\infty\)</span>?</p></li>
+</ul>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="sectrace">§<a href="#sec:trace" data-reference-type="ref" data-reference="sec:trace">27.2</a></h2>
+<dl>
+<dt><a href="#pr:arch" data-reference-type="ref" data-reference="pr:arch">27.2.1</a></dt>
+<dd>
+<p>Compare <span class="math inline">\(3j^2\)</span> with <span class="math inline">\(h\log 2\)</span>.</p>
+</dd>
+<dt><a href="#pr:finite" data-reference-type="ref" data-reference="pr:finite">27.2.2</a></dt>
+<dd>
+<p>Linearity over <span class="math inline">\(F&#39;\)</span> and the ultrametric inequality.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secsim">§<a href="#sec:sim" data-reference-type="ref" data-reference="sec:sim">27.3</a></h2>
+<dl>
+<dt><a href="#pr:quadratic" data-reference-type="ref" data-reference="pr:quadratic">27.3.1</a></dt>
+<dd>
+<p>Compare the trace of a product with the product of the traces on <span class="math inline">\(1,\alpha\)</span>.</p>
+</dd>
+<dt><a href="#pr:counts" data-reference-type="ref" data-reference="pr:counts">27.3.2</a></dt>
+<dd>
+<p>Bound the number of parts by <span class="math inline">\(n/d_0\)</span>. Compare the logarithms per position with <span class="math inline">\(\tau\)</span> after fixing the extension.</p>
+</dd>
+<dt><a href="#pr:closures" data-reference-type="ref" data-reference="pr:closures">27.3.3</a></dt>
+<dd>
+<p>Use multilinearity before taking the trace. Count the basis factors per term.</p>
+</dd>
+<dt><a href="#pr:simulate" data-reference-type="ref" data-reference="pr:simulate">27.3.4</a></dt>
+<dd>
+<p>Use simulation at rate <span class="math inline">\(\tau\)</span> and multiply the counts. Compare the order by parts with increasing order on each block, on both input and output. How many such permutations occur for bounded block length?</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="seccrt">§<a href="#sec:crt" data-reference-type="ref" data-reference="sec:crt">27.4</a></h2>
+<dl>
+<dt><a href="#pr:modulus" data-reference-type="ref" data-reference="pr:modulus">27.4.1</a></dt>
+<dd>
+<p>Use the Chinese remainder theorem and compare the orders of <span class="math inline">\(q_0^n\)</span> and <span class="math inline">\(m^n\)</span>.</p>
+</dd>
+<dt><a href="#pr:representative" data-reference-type="ref" data-reference="pr:representative">27.4.2</a></dt>
+<dd>
+<p>Reduce the basis coordinates modulo <span class="math inline">\(q_0^n\)</span>. Bound the basis elements at each embedding.</p>
+</dd>
+<dt><a href="#pr:patch" data-reference-type="ref" data-reference="pr:patch">27.4.3</a></dt>
+<dd>
+<p>Separate the terms for one place and use the ultrametric inequality.</p>
+</dd>
+<dt><a href="#pr:divisible" data-reference-type="ref" data-reference="pr:divisible">27.4.4</a></dt>
+<dd>
+<p>Test <span class="math inline">\((U-V)_i/2^{hn}\)</span> at every finite place. Where do we need <span class="math inline">\(\Omega\)</span> to contain every place over <span class="math inline">\(2\)</span>?</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secround">§<a href="#sec:round" data-reference-type="ref" data-reference="sec:round">27.5</a></h2>
+<dl>
+<dt><a href="#pr:early" data-reference-type="ref" data-reference="pr:early">27.5.1</a></dt>
+<dd>
+<p>The power of two in the denominator.</p>
+</dd>
+<dt><a href="#pr:split" data-reference-type="ref" data-reference="pr:split">27.5.2</a></dt>
+<dd>
+<p>Bound the term count, entries and coefficients by one exponential for simultaneous rounding. Use the triangle inequality at infinity.</p>
+</dd>
+<dt><a href="#pr:finish" data-reference-type="ref" data-reference="pr:finish">27.5.3</a></dt>
+<dd>
+<p>Take one bound for the blocks and the rounded scalars. Compare <span class="math inline">\(5\tau\)</span> with <span class="math inline">\(\epsilon\)</span> and <span class="math inline">\(h\)</span> with <span class="math inline">\((c+1)j\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">27.6</a></h2>
+<dl>
+<dt><a href="#pr:back-trace-errors" data-reference-type="ref" data-reference="pr:back-trace-errors">27.6.1</a></dt>
+<dd>
+<p>Use the unnormalized trace, expand on long parts, impose simultaneous congruences, then round.</p>
+</dd>
+<dt><a href="#pr:back-trace-degree" data-reference-type="ref" data-reference="pr:back-trace-degree">27.6.2</a></dt>
+<dd>
+<p>Try an odd trace, then isolate one embedding.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-Arithmetic">
+<p><span class="bib-label">[Arithmetic]</span> OpenAI, <em>Adelic comparison for tensors and Hodge filtrations</em>, preprint, 11 December 2026 edition, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-Milne">
+<p><span class="bib-label">[Milne]</span> J. S. Milne, <em>Algebraic Number Theory</em>, version 3.08, 2020, <a href="https://www.jmilne.org/math/CourseNotes/ANT.pdf" class="uri">https://www.jmilne.org/math/CourseNotes/ANT.pdf</a>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

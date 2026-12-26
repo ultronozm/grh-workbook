@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kI59+HcIwZGwHRiwgfO4O5wb6rtqRGaZWmqxASOucuA=' 'sha256-ks2oibV2jXCcBapknc1xlxyjBtNMTiQlVp/7qIxp/qE='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>ZH 27. The second compression</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/suquark/understanding-rh/blob/72c2dc6/#1\\#L#2}{#3}",3],"bits":"\\{0,1\\}","cb":"\\mathbf{c}","Lc":"\\mathcal{L}","Nc":"\\mathcal{N}","Ms":"\\mathcal{M}","Rc":"\\mathcal{R}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20270121T160000--the-second-compression__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="ZH 27">
+<meta name="tex-site:chapter" content="ZH 27">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20270121T160000--the-second-compression__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-26 07:02:32
+      <a href="20270121T160000--the-second-compression__workbook.tex" class="my-link">tex</a>
+      <a href="20270121T160000--the-second-compression__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20270121T160000--the-second-compression__workbook.tex" class="my-link">history</a>
+
+      <a href="erh.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">ZH 27. The second compression <a class="stable-tag" href="tag/EAG9.html" title="Stable tag: cite as Tag EAG9">Tag EAG9</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:second" id="toc-sec:second">§27.1. The remaining rounds</a></li>
+<li><a href="#sec:equality" id="toc-sec:equality">§27.2. Multisets by signed sums</a></li>
+<li><a href="#sec:count" id="toc-sec:count">§27.3. Rows in slots</a></li>
+<li><a href="#sec:describe" id="toc-sec:describe">§27.4. The size of the slot test</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§27.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secsecond" id="toc-secsecond">§27.1</a></li>
+<li><a href="#secequality" id="toc-secequality">§27.2</a></li>
+<li><a href="#seccount" id="toc-seccount">§27.3</a></li>
+<li><a href="#secdescribe" id="toc-secdescribe">§27.4</a></li>
+<li><a href="#secback" id="toc-secback">§27.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Chapter <a href="20270121T150000--summing-inside-the-groups__workbook.html#chap" data-reference-type="ref" data-reference="zo15-chap">ZH 26</a>, whose notation and standing assumptions we keep: the fixed integers <span class="math inline">\(\mu\)</span>, <span class="math inline">\(\beta\)</span>, <span class="math inline">\(\delta\)</span>, <span class="math inline">\(b\)</span>, <span class="math inline">\(a=2^{\mu+1}\)</span> and <span class="math inline">\(K\)</span>; the integer <span class="math inline">\(T\ggg1\)</span> and <span class="math inline">\(h\)</span>, <span class="math inline">\(\ell\)</span>, <span class="math inline">\(N\)</span>, <span class="math inline">\(n\)</span>, <span class="math inline">\(P_*\)</span>; the volumes <span class="math inline">\(P_i\)</span>, the round number <span class="math inline">\(q\)</span>, the widths <span class="math inline">\(w_i\)</span> and the rounds; the list <span class="math inline">\(\mathcal{L}_q\)</span>, the new groups with their names, reports and local reports, the checks (1)–(4), exterior data <span class="math inline">\(E\)</span> permitted at <span class="math inline">\(x\)</span>, the family <span class="math inline">\(M_E\)</span> and regrouped terms. From Chapter <a href="20270121T140000--a-signed-count-on-the-cube-and-its-first-compression__workbook.html#chap" data-reference-type="ref" data-reference="zo14-chap">ZH 25</a> we also use <span class="math inline">\(L_*=n/h^{\delta/10}\)</span>, <span class="math inline">\(k=h^{10^{700}}\)</span>, <span class="math inline">\(w_*=h^{30000}\)</span>, row formats with their conditions (R1)–(R5), fillings, slot words and the tests (T1)–(T3) (Definition <a href="20270121T140000--a-signed-count-on-the-cube-and-its-first-compression__workbook.html#def:row" data-reference-type="ref" data-reference="zo14-def:row">25.3.1</a>). The constants <span class="math inline">\(Q_0\)</span> and <span class="math inline">\(C\)</span> are those of <a href="20270121T100000--records-and-balanced-assemblies__workbook.html#eq:shrinkparams" data-reference-type="eqref" data-reference="zo10-eq:shrinkparams">(21.4.1)</a>. As in Chapter <a href="20270121T150000--summing-inside-the-groups__workbook.html#chap" data-reference-type="ref" data-reference="zo15-chap">ZH 26</a>, <span class="math inline">\(f\)</span> is an allowed table and <span class="math inline">\(x\in\{0,1\}^N\)</span>.</p>
+<p>This chapter finishes the proof of Proposition <a href="20270121T140000--a-signed-count-on-the-cube-and-its-first-compression__workbook.html#prop:rows" data-reference-type="ref" data-reference="zo14-prop:rows">25.3.2</a>. By Propositions <a href="20270121T150000--summing-inside-the-groups__workbook.html#prop:first-rounds" data-reference-type="ref" data-reference="zo15-prop:first-rounds">26.1.1</a> and <a href="20270121T150000--summing-inside-the-groups__workbook.html#prop:summary" data-reference-type="ref" data-reference="zo15-prop:summary">26.4.1</a> the host count <span class="math inline">\(F_f(x)\)</span> is, up to <span class="math inline">\(\simeq_{1/8}\)</span>, a sum over the exterior data <span class="math inline">\(E\)</span> of sums over regrouped terms. The groups of a regrouped term have one terminal each, so the rounds <span class="math inline">\(q\le i&lt;T\)</span> apply to them at each <span class="math inline">\(E\)</span> (Proposition <a href="#prop:second" data-reference-type="ref" data-reference="prop:second">27.1.1</a>). The data <span class="math inline">\(E\)</span> take fewer than <span class="math inline">\(P_T\)</span> bits, so the errors of these rounds, summed over <span class="math inline">\(E\)</span>, are less than <span class="math inline">\(\tfrac18\)</span> (Problem <a href="#pr:exterior-size" data-reference-type="ref" data-reference="pr:exterior-size">27.2.3</a>). Finally <span class="math inline">\(E\)</span> and the records after the last round are written as one multiset of at most <span class="math inline">\(NL_*\)</span> rows, and each such multiset is given by exactly one slot filling (Proposition <a href="#prop:count" data-reference-type="ref" data-reference="prop:count">27.3.1</a>). We follow <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>, §15.4, proof of Proposition 86]</span>.</p>
+<h1 id="sec:second">§27.1. The remaining rounds <a class="stable-tag" href="tag/EAGA.html" title="Stable tag: cite as Tag EAGA">Tag EAGA</a></h1>
+<p>This section applies the rounds <span class="math inline">\(q\le i&lt;T\)</span> to the new groups and bounds their error at each <span class="math inline">\(E\)</span> (Proposition <a href="#prop:second" data-reference-type="ref" data-reference="prop:second">27.1.1</a>).</p>
+<p>We denote by <span class="math inline">\(\mathcal{N}_q\)</span> the list of the new records of Section <a href="20270121T150000--summing-inside-the-groups__workbook.html#sec:summary" data-reference-type="ref" data-reference="zo15-sec:summary">26.4</a>, with every waiting time <span class="math inline">\(0\)</span>. The list <span class="math inline">\(\mathcal{N}_q\)</span> has the record property (Definition <a href="20270121T100000--records-and-balanced-assemblies__workbook.html#def:record-property" data-reference-type="ref" data-reference="zo10-def:record-property">21.2.1</a>). Indeed, let a nonempty balanced multiset of new records of an ordinary part have at most one root. By the argument of Problem <a href="20270121T110000--one-round-of-replacement__workbook.html#pr:preorder" data-reference-type="ref" data-reference="zo11-pr:preorder">22.4.4</a>, the tree labels force it to have exactly one root and distinct vertex numbers. A vertex of an exceptional part is one record with four stubs. A new record takes at most <span class="math inline">\(h^{201}\)</span> bits (Problem <a href="20270121T150000--summing-inside-the-groups__workbook.html#pr:local-report" data-reference-type="ref" data-reference="zo15-pr:local-report">26.4.1</a>), which is less than <span class="math inline">\(w_q\)</span>: this is why the widths change at <span class="math inline">\(i=q\)</span>.</p>
+<p>For <span class="math inline">\(q\le i&lt;T\)</span> we denote by <span class="math inline">\(\mathcal{N}_{i+1}\)</span> the list that round <span class="math inline">\(i\)</span> gives from <span class="math inline">\(\mathcal{N}_i\)</span>. As in Section <a href="20270121T150000--summing-inside-the-groups__workbook.html#sec:groups" data-reference-type="ref" data-reference="zo15-sec:groups">26.1</a>, the new groups all have the list <span class="math inline">\(\mathcal{N}_q\)</span> and one terminal, so they have one list <span class="math inline">\(\mathcal{N}_i\)</span> in every round. Before each round the waiting time of every vertex with a local report is raised to at least <span class="math inline">\(1\)</span> (Section <a href="20270121T100000--records-and-balanced-assemblies__workbook.html#sec:compression" data-reference-type="ref" data-reference="zo10-sec:compression">21.6</a>), which adds at most <span class="math inline">\(Q_0\)</span> to the volume for each report; the round then keeps the report. For exterior data <span class="math inline">\(E\)</span> permitted at <span class="math inline">\(x\)</span> and <span class="math inline">\(q\le i\le T\)</span> we denote by <span class="math display">\[S_i(E;x)\]</span> the sum of the weights <span class="math inline">\(2^{j}\prod_v\omega_v\)</span> of the terms of <span class="math inline">\(\mathcal{N}_i\)</span>, indexed by the names of <span class="math inline">\(E\)</span>, whose multisets of local reports are <span class="math inline">\(M_E\)</span> and which pass the tests of the rounds before round <span class="math inline">\(i\)</span>; the exponent <span class="math inline">\(j\)</span> includes the exterior contribution <span class="math inline">\(-I\)</span> of <span class="math inline">\(E\)</span>. Thus <span class="math inline">\(S_q(E;x)\)</span> is the inner sum of <a href="20270121T150000--summing-inside-the-groups__workbook.html#eq:summaryprod" data-reference-type="eqref" data-reference="zo15-eq:summaryprod">(26.4.1)</a>.</p>
+<div id="pr:after-joining" class="problem" data-tex-kind="problem" data-tex-number="27.1.1" data-progress-ids="[&quot;EATJ&quot;,&quot;20270121T160000--the-second-compression__workbook.tex#pr:after-joining&quot;]"><a class="stable-tag" href="tag/EATJ.html" title="Stable tag: cite as Tag EATJ">Tag EATJ</a>
+<p><strong>Problem 27.1.1</strong>. </p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> Show that for <span class="math inline">\(q\le i\le T\)</span> every group of a term of <span class="math inline">\(\mathcal{N}_i\)</span> has at most <span class="math inline">\(12^{i-q}K&#39;\le h^{10^{950}+4}\)</span> vertices, where <span class="math inline">\(K&#39;\)</span> is the bound for the parts of Section <a href="20270121T150000--summing-inside-the-groups__workbook.html#sec:net" data-reference-type="ref" data-reference="zo15-sec:net">26.2</a>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> Show that <span class="math inline">\(4aKP_*\le P_T\)</span> and <span class="math inline">\(Q_0P_*\le P_T\)</span>, and deduce that <a href="20270121T100000--records-and-balanced-assemblies__workbook.html#eq:compressed" data-reference-type="eqref" data-reference="zo10-eq:compressed">(21.5.1)</a> holds with <span class="math inline">\(V=2P_i\)</span> for the terms counted in <span class="math inline">\(S_i(E;x)\)</span>, for every <span class="math inline">\(q\le i&lt;T\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(c)</span> Show that for <span class="math inline">\(q\le i&lt;T\)</span> the list of each new group in <span class="math inline">\(\mathcal{N}_i\)</span> has at most <span class="math inline">\(2^{h^{202}}\)</span> profiles, that every balanced multiset of its records with exactly one root has at most <span class="math inline">\(2^{h^{202}}\)</span> vertices, and that <span class="math inline">\(c_{\star}\bigl(h^{202}+(\log_2(2^{h^{202}}+2))^2\bigr)\le w_i\)</span>, with <span class="math inline">\(c_{\star}\)</span> the integer of Lemma <a href="20270121T100000--records-and-balanced-assemblies__workbook.html#lem:compression" data-reference-type="ref" data-reference="zo10-lem:compression">21.6.1</a>.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270121T150000--summing-inside-the-groups__workbook.html">Chapter ZH 26</a></div><!-- used-in:end -->
+</div>
+<p>Let <span class="math inline">\(q\le i&lt;T\)</span>. By Problem <a href="#pr:after-joining" data-reference-type="ref" data-reference="pr:after-joining">27.1.1</a> and part (iii) of Lemma <a href="20270121T100000--records-and-balanced-assemblies__workbook.html#lem:compression" data-reference-type="ref" data-reference="zo10-lem:compression">21.6.1</a>, the terms counted in <span class="math inline">\(S_i(E;x)\)</span> are an input to a round (Definition <a href="20270121T100000--records-and-balanced-assemblies__workbook.html#def:invariants" data-reference-type="ref" data-reference="zo10-def:invariants">21.5.1</a>) at the width <span class="math inline">\(w_i\)</span>, with the volume bound <span class="math inline">\(2P_i\)</span>, the profile length <span class="math inline">\(h^{202}\)</span> and the group size <span class="math inline">\(2^{h^{202}}\)</span>. They satisfy the hypothesis <span class="math inline">\(c_{\star}\bigl(\varpi+(\log_2(n_0+2))^2\bigr)\le w\)</span> of the lemma.</p>
+<div id="prop:second" class="proposition" data-tex-kind="proposition" data-tex-number="27.1.1"><a class="stable-tag" href="tag/EAGF.html" title="Stable tag: cite as Tag EAGF">Tag EAGF</a>
+<p><strong>Proposition 27.1.1</strong>. <em>For <span class="math inline">\(T\ggg1\)</span> and all exterior data <span class="math inline">\(E\)</span> permitted at <span class="math inline">\(x\)</span>, <span class="math display">\[S_q(E;x)\simeq_{\epsilon}S_T(E;x)\qquad\text{with}\qquad
+    \epsilon=T\,2^{-4P_T}.\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:error">Problem 27.1.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:error" class="problem" data-tex-kind="problem" data-tex-number="27.1.2" data-progress-ids="[&quot;EAGD&quot;,&quot;20270121T160000--the-second-compression__workbook.tex#pr:error&quot;]"><a class="stable-tag" href="tag/EAGD.html" title="Stable tag: cite as Tag EAGD">Tag EAGD</a>
+<p><strong>Problem 27.1.2</strong>. Prove Proposition <a href="#prop:second" data-reference-type="ref" data-reference="prop:second">27.1.1</a>.</p>
+</div>
+<h1 id="sec:equality">§27.2. Multisets by signed sums <a class="stable-tag" href="tag/EAGL.html" title="Stable tag: cite as Tag EAGL">Tag EAGL</a></h1>
+<p>The errors of Proposition <a href="#prop:second" data-reference-type="ref" data-reference="prop:second">27.1.1</a> are to be added over <span class="math inline">\(E\)</span>. This section writes <span class="math inline">\(E\)</span> as a multiset of <em>rows</em> and the checks (1)–(4) as inequalities between sums of integers attached to the rows. It ends with the count of the exterior data: at most <span class="math inline">\(2^{P_T+1}\)</span>, because <span class="math inline">\(P_T/P_*=h^{\delta/2}\)</span> exceeds the number of bits of a report (Problem <a href="#pr:exterior-size" data-reference-type="ref" data-reference="pr:exterior-size">27.2.3</a>).</p>
+<p><em>Rows.</em> A <em>row</em> has a <em>name</em>, which is a binary word; a sign <span class="math inline">\(\omega\in\{\pm1\}\)</span>; an integer contribution to the exponent; and integer contributions to finitely many <em>named sums</em>. A named sum has a <em>bound</em>, <span class="math inline">\(0\)</span> or <span class="math inline">\(1\)</span>, which is part of its name. A multiset of rows <em>passes the tests at <span class="math inline">\(x\)</span></em> if for every named sum the total of the contributions of its rows and of the headers <span class="math inline">\((p,x_p,i)\)</span> is at most the bound; this is test (T2) of Definition <a href="20270121T140000--a-signed-count-on-the-cube-and-its-first-compression__workbook.html#def:row" data-reference-type="ref" data-reference="zo14-def:row">25.3.1</a>, and the total does not depend on <span class="math inline">\(i\)</span>. There are three kinds of rows besides the blank row of Section <a href="#sec:count" data-reference-type="ref" data-reference="sec:count">27.3</a>.</p>
+<ul>
+<li><p>An <em>exterior row</em> is named by a report. Its sign is <span class="math inline">\(+1\)</span>. Its contribution to the exponent is <span class="math inline">\(-I_{s_0}\)</span> if its report is at the least site <span class="math inline">\(s_0\)</span> and has a claimed pair <span class="math inline">\((I_{s_0},\sigma_{s_0})\)</span>, and <span class="math inline">\(0\)</span> otherwise.</p></li>
+<li><p>A <em>rank row</em> is defined before Problem <a href="#pr:rank-rows" data-reference-type="ref" data-reference="pr:rank-rows">27.2.2</a>. Its sign is <span class="math inline">\(+1\)</span> and it contributes <span class="math inline">\(0\)</span> to the exponent.</p></li>
+<li><p>An <em>interior row</em> is named by a record of <span class="math inline">\(\mathcal{N}_T\)</span> and the name of a new group. It has the sign and the contribution to the exponent of the record.</p></li>
+</ul>
+<p><em>Equality of two multisets.</em> Let <span class="math inline">\(A\)</span> and <span class="math inline">\(B\)</span> be two multisets of objects, each occurrence being represented by a row. To each object <span class="math inline">\(o\)</span> we attach two sums with bound <span class="math inline">\(0\)</span>; the name of each is a word fixed for the pair <span class="math inline">\(A\)</span>, <span class="math inline">\(B\)</span>, followed by <span class="math inline">\(o\)</span>, one bit that tells the two sums apart, and the bound <span class="math inline">\(0\)</span>. A row that represents an occurrence of <span class="math inline">\(o\)</span> in <span class="math inline">\(A\)</span> contributes <span class="math inline">\(+1\)</span> to the first and <span class="math inline">\(-1\)</span> to the second; a row that represents an occurrence of <span class="math inline">\(o\)</span> in <span class="math inline">\(B\)</span> contributes <span class="math inline">\(-1\)</span> to the first and <span class="math inline">\(+1\)</span> to the second. Both sums are at most <span class="math inline">\(0\)</span> if and only if <span class="math inline">\(o\)</span> occurs equally often in <span class="math inline">\(A\)</span> and in <span class="math inline">\(B\)</span>. The tests use this construction for the following pairs <span class="math inline">\(A\)</span>, <span class="math inline">\(B\)</span>.</p>
+<ul>
+<li><p>The two orders of each socket, among the interior rows with one group name; equality for every socket says that these rows form a balanced multiset.</p></li>
+<li><p>The reports of the two endpoints of the cut edges, in check (1).</p></li>
+<li><p>The reported header bits and the bits of the headers <span class="math inline">\((s,\xi_s,I_s,\sigma_s)\)</span>, in check (3); an object is a site, an index and a bit. The report of a header terminal represents the occurrence of its bit among the reported bits. The header <span class="math inline">\((p,x_p,i)\)</span> of the address <span class="math inline">\(p\)</span> represents the occurrence of the bit <span class="math inline">\(\xi_s\)</span> in the header of each site <span class="math inline">\(s=(p,j)\)</span>; this bit is <span class="math inline">\(x_p\)</span> for <span class="math inline">\(j=0\)</span> and <span class="math inline">\(0\)</span> for <span class="math inline">\(j&gt;0\)</span>. A report at <span class="math inline">\(s\)</span> with a claimed pair <span class="math inline">\((I_s,\sigma_s)\)</span> represents the occurrences of the other bits of <span class="math inline">\((s,\xi_s,I_s,\sigma_s)\)</span>. The pairs <span class="math inline">\((I_s,\sigma_s)\)</span> are compared as in Problem <a href="20270121T150000--summing-inside-the-groups__workbook.html#pr:headers" data-reference-type="ref" data-reference="zo15-pr:headers">26.3.3</a>: each pair <span class="math inline">\((I&#39;,\sigma&#39;)\)</span> has two sums with bound <span class="math inline">\(0\)</span>, to which a report with this claimed pair contributes <span class="math inline">\(+1\)</span> and <span class="math inline">\(-1\)</span> at a site <span class="math inline">\(s\ne s_0\)</span>, and <span class="math inline">\(1-N\ell\)</span> and <span class="math inline">\(N\ell-1\)</span> at the least site <span class="math inline">\(s_0\)</span>. Their totals are <span class="math inline">\(m(I&#39;,\sigma&#39;)\)</span> and <span class="math inline">\(-m(I&#39;,\sigma&#39;)\)</span>.</p></li>
+<li><p>The reports of <span class="math inline">\(E\)</span> with a given group name, rewritten as local reports, and the local reports in the interior rows with this group name.</p></li>
+</ul>
+<p><em>One row that accompanies others.</em> Some conditions require that a row of one kind be present exactly once whenever rows of another kind are present: one root among the interior rows of each group name that occurs; one rank row for each rank claim that occurs. The following lemma expresses such a condition by three inequalities between two sums: the number <span class="math inline">\(c\)</span> of rows present and the number <span class="math inline">\(u\)</span> of accompanying rows.</p>
+<div id="lem:accompany" class="lemma" data-tex-kind="lemma" data-tex-number="27.2.1"><a class="stable-tag" href="tag/EATK.html" title="Stable tag: cite as Tag EATK">Tag EATK</a>
+<p><strong>Lemma 27.2.1</strong>. <em>Let <span class="math inline">\(H\ge1\)</span>, <span class="math inline">\(0\le c\le H\)</span> and <span class="math inline">\(u\ge0\)</span> be integers. The three inequalities <span class="math display">\[u\le1,\qquad u\le c,\qquad c\le Hu\]</span> hold if and only if either <span class="math inline">\(c=u=0\)</span>, or <span class="math inline">\(c&gt;0\)</span> and <span class="math inline">\(u=1\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:accompany">Problem 27.2.1</a></div><!-- used-in:end -->
+</div>
+<div id="pr:accompany" class="problem" data-tex-kind="problem" data-tex-number="27.2.1" data-progress-ids="[&quot;EATL&quot;,&quot;20270121T160000--the-second-compression__workbook.tex#pr:accompany&quot;]"><a class="stable-tag" href="tag/EATL.html" title="Stable tag: cite as Tag EATL">Tag EATL</a>
+<p><strong>Problem 27.2.1</strong>. </p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> Prove Lemma <a href="#lem:accompany" data-reference-type="ref" data-reference="lem:accompany">27.2.1</a>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> Show that <span class="math inline">\(NL_*\le N^2\)</span>, so that <span class="math inline">\(H:=N^2\)</span> bounds the number of occurrences of any row in a multiset of at most <span class="math inline">\(NL_*\)</span> rows.</p></li>
+</ol>
+</div>
+<p><em>Rank rows.</em> A <em>rank claim</em> is a quadruple <span class="math inline">\((P,L,\rho,s)\)</span> of the name <span class="math inline">\(P\)</span> of a part, an integer <span class="math inline">\(L\ge1\)</span>, a rank <span class="math inline">\(0\le\rho&lt;L\)</span> and a site <span class="math inline">\(s\)</span>; the rank claims of a report (Section <a href="20270121T150000--summing-inside-the-groups__workbook.html#sec:ranks" data-reference-type="ref" data-reference="zo15-sec:ranks">26.3</a>) are written in this form, with <span class="math inline">\(L\)</span> the length of the rank list. A <em>rank row</em> is named by a rank claim <span class="math inline">\((P,L,\rho,s)\)</span> and a site <span class="math inline">\(s&#39;\)</span>, its <em>preceding site</em>. The tests impose the following conditions on the rank rows of a multiset.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(K1)</span> Each rank claim of an exterior row of the multiset is the claim of exactly one rank row.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(K2)</span> For each pair <span class="math inline">\((P,\rho)\)</span> there is at most one rank row with a claim <span class="math inline">\((P,L,\rho,s)\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(K3)</span> If a rank row with the claim <span class="math inline">\((P,L,\rho,s)\)</span> and the preceding site <span class="math inline">\(s&#39;\)</span> is present, then a rank row with the claim <span class="math inline">\((P,L,\rho-1,s&#39;)\)</span> is present and <span class="math inline">\(s&#39;&lt;s\)</span> if <span class="math inline">\(\rho&gt;0\)</span>, and a rank row with the claim <span class="math inline">\((P,L,L-1,s&#39;)\)</span> is present if <span class="math inline">\(\rho=0\)</span>.</p></li>
+</ol>
+<div id="pr:rank-rows" class="problem" data-tex-kind="problem" data-tex-number="27.2.2" data-progress-ids="[&quot;EATM&quot;,&quot;20270121T160000--the-second-compression__workbook.tex#pr:rank-rows&quot;]"><a class="stable-tag" href="tag/EATM.html" title="Stable tag: cite as Tag EATM">Tag EATM</a>
+<p><strong>Problem 27.2.2</strong>. Let <span class="math inline">\(\mathcal{K}\)</span> be a nonempty set of rank rows with one part name <span class="math inline">\(P\)</span> that satisfies (K2) and (K3). Show that all rows of <span class="math inline">\(\mathcal{K}\)</span> have one length <span class="math inline">\(L\)</span>, that <span class="math inline">\(\mathcal{K}\)</span> has exactly one row at each rank <span class="math inline">\(0,\dots,L-1\)</span>, and that the sites <span class="math inline">\(s_0,\dots,s_{L-1}\)</span> of these rows satisfy <span class="math inline">\(s_0&lt;\dots&lt;s_{L-1}\)</span>. Deduce that <span class="math inline">\(\mathcal{K}\)</span> is determined by this list of sites.</p>
+</div>
+<p>By (K1) and Problem <a href="#pr:rank-rows" data-reference-type="ref" data-reference="pr:rank-rows">27.2.2</a> the rank claims of the reports of a part are the pairs of one strictly increasing list of sites, which is check (2), and the rank rows are determined by the reports.</p>
+<p><em>The size of the exterior data.</em> A report names <span class="math inline">\(O(T)\)</span> sites, each of <span class="math inline">\(\ell+\log_2\ell\)</span> bits, and at most one claimed pair, of <span class="math inline">\(2\ell+2\)</span> bits; its other fields take at most <span class="math inline">\(h^{116}\)</span> bits (Problem <a href="20270121T150000--summing-inside-the-groups__workbook.html#pr:local-report" data-reference-type="ref" data-reference="zo15-pr:local-report">26.4.1</a>(a)), except the labels in a report of an exceptional part, which take at most <span class="math inline">\(h^{200}\)</span> bits (Section <a href="20270121T150000--summing-inside-the-groups__workbook.html#sec:ranks" data-reference-type="ref" data-reference="zo15-sec:ranks">26.3</a>). It has <span class="math inline">\(O(T)\)</span> rank claims, and a rank row takes <span class="math inline">\(O(\ell)\)</span> bits. Exterior data that are permitted at <span class="math inline">\(x\)</span> have at most <span class="math inline">\(P_*\)</span> reports, by the definition of “permitted” (Section <a href="20270121T150000--summing-inside-the-groups__workbook.html#sec:summary" data-reference-type="ref" data-reference="zo15-sec:summary">26.4</a>).</p>
+<div id="pr:exterior-size" class="problem" data-tex-kind="problem" data-tex-number="27.2.3" data-progress-ids="[&quot;EATN&quot;,&quot;20270121T160000--the-second-compression__workbook.tex#pr:exterior-size&quot;]"><a class="stable-tag" href="tag/EATN.html" title="Stable tag: cite as Tag EATN">Tag EATN</a>
+<p><strong>Problem 27.2.3</strong>. </p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> Show that the exterior rows and the rank rows of exterior data <span class="math inline">\(E\)</span> permitted at <span class="math inline">\(x\)</span> number at most <span class="math inline">\(hP_*\)</span> and take at most <span class="math inline">\(P_*h^{10^6+2}\le P_T\)</span> bits in all.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> Deduce that at most <span class="math inline">\(2^{P_T+1}\)</span> exterior data are permitted at <span class="math inline">\(x\)</span>, and that <span class="math display">\[\sum_ES_q(E;x)\simeq_{1/8}\sum_ES_T(E;x),\]</span> both sums over the exterior data permitted at <span class="math inline">\(x\)</span>.</p></li>
+</ol>
+</div>
+<h1 id="sec:count">§27.3. Rows in slots <a class="stable-tag" href="tag/EAGR.html" title="Stable tag: cite as Tag EAGR">Tag EAGR</a></h1>
+<p>This section writes <span class="math inline">\(\sum_ES_T(E;x)\)</span> as a sum over the slot fillings of one row format (Proposition <a href="#prop:count" data-reference-type="ref" data-reference="prop:count">27.3.1</a>). From here on <span class="math inline">\(i\)</span> is the integer of the headers <span class="math inline">\((p,x_p,i)\)</span>, not a round number.</p>
+<p><em>Accepted multisets.</em> Let <span class="math inline">\(E\)</span> be exterior data permitted at <span class="math inline">\(x\)</span>, and let <span class="math inline">\(\mathfrak{g}\)</span> be a term counted in <span class="math inline">\(S_T(E;x)\)</span>. The <em>row multiset</em> of <span class="math inline">\((E,\mathfrak{g})\)</span> consists of the exterior rows of <span class="math inline">\(E\)</span>, the rank rows that (K1)–(K3) determine, and one interior row for each record of each group of <span class="math inline">\(\mathfrak{g}\)</span>. A row is <em>legal for <span class="math inline">\(f\)</span></em> if it is a rank row, an exterior row whose report contains numbers of records and of socket members of <span class="math inline">\(\mathcal{L}_q\)</span> where Section <a href="20270121T150000--summing-inside-the-groups__workbook.html#sec:ranks" data-reference-type="ref" data-reference="zo15-sec:ranks">26.3</a> requires them, or an interior row whose record belongs to <span class="math inline">\(\mathcal{N}_T\)</span>. The lists <span class="math inline">\(\mathcal{L}_q\)</span> and <span class="math inline">\(\mathcal{N}_T\)</span> depend on <span class="math inline">\(f\)</span>; the names, signs, contributions and tests do not.</p>
+<p>The tests are those of Section <a href="#sec:equality" data-reference-type="ref" data-reference="sec:equality">27.2</a> for the checks (1)–(4), for the balance and the roots of the interior rows, and for the agreement of the reports. In addition there is one sum with bound <span class="math inline">\(0\)</span> for each test <span class="math inline">\((\alpha,c,d)\)</span> of the rounds, and one sum whose test says that there are at most <span class="math inline">\(P_*\)</span> exterior rows. Each test of the rounds is <span class="math inline">\((\alpha,\kappa\,j_{\mathrm{ext}},d)\)</span> with <span class="math inline">\(\kappa\in\{-1,0,1\}\)</span> and <span class="math inline">\(d\)</span> independent of <span class="math inline">\(E\)</span>, where <span class="math inline">\(j_{\mathrm{ext}}=-I\)</span> is the exterior contribution (Lemma <a href="20270121T100000--records-and-balanced-assemblies__workbook.html#lem:compression" data-reference-type="ref" data-reference="zo10-lem:compression">21.6.1</a>). To the sum of the test each interior row contributes the contribution of its record to the column <span class="math inline">\(\alpha\)</span>, each exterior row contributes <span class="math inline">\(\kappa\)</span> times its contribution to the exponent, and the header <span class="math inline">\((0,\xi,i)\)</span> of the address <span class="math inline">\(0\)</span> contributes <span class="math inline">\(-d\)</span>. Thus the exterior row whose report is at <span class="math inline">\(s_0\)</span> and has a claimed pair contributes the constant <span class="math inline">\(c\)</span>, and the header of the address <span class="math inline">\(0\)</span> contributes <span class="math inline">\(-d\)</span>. A multiset <span class="math inline">\(\mathcal{M}\)</span> of legal rows passes these tests at <span class="math inline">\(x\)</span> if and only if it is the row multiset of a pair <span class="math inline">\((E,\mathfrak{g})\)</span>, and then of exactly one. Indeed, the interior rows of <span class="math inline">\(\mathcal{M}\)</span> with one group name are a balanced multiset with one root, hence one group, by the record property of <span class="math inline">\(\mathcal{N}_T\)</span>; their local reports are those of the exterior rows; the exterior rows pass the checks (1)–(4); and the rank rows are determined (Problem <a href="#pr:rank-rows" data-reference-type="ref" data-reference="pr:rank-rows">27.2.2</a>). Writing <span class="math inline">\(j_T(\mathcal{M})\)</span> for the sum of the contributions of the rows of <span class="math inline">\(\mathcal{M}\)</span> to the exponent and <span class="math inline">\(\omega(\mathcal{M})\)</span> for the product of their signs, we get <span id="eq:row" class="math display">\[\begin{equation}
+\label{eq:row}\tag{27.3.1}
+  \sum_ES_T(E;x)=\sum_{\mathcal{M}}2^{j_T(\mathcal{M})}\omega(\mathcal{M}),
+\end{equation}\]</span> the sum over the multisets <span class="math inline">\(\mathcal{M}\)</span> of legal rows that pass the tests at <span class="math inline">\(x\)</span>. This is <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>, (164)]</span>.</p>
+<div id="pr:exponent-range" class="problem" data-tex-kind="problem" data-tex-number="27.3.1" data-progress-ids="[&quot;EATP&quot;,&quot;20270121T160000--the-second-compression__workbook.tex#pr:exponent-range&quot;]"><a class="stable-tag" href="tag/EATP.html" title="Stable tag: cite as Tag EATP">Tag EATP</a>
+<p><strong>Problem 27.3.1</strong>. Show that <span class="math inline">\(-N^2\le j_T(\mathcal{M})\le0\)</span> for every multiset <span class="math inline">\(\mathcal{M}\)</span> in <a href="#eq:row" data-reference-type="eqref" data-reference="eq:row">(27.3.1)</a>.</p>
+</div>
+<div id="pr:row-count" class="problem" data-tex-kind="problem" data-tex-number="27.3.2" data-progress-ids="[&quot;EATQ&quot;,&quot;20270121T160000--the-second-compression__workbook.tex#pr:row-count&quot;]"><a class="stable-tag" href="tag/EATQ.html" title="Stable tag: cite as Tag EATQ">Tag EATQ</a>
+<p><strong>Problem 27.3.2</strong>. Show that every multiset <span class="math inline">\(\mathcal{M}\)</span> in <a href="#eq:row" data-reference-type="eqref" data-reference="eq:row">(27.3.1)</a> has at most <span class="math inline">\(hP_*+P_T\)</span> rows, and that <span class="math display">\[hP_*+P_T=NL_*\bigl(h^{1-9\delta/10}+h^{-2\delta/5}\bigr)\le NL_*.\]</span></p>
+</div>
+<p><em>The row format.</em> We now fix the row format (Definition <a href="20270121T140000--a-signed-count-on-the-cube-and-its-first-compression__workbook.html#def:row" data-reference-type="ref" data-reference="zo14-def:row">25.3.1</a>) for which Proposition <a href="20270121T140000--a-signed-count-on-the-cube-and-its-first-compression__workbook.html#prop:rows" data-reference-type="ref" data-reference="zo14-prop:rows">25.3.2</a> holds. A row name is a word of length <span class="math display">\[\lambda_0:=h^{10^6+2}+2\ell+3+h^{10^{600}+10^{610}} .\]</span> It consists of a field of <span class="math inline">\(h^{10^6+2}\)</span> bits, which holds the kind of the row and, according to the kind, the report, the rank claim with its preceding site, or the record with its group name; one bit for the sign; <span class="math inline">\(2\ell+2\)</span> bits for the exponent <span class="math inline">\(e(r)\)</span>, which is the contribution of the row to the exponent; and <span class="math inline">\(h^{10^{600}}\)</span> fields of <span class="math inline">\(h^{10^{610}}\)</span> bits for the contributions to named sums, padded with zero entries. The set <span class="math inline">\(\mathcal{R}\)</span> of row names consists of the words of this length with <span class="math inline">\(\lvert e(r)\rvert\le N^2\)</span>. The blank name <span class="math inline">\(0\cdots0\)</span> has the sign <span class="math inline">\(1\)</span>, the exponent <span class="math inline">\(0\)</span> and no contributions. The header <span class="math inline">\((p,\xi,i)\)</span> has <span class="math inline">\(2\ell\)</span> contributions. For each <span class="math inline">\(0\le j&lt;\ell\)</span>, take the object formed by the site <span class="math inline">\((p,j)\)</span>, the index of <span class="math inline">\(\xi\)</span> in a header, and the bit <span class="math inline">\(\xi\)</span> if <span class="math inline">\(j=0\)</span> or <span class="math inline">\(0\)</span> if <span class="math inline">\(j&gt;0\)</span>; the header contributes <span class="math inline">\(-1\)</span> to the first and <span class="math inline">\(+1\)</span> to the second of the two sums that Section <a href="#sec:equality" data-reference-type="ref" data-reference="sec:equality">27.2</a> attaches to this object in check (3). The header <span class="math inline">\((0,\xi,i)\)</span> has in addition the contributions <span class="math inline">\(-d\)</span> to the sums of the tests <span class="math inline">\((\alpha,c,d)\)</span> of the rounds. The format depends on <span class="math inline">\(T\)</span> and on the fixed integers, and not on <span class="math inline">\(f\)</span> or on <span class="math inline">\(x\)</span>.</p>
+<p>A name is <em>legal for <span class="math inline">\(f\)</span></em> if it is the blank name, or if its first field holds a legal row and its other fields hold the sign, the exponent and the contributions of this row. A filling <span class="math inline">\(\mathbf{r}\)</span> has <span class="math inline">\(NL_*\)</span> ordinary slots. It passes the tests (T1)–(T3) at <span class="math inline">\((x,i)\)</span> if its names are nondecreasing, every named sum is at most its bound, and the exponents of its names add up to <span class="math inline">\(-i\)</span>.</p>
+<div id="pr:slots-once" class="problem" data-tex-kind="problem" data-tex-number="27.3.3" data-progress-ids="[&quot;EATR&quot;,&quot;20270121T160000--the-second-compression__workbook.tex#pr:slots-once&quot;]"><a class="stable-tag" href="tag/EATR.html" title="Stable tag: cite as Tag EATR">Tag EATR</a>
+<p><strong>Problem 27.3.3</strong>. Show that for every multiset <span class="math inline">\(\mathcal{M}\)</span> of at most <span class="math inline">\(NL_*\)</span> row names different from the blank one there is exactly one filling that passes test (T1) and whose names different from the blank one form the multiset <span class="math inline">\(\mathcal{M}\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:exponent-range" data-reference-type="ref" data-reference="pr:exponent-range">27.3.1</a>, <a href="#pr:row-count" data-reference-type="ref" data-reference="pr:row-count">27.3.2</a> and <a href="#pr:slots-once" data-reference-type="ref" data-reference="pr:slots-once">27.3.3</a> and <a href="#eq:row" data-reference-type="eqref" data-reference="eq:row">(27.3.1)</a> give the following.</p>
+<div id="prop:count" class="proposition" data-tex-kind="proposition" data-tex-number="27.3.1"><a class="stable-tag" href="tag/EAGX.html" title="Stable tag: cite as Tag EAGX">Tag EAGX</a>
+<p><strong>Proposition 27.3.1</strong>. <em>For <span class="math inline">\(T\ggg1\)</span>, <span class="math display">\[\sum_ES_T(E;x)=\sum_{i=0}^{N^2}2^{-i}\sum_{\mathbf{r}}
+    \omega(\mathbf{r}),\]</span> where <span class="math inline">\(E\)</span> runs over the exterior data permitted at <span class="math inline">\(x\)</span> and <span class="math inline">\(\mathbf{r}\)</span> over the fillings that pass the tests at <span class="math inline">\((x,i)\)</span> and whose names are all legal for <span class="math inline">\(f\)</span>.</em></p>
+</div>
+<h1 id="sec:describe">§27.4. The size of the slot test <a class="stable-tag" href="tag/EAGY.html" title="Stable tag: cite as Tag EAGY">Tag EAGY</a></h1>
+<p>This section quotes the size of a circuit that decides which rows are legal, and completes the proof of Proposition <a href="20270121T140000--a-signed-count-on-the-cube-and-its-first-compression__workbook.html#prop:rows" data-reference-type="ref" data-reference="zo14-prop:rows">25.3.2</a>.</p>
+<p>The slot word of an ordinary slot (Definition <a href="20270121T140000--a-signed-count-on-the-cube-and-its-first-compression__workbook.html#def:row" data-reference-type="ref" data-reference="zo14-def:row">25.3.1</a>) is <em>legal for <span class="math inline">\(f\)</span></em> if its name is; the slot word of a header slot is always legal. The circuits <span class="math inline">\(C_f\)</span> of this section have gates of fan-in up to <span class="math inline">\(w_*\)</span>, not four. The following is <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>, §15.4, end of the proof of Proposition 86]</span>; we do not prove it, and Section <a href="20270121T190000--the-constants-and-the-proof-of-theorem-o__workbook.html#sec:used" data-reference-type="ref" data-reference="zo19-sec:used">30.5</a> lists it.</p>
+<div id="prop:describe" class="proposition" data-tex-kind="proposition" data-tex-number="27.4.1"><a class="stable-tag" href="tag/EAGZ.html" title="Stable tag: cite as Tag EAGZ">Tag EAGZ</a>
+<p><strong>Proposition 27.4.1</strong>. <em>For <span class="math inline">\(T\ggg1\)</span> the row format of Section <a href="#sec:count" data-reference-type="ref" data-reference="sec:count">27.3</a> has the following two properties.</em></p>
+<ol>
+<li><p><em>(a) Every row and every header has at most <span class="math inline">\(h^{10^{600}}\)</span> contributions, each written in at most <span class="math inline">\(h^{10^{610}}\)</span> bits, so that condition (R3) of Definition <a href="20270121T140000--a-signed-count-on-the-cube-and-its-first-compression__workbook.html#def:row" data-reference-type="ref" data-reference="zo14-def:row">25.3.1</a> holds.</em></p></li>
+<li><p><em>(b) For every allowed table <span class="math inline">\(f\)</span> there is a circuit <span class="math inline">\(C_f\)</span> with inputs the <span class="math inline">\(\lambda=\lambda_0+3\ell+3\)</span> bits of a slot word, exactly <span class="math inline">\(k\)</span> gates, each of fan-in at most <span class="math inline">\(w_*\)</span>, and one output, gate <span class="math inline">\(k\)</span>, such that <span class="math inline">\(C_f(z)=1\)</span> if and only if the slot word <span class="math inline">\(z\)</span> is legal for <span class="math inline">\(f\)</span>.</em></p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270121T190000--the-constants-and-the-proof-of-theorem-o__workbook.html">Chapter ZH 30</a></div><!-- used-in:end -->
+</div>
+<p>The circuit <span class="math inline">\(C_f\)</span> treats the fields of a name as follows. A record of <span class="math inline">\(\mathcal{N}_T\)</span>, a socket or a local report is one field that fits in the inputs of one gate, so one gate computes one bit of any function of it. A site does not fit; sites are only copied, compared, incremented or changed in one bit, by gates that scan their bits. The next problem checks the comparisons of exponents on which condition (R1) and the sizes <span class="math inline">\(k\)</span> and <span class="math inline">\(w_*\)</span> rest; Problem <a href="20270121T140000--a-signed-count-on-the-cube-and-its-first-compression__workbook.html#pr:address-length" data-reference-type="ref" data-reference="zo14-pr:address-length">25.3.1</a> checks that the addresses have <span class="math inline">\(\ell\)</span> bits.</p>
+<div id="pr:slot-size" class="problem" data-tex-kind="problem" data-tex-number="27.4.1" data-progress-ids="[&quot;EATS&quot;,&quot;20270121T160000--the-second-compression__workbook.tex#pr:slot-size&quot;]"><a class="stable-tag" href="tag/EATS.html" title="Stable tag: cite as Tag EATS">Tag EATS</a>
+<p><strong>Problem 27.4.1</strong>. </p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> Show that a record of <span class="math inline">\(\mathcal{N}_T\)</span>, which is one of at most <span class="math inline">\(2^{(K+1)w_T}\)</span> records, takes at most <span class="math inline">\(h^{10015}\)</span> bits, and that two such records have fewer than <span class="math inline">\(w_*\)</span> bits.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> Show that <span class="math inline">\(\lambda_0+3\ell+3&lt;k\)</span>, which is condition (R1), and that <span class="math inline">\(k\)</span> exceeds <span class="math inline">\(h^{2\cdot10^{600}}\cdot h^{2\cdot10^{610}}\)</span>, the number of pairs of contribution fields of one name times the square of the length of a field.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(c)</span> Show that the row format of Section <a href="#sec:count" data-reference-type="ref" data-reference="sec:count">27.3</a> satisfies condition (R5) of Definition <a href="20270121T140000--a-signed-count-on-the-cube-and-its-first-compression__workbook.html#def:row" data-reference-type="ref" data-reference="zo14-def:row">25.3.1</a>.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270121T190000--the-constants-and-the-proof-of-theorem-o__workbook.html">Chapter ZH 30</a></div><!-- used-in:end -->
+</div>
+<div id="pr:rows-proof" class="problem" data-tex-kind="problem" data-tex-number="27.4.2" data-progress-ids="[&quot;EATT&quot;,&quot;20270121T160000--the-second-compression__workbook.tex#pr:rows-proof&quot;]"><a class="stable-tag" href="tag/EATT.html" title="Stable tag: cite as Tag EATT">Tag EATT</a>
+<p><strong>Problem 27.4.2</strong>. Prove Proposition <a href="20270121T140000--a-signed-count-on-the-cube-and-its-first-compression__workbook.html#prop:rows" data-reference-type="ref" data-reference="zo14-prop:rows">25.3.2</a>.</p>
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In the Lean files of the repository <span class="citation" data-cites="Z">[<a href="#ref-Z">Z</a>]</span>, a row format is a <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Separation/Soup.lean#L60"><code>Soup</code></a>. <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Separation/Soup.lean#L92"><code>Soup.Valid</code></a> is the condition that a multiset of rows has at most a given number of rows, an exponent in <span class="math inline">\([-N^2,0]\)</span> and, for every named sum, a total with the contributions of the input that is at most the threshold; <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Separation/Soup.lean#L103"><code>Soup.term</code></a> is the weight <span class="math inline">\(2^{j}\prod\omega\)</span>, <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Separation/Soup.lean#L106"><code>Soup.val</code></a> the sum of the weights of the valid multisets, and <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Separation/Soup.lean#L112"><code>Soup.val_by_pin</code></a> sorts this sum by the exponent <span class="math inline">\(-i\)</span>, <span class="math inline">\(0\le i\le N^2\)</span>, as in Proposition <a href="#prop:count" data-reference-type="ref" data-reference="prop:count">27.3.1</a>. <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Simulation/Host.lean#L50"><code>Soup.Listing</code></a> sets this number of rows to <span class="math inline">\(Nh^{\beta-\delta/10}\)</span>, which is <span class="math inline">\(NL_*\)</span>, and <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Simulation/Host.lean#L61"><code>Soup.Listed</code></a> takes the parameters <span class="math inline">\(h^{30000}\)</span> and <span class="math inline">\(h^{10^{600}}\)</span>. <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Regroup/Failure.lean#L50"><code>sharp_listing</code></a> states that for a table <span class="math inline">\(F\)</span> that satisfies <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Simulation/RingSpec.lean#L41"><code>Table.Fast</code></a>, under hypotheses on <span class="math inline">\(T\)</span>, <span class="math inline">\(q\)</span> and the two stages of rounds, there is a listed row format whose sum is near the host count of <span class="math inline">\(F\)</span> at every input, in the sense of <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Diagonal/Near.lean#L19"><code>Near</code></a>, with the error <span class="math inline">\(2^{-2P_T}\)</span> in place of <span class="math inline">\(\tfrac14\)</span>. <a href="https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Regroup/Public.lean#L685"><code>exactly_once</code></a> is a bijection between pairs of a proposal and an accepted run and the valid multisets of rows, the counterpart of the statement before <a href="#eq:row" data-reference-type="eqref" data-reference="eq:row">(27.3.1)</a>.</p>
+</div>
+<h1 id="sec:back">§27.5. Looking back <a class="stable-tag" href="tag/EAH3.html" title="Stable tag: cite as Tag EAH3">Tag EAH3</a></h1>
+<p>Recall Propositions <a href="20270121T150000--summing-inside-the-groups__workbook.html#prop:first-rounds" data-reference-type="ref" data-reference="zo15-prop:first-rounds">26.1.1</a> and <a href="20270121T150000--summing-inside-the-groups__workbook.html#prop:summary" data-reference-type="ref" data-reference="zo15-prop:summary">26.4.1</a>, Proposition <a href="#prop:second" data-reference-type="ref" data-reference="prop:second">27.1.1</a>, Lemma <a href="#lem:accompany" data-reference-type="ref" data-reference="lem:accompany">27.2.1</a>, the identity <a href="#eq:row" data-reference-type="eqref" data-reference="eq:row">(27.3.1)</a> and Proposition <a href="#prop:count" data-reference-type="ref" data-reference="prop:count">27.3.1</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-two" class="problem" data-tex-kind="problem" data-tex-number="27.5.1" data-progress-ids="[&quot;EAH4&quot;,&quot;20270121T160000--the-second-compression__workbook.tex#pr:back-two&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EAH4.html" title="Stable tag: cite as Tag EAH4">Tag EAH4</a>
+<p><strong>Problem 27.5.1</strong>. <em>Reconstruct.</em> Outline the proof of Proposition <a href="20270121T140000--a-signed-count-on-the-cube-and-its-first-compression__workbook.html#prop:addresses" data-reference-type="ref" data-reference="zo14-prop:addresses">25.3.1</a>: the rounds before joining, the regrouping, the remaining rounds, the rows in slots, and the set of permitted addresses. Say at which steps the sum changes, and by how much. You may look up the definitions of a row format and of the address list of a slot word.</p>
+</div>
+<div id="pr:back-two-errors" class="problem" data-tex-kind="problem" data-tex-number="27.5.2" data-progress-ids="[&quot;EATU&quot;,&quot;20270121T160000--the-second-compression__workbook.tex#pr:back-two-errors&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EATU.html" title="Stable tag: cite as Tag EATU">Tag EATU</a>
+<p><strong>Problem 27.5.2</strong>. <em>Why this way?</em> The two errors <span class="math inline">\(\tfrac18\)</span> are sums over the triples <span class="math inline">\((I,\sigma,\mathbf{c})\)</span>, which the bits at the terminals before joining determine, and over at most <span class="math inline">\(2^{P_T+1}\)</span> exterior data. Which inequality between a number of bits and a volume makes each sum small? Why does the first inequality fail if all <span class="math inline">\(T\)</span> rounds are applied before the cables are joined?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secsecond">§<a href="#sec:second" data-reference-type="ref" data-reference="sec:second">27.1</a></h2>
+<dl>
+<dt><a href="#pr:after-joining" data-reference-type="ref" data-reference="pr:after-joining">27.1.1</a></dt>
+<dd>
+<p>For (a), a part has at most <span class="math inline">\(K&#39;\)</span> vertices, and a round multiplies the number of vertices of a group by at most <span class="math inline">\(12\)</span>. For (b), <span class="math inline">\(P_*/P_T=h^{-\delta/2}\)</span>; a term has one terminal for each group and at most <span class="math inline">\(P_*\)</span> reports, and its volume before the waiting times are raised is at most <span class="math inline">\(P_i\)</span>. For (c), a new record takes at most <span class="math inline">\(h^{201}\)</span> bits (Problem <a href="20270121T150000--summing-inside-the-groups__workbook.html#pr:local-report" data-reference-type="ref" data-reference="zo15-pr:local-report">26.4.1</a>(b)), so <span class="math inline">\(\mathcal{N}_q\)</span> has at most <span class="math inline">\(2^{h^{201}+1}\)</span> records, and a balanced multiset with one root repeats no record (Problem <a href="20270121T100000--records-and-balanced-assemblies__workbook.html#pr:once" data-reference-type="ref" data-reference="zo10-pr:once">21.2.1</a>(a)); then use part (iii) of Lemma <a href="20270121T100000--records-and-balanced-assemblies__workbook.html#lem:compression" data-reference-type="ref" data-reference="zo10-lem:compression">21.6.1</a>. A profile consists of a waiting time at most <span class="math inline">\(K\)</span>, a display of length <span class="math inline">\(1\)</span> or none, a report of at most <span class="math inline">\(h^{201}\)</span> bits, and contributions of <span class="math inline">\(O(T^2)\)</span> bits in all (Problem <a href="20270121T150000--summing-inside-the-groups__workbook.html#pr:protected" data-reference-type="ref" data-reference="zo15-pr:protected">26.1.4</a>(b)); <span class="math inline">\(c_{\star}\)</span> is fixed and <span class="math inline">\(w_i\ge h^{10001}\)</span>.</p>
+</dd>
+<dt><a href="#pr:error" data-reference-type="ref" data-reference="pr:error">27.1.2</a></dt>
+<dd>
+<p>Round <span class="math inline">\(i\)</span> has the error <span class="math inline">\(2^{-2V}=2^{-4P_i}\le2^{-4P_T}\)</span> at each <span class="math inline">\(E\)</span>, and there are <span class="math inline">\(T-q\)</span> rounds; add by Problem <a href="20270121T010000--theorem-o-no-short-signed-approximation-of-the-diagonal__workbook.html#pr:near" data-reference-type="ref" data-reference="zo1-pr:near">13.5.3</a>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secequality">§<a href="#sec:equality" data-reference-type="ref" data-reference="sec:equality">27.2</a></h2>
+<dl>
+<dt><a href="#pr:accompany" data-reference-type="ref" data-reference="pr:accompany">27.2.1</a></dt>
+<dd>
+<p>For (a), separate <span class="math inline">\(u=0\)</span> and <span class="math inline">\(u=1\)</span>. For (b), <span class="math inline">\(L_*\le h^{\beta}\)</span> and <span class="math inline">\(\log_2N=h^{10^6}\)</span>.</p>
+</dd>
+<dt><a href="#pr:rank-rows" data-reference-type="ref" data-reference="pr:rank-rows">27.2.2</a></dt>
+<dd>
+<p>Start from one row and apply (K3) repeatedly: the ranks go down to <span class="math inline">\(0\)</span> and then from <span class="math inline">\(L-1\)</span> downward. Then use (K2) at each rank below <span class="math inline">\(L\)</span>, and at the rank <span class="math inline">\(0\)</span> to exclude a second length.</p>
+</dd>
+<dt><a href="#pr:exterior-size" data-reference-type="ref" data-reference="pr:exterior-size">27.2.3</a></dt>
+<dd>
+<p>For (a), there are at most <span class="math inline">\(P_*\)</span> reports with <span class="math inline">\(O(T)\)</span> rank claims each, and <span class="math inline">\(T^2\ell\)</span> is less than <span class="math inline">\(h^{10^6+1}\)</span>; then <span class="math inline">\(P_*/P_T=h^{-\delta/2}\)</span>. For (b), the rows of <span class="math inline">\(E\)</span>, sorted, are a binary word of at most <span class="math inline">\(P_T\)</span> bits; multiply the error of Proposition <a href="#prop:second" data-reference-type="ref" data-reference="prop:second">27.1.1</a> by the number of such words.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="seccount">§<a href="#sec:count" data-reference-type="ref" data-reference="sec:count">27.3</a></h2>
+<dl>
+<dt><a href="#pr:exponent-range" data-reference-type="ref" data-reference="pr:exponent-range">27.3.1</a></dt>
+<dd>
+<p>Apply part (ii) of Lemma <a href="20270121T100000--records-and-balanced-assemblies__workbook.html#lem:compression" data-reference-type="ref" data-reference="zo10-lem:compression">21.6.1</a> to round <span class="math inline">\(T-1\)</span>, where <span class="math inline">\(W=2w_{T-1}\le2h^{10013}\)</span> and <span class="math inline">\(V=2P_{T-1}=2^{\mu+1}P_T\)</span>: the bound there is for the whole exponent, the contribution <span class="math inline">\(-I\)</span> included. Then compare <span class="math inline">\(Nh^{\beta+10013}\)</span> with <span class="math inline">\(N^2\)</span>.</p>
+</dd>
+<dt><a href="#pr:row-count" data-reference-type="ref" data-reference="pr:row-count">27.3.2</a></dt>
+<dd>
+<p>The interior rows are the vertices of a term of volume at most <span class="math inline">\(P_T\)</span>; for the other rows use Problem <a href="#pr:exterior-size" data-reference-type="ref" data-reference="pr:exterior-size">27.2.3</a>(a). Write <span class="math inline">\(P_*\)</span> and <span class="math inline">\(P_T\)</span> as multiples of <span class="math inline">\(NL_*\)</span>.</p>
+</dd>
+<dt><a href="#pr:slots-once" data-reference-type="ref" data-reference="pr:slots-once">27.3.3</a></dt>
+<dd>
+<p>Sort the names and keep the repetitions. The number of blanks is determined.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secdescribe">§<a href="#sec:describe" data-reference-type="ref" data-reference="sec:describe">27.4</a></h2>
+<dl>
+<dt><a href="#pr:slot-size" data-reference-type="ref" data-reference="pr:slot-size">27.4.1</a></dt>
+<dd>
+<p>For (a), <span class="math inline">\(w_T\le h^{10013}\)</span> and <span class="math inline">\(K+1\le
+  h^2\)</span>. For (b), compare exponents: <span class="math inline">\(10^{600}+10^{610}&lt;2\cdot10^{600}+2\cdot10^{610}&lt;10^{700}\)</span>. For (c), whether a word is a row name depends only on the <span class="math inline">\(2\ell+2\)</span> bits of its exponent, compared with <span class="math inline">\(N^2=2^{2\ell}\)</span>; each bit of the padded contributions of a header is a constant, a bit of <span class="math inline">\(p\)</span>, the bit <span class="math inline">\(\xi\)</span>, or a constant if <span class="math inline">\(p=0\)</span> and <span class="math inline">\(0\)</span> otherwise (deciding whether <span class="math inline">\(p=0\)</span> takes at most <span class="math inline">\(\ell\)</span> gates), and there are <span class="math inline">\(h^{10^{600}+10^{610}}&lt;n^2\)</span> of them.</p>
+</dd>
+<dt><a href="#pr:rows-proof" data-reference-type="ref" data-reference="pr:rows-proof">27.4.2</a></dt>
+<dd>
+<p>Chain Proposition <a href="20270121T150000--summing-inside-the-groups__workbook.html#prop:first-rounds" data-reference-type="ref" data-reference="zo15-prop:first-rounds">26.1.1</a>, Proposition <a href="20270121T150000--summing-inside-the-groups__workbook.html#prop:summary" data-reference-type="ref" data-reference="zo15-prop:summary">26.4.1</a>, Problem <a href="#pr:exterior-size" data-reference-type="ref" data-reference="pr:exterior-size">27.2.3</a>(b) and Proposition <a href="#prop:count" data-reference-type="ref" data-reference="prop:count">27.3.1</a>, adding the two errors <span class="math inline">\(\tfrac18\)</span> by Problem <a href="20270121T010000--theorem-o-no-short-signed-approximation-of-the-diagonal__workbook.html#pr:near" data-reference-type="ref" data-reference="zo1-pr:near">13.5.3</a>; take <span class="math inline">\(C_f\)</span> from Proposition <a href="#prop:describe" data-reference-type="ref" data-reference="prop:describe">27.4.1</a>. Conditions (R1) and (R5) are Problem <a href="#pr:slot-size" data-reference-type="ref" data-reference="pr:slot-size">27.4.1</a>, and (R3) is Proposition <a href="#prop:describe" data-reference-type="ref" data-reference="prop:describe">27.4.1</a>(a).</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">27.5</a></h2>
+<dl>
+<dt><a href="#pr:back-two" data-reference-type="ref" data-reference="pr:back-two">27.5.1</a></dt>
+<dd>
+<p>Two steps change the sum, each by at most <span class="math inline">\(\tfrac18\)</span> modulo <span class="math inline">\(2\)</span>; the regrouping, the passage to slots and the passage from a circuit to its permitted addresses are exact.</p>
+</dd>
+<dt><a href="#pr:back-two-errors" data-reference-type="ref" data-reference="pr:back-two-errors">27.5.2</a></dt>
+<dd>
+<p>Compare the number of bits that describe the exterior choices with four times the volume after the rounds; then compare <span class="math inline">\(3N\ell n\)</span> with <span class="math inline">\(P_T\)</span>.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-Z">
+<p><span class="bib-label">[Z]</span> S. Zhuang, <em>A constructive bound for weighted prime sums in the tensor proof of the Riemann hypothesis</em>, version 2, 2026, <a href="https://github.com/suquark/understanding-rh/tree/72c2dc6" class="uri">https://github.com/suquark/understanding-rh/tree/72c2dc6</a>, commit <code>72c2dc6</code>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

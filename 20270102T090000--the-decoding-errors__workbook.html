@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-4lAH+rskYEnp+ZrnSPRNMKrlHtGq51z5Px2D/UjA1V4=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kI59+HcIwZGwHRiwgfO4O5wb6rtqRGaZWmqxASOucuA='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>ABC 34. The decoding errors</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"F":"\\mathbb{F}","rk":"\\operatorname{rk}","codim":"\\operatorname{codim}","Hom":"\\operatorname{Hom}","spn":"\\operatorname{span}","Cdim":"C_{\\mathrm{dim}}","Cmask":"C_{\\mathrm{mask}}","Mm":"\\mathcal{M}","Dec":"\\mathcal{D}","cE":"\\mathcal{E}","cI":"\\mathcal{I}","cJ":"\\mathcal{J}","cP":"\\mathcal{P}","bPhi":"\\boldsymbol{\\Phi}","GHZ":"\\mathrm{GHZ}","Act":"\\operatorname{Act}","Piid":"\\Pi_{\\mathrm{id}}","rh":"r_{\\mathrm{h}}","rv":"r_{\\mathrm{v}}","pA":"\\mathsf{A}","pL":"\\mathsf{L}","pM":"\\mathsf{M}","pT":"\\mathsf{T}","pLz":"\\mathsf{L}_0","pMz":"\\mathsf{M}_0","sA":"s_{\\mathsf{A}}","AT":"\\{\\mathsf{A},\\mathsf{T}\\}","AL":"\\lvert\\mathsf{AL}\\rvert","MT":"\\lvert\\mathsf{MT}\\rvert","ba":"\\mathbf{a}","bv":"\\mathbf{v}","bxi":"\\boldsymbol{\\xi}","bal":"\\boldsymbol{\\alpha}","bomega":"\\boldsymbol{\\omega}","one":"\\mathbf{1}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20270102T090000--the-decoding-errors__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="ABC 34">
+<meta name="tex-site:chapter" content="ABC 34">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20270102T090000--the-decoding-errors__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-24 03:30:14
+      <a href="20270102T090000--the-decoding-errors__workbook.tex" class="my-link">tex</a>
+      <a href="20270102T090000--the-decoding-errors__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20270102T090000--the-decoding-errors__workbook.tex" class="my-link">history</a>
+
+      <a href="abc.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">ABC 34. The decoding errors <a class="stable-tag" href="tag/E7Q5.html" title="Stable tag: cite as Tag E7Q5">Tag E7Q5</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:error" id="toc-sec:error">§34.1. The error array</a></li>
+<li><a href="#sec:horizontal" id="toc-sec:horizontal">§34.2. The rank across the vertical line</a></li>
+<li><a href="#sec:vertical" id="toc-sec:vertical">§34.3. The rank across the horizontal line</a></li>
+<li><a href="#sec:restore" id="toc-sec:restore">§34.4. From the rectangle to the test</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§34.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secerror" id="toc-secerror">§34.1</a></li>
+<li><a href="#sechorizontal" id="toc-sechorizontal">§34.2</a></li>
+<li><a href="#secvertical" id="toc-secvertical">§34.3</a></li>
+<li><a href="#secrestore" id="toc-secrestore">§34.4</a></li>
+<li><a href="#secback" id="toc-secback">§34.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>From Chapter <a href="20270101T110000--transport-data__workbook.html#chap" data-reference-type="ref" data-reference="ab11-chap">ABC 11</a>: Definitions <a href="20270101T110000--transport-data__workbook.html#def:parameters" data-reference-type="ref" data-reference="ab11-def:parameters">11.1.1</a>, <a href="20270101T110000--transport-data__workbook.html#def:char-zero" data-reference-type="ref" data-reference="ab11-def:char-zero">11.1.3</a>, <a href="20270101T110000--transport-data__workbook.html#def:discrepancy" data-reference-type="ref" data-reference="ab11-def:discrepancy">11.1.4</a>, <a href="20270101T110000--transport-data__workbook.html#def:residue" data-reference-type="ref" data-reference="ab11-def:residue">11.1.5</a> and <a href="20270101T110000--transport-data__workbook.html#def:transport" data-reference-type="ref" data-reference="ab11-def:transport">11.1.6</a>, blocks of maps <span class="math inline">\(\mathbb{F}_p^D\otimes X\to\mathbb{F}_p^D\otimes Y\)</span>, and Section <a href="20270101T110000--transport-data__workbook.html#sec:interact" data-reference-type="ref" data-reference="ab11-sec:interact">11.2</a> with Problems <a href="20270101T110000--transport-data__workbook.html#pr:blocks" data-reference-type="ref" data-reference="ab11-pr:blocks">11.2.1</a>, <a href="20270101T110000--transport-data__workbook.html#pr:expansion" data-reference-type="ref" data-reference="ab11-pr:expansion">11.2.2</a>, <a href="20270101T110000--transport-data__workbook.html#pr:decoded" data-reference-type="ref" data-reference="ab11-pr:decoded">11.2.3</a>, <a href="20270101T110000--transport-data__workbook.html#pr:common-kernel" data-reference-type="ref" data-reference="ab11-pr:common-kernel">11.2.4</a> and <a href="20270101T110000--transport-data__workbook.html#pr:exponents" data-reference-type="ref" data-reference="ab11-pr:exponents">11.2.5</a>. From Chapter <a href="20270102T030000--four-points-and-a-stack__workbook.html#chap" data-reference-type="ref" data-reference="ab27-chap">ABC 28</a>: the notation of Definition <a href="20270102T030000--four-points-and-a-stack__workbook.html#def:notation" data-reference-type="ref" data-reference="ab27-def:notation">28.1.1</a> (in particular the basis <span class="math inline">\((f_{\mathbf{v}})\)</span> of <span class="math inline">\(V^{\otimes n}\)</span>), the points and numbers of Definition <a href="20270102T030000--four-points-and-a-stack__workbook.html#def:points" data-reference-type="ref" data-reference="ab27-def:points">28.2.1</a> with <span class="math inline">\(\mathsf{L}_0=(0,0)\)</span> and <span class="math inline">\(\mathsf{M}_0=(u,0)\)</span>, Proposition <a href="20270102T030000--four-points-and-a-stack__workbook.html#prop:geometry" data-reference-type="ref" data-reference="ab27-prop:geometry">28.2.1</a>, the arrays <span class="math inline">\(W_i\)</span> and stacks (Definitions <a href="20270102T030000--four-points-and-a-stack__workbook.html#def:W" data-reference-type="ref" data-reference="ab27-def:W">28.3.1</a> and <a href="20270102T030000--four-points-and-a-stack__workbook.html#def:stack" data-reference-type="ref" data-reference="ab27-def:stack">28.3.2</a>), the number <span class="math inline">\(\Pi\)</span> (Definition <a href="20270102T030000--four-points-and-a-stack__workbook.html#def:reference" data-reference-type="ref" data-reference="ab27-def:reference">28.3.3</a>) and Problem <a href="20270102T030000--four-points-and-a-stack__workbook.html#pr:W-wires" data-reference-type="ref" data-reference="ab27-pr:W-wires">28.3.1</a>. From Chapter <a href="20270102T040000--one-test-among-many-positions__workbook.html#chap" data-reference-type="ref" data-reference="ab28-chap">ABC 29</a>: costs (Definition <a href="20270102T040000--one-test-among-many-positions__workbook.html#def:cost" data-reference-type="ref" data-reference="ab28-def:cost">29.1.2</a>), Proposition <a href="20270102T040000--one-test-among-many-positions__workbook.html#prop:R" data-reference-type="ref" data-reference="ab28-prop:R">29.1.1</a>, the test <span class="math inline">\(\operatorname{Act}\)</span> and <span class="math inline">\(\Pi_{\mathrm{id}}\)</span> (Definition <a href="20270102T040000--one-test-among-many-positions__workbook.html#def:test" data-reference-type="ref" data-reference="ab28-def:test">29.2.1</a>), Problem <a href="20270102T040000--one-test-among-many-positions__workbook.html#pr:act-ideal" data-reference-type="ref" data-reference="ab28-pr:act-ideal">29.2.1</a> and Lemma <a href="20270102T040000--one-test-among-many-positions__workbook.html#lem:E" data-reference-type="ref" data-reference="ab28-lem:E">29.2.1</a>. From Chapter <a href="20270102T060000--costs-over-the-residue-field__workbook.html#chap" data-reference-type="ref" data-reference="ab30-chap">ABC 31</a>: Proposition <a href="20270102T060000--costs-over-the-residue-field__workbook.html#prop:rectangle" data-reference-type="ref" data-reference="ab30-prop:rectangle">31.3.1</a> and Problem <a href="20270102T060000--costs-over-the-residue-field__workbook.html#pr:move" data-reference-type="ref" data-reference="ab30-pr:move">31.1.5</a>. Flattenings (the text before Example <a href="20261220T030000--copying-a-common-label__workbook.html#eg:cut" data-reference-type="ref" data-reference="cl-eg:cut">TEN 3.2.1</a>); the width of two points is their distance (Problem <a href="20261215T015000--tensors-over-a-set__workbook.html#pr:width-perimeter" data-reference-type="ref" data-reference="ts-pr:width-perimeter">ERH 2.2.3</a>). Tensor products of linear maps, and the rank of a tensor product of linear maps, which is the product of their ranks <span class="citation" data-cites="La">[<a href="#ref-La">La</a>, Ch. XVI, §§1–2]</span>.</p>
+<p>This chapter proves Lemma <a href="20270102T040000--one-test-among-many-positions__workbook.html#lem:E" data-reference-type="ref" data-reference="ab28-lem:E">29.2.1</a> <span class="citation" data-cites="abc">[<a href="#ref-abc">abc</a>, Lemma 12.1]</span>, the last statement used in the proof of Proposition <a href="20270101T110000--transport-data__workbook.html#prop:I" data-reference-type="ref" data-reference="ab11-prop:I">11.3.1</a> in Chapter <a href="20270102T040000--one-test-among-many-positions__workbook.html#chap" data-reference-type="ref" data-reference="ab28-chap">ABC 29</a>.</p>
+<div class="recalledlemma">
+<p><strong>Lemma 1</strong> (Recalled from Lemma <a href="20270102T040000--one-test-among-many-positions__workbook.html#lem:E" data-reference-type="ref" data-reference="ab28-lem:E">29.2.1</a>). <em>Let transport data be given with <span class="math display">\[\log3\le\tfrac14\beta\lambda B,\qquad
+    g\log C_{\mathrm{dim}}+\lvert\mathsf{MT}\rvert\le23c_1B .\]</span> Let <span class="math inline">\(p\)</span> be a prime in their set of primes, with its residue part and its place <span class="math inline">\(v\)</span>, let <span class="math inline">\(2\le i_*\le N\)</span>, let <span class="math inline">\(e_1\ge1\)</span> be an integer with <span class="math inline">\(ND^{2n}(b\dim V)^n\le p^{e_1}\)</span>, and let <span class="math inline">\(\mathcal{P}\)</span> be a tensor functional over <span class="math inline">\(K\)</span> at <span class="math inline">\((v,\theta)\)</span> with <span class="math inline">\(\theta\ge we_1\)</span>. Then <span class="math inline">\(\operatorname{Act}(\bar{U}_{i_*-1})\)</span> and <span class="math inline">\(\operatorname{Act}(\bar{C}_{i_*})-\bar{C}_{i_*}\otimes\mathrm{GHZ}_{\{\mathsf{A},\mathsf{T}\}}(b^n)\)</span> cost at most <span class="math inline">\(\Pi_{\mathrm{id}}-c_1nB+1\)</span>.</em></p>
+</div>
+<p>Throughout, transport data are given, with the notation of Definition <a href="20270102T030000--four-points-and-a-stack__workbook.html#def:notation" data-reference-type="ref" data-reference="ab27-def:notation">28.1.1</a>, together with a prime <span class="math inline">\(p\)</span> in their set of primes, its residue part (with place <span class="math inline">\(v\)</span>, space <span class="math inline">\(V\)</span>, integer <span class="math inline">\(b\)</span>, map <span class="math inline">\(\pi\)</span>, sections <span class="math inline">\(\Phi^-_{\xi}\)</span> and <span class="math inline">\(\Phi^+_{ij,\omega}\)</span>, maps <span class="math inline">\(\Delta&#39;_{ij},\Delta&#39;&#39;_{ij}\)</span> and decoders <span class="math inline">\(\mathcal{D}_{\boldsymbol{\omega}}\)</span>), and a target <span class="math inline">\(2\le i_*\le N\)</span>; the decoders are those for this target. For <span class="math inline">\(\boldsymbol{\alpha}\in\{1,\dots,D\}^n\)</span> write <span class="math inline">\(e_{\boldsymbol{\alpha}}:=e_{\alpha_1}\otimes\dots\otimes e_{\alpha_n}\)</span>, and likewise <span class="math inline">\(e_{\mathbf{a}}\)</span> for <span class="math inline">\(\mathbf{a}\in\{1,\dots,b\}^n\)</span>.</p>
+<h1 id="sec:error">§34.1. The error array <a class="stable-tag" href="tag/E7Q6.html" title="Stable tag: cite as Tag E7Q6">Tag E7Q6</a></h1>
+<p>By Problem <a href="20270102T040000--one-test-among-many-positions__workbook.html#pr:act-ideal" data-reference-type="ref" data-reference="ab28-pr:act-ideal">29.2.1</a>, the entries of <span class="math inline">\(\operatorname{Act}(\bar{X})\)</span>, for <span class="math inline">\(\bar{X}=\bar{U}_{i_*-1}\)</span> or <span class="math inline">\(\bar{C}_{i_*}\)</span>, are coefficients of vectors <span class="math inline">\((I\otimes\bar{S}_{i_*,1})\mathcal{D}_{\boldsymbol{\omega}}(A(e_{\mathbf{a}})\otimes Se_{\nu})\)</span>, where <span class="math inline">\(A=\sum_IA_I\)</span> as in Problem <a href="20270101T110000--transport-data__workbook.html#pr:expansion" data-reference-type="ref" data-reference="ab11-pr:expansion">11.2.2</a>. By Problem <a href="20270101T110000--transport-data__workbook.html#pr:decoded" data-reference-type="ref" data-reference="ab11-pr:decoded">11.2.3</a>, <span class="math inline">\(\mathcal{D}_{\boldsymbol{\omega}}\)</span> sends the vectors <span class="math inline">\(A_I(e_{\mathbf{a}})\otimes Se_{\nu}\)</span> with <span class="math inline">\(\lvert I\rvert\le\beta n\)</span> to <span class="math inline">\(0\)</span> when <span class="math inline">\(S=\bar{S}_{i,1}-\bar{S}_{i,\ell}\)</span>, and, when <span class="math inline">\(i=i_*\)</span> and <span class="math inline">\(S=\bar{S}_{i_*,1}\)</span>, to <span class="math inline">\(0\)</span> except for <span class="math inline">\(I=\varnothing\)</span>, which gives the entries of the ideal output. Which single array, with no legs for the probes, the alphabets or the decoders, contains the terms with <span class="math inline">\(\lvert I\rvert&gt;\beta n\)</span> for all labels <span class="math inline">\(i&lt;i_*\)</span> at once? Definition <a href="#def:error" data-reference-type="ref" data-reference="def:error">34.1.1</a> gives it, and Problem <a href="#pr:restore" data-reference-type="ref" data-reference="pr:restore">34.4.2</a> recovers the two errors of Lemma <a href="20270102T040000--one-test-among-many-positions__workbook.html#lem:E" data-reference-type="ref" data-reference="ab28-lem:E">29.2.1</a> from it.</p>
+<div id="def:error" class="definition" data-tex-kind="definition" data-tex-number="34.1.1"><a class="stable-tag" href="tag/E7Q7.html" title="Stable tag: cite as Tag E7Q7">Tag E7Q7</a>
+<p><strong>Definition 34.1.1</strong>. For a label <span class="math inline">\(i\)</span> and a channel <span class="math inline">\(j\)</span> write <span class="math inline">\(\Psi_{ij}:=\boldsymbol{\Phi}^+_{ij}(\bar{R}_{ij}\otimes I_b)\colon
+  \mathbb{F}_p^D\otimes\mathbb{F}_p^b\to\mathbb{F}_p^D\otimes V\)</span>, so that <span class="math inline">\((\bar{R}_{ij}\otimes I_V)\boldsymbol{\Phi}^-=\Psi_{ij}+\Delta_{ij}\)</span> (Definition <a href="20270101T110000--transport-data__workbook.html#def:discrepancy" data-reference-type="ref" data-reference="ab11-def:discrepancy">11.1.4</a>). For <span class="math inline">\(I\subseteq\{1,\dots,n\}\)</span> put <span class="math inline">\(\Psi_{ij}(I):=\Delta_{ij}\)</span> if <span class="math inline">\(j\in I\)</span> and <span class="math inline">\(\Psi_{ij}(I):=\Psi_{ij}\)</span> if <span class="math inline">\(j\notin I\)</span>, and <span class="citation" data-cites="abc">[<a href="#ref-abc">abc</a>, §12.1]</span> <span class="math display">\[\mathcal{E}_i:=\sum_{\lvert I\rvert&gt;\beta n}
+    \Psi_{i1}(I)\otimes\dots\otimes\Psi_{in}(I)\colon
+    (\mathbb{F}_p^D\otimes\mathbb{F}_p^b)^{\otimes n}\to(\mathbb{F}_p^D\otimes V)^{\otimes n},\]</span> the sum over the subsets <span class="math inline">\(I\subseteq\{1,\dots,n\}\)</span> with <span class="math inline">\(\lvert I\rvert&gt;\beta n\)</span>. For <span class="math inline">\(\boldsymbol{\alpha},\boldsymbol{\alpha}&#39;\in\{1,\dots,D\}^n\)</span>, the <em>slice</em> of <span class="math inline">\(\mathcal{E}_i\)</span> at <span class="math inline">\((\boldsymbol{\alpha}&#39;,\boldsymbol{\alpha})\)</span> is <span class="math display">\[\mathcal{E}_i[\boldsymbol{\alpha}&#39;,\boldsymbol{\alpha}]:=\sum_{\lvert I\rvert&gt;\beta n}
+    \Psi_{i1}(I)[\alpha&#39;_1,\alpha_1]\otimes\dots\otimes
+    \Psi_{in}(I)[\alpha&#39;_n,\alpha_n]\colon
+    (\mathbb{F}_p^b)^{\otimes n}\to V^{\otimes n}.\]</span> For a nonempty set <span class="math inline">\(\mathcal{I}\)</span> of labels, the <em>error array</em> <span class="math inline">\(\mathcal{E}_{\mathcal{I}}\)</span> is the placed array over <span class="math inline">\(\mathbb{F}_p\)</span> with legs <span class="math display">\[\boldsymbol{\alpha}\text{ at }\mathsf{L},\qquad\mathbf{a}\text{ at }\mathsf{L}_0,\qquad
+    (i,\boldsymbol{\alpha}&#39;)\text{ at }\mathsf{M},\qquad\mathbf{v}\text{ at }\mathsf{M}_0,\]</span> indexed by <span class="math inline">\(\{1,\dots,D\}^n\)</span>, <span class="math inline">\(\{1,\dots,b\}^n\)</span>, <span class="math inline">\(\mathcal{I}\times\{1,\dots,D\}^n\)</span> and the indices of the basis <span class="math inline">\((f_{\mathbf{v}})\)</span>, whose entry at <span class="math inline">\((\boldsymbol{\alpha},\mathbf{a},(i,\boldsymbol{\alpha}&#39;),\mathbf{v})\)</span> is the coefficient of <span class="math inline">\(f_{\mathbf{v}}\)</span> in <span class="math inline">\(\mathcal{E}_i[\boldsymbol{\alpha}&#39;,\boldsymbol{\alpha}]e_{\mathbf{a}}\)</span>.</p>
+</div>
+<div id="eg:error" class="example" data-tex-kind="example" data-tex-number="34.1.1">
+<p><strong>Example 34.1.1</strong>. Let <span class="math inline">\(n=2\)</span>. If <span class="math inline">\(\beta=1/2\)</span>, the only subset with <span class="math inline">\(\lvert I\rvert&gt;1\)</span> is <span class="math inline">\(\{1,2\}\)</span>, so <span class="math inline">\(\mathcal{E}_i=\Delta_{i1}\otimes\Delta_{i2}\)</span> and <span class="math inline">\(\mathcal{E}_i[\boldsymbol{\alpha}&#39;,\boldsymbol{\alpha}]=\Delta_{i1}[\alpha&#39;_1,\alpha_1]\otimes
+  \Delta_{i2}[\alpha&#39;_2,\alpha_2]\)</span>. If <span class="math inline">\(\beta=1\)</span>, no subset has <span class="math inline">\(\lvert I\rvert&gt;2\)</span>, so <span class="math inline">\(\mathcal{E}_i=0\)</span> and <span class="math inline">\(\mathcal{E}_{\mathcal{I}}=0\)</span>.</p>
+</div>
+<div id="pr:terms" class="problem" data-tex-kind="problem" data-tex-number="34.1.1" data-progress-ids="[&quot;E7Q8&quot;,&quot;20270102T090000--the-decoding-errors__workbook.tex#pr:terms&quot;]"><a class="stable-tag" href="tag/E7Q8.html" title="Stable tag: cite as Tag E7Q8">Tag E7Q8</a>
+<p><strong>Problem 34.1.1</strong>. Fix a label <span class="math inline">\(i\)</span> and indices <span class="math inline">\(\boldsymbol{\alpha}&#39;,\boldsymbol{\alpha}\in\{1,\dots,D\}^n\)</span>, let <span class="math inline">\(A\)</span> and <span class="math inline">\(A_I\)</span> be as in Section <a href="20270101T110000--transport-data__workbook.html#sec:interact" data-reference-type="ref" data-reference="ab11-sec:interact">11.2</a>, and write <span class="math inline">\(\boldsymbol{\omega}:=\mu^+(\boldsymbol{\alpha}&#39;)\)</span>. Show that <span class="math inline">\(A_I=\Psi_{i1}(I)[\alpha&#39;_1,\alpha_1]\otimes\dots\otimes
+  \Psi_{in}(I)[\alpha&#39;_n,\alpha_n]\)</span>, so that <span class="math inline">\(A-\mathcal{E}_i[\boldsymbol{\alpha}&#39;,\boldsymbol{\alpha}]=\sum_{\lvert I\rvert\le\beta n}A_I\)</span>. Deduce that for every <span class="math inline">\(\mathbf{a}\)</span>, every <span class="math inline">\(\nu\)</span> and <span class="math inline">\(1\le\ell\le b_0\)</span> <span class="math display">\[\mathcal{D}_{\boldsymbol{\omega}}\bigl(A(e_{\mathbf{a}})\otimes(\bar{S}_{i,1}-\bar{S}_{i,\ell})e_{\nu}\bigr)
+    =\mathcal{D}_{\boldsymbol{\omega}}\bigl(\mathcal{E}_i[\boldsymbol{\alpha}&#39;,\boldsymbol{\alpha}]e_{\mathbf{a}}\otimes
+    (\bar{S}_{i,1}-\bar{S}_{i,\ell})e_{\nu}\bigr),\]</span> and that for <span class="math inline">\(i=i_*\)</span> <span class="math display">\[\mathcal{D}_{\boldsymbol{\omega}}\bigl(A(e_{\mathbf{a}})\otimes\bar{S}_{i_*,1}e_{\nu}\bigr)
+    =\prod_j(\bar{R}_{i_*j})_{\alpha&#39;_j\alpha_j}\,e_{\mathbf{a}}\otimes e_{\nu}
+    +\mathcal{D}_{\boldsymbol{\omega}}\bigl(\mathcal{E}_{i_*}[\boldsymbol{\alpha}&#39;,\boldsymbol{\alpha}]e_{\mathbf{a}}\otimes
+    \bar{S}_{i_*,1}e_{\nu}\bigr).\]</span></p>
+</div>
+<p>The legs of <span class="math inline">\(\mathcal{E}_{\mathcal{I}}\)</span> lie at the corners <span class="math inline">\(\mathsf{L}_0=(0,0)\)</span>, <span class="math inline">\(\mathsf{L}=(0,t)\)</span>, <span class="math inline">\(\mathsf{M}_0=(u,0)\)</span> and <span class="math inline">\(\mathsf{M}=(u,t)\)</span> of the rectangle <span class="math inline">\([0,u]\times[0,t]\)</span>. As in Section <a href="20270102T060000--costs-over-the-residue-field__workbook.html#sec:rectangle" data-reference-type="ref" data-reference="ab30-sec:rectangle">31.3</a>, write <span class="math inline">\(r_{\mathrm{h}}(\mathcal{E}_{\mathcal{I}})\)</span> for the rank of its flattening with the legs at <span class="math inline">\(\mathsf{L}_0,\mathsf{L}\)</span> as rows and those at <span class="math inline">\(\mathsf{M}_0,\mathsf{M}\)</span> as columns, and <span class="math inline">\(r_{\mathrm{v}}(\mathcal{E}_{\mathcal{I}})\)</span> for the rank of its flattening with the legs at <span class="math inline">\(\mathsf{L},\mathsf{M}\)</span> as rows and those at <span class="math inline">\(\mathsf{L}_0,\mathsf{M}_0\)</span> as columns.</p>
+<div id="pr:flattenings" class="problem" data-tex-kind="problem" data-tex-number="34.1.2" data-progress-ids="[&quot;E7Q9&quot;,&quot;20270102T090000--the-decoding-errors__workbook.tex#pr:flattenings&quot;]"><a class="stable-tag" href="tag/E7Q9.html" title="Stable tag: cite as Tag E7Q9">Tag E7Q9</a>
+<p><strong>Problem 34.1.2</strong>. For <span class="math inline">\(Y=\mathbb{F}_p^b\)</span> and <span class="math inline">\(Y=V\)</span>, let <span class="math inline">\(\rho_Y\colon(\mathbb{F}_p^D\otimes Y)^{\otimes n}\to
+  (\mathbb{F}_p^D)^{\otimes n}\otimes Y^{\otimes n}\)</span> be the regrouping isomorphism <span class="math inline">\((e_{\alpha_1}\otimes y_1)\otimes\dots\otimes(e_{\alpha_n}\otimes y_n)
+  \mapsto e_{\boldsymbol{\alpha}}\otimes(y_1\otimes\dots\otimes y_n)\)</span>. Show that <span class="math inline">\(\rho_V\mathcal{E}_i\rho_{\mathbb{F}_p^b}^{-1}(e_{\boldsymbol{\alpha}}\otimes x)
+  =\sum_{\boldsymbol{\alpha}&#39;}e_{\boldsymbol{\alpha}&#39;}\otimes\mathcal{E}_i[\boldsymbol{\alpha}&#39;,\boldsymbol{\alpha}]x\)</span> for <span class="math inline">\(x\in(\mathbb{F}_p^b)^{\otimes n}\)</span>. Deduce that <span class="math inline">\(r_{\mathrm{h}}(\mathcal{E}_{\mathcal{I}})\)</span> is the rank of the map <span class="math inline">\(z\mapsto(\mathcal{E}_iz)_{i\in\mathcal{I}}\)</span> from <span class="math inline">\((\mathbb{F}_p^D\otimes\mathbb{F}_p^b)^{\otimes n}\)</span> to <span class="math inline">\(\bigoplus_{i\in\mathcal{I}}(\mathbb{F}_p^D\otimes V)^{\otimes n}\)</span>, and that <span class="math inline">\(r_{\mathrm{v}}(\mathcal{E}_{\mathcal{I}})\)</span> is the dimension of the span of the slices <span class="math inline">\(\mathcal{E}_i[\boldsymbol{\alpha}&#39;,\boldsymbol{\alpha}]\)</span> (<span class="math inline">\(i\in\mathcal{I}\)</span>) in <span class="math inline">\(\operatorname{Hom}((\mathbb{F}_p^b)^{\otimes n},V^{\otimes n})\)</span>.</p>
+</div>
+<h1 id="sec:horizontal">§34.2. The rank across the vertical line <a class="stable-tag" href="tag/E7QA.html" title="Stable tag: cite as Tag E7QA">Tag E7QA</a></h1>
+<p>Proposition <a href="20270102T060000--costs-over-the-residue-field__workbook.html#prop:rectangle" data-reference-type="ref" data-reference="ab30-prop:rectangle">31.3.1</a> reads: if <span class="math inline">\(u&#39;,t&#39;&gt;0\)</span>, <span class="math inline">\(e_1&gt;0\)</span>, <span class="math inline">\(\bar{X}\ne0\)</span> is a placed array over <span class="math inline">\(\mathbb{F}_p\)</span> with legs at the corners of <span class="math inline">\([0,u&#39;]\times[0,t&#39;]\)</span> and at most <span class="math inline">\(p^{e_1}\)</span> entries, and <span class="math inline">\(\theta\ge2\max(u&#39;,t&#39;)e_1\)</span>, then <span class="math inline">\(\bar{X}\)</span> costs at most <span class="math inline">\(u&#39;\log r_{\mathrm{h}}+t&#39;\log r_{\mathrm{v}}+(u&#39;+t&#39;)\log2\)</span>. For <span class="math inline">\(\mathcal{E}_{\mathcal{I}}\)</span> it multiplies <span class="math inline">\(\log r_{\mathrm{h}}\)</span> by <span class="math inline">\(u=1/100\)</span> and <span class="math inline">\(\log r_{\mathrm{v}}\)</span> by <span class="math inline">\(t\)</span>. Since <span class="math inline">\(r_{\mathrm{h}}\le(Db)^n\)</span>, the first term is at most <span class="math inline">\(un\log(Db)\)</span>, and <span class="math inline">\(\Pi_{\mathrm{id}}\)</span> contains the terms <span class="math inline">\(un\log D\)</span> and <span class="math inline">\(un\log b\)</span>. By how much is <span class="math inline">\(\log r_{\mathrm{h}}(\mathcal{E}_{\mathcal{I}})\)</span> below <span class="math inline">\(n\log(Db)\)</span>, for every set <span class="math inline">\(\mathcal{I}\)</span> of labels? Proposition <a href="#prop:horizontal" data-reference-type="ref" data-reference="prop:horizontal">34.2.1</a> answers: by <span class="math inline">\(\frac14\beta\lambda nB\)</span>.</p>
+<p>Condition (b) of Definition <a href="20270101T110000--transport-data__workbook.html#def:residue" data-reference-type="ref" data-reference="ab11-def:residue">11.1.5</a> bounds <span class="math inline">\(\Delta&#39;_{ij}\)</span> and <span class="math inline">\(\Delta&#39;&#39;_{ij}\)</span>, not <span class="math inline">\(\Delta_{ij}\)</span>: <span class="math display">\[\operatorname{codim}\bigcap_{i=1}^N\ker\Delta&#39;_{ij}\le e^{-\lambda B}Db,\qquad
+  \operatorname{rk}\Delta&#39;&#39;_{ij}\le e^{-\kappa B}Db .\]</span> So we expand each factor <span class="math inline">\(\Delta_{ij}\)</span> of <span class="math inline">\(\mathcal{E}_i\)</span> as <span class="math inline">\(\Delta&#39;_{ij}+\Delta&#39;&#39;_{ij}\)</span>. A <em>pattern</em> is an element <span class="math inline">\(\varsigma\in\{0,1,2\}^n\)</span>. For a label <span class="math inline">\(i\)</span> write <span class="math inline">\(\varsigma(i):=\varsigma_1(i)\otimes\dots\otimes
+\varsigma_n(i)\)</span>, where <span class="math inline">\(\varsigma_j(i)\)</span> is <span class="math inline">\(\Psi_{ij}\)</span>, <span class="math inline">\(\Delta&#39;_{ij}\)</span> or <span class="math inline">\(\Delta&#39;&#39;_{ij}\)</span> according as <span class="math inline">\(\varsigma_j\)</span> is <span class="math inline">\(0\)</span>, <span class="math inline">\(1\)</span> or <span class="math inline">\(2\)</span>, and write <span class="math inline">\(n_1(\varsigma)\)</span> and <span class="math inline">\(n_2(\varsigma)\)</span> for the numbers of channels <span class="math inline">\(j\)</span> with <span class="math inline">\(\varsigma_j=1\)</span> and <span class="math inline">\(\varsigma_j=2\)</span>.</p>
+<div id="pr:patterns" class="problem" data-tex-kind="problem" data-tex-number="34.2.1" data-progress-ids="[&quot;E7QB&quot;,&quot;20270102T090000--the-decoding-errors__workbook.tex#pr:patterns&quot;]"><a class="stable-tag" href="tag/E7QB.html" title="Stable tag: cite as Tag E7QB">Tag E7QB</a>
+<p><strong>Problem 34.2.1</strong>. Show that <span class="math inline">\(\mathcal{E}_i=\sum_{\varsigma}\varsigma(i)\)</span>, the sum over the patterns with <span class="math inline">\(n_1(\varsigma)+n_2(\varsigma)&gt;\beta n\)</span>, and that there are at most <span class="math inline">\(3^n\)</span> such patterns.</p>
+</div>
+<div id="pr:kernel-bound" class="problem" data-tex-kind="problem" data-tex-number="34.2.2" data-progress-ids="[&quot;E7QC&quot;,&quot;20270102T090000--the-decoding-errors__workbook.tex#pr:kernel-bound&quot;]"><a class="stable-tag" href="tag/E7QC.html" title="Stable tag: cite as Tag E7QC">Tag E7QC</a>
+<p><strong>Problem 34.2.2</strong>. Let <span class="math inline">\(\varsigma\)</span> be a pattern, and write <span class="math inline">\(\mathcal{N}_j:=\bigcap_{i=1}^N\ker\Delta&#39;_{ij}\)</span>. Show that the map <span class="math inline">\(z\mapsto(\varsigma(i)z)_{i\in\mathcal{I}}\)</span> vanishes on every tensor <span class="math inline">\(z_1\otimes\dots\otimes z_n\)</span> with <span class="math inline">\(z_j\in\mathcal{N}_j\)</span> for some <span class="math inline">\(j\)</span> with <span class="math inline">\(\varsigma_j=1\)</span>, and that its rank is at most <span class="math inline">\((Db)^ne^{-\lambda Bn_1(\varsigma)}\)</span>.</p>
+</div>
+<div id="pr:rank-bound" class="problem" data-tex-kind="problem" data-tex-number="34.2.3" data-progress-ids="[&quot;E7QD&quot;,&quot;20270102T090000--the-decoding-errors__workbook.tex#pr:rank-bound&quot;]"><a class="stable-tag" href="tag/E7QD.html" title="Stable tag: cite as Tag E7QD">Tag E7QD</a>
+<p><strong>Problem 34.2.3</strong>. Show that the rank of the map <span class="math inline">\(z\mapsto(\varsigma(i)z)_{i\in\mathcal{I}}\)</span> is also at most <span class="math inline">\(\sum_{i\in\mathcal{I}}\prod_j\operatorname{rk}\varsigma_j(i)\le
+  N(Db)^ne^{-\kappa Bn_2(\varsigma)}\)</span>.</p>
+</div>
+<p>By Problem <a href="20270101T110000--transport-data__workbook.html#pr:exponents" data-reference-type="ref" data-reference="ab11-pr:exponents">11.2.5</a>, integers <span class="math inline">\(n_1,n_2\ge0\)</span> with <span class="math inline">\(n_1+n_2&gt;\beta n\)</span> satisfy <span class="math display">\[\min\{e^{-\lambda Bn_1},Ne^{-\kappa Bn_2}\}\le e^{-\beta\lambda nB/2}.\]</span></p>
+<div id="pr:horizontal" class="problem" data-tex-kind="problem" data-tex-number="34.2.4" data-progress-ids="[&quot;E7QE&quot;,&quot;20270102T090000--the-decoding-errors__workbook.tex#pr:horizontal&quot;]"><a class="stable-tag" href="tag/E7QE.html" title="Stable tag: cite as Tag E7QE">Tag E7QE</a>
+<p><strong>Problem 34.2.4</strong>. Let <span class="math inline">\(\log3\le\frac14\beta\lambda B\)</span>. Show that <span class="math inline">\(r_{\mathrm{h}}(\mathcal{E}_{\mathcal{I}})\le3^n(Db)^ne^{-\beta\lambda nB/2}
+  \le(Db)^ne^{-\beta\lambda nB/4}\)</span>. For <span class="math inline">\(\beta=\lambda=1/10\)</span>, show that the hypothesis is <span class="math inline">\(B\ge400\log3\approx439.4\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:patterns" data-reference-type="ref" data-reference="pr:patterns">34.2.1</a>–<a href="#pr:horizontal" data-reference-type="ref" data-reference="pr:horizontal">34.2.4</a> give the following <span class="citation" data-cites="abc">[<a href="#ref-abc">abc</a>, §12.1]</span>.</p>
+<div id="prop:horizontal" class="proposition" data-tex-kind="proposition" data-tex-number="34.2.1"><a class="stable-tag" href="tag/E7QF.html" title="Stable tag: cite as Tag E7QF">Tag E7QF</a>
+<p><strong>Proposition 34.2.1</strong>. <em>If <span class="math inline">\(\log3\le\frac14\beta\lambda B\)</span>, then for every nonempty set <span class="math inline">\(\mathcal{I}\)</span> of labels <span class="math inline">\(r_{\mathrm{h}}(\mathcal{E}_{\mathcal{I}})\le(Db)^ne^{-\beta\lambda nB/4}\)</span>; so <span class="math inline">\(\log r_{\mathrm{h}}(\mathcal{E}_{\mathcal{I}})\le n\log(Db)-\frac14\beta\lambda nB\)</span> if <span class="math inline">\(\mathcal{E}_{\mathcal{I}}\ne0\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-stacked">Problem 34.5.2</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:vertical">§34.3. The rank across the horizontal line <a class="stable-tag" href="tag/E7QG.html" title="Stable tag: cite as Tag E7QG">Tag E7QG</a></h1>
+<p>In the bound of Proposition <a href="20270102T060000--costs-over-the-residue-field__workbook.html#prop:rectangle" data-reference-type="ref" data-reference="ab30-prop:rectangle">31.3.1</a>, <span class="math inline">\(\log r_{\mathrm{v}}\)</span> is multiplied by <span class="math inline">\(t\)</span>, and <span class="math inline">\(t(J+C_{\mathrm{mask}}+5)=c_1/100\)</span> (Proposition <a href="20270102T030000--four-points-and-a-stack__workbook.html#prop:geometry" data-reference-type="ref" data-reference="ab27-prop:geometry">28.2.1</a>(iv)). Condition (b) of Definition <a href="20270101T110000--transport-data__workbook.html#def:residue" data-reference-type="ref" data-reference="ab11-def:residue">11.1.5</a> says nothing about the blocks of <span class="math inline">\(\Delta&#39;_{ij}\)</span> and <span class="math inline">\(\Delta&#39;&#39;_{ij}\)</span>. Is there a bound for <span class="math inline">\(r_{\mathrm{v}}(\mathcal{E}_{\mathcal{I}})\)</span> that does not depend on <span class="math inline">\(D\)</span>, <span class="math inline">\(b\)</span> or <span class="math inline">\(\dim V\)</span>? Proposition <a href="#prop:vertical" data-reference-type="ref" data-reference="prop:vertical">34.3.1</a> answers: <span class="math inline">\(N(\lvert\mathcal{M}^-\rvert+\lvert\mathcal{M}^+\rvert)^n\)</span>.</p>
+<div id="pr:slices" class="problem" data-tex-kind="problem" data-tex-number="34.3.1" data-progress-ids="[&quot;E7QH&quot;,&quot;20270102T090000--the-decoding-errors__workbook.tex#pr:slices&quot;]"><a class="stable-tag" href="tag/E7QH.html" title="Stable tag: cite as Tag E7QH">Tag E7QH</a>
+<p><strong>Problem 34.3.1</strong>. Show that every block of <span class="math inline">\(\Psi_{ij}\)</span> is a multiple of some <span class="math inline">\(\Phi^+_{ij,\omega}\)</span>, and every block of <span class="math inline">\(\Delta_{ij}\)</span> a multiple of some <span class="math inline">\(\Phi^-_{\xi}-\Phi^+_{ij,\omega}\)</span>. Deduce that every slice <span class="math inline">\(\mathcal{E}_i[\boldsymbol{\alpha}&#39;,\boldsymbol{\alpha}]\)</span> lies in the span of the maps <span class="math inline">\(F_1\otimes\dots\otimes F_n\)</span> with <span class="math inline">\(F_j\in\operatorname{span}\{\Phi^-_{\xi},\Phi^+_{ij,\omega}:\xi\in\mathcal{M}^-,\omega\in\mathcal{M}^+\}\)</span>, a space of dimension at most <span class="math inline">\((\lvert\mathcal{M}^-\rvert+\lvert\mathcal{M}^+\rvert)^n\)</span> that does not depend on <span class="math inline">\(\boldsymbol{\alpha},\boldsymbol{\alpha}&#39;\)</span>.</p>
+</div>
+<div id="pr:vertical" class="problem" data-tex-kind="problem" data-tex-number="34.3.2" data-progress-ids="[&quot;E7QJ&quot;,&quot;20270102T090000--the-decoding-errors__workbook.tex#pr:vertical&quot;]"><a class="stable-tag" href="tag/E7QJ.html" title="Stable tag: cite as Tag E7QJ">Tag E7QJ</a>
+<p><strong>Problem 34.3.2</strong>. Show that <span class="math inline">\(r_{\mathrm{v}}(\mathcal{E}_{\mathcal{I}})\le N(\lvert\mathcal{M}^-\rvert+\lvert\mathcal{M}^+\rvert)^n\)</span> and <span class="math inline">\(\log N+n\log(\lvert\mathcal{M}^-\rvert+\lvert\mathcal{M}^+\rvert)\le(J+C_{\mathrm{mask}}+2)nB\)</span>. Deduce that <span class="math inline">\(t\log r_{\mathrm{v}}(\mathcal{E}_{\mathcal{I}})\le c_1nB/100\)</span> if <span class="math inline">\(\mathcal{E}_{\mathcal{I}}\ne0\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:slices" data-reference-type="ref" data-reference="pr:slices">34.3.1</a> and <a href="#pr:vertical" data-reference-type="ref" data-reference="pr:vertical">34.3.2</a> give the following <span class="citation" data-cites="abc">[<a href="#ref-abc">abc</a>, §12.1]</span>.</p>
+<div id="prop:vertical" class="proposition" data-tex-kind="proposition" data-tex-number="34.3.1"><a class="stable-tag" href="tag/E7QK.html" title="Stable tag: cite as Tag E7QK">Tag E7QK</a>
+<p><strong>Proposition 34.3.1</strong>. <em>For every nonempty set <span class="math inline">\(\mathcal{I}\)</span> of labels, <span class="math inline">\(r_{\mathrm{v}}(\mathcal{E}_{\mathcal{I}})\le N(\lvert\mathcal{M}^-\rvert+\lvert\mathcal{M}^+\rvert)^n\)</span>; so <span class="math inline">\(t\log r_{\mathrm{v}}(\mathcal{E}_{\mathcal{I}})\le c_1nB/100\)</span> if <span class="math inline">\(\mathcal{E}_{\mathcal{I}}\ne0\)</span>.</em></p>
+</div>
+<div id="pr:vertical-check" class="problem" data-tex-kind="problem" data-tex-number="34.3.3" data-progress-ids="[&quot;E7QL&quot;,&quot;20270102T090000--the-decoding-errors__workbook.tex#pr:vertical-check&quot;]"><a class="stable-tag" href="tag/E7QL.html" title="Stable tag: cite as Tag E7QL">Tag E7QL</a>
+<p><strong>Problem 34.3.3</strong>. Let <span class="math inline">\(n=2\)</span> and <span class="math inline">\(\beta=1/2\)</span>.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(a)</span> Show that the slices of <span class="math inline">\(\mathcal{E}_i\)</span> lie in the span of the maps <span class="math inline">\(F_1\otimes F_2\)</span> with <span class="math inline">\(F_j\in\operatorname{span}\{\Phi^-_{\xi}-\Phi^+_{ij,\omega}:\xi\in\mathcal{M}^-,
+    \omega\in\mathcal{M}^+\}\)</span>, of dimension at most <span class="math inline">\((\lvert\mathcal{M}^-\rvert+\lvert\mathcal{M}^+\rvert-1)^2\)</span>, which is <span class="math inline">\(9\)</span> for <span class="math inline">\(\lvert\mathcal{M}^-\rvert=\lvert\mathcal{M}^+\rvert=2\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(b)</span> Let <span class="math inline">\(p\ge3\)</span>, <span class="math inline">\(D=2\)</span>, <span class="math inline">\(b=1\)</span>, <span class="math inline">\(V=\mathbb{F}_p^2\)</span> with <span class="math inline">\(\pi\)</span> the first coordinate, <span class="math inline">\(\mathcal{M}^-=\{1,2\}\)</span> with <span class="math inline">\(\mu^-\)</span> the identity, <span class="math inline">\(\mathcal{M}^+=\{\omega\}\)</span>, <span class="math inline">\(\bar{R}_{ij}=I_2\)</span>, <span class="math inline">\(\Phi^-_1=(1,0)^{\mathsf{T}}\)</span>, <span class="math inline">\(\Phi^-_2=(1,1)^{\mathsf{T}}\)</span> and <span class="math inline">\(\Phi^+_{ij,\omega}=(1,2)^{\mathsf{T}}\)</span> for a label <span class="math inline">\(i\)</span> and <span class="math inline">\(j=1,2\)</span>. Show that <span class="math inline">\(r_{\mathrm{v}}(\mathcal{E}_{\{i\}})=1\)</span> and <span class="math inline">\(r_{\mathrm{h}}(\mathcal{E}_{\{i\}})=4=(Db)^n\)</span>, and that if <span class="math inline">\(2e^{-\lambda B}&lt;1\)</span>, no maps <span class="math inline">\(\Delta&#39;_{ij},\Delta&#39;&#39;_{ij}\)</span> satisfy condition (b) of Definition <a href="20270101T110000--transport-data__workbook.html#def:residue" data-reference-type="ref" data-reference="ab11-def:residue">11.1.5</a>.</p></li>
+</ol>
+</div>
+<h1 id="sec:restore">§34.4. From the rectangle to the test <a class="stable-tag" href="tag/E7QM.html" title="Stable tag: cite as Tag E7QM">Tag E7QM</a></h1>
+<p>By Proposition <a href="20270102T060000--costs-over-the-residue-field__workbook.html#prop:rectangle" data-reference-type="ref" data-reference="ab30-prop:rectangle">31.3.1</a>, Propositions <a href="#prop:horizontal" data-reference-type="ref" data-reference="prop:horizontal">34.2.1</a> and <a href="#prop:vertical" data-reference-type="ref" data-reference="prop:vertical">34.3.1</a> bound the cost of <span class="math inline">\(\mathcal{E}_{\mathcal{I}}\)</span>. Which wires and local maps turn <span class="math inline">\(\mathcal{E}_{\mathcal{I}}\)</span> into the two errors of Lemma <a href="20270102T040000--one-test-among-many-positions__workbook.html#lem:E" data-reference-type="ref" data-reference="ab28-lem:E">29.2.1</a>, and how much do they add to the bound? Problems <a href="#pr:restore" data-reference-type="ref" data-reference="pr:restore">34.4.2</a>–<a href="#pr:sum-up" data-reference-type="ref" data-reference="pr:sum-up">34.4.4</a> answer: moves of the legs <span class="math inline">\(\mathbf{a}\)</span> and <span class="math inline">\(\mathbf{v}\)</span> to <span class="math inline">\(\mathsf{A}\)</span> and <span class="math inline">\(\mathsf{T}\)</span>, and wires on <span class="math inline">\(\mathsf{A}\mathsf{L}\)</span> and <span class="math inline">\(\mathsf{M}\mathsf{T}\)</span>; the bound <span class="math inline">\(un\log(Db)\)</span> together with what they add is at most <span class="math inline">\(\Pi_{\mathrm{id}}+n(g\log C_{\mathrm{dim}}+\lvert\mathsf{MT}\rvert)\)</span>.</p>
+<p>In this section the hypotheses of Lemma <a href="20270102T040000--one-test-among-many-positions__workbook.html#lem:E" data-reference-type="ref" data-reference="ab28-lem:E">29.2.1</a> hold, and costs are taken with respect to <span class="math inline">\(\mathcal{P}\)</span>. Recall that moving a leg with <span class="math inline">\(q\)</span> indices from <span class="math inline">\(z\)</span> to <span class="math inline">\(z&#39;\)</span> turns an array that costs at most <span class="math inline">\(c\)</span> into one that costs at most <span class="math inline">\(c+\lvert z-z&#39;\rvert\log q\)</span> (Problem <a href="20270102T060000--costs-over-the-residue-field__workbook.html#pr:move" data-reference-type="ref" data-reference="ab30-pr:move">31.1.5</a>), and that <span class="math inline">\(\operatorname{Act}\)</span> applies at <span class="math inline">\(\mathsf{T}\)</span> the local map <span class="math display">\[e_{\boldsymbol{\omega}}\otimes e_{\varrho}\otimes e_{\mathbf{v}}\longmapsto
+  \sum_{\varrho&#39;,\mathbf{a}&#39;}\delta^{\boldsymbol{\omega}}_{\varrho&#39;,\mathbf{a}&#39;}(\varrho,\mathbf{v})\,
+  e_{\boldsymbol{\omega}}\otimes e_{\varrho&#39;}\otimes e_{\mathbf{a}&#39;},\]</span> where <span class="math inline">\(\delta^{\boldsymbol{\omega}}_{\varrho&#39;,\mathbf{a}&#39;}(\varrho,\mathbf{v})\)</span> is the coefficient of <span class="math inline">\(e_{\mathbf{a}&#39;}\otimes e_{\varrho&#39;}\)</span> in <span class="math inline">\((I\otimes\bar{S}_{i_*,1})\mathcal{D}_{\boldsymbol{\omega}}(f_{\mathbf{v}}\otimes e_{\varrho})\)</span> (Definition <a href="20270102T040000--one-test-among-many-positions__workbook.html#def:test" data-reference-type="ref" data-reference="ab28-def:test">29.2.1</a>).</p>
+<div id="pr:rect-cost" class="problem" data-tex-kind="problem" data-tex-number="34.4.1" data-progress-ids="[&quot;E7QN&quot;,&quot;20270102T090000--the-decoding-errors__workbook.tex#pr:rect-cost&quot;]"><a class="stable-tag" href="tag/E7QN.html" title="Stable tag: cite as Tag E7QN">Tag E7QN</a>
+<p><strong>Problem 34.4.1</strong>. Let <span class="math inline">\(\mathcal{E}_{\mathcal{I}}\ne0\)</span>. Show that <span class="math inline">\(\mathcal{E}_{\mathcal{I}}\)</span> has at most <span class="math inline">\(ND^{2n}(b\dim V)^n\le p^{e_1}\)</span> entries, that <span class="math inline">\(\theta\ge2\max(u,t)e_1\)</span>, that <span class="math inline">\(u\beta\lambda/4=25c_1\)</span>, and that <span class="math inline">\(\mathcal{E}_{\mathcal{I}}\)</span> costs at most <span class="math inline">\(un\log(Db)-25c_1nB+c_1nB/100+(u+t)\log2\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-stacked">Problem 34.5.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:restore" class="problem" data-tex-kind="problem" data-tex-number="34.4.2" data-progress-ids="[&quot;E7QP&quot;,&quot;20270102T090000--the-decoding-errors__workbook.tex#pr:restore&quot;]"><a class="stable-tag" href="tag/E7QP.html" title="Stable tag: cite as Tag E7QP">Tag E7QP</a>
+<p><strong>Problem 34.4.2</strong>. Let <span class="math inline">\(\bar{X}:=\bar{U}_{i_*-1}\)</span> and <span class="math inline">\(\mathcal{I}:=\{1,\dots,i_*-1\}\)</span>, or <span class="math inline">\(\bar{X}:=\bar{C}_{i_*}\)</span> and <span class="math inline">\(\mathcal{I}:=\{i_*\}\)</span>. For a tag <span class="math inline">\(\tau=(i,\ell)\)</span>, let <span class="math inline">\(Q_{\tau}\)</span> be the matrix over <span class="math inline">\(\mathbb{F}_p\)</span> for which the block of <span class="math inline">\(\bar{X}\)</span> with tag <span class="math inline">\(\tau\)</span> is <span class="math inline">\(\bar{W}_i\otimes Q_{\tau}\)</span> (one of <span class="math inline">\(\bar{S}_{i,1}-\bar{S}_{i,\ell}\)</span>, <span class="math inline">\(\bar{S}_{i_*,1}\)</span> and <span class="math inline">\(0\)</span>). Starting from <span class="math inline">\(\mathcal{E}_{\mathcal{I}}\)</span>, move the leg <span class="math inline">\(\mathbf{a}\)</span> from <span class="math inline">\(\mathsf{L}_0\)</span> to <span class="math inline">\(\mathsf{A}\)</span> and the leg <span class="math inline">\(\mathbf{v}\)</span> from <span class="math inline">\(\mathsf{M}_0\)</span> to <span class="math inline">\(\mathsf{T}\)</span>; take the product with <span class="math inline">\(\mathrm{GHZ}_{\{\mathsf{A},\mathsf{L}\}}((\mathcal{M}^-)^n)\)</span>, <span class="math inline">\(\mathrm{GHZ}_{\{\mathsf{M},\mathsf{T}\}}((\mathcal{M}^+)^n)\)</span> and <span class="math inline">\(\mathrm{GHZ}_{\{\mathsf{M},\mathsf{T}\}}(r)\)</span>, with indices <span class="math inline">\(\boldsymbol{\xi}\)</span>, <span class="math inline">\(\boldsymbol{\omega}\)</span> and <span class="math inline">\(\varrho\)</span>; apply the local maps <span class="math display">\[\begin{aligned}
+      e_{\boldsymbol{\xi}}\otimes e_{\boldsymbol{\alpha}}&amp;\longmapsto\mathbf{1}[\boldsymbol{\xi}=\mu^-(\boldsymbol{\alpha})]\,e_{\boldsymbol{\alpha}}
+      &amp;&amp;\text{at }\mathsf{L},\\
+      e_{(i,\boldsymbol{\alpha}&#39;)}\otimes e_{\boldsymbol{\omega}}\otimes e_{\varrho}&amp;\longmapsto
+                                                           \mathbf{1}[\boldsymbol{\omega}=\mu^+(\boldsymbol{\alpha}&#39;)]\sum_{\ell,\nu}(Q_{(i,\ell)})_{\varrho\nu}\,
+                                                           e_{(i,\ell)}\otimes e_{\boldsymbol{\alpha}&#39;}\otimes e_{\nu}
+      &amp;&amp;\text{at }\mathsf{M},
+    \end{aligned}\]</span> and the local map of <span class="math inline">\(\operatorname{Act}\)</span> at <span class="math inline">\(\mathsf{T}\)</span>; and order the legs at each point as in <span class="math inline">\(\operatorname{Act}(\bar{X})\)</span>. Show that the result is <span class="math inline">\(\operatorname{Act}(\bar{U}_{i_*-1})\)</span> in the first case and <span class="math inline">\(\operatorname{Act}(\bar{C}_{i_*})-\bar{C}_{i_*}\otimes\mathrm{GHZ}_{\{\mathsf{A},\mathsf{T}\}}(b^n)\)</span> in the second.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:restore-cost">Problem 34.4.3</a></div><!-- used-in:end -->
+</div>
+<div id="pr:restore-cost" class="problem" data-tex-kind="problem" data-tex-number="34.4.3" data-progress-ids="[&quot;E7QQ&quot;,&quot;20270102T090000--the-decoding-errors__workbook.tex#pr:restore-cost&quot;]"><a class="stable-tag" href="tag/E7QQ.html" title="Stable tag: cite as Tag E7QQ">Tag E7QQ</a>
+<p><strong>Problem 34.4.3</strong>. Show that if <span class="math inline">\(\mathcal{E}_{\mathcal{I}}\)</span> costs at most <span class="math inline">\(c\)</span>, then the result of the operations of Problem <a href="#pr:restore" data-reference-type="ref" data-reference="pr:restore">34.4.2</a> costs at most <span class="math inline">\(c\)</span> plus <span class="math display">\[n\log b+gn\log\dim V+\lvert\mathsf{AL}\rvert\,n\log\lvert\mathcal{M}^-\rvert
+    +\lvert\mathsf{MT}\rvert\,n\log\lvert\mathcal{M}^+\rvert+\lvert\mathsf{MT}\rvert\log r .\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:sum-up">Problem 34.4.4</a></div><!-- used-in:end -->
+</div>
+<div id="pr:sum-up" class="problem" data-tex-kind="problem" data-tex-number="34.4.4" data-progress-ids="[&quot;E7QR&quot;,&quot;20270102T090000--the-decoding-errors__workbook.tex#pr:sum-up&quot;]"><a class="stable-tag" href="tag/E7QR.html" title="Stable tag: cite as Tag E7QR">Tag E7QR</a>
+<p><strong>Problem 34.4.4</strong>. Show that <span class="math inline">\(un\log(Db)\)</span> plus the expression of Problem <a href="#pr:restore-cost" data-reference-type="ref" data-reference="pr:restore-cost">34.4.3</a> equals <span class="math inline">\(\Pi_{\mathrm{id}}+gn\log(\dim V/b)+\lvert\mathsf{MT}\rvert\log(r/d)\)</span>, and that this is at most <span class="math inline">\(\Pi_{\mathrm{id}}+n(g\log C_{\mathrm{dim}}+\lvert\mathsf{MT}\rvert)\)</span>.</p>
+</div>
+<div id="pr:E" class="problem" data-tex-kind="problem" data-tex-number="34.4.5" data-progress-ids="[&quot;E7QS&quot;,&quot;20270102T090000--the-decoding-errors__workbook.tex#pr:E&quot;]"><a class="stable-tag" href="tag/E7QS.html" title="Stable tag: cite as Tag E7QS">Tag E7QS</a>
+<p><strong>Problem 34.4.5</strong>. Show that <span class="math inline">\(\operatorname{Act}(\bar{U}_{i_*-1})\)</span> and <span class="math inline">\(\operatorname{Act}(\bar{C}_{i_*})-\bar{C}_{i_*}\otimes\mathrm{GHZ}_{\{\mathsf{A},\mathsf{T}\}}(b^n)\)</span> cost at most <span class="math display">\[\Pi_{\mathrm{id}}-25c_1nB+23c_1nB+c_1nB/100+(u+t)\log2\le\Pi_{\mathrm{id}}-c_1nB+1 .\]</span></p>
+</div>
+<p>Problems <a href="#pr:rect-cost" data-reference-type="ref" data-reference="pr:rect-cost">34.4.1</a>–<a href="#pr:E" data-reference-type="ref" data-reference="pr:E">34.4.5</a> prove Lemma <a href="20270102T040000--one-test-among-many-positions__workbook.html#lem:E" data-reference-type="ref" data-reference="ab28-lem:E">29.2.1</a>, and with it Proposition <a href="20270101T110000--transport-data__workbook.html#prop:I" data-reference-type="ref" data-reference="ab11-prop:I">11.3.1</a>.</p>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/Tail.lean#L23"><code>tail</code></a> is the sum over <span class="math inline">\(\lvert I\rvert&gt;\beta n\)</span> of the products of the maps <span class="math inline">\(\Phi^-_{\xi}-\Phi^+_{ij,\omega}\)</span> (<span class="math inline">\(j\in I\)</span>) and <span class="math inline">\(\Phi^+_{ij,\omega}\)</span> (<span class="math inline">\(j\notin I\)</span>), so that each slice <span class="math inline">\(\mathcal{E}_i[\boldsymbol{\alpha}&#39;,\boldsymbol{\alpha}]\)</span> is <span class="math inline">\(\prod_j(\bar{R}_{ij})_{\alpha&#39;_j\alpha_j}\)</span> times a value of it, and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/Tail.lean#L37"><code>tailTensor</code></a>, on the indices <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/Tail.lean#L30"><code>TailIdx</code></a>, is one array for all labels, with <span class="math inline">\(\mathbf{a}\)</span> at <span class="math inline">\(\mathsf{A}\)</span> and <span class="math inline">\(\mathbf{v}\)</span> at <span class="math inline">\(\mathsf{T}\)</span>, from which a set of labels is selected by a local map at <span class="math inline">\(\mathsf{M}\)</span>. <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/TailSplit.lean#L32"><code>HasSplit</code></a> is condition (b) of Definition <a href="20270101T110000--transport-data__workbook.html#def:residue" data-reference-type="ref" data-reference="ab11-def:residue">11.1.5</a>, with the rank of the stacked matrix <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/TailSplit.lean#L21"><code>vcat</code></a> in place of the codimension of the common kernel (Problem <a href="20270101T110000--transport-data__workbook.html#pr:common-kernel" data-reference-type="ref" data-reference="ab11-pr:common-kernel">11.2.4</a>). The two flattenings are <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/TailCuts.lean#L28"><code>hcut</code></a> and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/TailCuts.lean#L32"><code>vcut</code></a>; <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/TailCuts.lean#L51"><code>rank_hcut_tail</code></a>, from <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/TailStackRank.lean#L173"><code>HasSplit.rank_stack_tail</code></a>, is Proposition <a href="#prop:horizontal" data-reference-type="ref" data-reference="prop:horizontal">34.2.1</a> with <span class="math inline">\(e^{2n}\)</span> in place of <span class="math inline">\(3^n\)</span>, and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/TailCuts.lean#L91"><code>rank_vcut_tail</code></a> bounds <span class="math inline">\(r_{\mathrm{v}}\)</span> by <span class="math inline">\(N(\lvert\mathcal{M}^-\rvert\lvert\mathcal{M}^+\rvert)^n\)</span>, writing each slice as a product of transport entries times a map that depends only on <span class="math inline">\(i\)</span>, <span class="math inline">\(\mu^-(\boldsymbol{\alpha})\)</span> and <span class="math inline">\(\mu^+(\boldsymbol{\alpha}&#39;)\)</span>. <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/TailRectangle.lean#L125"><code>cheap_rectangle</code></a> is Proposition <a href="20270102T060000--costs-over-the-residue-field__workbook.html#prop:rectangle" data-reference-type="ref" data-reference="ab30-prop:rectangle">31.3.1</a> together with the two moves of Problem <a href="#pr:restore" data-reference-type="ref" data-reference="pr:restore">34.4.2</a>, and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/TailSpec.lean#L26"><code>TailSpec</code></a>, proved as <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/TailResult.lean#L127"><code>tailSpec</code></a>, bounds the cost of <code>tailTensor</code> with a saving <span class="math inline">\(nS^{180}\)</span>, in the master scale of <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, where Problem <a href="#pr:rect-cost" data-reference-type="ref" data-reference="pr:rect-cost">34.4.1</a> has <span class="math inline">\(25c_1nB-c_1nB/100\)</span>. <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/RestoreRoute.lean#L48"><code>route</code></a> and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/RestoreRoute.lean#L57"><code>route_res</code></a> are the wires and local maps of Problem <a href="#pr:restore" data-reference-type="ref" data-reference="pr:restore">34.4.2</a>. The decoders are used through a matrix identity, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/RestoreDecoder.lean#L54"><code>Robust</code></a>, for the decoder followed by the first probe of the target, obtained from <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Decoder/Decode.lean#L27"><code>HasDecode</code></a> by <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/RestoreDecoder.lean#L93"><code>restoring_decoder</code></a>. <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/RestoreTest.lean#L66"><code>test_error</code></a>, for the stacks of <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/RestoreTest.lean#L39"><code>IsStack</code></a>, is Problem <a href="#pr:restore" data-reference-type="ref" data-reference="pr:restore">34.4.2</a>, and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/RestoreSpec.lean#L29"><code>TestSpec</code></a>, proved as <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Cost/RestoreResult.lean#L57"><code>testSpec</code></a>, is Lemma <a href="20270102T040000--one-test-among-many-positions__workbook.html#lem:E" data-reference-type="ref" data-reference="ab28-lem:E">29.2.1</a>. The discrepancy is <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ABC/Transport/Core.lean#L32"><code>discrepancy</code></a>.</p>
+</div>
+<h1 id="sec:back">§34.5. Looking back <a class="stable-tag" href="tag/E7QT.html" title="Stable tag: cite as Tag E7QT">Tag E7QT</a></h1>
+<p>Recall Definition <a href="#def:error" data-reference-type="ref" data-reference="def:error">34.1.1</a>, Propositions <a href="#prop:horizontal" data-reference-type="ref" data-reference="prop:horizontal">34.2.1</a> and <a href="#prop:vertical" data-reference-type="ref" data-reference="prop:vertical">34.3.1</a>, and Lemma <a href="20270102T040000--one-test-among-many-positions__workbook.html#lem:E" data-reference-type="ref" data-reference="ab28-lem:E">29.2.1</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-two-lines" class="problem" data-tex-kind="problem" data-tex-number="34.5.1" data-progress-ids="[&quot;E7QU&quot;,&quot;20270102T090000--the-decoding-errors__workbook.tex#pr:back-two-lines&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E7QU.html" title="Stable tag: cite as Tag E7QU">Tag E7QU</a>
+<p><strong>Problem 34.5.1</strong>. <em>Reconstruct.</em> Outline the proof of Lemma <a href="20270102T040000--one-test-among-many-positions__workbook.html#lem:E" data-reference-type="ref" data-reference="ab28-lem:E">29.2.1</a>: the array, the line across which the splitting <span class="math inline">\(\Delta_{ij}=\Delta&#39;_{ij}+\Delta&#39;&#39;_{ij}\)</span> is used, the line across which it is not, the two lengths that multiply the logarithms of the two ranks, and the operations that recover the two errors. You may look up Definition <a href="20270102T040000--one-test-among-many-positions__workbook.html#def:test" data-reference-type="ref" data-reference="ab28-def:test">29.2.1</a>, condition (b) of Definition <a href="20270101T110000--transport-data__workbook.html#def:residue" data-reference-type="ref" data-reference="ab11-def:residue">11.1.5</a> and Proposition <a href="20270102T060000--costs-over-the-residue-field__workbook.html#prop:rectangle" data-reference-type="ref" data-reference="ab30-prop:rectangle">31.3.1</a>.</p>
+</div>
+<div id="pr:back-stacked" class="problem" data-tex-kind="problem" data-tex-number="34.5.2" data-progress-ids="[&quot;E7QV&quot;,&quot;20270102T090000--the-decoding-errors__workbook.tex#pr:back-stacked&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E7QV.html" title="Stable tag: cite as Tag E7QV">Tag E7QV</a>
+<p><strong>Problem 34.5.2</strong>. <em>Why this way?</em> Suppose that the error for the labels <span class="math inline">\(i&lt;i_*\)</span> were bounded label by label, with <span class="math inline">\(\mathcal{I}=\{i\}\)</span>, and the <span class="math inline">\(i_*-1\)</span> resulting arrays added by (R4) with the set <span class="math inline">\(\{\mathsf{A},\mathsf{L},\mathsf{M},\mathsf{T}\}\)</span>. How large can the added term be, compared with the term <span class="math inline">\(25c_1nB\)</span> subtracted in Problem <a href="#pr:rect-cost" data-reference-type="ref" data-reference="pr:rect-cost">34.4.1</a>? In the proof of Proposition <a href="#prop:horizontal" data-reference-type="ref" data-reference="prop:horizontal">34.2.1</a>, at which step are the ranks of the labels added, and which factor outweighs <span class="math inline">\(N\)</span> there?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secerror">§<a href="#sec:error" data-reference-type="ref" data-reference="sec:error">34.1</a></h2>
+<dl>
+<dt><a href="#pr:terms" data-reference-type="ref" data-reference="pr:terms">34.1.1</a></dt>
+<dd>
+<p>The blocks <span class="math inline">\(B_j\)</span> and <span class="math inline">\(\Delta_j\)</span> of Section <a href="20270101T110000--transport-data__workbook.html#sec:interact" data-reference-type="ref" data-reference="ab11-sec:interact">11.2</a> are the blocks of <span class="math inline">\(\Psi_{ij}\)</span> and <span class="math inline">\(\Delta_{ij}\)</span> at <span class="math inline">\([\alpha&#39;_j,\alpha_j]\)</span>. Then Problem <a href="20270101T110000--transport-data__workbook.html#pr:decoded" data-reference-type="ref" data-reference="ab11-pr:decoded">11.2.3</a> for each <span class="math inline">\(I\)</span> with <span class="math inline">\(\lvert I\rvert\le\beta n\)</span>.</p>
+</dd>
+<dt><a href="#pr:flattenings" data-reference-type="ref" data-reference="pr:flattenings">34.1.2</a></dt>
+<dd>
+<p>Apply <span class="math inline">\(\mathcal{E}_i\)</span> to <span class="math inline">\((e_{\alpha_1}\otimes x_1)\otimes\dots\otimes(e_{\alpha_n}\otimes x_n)\)</span> factor by factor. The first flattening is the transpose of the matrix of the map in the bases <span class="math inline">\(\rho_{\mathbb{F}_p^b}^{-1}(e_{\boldsymbol{\alpha}}\otimes e_{\mathbf{a}})\)</span> and <span class="math inline">\(\rho_V^{-1}(e_{\boldsymbol{\alpha}&#39;}\otimes f_{\mathbf{v}})\)</span>; a row of the second is the matrix of a slice.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="sechorizontal">§<a href="#sec:horizontal" data-reference-type="ref" data-reference="sec:horizontal">34.2</a></h2>
+<dl>
+<dt><a href="#pr:patterns" data-reference-type="ref" data-reference="pr:patterns">34.2.1</a></dt>
+<dd>
+<p>Expand <span class="math inline">\(\Delta_{ij}=\Delta&#39;_{ij}+\Delta&#39;&#39;_{ij}\)</span> in the factors <span class="math inline">\(j\in I\)</span>; the set <span class="math inline">\(I\)</span> is recovered from the pattern as the set of <span class="math inline">\(j\)</span> with <span class="math inline">\(\varsigma_j\ne0\)</span>.</p>
+</dd>
+<dt><a href="#pr:kernel-bound" data-reference-type="ref" data-reference="pr:kernel-bound">34.2.2</a></dt>
+<dd>
+<p>The map factors through the tensor product in which the factor <span class="math inline">\(j\)</span> is replaced by <span class="math inline">\((\mathbb{F}_p^D\otimes\mathbb{F}_p^b)/\mathcal{N}_j\)</span> whenever <span class="math inline">\(\varsigma_j=1\)</span>.</p>
+</dd>
+<dt><a href="#pr:rank-bound" data-reference-type="ref" data-reference="pr:rank-bound">34.2.3</a></dt>
+<dd>
+<p>The rank of a map into a direct sum is at most the sum of the ranks of its components. Bound <span class="math inline">\(\operatorname{rk}\Psi_{ij}\)</span> and <span class="math inline">\(\operatorname{rk}\Delta&#39;_{ij}\)</span> by <span class="math inline">\(Db\)</span>.</p>
+</dd>
+<dt><a href="#pr:horizontal" data-reference-type="ref" data-reference="pr:horizontal">34.2.4</a></dt>
+<dd>
+<p>Subadditivity of the rank over the patterns, with Problem <a href="#pr:flattenings" data-reference-type="ref" data-reference="pr:flattenings">34.1.2</a>; take <span class="math inline">\(n_1=n_1(\varsigma)\)</span> and <span class="math inline">\(n_2=n_2(\varsigma)\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secvertical">§<a href="#sec:vertical" data-reference-type="ref" data-reference="sec:vertical">34.3</a></h2>
+<dl>
+<dt><a href="#pr:slices" data-reference-type="ref" data-reference="pr:slices">34.3.1</a></dt>
+<dd>
+<p>Problem <a href="20270101T110000--transport-data__workbook.html#pr:blocks" data-reference-type="ref" data-reference="ab11-pr:blocks">11.2.1</a>, and the blocks of <span class="math inline">\(\boldsymbol{\Phi}^+_{ij}(\bar{R}_{ij}\otimes I_b)\)</span>. Each slice is a sum of products of blocks.</p>
+</dd>
+<dt><a href="#pr:vertical" data-reference-type="ref" data-reference="pr:vertical">34.3.2</a></dt>
+<dd>
+<p>Bound the span over <span class="math inline">\(i\in\mathcal{I}\)</span> by the sum of the dimensions. Use <span class="math inline">\(N\le2e^{JnB}\)</span>, condition (c) of Definition <a href="20270101T110000--transport-data__workbook.html#def:char-zero" data-reference-type="ref" data-reference="ab11-def:char-zero">11.1.3</a> and <span class="math inline">\(C_{\mathrm{mask}}\ge1\)</span>.</p>
+</dd>
+<dt><a href="#pr:vertical-check" data-reference-type="ref" data-reference="pr:vertical-check">34.3.3</a></dt>
+<dd>
+<p>(a) Every difference <span class="math inline">\(\Phi^-_{\xi}-\Phi^+_{ij,\omega}\)</span> is a combination of <span class="math inline">\(\Phi^-_{\xi}-\Phi^+_{ij,\omega_0}\)</span> and <span class="math inline">\(\Phi^+_{ij,\omega}-\Phi^+_{ij,\omega_0}\)</span> for one fixed <span class="math inline">\(\omega_0\)</span>. (b) Every block of <span class="math inline">\(\Delta_{ij}\)</span> is a multiple of <span class="math inline">\((0,1)^{\mathsf{T}}\)</span>, and only the blocks with <span class="math inline">\(\alpha&#39;=\alpha\)</span> are nonzero. For the last part, <span class="math inline">\(\kappa\ge\lambda\)</span>, and a map of rank less than <span class="math inline">\(1\)</span> is <span class="math inline">\(0\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secrestore">§<a href="#sec:restore" data-reference-type="ref" data-reference="sec:restore">34.4</a></h2>
+<dl>
+<dt><a href="#pr:rect-cost" data-reference-type="ref" data-reference="pr:rect-cost">34.4.1</a></dt>
+<dd>
+<p>Count the indices of the four legs; <span class="math inline">\(w&gt;2u&gt;2t\)</span>. Then Propositions <a href="#prop:horizontal" data-reference-type="ref" data-reference="prop:horizontal">34.2.1</a> and <a href="#prop:vertical" data-reference-type="ref" data-reference="prop:vertical">34.3.1</a>.</p>
+</dd>
+<dt><a href="#pr:restore" data-reference-type="ref" data-reference="pr:restore">34.4.2</a></dt>
+<dd>
+<p>Compute the entry at <span class="math inline">\((\boldsymbol{\xi},\mathbf{a};\boldsymbol{\alpha};(i,\ell),\boldsymbol{\alpha}&#39;,\nu;\boldsymbol{\omega},\varrho&#39;,\mathbf{a}&#39;)\)</span>: sum over <span class="math inline">\(\mathbf{v}\)</span>, then over <span class="math inline">\(\varrho\)</span>, and compare with Problem <a href="20270102T040000--one-test-among-many-positions__workbook.html#pr:act-ideal" data-reference-type="ref" data-reference="ab28-pr:act-ideal">29.2.1</a>, using Problem <a href="#pr:terms" data-reference-type="ref" data-reference="pr:terms">34.1.1</a>.</p>
+</dd>
+<dt><a href="#pr:restore-cost" data-reference-type="ref" data-reference="pr:restore-cost">34.4.3</a></dt>
+<dd>
+<p>Problem <a href="20270102T060000--costs-over-the-residue-field__workbook.html#pr:move" data-reference-type="ref" data-reference="ab30-pr:move">31.1.5</a> twice, then (R2) and (R5) for the three wires, and (R3) for the local maps.</p>
+</dd>
+<dt><a href="#pr:sum-up" data-reference-type="ref" data-reference="pr:sum-up">34.4.4</a></dt>
+<dd>
+<p>Write out <span class="math inline">\(\Pi_{\mathrm{id}}=\Pi+s_{\mathsf{A}}n\log b\)</span> with <span class="math inline">\(s_{\mathsf{A}}=1+u+g\)</span>; then conditions (a) of Definition <a href="20270101T110000--transport-data__workbook.html#def:residue" data-reference-type="ref" data-reference="ab11-def:residue">11.1.5</a> and (c) of Definition <a href="20270101T110000--transport-data__workbook.html#def:char-zero" data-reference-type="ref" data-reference="ab11-def:char-zero">11.1.3</a>.</p>
+</dd>
+<dt><a href="#pr:E" data-reference-type="ref" data-reference="pr:E">34.4.5</a></dt>
+<dd>
+<p>If <span class="math inline">\(\mathcal{E}_{\mathcal{I}}=0\)</span>, both errors are <span class="math inline">\(0\)</span>. Otherwise combine Problems <a href="#pr:rect-cost" data-reference-type="ref" data-reference="pr:rect-cost">34.4.1</a>–<a href="#pr:sum-up" data-reference-type="ref" data-reference="pr:sum-up">34.4.4</a> with the second hypothesis of Lemma <a href="20270102T040000--one-test-among-many-positions__workbook.html#lem:E" data-reference-type="ref" data-reference="ab28-lem:E">29.2.1</a>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">34.5</a></h2>
+<dl>
+<dt><a href="#pr:back-two-lines" data-reference-type="ref" data-reference="pr:back-two-lines">34.5.1</a></dt>
+<dd>
+<p>Start from the expansion of the decoded vectors and the terms with more than <span class="math inline">\(\beta n\)</span> discrepancies; place the legs <span class="math inline">\(\mathbf{a}\)</span> and <span class="math inline">\(\mathbf{v}\)</span> at height <span class="math inline">\(0\)</span>, below the legs <span class="math inline">\(\boldsymbol{\alpha}\)</span> and <span class="math inline">\((i,\boldsymbol{\alpha}&#39;)\)</span>.</p>
+</dd>
+<dt><a href="#pr:back-stacked" data-reference-type="ref" data-reference="pr:back-stacked">34.5.2</a></dt>
+<dd>
+<p>Compare <span class="math inline">\(w\log(i_*-1)\)</span> with <span class="math inline">\(w\log N\ge wJnB\)</span>. In the second question, look for the factor <span class="math inline">\(e^{-\kappa Bn_2}\)</span>.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-abc">
+<p><span class="bib-label">[abc]</span> OpenAI, <em>The abc conjecture</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-La">
+<p><span class="bib-label">[La]</span> S. Lang, <em>Algebra</em>, rev. 3rd ed., Grad. Texts in Math. 211, Springer, 2002.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [abc], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>
