@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Reading routes through Zhuang's route (26 Dec)
+
+ERH Parts XVIII–XX were revised for three reading goals: what Theorem T says and why it implies RH (a classical account in ZH 1, a worked model with poles \(2\pm2i\) in ZH 6, the explicit formula in ZH 5); what Zhuang's finite prices are and where the excerpt stops (a dictionary with Parts VIII–XI and the remaining steps, ZH 12); and the architecture of the proof of Theorem O (an overview and a comparison with Parts XII–XVII in ZH 13, the choice of constants in ZH 30, a recurring example in ZH 14–16).
+
 #### Writing pass on Zhuang's route (26 Dec)
 
 ERH Parts XVIII–XX (ZH 1–30) had a writing pass.  ZH 26 §2 bounded the volume of every term of the last list; the bound holds for the terms that pass the earlier tests, and the statements now say so.
