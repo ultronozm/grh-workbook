@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### BSD Parts V–VI (27 Dec)
+
+Eleven sheets.  Part V (BSD 22–26) proves the Euler reading, which Part III quoted, and that \(P_A=\log\lvert L(A,1+z)\rvert\) where the Euler product converges, which BSD 11 quoted, from eight quoted theorems.  Part VI (BSD 27–32) proves the central reading and the theorem of BSD 11 on the degree at the center, from three quoted theorems on potentials and quoted statements about an extension of \(A\) by copies of the multiplicative group.  Correction to BSD 16: in the Euler reading and in Theorem C, the common system includes the components of the isogeny \(\phi\), those of a homomorphism \(\phi'\) with \(\phi'\circ\phi\) a multiplication by a positive integer, and their conjugates.
+
 #### BSD Parts II–IV and Artin Part III (27 Dec)
 
 Fifteen sheets.  BSD 11–12 complete Part II: the absolute value of the leading coefficient, which Part I assumed, from three quoted statements about a function \(P_A\).  Part III (BSD 13–16) proves the theorem on the value of a quotient from the section potential, harmonicity and two readings of one function, all quoted, and the Riemann hypothesis for elliptic curves.  Part IV (BSD 17–21) states the Riemann–Roch theorem on two arithmetic axes of Synthetic arithmetic cohomology I and proves that its correction term is the energy, a sum over zeros of Artin \(L\)-functions.  Artin Part III (ART 25–28) proves the positive interpolation that Part IV uses, after OpenAI's paper on Artin holomorphy.
