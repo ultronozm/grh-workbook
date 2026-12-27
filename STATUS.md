@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### BSD Parts II–IV and Artin Part III (27 Dec)
+
+Fifteen sheets.  BSD 11–12 complete Part II: the absolute value of the leading coefficient, which Part I assumed, from three quoted statements about a function \(P_A\).  Part III (BSD 13–16) proves the theorem on the value of a quotient from the section potential, harmonicity and two readings of one function, all quoted, and the Riemann hypothesis for elliptic curves.  Part IV (BSD 17–21) states the Riemann–Roch theorem on two arithmetic axes of Synthetic arithmetic cohomology I and proves that its correction term is the energy, a sum over zeros of Artin \(L\)-functions.  Artin Part III (ART 25–28) proves the positive interpolation that Part IV uses, after OpenAI's paper on Artin holomorphy.
+
 #### New area: the Birch and Swinnerton-Dyer formula (27 Dec)
 
 Ten sheets, BSD 1–10, after OpenAI's papers of 25 December 2026.  Part I (BSD 1–6) deduces the formula for the leading coefficient of \(L(A/K,s)\) at \(s=1\), for every abelian variety over a number field, from three statements that it does not prove: the absolute value of the coefficient, a bound for sums of Frobenius traces, and the finiteness of the Tate–Shafarevich group.  Part II (BSD 7–10, to be continued) gives a second proof for elliptic curves over \(\mathbb{Q}\) from the value of a quotient of \(L\)-functions, and computes every term for curves of conductors 389 and 800.  The \(L\)-function is continued from the right; no functional equation is claimed.

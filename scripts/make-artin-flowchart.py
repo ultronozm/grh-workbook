@@ -71,7 +71,7 @@ PROVED = {s for _, _, proves in STEPS for s in proves} | CITED
 WRAPPED = ()
 
 # Parts sharing a column, top to bottom; a Part may be split in columns.
-COLUMNS = (("I",), ("II",))
+COLUMNS = (("I", "III"), ("II",))
 SPLIT = {"II": 3}
 
 

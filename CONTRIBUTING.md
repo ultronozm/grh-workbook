@@ -137,15 +137,16 @@ These rules supplement the common standards above.  Use the following sources an
 
 **Sources.**
 - The source is L. Sernau's rewriting in Lean of the proofs of Alpöge et al., `lsernau/abc-lean` at commit `6b1a33c` (Apache 2.0), cited as `[AL]`.  Each sheet's remark "In the Lean formalization" names declarations there with `\leansrc{PATH}{LINE}{NAME}` (paths relative to `src/`); `scripts/check-lean-links.py` checks them against a clone (`ART_LEAN`, default `~/work/repos/rh-ref/sernau-abc-lean`).
-- Sernau and the release are credited once, on the goal page `artin.org`.  There is no paper.
+- Sernau and the release are credited once, on the goal page `artin.org`.  For Parts I and II there is no paper.
+- Part III (ART 25–28) follows a paper, Section 6 of `[Ar]`, OpenAI's *Artin holomorphy and positive interpolation* of 25 December 2026 (`openai/math` at commit `0364b3e`), cited by its printed numbers.  Nothing in `[AL]` corresponds to its theorems; its Lean remark says so.
 - The earlier Artin sheets (ART 2–68 of December 2026, following the release itself) are withdrawn: their sources are under the tag `artin-original-route`, the site as built on 18 December 2026 is frozen in `artin-original-route/`, and `scripts/withdrawn.tsv` (area `artin`) answers their old URLs.
 
 ## Additional rules for the BSD area
 
 **Sources.**
-- The sources are four papers of OpenAI's release of 25 December 2026, `openai/math` at commit `0364b3e`: `[BSD]` (abelian varieties over number fields), `[Ell]` (elliptic curves over \(\mathbb{Q}\)), `[S4]` (Synthetic arithmetic cohomology IV) and `[Sha]` (finiteness of Tate–Shafarevich groups).  Cite them by their printed numbers.  In the Elliptic area `[BSD]` is another paper, that of 19 December; BSD 1 says so.
+- The sources are papers of OpenAI's release of 25 December 2026, `openai/math` at commit `0364b3e`: `[BSD]` (abelian varieties over number fields), `[Ell]` (elliptic curves over \(\mathbb{Q}\)), `[S1]`–`[S4]` (Synthetic arithmetic cohomology I–IV), `[Sha]` (finiteness of Tate–Shafarevich groups) and `[Ar]` (Artin holomorphy and positive interpolation).  Cite them by their printed numbers.  In the Elliptic area `[BSD]` is another paper, that of 19 December; BSD 1 says so.
 - Lean remarks link with `\leansrc{PATH}{LINE}{NAME}` at that commit (paths relative to `lean/`); `scripts/check-lean-links.py` checks them against a clone (`BSD_LEAN`, default `~/work/repos/openai/math`).
-- Statement letters (M, F, N, Q, Z, T) are local to the area; cite the Elliptic sheets by label, never by letter.
+- Statement letters (M, F, N, Q, Z, T, P, D, J, H, E, C) are local to the area; cite the Elliptic sheets by label, never by letter.
 
 ## Site infrastructure
 
