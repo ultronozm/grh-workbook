@@ -14,6 +14,8 @@ The site presents recent proofs as series of exercise sheets.  Its landing page 
 
 [The Riemann hypothesis and the rank of elliptic curves](elliptic.org) follows two papers of OpenAI's release of 19 December 2026 ([openai/math](https://github.com/openai/math/tree/25d68c0)).
 
+[The Birch and Swinnerton-Dyer formula via exercises](bsd.org) follows OpenAI's papers of 25 December 2026 on the conjecture of Birch and Swinnerton-Dyer ([openai/math](https://github.com/openai/math/tree/0364b3e)); two Parts so far.
+
 The earlier version of the workbook, which followed the Lean code as first released, is kept under the tag `original-route`.  The site as built from it on 25 November 2026 is kept, frozen, in the directory `original-route/` (static files, not processed by the build; served at `original-route/`).  Its withdrawn sheets are listed in `scripts/withdrawn.tsv`; the site answers their old URLs with a short page that links to the GRH guide (`scripts/make-withdrawn.py`).
 
 Build a sheet with `latexmk -pdf FILE.tex`.  Cross-sheet references use `xr`, so build earlier sheets first.  Chapter numbers come from the area prefixes and the order of the catalogue, through `chapters.tex`, which `tex-site chapters update` generates (`./preview-site.sh` runs it); see `CONTRIBUTING.md`.

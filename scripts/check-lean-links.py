@@ -268,6 +268,8 @@ GOALS = {
     "ART": ("6b1a33c", "src", "~/work/repos/rh-ref/sernau-abc-lean", True),
     # The elliptic sheets cite OpenAI's release of 19 December 2026.
     "EC": ("25d68c0", "lean", "~/work/repos/openai/math", True),
+    # The BSD sheets cite OpenAI's release of 25 December 2026.
+    "BSD": ("0364b3e", "lean", "~/work/repos/openai/math", True),
     # Zhuang's sheets pin the revision in the link macros and use root-relative paths.
     "RH": (None, "", "~/work/repos/rh-ref/zhuang-understanding-rh", True),
 }
@@ -338,6 +340,7 @@ def main():
     erh = ids("20261214T000000--erh-workbook__guide.org", "20270101T000000--abc-workbook__guide.org")
     art = ids("20261231T000000--artin-workbook__guide.org")
     ec = ids("20270110T000000--elliptic-workbook__guide.org")
+    bsd = ids("20270130T000000--bsd-workbook__guide.org")
     # ERH Parts XVIII-XXII, from the Part heading to the side sheets, cite
     # Zhuang's Lean development.
     guide = (ROOT / "20261214T000000--erh-workbook__guide.org").read_text(encoding="utf-8")
@@ -345,7 +348,8 @@ def main():
     rh = set(re.findall(r"^- \[\[file:(\d{8}T\d{6})--", zhuang[0], re.M)) if zhuang else set()
     goal = {p: "RH" if p.name[:15] in rh else "ERH" if p.name[:15] in erh
             else "ART" if p.name[:15] in art
-            else "EC" if p.name[:15] in ec else draft_goal(p) for p in sheets}
+            else "EC" if p.name[:15] in ec
+            else "BSD" if p.name[:15] in bsd else draft_goal(p) for p in sheets}
     return int(any([check_goal([p for p in sheets if goal[p] == name], name) for name in GOALS]))
 
 

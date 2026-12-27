@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### New area: the Birch and Swinnerton-Dyer formula (27 Dec)
+
+Ten sheets, BSD 1–10, after OpenAI's papers of 25 December 2026.  Part I (BSD 1–6) deduces the formula for the leading coefficient of \(L(A/K,s)\) at \(s=1\), for every abelian variety over a number field, from three statements that it does not prove: the absolute value of the coefficient, a bound for sums of Frobenius traces, and the finiteness of the Tate–Shafarevich group.  Part II (BSD 7–10, to be continued) gives a second proof for elliptic curves over \(\mathbb{Q}\) from the value of a quotient of \(L\)-functions, and computes every term for curves of conductors 389 and 800.  The \(L\)-function is continued from the right; no functional equation is claimed.
+
 #### ERH Part XXII: the upper bound from the counted primes (26 Dec)
 
 Nine new sheets, ZH 36–44, prove Theorem U, the upper bound that Part XXI quoted.  The proof uses Theorem P, the input M and Theorem D as stated in Part XXI, and one more statement about the table, Lemma 70 of Zhuang's paper (Theorem D′), quoted in ZH 42.  Theorem T now rests on four quoted statements: P, D, D′ and the statements of M that Part IV does not prove.  Part XXI, ZH 12 and the map of Parts XVIII–XXII point to the new Part.
