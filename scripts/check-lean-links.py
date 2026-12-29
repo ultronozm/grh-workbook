@@ -64,6 +64,8 @@ NON_DECLARATIONS = {
     "20261126T060600": {"New.Selmer"},
     "20261126T080900": {"New"},
     "20261201T010300": {"New", "Patching", "Selmer"},
+    "20270207T040000": {"OAI.NumberTheory.ShaFiniteness"},
+    "20270207T050000": {"OAI.NumberTheory.ShaFiniteness", "SAV"},
 }
 # The pinned tree imports these declarations from Mathlib or Lean itself.
 EXTERNAL_DECLARATIONS = {

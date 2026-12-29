@@ -144,7 +144,7 @@ These rules supplement the common standards above.  Use the following sources an
 ## Additional rules for the BSD area
 
 **Sources.**
-- The sources are papers of OpenAI's release of 25 December 2026, `openai/math` at commit `0364b3e`: `[BSD]` (abelian varieties over number fields), `[Ell]` (elliptic curves over \(\mathbb{Q}\)), `[S1]`–`[S4]` (Synthetic arithmetic cohomology I–IV), `[Sha]` (finiteness of Tate–Shafarevich groups) and `[Ar]` (Artin holomorphy and positive interpolation).  Cite them by their printed numbers.  In the Elliptic area `[BSD]` is another paper, that of 19 December; BSD 1 says so.
+- The sources are papers of OpenAI's release of 25 December 2026, `openai/math` at commit `0364b3e`: `[BSD]` (abelian varieties over number fields), `[Ell]` (elliptic curves over \(\mathbb{Q}\)), `[S1]`–`[S4]` (Synthetic arithmetic cohomology I–IV), `[Sha]` (finiteness of Tate–Shafarevich groups), `[Tw]` (Artin twists and the equivariant conjecture) and `[Ar]` (Artin holomorphy and positive interpolation).  Cite them by their printed numbers.  In the Elliptic area `[BSD]` is another paper, that of 19 December; BSD 1 says so.
 - Lean remarks link with `\leansrc{PATH}{LINE}{NAME}` at that commit (paths relative to `lean/`); `scripts/check-lean-links.py` checks them against a clone (`BSD_LEAN`, default `~/work/repos/openai/math`).
 - Statement letters (M, F, N, Q, Z, T, P, D, J, H, E, C) are local to the area; cite the Elliptic sheets by label, never by letter.
 

@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### BSD Parts VII–IX and the rest of Part IV (29 Dec)
+
+Twenty-three sheets.  Part IV gains six chapters (BSD 22–27): the cohomology on two axes is determined by the sections at divisors with null seam and nonnegative widths, and the inequality for mixed differences, which BSD 21 quoted, is proved from the explicit formula for two seams and rules of the paper that are quoted.  Part VII (BSD 39–43) proves the cancellation of Frobenius traces, statement F of Part I, from a quoted bound for Fourier transforms on bands of frequencies, and a second time over \(\mathbb{Q}_{\ell}\) from the quoted allocation of digits.  Part VIII (BSD 44–49) proves that \(L(A/K,\tau,s)\) vanishes at \(s=1\) to the order of the multiplicity of \(\tau\) in the points, with the leading coefficient when the character of \(\tau\) has rational values; for the other characters it quotes one theorem.  Part IX (BSD 50–55) proves that the Tate–Shafarevich group is finite, from the quoted packing theorem and three quoted statements about one arithmetic construction.  The three statements of Part I are now proved on the sheets from quoted statements; BSD 1, 4 and 5 say where.  The new chapters of Part IV renumber Parts V and VI, from BSD 22–32 to BSD 28–38; tags and links are unchanged.
+
 #### BSD Parts V–VI (27 Dec)
 
 Eleven sheets.  Part V (BSD 22–26) proves the Euler reading, which Part III quoted, and that \(P_A=\log\lvert L(A,1+z)\rvert\) where the Euler product converges, which BSD 11 quoted, from eight quoted theorems.  Part VI (BSD 27–32) proves the central reading and the theorem of BSD 11 on the degree at the center, from three quoted theorems on potentials and quoted statements about an extension of \(A\) by copies of the multiplicative group.  Correction to BSD 16: in the Euler reading and in Theorem C, the common system includes the components of the isogeny \(\phi\), those of a homomorphism \(\phi'\) with \(\phi'\circ\phi\) a multiplication by a positive integer, and their conjugates.
