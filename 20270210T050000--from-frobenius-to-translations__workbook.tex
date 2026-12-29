@@ -1,0 +1,424 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[rcc1-]{20270210T010000--a-short-interval-on-the-logarithmic-scale__workbook}
+\externaldocument[hw3-]{20270110T030000--an-intersection-number-from-an-evaluation-map__workbook}
+\externaldocument[hw4-]{20270110T040000--one-inequality-two-signs__workbook}
+\externaldocument[rcc6-]{20270210T060000--how-many-conditions__workbook}
+\externaldocument[rcc7-]{20270210T070000--bezout-for-closed-orbits__workbook}
+\externaldocument[rcc8-]{20270210T080000--why-the-thickness-is-x-to-the-minus-one-half__workbook}
+\externaldocument[rcc9-]{20270210T090000--a-prime-may-be-a-proper-power-of-a-period__workbook}
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270210T050000\endcsname
+  \chapnumber{20270210T050000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/constantterm/gln/blob/9924a35/#1\#L#2}{\texttt{#3} (\nolinkurl{#1}:#2)}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\setlength{\emergencystretch}{2em}
+
+\title{From Frobenius to translations}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+Over a finite field \(\F_Q\), the map sending \((a,b)\) to the
+values of \(a+bx\) at \(y^Q\) and at \(y\) has determinant \(y-y^Q\).
+Its zeros are the fixed points of Frobenius on the affine line.
+A number field has no Frobenius map.  What replaces the pair
+\(y^Q,y\)?
+
+This Part proves the prime estimate of Theorem~\ref{rcc1-thm:weil}
+from results on sections and closed orbits quoted from \cite{GLN}.
+For each finite place \(v\) of prime norm we use a translation of
+a group \(Z\) that increases a real coordinate on \(Z\) by
+\(\log q_v\).  This chapter reduces the estimate to a bound for a
+sum of overlaps of a function on \(Z\) with its translates
+(Proposition~\ref{prop:transfer}).
+
+\paragraph{Plan of the Part.}
+For each character we quote the existence of a group of
+translations for which all the following inputs hold
+(Theorem~\ref{thm:data}).
+Chapter~\ref{rcc6-chap} bounds the codimension of a sum of two
+spaces of sections (Proposition~\ref{rcc6-prop:codim}).  It uses
+the laws for kernels of vanishing conditions and a lower bound
+for the ranks of the section spaces
+(Facts~\ref{rcc6-def:kernels} and~\ref{rcc6-lem:sections}).
+Chapter~\ref{rcc7-chap} counts returns along closed orbits.
+We quote independence of conditions on distinct orbits
+and local estimates for boxes and for a staircase
+(Facts~\ref{rcc7-lem:independent}, \ref{rcc7-lem:boxes}
+and~\ref{rcc7-lem:stairs}).  These give B\'ezout's inequality
+(Theorem~\ref{rcc7-thm:bezout}).
+Chapter~\ref{rcc8-chap} combines this inequality with a quoted
+height bound for a function of small support
+(Theorem~\ref{rcc6-thm:bump}) to bound a sum over
+powers of periods (Theorem~\ref{rcc8-thm:powers}).
+Finally, we quote that all but finitely many of the prime
+translations are such powers (Theorem~\ref{rcc9-thm:return}).
+Chapter~\ref{rcc9-chap} estimates the contribution of proper
+powers and proves the required bound for primes (Theorem~\ref{rcc9-thm:prime}).
+
+\paragraph{Prerequisites.}
+Chapter~\ref{rcc1-chap}, including Haar integration.
+Chapters~\ref{hw3-chap} and~\ref{hw4-chap} are for comparison only.
+In estimates as \(X\) tends to infinity the field, the group, the
+character and the function \(\psi\) are fixed.  The constants are the same for all
+points \(z\) with \(E(z)=X\).
+
+\section{Positions and phases}\label{sec:flow}
+
+We specify the translations that replace Frobenius, starting with
+the count on the projective line.
+In Problems~\ref{hw3-pr:det} and~\ref{hw3-pr:infinity} the
+determinant of the evaluation map has a simple zero at each rational
+point of the projective line, so each rational point adds one to the
+length of the cokernel.  Proposition~\ref{hw3-prop:evaluation}
+gives the count for a curve of arbitrary genus with a line bundle of
+sufficiently large degree.  The next problem checks it over \(\F_3\).
+
+\begin{problem}\label{pr:fiber}
+  For each \(y\in\F_3\) show that the image of
+  \[
+    \F_3^2\longrightarrow\F_3^2,\qquad
+    (a,b)\longmapsto(a+by^3,a+by)
+  \]
+  has codimension one.  At infinity the two evaluations are
+  \((b,b)\).  Check that the sum of the codimensions on the projective
+  line over \(\F_3\) is \(4\).
+\end{problem}
+
+\begin{definition}\label{def:flow}
+  A \emph{flow} here is a commutative group \(Z\) with an
+  invariant metric in which closed bounded sets are compact,
+  a homomorphism \(\ell\colon Z\to\R\) and a homomorphism
+  \(r\colon\R\to Z\) such that
+  \begin{itemize}
+  \item \(\ell\) is \(1\)-Lipschitz with compact kernel,
+  \item \(r\) is an isometry and \(\ell(r(t))=t\) for all \(t\).
+  \end{itemize}
+  The \emph{position} of \(s\) is \(\ell(s)\) and its \emph{phase}
+  is \(s r(-\ell(s))\in\ker\ell\).  Write \(E(s):=e^{\ell(s)}\).
+  We integrate over \(Z\) with the measure \(d s\) that is
+  Lebesgue measure in the position times probability Haar measure
+  on \(\ker\ell\) in the phase.  A flow is \emph{Lie} if some
+  neighborhood of the identity contains no nontrivial subgroup.
+\end{definition}
+
+\begin{example}\label{eg:line}
+  On the additive group \(\R\) take the usual distance and
+  \(\ell=r=\mathrm{id}\).  The phase is always \(0\).
+  This flow is Lie since the multiples of any nonzero real
+  number are unbounded.
+\end{example}
+
+Recall the idele class group \(C_K\) of a number field \(K\),
+its position and its section (Definition~\ref{rcc1-def:class}
+and Fact~\ref{rcc1-fact:classes}).  A star selects the finite
+places \(v\) whose norms \(q_v\) are prime.  The class \(c_v\)
+of a local uniformizer has position \(\log q_v\)
+(Problem~\ref{rcc1-pr:sign}).  We quote the following theorem
+from \cite{GLN} (\hyperref[lean:flow]{Lean details}).
+
+\begin{theorem}[D, the flow and its data]\label{thm:data}
+  For every \(K\) and every continuous unitary character \(\chi\)
+  of \(C_K\) there exist a Lie flow \(Z\), a continuous surjective
+  homomorphism \(q\colon C_K\to Z\) and a continuous unitary
+  character \(\chi'\) of \(Z\) with the following properties.
+  \begin{enumerate}
+  \item[(i)] The map \(q\) preserves position, takes the given
+    section to \(r\), pushes Haar measure forward to the measure
+    of Definition~\ref{def:flow} and satisfies \(\chi=\chi'\circ q\).
+  \item[(ii)] The points \(a_v:=q(c_v)\) for starred places are
+    \emph{independent} in the sense that for integers \(m>0\),
+    \(n\ge0\),
+    \[
+      a_v^m=a_w^n\quad\Longrightarrow\quad v=w.
+    \]
+  \item[(iii)] For this same choice of \(Z,q\) there exist
+    spaces of sections and closed orbits satisfying together
+    the hypotheses on kernels, sections and heights in
+    Chapter~\ref{rcc6-chap}, on independence and local counts
+    in Chapter~\ref{rcc7-chap} and on returns of the \(a_v\)
+    in Chapter~\ref{rcc9-chap}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{problem}\label{pr:log-time}
+  Show that \(\ell(a_v)=\log q_v\).  Deduce that for \(K=\Q\)
+  the positions alone imply independence.
+\end{problem}
+
+\begin{problem}\label{pr:slab}
+  Show that \(\ell^{-1}([a,b])\) is compact for real \(a\le b\).
+\end{problem}
+
+\section{The overlap of a function with its translate}\label{sec:overlap}
+
+The weight of \(a_v\) at \(z\) will be the integral of a function
+\(\psi\) against its translate by \(a_vz^{-1}\).
+
+\begin{definition}\label{def:corr}
+  Let \(\psi\colon Z\to\R\) be continuous, nonnegative and
+  compactly supported.  Its \emph{mass} and \emph{comass} are
+  \[
+    \mu:=\int_Z\psi(s)\,d s,\qquad
+    \nu:=\int_Z E(s)\psi(s)\,d s .
+  \]
+  Its \emph{weighted autocorrelation} is
+  \[
+    f(u):=\int_Z E(s)\psi(s)\psi(su)\,d s \qquad(u\in Z).
+  \]
+\end{definition}
+
+For comparison, a profile \(P\) in Definition~\ref{hw4-def:profile}
+is a function of a log frequency \(t\) and a phase \(g\).  The prime-power sum
+in Definition~\ref{hw4-def:prime-sum} integrates
+\[
+  e^t P(t,g)P(t+j\log p,gu^j)
+\]
+over \(t\), \(g\) and a local phase \(u\) at \(p\),
+for each exponent \(j\ge1\).  Here the one element \(a_vz^{-1}\) gives
+both the shift \(\log q_v-\ell(z)\) of the position and the change of
+phase, and no powers \(j\ge2\) occur.
+
+\begin{problem}\label{pr:positive}
+  Prove \(f\ge0\) and, if \(\psi\ne0\), \(f(1)>0\).
+\end{problem}
+
+\begin{problem}\label{pr:support}
+  Write \(A:=\operatorname{supp}\psi\).  Show that \(f\) is
+  continuous and \(\operatorname{supp}f\subseteq A^{-1}A\).
+\end{problem}
+
+\begin{problem}\label{pr:reverse}
+  Show that \(f(u^{-1})=E(u)f(u)\).
+\end{problem}
+
+\begin{problem}\label{pr:integral}
+  Show that \(\int_Z E(u)f(u)\,d u=\mu\nu\).
+\end{problem}
+
+On the flow \(\R\) of Example~\ref{eg:line} the weighted
+autocorrelation of a tent is the weight of
+Example~\ref{rcc1-eg:cubic} (Problem~\ref{pr:spline}).  Write \(x_+:=\max(x,0)\) and take
+\[
+  b:=\tfrac{1}{2}\log(201/200),\qquad
+  \psi(t):=\sqrt{\frac{3}{2b}}\,e^{-t/2}(1-\lvert t\rvert/b)_+ .
+\]
+
+\begin{problem}\label{pr:tent}
+  Verify that
+  \[
+    \mu=\nu=\sqrt{\frac{3}{2b}}\,
+    \frac{16\sinh^2(b/4)}{b}\approx 0.061160912 .
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:spline}
+  For this \(\psi\), writing the flow \(\R\) additively, show that
+  \(f(0)=1\) and that, with
+  \(x:=\lvert u\rvert/b\),
+  \[
+    e^{u/2}f(u)=
+    \begin{cases}
+      1-3x^2/2+3x^3/4 & 0\le x\le1,\\
+      (2-x)^3/4 & 1<x\le2,\\
+      0 & x>2 .
+    \end{cases}
+  \]
+\end{problem}
+
+\section{The target on the flow}\label{sec:pullback}
+
+We give a sufficient condition on \(Z\) for the prime estimate
+on \(C_K\).
+
+\begin{definition}\label{def:target}
+  The \emph{prime estimate on the flow} is the following assertion.
+  For every neighborhood \(V\) of \(1\) in \(Z\) there exist
+  a function \(\psi\) as in Definition~\ref{def:corr} and constants
+  \(C\in\R\), \(X_0>0\) with the following properties.
+  We have \(\operatorname{supp}\psi\subseteq V\), \(\mu=\nu>0\)
+  and, for every \(z\in Z\) with \(X:=E(z)\ge X_0\),
+  \[
+    \sum_v^*\ell(a_v)f(a_vz^{-1})\le\mu^2 X+C\sqrt{X}.
+  \]
+\end{definition}
+
+The sum is finite for each \(z\), since \(\ell\) is bounded on
+\(\operatorname{supp}f\) and \(\ell(a_v)=\log q_v\).
+
+Fix \(K\), \(\chi\) and \(\varepsilon>0\), take \(Z,q,\chi'\) as in
+Theorem~\ref{thm:data} and assume the prime estimate on the flow
+for them.
+
+\begin{problem}\label{pr:small}
+  Show that \(V\) can be chosen so that
+  \(\lvert\ell(u)\rvert<\varepsilon\) and
+  \(\lvert\chi'(u)-1\rvert<\varepsilon\) for all \(u\in V^{-1}V\).
+\end{problem}
+
+Take \(\psi\) for this \(V\) and write \(F:=f\circ q\).
+
+\begin{problem}\label{pr:proper}
+  Show that \(F\) has compact support in \(C_K\).
+\end{problem}
+
+\begin{problem}\label{pr:main}
+  Show that \(\int_{C_K}E(u)F(u)\,d u=\mu^2\).
+\end{problem}
+
+\begin{problem}\label{pr:transfer}
+  Show that \(F\) satisfies the support and positivity
+  requirements of Theorem~\ref{rcc1-thm:weil} for
+  \(\chi,\varepsilon\) and gives its prime estimate with
+  threshold \(\ell(z)\ge\log X_0\).
+\end{problem}
+
+Problems~\ref{pr:small}--\ref{pr:transfer} give the reduction.
+
+\begin{proposition}\label{prop:transfer}
+  If for each \(K,\chi\) the prime estimate on the flow
+  (Definition~\ref{def:target}) holds for the data of
+  Theorem~\ref{thm:data}, then the estimate of
+  Theorem~\ref{rcc1-thm:weil} holds for every number field.
+\end{proposition}
+
+\begin{leanremark}\label{rem:lean}
+  \raggedright\footnotesize
+  \phantomsection\label{lean:flow}
+  In \cite{GLN} the group and the map are described in
+  \leansrc{GaussianModel/Foundations/Flow/Defs.lean}{7}{Flow}, \leansrc{GaussianModel/Foundations/Flow/Defs.lean}{95}{Flow.Lie},
+  \leansrc{GaussianModel/Foundations/Flow/HaarVolume.lean}{31}{Flow.measurePreserving\_pos},
+  \leansrc{GaussianModel/Foundations/Ideles/Defs.lean}{168}{Ideles.Onto} and
+  \leansrc{GaussianModel/Foundations/Ideles/Defs.lean}{183}{Ideles.Facts.measurePreserving}.
+  The choice for one character comes from
+  \leansrc{GaussianModel/Foundations/Theta/Main.lean}{40}{Theta.enough\_codes}, with
+  \leansrc{GaussianModel/Foundations/Theta/FaithfulCodes.lean}{11}{Theta.primes} and
+  \leansrc{GaussianModel/Foundations/Defs/Code.lean}{17}{Primes.Independent}.
+  It supplies a code on this group.  The passage from that code to the curve
+  and the choice of its geometric data occur in
+  \leansrc{GaussianModel/Foundations/Orbits/Main.lean}{11}{codesGiveWeil},
+  lines 13--15 of the file.
+
+  \phantomsection\label{lean:overlap}
+  For the correlation and its weighted integral see
+  \leansrc{GaussianModel/Foundations/Orbits/Integrals.lean}{47}{Orbits.corr} and
+  \leansrc{GaussianModel/Foundations/Orbits/Integrals.lean}{68}{Orbits.integral\_exp\_mul\_corr}.
+
+  \phantomsection\label{lean:pullback}
+  The estimate and the reduction are
+  \leansrc{GaussianModel/Foundations/Defs/Code.lean}{41}{Primes.Weil},
+  \leansrc{GaussianModel/Foundations/Defs/Code.lean}{44}{Primes.WeilInequality} and
+  \leansrc{GaussianModel/Foundations/Theta/WeilInequality.lean}{9}{Theta.weilBound\_of\_flows}.
+  The last proof first chooses a modulus through which the
+  character on finite units factors.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Definitions~\ref{def:corr} and~\ref{def:target} and
+Proposition~\ref{prop:transfer}.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-rcc-transfer}
+  \emph{Reconstruct.}  Deduce the estimate on \(C_K\) from
+  the quotient and character in Theorem~\ref{thm:data} and the
+  estimate of Definition~\ref{def:target}.
+\end{problem}
+
+\begin{problem}\label{pr:back-rcc-balance}
+  \emph{Why this way?}  If the two masses differed, which
+  coefficient in the estimate on \(C_K\) would replace \(\mu^2\)
+  in the required main term?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:flow}}
+\begin{description}
+\item[\ref{pr:fiber}] Vary the constant term with \(b=0\).
+  Compare the resulting image with the diagonal at infinity.
+\item[\ref{pr:log-time}] Position is preserved by \(q\).
+  For rational primes exponentiate the equality of positions
+  and use unique factorization.
+\item[\ref{pr:slab}] Divide \(s\) by \(r(\ell(s))\).
+  Express the inverse image as a product of two compact sets.
+\end{description}
+
+\subsection*{\S\ref{sec:overlap}}
+\begin{description}
+\item[\ref{pr:positive}] At the identity the two factors coincide.
+  Find a nonempty open set on which \(\psi\) is bounded below
+  by a positive constant.
+\item[\ref{pr:support}] When the integrand is nonzero, locate
+  both \(s\) and \(su\).  For continuity dominate the integrand
+  by \(E(s)\psi(s)\sup_Z\psi\).
+\item[\ref{pr:reverse}] In the integral at \(u^{-1}\) set
+  \(s=tu\).  Keep the factor from \(E(tu)\).
+\item[\ref{pr:integral}] Integrate in \(u\) first.  Substitute
+  \(v=su\) and combine the two exponential factors.
+\item[\ref{pr:tent}] Pair \(t\) and \(-t\) in each integral.
+  Integrate a linear function times \(\cosh(t/2)\) on \([0,b]\)
+  by parts.
+\item[\ref{pr:spline}] By reflection take \(u\ge0\).
+  After scaling \(t=by\), intersect \([-1,1]\) with
+  \([-1-x,1-x]\).  Split the intersection at the peaks
+  \(-x,0\) when they lie inside it and integrate the resulting
+  quadratics.
+\end{description}
+
+\subsection*{\S\ref{sec:pullback}}
+\begin{description}
+\item[\ref{pr:small}] Pull the two open conditions back by
+  \((s,t)\mapsto s^{-1}t\) near \((1,1)\).  Take a common
+  neighborhood in the two coordinates.
+\item[\ref{pr:proper}] Bound the positions of points of
+  \(\operatorname{supp}f\).  Use properness of position on
+  \(C_K\) for the same closed interval.
+\item[\ref{pr:main}] Express \(E(u)\) through \(q(u)\) as well.
+  Compare the resulting integral with the product of the masses.
+\item[\ref{pr:transfer}] Evaluate the estimate at \(q(z)\).
+  Compare the arguments of the two weights prime by prime,
+  then check the support and the value at the identity.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-rcc-transfer}] Shrink the neighborhood before
+  forming the overlap, pull the weight back, and push the measure
+  forward.
+\item[\ref{pr:back-rcc-balance}] Write the weighted double integral,
+  translate the inner variable, and compare the two remaining factors.
+\end{description}
+
+\begin{thebibliography}{GLN}
+\bibitem[GLN]{GLN} \href{https://github.com/constantterm/gln/tree/9924a35}{constantterm/gln} (anonymous), commit \texttt{9924a35}.
+\end{thebibliography}
+\end{document}

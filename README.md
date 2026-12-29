@@ -2,7 +2,7 @@
 
 **Site: <https://ultronozm.github.io/grh-workbook/>**
 
-The site presents recent proofs as series of exercise sheets.  Its landing page (source: [index.org](index.org)) leads to five goal pages, one per proof, and a joint [catalogue](all.org) of all sheets.
+The site presents recent proofs as series of exercise sheets.  Its landing page (source: [index.org](index.org)) leads to seven goal pages, one per proof, and a joint [catalogue](all.org) of all sheets.
 
 [GRH via exercises](grh.org) presents Alpöge's proof of the generalized Riemann hypothesis for Dirichlet $L$-functions, following the rewritten Lean proof (<https://github.com/lsernau/grh-lean>, commit `72fead1`, on which the Lean community's repository is now based), in the style of Onishchik–Vinberg.  Parts I–V treat one ingredient per sheet in its simplest setting; Part VI states the ingredients in the generality of the proof and deduces the theorem.  The [map](https://ultronozm.github.io/grh-workbook/flowchart.html) includes a seminar plan.
 
@@ -15,6 +15,8 @@ The site presents recent proofs as series of exercise sheets.  Its landing page 
 [The Riemann hypothesis and the rank of elliptic curves](elliptic.org) follows two papers of OpenAI's release of 19 December 2026 ([openai/math](https://github.com/openai/math/tree/25d68c0)).
 
 [The Birch and Swinnerton-Dyer formula via exercises](bsd.org) follows OpenAI's papers of 25 December 2026 on the conjecture of Birch and Swinnerton-Dyer ([openai/math](https://github.com/openai/math/tree/0364b3e)); nine Parts so far.
+
+[The Riemann hypothesis via codes and curves](rcc.org) deduces the Riemann hypothesis for ζ and for Hecke $L$-functions from one inequality for sums over primes, and that inequality from quoted statements about sections on a curve, following the anonymous Lean development [constantterm/gln](https://github.com/constantterm/gln/tree/9924a35) (commit `9924a35`, Apache 2.0).
 
 The earlier version of the workbook, which followed the Lean code as first released, is kept under the tag `original-route`.  The site as built from it on 25 November 2026 is kept, frozen, in the directory `original-route/` (static files, not processed by the build; served at `original-route/`).  Its withdrawn sheets are listed in `scripts/withdrawn.tsv`; the site answers their old URLs with a short page that links to the GRH guide (`scripts/make-withdrawn.py`).
 

@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### New area: the Riemann hypothesis via codes and curves (29 Dec)
+
+Nine sheets, RCC 1–9, after the anonymous Lean development `constantterm/gln` (commit `9924a35`, Apache 2.0), which has no paper.  Part I (RCC 1–4) deduces the Riemann hypothesis for \(\zeta\), and that no Hecke \(L\)-function of a number field has a zero in \(\operatorname{Re}s>1/2\), from one upper bound for sums over the primes in a short interval, with error \(\sqrt{X}\).  Part II (RCC 5–9) proves the bound from statements about spaces of sections and closed orbits that it quotes from the Lean.  The page of the ERH area points to the new one.
+
 #### BSD Parts VII–IX and the rest of Part IV (29 Dec)
 
 Twenty-three sheets.  Part IV gains six chapters (BSD 22–27): the cohomology on two axes is determined by the sections at divisors with null seam and nonnegative widths, and the inequality for mixed differences, which BSD 21 quoted, is proved from the explicit formula for two seams and rules of the paper that are quoted.  Part VII (BSD 39–43) proves the cancellation of Frobenius traces, statement F of Part I, from a quoted bound for Fourier transforms on bands of frequencies, and a second time over \(\mathbb{Q}_{\ell}\) from the quoted allocation of digits.  Part VIII (BSD 44–49) proves that \(L(A/K,\tau,s)\) vanishes at \(s=1\) to the order of the multiplicity of \(\tau\) in the points, with the leading coefficient when the character of \(\tau\) has rational values; for the other characters it quotes one theorem.  Part IX (BSD 50–55) proves that the Tate–Shafarevich group is finite, from the quoted packing theorem and three quoted statements about one arithmetic construction.  The three statements of Part I are now proved on the sheets from quoted statements; BSD 1, 4 and 5 say where.  The new chapters of Part IV renumber Parts V and VI, from BSD 22–32 to BSD 28–38; tags and links are unchanged.
