@@ -1,0 +1,389 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[rcc5-]{20270210T050000--from-frobenius-to-translations__workbook}
+\externaldocument[rcc7-]{20270210T070000--bezout-for-closed-orbits__workbook}
+\externaldocument[rcc9-]{20270210T090000--a-prime-may-be-a-proper-power-of-a-period__workbook}
+\externaldocument[rcc10-]{20270211T010000--how-closely-do-two-subspaces-agree-at-a-prime__workbook}
+\externaldocument[rcc14-]{20270211T050000--places-above-a-prime__workbook}
+\externaldocument[rcc17-]{20270211T080000--rank-height-and-tensor-products__workbook}
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270211T060000\endcsname
+  \chapnumber{20270211T060000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{fact}{Fact}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/constantterm/gln/blob/9924a35/#1\#L#2}{\texttt{#3} (\nolinkurl{#1}:#2)}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\val}{\operatorname{val}}
+\newcommand{\tr}{\operatorname{tr}}
+\setlength{\emergencystretch}{2em}
+
+\title{From approximate returns to periods}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+Theorem~\ref{rcc9-thm:return} asks for a closed orbit on which the
+prime translation \(a_p\) is a return.  For each power we will
+have a small probability of missing a return by more than a given
+tolerance.  Summing the same bound over all powers gives nothing.
+What do we gain by subtracting exponents?
+
+\paragraph{Prerequisites.}
+Chapters~\ref{rcc9-chap} and~\ref{rcc14-chap}, Markov's inequality
+and continuity of probability on increasing sequences of events.
+We use the curve and Lipschitz code of Fact~\ref{rcc14-fact:curve}
+on a Lie flow \(Z\) (Definition~\ref{rcc5-def:flow}).
+Write \(d_Z\) for its invariant metric.  A quantity \(c_p\)
+depending on the prime \emph{tends to} \(c\) if for every
+\(\varepsilon>0\) all but finitely many \(p\) satisfy
+\(\lvert c_p-c\rvert\le\varepsilon\).
+
+\section{The stabilizer}\label{sec:detector}
+
+We define the group of translations that fix every specialization
+at a place.  We quote that one distance in the fiber bounds the
+distance from a translation to this group.
+
+Recall that \(\tr_u\) replaces \(A(z)\) by \(A(zu)\) and fixes
+constants.  It acts on the expressions and their closure, the
+algebraic subspaces (Fact~\ref{rcc14-fact:translation}).
+Write \(d_v(B,C)\) for the distance between the specializations
+at \(v\).  It is at most \(d(B,C)\)
+(Fact~\ref{rcc14-fact:places}).
+
+\begin{definition}\label{def:stab}
+  The \emph{stabilizer} at \(v\) is
+  \[
+    H_v:=\{u\in Z:\val_v(\tr_u B)=\val_v B
+    \text{ for every algebraic }B\}.
+  \]
+  Write \(d_Z(u,H_v):=\inf_{b\in H_v}d_Z(u,b)\).
+\end{definition}
+
+\begin{problem}\label{pr:subgroup}
+  Show that \(H_v\) is a subgroup of \(Z\), and that \(u\in H_v\)
+  implies \(\val_v A(zu)=\val_v A(z)\) for all \(z\).
+\end{problem}
+
+Write \(dP_p(v)=\operatorname{ord}_v(D_p)\,d v\) as in
+Section~\ref{rcc14-sec:curve}.  We quote three results from
+\cite{GLN} (\hyperref[lean:detector]{Lean details}).
+
+\begin{fact}\label{fact:detect}
+  Suppose the code with family \(A\) is Lipschitz in the sense
+  of Definition~\ref{rcc10-def:code}.
+  \begin{enumerate}
+  \item[(i)] Fiber distances are measurable in \(v\).
+    For each expression \(B\), the quantity
+    \[
+      \sup_{j\in\mathbb{Z},\,j\ge1}\int d_v(B,\tr_{a_p^j}B)\,dP_p(v)
+    \]
+    tends to zero.
+  \item[(ii)] For any two algebraic subspaces \(B,C\) in the
+    same coordinates and \(t<d(B,C)\),
+    \[
+      P_p\{v:d_v(B,C)\le t\}\longrightarrow0 .
+    \]
+  \item[(iii)] For every \(\rho>0\) there are a one-coordinate
+    expression \(B\) and an \(\eta>0\) such that for every
+    place \(v\) and \(u\in Z\),
+    \[
+      d_v(B,\tr_u B)\le\eta\quad\Longrightarrow\quad
+      d_Z(u,H_v)<\rho .
+    \]
+  \end{enumerate}
+\end{fact}
+
+We say that a property holds \emph{with high probability} if
+its failures lie in measurable sets of \(P_p\)-probability
+tending to zero.
+
+\begin{problem}\label{pr:near}
+  For \(\rho,\varepsilon>0\) take \(B,\eta\) from
+  Fact~\ref{fact:detect}(iii).  Show that for all but finitely
+  many \(p\), simultaneously for all integers \(j\ge1\),
+  \[
+    P_p\{v:d_v(B,\tr_{a_p^j}B)>\eta\}\le\varepsilon .
+  \]
+  Thus each power lies within \(\rho\) of \(H_v\) except on a
+  set of probability at most \(\varepsilon\).
+\end{problem}
+
+\begin{problem}\label{pr:neighborhood}
+  Let \(u\ne1\) and write \(\delta:=d(A(u),A(1))>0\).
+  Find a neighborhood \(U\) of \(u\) such that, for every place
+  \(v\), \(H_v\cap U\ne\varnothing\) implies
+  \(d_v(A(u),A(1))\le\delta/2\).
+\end{problem}
+
+\begin{problem}\label{pr:free}
+  For each compact \(F\subset Z\) with \(1\notin F\), show
+  that \(H_v\cap F=\varnothing\) with high probability.
+\end{problem}
+
+\section{All powers at once}\label{sec:powers}
+
+We first show that with high probability every power of \(a_p\)
+is within a fixed distance of \(H_v\).  We then show that \(a_p\)
+belongs to \(H_v\) and that \(H_v\) is cyclic
+(\hyperref[lean:powers]{Lean details}).
+
+Since \(Z\) is Lie, there is an \(r>0\) such that the open ball
+of radius \(r\) about \(1\) contains no nontrivial subgroup.
+Take \(B,\eta\) from Fact~\ref{fact:detect}(iii) for \(\rho=r/2\).
+Fix \(\varepsilon>0\) and a prime \(p\) outside the finite
+exceptional set of Problem~\ref{pr:near}.  For integers \(j\ge0\)
+write
+\[
+  E_j:=\{v:d_v(B,\tr_{a_p^{j+1}}B)>\eta\}.
+\]
+These sets are measurable and do not depend on \(\varepsilon\).
+We have \(P_p(E_j)\le\varepsilon\), and \(v\notin E_j\) implies
+\(d_Z(a_p^{j+1},H_v)<r/2\).
+
+\begin{problem}\label{pr:pairs}
+  Suppose \(d_Z(a_p^k,H_v)\ge r\) for some integer \(k\ge1\).
+  Prove that for every \(j\ge0\) one has \(v\in E_j\cup E_{j+k}\).
+\end{problem}
+
+\begin{problem}\label{pr:count}
+  If \(1\le k\le N\) and \(v\in E_j\cup E_{j+k}\) for
+  \(0\le j\le N\), prove
+  \[
+    \sum_{i=0}^{2N+1}\mathbf{1}_{E_i}(v)\ge (N+1)/2 .
+  \]
+  At \(N=5\) this gives at least three failures among twelve
+  tests.
+\end{problem}
+
+\begin{problem}\label{pr:limit}
+  Show that
+  \[
+    P_p\left(\bigcup_{k\ge1}\bigcap_{j\ge0}(E_j\cup E_{j+k})\right)
+    \le4\varepsilon .
+  \]
+  Deduce that with high probability
+  \(d_Z(a_p^k,H_v)<r\) for every integer \(k\ge0\).
+\end{problem}
+
+The next step separates the elements of \(H_v\) by their
+positions.  Recall that \(\ell\) is \(1\)-Lipschitz and has
+compact kernel.  Choose a real \(L>\max(1,3r)\).
+
+\begin{problem}\label{pr:compact}
+  Show that
+  \[
+    F:=\{u:\lvert\ell(u)\rvert\le L,\ d_Z(u,1)\ge r\}
+  \]
+  is compact.
+\end{problem}
+
+\begin{problem}\label{pr:slab}
+  Prove that if \(H_v\) misses \(F\), then
+  \[
+    u\in H_v,\quad \lvert\ell(u)\rvert\le L
+    \quad\Longrightarrow\quad u=1 .
+  \]
+  Hence this implication holds with high probability.
+\end{problem}
+
+\begin{problem}\label{pr:coherent}
+  Assume the implication of Problem~\ref{pr:slab} and choose
+  \(u_j\in H_v\) with \(d_Z(a_p^j,u_j)<r\) for every \(j\ge0\),
+  taking \(u_0=1\).  Prove that \(u_{j+1}=u_j u_1\).
+\end{problem}
+
+\begin{problem}\label{pr:exact}
+  Under the same assumptions, prove \(a_p=u_1\).
+\end{problem}
+
+\begin{problem}\label{pr:generator}
+  Deduce that with high probability \(H_v=\langle\tau\rangle\)
+  for some \(\tau\) with \(\ell(\tau)>L\) and
+  \(a_p=\tau^j\) for some positive integer \(j\).
+\end{problem}
+
+We define the closed orbits of
+Definition~\ref{rcc7-def:orbit} as classes of places.  For the action of permutations
+of the sites see Definition~\ref{rcc17-def:world}.
+
+\begin{definition}\label{def:orbit}
+  A place is \emph{periodic} if \(H_v=\langle\tau\rangle\) with
+  \(\ell(\tau)>0\).  For each finite family \(\mathcal{Y}=(Y_i)\)
+  of one-coordinate expressions off the reserved section sites,
+  write
+  \[
+    R_v(\mathcal{Y},z):=\rk\left(\sum_i\val_v(\tr_z Y_i)\right).
+  \]
+  Two periodic places \(v,v'\) are \emph{equivalent} if there
+  is a \(\theta\in Z\) such that
+  \(R_v(\mathcal{Y},z)=R_{v'}(\mathcal{Y},z\theta)\) for every
+  \(\mathcal{Y},z\).  A \emph{closed orbit} is an equivalence
+  class of periodic places.
+\end{definition}
+
+To recover the period from these ranks we quote a reduction of
+the tests in Definition~\ref{def:stab} from \cite{GLN}
+(\hyperref[lean:orbit]{Lean details}).
+
+\begin{fact}\label{fact:period}
+  To test \(u\in H_v\) it suffices to check
+  \(\val_v(\tr_u B)=\val_v B\) for one-coordinate expressions
+  \(B\) off the reserved sites.
+\end{fact}
+
+\begin{problem}\label{pr:class}
+  Prove that equivalent periodic places have the same stabilizer.
+  Recall that translation commutes with site permutations, so
+  \(\tr_u B\) is again off the reserved sites.
+\end{problem}
+
+Thus the places of a closed orbit \(\gamma\) have the same
+stabilizer.  Its generator of positive position is the
+\emph{period} \(\tau_{\gamma}\).  Choose a place \(v\) in \(\gamma\)
+and write \(x_{\gamma}:=\val_v\).
+
+\begin{problem}\label{pr:orbit}
+  Prove Theorem~\ref{rcc9-thm:return}: for all but finitely many
+  \(p\) find a closed orbit \(\gamma\) with
+  \(\ell(\tau_{\gamma})>1\) and \(a_p=\tau_{\gamma}^j\)
+  for some integer \(j\ge1\).
+\end{problem}
+
+\begin{leanremark}\phantomsection\label{rem:lean}
+  \raggedright\footnotesize
+  \phantomsection\label{lean:detector}
+  The translations of \cite{GLN} are those of
+  Fact~\ref{rcc14-fact:translation}.  See
+  \leansrc{GaussianModel/Foundations/Fibres/Defs.lean}{24}{Curve.periods},
+  \leansrc{GaussianModel/Foundations/Fibres/Defs.lean}{30}{Curve.stab},
+  \leansrc{GaussianModel/Foundations/Orbits/Congruence.lean}{12}{Orbits.Lipschitz},
+  \leansrc{GaussianModel/Foundations/Orbits/Congruence.lean}{18}{Code.Lipschitz.family},
+  \leansrc{GaussianModel/Foundations/Places/Values.lean}{107}{Places.continuous\_dist\_val},
+  \leansrc{GaussianModel/Foundations/Orbits/Congruence.lean}{136}{Orbits.Lipschitz.mean\_le} and
+  \leansrc{GaussianModel/Foundations/Orbits/Congruence.lean}{164}{Orbits.Lipschitz.tendsto\_dist}.
+  The last item of Fact~\ref{fact:detect} takes the first
+  translate to be the identity in
+  \leansrc{GaussianModel/Foundations/Fibres/Defs.lean}{70}{Fibres.exists\_near\_recurrence}.
+  See also \leansrc{GaussianModel/Foundations/Fibres/Main.lean}{103}{Fibres.inst}.
+
+  \phantomsection\label{lean:powers}
+  The group argument is
+  \leansrc{GaussianModel/Foundations/Orbits/ExactReturn.lean}{10}{Orbits.Small},
+  \leansrc{GaussianModel/Foundations/Orbits/ExactReturn.lean}{20}{Orbits.no\_short},
+  \leansrc{GaussianModel/Foundations/Orbits/ExactReturn.lean}{30}{Orbits.exists\_period} and
+  \leansrc{GaussianModel/Foundations/Orbits/ExactReturn.lean}{43}{Orbits.mem\_of\_near}.
+  In \leansrc{GaussianModel/Foundations/Orbits/ExactReturn.lean}{63}{Orbits.measure\_no\_difference}
+  the bad sets may be arbitrary.  Here we use measurable
+  supersets supplied by the detector.
+  See \leansrc{GaussianModel/Foundations/Orbits/ExactReturn.lean}{87}{Orbits.tendsto\_periodic} and
+  \leansrc{GaussianModel/Foundations/Orbits/Primes.lean}{11}{Orbits.Lipschitz.tendsto\_periodic}.
+
+  \phantomsection\label{lean:orbit}
+  See \leansrc{GaussianModel/Foundations/Orbits/ClosedOrbits.lean}{11}{Curve.mem\_stab\_of\_expr},
+  \leansrc{GaussianModel/Foundations/Orbits/ClosedOrbits.lean}{36}{Curve.Family},
+  \leansrc{GaussianModel/Foundations/Orbits/ClosedOrbits.lean}{49}{Curve.Family.share},
+  \leansrc{GaussianModel/Foundations/Orbits/ClosedOrbits.lean}{106}{Curve.Periodic},
+  \leansrc{GaussianModel/Foundations/Orbits/ClosedOrbits.lean}{117}{Curve.Orbit} and
+  \leansrc{GaussianModel/Foundations/Orbits/ClosedOrbits.lean}{132}{Curve.Periodic.period\_mk}.
+  The conclusion is
+  \leansrc{GaussianModel/Foundations/Orbits/Primes.lean}{26}{Orbits.Lipschitz.exists\_periodic} and
+  \leansrc{GaussianModel/Foundations/Orbits/Theorems.lean}{10}{Curve.exists\_orbit}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the three tests of Fact~\ref{fact:detect} and the exact
+returns of Theorem~\ref{rcc9-thm:return}.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-all}
+  \emph{Reconstruct.}  Starting from measurable exceptional sets
+  of probability at most
+  \(\varepsilon\) for the individual powers at radius \(r/2\),
+  recover the bound \(4\varepsilon\) for any failure at radius
+  \(r\).  Why is it independent of the largest exponent tested?
+\end{problem}
+
+\begin{problem}\label{pr:back-lie}
+  \emph{Why this way?}  Where do we use the absence of small
+  subgroups twice?  In each case identify the element whose
+  powers stay close to \(1\).
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:detector}}
+\begin{description}
+\item[\ref{pr:subgroup}] Test on translates, including the inverse
+  translate.
+\item[\ref{pr:near}] Apply Markov once the means are below
+  \(\eta\varepsilon\).
+\item[\ref{pr:neighborhood}] Take \(A(z)\) within \(\delta/2\)
+  of \(A(u)\).  If \(z\in H_v\), replace \(\val_v A(z)\) by
+  \(\val_v A(1)\).
+\item[\ref{pr:free}] Use a finite cover and test each center at
+  half its distance.
+\end{description}
+
+\subsection*{\S\ref{sec:powers}}
+\begin{description}
+\item[\ref{pr:pairs}] Divide the approximations to powers
+  \(j+k+1\) and \(j+1\).
+\item[\ref{pr:count}] Sum the inequalities for the pairs.
+  Each index occurs at most twice.
+\item[\ref{pr:limit}] Restrict the union to \(k\le N\), keeping
+  every \(j\) in the intersection.  Integrate the count, then
+  increase \(N\).
+\item[\ref{pr:compact}] Use position and phase, then remove an
+  open ball.
+\item[\ref{pr:slab}] A nonidentity element inside the ball has
+  a first positive power outside it.  Bound the distance of
+  this power from \(1\) by \(2r\).
+\item[\ref{pr:coherent}] Bound the absolute position of
+  \(u_{j+1}/(u_j u_1)\) by adding three errors.
+\item[\ref{pr:exact}] Bound all powers of \(a_p/u_1\), including
+  negative ones.
+\item[\ref{pr:generator}] Position is injective on the subgroup,
+  and distinct positions differ by more than \(L\).  Take the
+  least positive position and divide with remainder.
+\item[\ref{pr:class}] For \(u\in H_v\) take the family
+  \(B,\tr_u B\) at \(z=\theta^{-1}\).  Compare the rank of the
+  sum with each summand's rank, then reverse the roles of the
+  places.
+\item[\ref{pr:orbit}] Make the exceptional probability less than
+  one.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-all}] Subtract successful exponents.  Count
+  how often an index can occur, then integrate the count.
+\item[\ref{pr:back-lie}] First consider a short period and its
+  first power outside the ball.  Then divide the prime translation
+  by its first approximation.
+\end{description}
+
+\begin{thebibliography}{GLN}
+\bibitem[GLN]{GLN} \href{https://github.com/constantterm/gln/tree/9924a35}{constantterm/gln} (anonymous), commit \texttt{9924a35}, Apache 2.0.
+\end{thebibliography}
+\end{document}

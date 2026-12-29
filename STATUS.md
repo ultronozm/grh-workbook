@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Codes and curves, Parts III–V (29 Dec)
+
+Fifteen new sheets bring the area to 24.  Part V (RCC 24) deduces the crossing obstruction from Theorem O(a) of ZH 13.  Part IV (RCC 17–23) uses it to construct a code by polynomial interpolation for each character of the idele class group.  Part III (RCC 10–16) passes from the code to a curve, obtains exact returns on closed orbits and supplies the spaces of sections used in Part II.  RCC 6 and 7 now identify the sections and the local conditions on them.  The goal page follows the proof through the prime bound to the Riemann hypothesis for \(\zeta\) and lists the inputs quoted from the Lean development and elsewhere.
+
 #### New area: the Riemann hypothesis via codes and curves (29 Dec)
 
 Nine sheets, RCC 1–9, after the anonymous Lean development `constantterm/gln` (commit `9924a35`, Apache 2.0), which has no paper.  Part I (RCC 1–4) deduces the Riemann hypothesis for \(\zeta\), and that no Hecke \(L\)-function of a number field has a zero in \(\operatorname{Re}s>1/2\), from one upper bound for sums over the primes in a short interval, with error \(\sqrt{X}\).  Part II (RCC 5–9) proves the bound from statements about spaces of sections and closed orbits that it quotes from the Lean.  The page of the ERH area points to the new one.

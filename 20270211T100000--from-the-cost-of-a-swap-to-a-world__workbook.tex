@@ -1,0 +1,394 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[rcc17-]{20270211T080000--rank-height-and-tensor-products__workbook}
+\externaldocument[rcc18-]{20270211T090000--gaussian-flags-and-charged-bits__workbook}
+\externaldocument[rcc22-]{20270211T130000--from-side-tables-to-the-crossing-obstruction__workbook}
+\externaldocument[g4-]{20261223T040000--a-strict-four-point-gap-for-binary-wires__workbook}
+\externaldocument[g5-]{20261223T050000--from-a-strict-gap-to-the-modular-plane__workbook}
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270211T100000\endcsname
+  \chapnumber{20270211T100000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}{Example}[section]
+\theoremstyle{plain}
+\newtheorem{fact}{Fact}[section]
+\newtheorem{theorem}{Theorem}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/constantterm/gln/blob/9924a35/#1\#L#2}{\texttt{#3} (\nolinkurl{#1}:#2)}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\setlength{\emergencystretch}{2em}
+
+\title{From the cost of a swap to a world}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+The swap of two bits is a permutation matrix.  We factor it
+through sums of tensor products of matrices acting on one bit
+each, and assign the factorization a cost from the number of
+intermediate coordinates and the number of terms.  By how much
+must this cost exceed that of the identity?  A lower bound for the
+excess is the starting point for the construction in
+Theorem~\ref{rcc17-thm:world}.
+
+\paragraph{Prerequisites.}
+Ranks and flags (Definitions~\ref{rcc17-def:world}
+and~\ref{rcc18-def:flag}), matrix products and integration of
+tails.  For a different use of a crossing obstruction, compare
+the strict four-point gap and the modular plane in
+Theorems~\ref{g4-thm:gap} and~\ref{g5-thm:plane-from-gap}.
+
+\section{A quadratic lower bound}\label{sec:ladder}
+
+We first factor a single matrix, then allow approximation of
+many swaps at once.
+
+\begin{definition}\label{def:ladder}
+  An \emph{array} here is an integer matrix with finite row
+  and column sets, each a product of two sets.  The first indices
+  belong to one party and the second to the other.
+  A \emph{ladder} for \(T\) is a factorization \(T=OU\) with
+  positive integers \(p,q,s,s'\) and
+  \[
+    U_{ab,ij}=\sum_{t=1}^s f^t_{ai}g^t_{bj},\qquad
+    O_{i'j',ab}=\sum_{t=1}^{s'} h^t_{i'a}l^t_{j'b}.
+  \]
+  Here \(1\le a\le p,\ 1\le b\le q\), and the \emph{local
+    matrices} \(f^t,g^t,h^t,l^t\) have integer entries.  For
+  \(\rho>0\) the \emph{cost} of the ladder is
+  \[
+    \log(pq)+\rho\log(ss').
+  \]
+  Here \(pq\) counts intermediate pairs and \(ss'\) counts
+  pairs of summation indices
+  (\cite{GLN}, \hyperref[lean:ladder]{Lean details}).
+\end{definition}
+
+On pairs of bits write \(P(e_i\otimes e_j):=e_j\otimes e_i\)
+in the standard basis.  Write \(E_{ij}\) for the matrix unit
+with a single \(1\) at \((i,j)\).
+
+\begin{problem}\label{pr:units}
+  Verify the decomposition
+  \[
+    P=\sum_{i,j=0}^1 E_{ij}\otimes E_{ji}.
+  \]
+  Use it for \(U\), with \(O\) the identity, to get cost
+  \(2\log 2+\rho\log 4\).
+\end{problem}
+
+\begin{problem}\label{pr:flat}
+  Rearrange \(P_{i'j',ij}\) with row \((i',i)\) and column
+  \((j',j)\).  Show that this matrix has rank four, hence every
+  ladder for \(P\) has \(ss'\ge4\).
+\end{problem}
+
+\begin{problem}\label{pr:dimension}
+  By ordinary matrix rank show that \(pq\ge4\) for the swap
+  and the identity.  Check that the identity has minimum cost
+  \(2\log 2\).
+\end{problem}
+
+For integers \(k,n\ge1\) write \(P_{k,n}\) for the permutation
+\[
+  ((u,a),(v,b))\longmapsto ((v,a),(u,b)),
+  \qquad u,v\in\{0,1\}^k,\quad 1\le a,b\le n,
+\]
+or its matrix.  For matrices of the same size write
+\((L,T):=\sum_{\alpha,\beta}L_{\alpha\beta}T_{\alpha\beta}\)
+and \(\|L\|_{\infty}:=\max_{\alpha,\beta}\lvert L_{\alpha\beta}\rvert\).
+
+\begin{definition}\label{def:rate}
+  At price \(\rho>0\) a rate \(x\in\R\) is \emph{attainable}
+  if there is a \(C'\in\R\) such that for every \(C\in\R\), every
+  \(\delta>0\) and every sufficiently large integer \(k\),
+  depending on \(C,\delta\), there exist a positive integer \(n\)
+  and a set \(\mathcal{F}\) of at most \(e^{\delta k}\) arrays
+  of the size of \(P_{k,n}\) with the following properties.
+  \begin{enumerate}
+  \item[(i)] Each array has a ladder of cost at most
+    \(kx+2\log n+\delta k\).  The integer \(n\), each product
+    \(pqss'\) and the absolute values of all local entries are
+    at most \(e^{C'k}\).
+  \item[(ii)] Every integer test matrix \(L\) with
+    \(\|L\|_{\infty}\le e^{Ck}\) satisfies
+    \[
+      (L,T)=0\ \text{for all }T\in\mathcal{F}
+      \quad\Longrightarrow\quad (L,P_{k,n})=0 .
+    \]
+  \end{enumerate}
+  These are the equal-price conditions of \cite{GLN}
+  (\hyperref[lean:ladder]{Lean details}).
+\end{definition}
+
+\begin{problem}\label{pr:spare}
+  Show that adjoining the two identity factors to a ladder
+  increases its cost by \(2\log n\) if each local matrix is
+  tensored with the identity of size \(n\).
+\end{problem}
+
+\begin{problem}\label{pr:upper}
+  Prove that \(2\log 2+\rho\log 4\) is attainable with one
+  array per length and \(C'=\log 16\).
+\end{problem}
+
+\begin{problem}\label{pr:test}
+  For vectors viewed as single-column matrices, take
+  \(\mathcal{F}=\{(1,3)^{\mathsf{T}}\}\) and target
+  \((1,0)^{\mathsf{T}}\).  Show that the implication in
+  Definition~\ref{def:rate}(ii)
+  holds with test bound \(2\) but fails with bound \(3\).
+\end{problem}
+
+Why is the lower bound quadratic in the price?  We quote from
+\cite{GLN} the bound and the grid estimate used to prove it
+(\hyperref[lean:gap]{Lean details}).  Both assume the crossing
+obstruction of Definition~\ref{rcc22-def:seed}, proved in
+Theorem~\ref{rcc22-thm:seed}.
+
+\begin{fact}\label{fact:gap}
+  Given the crossing obstruction, there exists \(c>0\) such that
+  for every \(\rho_0>0\) there is a \(\rho\in(0,\rho_0)\) for
+  which every attainable rate satisfies
+  \[
+    x\ge 2\log 2+c\rho^2 .
+  \]
+  More precisely, some \(\gamma>0\) works for every integer
+  \(m\ge1\).  For \(\rho=6/(\gamma m)\) there is a real table
+  \((d_{ij})_{0\le i,j\le m}\) with
+  \[
+    d_{0m}+d_{m0}-d_{00}-d_{mm}\ge\gamma .
+  \]
+  For every attainable \(x=2\log 2+u\) at this price and
+  \(0\le i,j<m\),
+  \[
+    (d_{i,j+1}-d_{ij})-(d_{i+1,j+1}-d_{i+1,j})
+    \le \frac{2\max(u,0)}{\log 2}.
+  \]
+\end{fact}
+
+\begin{problem}\label{pr:grid}
+  Sum the grid estimate to obtain \(u\ge\gamma\log 2/(2m^2)\).
+  Verify that \(c=\gamma^3\log 2/72\) works.
+\end{problem}
+
+\begin{problem}\label{pr:scale}
+  Along prices supplied by Fact~\ref{fact:gap} tending to zero,
+  show that the excess in Problem~\ref{pr:upper} divided by the
+  guaranteed excess tends to infinity.
+\end{problem}
+
+\section{Where the dot product comes from}\label{sec:cube}
+
+We compare swaps by placing the identity and a swap side by side
+in one row.  We quote the scalar case of the matrix cost bounds
+from \cite{GLN} (\hyperref[lean:cost]{Lean details}).
+
+\begin{fact}\label{fact:cost}\label{sec:cost}
+  Let \(J\) be a finite set.  Let \(\Gamma\) be the group of
+  permutations of \(\{0,1\}^J\times\{0,1\}^J\) generated by the
+  \emph{local} permutations, which act separately on the two
+  factors, and the swaps \(P_S\), \(S\subseteq J\), which
+  interchange the two bits at each position in \(S\).
+  Let \(\Lambda\) be the group ring of \(\Gamma\times\R\) over
+  \(\mathbb{Z}\), with basis elements written \([\sigma,a]\), so
+  that \([\sigma,a][\eta,b]=[\sigma\eta,a+b]\) and
+  \(1=[\mathrm{id},0]\).
+  Given the crossing obstruction and a prime \(p\), there are for
+  every \(J\) nonnegative costs \(c_0,c_{\infty},c_p\) on finite
+  matrices over \(\Lambda\), attached to the trivial, the usual
+  and the \(p\)-adic absolute value of \(\mathbb{Q}\).
+  Each satisfies \(c(1)\le1\), is subadditive on block diagonal
+  sums and is multiplied by \(e^{-a}\) under multiplication by
+  \([\mathrm{id},a]\).  Left multiplication by a matrix whose
+  entries are integer combinations of symbols \([\sigma,a]\) with
+  \(a\ge0\) does not increase the cost.
+  \label{pr:local}The same holds on the right for local \(\sigma\),
+  so a row of local symbols \([\sigma,0]\) costs at most one.
+  For some \(J\) a row of symbols \([\sigma,0]\) has \(c_0>1\).
+  \label{pr:cover}Since \(\lvert n\rvert_{\infty}\lvert n\rvert_p\ge1\)
+  for nonzero integers \(n\), the three costs satisfy
+  \(c_0(B)\le\tfrac12(c_{\infty}(B)+c_p(B))\) for every matrix \(B\).
+\end{fact}
+
+The subsets \(S\subseteq J\) are the vertices of a cube.  The
+integrated volume of the row \(R_S(a):=(1,[P_S,a])\) will be
+proportional to the number \(\lvert S\rvert\) of bits interchanged.
+
+We quote two consequences of the construction of \cite{GLN}
+(\hyperref[lean:cube]{Lean details}).  We retain only the row
+volumes and the flag estimates.
+
+\begin{fact}\label{fact:world}
+  Given the crossing obstruction, there are constants \(C,D\)
+  with \(D>0\) such that for every \(N=4^j\), \(j\ge0\) an
+  integer, and \(\lvert J\rvert=N\), the following hold.
+  \begin{enumerate}
+  \item[(i)] The construction from matrix costs gives real
+    volumes \(v_S(a)\) of the rows \(R_S(a)\) with
+    \[
+      \int_0^{\infty} v_S(a)\,d a=D\lvert S\rvert,\qquad
+      v_{\{i\}}(a)\le C e^{-a}\quad(a\ge0).
+    \]
+  \item[(ii)] Centering the cube gives flags \(y_S\) in a
+    complete rank lattice with top rank one.  Each has mean
+    zero and \(\|y_S\|^2=DN\).  Under the joint law of
+    \(y_S,y_{S^c}\) the variables sum to zero almost surely.
+    For \(\Delta\) denoting symmetric difference,
+    \[
+      \langle y_S,y_T\rangle\ge D(N-2\lvert S\Delta T\rvert).
+    \]
+    If \(\lvert S\Delta T\rvert=1\), the variables \(Y_S,Y_T\)
+    under their joint law satisfy, for \(a\ge0\),
+    \[
+      \mathbb{E}(Y_S-Y_T-a)_+\le Ce^{-a},
+      \qquad u_+:=\max(u,0).
+    \]
+  \end{enumerate}
+\end{fact}
+
+\begin{problem}\label{pr:tails}
+  Prove \(D\le C\) from a singleton row.
+\end{problem}
+
+\begin{problem}\label{pr:vertices}
+  Assign to \(S\) the sign vector \(2\cdot1_S-1\).
+  Identify the lower bound divided by \(D\) with the dot product
+  of the two sign vectors.  Deduce \(d_2(y_S,y_T)^2\le4D\)
+  for one changed sign in every dimension \(N\) above.
+\end{problem}
+
+\begin{problem}\label{pr:opposite}
+  Show that the lower bound is attained for opposite vertices.
+  Check the squared distance \(16D\) when \(N=4\).
+\end{problem}
+
+\begin{problem}\label{pr:fourth}
+  For adjacent vertices show
+  \(\mathbb{E}\lvert Y_S-Y_T\rvert^4\le48C\).
+\end{problem}
+
+\begin{leanremark}\phantomsection\label{rem:lean}
+  \raggedright\small
+  \phantomsection\label{lean:ladder}
+  In the namespace \(\mathrm{Cost}\) of \cite{GLN} see
+  \leansrc{GaussianModel/Foundations/CostComplexityMeasures/Ladders/Defs.lean}{14}{Near},
+  \leansrc{GaussianModel/Foundations/CostComplexityMeasures/Ladders/Defs.lean}{37}{Ladder},
+  \leansrc{GaussianModel/Foundations/CostComplexityMeasures/Ladders/Defs.lean}{41}{Net},
+  \leansrc{GaussianModel/Foundations/CostComplexityMeasures/Ladders/Defs.lean}{47}{Shot} and
+  \leansrc{GaussianModel/Foundations/CostComplexityMeasures/Ladders/Defs.lean}{51}{IsBuiltFromBoundedLadders}.
+
+  \phantomsection\label{lean:gap}
+  The assertion is \leansrc{GaussianModel/Foundations/CostComplexityMeasures/Ladders/Defs.lean}{72}{Cost.SwapArrayLowerBound}.
+  The table is the array of values between the two rows in
+  \leansrc{GaussianModel/Foundations/CostComplexityMeasures/SupportingFunctionalsPrice/Main.lean}{28}{exists\_rows}.
+  The estimate for each cell is proved in
+  \leansrc{GaussianModel/Foundations/CostComplexityMeasures/SupportingFunctionalsPrice/Main.lean}{68}{swapArrayLowerBound\_of\_claim}.
+
+  \phantomsection\label{lean:cost}
+  For \leansrc{GaussianModel/Foundations/CostComplexityMeasures/Defs.lean}{76}{Cost.mergeRow} see
+  \leansrc{GaussianModel/Foundations/CostComplexityMeasures/Defs.lean}{83}{Cost.IsComplexityMeasure},
+  \leansrc{GaussianModel/Foundations/CostComplexityMeasures/Defs.lean}{106}{Cost.ComplexityMeasureFamily} and
+  \leansrc{GaussianModel/Foundations/CostComplexityMeasures/Main.lean}{26}{Cost.nonempty\_complexityMeasureFamily}.
+  We specialize to constant one-by-one integer matrices at scale
+  \(n!\), index zero and local parameter one.  The global cost
+  uses the trivial absolute value.  The product inequality holds
+  for covering families (\leansrc{GaussianModel/Foundations/CostComplexityMeasures/Defs.lean}{29}{Cost.Coeffs.Covers}).
+
+  \phantomsection\label{lean:cube}
+  The volume construction uses all indices of the family.  See
+  \leansrc{GaussianModel/Foundations/Cube/Volumes/Defs.lean}{36}{Cube.Volumes}
+  (parameter on
+  \href{https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Cube/Volumes/Defs.lean\#L35}{line 35}),
+  \leansrc{GaussianModel/Foundations/Cube/Volumes/Defs.lean}{52}{Cube.HasVolumes} and
+  \leansrc{GaussianModel/Foundations/Cube/Volumes/Main.lean}{145}{hasVolumes} in the cube namespace.
+  The estimates after centering are in
+  \leansrc{GaussianModel/Foundations/Cube/Defs.lean}{20}{Cube.Fibre} and
+  \leansrc{GaussianModel/Foundations/Cube/Centre/Main.lean}{122}{Cube.Volumes.fibre}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Facts~\ref{fact:gap} and~\ref{fact:world}.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-cube}
+  \emph{Reconstruct.}  Recover the edge bound from the pairing
+  estimate.  How does the distance bound grow with the number
+  of changed signs?
+\end{problem}
+
+\begin{problem}\label{pr:back-list}
+  \emph{Why this way?}  Why does the rank argument for one
+  exact ladder leave open the lower bound for attainable rates?
+  Identify the missing implication in terms of a test matrix.
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:ladder}}
+\begin{description}
+\item[\ref{pr:units}] Apply one term to \(e_a\otimes e_b\).
+  Which two equalities on the indices make it nonzero?
+\item[\ref{pr:flat}] The rearrangement permutes four basis
+  vectors.  Expand \(OU\) using one term from each factor and
+  rearrange that product.
+\item[\ref{pr:dimension}] Compare the rank of the composite
+  with the number of intermediate coordinates.
+\item[\ref{pr:spare}] Count the new intermediate pairs.  Keep
+  the original two summation indices.
+\item[\ref{pr:upper}] Use matrix units on words and \(n=1\).
+  Count both the intermediate pairs and the terms in the sum.
+\item[\ref{pr:test}] Solve the single integer equation for the
+  two test entries before imposing the bound.
+\item[\ref{pr:grid}] Sum first over \(j\) and then over \(i\).
+  Use the sign of the corner sum before replacing \(m\) by the
+  price parameter.
+\item[\ref{pr:scale}] Divide the explicit excess by \(\rho^2\).
+\end{description}
+
+\subsection*{\S\ref{sec:cube}}
+\begin{description}
+\item[\ref{pr:tails}] Integrate the upper bound on the positive
+  half-line.
+\item[\ref{pr:vertices}] Count the coordinates contributing
+  \(-1\), then expand the squared distance.
+\item[\ref{pr:opposite}] Substitute \(Y_{S^c}=-Y_S\) in the
+  pairing and in the distance.
+\item[\ref{pr:fourth}] For \(u>0\) integrate \(a^2(u-a)\) from
+  \(0\) to \(u\).  Apply the positive-part bound in both orders
+  and integrate by parts.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-cube}] Expand the square and cancel the two
+  terms involving the dimension.  Take the square root last.
+\item[\ref{pr:back-list}] Compare equality with testing a whole
+  list.  Ask whether a rank bound on each member gives a small
+  integer test annihilating them all but detecting the swap.
+\end{description}
+
+\begin{thebibliography}{GLN}
+\bibitem[GLN]{GLN} \href{https://github.com/constantterm/gln/tree/9924a35}{constantterm/gln} (anonymous), commit \texttt{9924a35}, Apache 2.0.
+\end{thebibliography}
+\end{document}

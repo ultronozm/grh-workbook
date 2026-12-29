@@ -1,0 +1,401 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[rcc5-]{20270210T050000--from-frobenius-to-translations__workbook}
+\externaldocument[rcc9-]{20270210T090000--a-prime-may-be-a-proper-power-of-a-period__workbook}
+\externaldocument[rcc10-]{20270211T010000--how-closely-do-two-subspaces-agree-at-a-prime__workbook}
+\externaldocument[rcc11-]{20270211T020000--prime-windows-and-translation-invariance__workbook}
+\externaldocument[rcc12-]{20270211T030000--changing-the-scale-of-height__workbook}
+\externaldocument[rcc13-]{20270211T040000--riemann-roch-as-a-dimension__workbook}
+\externaldocument[rcc17-]{20270211T080000--rank-height-and-tensor-products__workbook}
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270211T050000\endcsname
+  \chapnumber{20270211T050000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}{Example}[section]
+\theoremstyle{plain}
+\newtheorem{fact}{Fact}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/constantterm/gln/blob/9924a35/#1\#L#2}{\texttt{#3} (\nolinkurl{#1}:#2)}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\val}{\operatorname{val}}
+\newcommand{\tr}{\operatorname{tr}}
+\setlength{\emergencystretch}{2em}
+
+\title{Places above a prime}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+A prime \(p\) gives a divisor \(D_p\) of degree one.  To find a
+period for the prime translation \(a_p\) in
+Theorem~\ref{rcc9-thm:return}, we will choose a place \(v\) at
+random, with a probability determined by \(D_p\).
+Which probability?
+
+\paragraph{Prerequisites.}
+Chapters~\ref{rcc12-chap} and~\ref{rcc13-chap}, integration of
+nonnegative functions and Markov's inequality.  Write \(\rk\)
+for rank.  Sites and bundles are defined in
+Definitions~\ref{rcc17-def:world} and~\ref{rcc17-def:degree}.
+We use the flow
+\(Z\) and \(E(z)=e^{\ell(z)}\) of Definition~\ref{rcc5-def:flow}.
+The prime index \(p\) runs through the starred places of the
+number field, and \(v\) denotes a place of the curve.
+
+\section{Specialization}\label{sec:curve}
+
+We describe two local measurements, the order of a divisor and
+the length of a sheaf up to a given depth.
+
+\begin{example}\label{eg:line}
+  On the projective line over \(\mathbb{F}_3\) take the divisor
+  of zeros of \(x^2(x-1)\).  Its orders at the rational places
+  \(0,1,2,\infty\) are \(2,1,0,0\), and all other orders vanish.
+  Give each rational place weight one.  Dividing the divisor by
+  its degree gives probability \(2/3\) at \(0\) and \(1/3\) at \(1\).
+\end{example}
+
+Recall that \(d(B,C)=\rk B+\rk C-2\rk(B\cap C)\)
+(Definition~\ref{rcc10-def:distance} and
+Problem~\ref{rcc10-pr:meet}).  Write \(\mathcal{S}(B)\) for
+the sheaf of a bundle \(B\) with no extra vanishing conditions
+(Fact~\ref{rcc13-fact:sheaf}).  We quote the following properties
+from \cite{GLN} (\hyperref[lean:curve]{Lean details}).
+
+\begin{fact}\label{fact:places}
+  The worlds of this chapter have a measure space of
+  \emph{places} \(v\), with measure \(d v\), and the following
+  structure.
+  \begin{enumerate}
+  \item[(i)] At each \(v\) there is a second system of subspaces
+    with the same rank laws, the \emph{fiber}.  Specialization
+    \(\val_v\) sends subspaces to subspaces of the fiber in the
+    same coordinates, preserves rank and satisfies
+    \[
+      d_v(B,C):=d(\val_v B,\val_v C)\le d(B,C),
+    \]
+    where the distance on the left uses fiber ranks.
+  \item[(ii)] Every effective divisor \(V\) has a nonnegative
+    measurable order \(\operatorname{ord}_v(V)\) with integral
+    \(\delta(V)\), its degree.  For effective \(V,W\),
+    \[
+      \operatorname{ord}_v(V\wedge W)
+      =\min(\operatorname{ord}_v(V),\operatorname{ord}_v(W))
+      \quad\text{for almost every }v .
+    \]
+  \item[(iii)] A sheaf \(F\) in \(n\) coordinates has at each
+    place \(v\) a measure \(\lambda_{v,F}\) of mass \(n\) on
+    \([0,\infty]\), the distribution of its local orders.  Write
+    \[
+      \beta_v(F,t):=\lambda_{v,F}((t,\infty]),\qquad
+      \mathcal{L}_v(F,a):=\int_0^a(n-\beta_v(F,t))\,d t
+      \quad(t,a\ge0)
+    \]
+    for the \emph{tail} above \(t\) and the \emph{length} to
+    depth \(a\).  The tail \(\beta_v(F,t)\) is measurable in \((v,t)\) and
+    cannot increase when \(F\) is enlarged.  For \(F=\mathcal{S}(B)\)
+    it equals \(n-\rk B\).
+  \end{enumerate}
+\end{fact}
+
+\begin{problem}\label{pr:orders}
+  Let \(\lambda_{v,F}\) consist of unit atoms at \(0,2,\infty\),
+  so that \(n=3\).  Check that the tail above \(2\) is \(1\) and
+  the length to depth \(3\) is \(4\).
+\end{problem}
+
+\begin{problem}\label{pr:atom}
+  Prove the formula
+  \[
+    \mathcal{L}_v(F,a)=\int_{[0,\infty]}(a-t)_+\,d\lambda_{v,F}(t)
+  \]
+  with zero contribution from infinity.
+\end{problem}
+
+\begin{problem}\label{pr:baseline}
+  Show that \(F\supseteq\mathcal{S}(B)\) implies
+  \(a\rk B\le\mathcal{L}_v(F,a)\le na\), with equality on the
+  left for \(F=\mathcal{S}(B)\).
+\end{problem}
+
+Recall that the \(D_p\) are pairwise disjoint effective divisors
+of degree one (Definition~\ref{rcc10-def:code}).  The
+\emph{probability above \(p\)} is
+\[
+  dP_p(v):=\operatorname{ord}_v(D_p)\,d v .
+\]
+Its total mass is one by Fact~\ref{fact:places}(ii).
+
+\begin{problem}\label{pr:density}
+  On two places of measure \(1/2\) each take orders \(3/2,1/2\).
+  Check that the first place has probability \(3/4\).
+\end{problem}
+
+\begin{problem}\label{pr:support}
+  Prove that \(P_p\) and \(P_{p'}\) are mutually singular for
+  \(p\ne p'\).
+\end{problem}
+
+\section{Constant realizations}\label{sec:generic}
+
+We compare a family of bundles with a family of constants, first
+by ranks and then by specialization.
+
+Recall the definitions of a class and a countable class
+(Definition~\ref{rcc13-def:classes}).  For a family \(A(z)\)
+in one coordinate, expressions are built by linear operations from
+constants and site copies \(gA(z)\), where \(g\) permutes the sites.
+The algebraic subspaces are their closure for \(d\).
+A \emph{test} \((U;g,z)\) consists of a constant \(U\) in \(n\)
+coordinates and lists \(g=(g_i)\) of site permutations and
+\(z=(z_i)\) of elements of \(Z\), both of length \(n\).  Write
+\[
+  R_A(U;g,z):=\rk\left(U\cap\prod_{i=1}^n g_i A(z_i)\right).
+\]
+Write \(zu:=(z_i u)_i\) for \(u\in Z\).  Since constants are
+neutral, Problem~\ref{rcc11-pr:neutral} gives
+\(R_A(U;g,zu)=R_A(U;g,z)\) for a code.
+
+\begin{definition}\label{def:curve}
+  A \emph{curve} over \(Z\) consists of constants, a family
+  \(A\) of bundles in one coordinate and sections as in
+  Theorem~\ref{rcc13-thm:A} and Fact~\ref{rcc13-fact:sections},
+  with the following properties.
+  \begin{enumerate}
+  \item[(i)] The family is continuous and injective.  Every
+    \(A(x)\) is supported off the reserved sites, and
+    \(H(A(x))\le C E(x)\) for some \(C\) and all \(x\in Z\).
+  \item[(ii)] For every test \((U;g,z)\) and \(u\in Z\),
+    \(R_A(U;g,zu)=R_A(U;g,z)\).
+  \item[(iii)] For a family \(Y(x)\) of constants, a
+    \emph{matching shift} at a place \(v\) is a \(\sigma\in Z\) with
+    \[
+      \val_v A(x)=\val_v Y(x\sigma)\qquad(x\in Z),
+    \]
+    and \(v\) is a \emph{matching place} if it admits one.
+    For every countable class contained in the constants
+    and every countable set of site permutations there is a family
+    \(Y\) with the following two properties.  We have
+    \(R_Y(U;g,z)=R_A(U;g,z)\) for all tests with \(U\) in the class
+    and the \(g_i\) in the set.  The matching places form a set
+    of positive measure.
+  \end{enumerate}
+\end{definition}
+
+\begin{problem}\label{pr:tests}
+  Every class contains \(M\) and the diagonal of \(M^2\).
+  In Definition~\ref{def:curve}(iii) let the set of permutations
+  contain the identity.  Show that
+  \(d(Y(x),Y(x'))=d(A(x),A(x'))\) for all \(x,x'\).
+\end{problem}
+
+\begin{problem}\label{pr:common}
+  If \(v\) admits a matching shift \(\sigma\), prove that
+  \[
+    d_v(A(x),A(x'))=d_v(Y(x\sigma),Y(x'\sigma)).
+  \]
+  Deduce that two matching shifts differ by a translation
+  preserving the entire specialized family \(\val_v Y\).
+\end{problem}
+
+Problem~\ref{pr:tests} uses two tests.  We need constants that
+match the ranks of all expressions and of their limits at once.
+We quote the extension of the translation rule from \cite{GLN}
+(\hyperref[lean:generic]{Lean details}).
+
+\begin{fact}\label{fact:translation}
+  The rule \(\tr_u(gA(x))=gA(xu)\), fixing constants, extends
+  to an action on algebraic subspaces preserving rank,
+  intersections, matrix images and inverse images.  It preserves
+  the class of expressions and commutes with site permutations.
+\end{fact}
+
+\begin{definition}\label{def:point}
+  A \emph{point} \(y\) assigns a constant \(y(B)\) to each
+  subspace \(B\), fixes constants and commutes with site
+  permutations.  It has a specified domain of algebraic subspaces
+  on which it preserves rank, intersections, matrix images and
+  inverse images.  The domain contains all \(A(x)\), is stable
+  under translation and is generated by its constants and the
+  copies \(gA(x)\) it contains, under linear operations and
+  closure for \(d\).
+
+  Write \(Y(x):=y(A(x))\).  The \emph{offset} \(\sigma_y(v)\)
+  is a chosen matching shift for \(Y\) at \(v\) if one exists,
+  and \(1\) otherwise.  A property of points holds \emph{generically} if
+  there is a countable class of algebraic subspaces such that
+  the property holds at every point whose domain contains
+  that class.
+\end{definition}
+
+\begin{problem}\label{pr:simultaneous}
+  Show that countably many generic properties hold together
+  generically.
+\end{problem}
+
+We quote the result of applying the limits of
+Chapter~\ref{rcc12-chap} and the sections of
+Chapter~\ref{rcc13-chap} to a code \cite{GLN}
+(\hyperref[lean:estimate]{Lean details}).
+
+\begin{fact}\label{fact:curve}
+  From an injective code one obtains a curve over the same flow
+  and a code on the same primes that have one family \(A\) in
+  common.  If the input is
+  Lipschitz, the new code is Lipschitz and the curve satisfies
+  the following estimate.
+
+  For every countable class of algebraic subspaces there is a
+  point \(y\) whose domain contains that class and for which
+  the following holds.  There are a constant \(C\) and a nonnegative
+  integrable density \(J\) of positive integral, zero almost
+  everywhere outside the matching places for \(Y\).
+  For each \(h>0\) there is a measurable shift \(s(v)\) taking
+  finitely many values such that, with
+  \(F_v:=\mathcal{S}(A(1))+\mathcal{S}(Y(s(v)))\),
+  \[
+    \int\bigl(\mathcal{L}_v(F_v,hJ(v))-
+    \rk A(1)\,hJ(v)\bigr)\,d v\le C h^2 .
+  \]
+\end{fact}
+
+\begin{problem}\label{pr:average}
+  Where \(J(v)>0\) write
+  \[
+    x_h(v):=\frac{\mathcal{L}_v(F_v,hJ(v))}{hJ(v)}-\rk A(1).
+  \]
+  Show that the mean of \(x_h\) for the probability
+  \(J(v)\,d v/\int J\) lies between \(0\) and \(Ch/\int J\).
+\end{problem}
+
+\begin{problem}\label{pr:exception}
+  Given \(\eta>0\), bound the probability that \(x_h(v)>\eta\)
+  by \(Ch/(\eta\int J)\).
+\end{problem}
+
+\begin{leanremark}\phantomsection\label{rem:lean}
+  \raggedright\footnotesize
+  \phantomsection\label{lean:curve}
+  In \cite{GLN} see
+  \leansrc{GaussianModel/Foundations/Places/Defs.lean}{25}{Places.Orders},
+  \leansrc{GaussianModel/Foundations/Places/Defs.lean}{51}{Places.tail},
+  \leansrc{GaussianModel/Foundations/Places/Defs.lean}{55}{Places.lenTo},
+  \leansrc{GaussianModel/Foundations/Places/Defs.lean}{65}{Places.Smith},
+  \leansrc{GaussianModel/Foundations/Places/Defs.lean}{91}{Places.Fibre},
+  \leansrc{GaussianModel/Foundations/LinearAlgebra/Homomorphisms.lean}{156}{Spec.dist\_le},
+  \leansrc{GaussianModel/Foundations/Places/Defs.lean}{105}{Places}
+  (order, integral and meet in lines 120--126) and
+  \leansrc{GaussianModel/Foundations/Places/Main.lean}{118}{Places.instPlaces}.
+  The probability is
+  \leansrc{GaussianModel/Foundations/Orbits/Congruence.lean}{108}{Orbits.above}, with normalization
+  in lines 110--114.
+
+  \phantomsection\label{lean:generic}
+  For the tests and the curve see
+  \leansrc{GaussianModel/Foundations/Curve/Defs.lean}{11}{IsGeneric} and
+  \leansrc{GaussianModel/Foundations/Curve/Defs.lean}{16}{Curve}.
+  The translation argument uses
+  \leansrc{GaussianModel/Foundations/Curve/Translation.lean}{19}{Curve.sameRanks},
+  \leansrc{GaussianModel/Foundations/Curve/Translation.lean}{23}{Curve.tr},
+  \leansrc{GaussianModel/Foundations/Curve/Translation.lean}{33}{Curve.tr\_code} and
+  \leansrc{GaussianModel/Foundations/Curve/Translation.lean}{58}{Curve.tr\_perm}.
+  The domain and matching conditions are in
+  \leansrc{GaussianModel/Foundations/Curve/GenericPoint.lean}{8}{Curve.Point},
+  \leansrc{GaussianModel/Foundations/Curve/GenericPoint.lean}{55}{Curve.Point.Pure},
+  \leansrc{GaussianModel/Foundations/Curve/GenericPoint.lean}{60}{Curve.Point.offset} and
+  \leansrc{GaussianModel/Foundations/Curve/GenericPoint.lean}{68}{Curve.generic}.
+
+  \phantomsection\label{lean:estimate}
+  Together
+  \leansrc{GaussianModel/Foundations/Curve/GenericPoint.lean}{101}{Curve.LipschitzAt} and
+  \leansrc{GaussianModel/Foundations/Curve/GenericPoint.lean}{106}{Curve.Lipschitz}
+  require the estimate at some point for each prescribed class.
+  See \leansrc{GaussianModel/Foundations/CodesAndCurves/Points.lean}{11}{Probe.Rich.exists\_generic},
+  \leansrc{GaussianModel/Foundations/CodesAndCurves/Points.lean}{48}{Probe.lipschitzAt},
+  \leansrc{GaussianModel/Foundations/CodesAndCurves/Points.lean}{84}{Probe.Rich.exists\_curve} and
+  \leansrc{GaussianModel/Foundations/CodesAndCurves/Main.lean}{42}{codesGiveCurves}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the local measurements (Fact~\ref{fact:places}), the
+curve (Definition~\ref{def:curve}) and the two conclusions for
+a Lipschitz code (Fact~\ref{fact:curve}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-two}
+  \emph{Why this way?}  Which Lipschitz conclusion compares
+  arbitrarily high prime powers at one depth?  In the other,
+  why may we impose a countable list of generic requirements
+  before choosing the point of the length estimate?
+\end{problem}
+
+\begin{problem}\label{pr:back-shift}
+  \emph{Vary it.}  Model the two specialized families on the
+  additive line by \(f(x)=x\) and \(g(x)=-x\).  Show that each
+  \(x\) admits a shift \(\sigma\) with \(f(x)=g(x+\sigma)\),
+  yet no single shift works for all \(x\).  How does the shift
+  change when \(x\) increases by one?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:curve}}
+\begin{description}
+\item[\ref{pr:orders}] Count only orders strictly above the
+  threshold.  Integrate separately on either side of \(2\).
+\item[\ref{pr:atom}] Write the integrand as the mass of
+  \([0,t]\), then reverse the order of integration.
+\item[\ref{pr:baseline}] Compare the tail with that of the
+  smaller sheaf and with zero.
+\item[\ref{pr:density}] Multiply the order by the measure of
+  the singleton.
+\item[\ref{pr:support}] The meet is zero.  Integrate its
+  nonnegative order and compare the two positivity sets.
+\end{description}
+
+\subsection*{\S\ref{sec:generic}}
+\begin{description}
+\item[\ref{pr:tests}] Test one entry at a time against \(M\).  Project the diagonal intersection of the product onto
+  its first coordinate to recover the rank of the intersection.
+\item[\ref{pr:common}] Compare the two formulas for
+  \(\val_v A(x)\), then vary \(x\) over the group.
+\item[\ref{pr:simultaneous}] Take the union of the classes
+  for the individual properties.  Close under integer matrices and intersections,
+  using standard coordinate sets of each finite size.
+\item[\ref{pr:average}] Compare \(F_v\) with its first summand.
+  Where \(J=0\) the length at the prescribed depth vanishes.
+\item[\ref{pr:exception}] Apply Markov's inequality with the
+  probability weighted by \(J\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-two}] Look for the exponent in the congruence
+  estimate.  Combine the classes of the requirements before
+  invoking the existence statement for \(y\).
+\item[\ref{pr:back-shift}] Solve for the shift as a function
+  of the input, then compare its values at \(x\) and \(x+1\).
+\end{description}
+
+\begin{thebibliography}{GLN}
+\bibitem[GLN]{GLN} \href{https://github.com/constantterm/gln/tree/9924a35}{constantterm/gln} (anonymous), commit \texttt{9924a35}, Apache 2.0.
+\end{thebibliography}
+\end{document}

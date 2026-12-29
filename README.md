@@ -16,7 +16,7 @@ The site presents recent proofs as series of exercise sheets.  Its landing page 
 
 [The Birch and Swinnerton-Dyer formula via exercises](bsd.org) follows OpenAI's papers of 25 December 2026 on the conjecture of Birch and Swinnerton-Dyer ([openai/math](https://github.com/openai/math/tree/0364b3e)); nine Parts so far.
 
-[The Riemann hypothesis via codes and curves](rcc.org) deduces the Riemann hypothesis for ζ and for Hecke $L$-functions from one inequality for sums over primes, and that inequality from quoted statements about sections on a curve, following the anonymous Lean development [constantterm/gln](https://github.com/constantterm/gln/tree/9924a35) (commit `9924a35`, Apache 2.0).
+[The Riemann hypothesis via codes and curves](rcc.org) follows the anonymous Lean development [constantterm/gln](https://github.com/constantterm/gln/tree/9924a35) (commit `9924a35`, Apache 2.0).  In five Parts the sheets go from Theorem O of ERH Part XX through a code, a curve and a bound for sums over primes to the Riemann hypothesis for ζ and the zero-free half-plane for Hecke $L$-functions.  The goal page lists the results quoted from the development.
 
 The earlier version of the workbook, which followed the Lean code as first released, is kept under the tag `original-route`.  The site as built from it on 25 November 2026 is kept, frozen, in the directory `original-route/` (static files, not processed by the build; served at `original-route/`).  Its withdrawn sheets are listed in `scripts/withdrawn.tsv`; the site answers their old URLs with a short page that links to the GRH guide (`scripts/make-withdrawn.py`).
 
