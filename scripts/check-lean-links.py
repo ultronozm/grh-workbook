@@ -272,9 +272,10 @@ GOALS = {
     "EC": ("25d68c0", "lean", "~/work/repos/openai/math", True),
     # The BSD sheets cite OpenAI's release of 25 December 2026.
     "BSD": ("0364b3e", "lean", "~/work/repos/openai/math", True),
-    # The RCC sheets cite the anonymous development constantterm/gln, with
+    # The RCC and LGN sheets cite the anonymous development constantterm/gln, with
     # root-relative paths.
     "RCC": ("9924a35", "", "~/work/repos/rh-ref/gln", True),
+    "LGN": ("9924a35", "", "~/work/repos/rh-ref/gln", True),
     # Zhuang's sheets pin the revision in the link macros and use root-relative paths.
     "RH": (None, "", "~/work/repos/rh-ref/zhuang-understanding-rh", True),
 }
@@ -349,6 +350,7 @@ def main():
     ec = ids("20270110T000000--elliptic-workbook__guide.org")
     bsd = ids("20270130T000000--bsd-workbook__guide.org")
     rcc = ids("20270210T000000--rcc-workbook__guide.org")
+    lgn = ids("20270215T000000--lgn-workbook__guide.org")
     # ERH Parts XVIII-XXII, from the Part heading to the side sheets, cite
     # Zhuang's Lean development.
     guide = (ROOT / "20261214T000000--erh-workbook__guide.org").read_text(encoding="utf-8")
@@ -358,7 +360,8 @@ def main():
             else "ART" if p.name[:15] in art
             else "EC" if p.name[:15] in ec
             else "BSD" if p.name[:15] in bsd
-            else "RCC" if p.name[:15] in rcc else draft_goal(p) for p in sheets}
+            else "RCC" if p.name[:15] in rcc
+            else "LGN" if p.name[:15] in lgn else draft_goal(p) for p in sheets}
     return int(any([check_goal([p for p in sheets if goal[p] == name], name) for name in GOALS]))
 
 

@@ -1,0 +1,426 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[lgn2-]{20270215T020000--the-eight-laws__workbook}
+\externaldocument[lgn3-]{20270215T030000--what-a-local-parameter-measures__workbook}
+\externaldocument[lgn4-]{20270215T040000--which-group-is-unique__workbook}
+\externaldocument[lgn5-]{20270215T050000--comparing-with-the-weil-group__workbook}
+\externaldocument[lgn6-]{20270215T060000--translation-and-the-absolute-cover__workbook}
+\externaldocument[lgn7-]{20270215T070000--cusp-forms-are-covers__workbook}
+\externaldocument[lgn8-]{20270215T080000--two-filtrations-and-their-elementary-divisors__workbook}
+\externaldocument[lgn9-]{20270215T090000--moving-a-leg-by-dilation__workbook}
+\externaldocument[lgn10-]{20270215T100000--gaussian-charts-digits-and-shears__workbook}
+\externaldocument[lgn11-]{20270215T110000--theorem-d-in-rank-one__workbook}
+\externaldocument[lgn12-]{20270215T120000--a-prime-average-the-change-of-scale-and-trace-duality__workbook}
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270215T010000\endcsname
+  \chapnumber{20270215T010000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}{Example}[section]
+\theoremstyle{plain}
+\newtheorem{fact}{Fact}[section]
+\newtheorem{theorem}{Theorem}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/constantterm/gln/blob/9924a35/#1\#L#2}{\texttt{#3} (\nolinkurl{#1}:#2)}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\setlength{\emergencystretch}{2em}
+
+\title{The datum of a Langlands group}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+A Hecke character at an unramified place takes a uniformizer to
+a number.  Where can we evaluate a representation to get the
+\(n\) Satake parameters of a cusp form on \(\GL_n\)?
+
+\paragraph{Plan of the Part.}
+Part~I defines a Langlands group by eight laws and states how one
+arises in the Gaussian model.  The theorems are quoted from
+\cite{GLN}.  This chapter defines a datum, its local maps and the
+trace test.  Chapter~\ref{lgn2-chap} states the laws and
+Chapter~\ref{lgn3-chap} the local correspondence.
+Chapter~\ref{lgn4-chap} identifies the group of an absolute cover
+with a Langlands group.  Chapter~\ref{lgn5-chap} compares two
+Langlands groups with each other and with a Weil group.
+These five chapters need only Galois groups, Weil groups and cusp
+forms, apart from the group of a cover, which
+Chapter~\ref{lgn4-chap} describes.
+Chapters~\ref{lgn6-chap} and~\ref{lgn7-chap} define covers and
+obtain Satake parameters from their groups.
+Chapters~\ref{lgn8-chap} and~\ref{lgn9-chap} treat pairs of
+filtrations and their change under dilation.
+Chapters~\ref{lgn10-chap}, \ref{lgn11-chap} and~\ref{lgn12-chap}
+state Theorem~\ref{lgn11-thm:D}, which attaches a family of arrays
+to a Galois representation, and study it in rank one.
+
+\paragraph{Prerequisites.}
+Decomposition and inertia groups, the Galois correspondence and
+unitary matrices.  Section~\ref{sec:forms} recalls the conventions
+for cusp forms.
+
+\section{Local maps}\label{sec:datum}
+
+Write \(\Gamma:=\Gal(\overline{\Q}/\Q)\) with its profinite
+topology.  We define a datum: a topological group mapping onto
+\(\Gamma\), with maps into it from the local Weil groups, at whose
+values we will take traces
+(\cite{GLN}, \hyperref[lean:datum]{Lean details}).
+Let \(P\) be a prime of \(\overline{\Q}\) above \(p\).
+The \emph{Weil group} \(W_P\) consists of the elements of the
+decomposition group of \(P\) that act on the residue field of \(P\)
+by an integral power of \(y\mapsto y^p\).  This exponent is the
+\emph{degree} of the element.  The inertia group consists of the
+elements of degree zero.  An \emph{arithmetic Frobenius} is an
+element of degree one, a \emph{geometric Frobenius} an element of
+degree minus one.  We give \(W_P\) the topology in which the
+inertia group is open and has its profinite topology.
+
+\begin{problem}\label{pr:residue}
+  On the field with nine elements show that arithmetic and
+  geometric Frobenius both take a square root of \(-1\) to its
+  negative.  Show that they differ on the field with \(27\) elements.
+\end{problem}
+
+\begin{definition}\label{def:datum}
+  A \emph{datum} consists of a topological group \(D\), a
+  surjective homomorphism \(\gamma:D\to\Gamma\) and the data (i)
+  and~(ii) below, such that for each \(a\in\overline{\Q}\) the
+  stabilizer \(\{z\in D:\gamma(z)a=a\}\) is open.
+  \begin{enumerate}
+  \item[(i)] For each rational prime \(p\), a prime \(P_p\) of
+    \(\overline{\Q}\) above \(p\) and homomorphisms
+    \[
+      w_p:W_{P_p}\longrightarrow D,\qquad
+      s_p:\SU(2)\longrightarrow\ker\gamma ,
+    \]
+    such that \(\gamma(w_p(\sigma))=\sigma\) for every \(\sigma\),
+    the restriction of \(w_p\) to the inertia group is continuous,
+    \(s_p\) is continuous and every \(w_p(\sigma)\) commutes with
+    every \(s_p(c)\).
+  \item[(ii)] An embedding \(e:\overline{\Q}\hookrightarrow\C\),
+    a continuous homomorphism \(\iota:\C^{\times}\to\ker\gamma\)
+    and an element \(j\in D\), such that for all
+    \(a\in\overline{\Q}\) and \(u\in\C^{\times}\),
+    \[
+      e(\gamma(j)a)=\overline{e(a)},\qquad
+      j^2=\iota(-1),\qquad j\iota(u)j^{-1}=\iota(\bar{u}).
+    \]
+  \end{enumerate}
+\end{definition}
+
+\begin{problem}\label{pr:bare}
+  Take \(D=\Gamma\) and \(\gamma\) the identity.  Show that every
+  choice of \(e\) and of the primes \(P_p\) extends to a datum,
+  and that it determines \(w_p\), \(s_p\), \(\iota\) and \(j\).
+\end{problem}
+
+\begin{problem}\label{pr:open}
+  Show that \(\gamma\) is continuous, and that each \(w_p\) is
+  continuous for the topology on \(W_{P_p}\) defined above.
+\end{problem}
+
+\section{Changing the field}\label{sec:field}
+
+One datum supplies the local maps for every number field.
+Fix a datum, a number field \(K\) and an embedding
+\(\epsilon:K\hookrightarrow\overline{\Q}\).
+Write \(\Gamma_{\epsilon K}\) for the pointwise stabilizer of
+\(\epsilon K\) and
+\[
+  D_K:=\gamma^{-1}(\Gamma_{\epsilon K}),\qquad
+  \tau_x:=e\circ\gamma(x)\circ\epsilon\quad(x\in D).
+\]
+
+\begin{problem}\label{pr:cosets}
+  Show that \(xD_K\mapsto\tau_x\) is a bijection from \(D/D_K\)
+  to the set of embeddings of \(K\) into \(\C\).  Show that
+  \(\tau_{jx}=\overline{\tau_x}\).  For \(K=\Q(i)\) deduce that
+  left multiplication by \(j\) interchanges the two cosets.
+\end{problem}
+
+Let \(v\) be a finite place of \(K\) over \(p\), with residue
+field of size \(q_v=p^{f_v}\).  We say that \(x\in D\) is
+\emph{over} \(v\) if, with \(g:=\gamma(x)\), the prime
+\(P:=g^{-1}P_p\) of \(\overline{\Q}\) restricts to \(v\) on
+\(\epsilon K\).  Such \(x\) exist, because \(\Gamma\) permutes the
+primes above \(p\) transitively and \(\gamma\) is surjective.
+For \(x\) over \(v\) write \(W_{v,x}\) for the group of
+\(\sigma\in\Gamma_{\epsilon K}\) that preserve \(P\) and act on
+its residue field by an integral power of \(y\mapsto y^{q_v}\).
+Write \(\deg_v\sigma\) for this exponent.
+
+\begin{problem}\label{pr:degree}
+  For \(\sigma\in W_{v,x}\) show that \(g\sigma g^{-1}\) belongs
+  to \(W_{P_p}\) and has degree \(f_v\deg_v\sigma\).  For the
+  place \(v\) of \(\Q(i)\) over \(3\), check that \(\deg_v\sigma=-1\)
+  gives degree \(-2\).
+\end{problem}
+
+\begin{definition}\label{def:loc}
+  For \(x\) over \(v\) the \emph{local map}
+  \(L_x:W_{v,x}\times\SU(2)\to D_K\) is given by
+  \[
+    L_x(\sigma,c):=x^{-1}w_p(g\sigma g^{-1})s_p(c)x .
+  \]
+\end{definition}
+
+\begin{problem}\label{pr:lift}
+  Show that \(L_x\) is a homomorphism with
+  \(\gamma(L_x(\sigma,c))=\sigma\).
+\end{problem}
+
+\begin{problem}\label{pr:change}
+  Let \(x\) be over \(v\), let \(h\in D_K\) and write
+  \(b:=\gamma(h)\).  Show that \(xh\) is over \(v\) and that, for
+  \(\sigma\in W_{v,x}\) and \(c\in\SU(2)\),
+  \[
+    b^{-1}\sigma b\in W_{v,xh},\qquad
+    L_{xh}(b^{-1}\sigma b,c)=h^{-1}L_x(\sigma,c)h .
+  \]
+\end{problem}
+
+\section{The trace test}\label{sec:match}
+
+Which traces of a representation determine \(n\) eigenvalues at
+\(v\)?  A \emph{representation} is a continuous homomorphism
+\(\rho:D_K\to\mathrm{U}(n)\) for some integer \(n\ge0\).
+
+\begin{definition}\label{def:match}
+  We say that \(\rho\) \emph{matches} a finite multiset \(A\)
+  of complex numbers at \(v\) if
+  \[
+    \tr\rho(L_x(\sigma,c))=\sum_{\alpha\in A}\alpha^m
+    \qquad(\deg_v\sigma=-m,\quad m\ge0)
+  \]
+  for every \(x\) over \(v\), every integer \(m\ge0\), every
+  \(\sigma\in W_{v,x}\) with \(\deg_v\sigma=-m\) and every
+  \(c\in\SU(2)\).  The sum counts multiplicities, and
+  \(\alpha^0:=1\) also for \(\alpha=0\).
+\end{definition}
+
+\begin{problem}\label{pr:zero}
+  Suppose \(\rho\) matches \(A\) at \(v\).  Show that
+  \(\lvert A\rvert=n\) and that \(\rho(L_x(\sigma,c))=1\)
+  whenever \(\deg_v\sigma=0\).
+\end{problem}
+
+\begin{problem}\label{pr:powers}
+  Write \(p_m:=\sum_{\alpha\in A}\alpha^m\).
+  For \(\lvert A\rvert=2\) show that a matrix with eigenvalue
+  multiset \(A\) has determinant \((p_1^2-p_2)/2\).
+  Check that \(\{1,-1\}\) and \(\{i,-i\}\) have the same
+  trace and opposite determinants.
+\end{problem}
+
+\begin{problem}\label{pr:spectrum}
+  Suppose \(\rho\) matches \(A\) at \(v\).  Show that \(A\) is
+  the eigenvalue multiset of \(\rho(L_x(\Phi,1))\) for every \(x\)
+  over \(v\) and every \(\Phi\in W_{v,x}\) with \(\deg_v\Phi=-1\).
+  In particular every member of \(A\) has absolute value one.
+\end{problem}
+
+\section{Lists of forms}\label{sec:forms}
+
+We define the forms, and the lists of forms, whose parameters a
+representation is required to match
+(\cite{GLN}, \hyperref[lean:forms]{Lean details}).
+Write \(\mathbb{A}_K\) for the adèle ring of \(K\).
+Throughout, \emph{almost all} means all but finitely many.
+A \emph{form} of rank \(d>0\) is a nonzero bounded continuous
+function
+\(\phi:\GL_d(K)\backslash\GL_d(\mathbb{A}_K)\to\C\) that
+transforms by a character under the center and satisfies
+\[
+  \int_{(K\backslash\mathbb{A}_K)^{b\times(d-b)}}
+  \phi\Bigl(\begin{pmatrix}I_b&X\\0&I_{d-b}\end{pmatrix}g\Bigr)\,dX=0
+\]
+for every \(0<b<d\) and \(g\in\GL_d(\mathbb{A}_K)\).
+
+Let \(v\) be a finite place.  Write \(J_v:=\GL_d(\mathcal{O}_v)\)
+for the group over the local integers, and regard \(\GL_d(K_v)\)
+as the subgroup of \(\GL_d(\mathbb{A}_K)\) of elements equal to
+\(1\) at every other place.  For a uniformizer \(\varpi_v\) the
+\(b\)-th Hecke operator sends \(\phi\) to the sum of its right
+translates by representatives of
+\(J_v\operatorname{diag}(\varpi_v I_b,I_{d-b})J_v/J_v\).
+A multiset \(A_v\) of \(d\) complex numbers is a
+\emph{Satake multiset} of \(\phi\) at \(v\) if \(\phi\) is right
+\(J_v\)-invariant and the \(b\)-th Hecke operator multiplies it by
+\(q_v^{b(d-b)/2}e_b(A_v)\) for \(1\le b\le d\).  Here \(e_b\) is
+the \(b\)-th elementary symmetric polynomial.
+
+Let \(\tau:K\hookrightarrow\C\) be an embedding.  Write
+\(\partial_X\phi\) for the derivative of \(\phi(g\exp(tX))\) at
+\(t=0\), where \(X\) is a matrix over the completion of \(K\) at
+the infinite place of \(\tau\).  With \(E_{ab}\) a matrix unit,
+write \(D_{ab}:=\partial_{E_{ab}}\) at a real place and
+\(D_{ab}:=(\partial_{E_{ab}}-i\partial_{iE_{ab}})/2\) at a complex
+place, in the coordinate given by \(\tau\).  A multiset \(\lambda\)
+of \(d\) complex numbers is an \emph{infinitesimal multiset} of
+\(\phi\) at \(\tau\) if \(\phi\) is smooth at that place and for
+every \(u\in\C\),
+\[
+  \det_{\mathrm{col}}\bigl(D_{ab}+
+  \delta_{ab}(u+(d+1)/2-b)\bigr)_{1\le a,b\le d}\,\phi
+  =\prod_{z\in\lambda}(u+z)\,\phi .
+\]
+Here each signed product in the determinant is ordered by
+increasing column from left to right.  The shifts \((d+1)/2-b\)
+fix the origin of the exponents, as the next problem shows.
+
+\begin{problem}\label{pr:origin}
+  For \(d=1\) and real \(a\), show that the display holds with
+  \(\lambda=\{a\}\) when \(\phi\) is replaced by \(x\mapsto|x|^a\)
+  on \(\R^{\times}\) and by \(x\mapsto|x|^{2a}\) on \(\C^{\times}\).
+\end{problem}
+
+\begin{definition}\label{def:attached}
+  A \emph{list} \(Y\) consists of finitely many forms \(\phi_i\)
+  and real numbers \(a_i\).  It stands for the forms twisted by the
+  powers \(a_i\) of the adèlic determinant norm
+  \(g\mapsto\prod_v|\det g_v|_v\), with the product over all
+  places and \(|\varpi_v|_v=q_v^{-1}\) at finite places.
+  Its \emph{rank} is the sum of the ranks of the \(\phi_i\).
+  A \emph{Satake multiset} of \(Y\) at \(v\) is a multiset union
+  \(\bigcup_i q_v^{-a_i}A_{v,i}\), and an
+  \emph{infinitesimal multiset} of \(Y\) at \(\tau\) is a union
+  \(\bigcup_i(\lambda_i+a_i)\), where \(A_{v,i}\) and \(\lambda_i\)
+  are such multisets of \(\phi_i\).
+  The list is \emph{unitary} if every \(a_i=0\).
+
+  We say that \(\rho\) is \emph{attached} to \(Y\) if \(Y\) is
+  unitary and at almost all finite \(v\) the list has a Satake
+  multiset which \(\rho\) matches.
+\end{definition}
+
+\begin{problem}\label{pr:list}
+  Take the list of two copies of the constant function \(1\) on
+  \(\Q^{\times}\backslash\mathbb{A}_{\Q}^{\times}\), with
+  \(a_1=0\), \(a_2=1\).  Show that its Satake multiset at \(5\) is
+  \(\{1,1/5\}\).  Explain why no representation can match this
+  multiset at \(5\).
+\end{problem}
+
+\begin{leanremark}\phantomsection\label{rem:lean}
+  \raggedright\small
+  \phantomsection\label{lean:datum}
+  In \cite{GLN} see \leansrc{Challenge.lean}{9801}{Deg} and \leansrc{Challenge.lean}{9804}{Datum}.
+  There \(w_p\) is a function on all of \(\Gamma\).  The
+  conditions constrain only its restriction to \(W_{P_p}\).
+
+  \phantomsection\label{lean:field}
+  For a number field see \leansrc{Challenge.lean}{9844}{H}, \leansrc{Challenge.lean}{9846}{prime},
+  \leansrc{Challenge.lean}{9850}{Weil}, \leansrc{Challenge.lean}{9848}{loc} and \leansrc{Challenge.lean}{9853}{emb}.
+
+  \phantomsection\label{lean:match}
+  The trace test uses \leansrc{Challenge.lean}{9857}{IsRep} and \leansrc{Challenge.lean}{9863}{Unr}.
+
+  \phantomsection\label{lean:forms}
+  The forms are functions, with no irreducibility assumption.
+  See \leansrc{Challenge.lean}{3947}{IsCuspForm}, \leansrc{Challenge.lean}{4038}{Form}, \leansrc{Challenge.lean}{3978}{Sat},
+  \leansrc{Challenge.lean}{4009}{capelli}, \leansrc{Challenge.lean}{4018}{HasInfinitesimalCharacter} and
+  \leansrc{Challenge.lean}{4045}{RealIsobaricSum}.
+  The relation is \leansrc{Challenge.lean}{9865}{Attached}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the local map, the trace test and attachment
+(Definitions~\ref{def:loc}, \ref{def:match}
+and~\ref{def:attached}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-geometric}
+  \emph{Reconstruct.}  Suppose \(\rho\) matches \(A\) at \(v\).
+  Express \(\tr\rho(L_x(\sigma,c))\) in terms of \(A\) when
+  \(\deg_v\sigma=m>0\).  Why is it the complex conjugate of the
+  trace at \((\sigma^{-1},c^{-1})\)?
+\end{problem}
+
+\begin{problem}\label{pr:back-missing}
+  \emph{Vary it.}  Omit the case \(m=0\) from the trace test,
+  keeping all \(m>0\).  Show that adjoining a zero to \(A\) then
+  leaves the test unchanged.  Which conclusions of
+  Problem~\ref{pr:zero} are lost?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:datum}}
+\begin{description}
+\item[\ref{pr:residue}] Compare the square of Frobenius with
+  the identity by counting roots of \(X^9-X\).
+\item[\ref{pr:bare}] Use the inclusion of the Weil subgroup
+  and transport complex conjugation through \(e\).
+\item[\ref{pr:open}] Intersect finitely many stabilizers for
+  \(\gamma\).  For \(w_p\) translate a neighborhood in inertia.
+\end{description}
+
+\subsection*{\S\ref{sec:field}}
+\begin{description}
+\item[\ref{pr:cosets}] Extend embeddings to the algebraic
+  closure and compare two extensions on \(\epsilon K\).
+\item[\ref{pr:degree}] Transport the residue action through
+  \(g\) and write the residue size as a power of \(p\).
+\item[\ref{pr:lift}] Apply \(\gamma\) before checking the
+  product.  Commute the two middle factors.
+\item[\ref{pr:change}] Track the prime under \(b^{-1}\).
+  Expand the conjugation inside \(w_p\).
+\end{description}
+
+\subsection*{\S\ref{sec:match}}
+\begin{description}
+\item[\ref{pr:zero}] Start with both arguments equal to the
+  identity.  Compare the real parts of the unitary eigenvalues
+  with one.
+\item[\ref{pr:powers}] Expand the square of the first sum and
+  separate the diagonal terms.
+\item[\ref{pr:spectrum}] Insert powers of a single lift.
+  Use Newton's identities for the characteristic polynomial.
+\end{description}
+
+\subsection*{\S\ref{sec:forms}}
+\begin{description}
+\item[\ref{pr:origin}] Differentiate on the positive real
+  axis.  At a complex place also differentiate along the circle.
+\item[\ref{pr:list}] In rank one the Hecke operator translates
+  by a uniformizer.  Scale by \(q_v^{-a_i}\), then compare
+  absolute values with Problem~\ref{pr:spectrum}.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-geometric}] Invert both local arguments,
+  apply the test, then take the adjoint.
+\item[\ref{pr:back-missing}] Compare the power sums term by
+  term, then evaluate the omitted sum at the identity.
+\end{description}
+
+\begin{thebibliography}{GLN}
+\bibitem[GLN]{GLN} \href{https://github.com/constantterm/gln/tree/9924a35}{constantterm/gln} (anonymous), commit \texttt{9924a35}, Apache 2.0.
+\end{thebibliography}
+\end{document}
