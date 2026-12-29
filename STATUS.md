@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Economy pass on RCC 10–24 and LGN 1–12 (29 Dec)
+
+A review for economy and literal wording cut quoted material no problem uses (notably in LGN 4 and RCC 19–20), made several statements conditional where they depend on unstated hypotheses, and replaced predicates by computations where a number was available.  No label cited from another sheet changed.
+
 #### Langlands for GL<sub>n</sub> via the Gaussian model, Part I (29 Dec)
 
 The new [Langlands area](lgn.org) opens with twelve sheets on definitions, following the anonymous Lean development `constantterm/gln` at commit `9924a35`.  LGN 1–5 give the datum and eight laws of a Langlands group, describe local parameters and compare the group of an absolute cover with a Langlands group.  LGN 6–7 build on RCC 17–18 to define covers and state the cover theorem for cusp forms.  LGN 8–12 introduce bands and Gaussian charts and work out examples of Theorem D in rank one.
