@@ -1,0 +1,511 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[pcv7-]{20270301T070000--flat-systems-and-their-denominators__workbook}
+\externaldocument[pcv8-]{20270301T080000--reduction-to-irreducible-systems__workbook}
+\externaldocument[pcv9-]{20270301T090000--local-solutions-and-rational-exponents__workbook}
+\externaldocument[pcv10-]{20270301T100000--algebraic-monodromy-and-conjugate-systems__workbook}
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270301T110000\endcsname
+  \chapnumber{20270301T110000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{fact}{Fact}[section]
+\newtheorem{proposition}{Proposition}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/constantterm/gln/blob/9924a35/#1\#L#2}{\texttt{#3} (\nolinkurl{#1}:#2)}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Cp}{\mathbb{C}_p}
+\newcommand{\Qp}{\mathbb{Q}_p}
+\newcommand{\Zp}{\mathbb{Z}_p}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\T}{\mathsf{T}}
+\setlength{\emergencystretch}{2em}
+
+\title{Frobenius at split primes}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+Modulo \(7\), the series \((1-X)^{-1/3}\) is \((1-X)^2\) times the
+series obtained from it by substituting \(X^7\) for \(X\)
+(Problem~\ref{pcv10-pr:split}).  What is the \(7\)-adic statement,
+and which values does the factor take at roots of unity?  We
+define crystals, in which a matrix \(g\) of \(p\)-adic power
+series replaces this factor, and the Frobenius matrices
+\(\Phi_n(\alpha)\), products of values of \(g\).  We quote from
+\cite{GLN} a simultaneous choice of conjugate systems and
+crystals at arbitrarily large primes.  We deduce that each
+eigenvalue of \(\Phi_n(\alpha)\) is a root of unity of bounded
+order times an eigenvalue of \(\Phi_n(0)\)
+(Proposition~\ref{prop:order}).
+
+\paragraph{Prerequisites.}
+Systems and \(Y_S\) (Definitions~\ref{pcv7-def:system}
+and~\ref{pcv7-def:fund}); the hypotheses flat, irreducible and tame
+(Definitions~\ref{pcv7-def:flat}, \ref{pcv8-def:irred}
+and~\ref{pcv9-def:tame}); algebraic monodromy and conjugate
+systems (Definition~\ref{pcv10-def:betti},
+Fact~\ref{pcv10-fact:conjugates});
+Problems~\ref{pcv10-pr:twist} and~\ref{pcv10-pr:split}.
+We use Hensel's lemma and the fields \(\Qp\) and \(\Cp\) with
+\(\lvert p\rvert=p^{-1}\) \cite[Chs.~I--III]{Ko}.  Here \(\Cp\)
+is the completion of an algebraic closure of \(\Qp\) and is
+algebraically closed.  The eigenvalues of a Kronecker product
+\(M\otimes M'\) of square matrices are the products of an
+eigenvalue of \(M\) and one of \(M'\).
+
+Throughout, \(p\) is a prime.  We write \(\mathfrak{m}\) for the
+set of \(z\in\Cp\) with \(\lvert z\rvert<1\), the maximal ideal of
+the ring \(\{z\in\Cp:\lvert z\rvert\le1\}\).  The residue field
+of this ring is an algebraic closure \(\overline{\F}_p\) of
+\(\F_p\).  A \emph{system over}
+\(\Zp\) of rank \(r\) is a pair \(T=(q,A)\) with \(q\in\Zp[x]\),
+\(A\in M_r(\Zp[x])\) and \(q(0)\in\Zp^{\times}\).
+
+\section{Crystals}\label{sec:crystal}
+
+We define a crystal for a system over \(\Zp\) and its Frobenius
+matrices at roots of unity, and compute them for
+\((1-X)^{-c}\).
+
+\begin{definition}\label{def:over}
+  Let \(q\in\Zp[X]\).  A series \(f\in\Zp[[X]]\) is
+  \emph{overconvergent for} \(q\) if there is a constant \(C\) such
+  that for every \(j\ge0\) there are an integer \(0\le k\le Cj\)
+  and a polynomial \(G\in\Zp[X]\) of degree at most \(Cj\) with
+  \[
+    q^kf\equiv G\pmod{p^j}.
+  \]
+  Let \(\alpha\in\Cp\) with \(\lvert\alpha\rvert\le1\) and
+  \(\lvert q(\alpha)\rvert=1\).  The \emph{value} \(f(\alpha)\) is
+  the limit of \(G(\alpha)/q(\alpha)^k\) as \(j\to\infty\)
+  (\cite{GLN}, \hyperref[lean:crystal]{Lean details}).
+\end{definition}
+
+The limit exists and does not depend on the choices.  Indeed, if
+\(q^kf\equiv G\) and \(q^{k'}f\equiv G'\) modulo \(p^j\), then
+\(q^{k'}G\equiv q^kG'\) modulo \(p^j\), so the two quotients differ
+by at most \(p^{-j}\) in absolute value.  Hence
+\(\lvert f(\alpha)\rvert\le1\), and
+\(f(\alpha)\equiv G(\alpha)/q(\alpha)^k\) modulo \(\mathfrak{m}\)
+whenever \(q^kf\equiv G\) modulo \(p\).  If \(q^kf\equiv G\) and
+\(q^{k'}f'\equiv G'\) modulo \(p^j\), then
+\(q^{k+k'}ff'\equiv GG'\) and
+\(q^{k+k'}(f+f')\equiv q^{k'}G+q^kG'\) modulo \(p^j\).  So the
+overconvergent series form a subring of
+\(\Zp[[X]]\) containing \(\Zp[X]\), on which
+\(f\mapsto f(\alpha)\) is a ring homomorphism extending the
+evaluation of polynomials.  In particular, if \(P,H\in\Zp[X]\)
+and \(Pf\equiv H\) modulo \(p\), then
+\(P(\alpha)f(\alpha)\equiv H(\alpha)\) modulo \(\mathfrak{m}\):
+the series \(Pf-H\) is congruent to \(0\) modulo \(p\), so its
+value at \(\alpha\) lies in \(\mathfrak{m}\).
+
+\begin{definition}\label{def:crystal}
+  Let \(T=(q,A)\) be a system over \(\Zp\) of rank \(r\).  A
+  \emph{crystal} for \(T\) consists of matrices
+  \(Y,g\in M_r(\Zp[[X]])\) such that the following conditions hold
+  (\cite{GLN}, \hyperref[lean:crystal]{Lean details}).
+  \begin{enumerate}
+  \item[(i)] We have \(qY'=AY\) and \(Y(0)=1\).
+  \item[(ii)] The matrix \(g\) is invertible in \(M_r(\Zp[[X]])\),
+    and the entries of \(g\) and of \(g^{-1}\) are overconvergent
+    for \(q\).
+  \item[(iii)] We have \(g(X)\,Y(X^p)=Y(X)\,g(0)\).
+  \item[(iv)] If polynomials \(h_{ij}\in\Zp[X]\), \(1\le i,j\le r\),
+    satisfy \(\sum_{i,j}h_{ij}Y_{ij}\equiv0\) modulo \(p\), then
+    every \(h_{ij}\equiv0\) modulo \(p\).
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}\label{def:frob}
+  Let \((Y,g)\) be a crystal for \(T=(q,A)\) and \(n>0\).  A
+  \emph{point of level} \(n\) is an \(\alpha\in\Cp\) with
+  \(\alpha^{p^n}=\alpha\) and \(\lvert q(\alpha)\rvert=1\).  For
+  such \(\alpha\) write
+  \begin{gather*}
+    \Phi_n(\alpha):=g(\alpha)\,g(\alpha^p)\cdots g(\alpha^{p^{n-1}}),
+    \\
+    R_n(\alpha):=\Phi_n(\alpha)^{\T}\otimes\Phi_n(0)^{-1},
+    \\
+    t_n(\alpha):=\tr\Phi_n(\alpha)\cdot\tr\bigl(\Phi_n(0)^{-1}\bigr),
+  \end{gather*}
+  where \(g(\beta)\) is the matrix of the values of the entries
+  of \(g\) at \(\beta\), and \(\otimes\) is the Kronecker product
+  (\cite{GLN}, \hyperref[lean:crystal]{Lean details}).
+\end{definition}
+
+A point \(\alpha\) of level \(n\) is \(0\) or a root of unity.
+Each \(\alpha^{p^i}\) is again a point of level \(n\), because the
+residue of \(q(\alpha^p)\) is the \(p\)-th power of that of
+\(q(\alpha)\).  The number \(0\) is a point of every level, and
+\(\Phi_n(0)=g(0)^n\).  The matrix \(\Phi_n(\alpha)\) is invertible,
+since \(g(\beta)\,g^{-1}(\beta)=1\), and
+\(t_n(\alpha)=\tr R_n(\alpha)\).
+
+For \(c\in\Zp\) and \(v\in1+p\Zp[[X]]\) write
+\(v^c:=\sum_{j\ge0}\binom{c}{j}(v-1)^j\).  The sum converges in
+\(\Zp[[X]]\) because \((v-1)^j\in p^j\Zp[[X]]\) and
+\(\binom{c}{j}\in\Zp\), by continuity from the nonnegative
+integers.  The rules
+\(v^{c+c'}=v^cv^{c'}\) and \((vv')^c=v^cv'^c\) hold for integers
+\(c,c'\ge0\), hence for all \(c,c'\in\Zp\) by continuity.
+
+\begin{problem}\label{pr:dwork}
+  Let \(c=k/\nu\) with integers \(k\) and \(\nu>0\), and let
+  \(p\equiv1\bmod\nu\).  Write \(s:=(p-1)c\in\Z\) and
+  \[
+    u:=\frac{1-X^p}{(1-X)^p}\in\Zp[[X]],\qquad
+    g:=u^c\,(1-X)^s .
+  \]
+  Show that \(u\equiv1\) modulo \(p\), and that \(g\) and
+  \(g^{-1}\) are overconvergent for \(q=\nu(1-X)\).
+\end{problem}
+
+\begin{problem}\label{pr:crystal}
+  In Problem~\ref{pr:dwork} let \(T\) be the system
+  \(\nu(1-x)y'=ky\) over \(\Zp\).  Show that \(Y=(1-X)^{-c}\) and
+  \(g\) form a crystal for \(T\), with \(g(0)=1\).
+\end{problem}
+
+\begin{problem}\label{pr:inert}
+  Let \(\nu>0\), \(k\) and \(k'\) be integers with \(p\nmid\nu\)
+  and \(k'\equiv pk\bmod\nu\).  Write \(c:=k/\nu\), \(c':=k'/\nu\)
+  and \(Y_c:=(1-X)^{-c}\), and take \(u\) as in
+  Problem~\ref{pr:dwork}.  Show
+  that \(g:=u^c\,(1-X)^{pc-c'}\) satisfies
+  \(g(X)\,Y_c(X^p)=Y_{c'}(X)\).  Check that the reduction of this
+  identity modulo \(p\) is the congruence of
+  Problem~\ref{pcv10-pr:twist}.
+\end{problem}
+
+\begin{problem}\label{pr:telescope}
+  In Problem~\ref{pr:crystal} let \(\alpha\) be a point of level
+  \(n\), with residue \(\bar{\alpha}\in\F_{p^n}\).  Show that
+  \[
+    \Phi_n(\alpha)^{\nu}=1,\qquad
+    \Phi_n(\alpha)\equiv
+    N_{\F_{p^n}/\F_p}(1-\bar{\alpha})^{s}\pmod{\mathfrak{m}}.
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:table}
+  In Problem~\ref{pr:crystal} take \(p=7\), \(c=\tfrac13\) and
+  \(n=1\), so that \(s=2\).  Show that at the points with residues
+  \(0,2,3,4,5,6\) the number \(\Phi_1(\alpha)\) is the cube root
+  of unity in \(\Z_7\) with residue \(1,1,4,2,2,4\),
+  respectively, of order \(1,1,3,3,3,3\).  For \(p=5\) and
+  \(c=\tfrac12\) show that \(\Phi_1(\alpha)=1,1,-1,-1\) at the
+  points with residues \(0,2,3,4\).
+\end{problem}
+
+\section{Conjugate systems at one prime}\label{sec:order}
+
+To compare all the conjugate systems at one prime we need an
+embedding of the Galois number field \(F\) of
+Fact~\ref{pcv10-fact:conjugates} into \(\Qp\).  This requires
+\(p\) to split completely in \(F\).  For the field of \(\nu\)-th
+roots of unity and \(p\nmid\nu\), complete splitting means
+\(p\equiv1\bmod\nu\), as in Problem~\ref{pr:dwork}.
+
+\begin{fact}\label{fact:crystals}
+  Let \(S\) be a system over \(\C\) of rank \(r>0\) that is flat,
+  irreducible and tame and has algebraic monodromy.  Then the
+  field \(F\) with group \(\Gamma\), the embedding \(\iota\) and
+  the systems \(T_{\sigma}\) of Fact~\ref{pcv10-fact:conjugates}
+  can be chosen together with an integer \(C\ge0\) so that the
+  following holds.  For every integer \(p_1\) there are a prime
+  \(p\ge p_1\), an embedding \(e\colon F\to\Qp\) such that each
+  \(e(T_{\sigma})\) is a system over \(\Zp\), and a crystal
+  \((Y_{\sigma},g_{\sigma})\) for each \(e(T_{\sigma})\), with the
+  properties (a)--(e) below
+  (\cite{GLN}, \hyperref[lean:frob]{Lean details}).
+
+  Write \(\Phi_{\sigma,n}\), \(R_{\sigma,n}\), \(t_{\sigma,n}\) for
+  the matrices and numbers of Definition~\ref{def:frob} for
+  \((Y_{\sigma},g_{\sigma})\).  All \(e(T_{\sigma})\) have the same
+  \(q\), hence the same points.  For each \(\sigma\in\Gamma\)
+  conditions (a)--(d) hold.  Here \(n\) ranges over positive integers,
+  \(\alpha\) over points of level \(n\), \(a,a'\) over eigenvalues
+  of \(\Phi_{\sigma,n}(\alpha)\) and \(b\) over eigenvalues of
+  \(\Phi_{\sigma,n}(0)\).
+  \begin{enumerate}
+  \item[(a)] \emph{Units.}  We have \(\lvert a\rvert=1\), and
+    \(p^ka/a'\) is an algebraic integer for some integer \(k\ge0\).
+  \item[(b)] \emph{Determinant.}  There is an integer \(m>0\) with
+    \(\det\Phi_{\sigma,n}(\alpha)^m=\det\Phi_{\sigma,n}(0)^m\).
+  \item[(c)] \emph{Conjugates.}  For each field automorphism \(\tau\) of
+    \(\Cp\) there is a \(\sigma'\in\Gamma\) such that for all
+    \(n,\alpha\) as above and all \(z\in\Cp\) algebraic over \(\Q\), the
+    multiplicity of \(\tau z\) as a root of the characteristic
+    polynomial of \(R_{\sigma',n}(\alpha)\) equals the multiplicity
+    of \(z\) as a root of that of \(R_{\sigma,n}(\alpha)\).
+  \item[(d)] \emph{Purity.}  Let \(\sigma'\in\Gamma\) and
+    let \(j\colon\Cp\to\C\) be an isomorphism of fields.  If
+    \(j(t_{\sigma',n'}(\beta))\) is the complex conjugate of
+    \(j(t_{\sigma,n'}(\beta))\) for all \(n'>0\) and all points
+    \(\beta\) of level \(n'\), then
+    \(\lvert j(a)\rvert\le\lvert j(b)\rvert\).
+  \item[(e)] \emph{Reduction.}  There are a nonzero
+    \(d\in\F_p[X]\) and \(G\in M_r(\F_p[X])\), with \(d\) and all
+    entries of \(G\) of degree at most \(Cp\), such that
+    \(d\,\bar{g}_1=G\), where \(\bar{g}_1\in M_r(\F_p[[X]])\) is
+    the reduction of \(g_1\) modulo \(p\).
+  \end{enumerate}
+\end{fact}
+
+The fields \(\Cp\) and \(\C\) are algebraically closed of
+characteristic zero and have the cardinality of the continuum.
+To deduce the following, match transcendence bases and extend
+isomorphisms to algebraic closures
+(\cite[Chs.~V and VIII]{La}, \cite{GLN},
+\hyperref[lean:frob]{Lean details}).
+
+\begin{fact}\label{fact:iso}
+  There is an isomorphism of fields \(\Cp\to\C\).  If \(z\in\Cp\)
+  is algebraic over \(\Q\), then every root in \(\Cp\) of the
+  minimal polynomial of \(z\) over \(\Q\) is \(\tau z\) for a field
+  automorphism \(\tau\) of \(\Cp\).
+\end{fact}
+
+In Problems~\ref{pr:ratio}--\ref{pr:circle} we are in the situation
+of Fact~\ref{fact:crystals}, and \(\sigma\), \(n\), \(\alpha\),
+\(a\), \(b\) are as there.
+
+\begin{problem}\label{pr:ratio}
+  Let \(a_1,\dots,a_r\) and \(b_1,\dots,b_r\) be the eigenvalues
+  of \(\Phi_{\sigma,n}(\alpha)\) and of \(\Phi_{\sigma,n}(0)\), with
+  multiplicity.  Show that, with \(m\) as in (b),
+  \[
+    \Bigl(\frac{a}{b}\Bigr)^{rm}
+    =\Bigl(\prod_{i=1}^{r}\Bigl(\frac{a}{a_i}\cdot\frac{b_i}{b}\Bigr)\Bigr)^{m},
+  \]
+  and deduce that \(a/b\) and \(b/a\) are integral over
+  \(\Z[1/p]\).
+\end{problem}
+
+\begin{problem}\label{pr:integer}
+  Show that the eigenvalues of \(R_{\sigma,n}(\alpha)\) are the
+  ratios \(a/b\).  Show that the minimal polynomial of \(a/b\)
+  over \(\Q\) has at most \(D:=\lvert\Gamma\rvert r^2\) roots in
+  \(\Cp\), all of absolute value \(1\), and that \(a/b\) is an
+  algebraic integer.
+\end{problem}
+
+\begin{problem}\label{pr:circle}
+  Let \(j\colon\Cp\to\C\) be an isomorphism of fields, let
+  \(\tau\) be the composite of \(j\), complex conjugation and
+  \(j^{-1}\), and let \(\sigma'\) be as in (c) for \(\sigma\) and
+  \(\tau\).  Show that the hypothesis of (d) holds.  Conclude that
+  every root in \(\C\) of the minimal polynomial of \(a/b\) over
+  \(\Q\) has absolute value at most \(1\).
+\end{problem}
+
+\begin{problem}\label{pr:kronecker}
+  Let \(z\ne0\) be an algebraic integer such that every root in
+  \(\C\) of its minimal polynomial over \(\Q\) has absolute value
+  at most \(1\).  Show that \(z\) is a root of unity.
+\end{problem}
+
+\begin{problem}\label{pr:totient}
+  Show that the order of a root of unity whose minimal polynomial
+  over \(\Q\) has degree at most \(D\) divides \((2D)!\).
+\end{problem}
+
+Problems~\ref{pr:ratio}--\ref{pr:totient} prove the following
+proposition.  For \(\lvert\Gamma\rvert=2\) and \(r=1\) it gives
+\(a^{24}=b^{24}\).  In Problem~\ref{pr:table} with \(p=7\), the
+numbers \(\Phi_1(\alpha)\) have order \(1\) or \(3\), and
+\(\Phi_1(0)=1\).
+
+\begin{proposition}\label{prop:order}
+  In Fact~\ref{fact:crystals} write
+  \(N:=(2\lvert\Gamma\rvert r^2)!\).  Then \(a^N=b^N\) for all
+  \(\sigma\in\Gamma\), all \(n>0\), all points \(\alpha\) of level
+  \(n\), every eigenvalue \(a\) of \(\Phi_{\sigma,n}(\alpha)\) and
+  every eigenvalue \(b\) of \(\Phi_{\sigma,n}(0)\).
+\end{proposition}
+
+\begin{leanremark}\phantomsection\label{rem:lean}
+  \raggedright\small
+  \phantomsection\label{lean:crystal}
+  Definitions~\ref{def:over}--\ref{def:frob} are
+  \leansrc{PCurvature/Frobenius/Defs.lean}{17}{Overconvergent},
+  \leansrc{PCurvature/Frobenius/Defs.lean}{20}{value},
+  \leansrc{PCurvature/Frobenius/Defs.lean}{24}{Crystal},
+  \leansrc{PCurvature/Frobenius/Defs.lean}{36}{Sys.points},
+  \leansrc{PCurvature/Frobenius/Defs.lean}{38}{Crystal.frob},
+  \leansrc{PCurvature/Frobenius/Defs.lean}{41}{Crystal.trace} and
+  \leansrc{PCurvature/Frobenius/RelativeFrobenius.lean}{9}{Crystal.rel}
+  of \cite{GLN}.  For the inequalities defining the value and
+  for multiplicativity see
+  \leansrc{PCurvature/Frobenius/Overconvergent/TaylorExpansion.lean}{147}{Frob.Inside.value\_spec}
+  and
+  \leansrc{PCurvature/Frobenius/Overconvergent/TaylorExpansion.lean}{153}{Frob.Inside.value\_mul}.
+
+  \phantomsection\label{lean:frob}
+  Fact~\ref{fact:crystals} collects the statements used in the
+  proof of
+  \leansrc{PCurvature/Frobenius/Main.lean}{14}{Conjugates.algebraic}.
+  The proof chooses a common model
+  \leansrc{PCurvature/Frobenius/FramedModels/Main.lean}{20}{Frob.nonempty\_model}
+  of the conjugate systems before the prime.  The crystals and
+  their reductions come from
+  \leansrc{PCurvature/Frobenius/UnitRoots.lean}{65}{Frob.Model.conjugates\_are\_unit\_root\_crystals},
+  with
+  \leansrc{PCurvature/Frobenius/Basic.lean}{42}{Frob.Cartier} and
+  \leansrc{PCurvature/Frobenius/Basic.lean}{50}{Frob.Reduces}.
+  Part (a) follows from
+  \leansrc{PCurvature/Frobenius/Overconvergent/Iterates.lean}{101}{Crystal.norm\_spectrum}
+  and \leansrc{PCurvature/Units/Main.lean}{8}{units}, a proof of
+  \leansrc{PCurvature/Frobenius/Defs.lean}{46}{Units}.
+  Part (b) follows from
+  \leansrc{PCurvature/Frobenius/CrystalLimit/Main.lean}{109}{Frob.det\_frob\_pow}.
+  Part (c) follows from
+  \leansrc{PCurvature/Frobenius/Lengths/Main.lean}{84}{Frob.exists\_conj},
+  stated with
+  \leansrc{PCurvature/Frobenius/RelativeFrobenius.lean}{11}{Crystal.Conj}.
+  Part (d) follows from \leansrc{PCurvature/TraceFormula/Main.lean}{7}{purity},
+  a proof of
+  \leansrc{PCurvature/Frobenius/Defs.lean}{52}{Purity}.
+  For each system in (a) and each pair in (d) one has a
+  threshold and a nonzero polynomial over \(\Q\).  Above the
+  threshold, splitting of the polynomial over \(\Qp\) suffices
+  for the assertion about any crystals of those systems
+  (\leansrc{PCurvature/Frobenius/Defs.lean}{43}{AtSplitPrimes}).
+  To impose all these conditions and \(p\ge p_1\) at once,
+  take a product of the polynomials and a maximum of the
+  thresholds, as in
+  \leansrc{PCurvature/Frobenius/SplitPrimes.lean}{14}{AtSplitPrimes.all}
+  and
+  \leansrc{PCurvature/Frobenius/SplitPrimes.lean}{23}{AtSplitPrimes.and}.
+  For the parameter \(b\) of
+  \leansrc{PCurvature/Frobenius/Basic.lean}{78}{Frob.Model},
+  one may take
+  \(C=(b+1)(2b+1)\) and \(d=\bar{q}^{(2b+1)p}\) in (e).  The
+  comparison of lengths in
+  \leansrc{PCurvature/ConjugateConnections/Defs.lean}{37}{Conjugates.lengths}
+  enters (c) through
+  \leansrc{PCurvature/Frobenius/Lengths/Main.lean}{36}{Frob.Lengths.multiplicity\_le}.
+  Fact~\ref{fact:iso} is
+  \leansrc{PCurvature/Frobenius/Kronecker/Automorphisms.lean}{11}{Frob.Kron.nonempty\_equiv}
+  and
+  \leansrc{PCurvature/Frobenius/Kronecker/Automorphisms.lean}{21}{Frob.Kron.exists\_equiv}.
+  Proposition~\ref{prop:order} is
+  \leansrc{PCurvature/Frobenius/Kronecker/Main.lean}{36}{Frob.exists\_order},
+  with Problem~\ref{pr:ratio} at
+  \leansrc{PCurvature/Frobenius/Kronecker/Main.lean}{22}{Frob.Kron.div\_mem\_away}
+  and the integrality of Problem~\ref{pr:integer} at
+  \leansrc{PCurvature/Frobenius/Kronecker/Automorphisms.lean}{60}{Frob.Kron.isIntegral\_of\_away}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Definitions~\ref{def:crystal} and~\ref{def:frob},
+Fact~\ref{fact:crystals} and Proposition~\ref{prop:order}.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-order}
+  \emph{Reconstruct.}  Outline the proof of
+  Proposition~\ref{prop:order} from Fact~\ref{fact:crystals}.
+  Say what each of the units and determinant properties, the
+  conjugates property and purity supplies, and where the bound
+  \((2D)!\) comes from, with \(D=\lvert\Gamma\rvert r^2\).
+\end{problem}
+
+\begin{problem}\label{pr:back-split}
+  \emph{Why this way?}  Where does Problem~\ref{pr:dwork} use
+  \(p\equiv1\bmod\nu\)?  For \(c=\tfrac13\) and \(p=5\), which
+  series does Problem~\ref{pr:inert} give for \(0\le c'<1\), and
+  which two systems does it relate?
+\end{problem}
+
+\begin{problem}\label{pr:back-scale}
+  \emph{Vary it.}  Replace \(g\) by \(\lambda g\) with
+  \(\lambda\in\Zp^{\times}\) in a crystal.  Show that
+  \((Y,\lambda g)\) is a crystal and that \(R_n(\alpha)\) and
+  \(t_n(\alpha)\) do not change.  Can the proof of
+  Proposition~\ref{prop:order} bound the order of \(a\) itself?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:crystal}}
+\begin{description}
+\item[\ref{pr:dwork}] Write \(u-1=pV/(1-X)^p\) with a polynomial
+  \(V\).  Modulo \(p^j\) only the first \(j\) terms of the series
+  for \(u^{\pm c}\) remain.  Clear their denominators by a power
+  of \(1-X\).  Try \(C=p+\lvert s\rvert\).
+\item[\ref{pr:crystal}] Both \(u^c\) and
+  \((1-X^p)^c(1-X)^{-pc}\) have constant term \(1\) and the same
+  \(\nu\)-th power.
+\item[\ref{pr:inert}] The same identity for \(u^c\), with
+  \(-pc+(pc-c')=-c'\).
+\item[\ref{pr:telescope}] Compute \(g^{\nu}\) as a rational
+  function and multiply its values along
+  \(\alpha,\alpha^p,\dots\).  For the congruence reduce \(g\)
+  modulo \(p\).
+\item[\ref{pr:table}] A cube root of unity in \(\Z_7\) is
+  determined by its residue.  Square \(1-\bar{\alpha}\).
+\end{description}
+
+\subsection*{\S\ref{sec:order}}
+\begin{description}
+\item[\ref{pr:ratio}] The right side is a power of
+  \(a^r\det\Phi_{\sigma,n}(0)/(b^r\det\Phi_{\sigma,n}(\alpha))\).
+  Apply (a) at \(\alpha\) and at the point \(0\).
+\item[\ref{pr:integer}] By Fact~\ref{fact:iso} and (c), each root
+  is an eigenvalue of some \(R_{\sigma',n}(\alpha)\).  For
+  integrality use \(\Z[1/p]\cap\Zp=\Z\) on the coefficients of
+  the minimal polynomial.
+\item[\ref{pr:circle}] By (c) the eigenvalues of
+  \(R_{\sigma',n'}(\beta)\) are the \(\tau z\), with the
+  multiplicities of the eigenvalues \(z\) of
+  \(R_{\sigma,n'}(\beta)\).  Sum them.  A root in \(\C\) is the
+  image of \(a/b\) under another isomorphism \(\Cp\to\C\).
+\item[\ref{pr:kronecker}] The powers of \(z\) have finitely many
+  minimal polynomials.
+\item[\ref{pr:totient}] If \(\ell^e\) is a prime power dividing
+  the order, then \(\ell^e\le2\varphi(\ell^e)\le2D\), where
+  \(\varphi\) is Euler's function.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-order}] First make the ratio integral away
+  from \(p\), then bound its conjugates \(p\)-adically and in
+  \(\C\), then apply Kronecker's theorem and count conjugates.
+\item[\ref{pr:back-split}] Look at the exponent of \(1-X\).  For
+  \(p=5\) find \(c'\) with \(5c-c'\) an integer.
+\item[\ref{pr:back-scale}] Follow \(\lambda\) through the product
+  defining \(\Phi_n\) and through \(\Phi_n(0)^{-1}\).  Then take
+  \(\lambda=1+p\) in the rank-one example.
+\end{description}
+
+\begin{thebibliography}{GLN}
+\bibitem[GLN]{GLN} \href{https://github.com/constantterm/gln/tree/9924a35}{constantterm/gln} (anonymous), commit \texttt{9924a35}, Apache 2.0.
+\bibitem[Ko]{Ko} N.~Koblitz, \emph{\(p\)-adic Numbers, \(p\)-adic Analysis, and Zeta-Functions}, 2nd ed., Grad.\ Texts in Math.\ 58, Springer, 1984.
+\bibitem[La]{La} S.~Lang, \emph{Algebra}, revised 3rd ed., Grad.\ Texts in Math.\ 211, Springer, 2002.
+\end{thebibliography}
+\end{document}

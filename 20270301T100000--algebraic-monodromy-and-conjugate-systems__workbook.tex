@@ -1,0 +1,581 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[rcc17-]{20270211T080000--rank-height-and-tensor-products__workbook}
+\externaldocument[rcc18-]{20270211T090000--gaussian-flags-and-charged-bits__workbook}
+\externaldocument[pcv1-]{20270301T010000--a-test-for-algebraic-solutions__workbook}
+\externaldocument[pcv7-]{20270301T070000--flat-systems-and-their-denominators__workbook}
+\externaldocument[pcv8-]{20270301T080000--reduction-to-irreducible-systems__workbook}
+\externaldocument[pcv9-]{20270301T090000--local-solutions-and-rational-exponents__workbook}
+\externaldocument[pcv11-]{20270301T110000--frobenius-at-split-primes__workbook}
+\externaldocument[pcv12-]{20270301T120000--from-roots-of-unity-to-algebraic-solutions__workbook}
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270301T100000\endcsname
+  \chapnumber{20270301T100000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{fact}{Fact}[section]
+\newtheorem{theorem}{Theorem}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/constantterm/gln/blob/9924a35/#1\#L#2}{\texttt{#3} (\nolinkurl{#1}:#2)}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Oc}{\mathcal{O}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Near}{\operatorname{Near}}
+\setlength{\emergencystretch}{2em}
+
+\title{Algebraic monodromy and conjugate systems}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+Two branches of \((1-z)^{-1/3}\) on a disc differ by a cube root
+of unity.  For a system of higher rank, when can we choose bases
+so that the matrices of analytic continuation have entries in a
+single number field?
+
+Part~II reduced Theorem~L (Theorem~\ref{pcv1-thm:line}) to the
+irreducible case
+(Definition~\ref{pcv9-def:case}): every flat, irreducible, tame
+system of positive rank over \(\C\) is algebraic.  Part~III
+(Chapters~\ref{chap}, \ref{pcv11-chap} and~\ref{pcv12-chap})
+proves the irreducible case from results quoted from \cite{GLN}.
+This chapter quotes two applications of Theorem~K (\S\ref{sec:k}):
+algebraic monodromy (Fact~\ref{fact:monodromy}) and conjugate
+systems (Fact~\ref{fact:conjugates}).
+Chapter~\ref{pcv11-chap} quotes properties of \(p\)-adic
+Frobenius matrices of the conjugate systems
+(Fact~\ref{pcv11-fact:crystals}) and bounds the orders of the
+ratios of their eigenvalues.  Chapter~\ref{pcv12-chap} quotes a
+trace relation obtained by Stepanov's method
+(Fact~\ref{pcv12-fact:relation}) and deduces algebraicity.
+
+\paragraph{Prerequisites.}
+Systems and the fundamental matrix \(Y_S\)
+(Definitions~\ref{pcv7-def:system} and~\ref{pcv7-def:fund}); flat
+systems and small denominators (Definitions~\ref{pcv7-def:flat}
+and~\ref{pcv7-def:small}, Fact~\ref{pcv7-fact:flat},
+Problem~\ref{pcv7-pr:growth}); irreducible systems and change of
+field (Definition~\ref{pcv8-def:irred}, Lemma~\ref{pcv8-fact:change});
+tame systems and the irreducible case
+(Definitions~\ref{pcv9-def:tame} and~\ref{pcv9-def:case});
+Problems~\ref{pcv1-pr:root} and~\ref{pcv9-pr:nolog}.
+
+\section{Monodromy over a number field}\label{sec:betti}
+
+We define when the analytic continuation of the solutions of a
+system is defined over a subfield \(E\) of \(\C\), in terms of a
+basis of \(\C^r\) chosen at each point.
+
+\begin{definition}\label{def:betti}
+  Let \(S=(q,A)\) be a system over \(\C\) of rank \(r\).  A
+  \emph{solution} of \(S\) on an open set \(U\subseteq\C\) is a
+  holomorphic map \(y\colon U\to\C^r\) with \(q(z)y'(z)=A(z)y(z)\)
+  for \(z\in U\).  A \emph{Betti structure} for \(S\) consists of
+  a subfield \(E\subseteq\C\) and a function
+  \(B\colon\C\to\GL_r(\C)\) such that the following condition
+  holds.  For every convex open set \(U\subseteq\C\) on which \(q\)
+  has no zero, every solution \(y\) on \(U\) and all \(a,b\in U\),
+  \[
+    B(a)^{-1}y(a)\in E^r\quad\Longrightarrow\quad
+    B(b)^{-1}y(b)\in E^r .
+  \]
+  The function \(B\) need not be continuous.  The system \(S\) has
+  \emph{algebraic monodromy} if it has a Betti structure with
+  \([E:\Q]<\infty\)
+  (\cite{GLN}, \hyperref[lean:betti]{Lean details}).
+\end{definition}
+
+\begin{problem}\label{pr:root}
+  Let \(n>0\) and \(k\) be integers and \(S\) the system
+  \(n(1-x)y'=ky\).  For \(z\notin[1,\infty)\) let \(B(z)\) be the
+  principal value \(\exp(-\tfrac{k}{n}\operatorname{Log}(1-z))\),
+  where \(\lvert\operatorname{Im}\operatorname{Log}\rvert<\pi\).
+  For \(z\in(1,\infty)\) let \(B(z)\) be any number with
+  \(B(z)^n=(1-z)^{-k}\), and let \(B(1)=1\).  Show that
+  \(E=\Q(e^{2\pi i/n})\) and \(B\) form a Betti structure for \(S\).
+\end{problem}
+
+\begin{problem}\label{pr:exp}
+  Show that \(E=\Q\) and \(B(z)=e^z\) form a Betti structure for
+  the system \(y'=y\).  Which of the hypotheses flat, irreducible
+  and tame of Definition~\ref{pcv9-def:case} fail for this system?
+\end{problem}
+
+\begin{problem}\label{pr:loop}
+  Let \(\kappa\in\C\) and let \(S\) be the system
+  \((1-x)y'=-\kappa y\).  Its solutions on a convex open set not
+  containing \(1\) are the multiples of a branch of
+  \((1-z)^{\kappa}\).  Show that every Betti structure \((E,B)\)
+  for \(S\) has \(e^{2\pi i\kappa}\in E\).
+\end{problem}
+
+\begin{problem}\label{pr:log}
+  The system \((1-x)y_1'=y_2\), \((1-x)y_2'=0\) of
+  Problem~\ref{pcv9-pr:nolog} has the solutions
+  \((y_1,y_2)=(c_1-c_2\log(1-z),\,c_2)\).  For \(z\ne1\) let \(B(z)\) have
+  the columns
+  \[
+    \begin{pmatrix}1\\0\end{pmatrix},\qquad
+    \frac{1}{2\pi i}\begin{pmatrix}-\ell(z)\\1\end{pmatrix},
+  \]
+  where \(\ell(z)\) is any value of \(\log(1-z)\), and let
+  \(B(1)=1\).  Show that \(E=\Q\) and \(B\) form a Betti structure.
+\end{problem}
+
+We quote the first application of Theorem~K.
+
+\begin{fact}\label{fact:monodromy}
+  A flat, irreducible system over \(\C\) has algebraic monodromy
+  (\cite{GLN}, \hyperref[lean:monodromy]{Lean details}).
+\end{fact}
+
+The next problem needs the Gelfond--Schneider theorem
+\cite[Ch.~2]{Ba}.  If \(\alpha\notin\{0,1\}\) and \(\beta\notin\Q\)
+are algebraic numbers, then \(\exp(\beta\lambda)\) is transcendental
+for every \(\lambda\in\C\) with \(e^{\lambda}=\alpha\).
+
+\begin{problem}\label{pr:gelfond}
+  Let \(\kappa=\sqrt{2}\) in Problem~\ref{pr:loop}.  Show that
+  \(S\) does not have algebraic monodromy.  Deduce from
+  Fact~\ref{fact:monodromy} that \(S\) is not flat, and confirm
+  this from \(H_p=-\prod_{j<p}(\kappa-j)\) for odd \(p\) and
+  Problem~\ref{pcv1-pr:root}.
+\end{problem}
+
+\section{Conjugate systems}\label{sec:conjugates}
+
+The second application of Theorem~K compares fundamental
+matrices at \(X\) and \(X^p\).  For \(p=5\) we will compare
+\((1-X)^{-2/3}\) and \((1-X^5)^{-1/3}\).
+
+A system \(S\) \emph{has small denominators} if it is arithmetic
+and every entry of \(Y_S\) has small denominators
+(Definitions~\ref{pcv7-def:flat} and~\ref{pcv7-def:small}).
+Write \([X^k]f\) for the coefficient of \(X^k\) in \(f\).
+For a matrix \(Y\) of power series, \(\varphi(Y)\) applies a
+field embedding \(\varphi\) to each coefficient, and \(Y(X^p)\)
+substitutes \(X^p\) for \(X\).  For a system \(T\) over \(F\)
+and an embedding
+\(\iota\colon F\to\C\), write \(\iota(T)\) for the extension
+of \(T\) along \(\iota\), so that \(Y_{\iota(T)}=\iota(Y_T)\).
+
+\begin{fact}\label{fact:conjugates}
+  Let \(S\) be a system over \(\C\) of rank \(r>0\) that has small
+  denominators, is irreducible and tame, and has algebraic
+  monodromy.  Then there are a number field \(F\), Galois over
+  \(\Q\) with group \(\Gamma\), an embedding \(\iota\colon F\to\C\)
+  and a system \(T_{\sigma}\) over \(F\) of rank \(r\) for each
+  \(\sigma\in\Gamma\), with the following properties
+  (\cite{GLN}, \hyperref[lean:conjugates]{Lean details}).
+  \begin{enumerate}
+  \item[(i)] Each \(T_{\sigma}\) has small denominators and is
+    irreducible and tame.  All the \(T_{\sigma}\) have the same
+    polynomial \(q\).  We have \(\iota(Y_{T_1})=Y_S\).
+  \item[(ii)] For every integer \(w\ge1\) there is a real \(h>0\)
+    with the following property.  For every sufficiently large prime
+    \(p\), every prime ideal \(\mathfrak{p}\) of \(\Oc_F\)
+    containing \(p\), every \(\varphi\in\Gamma\) with
+    \(\varphi(z)\equiv z^p\bmod\mathfrak{p}\) for all
+    \(z\in\Oc_F\) and every \(\sigma\in\Gamma\), there are infinitely
+    many integers \(n\ge1\) for which one can choose \(P\in F[X]\)
+    and matrices \(G^{ij}\in M_r(F[X])\) for \(1\le i,j\le r\),
+    with \(P\) and all entries of the \(G^{ij}\) of degree less
+    than \(pn\), such that for \(0\le k<wpn\) the numbers
+    \begin{align*}
+      u_{ijk}&:=[X^k]\bigl(P\cdot(Y_{T_{\varphi\sigma}})_{ij}\bigr),\\
+      v_{ijk}&:=[X^k]\tr\bigl(G^{ij}\cdot
+      \varphi(Y_{T_{\sigma}})(X^p)\bigr)
+    \end{align*}
+    lie in \(\Oc_F\) and satisfy
+    \[
+      u_{ijk}\equiv v_{ijk}\pmod{\mathfrak{p}^{\lfloor hn\rfloor}},
+    \]
+    and some \(u_{ijk}\) does not lie in \(\mathfrak{p}\).
+  \end{enumerate}
+\end{fact}
+
+If \(S\) is flat, it has small denominators by
+Problem~\ref{pcv7-pr:growth}, and the system \(T_1\) of
+Fact~\ref{fact:conjugates} is flat.  Indeed, the entries of
+\(Y_S\) are almost integral by Fact~\ref{pcv7-fact:flat}.  The
+arithmetic system \(\iota(T_1)\) has the fundamental matrix
+\(Y_S\), so it is flat by the same Fact, and \(T_1\) is flat by
+Lemma~\ref{pcv8-fact:change}.
+
+\begin{problem}\label{pr:twist}
+  Let \(p\) be a prime and let \(c,c'\in\Q\) have denominators
+  prime to \(p\), with \(pc-c'\in\Z\).  Write
+  \(Y_c:=(1-X)^{-c}\), a power series with coefficients in the
+  ring \(\Z_{(p)}\) of rational numbers with denominator prime to
+  \(p\).  Show that
+  \[
+    Y_{c'}(X)\equiv(1-X)^{pc-c'}\,Y_c(X^p)\pmod{p}.
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:inert}
+  For \(p=5\) check that \((c,c')=(\tfrac13,\tfrac23)\) and
+  \((\tfrac23,\tfrac13)\) satisfy the hypothesis of
+  Problem~\ref{pr:twist}, with \(pc-c'=1\) and \(3\).  Verify the
+  first congruence through \(X^6\):
+  \((1-X)^{-2/3}\equiv1-X+2X^5-2X^6\) modulo \(5\) and \(X^7\).
+\end{problem}
+
+\begin{problem}\label{pr:split}
+  For \(p=7\) check that \((c,c')=(\tfrac13,\tfrac13)\) and
+  \((\tfrac23,\tfrac23)\) satisfy the hypothesis of
+  Problem~\ref{pr:twist}, with \(pc-c'=2\) and \(4\).  Verify the
+  first congruence through \(X^7\):
+  \((1-X)^{-1/3}\equiv1-2X+X^2+5X^7\) modulo \(7\) and \(X^8\).
+\end{problem}
+
+\begin{problem}\label{pr:family}
+  Let \(S\) be the system \(3(1-x)y'=y\) over \(\C\).  Write
+  \(\zeta:=e^{2\pi i/3}\), \(F:=\Q(\zeta)\) and
+  \(\Gamma:=\operatorname{Gal}(F/\Q)=\{1,\gamma\}\).  Take \(T_1\) over
+  \(F\) with the same equation as \(S\), and let \(T_{\gamma}\) be
+  the system \(3(1-x)y'=2y\).  Check that the automorphism
+  \(\varphi\) of Fact~\ref{fact:conjugates}(ii) is \(\gamma\)
+  for \(p=5\) and \(1\) for \(p=7\).  Then
+  verify the congruence \(u_{11k}\equiv v_{11k}\) there modulo
+  \(\mathfrak{p}\), for both \(\sigma\in\Gamma\) and all
+  \(w,n\ge1\), with \(P=3^{2wpn}\) and \(G^{11}=P\cdot(1-X)^e\),
+  where \(e\) is the exponent \(pc-c'\) of
+  Problem~\ref{pr:inert} or~\ref{pr:split}.  Check also that
+  \(u_{11k},v_{11k}\) are integers and \(u_{110}\notin\mathfrak{p}\).
+\end{problem}
+
+\begin{problem}\label{pr:galois}
+  A counterclockwise circuit of \(1\) multiplies each branch of
+  \((1-z)^{-c}\) by \(e^{-2\pi ic}\).  In
+  Problem~\ref{pr:family}, check that this multiplier for
+  \(T_{\gamma}\) is the image under \(\gamma\) of the multiplier
+  for \(T_1\).
+\end{problem}
+
+\section{Theorem K}\label{sec:k}
+
+Theorem~K concerns the spans of integral points near arrays of
+coefficients of polynomials subject to bounds on polydiscs.
+It gives conditions for separating the terms of a sum and
+compares these spans under conjugation and Frobenius
+(\hyperref[lean:k]{full statement and Lean details}).
+
+\begin{leanremark}\phantomsection\label{rem:lean}
+  \raggedright\small
+  \phantomsection\label{lean:betti}
+  Definition~\ref{def:betti} is
+  \leansrc{PCurvature/Defs.lean}{57}{Sys.IsBetti} and
+  \leansrc{PCurvature/Defs.lean}{62}{Sys.AlgebraicMonodromy} of
+  \cite{GLN}.  Small denominators are
+  \leansrc{PCurvature/Defs.lean}{22}{SmallDenominators} and
+  \leansrc{PCurvature/Defs.lean}{42}{Sys.IsG}.
+
+  \phantomsection\label{lean:k}
+  We give the full statement of Theorem~K from \cite{GLN}.
+
+  Let \(F\) be a number field, Galois over \(\Q\) with group
+  \(\Gamma\), and \(\iota\colon F\to\C\) an embedding whose image is
+  not contained in \(\mathbb{R}\).  Let \(M\) and \(\Sigma\) be
+  finite sets with \(\Sigma\) nonempty, and \(s:=\lvert\Sigma\rvert\).
+  Let \(w,W,N\) be nonnegative integers and \(L,a,a',R,R'\) real.
+  Write \([W]:=\{0,\dots,W-1\}\),
+  \(\lfloor x\rfloor_+:=\max(0,\lfloor x\rfloor)\) and
+  \(J_W(M,E):=E^{M\times[W]^{\Sigma}}\) for \(E=F,\C\).
+  On \(\C^{\Pi}\) for a finite set \(\Pi\) use the norm
+  \(\|x\|:=\max_{k\in\Pi}\lvert x_k\rvert\), zero for
+  \(\Pi=\varnothing\).  Apply \(\iota\) and the elements of
+  \(\Gamma\) to vectors and matrices entry by entry.
+
+  \emph{Bodies.}  A \emph{box} \(\mathcal{X}\) for \(M\) consists
+  of finite sets \(I,J\), a map \(o\colon M\to J\), real numbers
+  \(d_{jv}\ge0\), \(D\ge0\), \(b_i\ge0\) and \(\varrho_{iv}>0\), and
+  complex numbers \(z_{iv}\), for \(i\in I\), \(j\in J\),
+  \(v\in\Sigma\).  For a matrix \(\Theta\in F^{I\times J}\), the
+  \emph{body} \(\mathcal{X}(\Theta,W,N)\subseteq J_W(M,\C)\) is the
+  set of arrays \(x_{\mu,k}=[X^k]f_{o(\mu)}\) for \(\mu\in M\)
+  and \(k\in[W]^{\Sigma}\) obtained from polynomials
+  \(f_j\in\C[X_v:v\in\Sigma]\), \(j\in J\), such that
+  \begin{gather*}
+    \deg_{X_v}f_j\le d_{jv}N,\qquad
+    \lvert[X^{\nu}]f_j\rvert\le D^N\ \text{for all }\nu,\\
+    \Bigl\lvert\sum_{j}\iota(\Theta_{ij})f_j(z)\Bigr\rvert\le b_i^N
+  \end{gather*}
+  where the first two bounds hold for all \(j\) and \(v\), and the
+  third for all \(i\) and all \(z\in\C^{\Sigma}\) with
+  \(\lvert z_v-z_{iv}\rvert\le\varrho_{iv}\) for all \(v\).
+
+  \emph{Hulls.}  For a finite set \(\Pi\) and
+  \(\Omega\subseteq\C^{\Pi}\), let \(H(\Omega,L,a,N)\subseteq F^{\Pi}\)
+  be the \(F\)-span of the vectors \(\xi\in\Oc_F^{\Pi}\) such that every
+  conjugate of every coordinate of \(\xi\) has absolute value at most
+  \(e^{aN}\), and \(\|\iota(\xi)-e^{aN}x\|\le e^{(a-L)N}\) for some
+  \(x\in\Omega\).  When \(w\) and \(L\) are clear from context, write
+  \[
+    Z_{\mathcal{X}}(\Theta,a,N)
+    :=H\bigl(\mathcal{X}(\Theta,wN,N),L,a,N\bigr)
+    \subseteq J_{wN}(M,F).
+  \]
+  For an \(F\)-subspace \(Z\subseteq F^{\Pi}\) write
+  \(Z_{\mathrm{int}}:=Z\cap\Oc_F^{\Pi}\).  For
+  \(\Omega\subseteq\C^{\Pi}\) and real numbers \(\eta,d\), write
+  \(\Near(\Omega,Z,\eta,d)\) if there is a complex subspace
+  \(\Xi\subseteq\C^{\Pi}\) of dimension at most \(d\) such that every
+  \(x\in\Omega\) has distance at most \(\eta\) from some vector of
+  \(\operatorname{span}_{\C}\iota(Z)+\Xi\).
+
+  \emph{Sequences.}  Let \(\omega\) be an ultrafilter on the set of
+  nonnegative integers that contains the complement of every finite
+  set.  A property of \(N\) holds \emph{along} \(\omega\) if the set
+  of \(N\) having it belongs to \(\omega\).  A sequence \((a_N)\) in
+  \(F\) is \emph{small} if for every \(\epsilon>0\) the logarithmic
+  Weil height of \(a_N\) is at most \(\epsilon N\) along \(\omega\).
+  A sequence of matrices is small if each entry is.  For a finite
+  set \(\Lambda\), a family of complex sequences
+  \((c_{\lambda,N})_{\lambda\in\Lambda}\) is \emph{orthogonal} if
+  there is a real number \(C\) such that
+  \(e^{-CN}\le\lvert c_{\lambda,N}\rvert\le e^{CN}\) for all
+  \(\lambda\) along \(\omega\), and for all small sequences
+  \((a_{\lambda,N})\), \(\lambda\in\Lambda\), and every
+  \(\epsilon>0\),
+  \[
+    \lvert\iota(a_{\lambda,N})c_{\lambda,N}\rvert\le
+    e^{\epsilon N}\Bigl\lvert\sum_{\nu\in\Lambda}
+    \iota(a_{\nu,N})c_{\nu,N}\Bigr\rvert
+    \qquad\text{for all }\lambda,\text{ along }\omega .
+  \]
+
+  \emph{Congruences.}  For a matrix \(f\) over \(\Oc_F\) with columns
+  indexed by \(M\) and rows by a finite set \(\Lambda\), let \(f_W\)
+  be the map \(J_W(M,F)\to J_W(\Lambda,F)\) that applies \(f\) at each
+  index in \([W]^{\Sigma}\).  For a nonzero ideal \(\mathfrak{b}\) of
+  \(\Oc_F\) write \(\ell_{\mathfrak{b}}(f_W,Z)
+  :=\log\#\{f_W\xi\bmod\mathfrak{b}:\xi\in Z_{\mathrm{int}}\}\).
+  For subspaces \(Z,Z'\subseteq F^{\Pi}\) write
+  \(Z\preceq_{\mathfrak{b},d}Z'\) if there is a subspace
+  \(Y\subseteq Z\) with \(\dim Z\le\dim Y+d\) such that every element
+  of \(Y_{\mathrm{int}}\) is congruent, in each coordinate modulo
+  \(\mathfrak{b}\), to an element of \(Z'_{\mathrm{int}}\).  For a
+  prime \(p\), \(\varphi\in\Gamma\) and
+  \(Z\subseteq J_W(M,F)\), let
+  \(\mathcal{L}_{p,\varphi}(Z)\subseteq J_{pW}(M,F)\) be the
+  \(F\)-span of the arrays indexed by
+  \(i\in[p]^{\Sigma}\) and \(z\in Z\) given as follows.  The entry at \((\mu,i+pl)\)
+  is \(\varphi(z_{\mu,l})\) for all \(\mu\) and
+  \(l\in[W]^{\Sigma}\), and all other entries are zero.
+
+  \begin{theorem}[K]\label{thm:K}
+    For all \(F,\iota,M,\Sigma\) as above the following three
+    assertions hold.
+    \begin{enumerate}
+    \item[(i)] \emph{Separation.}  For every \(\omega\), every
+      finite set \(\Lambda\), every orthogonal family
+      \((c_{\lambda,N})_{\lambda\in\Lambda}\) and every
+      \(\epsilon>0\) there is \(\delta>0\) with the following
+      property.  Let \(\mathcal{X}\) be a box for \(M\) and
+      \(\mathcal{X}'\) a box for \(\Lambda\times M\), let
+      \((\Theta_N)\) and \((\Theta'_N)\) be small sequences of
+      matrices for them, and let \(w,L\) and \(a<a'\), \(R'<R\) be
+      given.  Write \(\Omega_N:=\mathcal{X}'(\Theta'_N,wN,N)\), and
+      for \(x\in J_{wN}(\Lambda\times M,\C)\) and
+      \(\lambda\in\Lambda\) define
+      \(\pi_{\lambda,N}(x)\in J_{wN}(M,\C)\) by
+      \(\pi_{\lambda,N}(x)_{\mu,k}:=c_{\lambda,N}\,x_{(\lambda,\mu),k}\).
+      If
+      \begin{align*}
+        \Near\Bigl(&\Bigl\{\sum_{\lambda}\pi_{\lambda,N}(x):
+        x\in\Omega_N\Bigr\},\\
+        &Z_{\mathcal{X}}(\Theta_N,a,N),\,e^{-RN},\,\delta N^s\Bigr)
+      \end{align*}
+      holds along \(\omega\), then
+      \begin{align*}
+        \Near\bigl(&\{\pi_{\lambda,N}(x):x\in\Omega_N,\
+        \lambda\in\Lambda\},\\
+        &Z_{\mathcal{X}}(\Theta_N,a',N),\,e^{-R'N},\,
+        \epsilon N^s\bigr)
+      \end{align*}
+      holds along \(\omega\).
+    \item[(ii)] \emph{Conjugation.}  Let \(\mathcal{X}\) be a box
+      for \(M\), \(\Theta\) a matrix for it, \(w,L\) and \(a<a'\)
+      given, \(\tau\in\Gamma\), \(\Lambda\) a finite set, \(f\) a
+      matrix over \(\Oc_F\) with rows indexed by \(\Lambda\) and
+      columns by \(M\), and \(\epsilon>0\).  Write
+      \(Z_N:=Z_{\mathcal{X}}(\Theta,a,N)\) and
+      \(Z'_N:=Z_{\mathcal{X}}(\tau\Theta,a',N)\).  Then for all
+      sufficiently large \(N\),
+      \[
+        \dim_Ff_{wN}Z_N\le\dim_F(\tau f)_{wN}Z'_N+\epsilon N^s .
+      \]
+      Moreover, for every nonzero ideal \(\mathfrak{a}\) of \(\Oc_F\)
+      and every real \(h\), for all sufficiently large \(N\) and
+      \(\mathfrak{b}:=\mathfrak{a}^{\lfloor hN\rfloor_+}\),
+      \[
+        \ell_{\mathfrak{b}}(f_{wN},Z_N)\le
+        \ell_{\mathfrak{b}}((\tau f)_{wN},Z'_N)+\epsilon N^{s+1}.
+      \]
+    \item[(iii)] \emph{Frobenius.}  For every \(\omega\), every box
+      \(\mathcal{X}\) for \(M\) with a matrix \(\Theta\), all
+      \(w,L\) and \(a<a'\), and every \(\epsilon>0\), there is
+      \(h>0\) such that the following holds for every sufficiently
+      large prime \(p\), every prime ideal \(\mathfrak{p}\) of
+      \(\Oc_F\) containing \(p\), every \(\varphi\in\Gamma\) with
+      \(\varphi(z)\equiv z^p\bmod\mathfrak{p}\) for all
+      \(z\in\Oc_F\), and every real \(t>0\).  For
+      \(n:=\lfloor tN\rfloor_+\),
+      \(\mathfrak{b}:=\mathfrak{p}^{\lfloor hn\rfloor_+}\),
+      \(d:=\epsilon(pn)^s\) and
+      \begin{align*}
+        Z^{\flat}_c&:=\mathcal{L}_{p,\varphi}
+        \bigl(Z_{\mathcal{X}}(\Theta,c,n)\bigr),\\
+        Z^{\sharp}_c&:=Z_{\mathcal{X}}(\varphi\Theta,c,pn)
+        \qquad(c\in\{a,a'\}),
+      \end{align*}
+      we have, along \(\omega\),
+      \[
+        Z^{\flat}_a\preceq_{\mathfrak{b},d}Z^{\sharp}_{a'}
+        \qquad\text{and}\qquad
+        Z^{\sharp}_a\preceq_{\mathfrak{b},d}Z^{\flat}_{a'} .
+      \]
+    \end{enumerate}
+  \end{theorem}
+
+  The definitions and Theorem~\ref{thm:K} are
+  \leansrc{PCurvature/Hull/Statement.lean}{16}{Hull.Box},
+  \leansrc{PCurvature/Hull/Statement.lean}{30}{Hull.Box.body},
+  \leansrc{PCurvature/Hull/Statement.lean}{35}{Hull.Low},
+  \leansrc{PCurvature/Hull/Statement.lean}{37}{Hull.hull},
+  \leansrc{PCurvature/Hull/Statement.lean}{40}{Hull.Box.hull},
+  \leansrc{PCurvature/Hull/Statement.lean}{43}{Hull.Small},
+  \leansrc{PCurvature/Hull/Statement.lean}{45}{Hull.Orthogonal},
+  \leansrc{PCurvature/Hull/Statement.lean}{50}{Hull.Near},
+  \leansrc{PCurvature/Hull/Statement.lean}{55}{Hull.length},
+  \leansrc{PCurvature/Hull/Statement.lean}{58}{Hull.onJets},
+  \leansrc{PCurvature/Hull/Statement.lean}{61}{Hull.Congruent},
+  \leansrc{PCurvature/Hull/Statement.lean}{64}{Hull.lucas},
+  the three assertions
+  \leansrc{PCurvature/Hull/Statement.lean}{69}{Hull.PartOne},
+  \leansrc{PCurvature/Hull/Statement.lean}{79}{Hull.PartTwo},
+  \leansrc{PCurvature/Hull/Statement.lean}{89}{Hull.PartThree}
+  and \leansrc{PCurvature/Hull/Statement.lean}{98}{Hull.TheoremK}.
+  The Lean proof is
+  \leansrc{PCurvature/Hull/Main.lean}{8}{Hull.theoremK}.  It
+  uses
+  \leansrc{PCurvature/Hull/Unit/Main.lean}{32}{Hull.exists\_ground},
+  whose proof invokes
+  \leansrc{PCurvature/Hull/Unit/Code/Theta.lean}{32}{Hull.Thin.exists\_arith}.
+  The latter uses
+  \leansrc{PCurvature/Hull/Unit/Code/Theta.lean}{14}{Hull.Thin.exists\_theta}
+  with worlds and charges
+  (Definitions~\ref{rcc17-def:world} and~\ref{rcc18-def:charge}).
+
+  \phantomsection\label{lean:monodromy}
+  Fact~\ref{fact:monodromy} is
+  \leansrc{PCurvature/Conditional.lean}{10}{algebraicMonodromy},
+  which applies
+  \leansrc{PCurvature/Monodromy/Main.lean}{79}{Monodromy.algebraic}
+  and
+  \leansrc{PCurvature/Monodromy/Main.lean}{21}{Monodromy.algebraic\_map}.
+  The Lean proof supposes that a parameter of the monodromy is
+  transcendental.  It then applies
+  \leansrc{PCurvature/Monodromy/TranscendenceCriterion.lean}{59}{Monodromy.criterion}
+  to contradict \leansrc{PCurvature/ZeroEstimate/Main.lean}{11}{Zero.estimate}.
+
+  \phantomsection\label{lean:conjugates}
+  Fact~\ref{fact:conjugates} is part of
+  \leansrc{PCurvature/ConjugateConnections/Main.lean}{6}{exists\_conjugates},
+  with the properties collected in
+  \leansrc{PCurvature/ConjugateConnections/Defs.lean}{26}{Conjugates}.
+  For \(\varphi(Y)\) and \(Y(X^p)\) see
+  \leansrc{PCurvature/Basic/FundamentalMatrix.lean}{178}{Sys.fund\_map}
+  and \leansrc{PCurvature/Basic/Operations.lean}{77}{Sys.fund\_expand}.
+  The additional length comparison
+  \leansrc{PCurvature/ConjugateConnections/Defs.lean}{37}{Conjugates.lengths}
+  for
+  \leansrc{PCurvature/ConjugateConnections/Defs.lean}{18}{Conjugate.pairs}
+  enters the proof of Fact~\ref{pcv11-fact:crystals}(c).
+  For flatness of \(T_1\) see
+  \leansrc{PCurvature/Frobenius/Main.lean}{28}{Sys.AlgebraicMonodromy.algebraic}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Definition~\ref{def:betti} and
+Facts~\ref{fact:monodromy} and~\ref{fact:conjugates}.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-continuous}
+  \emph{Why this way?}  In Problem~\ref{pr:root} let \(n\) not
+  divide \(k\).  Show that no Betti structure \((E,B)\) for \(S\)
+  with \(E\) countable has \(B\) continuous on
+  \(\C\setminus\{1\}\).
+\end{problem}
+
+\begin{problem}\label{pr:back-eleven}
+  \emph{Vary it.}  In Problem~\ref{pr:family} replace \(p\) by
+  \(11\) and by \(13\).  Which \(\varphi\) occurs, and which
+  exponents \(pc-c'\) replace \(1,3\) and \(2,4\)?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:betti}}
+\begin{description}
+\item[\ref{pr:root}] Differentiate \(y(z)^n(1-z)^k\) on \(U\).
+\item[\ref{pr:exp}] Compute \(H_p\).  At infinity use the pair \((x,-1)\).
+\item[\ref{pr:loop}] Continue around \(1\) using three overlapping discs.
+\item[\ref{pr:log}] Solve \(B(z)e=y(z)\) and vary the logarithm by \(2\pi i\).
+\item[\ref{pr:gelfond}] Take \(\alpha=-1\) and
+  \(\lambda=\pi i\).  Use \(H_{m+1}=(m-\kappa)H_m\) and
+  exclude the finitely many prime divisors of \(M\) in
+  Definition~\ref{pcv7-def:flat}.
+\end{description}
+
+\subsection*{\S\ref{sec:conjugates}}
+\begin{description}
+\item[\ref{pr:twist}] For \(c=a/b\), the series \(Y_c\) is the
+  unique one with constant term \(1\) and
+  \(Y_c^b=(1-X)^{-a}\).  Use \((1-X)^p\equiv1-X^p\).
+\item[\ref{pr:inert}] Only the terms \(1\) and \(\tfrac13X^5\) of
+  \(Y_{1/3}(X^5)\) matter.
+\item[\ref{pr:split}] Only the terms \(1\) and \(\tfrac13X^7\) of
+  \(Y_{1/3}(X^7)\) matter.
+\item[\ref{pr:family}] Evaluate \(\varphi\) on \(\zeta\).  The
+  denominator of \([X^k]Y_c\) is a power of \(3\).  Bound its
+  exponent using \(v_3(k!)\le k\).
+\item[\ref{pr:galois}] Write both multipliers as powers of
+  \(\zeta\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-continuous}] Normalize a local branch to agree with
+  \(B\) at one point.  Its quotient by \(B\) takes countably
+  many values.  Continue around \(1\).
+\item[\ref{pr:back-eleven}] Reduce \(p\) modulo \(3\), then choose \(c'\).
+\end{description}
+
+\begin{thebibliography}{GLN}
+\bibitem[Ba]{Ba} A.~Baker, \emph{Transcendental Number Theory}, Cambridge Univ.\ Press, 1975.
+\bibitem[GLN]{GLN} \href{https://github.com/constantterm/gln/tree/9924a35}{constantterm/gln} (anonymous), commit \texttt{9924a35}, Apache 2.0.
+\end{thebibliography}
+\end{document}

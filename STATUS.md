@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### The p-curvature conjecture, Parts I–III (30 Dec)
+
+The twelve sheets on [the p-curvature conjecture](pcv.org) follow the anonymous Lean development `constantterm/gln` at commit `9924a35`.  PCV 1–6 introduce the test for algebraic solutions on the line and deduce the statements of Grothendieck and Katz in several variables using five quoted implications.  PCV 7–9 reduce the theorem on the line to irreducible systems.  PCV 10–12 use quoted results on monodromy, conjugate systems and Frobenius to bound the orders of ratios of eigenvalues.  A trace relation quoted from the same source then gives algebraicity.
+
 #### Langlands for GL<sub>n</sub> via the Gaussian model, Parts VI and VII (30 Dec)
 
 [LGN 38–42](lgn.org) deduce the Ramanujan bound at every unramified place and GRH for partial Euler products of forms and pairs of forms from the laws of a Langlands group.  With additional results quoted from `constantterm/gln` we obtain Selberg's bound and equidistribution of Frobenius conjugacy classes in logarithmic mean.  [LGN 43–46](lgn.org) give two deductions of the Ramanujan bound with Hecke equations at just one finite place, without assuming a Langlands group.  One uses bounded power sums and a quoted transfer, the other a sign theorem for intersection numbers and the Hermite form.

@@ -2,7 +2,7 @@
 
 **Site: <https://ultronozm.github.io/grh-workbook/>**
 
-The site presents recent proofs as series of exercise sheets.  Its landing page (source: [index.org](index.org)) leads to eight goal pages, one per area, and a joint [catalogue](all.org) of all sheets.
+The site presents recent proofs as series of exercise sheets.  Its landing page (source: [index.org](index.org)) leads to nine goal pages, one per area, and a joint [catalogue](all.org) of all sheets.
 
 [GRH via exercises](grh.org) presents Alpöge's proof of the generalized Riemann hypothesis for Dirichlet $L$-functions, following the rewritten Lean proof (<https://github.com/lsernau/grh-lean>, commit `72fead1`, on which the Lean community's repository is now based), in the style of Onishchik–Vinberg.  Parts I–V treat one ingredient per sheet in its simplest setting; Part VI states the ingredients in the generality of the proof and deduces the theorem.  The [map](https://ultronozm.github.io/grh-workbook/flowchart.html) includes a seminar plan.
 
@@ -19,6 +19,8 @@ The site presents recent proofs as series of exercise sheets.  Its landing page 
 [The Riemann hypothesis via codes and curves](rcc.org) follows the anonymous Lean development [constantterm/gln](https://github.com/constantterm/gln/tree/9924a35) (commit `9924a35`, Apache 2.0).  In five Parts the sheets go from Theorem O of ERH Part XX through a code, a curve and a bound for sums over primes to the Riemann hypothesis for ζ and the zero-free half-plane for Hecke $L$-functions.  The goal page lists the results quoted from the development.
 
 [Langlands for GL<sub>n</sub> via the Gaussian model](lgn.org) follows the same anonymous Lean development.  Part I (LGN 1–12) defines a Langlands group by eight laws and describes how to recover Satake parameters from unitary representations on an absolute cover.  The sheets introduce band functions and study Theorem D in rank one.  The Gaussian world is defined in RCC 17–18.
+
+[The p-curvature conjecture](pcv.org) follows the anonymous Lean development [constantterm/gln](https://github.com/constantterm/gln/tree/9924a35).  PCV 1–6 relate a divisibility test for differential equations on the line to Grothendieck’s and Katz’s conjectures in several variables.  PCV 7–12 deduce algebraicity on the line from results on denominators, monodromy and Frobenius and a trace relation obtained by Stepanov’s method.  The goal page lists the main results quoted in each Part.
 
 The earlier version of the workbook, which followed the Lean code as first released, is kept under the tag `original-route`.  The site as built from it on 25 November 2026 is kept, frozen, in the directory `original-route/` (static files, not processed by the build; served at `original-route/`).  Its withdrawn sheets are listed in `scripts/withdrawn.tsv`; the site answers their old URLs with a short page that links to the GRH guide (`scripts/make-withdrawn.py`).
 
