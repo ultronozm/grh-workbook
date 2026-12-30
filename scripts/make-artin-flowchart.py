@@ -71,8 +71,8 @@ PROVED = {s for _, _, proves in STEPS for s in proves} | CITED
 WRAPPED = ()
 
 # Parts sharing a column, top to bottom; a Part may be split in columns.
-COLUMNS = (("I", "III"), ("II",))
-SPLIT = {"II": 3}
+COLUMNS = (("I", "III"), ("II", "IV"))
+SPLIT = {"II": 3, "IV": 3}
 
 
 # ---------------------------------------------------------------- data
@@ -489,10 +489,10 @@ def render_page(svg):
 #+BEGIN_EXPORT html
 <figure class="fc-fig erh-map artin-map" tabindex="0">
 {svg}
-<figcaption>In the upper band, arrows point from the statements that a group
-of chapters assumes to the statements it proves.  The dashed box, the existence
-of a filtration cone, is not proved on the sheets; it is the one theorem taken
-from the Lean formalization, and the tables below list what it asserts.
+<figcaption>The upper band shows the proof in Parts I and II.  Arrows point from the
+statements that a group of chapters assumes to the statements it proves.
+Part II quotes the existence of a filtration cone (the dashed box) from the
+Lean formalization.  The tables below list what the theorem asserts.
 Theorem M rests on cited theorems of Hecke, Artin and Brauer.  In the lower
 band, arrows point from a sheet to a later sheet that cites it, omitting those
 implied by other arrows.  Hover over a box or focus it to highlight its
@@ -507,6 +507,8 @@ def main():
     parser.add_argument("--outdir", type=Path, default=Path("."))
     args = parser.parse_args()
     sheets, titles = read_artin_index()
+    for sheet in sheets.values():
+        sheet.title = sheet.title.replace(r"\ell", "ℓ")
     found = find_statements(sheets)
     edges = reduce_uses(sheets, read_uses(sheets))
     svg = render_svg(sheets, titles, found, edges)

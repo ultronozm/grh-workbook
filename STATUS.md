@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Artin Part IV.  Strong Artin (30 Dec)
+
+[ART 29–33](artin.org) attach a cuspidal representation to each irreducible Artin representation over a number field.  A pairing of power sums reduces an integral combination of power sums of cusp forms to the power sums of one form up to sign.  We quote orthogonality, induction in rank one, the local parameters at the remaining places and the entireness of a completed Euler product from `constantterm/gln`.  We deduce Artin's holomorphy conjecture and Dedekind's conjecture.
+
 #### Langlands for GL<sub>n</sub> via the Gaussian model, Part IV (30 Dec)
 
 [LGN 25–31](lgn.org) attach irreducible \(\ell\)-adic Galois representations to L-algebraic cuspidal automorphic representations over number fields.  The sheets describe the proof of the companion lemma in `constantterm/gln` and deduce irreducibility from quoted results on Satake traces and pure representations.  For a Maass cusp eigenform of Laplace eigenvalue \(1/4\) we obtain an Artin representation from a theorem quoted for rank-two eigenforms and prove that complex conjugation has determinant one.

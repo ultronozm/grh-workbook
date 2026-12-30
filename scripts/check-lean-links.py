@@ -266,14 +266,13 @@ def check_sheet(path, read_source, erh, revision):
 GOALS = {
     "GRH": ("72fead1", "grh/src", "~/work/repos/rh-ref/grh-lean", False),
     "ERH": ("0a7d702", "lean", "~/work/repos/openai/math", True),
-    # The Artin sheets cite L. Sernau's rewriting of the Alpoge release.
+    # Artin Parts I and II cite L. Sernau's rewriting of the Alpoge release.
     "ART": ("6b1a33c", "src", "~/work/repos/rh-ref/sernau-abc-lean", True),
     # The elliptic sheets cite OpenAI's release of 19 December 2026.
     "EC": ("25d68c0", "lean", "~/work/repos/openai/math", True),
     # The BSD sheets cite OpenAI's release of 25 December 2026.
     "BSD": ("0364b3e", "lean", "~/work/repos/openai/math", True),
-    # The RCC and LGN sheets cite the anonymous development constantterm/gln, with
-    # root-relative paths.
+    # RCC, LGN and Artin Part IV cite constantterm/gln with root-relative paths.
     "RCC": ("9924a35", "", "~/work/repos/rh-ref/gln", True),
     "LGN": ("9924a35", "", "~/work/repos/rh-ref/gln", True),
     # Zhuang's sheets pin the revision in the link macros and use root-relative paths.
@@ -329,6 +328,8 @@ def check_goal(sheets, goal):
 def main():
     sheets = sorted(ROOT.glob("*__workbook.tex"))
 
+    gln = f"https://github.com/constantterm/gln/blob/{GOALS['RCC'][0]}/#1"
+
     # The guides don't yet list all drafts. Check their link targets before
     # falling back to GRH. Zhuang's sheets without links share an attribution.
     def draft_goal(path):
@@ -338,7 +339,7 @@ def main():
             return "ERH"
         if RH_BLOB in source or f"% ({RH_REPO})" in text:
             return "RH"
-        if f"https://github.com/constantterm/gln/blob/{GOALS['RCC'][0]}/#1" in source:
+        if gln in source:
             return "RCC"
         return "GRH"
 
@@ -357,6 +358,7 @@ def main():
     zhuang = re.search(r"^\* ERH Part XVIII\..*?(?=^\* (?!ERH Part X(?:I?X|XII?)\.))", guide, re.M | re.S)
     rh = set(re.findall(r"^- \[\[file:(\d{8}T\d{6})--", zhuang[0], re.M)) if zhuang else set()
     goal = {p: "RH" if p.name[:15] in rh else "ERH" if p.name[:15] in erh
+            else "RCC" if p.name[:15] in art and gln in without_comments(p.read_text(encoding="utf-8"))
             else "ART" if p.name[:15] in art
             else "EC" if p.name[:15] in ec
             else "BSD" if p.name[:15] in bsd
