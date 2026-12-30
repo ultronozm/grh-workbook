@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Langlands for GL<sub>n</sub> via the Gaussian model, Parts VI and VII (30 Dec)
+
+[LGN 38–42](lgn.org) deduce the Ramanujan bound at every unramified place and GRH for partial Euler products of forms and pairs of forms from the laws of a Langlands group.  With additional results quoted from `constantterm/gln` we obtain Selberg's bound and equidistribution of Frobenius conjugacy classes in logarithmic mean.  [LGN 43–46](lgn.org) give two deductions of the Ramanujan bound with Hecke equations at just one finite place, without assuming a Langlands group.  One uses bounded power sums and a quoted transfer, the other a sign theorem for intersection numbers and the Hermite form.
+
 #### Langlands for GL<sub>n</sub> via the Gaussian model, Part V (30 Dec)
 
 [LGN 32–37](lgn.org) attach a cuspidal automorphic representation to a continuous irreducible \(\ell\)-adic Galois representation over a number field, unramified at almost all finite places and de Rham above \(\ell\).  Prescribed splitting and quadratic twists recover a single form over the number field from lists of forms over the rationals.  We deduce the result over the rationals from the case of abelian CM fields.  For these fields we quote from `constantterm/gln` a criterion for cuspidality and the results that verify its hypotheses.
