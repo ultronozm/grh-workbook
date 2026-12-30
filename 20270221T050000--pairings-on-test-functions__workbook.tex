@@ -1,0 +1,525 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[lgn47-]{20270221T010000--the-strip-and-the-edge__workbook}
+\externaldocument[lgn48-]{20270221T020000--a-zero-as-vanishing-moments__workbook}
+\externaldocument[lgn49-]{20270221T030000--numbers-of-polytopes__workbook}
+\externaldocument[lgn50-]{20270221T040000--the-hodge-sign__workbook}
+\externaldocument[lgn52-]{20270221T060000--an-isotropic-class-that-is-not-orthogonal__workbook}
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270221T050000\endcsname
+  \chapnumber{20270221T050000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}{Example}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{fact}{Fact}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/constantterm/gln/blob/9924a35/#1\#L#2}{\texttt{#3} (\nolinkurl{#1}:#2)}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\A}{\mathbb{A}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\Val}{\operatorname{Val}}
+\newcommand{\Ch}{\operatorname{Ch}}
+\newcommand{\num}{\operatorname{num}}
+\newcommand{\cls}{\operatorname{cls}}
+\newcommand{\refl}{\operatorname{refl}}
+\newcommand{\Cc}{\mathcal{C}}
+\newcommand{\Pc}{\mathcal{P}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Pairings on test functions}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+We apply the systems of numbers of Chapter~\ref{lgn49-chap}
+to the additive group of a space of test functions on
+\(\A_{\Q}^n\).  From \cite{GLN} we quote the construction of
+a signed system of degree \(2r\), a complex algebra \(\Cc\)
+with involution \(*\) and linear functional \(\num\), and
+classes \(\xi,\zeta\in\Cc\) for each root datum.
+Why does the moment calculation of Problem~\ref{lgn48-pr:two}
+give \(\num(\xi\xi^*)=0\) for one product and allow
+\(\num(\xi\zeta)\ne0\) for the other?
+
+\paragraph{Prerequisites.}
+We use Definitions~\ref{lgn48-def:moment}, \ref{lgn48-def:field}
+and~\ref{lgn48-def:root}, Problems~\ref{lgn48-pr:dilate}
+and~\ref{lgn48-pr:two}, Definitions~\ref{lgn49-def:toric}
+and~\ref{lgn49-def:numbers} and Definition~\ref{lgn50-def:signed}.
+We also use Schwartz--Bruhat functions on \(\A_{\Q}^n\) and the
+product formula.
+
+As in Definition~\ref{lgn48-def:field}, \(r\ge2\) is an integer,
+\(F\) is a number field and \(n=r[F:\Q]\).  The image \(G_F\) of
+\(\GL_r(\A_F)\) in \(\GL_n(\A_{\Q})\) is the centralizer of the
+multiplications by \(F\).  For \(h\in\GL_n(\A_{\Q})\) we write \(\lvert\det h\rvert\)
+for the id\`ele norm of its determinant.  On \(G_F\) this agrees
+with the notation of Definition~\ref{lgn48-def:field}, since the
+determinant over \(\A_{\Q}\) is the norm of the determinant
+over \(\A_F\).  In particular \(\lvert\det\delta_u\rvert=e^u\).
+
+\section{The numbers}\label{sec:exponent}
+
+We define the group of test functions and quote from \cite{GLN} a
+signed system of numbers on it
+(\hyperref[lean:exponent]{Lean details}).
+
+\begin{definition}\label{def:exponent}
+  We denote by \(E_n\) the real vector space of Schwartz--Bruhat
+  functions \(\varphi:\A_{\Q}^n\to\R\) such that
+  \[
+    \varphi(0)=0,\qquad\int_{\A_{\Q}^n}\varphi(x)\,dx=0 .
+  \]
+  The group \(\GL_n(\A_{\Q})\) acts on \(E_n\) by
+  \((h\varphi)(x):=\varphi(h^{-1}x)\).  For
+  \(h\in\GL_n(\A_{\Q})\), a valuation \(G\) of \(E_n\) and a
+  function \(D:\Val(E_n)\to\R\) we write
+  \[
+    (G\circ h)(\varphi):=G(h\varphi),\qquad
+    (h^*D)(G):=D(G\circ h).
+  \]
+\end{definition}
+
+If \(\Delta\) is the polytope function of a finite nonempty set
+\(s\subseteq E_n\), then \(h^*\Delta\) is the polytope function of
+\(hs\).
+
+\begin{theorem}[quoted from \cite{GLN}]\label{thm:numbers}
+  There is a signed system of numbers \(\num\) of degree \(2r\) on
+  \(E_n\) such that
+  \[
+    \num\bigl([h^*\Delta_1]\cdots[h^*\Delta_{2r}]\bigr)
+    =\lvert\det h\rvert^{r}\,
+    \num\bigl([\Delta_1]\cdots[\Delta_{2r}]\bigr)
+  \]
+  for every \(h\in G_F\) and all polytope functions
+  \(\Delta_1,\dots,\Delta_{2r}\) on \(\Val(E_n)\).
+\end{theorem}
+
+The zero functional satisfies the conditions of
+Theorem~\ref{thm:numbers}.  To construct \(\Cc\), \cite{GLN} uses
+two further properties of its system, both stated in terms of
+valuations invariant under multiplication by \(F^{\times}\)
+(\hyperref[lean:exponent]{Lean details}).
+
+\begin{problem}\label{pr:scalar}
+  Let \(t>0\) and let \(h\in\GL_n(\A_{\Q})\) be the scalar matrix
+  with real component \(t\) and finite components \(1\).  Show that
+  \(h\in G_F\) and that \(\lvert\det h\rvert^{r}=t^{r^2[F:\Q]}\).
+  Check that the exponent is \(4\), \(8\), \(9\) for
+  \((r,[F:\Q])=(2,1),(2,2),(3,1)\).
+\end{problem}
+
+\begin{problem}\label{pr:rational}
+  For \(\beta\in F^{\times}\) write \(h_{\beta}\in G_F\) for the
+  matrix of multiplication by \(\beta\) on \(F^r\).  Show that
+  \(\lvert\det h_{\beta}\rvert=1\).  For \(F=\Q(i)\), \(r=2\) and
+  \(\beta=1+2i\), check that the \(4\times4\) rational matrix
+  \(h_{\beta}\) has determinant \(25\), with absolute values \(25\)
+  at the real place and \(1/25\) at the prime \(5\).
+\end{problem}
+
+\section{The algebra of classes}\label{sec:limit}
+
+We quote the construction of \(\Cc\) from the signed system of
+Theorem~\ref{thm:numbers} (\cite{GLN},
+\hyperref[lean:limit]{Lean details}).  We then ask for which
+pairs of eigenvectors \(\xi,\xi'\) of a map \(h^*\) the number
+\(\num(\xi\xi')\) can be nonzero.
+
+\begin{fact}\label{fact:setting}
+  There are
+  \begin{itemize}
+  \item a set \(\Pc\) with an action of \(G_F\) and a map
+    \(m:\Pc\to\Pc\) with \(m\circ m=\mathrm{id}\);
+  \item a real vector space of functions \(\Pc\to\R\), called
+    \emph{tame functions}, stable under composition with \(m\)
+    and with the action of each \(h\in G_F\);
+  \item a commutative \(\C\)-algebra \(\Cc\), complete for a norm
+    \(\lVert\cdot\rVert\) on its additive group which satisfies
+    \(\lVert xy\rVert\le\lVert x\rVert\lVert y\rVert\) and, for a
+    fixed integer \(k\ge1\),
+    \(\lVert\lambda x\rVert\le\lvert\lambda\rvert^{1/k}\lVert x\rVert\)
+    for all \(\lambda\in\C\) and \(x\in\Cc\);
+  \item a conjugate-linear ring homomorphism \(x\mapsto x^*\) of
+    \(\Cc\) with \((x^*)^*=x\);
+  \item an \(\R\)-linear map \(\cls\) from the tame functions to
+    \(\Cc\);
+  \item a continuous \(\C\)-linear map \(\num_{\Cc}:\Cc\to\C\);
+  \item continuous homomorphisms of \(\C\)-algebras
+    \(h^*:\Cc\to\Cc\), for \(h\in G_F\), and \(\refl:\Cc\to\Cc\)
+  \end{itemize}
+  such that the following hold for every integer \(j\ge0\),
+  all tame \(f,f_1,\dots,f_j\), all \(x\in\Cc\) and all
+  \(h\in G_F\).  Here \((f\circ h)(p):=f(hp)\).
+  \begin{enumerate}
+  \item[(i)] \(\cls(f)^*=\cls(f)\) and
+    \(\num_{\Cc}(x^*)=\overline{\num_{\Cc}(x)}\).
+  \item[(ii)] \(\num_{\Cc}\bigl(\cls(f_1)\cdots\cls(f_j)\bigr)=0\)
+    if \(j\ne2r\).
+  \item[(iii)] \(h^*\cls(f)=\cls(f\circ h)\),
+    \(\refl\cls(f)=\cls(f\circ m)\), \(h^*(x^*)=(h^*x)^*\) and
+    \(\refl(x^*)=(\refl x)^*\).
+  \item[(iv)]
+    \(\num_{\Cc}(h^*x)=\lvert\det h\rvert^{-r}\,\num_{\Cc}(x)\).
+  \end{enumerate}
+\end{fact}
+
+We use the data constructed in \cite{GLN} throughout the rest of
+the Part and write \(\num\) for \(\num_{\Cc}\).  The exponent in
+(iv) is \(-r\) because the construction applies
+Theorem~\ref{thm:numbers} to \(h^{-1}\).
+
+\begin{problem}\label{pr:eigen}
+  Let \(h\in G_F\), \(\xi,\xi'\in\Cc\) and \(\chi,\chi'\in\C\) with
+  \(h^*\xi=\chi\xi\) and \(h^*\xi'=\chi'\xi'\).  Show that
+  \(\num(\xi\xi')=0\) unless
+  \(\chi\chi'=\lvert\det h\rvert^{-r}\).  For
+  \(\lvert\det h\rvert=2\), \(r=2\) and \(\chi=2^{-w}\) with
+  \(w=0.7+2i\), check that \(\lvert\chi\rvert^2\approx0.379\) and
+  \(2^{-r}=0.25\), and that \(\chi'=2^{-w'}\) with \(w'=1.3-2i\)
+  satisfies \(\chi\chi'=2^{-r}\).
+\end{problem}
+
+\begin{problem}\label{pr:star}
+  In the setting of Problem~\ref{pr:eigen}, show that
+  \(h^*(\xi^*)=\bar{\chi}\,\xi^*\).  Suppose that
+  \(\lvert\det h\rvert=2\) and that
+  \(\chi=\lvert\det h\rvert^{-w}\) with \(w\in\C\).  Deduce that
+  \(\num(\xi\xi^*)=0\) if \(\re w\ne r/2\).
+\end{problem}
+
+\section{The two classes of a root datum}\label{sec:classes}
+
+Fix a root datum of rank \(r\) over \(F\) in the sense of
+Definition~\ref{lgn48-def:root}, including the conditions of
+\cite{GLN} on the roots and the test functions.  Write \(w,o\)
+for its parameters, so that \((r-1)/2<\re w<r/2\) and \(o\ge0\),
+and \(\ell_{\Psi}\) for the label of the first root.
+Write \(M_j(p)\) for the moment at \(w\) and \(p_a(u):=p(u+a)\).
+
+\begin{theorem}[quoted from \cite{GLN}]\label{thm:classes}
+  To the two roots with their test functions \(\Psi,\Psi'\)
+  one can associate classes \(\xi,\xi'\in\Cc\) and two
+  nonnegative tame functions \(f\) and \(f':=f\circ m\) such that
+  \[
+    \cls(f)\xi=\cls(f')\xi=\cls(f)\xi'=\cls(f')\xi'=0 .
+  \]
+  The same choice of \(\xi,\xi'\) satisfies the period identities
+  and nonvanishing criterion of Facts~\ref{fact:residue}
+  and~\ref{fact:detect} and, if \(\num(\xi\xi^*)=0\),
+  the error estimate of
+  Fact~\ref{lgn52-fact:error}.
+\end{theorem}
+
+We take the classes constructed in \cite{GLN} and write
+\[
+  \zeta:=\refl\xi',\qquad a:=\log(11/10).
+\]
+For these classes \cite{GLN} supplies no equation
+\(h^*\xi=\chi\xi\).  Instead we quote two facts about periods of the first root
+(\cite{GLN}, \hyperref[lean:classes]{Lean details}).
+
+\begin{fact}\label{fact:residue}
+  Let \((X,b)\) be \((\xi^*,0)\) or \((\zeta,\,2\re w-r)\).  There
+  are periods \(p,q:\R\to\C\) of the first root, with
+  \(e^{\sigma u}p(u)\) and \(e^{\sigma u}q(u)\) integrable for
+  every real \(\sigma\), such that
+  \[
+    \begin{gathered}
+      \num(\xi X)=M_o(p),\qquad q=p-e^{(r+b-\bar{w})a}\,p_a,\\
+      M_j(q)=0\quad(0\le j\le o).
+    \end{gathered}
+  \]
+\end{fact}
+
+For the second product we quote a criterion for
+\(M_{o+1}(q)\ne0\) (\cite{GLN}, \hyperref[lean:classes]{Lean details}).
+
+\begin{fact}\label{fact:detect}
+  Let \((X,b)=(\zeta,\,2\re w-r)\).  There is a function
+  \(K:(0,\infty)\to[0,1]\) with
+  \[
+    K\bigl(\tfrac{25}{26}\cdot(\tfrac{11}{10})^2\bigr)=1
+  \]
+  for which the functions \(p\), \(q\) of Fact~\ref{fact:residue}
+  can be chosen so that if the function
+  \[
+    g\longmapsto K(\lvert\det g\rvert)\,\lvert\det g\rvert^{b}\,
+    \lvert\ell_{\Psi}(g)\rvert^2
+  \]
+  on \(G_F\) is not identically zero, then \(M_{o+1}(q)\ne0\).
+\end{fact}
+
+\begin{example}\label{eg:weights}
+  Let \(r=2\), \(F=\Q\) and \(w=0.7+2i\).  For \(b=0\),
+  \[
+    \lvert e^{(r-\bar{w})a}\rvert=(11/10)^{1.3}\approx1.132,\quad
+    \lvert e^{wa}\rvert=(11/10)^{0.7}\approx1.069,
+  \]
+  so \(e^{(r-\bar{w})a}\ne e^{wa}\).  For \(b=2\re w-r=-0.6\) we
+  have \(r+b-\bar{w}=w\), so \(e^{(r+b-\bar{w})a}=e^{wa}\).
+\end{example}
+
+\begin{problem}\label{pr:first}
+  Prove that \(\num(\xi\xi^*)=0\).  Which of the two inequalities
+  \((r-1)/2<\re w\) and \(\re w<r/2\) does the proof use?  (The
+  second, in the form \(\re w\ne r/2\).)
+\end{problem}
+
+\begin{problem}\label{pr:line}
+  Let \(w_0\in\C\) with \(\re w_0=r/2\).  Show that
+  \(e^{(r-\bar{w}_0)a}=e^{w_0a}\), so that the first case of
+  Problem~\ref{lgn48-pr:two} does not apply at \(w_0\).  For the
+  root datum, show that
+  \(\lvert e^{(r-\bar{w})a}/e^{wa}\rvert=(11/10)^{r-2\re w}\), and
+  check that the exponent is \(0.6\) for \(r=2\) and
+  \(\re w=0.7\).
+\end{problem}
+
+\begin{problem}\label{pr:rescale}
+  Let \(g\in G_F\) with \(\ell_{\Psi}(g)\ne0\).  Find \(u\in\R\)
+  with \(\lvert\det(\delta_ug)\rvert=\tfrac{25}{26}\cdot(\tfrac{11}{10})^2\)
+  and show that \(\ell_{\Psi}(\delta_ug)\ne0\).  Check that
+  \(e^u\approx3.878\) if \(\lvert\det g\rvert=0.3\).
+\end{problem}
+
+\begin{problem}\label{pr:second}
+  Prove that \(\num(\xi\zeta)\ne0\).  Which of the conditions (A)
+  and~(B) of Definition~\ref{lgn48-def:root} is needed once the
+  two facts on periods are given?  (Only~(A).)
+\end{problem}
+
+\begin{leanremark}\phantomsection\label{rem:lean}
+  \raggedright\small
+  \phantomsection\label{lean:exponent}
+  Here \(\num\) denotes the functional of Theorem~\ref{thm:numbers}.
+  The space \(E_n\) is
+  \leansrc{GaussianModel/AllRanks/TestFunctions/Defs.lean}{12}{Exponent},
+  with the action of
+  \leansrc{GaussianModel/AllRanks/TestFunctions/Operations.lean}{180}{act\_apply},
+  and \(\lvert\det h\rvert\) is
+  \leansrc{GaussianModel/AllRanks/TestFunctions/Ideles.lean}{13}{absDet}.
+  The agreement of the two determinant norms is
+  \leansrc{GaussianModel/AllRanks/RestrictionOfScalars/Adeles.lean}{123}{absDet\_restrictScalarsGL}.
+  Theorem~\ref{thm:numbers} is
+  \leansrc{GaussianModel/AllRanks/ModeratePlaces/Main.lean}{12}{nonempty\_shtukas},
+  which produces a term of the structure
+  \leansrc{GaussianModel/AllRanks/Defs/Shtukas.lean}{27}{Shtukas}.
+  Its fields
+  \leansrc{GaussianModel/AllRanks/Defs/Shtukas.lean}{28}{numbers},
+  \leansrc{GaussianModel/AllRanks/Defs/Shtukas.lean}{29}{signed}
+  and
+  \leansrc{GaussianModel/AllRanks/Defs/Shtukas.lean}{31}{act}
+  are the system, its sign and the displayed equation.  The two
+  further properties used to construct \(\Cc\) are
+  \leansrc{GaussianModel/AllRanks/Defs/Shtukas.lean}{30}{places}
+  and
+  \leansrc{GaussianModel/AllRanks/Defs/Shtukas.lean}{33}{exceptional}.
+  The first gives a lower bound for intersection numbers
+  (\leansrc{GaussianModel/AllRanks/Defs/Shtukas.lean}{16}{SeesChains}),
+  the second a vanishing criterion for nonnegative functions
+  on chains
+  (\leansrc{GaussianModel/AllRanks/Defs/Shtukas.lean}{20}{SeesChain}).
+
+  \medskip
+  \phantomsection\label{lean:limit}
+  Fact~\ref{fact:setting} is
+  \leansrc{GaussianModel/AllRanks/Limit/Main.lean}{23}{exists\_setting},
+  which produces a term of
+  \leansrc{GaussianModel/AllRanks/Limit/StandingHypotheses.lean}{37}{Setting}.
+  The algebra \(\Cc\), the integer \(k\), the map \(\cls\) on tame
+  real functions, \(\num_{\Cc}\) and items~(i) and~(ii) are the
+  fields
+  \leansrc{GaussianModel/AllRanks/Limit/Defs.lean}{59}{Class},
+  \leansrc{GaussianModel/AllRanks/Limit/Defs.lean}{66}{root},
+  \leansrc{GaussianModel/AllRanks/Limit/Defs.lean}{68}{norm\_smul\_le},
+  \leansrc{GaussianModel/AllRanks/Limit/Defs.lean}{69}{of},
+  \leansrc{GaussianModel/AllRanks/Limit/Defs.lean}{77}{num},
+  \leansrc{GaussianModel/AllRanks/Limit/Defs.lean}{73}{star\_of},
+  \leansrc{GaussianModel/AllRanks/Limit/Defs.lean}{78}{num\_star}
+  and
+  \leansrc{GaussianModel/AllRanks/Limit/Defs.lean}{79}{graded}
+  of
+  \leansrc{GaussianModel/AllRanks/Limit/Defs.lean}{58}{Classes};
+  tame functions are
+  \leansrc{GaussianModel/AllRanks/Limit/Defs.lean}{46}{Tame}.
+  The sign of the numbers appears in \(\Cc\) as the field
+  \leansrc{GaussianModel/AllRanks/Limit/Defs.lean}{82}{sign}.  The
+  maps \(h^*\) and \(\refl\) are
+  \leansrc{GaussianModel/AllRanks/Limit/StandingHypotheses.lean}{43}{pull}
+  and
+  \leansrc{GaussianModel/AllRanks/Limit/StandingHypotheses.lean}{45}{reflect},
+  supplied by
+  \leansrc{GaussianModel/AllRanks/Limit/StandingHypotheses.lean}{31}{Symmetries}.
+  The involution on \(\Pc\) satisfies
+  \leansrc{GaussianModel/AllRanks/Limit/PlaceSymmetries.lean}{41}{mirror\_mirror}.
+  Item~(iii) is
+  \leansrc{GaussianModel/AllRanks/Limit/PlaceSymmetries.lean}{62}{pull\_cls},
+  \leansrc{GaussianModel/AllRanks/Limit/PlaceSymmetries.lean}{57}{reflect\_cls}
+  and
+  \leansrc{GaussianModel/AllRanks/Limit/PlaceSymmetries.lean}{29}{map\_star},
+  and item~(iv) is
+  \leansrc{GaussianModel/AllRanks/Limit/StandingHypotheses.lean}{47}{num\_pull}.
+  Problems~\ref{pr:eigen} and~\ref{pr:star} are ours.
+
+  \medskip
+  \phantomsection\label{lean:classes}
+  A root datum is a term of
+  \leansrc{GaussianModel/AllRanks/Zeta/Defs.lean}{16}{Zero};
+  conditions (A) and~(B) are its fields
+  \leansrc{GaussianModel/AllRanks/Zeta/Defs.lean}{29}{label\_ne}
+  and
+  \leansrc{GaussianModel/AllRanks/Zeta/Defs.lean}{30}{label\_dual}.
+  The construction in Theorem~\ref{thm:classes} occurs in the
+  instance of
+  \leansrc{GaussianModel/AllRanks/Zeros/Defs.lean}{38}{HasPairs}
+  at lines 61--86 of the file of
+  \leansrc{GaussianModel/AllRanks/Zeros/TwoClasses.lean}{24}{exists\_far},
+  using
+  \leansrc{GaussianModel/AllRanks/GeneratingSeries/Main.lean}{159}{hasSeries}.
+  In the instance, lines 72--78 give both classes for the same
+  integer \(M>0\) with \(M^2\ge3\).  Given \(M_0>0\) integral,
+  one can take \(M\) divisible by \(M_0\).
+  Both classes satisfy the annihilations, bounds
+  and Hodge conditions of
+  \leansrc{GaussianModel/AllRanks/Zeros/Defs.lean}{21}{IsFar},
+  and the reflected class has the label required by
+  \leansrc{GaussianModel/AllRanks/Zeros/Defs.lean}{33}{mirror}.
+  The relation between \(f\) and \(f'\) is
+  \leansrc{GaussianModel/AllRanks/Limit/PlaceSymmetries.lean}{43}{z\_mirror}.
+  Condition~(B) is used, through
+  \leansrc{GaussianModel/AllRanks/Zeros/TwoClasses.lean}{37}{isDualPair\_farLabel},
+  to compute that label for \(X=\zeta\).
+  Fact~\ref{fact:residue} is
+  \leansrc{GaussianModel/AllRanks/Zeros/Pairing.lean}{58}{steps}
+  together with
+  \leansrc{GaussianModel/AllRanks/Zeros/GeometricProgression.lean}{69}{telescope},
+  for the structure
+  \leansrc{GaussianModel/AllRanks/Zeros/GeometricProgression.lean}{56}{Steps}.
+  With the notation \(\mathcal{G},a_i\) there, \(p\) and \(q\)
+  are the periods of \(\mathcal{G}-a_0\) and \(a_1\).
+  Subtraction of \(a_0\) preserves the residue by
+  \leansrc{GaussianModel/AllRanks/Zeros/GeometricProgression.lean}{89}{res\_sub}.
+  The function \(K\) is
+  \leansrc{GaussianModel/AllRanks/Zeros/GeometricProgression.lean}{12}{kernel}
+  with arguments \(r,-2\), built from
+  \leansrc{GaussianModel/AllRanks/Chart/FullBalls.lean}{207}{stepAt}.
+  For \(X=\zeta\), the moment \(M_{o+1}(q)\) is a sum of degrees in the sense of
+  \leansrc{GaussianModel/AllRanks/LabelsAndSlopes/LatticeIntegrals.lean}{11}{HasTotal}.
+  The function used in this sum is \((-1)^r/[F:\Q]\) times
+  the function in Fact~\ref{fact:detect}, by
+  \leansrc{GaussianModel/AllRanks/Zeros/GeometricProgression.lean}{21}{integrand}
+  evaluated at the label.  The nonvanishing criterion is
+  \leansrc{GaussianModel/AllRanks/LabelsAndSlopes/LatticeIntegrals.lean}{124}{ne\_zero}.
+  The last two fields of
+  \leansrc{GaussianModel/AllRanks/Zeros/Defs.lean}{30}{IsPair},
+  \leansrc{GaussianModel/AllRanks/Zeros/Defs.lean}{34}{isotropic}
+  and
+  \leansrc{GaussianModel/AllRanks/Zeros/Defs.lean}{35}{pairing},
+  are the conclusions of Problems~\ref{pr:first} and~\ref{pr:second}.
+  Problem~\ref{pr:first} is
+  \leansrc{GaussianModel/AllRanks/Zeros/GeometricProgression.lean}{92}{res\_eq\_zero},
+  and Fact~\ref{fact:detect} with Problems~\ref{pr:rescale}
+  and~\ref{pr:second} is
+  \leansrc{GaussianModel/AllRanks/Zeros/GeometricProgression.lean}{100}{res\_ne\_zero}.
+  Problem~\ref{pr:line} and Example~\ref{eg:weights} are ours.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Problems~\ref{pr:first} and~\ref{pr:second}.  Attempt these
+problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-weights}
+  \emph{Reconstruct.}  Write the relation between \(p\), \(p_a\)
+  and \(q\) for each of the products \(\xi\xi^*\) and
+  \(\xi\zeta\), with its value of \(b\).  For which of the two is
+  the factor of \(p_a\) equal to \(e^{wa}\)?  What does the
+  vanishing of the moments of \(q\) through \(o\) give for
+  \(M_o(p)\) in each case?
+\end{problem}
+
+\begin{problem}\label{pr:back-lower}
+  \emph{Why this way?}  Problem~\ref{pr:first} uses only
+  \(\re w\ne r/2\).  Where does the stronger restriction
+  \((r-1)/2<\re w<r/2\) come from?  Under the relation
+  \(\re w=r-\re z\) of Fact~\ref{lgn48-fact:strip}, which
+  \(z\) would give \(\re w\le(r-1)/2\), and which results of
+  Chapter~\ref{lgn47-chap} exclude zeros there?
+\end{problem}
+
+\section*{Hints}
+\subsection*{\S\ref{sec:exponent}}
+\begin{description}
+\item[\ref{pr:scalar}] A scalar matrix commutes with every matrix.
+  Its determinant is \(t^n\) at the real place.
+\item[\ref{pr:rational}] The determinant of the \(n\times n\)
+  matrix \(h_{\beta}\) is the rational number
+  \(N_{F/\Q}(\beta)^r\), embedded diagonally in
+  \(\A_{\Q}^{\times}\).
+\end{description}
+
+\subsection*{\S\ref{sec:limit}}
+\begin{description}
+\item[\ref{pr:eigen}] Compute \(\num(h^*(\xi\xi'))\) in two ways,
+  using that \(h^*\) is a ring homomorphism and item~(iv) of
+  Fact~\ref{fact:setting}.
+\item[\ref{pr:star}] Apply item~(iii) of Fact~\ref{fact:setting}
+  and then Problem~\ref{pr:eigen} with \(\xi'=\xi^*\).
+\end{description}
+
+\subsection*{\S\ref{sec:classes}}
+\begin{description}
+\item[\ref{pr:first}] Apply the case \(b=0\) of
+  Problem~\ref{lgn48-pr:two} to the functions \(p\), \(q\) of
+  Fact~\ref{fact:residue} for \(X=\xi^*\).
+\item[\ref{pr:line}] The real part of \(r-\bar{w}_0-w_0\) is
+  \(r-2\re w_0\), and its imaginary part is zero.
+\item[\ref{pr:rescale}] Use
+  \(\lvert\det(\delta_ug)\rvert=e^u\lvert\det g\rvert\) and
+  Problem~\ref{lgn48-pr:dilate}.
+\item[\ref{pr:second}] Evaluate the function in
+  Fact~\ref{fact:detect} at the rescaled matrix of
+  Problem~\ref{pr:rescale}.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-weights}] Compare \(r+b-\bar{w}\) with \(w\)
+  for the two values of \(b\), then recall the two cases of the
+  problem on moments of a difference \(p-cp_a\).
+\item[\ref{pr:back-lower}] Translate the inequality into one for
+  \(\re z\), and recall where the Euler product converges and
+  what is proved on the boundary of that half-plane.
+\end{description}
+
+\begin{thebibliography}{GLN}
+\bibitem[GLN]{GLN} \href{https://github.com/constantterm/gln/tree/9924a35}{constantterm/gln} (anonymous), commit \texttt{9924a35}, Apache 2.0.
+\end{thebibliography}
+
+\end{document}

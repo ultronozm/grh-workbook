@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Langlands for GL<sub>n</sub> via the Gaussian model, Part VIII (30 Dec)
+
+[LGN 47–52](lgn.org) deduce that the partial \(L\)-function of a cuspidal eigenform of rank at least two over a number field is entire and has no zeros in \(\operatorname{Re}s>1/2\).  From a hypothetical zero in the strip we obtain two classes whose pairing is nonzero by a calculation with moments and zero by a sign estimate.  We quote the analytic inputs, the construction of the classes, the moment identities, a nonvanishing criterion and the sign estimate from `constantterm/gln`.  The result over the rationals enters the proof of law (vi) of Part I.
+
 #### The p-curvature conjecture, Parts I–III (30 Dec)
 
 The twelve sheets on [the p-curvature conjecture](pcv.org) follow the anonymous Lean development `constantterm/gln` at commit `9924a35`.  PCV 1–6 introduce the test for algebraic solutions on the line and deduce the statements of Grothendieck and Katz in several variables using five quoted implications.  PCV 7–9 reduce the theorem on the line to irreducible systems.  PCV 10–12 use quoted results on monodromy, conjugate systems and Frobenius to bound the orders of ratios of eigenvalues.  A trace relation quoted from the same source then gives algebraicity.
