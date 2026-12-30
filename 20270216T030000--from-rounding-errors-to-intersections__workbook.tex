@@ -1,0 +1,331 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[rcc17-]{20270211T080000--rank-height-and-tensor-products__workbook}
+\externaldocument[rcc18-]{20270211T090000--gaussian-flags-and-charged-bits__workbook}
+\externaldocument[lgn6-]{20270215T060000--translation-and-the-absolute-cover__workbook}
+\externaldocument[lgn13-]{20270216T010000--the-omitted-neighbor__workbook}
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270216T030000\endcsname
+  \chapnumber{20270216T030000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/constantterm/gln/blob/9924a35/#1\#L#2}{\texttt{#3} (\nolinkurl{#1}:#2)}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\rk}{\operatorname{rk}}
+\setlength{\emergencystretch}{2em}
+
+\title{From rounding errors to intersections}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+Read two uniformly distributed tuples of residues modulo
+\(2^T\) from the same random bits.  Each tuple gives a Gaussian
+flag.  Suppose the two residues in each coordinate differ
+modulo \(2^T\) by an integer of absolute value at most \(r\).
+How far apart can the steps at the same threshold be?  We
+bound the distance independently of the threshold and the
+number of coordinates, then compare the ranks of the
+intersections of the two steps with a given subspace.
+Sections~\ref{sec:tails} and~\ref{sec:marks} explain how the
+entropy bound gives the marking estimate quoted from \cite{GLN}
+(\hyperref[lean:marks]{Lean details}), and later chapters use only
+its conclusion.  The last section computes a pairing arising from
+the Hecke averages of Problem~\ref{lgn13-pr:limit}.
+
+\paragraph{Prerequisites.}
+We use ranks and the distance
+\(d(X,X')=\rk(X+X')-\rk(X\cap X')\) between subspaces in a world
+(Definition~\ref{rcc17-def:world}).  We use flags, their joint laws and
+the distance \(d_2\) (Definitions~\ref{rcc18-def:flag}
+and~\ref{rcc18-def:pairing}, Fact~\ref{rcc18-fact:joint}), gates
+and worlds with readings (Definitions~\ref{rcc18-def:gate}
+and~\ref{rcc18-def:read}), and the function \(\phi\) of
+Fact~\ref{lgn13-fact:row}.  The world is equipped
+(Definition~\ref{lgn6-def:equipped}), so it has readings.
+The letters are the two bits \(0,1\), a word is a sequence of
+independent fair bits indexed by a countably infinite set, and
+\(H(k\mid k')\) is the conditional entropy of
+Definition~\ref{rcc18-def:gate}, in bits.  Hilbert spaces are
+real.  In the limit as \(p\to\infty\) the form and
+the real parameters \(s,c\) are fixed.
+
+\section{One pair of readings}\label{sec:tails}
+
+We bound the distance between the steps of two flags at one
+threshold in terms of the number of values taken by the
+difference of the two functions that define the flags.
+
+For an integer \(n\ge0\), a \emph{reading of length \(n\)} is
+a function \(k\) on words that depends on finitely many bits and whose
+nonempty fibers all have probability \(2^{-n}\).  Choose a gate
+\(\gamma\) and a set \(B\) of \(n\) coordinates such that the
+restriction of \(\gamma x\) to \(B\) has the same fibers as
+\(k(x)\) (Problem~\ref{rcc18-pr:fibers}).  The flag
+\[
+  y_k:=g(\gamma^{-1})q(1_B)
+\]
+of Definition~\ref{rcc18-def:read}(iii) does not depend on this
+choice, and its law is the centered normal law \(N(0,n)\) of
+variance \(n\).  For readings \(k,k'\), of any lengths, that
+definition requires
+\[
+  d_2(y_k,y_{k'})\le\sqrt{H(k\mid k')}+\sqrt{H(k'\mid k)}.
+\]
+Write \((Y,Y')\) for a random pair distributed by the joint law
+of \(y_k\) and \(y_{k'}\).  Then
+\begin{align*}
+  d_2(y_k,y_{k'})^2&=\mathbb{E}\bigl[(Y-Y')^2\bigr],\\
+  \Pr(Y\ge a,\ Y'\ge a')&=\rk\bigl(y_k(a)\cap y_{k'}(a')\bigr)
+                          \qquad(a,a'\in\R).
+\end{align*}
+The entropies are those of \(k\) and \(k'\) evaluated at one
+random word.  The pair \((Y,Y')\) is defined by the two flags
+alone.
+
+\begin{example}\label{eg:carry}
+  Write \(x_1,x_2,x_3\) for the bits at three distinct coordinates
+  and write \(k:=x_1+2x_2\), \(k':=k+x_3\) modulo \(4\).
+  Both are readings of length \(2\).  Each of the eight pairs
+  \((j,j)\), \((j,j+1)\) of residues is the value of \((k,k')\)
+  with probability \(1/8\).
+  Each conditional entropy is one bit, so
+  \(d_2(y_k,y_{k'})\le2\).
+\end{example}
+
+\begin{problem}\label{pr:offsets}
+  Let \(k,k'\) be readings with values in one abelian group
+  such that \(k-k'\) takes at most \(C\) values.  Prove that
+  \[
+    d_2(y_k,y_{k'})^2\le4\log_2C.
+  \]
+  In particular \(y_k=y_{k'}\) if \(k-k'\) is constant.
+\end{problem}
+
+Let \(k,k'\) be readings of the same length \(n>0\).  For real
+\(t\) write
+\[
+  A_t:=y_k(t\sqrt{n}),\qquad A'_t:=y_{k'}(t\sqrt{n}),\qquad
+  Q(t):=\Pr(G\ge t),
+\]
+where \(G\) is a standard normal variable.  Thus
+\(\rk(A_t)=\rk(A'_t)=Q(t)\).  Recall the identity
+\(\rk(X+X')+\rk(X\cap X')=\rk(X)+\rk(X')\) of
+Problem~\ref{rcc17-pr:modular}.
+
+\begin{problem}\label{pr:disagreement}
+  Show that
+  \(d(A_t,A'_t)=2\Pr(Y\ge t\sqrt{n},\ Y'<t\sqrt{n})\).
+\end{problem}
+
+\begin{problem}\label{pr:gap}
+  Suppose that \(k-k'\) takes at most \(C\) values, as in
+  Problem~\ref{pr:offsets}.  For every \(h>0\) prove
+  \[
+    d(A_t,A'_t)\le
+    2\left(Q(t)-Q(t+h)+\frac{4\log_2C}{nh^2}\right).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:uniform}
+  In Problem~\ref{pr:gap} let \(C>1\).  Deduce that
+  \[
+    d(A_t,A'_t)\le9\left(\frac{\log_2C}{n}\right)^{1/3}
+    \qquad(t\in\R).
+  \]
+\end{problem}
+
+\section{Rounding lattice coordinates}\label{sec:marks}
+
+We apply Section~\ref{sec:tails} to tuples of residues modulo
+\(2^T\) and compare the intersections of the resulting subspaces
+with a further subspace.
+
+\begin{definition}\label{def:mark}
+  Let \(T>0\) and \(m\ge0\) be integers.  Let \(k\) be a
+  function on words that depends on finitely many bits, takes
+  values in \((\Z/2^T)^{m+1}\) and is uniformly distributed
+  there.  It is a reading of length \(n=(m+1)T\).  Its
+  \emph{mark} at \(t\in\R\) is the subspace
+  \[
+    M_t:=y_k(t\sqrt{T})=A_{t/\sqrt{m+1}}
+  \]
+  (\cite{GLN}, \hyperref[lean:marks]{Lean details}).
+  Thus \(\rk(M_t)=Q(t/\sqrt{m+1})\), and in particular
+  \(\rk(M_0)=1/2\).
+\end{definition}
+
+\begin{problem}\label{pr:carries}
+  Let \(k,k'\) be as in Definition~\ref{def:mark}, with marks
+  \(M_t,M'_t\), and let \(r\ge0\) be an integer.  Suppose that
+  each coordinate of \(k-k'\) is always the class of an integer
+  in \([-r,r]\).  Show that
+  \[
+    d(M_t,M'_t)\le9\left(\frac{\log_2(2r+1)}{T}\right)^{1/3}
+    \qquad(t\in\R).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:intersections}
+  Let \(A,A',L\) be subspaces of one power of the world with
+  \(\rk(A)=\rk(A')\).  Prove that
+  \[
+    \lvert\rk(A\cap L)-\rk(A'\cap L)\rvert\le d(A,A')/2.
+  \]
+  For the marks of Problem~\ref{pr:carries} and a subspace \(L\)
+  of the world itself, deduce that
+  \(\rk(M_t\cap L)\) and \(\rk(M'_t\cap L)\) differ by at most
+  \((9/2)(\log_2(2r+1)/T)^{1/3}\).
+\end{problem}
+
+\section{Half a limiting eigenvalue}\label{sec:scales}
+
+We compute a pairing in which the dependence on a real
+parameter \(s\) cancels (\cite{GLN},
+\hyperref[lean:scales]{Lean details}).  Write \(\phi\) for the
+real function of Fact~\ref{lgn13-fact:row}, with
+\(\int\phi^2=1\).  For \(c\in\R\) write
+\[
+  v:=\frac{e^{s/2}}{1+e^s}=\frac{1}{2\cosh(s/2)},\qquad
+  \psi:=vc\phi.
+\]
+Along a sequence of primes tending to infinity with \(b_p\to c\)
+and \(q_p/\sqrt{p}\to v\), the average in
+Problem~\ref{lgn13-pr:limit}(ii) is \(\psi(gh_p)+o(1)\)
+uniformly in \(g\).
+
+\begin{problem}\label{pr:projection}
+  Let \(J\colon V_0\to V\) be a linear isometry of Hilbert
+  spaces, \(D_0\in V_0\) and \(\eta\in V\).  Write \(D:=JD_0\).
+  Assume that
+  \[
+    \|\eta\|^2\le\int\phi^2,\qquad
+    \langle D,\eta\rangle=\cosh(s/2)\int\psi\phi.
+  \]
+  For the adjoint \(J^*\) and \(v_0:=J^*\eta\) prove that
+  \[
+    \langle D_0,v_0\rangle=c/2,\qquad\|v_0\|\le1.
+  \]
+\end{problem}
+
+\begin{leanremark}\phantomsection\label{rem:lean}
+  \raggedright\small
+  \phantomsection\label{lean:marks}
+  For readings and the laws of flags see
+  \leansrc{Challenge.lean}{14392}{Reads},
+  \leansrc{Challenge.lean}{14396}{condEntropy},
+  \leansrc{Challenge.lean}{14401}{Charts},
+  \leansrc{Challenge.lean}{14412}{Charts.flag},
+  \leansrc{Challenge.lean}{14416}{Charts.Entropic},
+  \leansrc{Challenge.lean}{15257}{Equipped},
+  \leansrc{Challenge.lean}{11913}{Flag},
+  \leansrc{Challenge.lean}{11944}{IsJoint} and
+  \leansrc{Challenge.lean}{11954}{d2} of \cite{GLN}.
+  The mark is
+  \leansrc{GaussianModel/RankTwo/Planes/Markings/IndependentResidues.lean}{10}{mark},
+  with rank given by
+  \leansrc{GaussianModel/RankTwo/Planes/Markings/GaussianTails.lean}{40}{rk\_flag},
+  \leansrc{GaussianModel/RankTwo/Planes/Markings/Main.lean}{24}{mark\_eq} and
+  \leansrc{GaussianModel/RankTwo/Planes/Markings/Main.lean}{27}{mark\_spec}.
+  There
+  \leansrc{GaussianModel/RankTwo/Planes/Markings/GaussianTails.lean}{42}{condEntropy\_le\_card}
+  bounds each entropy by \(C/\log2\), and
+  \leansrc{GaussianModel/RankTwo/Planes/Markings/GaussianTails.lean}{48}{eventually\_near} and
+  \leansrc{GaussianModel/RankTwo/Planes/Markings/Main.lean}{33}{eventually\_mark}
+  prove convergence to zero at each fixed threshold.  The
+  latter estimate is used in
+  \leansrc{GaussianModel/RankTwo/Planes/Markings/Main.lean}{73}{hasMarks}.
+  The bound \(4\log_2C\), the rate uniform in the threshold and
+  Problem~\ref{pr:intersections} are our deductions.
+
+  \phantomsection\label{lean:scales}
+  The average in
+  \leansrc{GaussianModel/RankTwo/Congruence/FibreToQuadrics/Types/HypothesesAlongPath.lean}{12}{eventually\_avg}
+  is used with an auxiliary scale in
+  \leansrc{GaussianModel/RankTwo/Congruence/FibreToQuadrics/Types/HypothesesAlongPath.lean}{103}{Pairs.exists\_isTyped}.
+  In
+  \leansrc{GaussianModel/RankTwo/Congruence/FibreToQuadrics/FarSide.lean}{44}{Huge.hasFarSide}
+  the function paired with \(\phi\) is \(c\phi/(2\cosh(s/2))\).
+  For the norm and pairing in Problem~\ref{pr:projection} see
+  \leansrc{GaussianModel/RankTwo/Descent/Defs.lean}{134}{Classes.norm} and
+  \leansrc{GaussianModel/RankTwo/Descent/Defs.lean}{139}{Classes.exists\_far}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Problems~\ref{pr:carries}, \ref{pr:intersections}
+and~\ref{pr:projection}.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-rank}
+  \emph{Why this way?}  Where does the proof of the factor
+  \(1/2\) in Problem~\ref{pr:intersections} use the equality
+  \(\rk(A)=\rk(A')\)?  Find subspaces of unequal rank for which
+  the inequality fails.
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:tails}}
+\begin{description}
+\item[\ref{pr:offsets}] Given the value of \(k'\), how many
+  values can \(k\) take?  Use the entropy bound for a finite
+  support.  For a constant offset compare the fibers.
+\item[\ref{pr:disagreement}] Express \(\rk(A_t+A'_t)\) by the
+  identity recalled above.  Both marginal ranks are \(Q(t)\).
+\item[\ref{pr:gap}] Split the event according to whether
+  \(Y<(t+h)\sqrt{n}\).  On the remaining part
+  use Chebyshev's inequality for \(Y-Y'\).
+\item[\ref{pr:uniform}] The standard normal density is at most
+  \(1/\sqrt{2\pi}\).  Take \(h=(\log_2C/n)^{1/3}\).
+\end{description}
+
+\subsection*{\S\ref{sec:marks}}
+\begin{description}
+\item[\ref{pr:carries}] Take \(C=(2r+1)^{m+1}\) and
+  \(n=(m+1)T\) in Problem~\ref{pr:uniform}.  Treat \(r=0\)
+  by Problem~\ref{pr:offsets}.
+\item[\ref{pr:intersections}] Apply the rank identity to
+  \(A\cap L\) and \(A\cap A'\), whose sum lies in \(A\).
+  Then interchange \(A\) and \(A'\).
+\end{description}
+
+\subsection*{\S\ref{sec:scales}}
+\begin{description}
+\item[\ref{pr:projection}] Use
+  \(\langle J^*\eta,x\rangle=\langle\eta,Jx\rangle\) with
+  \(x=D_0\), then with \(x=v_0\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-rank}] Write the distance as the sum of the
+  rank lost from \(A\) and the rank lost from \(A'\) on passing
+  to \(A\cap A'\).  Try \(A'\subset A\) and \(L\) the whole
+  space.
+\end{description}
+
+\begin{thebibliography}{GLN}
+\bibitem[GLN]{GLN} \href{https://github.com/constantterm/gln/tree/9924a35}{constantterm/gln} (anonymous), commit \texttt{9924a35}, Apache 2.0.
+\end{thebibliography}
+
+\end{document}

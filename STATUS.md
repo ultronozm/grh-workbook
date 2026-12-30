@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Langlands for GL<sub>n</sub> via the Gaussian model, Part II (30 Dec)
+
+[LGN 13–18](lgn.org) attach to a Maass cusp eigenform for \(\mathrm{SL}_2(\mathbb{Z})\) a continuous irreducible representation of the compact kernel of an absolute cover into \(\mathrm{SU}(2)\).  At almost every prime, the normalized Hecke eigenvalue is the trace of every Frobenius element translated into the kernel.  The argument uses geometric and analytic results quoted from `constantterm/gln` and is independent of the cover theorem in LGN 7.
+
 #### Economy pass on RCC 10–24 and LGN 1–12 (29 Dec)
 
 A review for economy and literal wording cut quoted material no problem uses (notably in LGN 4 and RCC 19–20), made several statements conditional where they depend on unstated hypotheses, and replaced predicates by computations where a number was available.  No label cited from another sheet changed.
