@@ -1,0 +1,439 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[cv2-]{20270105T103000--a-cone-of-flags-with-real-jumps__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20270105T104500}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}{Example}[section]
+\theoremstyle{plain}
+\newtheorem{fact}{Fact}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/lsernau/abc-lean/blob/6b1a33c/src/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/lsernau/abc-lean/blob/6b1a33c/src/#1}{#2}}
+\DeclareUnicodeCharacter{03B7}{\ensuremath{\eta}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Oc}{\mathcal{O}}
+\newcommand{\pp}{\mathfrak{p}}
+\newcommand{\Flag}{\mathcal{F}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\house}{\operatorname{house}}
+\setlength{\emergencystretch}{2em}
+
+\title{The adelic model}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+Theorem~\ref{cv2-thm:exists} gives a filtration cone for every number
+field \(L\).  What data on a module over \(L\) go into its construction?
+
+\paragraph{Prerequisites.}
+CAT(0) cones (Definition~\ref{cv2-def:cone}), flags, the sample space \(\Omega\) and local permutations
+(Definitions~\ref{cv2-def:flag}, \ref{cv2-def:flag-cone},
+\ref{cv2-def:sample} and~\ref{cv2-def:local}).  We use \(p\)-adic
+integers and ultrafilters.
+
+\section{A Gaussian model}\label{sec:gaussian}
+
+This section defines the module and the filtrations of it that a
+Gaussian model attaches to partitions of \(\Omega\).  Think of a step
+\(x_a\) of a filtration as the event \(\{Z\ge a\}\) for a random
+variable \(Z\), and of its dimension as the probability of the event.
+
+\begin{definition}\label{def:rank}
+  A \emph{rank module} over a field \(K\) consists of a \(K\)-module
+  \(W\), chosen linear subspaces of all finite powers \(W^I\), called
+  \emph{subspaces}, and a real dimension \(\delta\) on them.
+  We require \(0,W^I\) to be subspaces of dimensions \(0,\lvert I\rvert\).
+  For subspaces \(A\subseteq W^I\), \(B\subseteq W^J\) and any
+  \(J\times I\) matrix \(T\) over \(K\), the operations
+  \(TA+B\) and \(A\cap T^{-1}B\) give subspaces satisfying
+  \[
+    \delta(TA+B)+\delta(A\cap T^{-1}B)=\delta(A)+\delta(B).
+  \]
+  Dimension increases strictly under proper inclusion.  In each power
+  the subspaces are complete for
+  \(\rho(A,B):=\delta(A+B)-\delta(A\cap B)\).
+\end{definition}
+
+\begin{example}\label{eg:rank}
+  Take \(W=K^n\), \(n\ge1\), all linear subspaces and
+  \(\delta(A):=\dim_K(A)/n\).  The identity is rank--nullity for
+  \((u,v)\mapsto Tu+v\) on \(A\oplus B\).  Distinct subspaces are
+  at least \(1/n\) apart.
+\end{example}
+
+Write \(q(A,B):=\delta(A)-\delta(A\cap B)\).  For decreasing,
+left-continuous families \(x,y\) of subspaces of \(W\) write
+\[
+  d(x,y)^2:=2\int_{a<b}\bigl(q(x_b,y_a)+q(y_b,x_a)\bigr)\,d a\,d b .
+\]
+A \emph{filtration} is such a family with finite second moment
+\(\lVert x\rVert^2:=d(x,0)^2\), where \(0\) has its only jump at zero.
+Write \(\Flag(W)\) for the set of filtrations, with scaling and sum
+as in Definition~\ref{cv2-def:flag-cone}.  The step of \(x\dotplus y\)
+at \(c\) is the infimum of \(x_a+y_b\) for \(a+b=c\) among subspaces.
+With the metric \(d\), \(\Flag(W)\) is a CAT(0) cone \cite{AL}
+(\hyperref[lean:gaussian]{Lean details}).
+
+\begin{problem}\label{pr:triangles}
+  In Example~\ref{eg:rank} let the filtrations \(x,y\) of \(K^n\) have
+  the jumps \(u_i,v_i\) in a common adapted basis.  Show that
+  \(d(x,y)^2=\sum_i(u_i-v_i)^2/n\).  For \(n=2\), \((u_1,u_2)=(-1,2)\)
+  and \((v_1,v_2)=(1,1)\) this is \(5/2\).
+\end{problem}
+
+\begin{definition}\label{def:partition}
+  For finitely supported real coefficients \(\xi=(\xi_s)\) on the
+  sites, the \emph{coefficient profile} \(P_{\xi}\) partitions \(\Omega\)
+  at each \(t\in\R\) by agreement at all sites \(s\) with
+  \(\xi_s\ge t\).  A \emph{partition profile} is a family
+  \(P=gP_{\xi}\), where a local permutation \(g\) moves each class to
+  its image.  Write \(cP:=gP_{c\xi}\) for \(c\ge0\).  For \(c>0\)
+  the partition of \(cP\) at \(t\) is that of \(P\) at \(t/c\), and
+  \(0P=P_0\).
+
+  The \emph{symmetries} form the monoid of maps on profiles generated
+  by the local permutations and the following \emph{rotations}.  Split
+  the sites into two copies by \((m,j)\mapsto(m,2j+i)\), \(i=0,1\).
+  For \(c_0,c_1\ge0\) with \(c_0^2+c_1^2=1\), the rotation of \(P\) by
+  \((c_0,c_1)\) puts two outcomes in the same class at \(t\) exactly
+  when, for \(i=0,1\), their restrictions to copy \(i\), read as
+  outcomes through this bijection, are in the same class of \(c_iP\)
+  at \(t\).
+\end{definition}
+
+Write \(e_i\) for the unit coefficient at the site \((2,i)\).
+
+\begin{problem}\label{pr:classes}
+  Fix all symbols except the bits at \((2,0),(2,1)\).  Check that
+  \(P_{e_0-e_1}\) partitions the four outcomes into \(4,2,2,1\)
+  classes at \(t=-1,0,1,2\), respectively.
+\end{problem}
+
+\begin{definition}\label{def:gaussian}
+  A \emph{Gaussian model} over \(K\) consists of a rank module \(W\),
+  an action of the symmetries on the subspaces of all powers and
+  a filtration \(F(P)\in\Flag(W)\) for each partition profile \(P\).
+  The action preserves \(\delta\) and commutes with the two operations
+  of Definition~\ref{def:rank}.  Write \(F_{\xi}:=F(P_{\xi})\).
+  We require, for every symmetry \(g\), profile \(P\), \(c\ge0\)
+  and coefficient families \(\xi,\zeta\),
+  \[
+    F(gP)=gF(P),\quad F(cP)=cF(P),\quad
+    F_{\xi+\zeta}=F_{\xi}\dotplus F_{\zeta},\quad
+    \lVert F_{e_0}\rVert^2=\log 2 .
+  \]
+  Here \(g\) acts on each step.  The analogue of \(F_{e_0}\) is a centered
+  Gaussian with variance \(\log 2\), the entropy of one bit.
+\end{definition}
+
+\begin{problem}\label{pr:rotation}
+  Rotate \(P_{e_0}\) by \(c_0=c_1=1/\sqrt{2}\).
+  Show that \(\lVert F_{e_0+e_1}\rVert^2=2\log 2\) and
+  \(\langle F_{e_0},F_{e_1}\rangle=0\), with the inner product of
+  Definition~\ref{cv2-def:cone}.
+\end{problem}
+
+\begin{example}\label{eg:signs}
+  In \(W=K^4\) index a basis by the four pairs of signs
+  \((\epsilon_0,\epsilon_1)\).  For \(\xi=u e_0+v e_1\) give
+  \(y_{\xi}\) the jumps
+  \(\sqrt{\log 2}\,(u\epsilon_0+v\epsilon_1)\) in this basis.
+  The jumps are linear in \((u,v)\).  Exchanging the sites permutes
+  the basis by \((\epsilon_0,\epsilon_1)\mapsto(\epsilon_1,\epsilon_0)\).
+\end{example}
+
+\begin{problem}\label{pr:signs}
+  Check that \(y_{e_0}\) and \(y_{(e_0+e_1)/\sqrt{2}}\) both have
+  squared norm \(\log 2\), but their steps at zero have dimensions
+  \(1/2\) and \(3/4\).  Deduce that no map on subspaces of \(K^4\)
+  preserving \(\delta\) takes each step of \(y_{e_0}\) to the step of
+  \(y_{(e_0+e_1)/\sqrt{2}}\) with the same index, as equivariance under the rotation of
+  Problem~\ref{pr:rotation} would require.
+\end{problem}
+
+\section{Lattices and height}\label{sec:lattices}
+
+To measure the effect of imposing equations we need integral points
+at each prime.  In a Gaussian model over \(L\), call a subspace
+\emph{definable} if it is obtained from the steps
+\(F(P)_a\), zero subspaces and whole powers by finitely many operations
+of Definition~\ref{def:rank}.
+
+\begin{definition}\label{def:lattices}
+  A system of \emph{global lattices} for a Gaussian model over \(L\)
+  consists, at each nonzero prime
+  \(\pp\) of \(\Oc_L\), of the following local data.
+  \begin{itemize}
+  \item[(i)] A module over the ring of all algebraic integers, with
+    chosen submodules in each finite power, called \emph{lattices},
+    and a real log volume \(v\).  The operations, dimension identity,
+    strict increase and completeness of Definition~\ref{def:rank}
+    apply with this ring and \(v\), without the endpoint requirements.
+    Write \(\ell(C/D):=v(C)-v(D)\) for \(D\subseteq C\).
+  \item[(ii)] A base lattice \(o\) in one coordinate and operators
+    \(\pi^s\), \(s\in\Z\), giving a \(\Z\)-action and
+    commuting with both operations.  We require \(\pi o\subseteq o\),
+    \(v(\pi^s C)=v(C)-s\lvert I\rvert\) in power \(I\),
+    \(v(o^I)=0\) and \(\pp^m o\subseteq\pi^m o\) for integers \(m\ge0\).
+  \item[(iii)] An action of the symmetries on lattices preserving
+    \(v,o\) and commuting with the operations and the \(\pi^s\).
+    At each integer depth \(m\ge0\) we have lattices \(C_m(A)\)
+    for all subspaces \(A\subseteq W^I\), with \(C_m(gA)=gC_m(A)\).
+    For \(B_m^I:=\pi^m(o^I)\) and integers \(k,j\ge0\), we require
+    \[
+      C_m(A)=\bigl(o^I\cap\pi^{-k}C_{k+m+j}(A)\bigr)+B_m^I,
+      \qquad \ell(C_m(A)/B_m^I)=m\delta(A).
+    \]
+    If \(T\) over \(\Oc_L\) maps \(A\) into \(B\), it maps \(C_m(A)\)
+    into \(C_m(B)\).  Taking \(k=j=0\) in the first identity gives
+    \(B_m^I\subseteq C_m(A)\subseteq o^I\).
+  \end{itemize}
+\end{definition}
+
+\begin{example}\label{eg:integral}
+  For \(W=\Q^n\) the elementary analogue uses \(\Z_p\) at a prime
+  \(p\).  Take \(o=\Z_p^n\), \(\pi=p\),
+  \(C_m(A):=(A_{\Q_p}\cap o^I)+p^m o^I\) and
+  \(\ell(C/D):=\log_p\lvert C/D\rvert/n\), with \(A_{\Q_p}\) the
+  \(\Q_p\)-span of \(A\).  For \(A=\Q(1,1)\), \(n=1\), the pairs
+  \((\alpha,\beta)\in\Z_p^2\) in \(C_m(A)\) are those with
+  \(\alpha\equiv\beta\bmod p^m\),
+  so \(\ell(C_m(A)/p^m o^2)=m\).
+  The analogous height is
+  \(1/n\) times the log covolume of \(A\cap(\Z^n)^I\) in its real
+  span.  It adds on direct sums and is invariant under permutations
+  of the standard basis of \(\Q^n\).
+\end{example}
+
+For a \(J\times I\) matrix \(T\) over \(\Oc_L\), a subspace
+\(A\subseteq W^I\), a prime \(\pp\) and an integer \(m\ge0\) write
+\[
+  i_{\pp,m}(T,A):=\ell\bigl(C_m(TA)/(TC_m(A)+B_m^J)\bigr),\quad
+  h(T):=\sum_{j\in J}\log\Bigl(1+\sum_{i\in I}\house(T_{ji})\Bigr),
+\]
+where the house is the largest absolute value of a conjugate.
+Write \(y^{[r]}\) for the truncation of \(y\) to \([-r,r]\), replacing
+\(y_a\) by \(W\) for \(a\le-r\) and by \(0\) for \(a>r\).
+
+\begin{definition}\label{def:adelic}
+  An \emph{adelic model} over \(L\) consists of a Gaussian model over
+  \(L\), global lattices and a real height \(\eta\) on definable
+  subspaces in all powers, subject to these conditions.
+  \begin{itemize}
+  \item[(i)] The definable subspaces are dense in each power for
+    \(\rho\).  For every profile \(P\), \(y:=F(P)\) satisfies
+    \[
+      d(y,y^{[r]})^2\le\exp(2^{17}\lVert y\rVert^2+5-r)
+      \qquad(r\ge0).
+    \]
+  \item[(ii)] At each \(\pp\) the lattices \(V_{\xi}(a):=C_1((F_{\xi})_a)\)
+    satisfy the \emph{interpolation} inequalities for all
+    \(\xi,\zeta\) and \(a,b\in\R\),
+    \[
+      V_{\xi}(a)\cap V_{\zeta}(b)\subseteq V_{\xi+\zeta}(a+b)
+      \subseteq V_{\xi}(a)+V_{\zeta}(b).
+    \]
+  \item[(iii)] For definable \(A,B\) and local permutations \(g\),
+    \(\eta(gA)=\eta(A)\) and
+    \(\eta(A\oplus B)=\eta(A)+\eta(B)\).  For each
+    \(T\) as above, finite set \(S\) of primes and integer \(m\ge0\),
+    \[
+      \eta(A\cap\ker T)+
+      \sum_{\pp\in S}\frac{\log\lvert\Oc_L/\pp\rvert}{[L:\Q]}\,
+      i_{\pp,m}(T,A)\le\eta(A)+h(T).
+    \]
+  \end{itemize}
+\end{definition}
+
+\begin{problem}\label{pr:truncate}
+  For \(y=y_{e_0}\) in Example~\ref{eg:signs} verify the tail bound
+  of Definition~\ref{def:adelic}~(i) by showing that
+  \(d(y,y^{[r]})=\max(\sqrt{\log 2}-r,0)\) for \(r\ge0\).
+\end{problem}
+
+\begin{problem}\label{pr:collision}
+  In Example~\ref{eg:integral} take \(p=n=2\) and the lines
+  \(U=\Q(1,0)\), \(U'=\Q(1,2)\).  For \(x=\one_U\), \(y=\one_{U'}\),
+  show that \(C_1(U)\cap C_1(U')\) and \(C_1((x\dotplus y)_2)\)
+  have lengths \(1/2\) and \(0\) modulo \(2o\).
+  Which inclusion of Definition~\ref{def:adelic}~(ii) fails for
+  \(x,y,x\dotplus y\) in place of \(F_{\xi},F_{\zeta},F_{\xi+\zeta}\)
+  at \(a=b=1\)?  Check both inclusions at these levels
+  with \(U'=\Q(0,1)\) instead.
+\end{problem}
+
+\begin{problem}\label{pr:index}
+  In Example~\ref{eg:integral} let \(n=1\), \(A=\Q(12,1)\) and
+  \(T=(1\ \ 0)\).  Show that \(i_{p,m}(T,A)=\min(m,\operatorname{ord}_p12)\).
+  With \(S=\{2,3\}\), \(m=2\), show that the inequality of
+  Definition~\ref{def:adelic}~(iii) requires
+  \(\eta(A)-\eta(0)\ge\log6\), where \(0\subset\Q^2\).
+  Check that the height of Example~\ref{eg:integral} gives
+  \(\eta(A)-\eta(0)=\tfrac12\log145\).
+\end{problem}
+
+We quote \cite{AL} without proof (\hyperref[lean:adelic]{Lean details}).
+
+\begin{fact}\label{fact:nonempty}
+  Every number field admits an adelic model.
+\end{fact}
+
+\begin{definition}\label{def:ultrapower}
+  Fix an adelic model and a nonprincipal ultrafilter \(\mathcal{U}\)
+  on \(\mathbb{N}\).  The \emph{ultrapower} \(X\) of \(\Flag(W)\)
+  consists of bounded sequences modulo distance zero, with
+  \(d_X([x_k],[y_k]):=\lim_{\mathcal{U}}d(x_k,y_k)\).
+  Scaling, addition and local permutations act termwise.
+\end{definition}
+
+In the construction of Theorem~\ref{cv2-thm:exists}, \(X\) is the
+underlying cone of Definition~\ref{cv2-def:filtration-cone}.
+If the random variable \(Z\) depends on a finite set \(D\) of sites,
+project the constant
+sequence \(F_{\one_D}\), with coefficient one on \(D\) and zero elsewhere,
+onto the points depending only on \(Z\) to obtain \(\mathcal{I}(Z)\)
+(Proposition~\ref{cv2-dfr:K6}).  At \(\pp\) one reduces steps by
+\(A\mapsto C_1(A)/\pi o\) before taking the limit.
+By the interpolation inequalities the reduced filtrations are again
+additive in the coefficients.
+The proof in \cite{AL} derives a degree on subspaces from \(\eta\).
+To bound the heights \(H_{\lambda}\) on \(X\) it divides both jumps
+and degrees at index \(k\) by \(k!\), so bounded errors in degrees
+tend to zero.
+
+\begin{leanremark}
+  \small\raggedright \begin{sloppypar}
+    \setlength{\parskip}{3pt}
+    \noindent\phantomsection\label{rem:lean}
+    Paths in \cite{AL} are relative to \texttt{src/}.
+
+    \noindent\phantomsection\label{lean:gaussian}\emph{Gaussian model.}
+    Definition~\ref{def:gaussian} is
+    \leansrc{New/Model/Gaussian/Model/Basic.lean}{66}{\nolinkurl{GaussianModel}}.
+    The data are
+    \leansrc{New/Model/Gaussian/Model/Basic.lean}{68}{\nolinkurl{M}},
+    \leansrc{New/Model/Gaussian/Model/Basic.lean}{72}{\nolinkurl{action}},
+    \leansrc{New/Model/Gaussian/Model/Basic.lean}{74}{\nolinkurl{filtration}},
+    and the laws are
+    \leansrc{New/Model/Gaussian/Model/Basic.lean}{76}{\nolinkurl{filtration_smul}},
+    \leansrc{New/Model/Gaussian/Model/Basic.lean}{79}{\nolinkurl{filtration_nnreal_smul}},
+    \href{https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Model/Gaussian/Model/Basic.lean\#L81}{additivity},
+    \leansrc{New/Model/Gaussian/Model/Basic.lean}{87}{\nolinkurl{norm_sq_eq}}.
+    See
+    \leansrc{New/Foundations/RankModule/Defs.lean}{107}{\nolinkurl{RankModule}},
+    \leansrc{New/Foundations/RankModule/Points.lean}{289}{\nolinkurl{points}},
+    \leansrc{New/Foundations/RankModule/Hom.lean}{159}{\nolinkurl{ValuedModule.Hom}},
+    \leansrc{Lib/ValuedLattice/RealFiltration/Basic.lean}{116}{\nolinkurl{RealFiltration}},
+    \leansrc{Lib/ValuedLattice/RealFiltration/Metric.lean}{131}{\nolinkurl{levelGap}},
+    \leansrc{Lib/ValuedLattice/RealFiltration/Metric.lean}{209}{\nolinkurl{dist_sq_eq_integral}},
+    the CAT(0) cone instance at line~216 of
+    \leanfile{Lib/ValuedLattice/RealFiltration/Sum.lean}{\nolinkurl{Sum.lean}},
+    \leansrc{New/Model/Gaussian/Profile/Basic.lean}{107}{\nolinkurl{PartitionProfile}},
+    \leansrc{New/Model/Gaussian/Profile/Basic.lean}{121}{\nolinkurl{ofCoeffs}},
+    \leansrc{New/Model/Gaussian/Profile/Copies.lean}{293}{\nolinkurl{rotate}}
+    and \leansrc{New/Model/Gaussian/Profile/Copies.lean}{312}{\nolinkurl{Symmetry}}.
+
+    \noindent\phantomsection\label{lean:lattices}\emph{Lattices.}
+    Definition~\ref{def:lattices} unpacks
+    \leansrc{New/Model/Adelic/Lattices/Defs.lean}{64}{\nolinkurl{GlobalLattices}},
+    \leansrc{New/Model/Adelic/Lattices/Defs.lean}{38}{\nolinkurl{LocalLattices}},
+    \leansrc{New/Foundations/Place/Basic.lean}{98}{\nolinkurl{PlaceModule}},
+    \leansrc{New/Foundations/Place/IntegralStructure.lean}{41}{\nolinkurl{IntegralStructure}},
+    \leansrc{New/Foundations/Place/Ray.lean}{62}{\nolinkurl{IsRay}}
+    and \leansrc{New/Foundations/Place/Basic.lean}{209}{\nolinkurl{layer}}.
+    For the terms in the height inequality see
+    \leansrc{New/Foundations/Place/IntegralStructure.lean}{82}{\nolinkurl{truncatedIndex}},
+    \leansrc{New/Model/Adelic/Lattices/Defs.lean}{74}{\nolinkurl{GlobalLattices.index}}
+    and \leansrc{Lib/NumberField/House/RowNorm.lean}{33}{\nolinkurl{Matrix.hadamardSize}}.
+
+    \noindent\phantomsection\label{lean:adelic}\emph{Adelic model.}
+    Definition~\ref{def:adelic} is
+    \leansrc{New/Model/Adelic/Defs.lean}{52}{\nolinkurl{AdelicModel}},
+    with \leansrc{New/Foundations/RankModule/Definable.lean}{153}{\nolinkurl{IsDefinableFrom}}
+    applied to \leansrc{New/Model/Gaussian/Model/Basic.lean}{97}{\nolinkurl{steps}}.
+    Its additional fields are
+    \href{https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Model/Adelic/Defs.lean\#L55}{density},
+    \href{https://github.com/lsernau/abc-lean/blob/6b1a33c/src/New/Model/Adelic/Defs.lean\#L60}{the tail bound},
+    \leansrc{New/Model/Adelic/Defs.lean}{63}{\nolinkurl{lattices}},
+    \leansrc{New/Model/Adelic/Defs.lean}{70}{\nolinkurl{lattice_step_mem_uIcc}},
+    \leansrc{New/Model/Adelic/Defs.lean}{79}{\texttt{η}},
+    \leansrc{New/Model/Adelic/Defs.lean}{81}{\texttt{η\_add}},
+    \leansrc{New/Model/Adelic/Defs.lean}{87}{\texttt{η\_infKer\_add\_le}}
+    and \leansrc{New/Model/Adelic/Defs.lean}{93}{\texttt{η\_smul}}.
+    Fact~\ref{fact:nonempty} is
+    \leansrc{New/Model/Adelic/Main.lean}{83}{\nolinkurl{AdelicModel.nonempty}}.
+
+    \noindent\phantomsection\label{lean:cone}\emph{The cone.}
+    \leansrc{New/Lift/FiltrationCone/Defs.lean}{135}{\nolinkurl{FiltrationCone}}
+    adds no fields.  Its points are the
+    \leansrc{Lib/CatZero/Ultralimit.lean}{79}{\nolinkurl{Ultrapower}}
+    by the instance at line~139 of
+    \leanfile{New/Lift/FiltrationCone/Defs.lean}{\nolinkurl{Defs.lean}}.
+    For information points see
+    \leansrc{New/ModP/Family/Info.lean}{60}{\nolinkurl{info_eq_condProj}},
+    for reduction
+    \leansrc{Lib/ValuedLattice/RealFiltration/Sum.lean}{264}{\nolinkurl{eq_coneAdd_of_step_mem_uIcc}},
+    \leansrc{New/Model/Adelic/Reduction.lean}{63}{\nolinkurl{AdelicModel.fibre}}
+    and \leansrc{New/Lift/FiltrationCone/LocalPairing.lean}{50}{\nolinkurl{red}},
+    for degrees and heights
+    \leansrc{New/Model/Adelic/Degree/SlopeInequality.lean}{317}{\nolinkurl{boxDeg}},
+    \leansrc{New/Model/Adelic/Degree/SlopeInequality.lean}{405}{\nolinkurl{AdelicModel.height}},
+    \leansrc{New/Lift/Height/Limit.lean}{144}{\nolinkurl{heightWitnesses}}
+    and \leansrc{New/Lift/Height/Lipschitz.lean}{101}{\nolinkurl{lipschitzHeight}}.
+  \end{sloppypar}
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the Gaussian and adelic models (Definitions~\ref{def:gaussian}
+and~\ref{def:adelic}).  Attempt these problems without consulting
+the chapter.
+
+\begin{problem}\label{pr:back-adelic-generation}
+  \emph{Extreme case.}  In Example~\ref{eg:rank}, why must a dense
+  family contain every subspace?  For \(n=1\) show that whole powers
+  and zero subspaces alone generate all subspaces.
+\end{problem}
+
+\section*{Hints}
+
+\begin{description}
+\item[\ref{pr:triangles}] For one basis vector find the area of the
+  triangle between the two jumps.
+\item[\ref{pr:classes}] List the sites where agreement is required.
+\item[\ref{pr:rotation}] Exchange the bits, then use Problem~\ref{cv2-pr:norm-sum}.
+\item[\ref{pr:signs}] Count zero jumps in the step at zero.
+\item[\ref{pr:truncate}] Compute the change in each jump separately.
+\item[\ref{pr:collision}] Reduce the two primitive generators and
+  compare with Problem~\ref{cv2-pr:flags}.
+\item[\ref{pr:index}] Project the integral multiples of \((12,1)\)
+  onto the first coordinate.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-adelic-generation}] Use discreteness, then take a matrix
+  with a basis as columns.
+\end{description}
+
+\begin{thebibliography}{AL}
+\bibitem[AL]{AL} L.~Sernau, with Claude, \emph{abc, Riemann, Vojta and related theorems, in Lean~4}, \url{https://github.com/lsernau/abc-lean}, commit \texttt{6b1a33c}; a rewriting of the Lean proofs in the release of Alp\"oge et al., \url{https://math.mit.edu/~drew/alpoge-anon-claude/}.
+\end{thebibliography}
+\end{document}
