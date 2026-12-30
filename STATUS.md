@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Langlands for GL<sub>n</sub> via the Gaussian model, Part V (30 Dec)
+
+[LGN 32–37](lgn.org) attach a cuspidal automorphic representation to a continuous irreducible \(\ell\)-adic Galois representation over a number field, unramified at almost all finite places and de Rham above \(\ell\).  Prescribed splitting and quadratic twists recover a single form over the number field from lists of forms over the rationals.  We deduce the result over the rationals from the case of abelian CM fields.  For these fields we quote from `constantterm/gln` a criterion for cuspidality and the results that verify its hypotheses.
+
 #### Artin Part IV.  Strong Artin (30 Dec)
 
 [ART 29–33](artin.org) attach a cuspidal representation to each irreducible Artin representation over a number field.  A pairing of power sums reduces an integral combination of power sums of cusp forms to the power sums of one form up to sign.  We quote orthogonality, induction in rank one, the local parameters at the remaining places and the entireness of a completed Euler product from `constantterm/gln`.  We deduce Artin's holomorphy conjecture and Dedekind's conjecture.
