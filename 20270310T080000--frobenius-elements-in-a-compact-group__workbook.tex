@@ -1,0 +1,427 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[rmo5-]{20270310T050000--the-compact-group-of-a-galois-representation__workbook}
+\externaldocument[rmo7-]{20270310T070000--induction-to-q__workbook}
+\externaldocument[rmo9-]{20270310T090000--the-explicit-formula-as-a-functional__workbook}
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270310T080000\endcsname
+  \chapnumber{20270310T080000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{fact}{Fact}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/constantterm/gln/blob/9924a35/#1\#L#2}{\texttt{#3} (\nolinkurl{#1}:#2)}}
+\newcommand{\leanfile}[2]{\href{https://github.com/constantterm/gln/blob/9924a35/#1}{\texttt{#2}}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Qb}{\overline{\Q}}
+\newcommand{\Qlb}{\overline{\Q}_{\ell}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ind}{\operatorname{ind}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Frobenius elements in a compact group}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+Let \(\tau\) be arithmetic of weight \(w\) with respect to \(B\)
+and \(H\) (Definition~\ref{rmo7-def:arithmetic}), and let
+\(\sigma:\Qlb\to\C\) be a field embedding.  Can we express the
+coefficients \(b(p,j)\) of \(\tau\) and \(\sigma\) as values of
+a character of a compact group?
+
+We quote from \cite{GLN} the existence of a compact group \(K\),
+a continuous function \(f\) on \(K\) and probability measures
+\(\mu_p\) on \(K\) for the primes outside a finite set
+\(B'\supseteq B\).  For each such \(p\) and \(\mu_p\)-almost
+every \(k\) there is a geometric Frobenius \(\varphi\) at \(p\)
+with \(f(k^i)=\sigma(\tau(\varphi^i))p^{-iw/2}\) for all
+\(i\ge0\) (Fact~\ref{fact:character}).  By inducing \(f\) from
+a subgroup of \(K\) we obtain
+\[
+  b(p,j)=\int_K\tr U(k^{j})\,d\mu_p(k)
+  \qquad(p\notin B',\ j\ge1)
+\]
+for a unitary representation \(U\) of \(K\)
+(Problem~\ref{pr:induce}).  The limit law of the measures
+(Definition~\ref{def:law}) lets us compute the Haar
+integral of \(\tr U\) from a mean of \(b(p,1)\) over the primes
+(Problem~\ref{pr:mean}).
+
+\paragraph{Prerequisites.}
+Chapter~\ref{rmo7-chap}: traces on a subgroup and induced
+functions (Definition~\ref{rmo7-def:trace},
+Problem~\ref{rmo7-pr:class}), functions arithmetic of weight
+\(w\) and their coefficients \(b(p,j)\)
+(Definitions~\ref{rmo7-def:arithmetic}
+and~\ref{rmo7-def:coefficients}), with the notation \(G_{\Q}\),
+\(\ell\), \(\Qlb\).  We use the Haar probability measure \(dk\) of
+a compact group \(K\), which is invariant under translations and
+under \(k\mapsto k^{-1}\), and continuous unitary representations
+of \(K\).  We use partial summation and the prime number theorem.
+In each limit all quantities other than the indicated variable
+are fixed.  We recall the Chebotarev density theorem before
+Problem~\ref{pr:artin}.
+
+\section{The law and the character}\label{sec:cover}
+
+We define the compact groups and the families of measures that
+occur, quote the existence of \(K\), \(\mu_p\) and \(f\), and
+deduce the formula for \(b(p,j)\) (Problem~\ref{pr:induce}) and
+the computation of a Haar integral from a mean over the primes
+(Problem~\ref{pr:mean}).
+
+\begin{definition}\label{def:sheet}
+  A \emph{sheet group} is a compact topological group \(K\)
+  together with a metric that defines its topology and is
+  invariant under left and right translations, and an injective
+  continuous homomorphism \(R\) from \(K\) to the group of real
+  orthogonal matrices of some size.
+\end{definition}
+
+\begin{example}\label{eg:finite}
+  A finite group \(\Gamma\) is a sheet group: take the metric with
+  \(d(x,y)=1\) for \(x\ne y\), and for \(R\) the regular
+  representation by permutation matrices.  Its Haar probability
+  measure gives each element the mass \(1/\lvert\Gamma\rvert\).
+\end{example}
+
+\begin{definition}\label{def:law}
+  Let \(K\) be a sheet group.  A \emph{Frobenius law} on \(K\)
+  consists of a finite set \(B'\) of primes and a Borel
+  probability measure \(\mu_p\) on \(K\) for every prime
+  \(p\notin B'\), such that the following condition holds.  There
+  is a sequence of real numbers \(X_n\to+\infty\) such that, for
+  every continuous function \(D:\R\times K\to\R\) of compact
+  support,
+  \begin{gather*}
+    \lim_{n\to\infty}\ \sum_{p\notin B'}\frac{\log p}{p}
+    \int_KD(X_n-\log p,k^{-1})\,d\mu_p(k)\\
+    =\int_{\R}\int_KD(u,k)\,dk\,du.
+  \end{gather*}
+\end{definition}
+
+For each \(n\) the sum is finite, because \(D\) has compact
+support.
+
+\begin{problem}\label{pr:window}
+  Let \(a_p\) be bounded complex numbers, indexed by the primes,
+  and \(c\) a complex number with
+  \(\sum_{p\le x}a_p=(c+o(1))\,x/\log x\) as \(x\to\infty\).  Show
+  that for real numbers \(y_1<y_2\)
+  \[
+    \lim_{X\to\infty}\sum_{X+y_1<\log p\le X+y_2}\frac{\log p}{p}\,a_p
+    =c\,(y_2-y_1).
+  \]
+  Deduce that
+  \(\sum_p\frac{\log p}{p}D(X-\log p)a_p\to c\int_{\R}D\) as
+  \(X\to\infty\), for every continuous \(D:\R\to\R\) of compact
+  support.
+\end{problem}
+
+For a subgroup of finite index in \(K\) we use
+Definition~\ref{rmo7-def:trace} with \(G=K\) and \(\Omega=\C\).
+We quote the following result from \cite{GLN}
+(\hyperref[lean:character]{Lean details}).
+
+\begin{fact}\label{fact:character}
+  Let \(\tau\) be arithmetic of weight \(w\) with respect to \(B\)
+  and \(H\), and \(\sigma:\Qlb\to\C\) a field embedding.  There
+  are
+  \begin{enumerate}
+  \item[(a)] a finite group \(\Gamma\), a surjective homomorphism
+    \(q:G_{\Q}\to\Gamma\) and a subgroup \(\Gamma_H\) of \(\Gamma\)
+    with \(H=q^{-1}(\Gamma_H)\);
+  \item[(b)] a sheet group \(K\) and a surjective homomorphism
+    \(\pi:K\to\Gamma\) with open kernel;
+  \item[(c)] a Frobenius law \((B',(\mu_p))\) on \(K\) with
+    \(B'\supseteq B\), which \emph{has a curve} in the sense of
+    \cite{GLN};
+  \item[(d)] a relation ``\(k\) \emph{lies over} \(\varphi\) at
+    \(p\)'' between the elements \(k\in K\) and the geometric
+    Frobenius elements \(\varphi\) at the primes \(p\notin B'\);
+  \item[(e)] a continuous function \(f:K\to\C\) that is a trace on
+    \(\pi^{-1}(\Gamma_H)\);
+  \end{enumerate}
+  with the following properties.  If \(k\) lies over \(\varphi\)
+  at \(p\), then \(\pi(k)=q(\varphi)\) and
+  \[
+    f(k^i)=\sigma\bigl(\tau(\varphi^i)\bigr)\,p^{-iw/2}
+    \qquad(i\ge0).
+  \]
+  If moreover \(\kappa\in K\) and \(\gamma\in G_{\Q}\) satisfy
+  \(\pi(\kappa)=q(\gamma)\), then \(\kappa^{-1}k\kappa\) lies over
+  \(\gamma^{-1}\varphi\gamma\) at \(p\).  For every \(p\notin B'\),
+  \(\mu_p\)-almost every \(k\) lies over some \(\varphi\) at
+  \(p\).
+\end{fact}
+
+We do not define a curve.  We use it only through the functional
+that it supplies (Fact~\ref{rmo9-fact:form}).
+The primes of \(B'\) outside \(B\) have coefficients \(b(p,j)\)
+but no measure \(\mu_p\).
+
+We recall the Chebotarev density theorem \cite[(1.1)]{LO}.
+Let \(L\subset\Qb\) be a finite Galois extension
+of \(\Q\), with group \(\Gamma:=\Gal(L/\Q)\), and
+\(q:G_{\Q}\to\Gamma\) the restriction.  For a prime \(p\)
+unramified in \(L\), the elements \(q(\varphi)\), for the
+geometric Frobenius elements \(\varphi\) at \(p\), form a
+conjugacy class \(C_p\) of \(\Gamma\).  For every conjugacy class
+\(C\), the number of primes \(p\le x\) with \(C_p=C\) is
+\((\lvert C\rvert/\lvert\Gamma\rvert+o(1))\,x/\log x\).
+Inverting the Frobenius elements replaces \(C\) by \(C^{-1}\),
+which has the same size.
+
+\begin{problem}\label{pr:artin}
+  With this notation, let \(B\) be a finite set of primes containing
+  \(\ell\) and the primes ramified in \(L\).
+  Let \(\psi:\Gamma\to\Qlb\) be the trace
+  of a representation of \(\Gamma\).  Show that
+  \(\tau:=\psi\circ q\) is arithmetic of weight \(0\) with
+  respect to \(B\) and \(H=G_{\Q}\).  Take \(K=\Gamma\)
+  (Example~\ref{eg:finite}), \(\pi\) the identity, \(\Gamma_H=\Gamma\),
+  \(B'=B\), \(\mu_p\) the uniform probability measure on \(C_p\),
+  \(f=\sigma\circ\psi\), and let \(k\) lie over \(\varphi\) at
+  \(p\) if \(k=q(\varphi)\).  Show that these satisfy all
+  assertions of Fact~\ref{fact:character} other than the curve,
+  the limit of Definition~\ref{def:law} holding for every
+  sequence \(X_n\to+\infty\).
+\end{problem}
+
+\begin{problem}\label{pr:cubic}
+  In Problem~\ref{pr:artin} let \(L\) be the splitting field of
+  \(x^3-2\), so that \(\Gamma\) is the symmetric group on the
+  three roots, and \(U\) the irreducible representation of
+  \(\Gamma\) of dimension two.  For \(p\notin B\), the polynomial
+  \(x^3-2\) has no root modulo \(p\) if \(C_p\) is the class of
+  the elements of order three, and one root if \(C_p\) is the
+  class of the transpositions (Problem~\ref{rmo5-pr:cubic}).
+  Show that the integrals \(\int_K\tr U(k^{j})\,d\mu_p(k)\), for
+  \(j=1,2,3\), are \(-1,-1,2\) in the first case and \(0,2,0\) in
+  the second.
+\end{problem}
+
+\begin{problem}\label{pr:weight}
+  In Fact~\ref{fact:character} suppose \(\tau(1)>0\), and let
+  \(k\) lie over \(\varphi\) at \(p\).  Let \(a\) be a real number
+  and \(g:K\to\C\) a continuous function with
+  \(g(k^i)=\sigma(\tau(\varphi^i))p^{-ia}\) for all \(i\ge0\).
+  Show that \(a=w/2\).
+\end{problem}
+
+\begin{problem}\label{pr:block}
+  Let \(K\) be the symmetric group on three letters, \(K_0\) its
+  subgroup of order three, and \(f\) the extension by zero to
+  \(K\) of a nontrivial homomorphism \(K_0\to\C^{\times}\).  Thus
+  \(f\) is a trace on \(K_0\).  Show that \(\ind_{K_0}f\) is the character of the
+  irreducible representation of \(K\) of dimension two, and that
+  \(\int_K\lvert f\rvert^2\,dk=\tfrac12\) and
+  \(\int_K\lvert\ind_{K_0}f\rvert^2\,dk=1\).
+\end{problem}
+
+We quote the following result from \cite{GLN}
+(\hyperref[lean:unitary]{Lean details}).
+
+\begin{fact}\label{fact:unitary}
+  Let \(K\) be a compact group.  Every continuous function on
+  \(K\) that is a trace on \(K\) is the character \(\tr U\) of a
+  continuous unitary representation \(U\) of \(K\) of finite
+  dimension.
+\end{fact}
+
+\begin{problem}\label{pr:induce}
+  In Fact~\ref{fact:character} put
+  \(\chi:=\ind_{\pi^{-1}(\Gamma_H)}f\), a function on \(K\).  Show that
+  \(\chi\) is continuous and is a trace on \(K\), and that
+  \(\chi(k^{j})=b(p,j)\) for all \(j\ge1\) whenever \(k\) lies
+  over some \(\varphi\) at \(p\), where \(b(p,j)\) are the
+  coefficients of \(\tau\) and \(\sigma\).  Deduce that, for the
+  representation \(U\) of Fact~\ref{fact:unitary} with
+  \(\tr U=\chi\),
+  \[
+    b(p,j)=\int_K\tr U(k^{j})\,d\mu_p(k)
+    \qquad(p\notin B',\ j\ge1).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:mean}
+  Let \((B',(\mu_p))\) be a Frobenius law on \(K\) and
+  \(\Phi:K\to\C\) a continuous function that, for each
+  \(p\notin B'\), is equal to a constant \(a_p\) at
+  \(\mu_p\)-almost every point.  Let \(c\in\C\) and suppose that
+  \[
+    \lim_{x\to\infty}\sum_{p\notin B'}\frac{\log p}{p}\,
+    D(x-\log p)\,a_p=c\int_{\R}D
+  \]
+  for every continuous \(D:\R\to\R\) of compact support.  Show
+  that \(\int_K\Phi(k)\,dk=c\).
+\end{problem}
+
+\begin{problem}\label{pr:invariants}
+  Let \(U\) be a continuous unitary representation of a compact
+  group \(K\) on \(\C^N\).  Show that \(\int_K\tr U(k)\,dk\) is the
+  dimension of the space of vectors fixed by \(U(K)\).
+\end{problem}
+
+\begin{problem}\label{pr:dense}
+  In Fact~\ref{fact:character} show that the elements of \(K\)
+  that lie over some \(\varphi\) at some \(p\notin B'\) are dense
+  in \(K\).
+\end{problem}
+
+\begin{problem}\label{pr:bound}
+  In Fact~\ref{fact:character} show that \(f(1)=\tau(1)\) and
+  that \(\lvert f(k)\rvert\le\tau(1)\) for all \(k\in K\).
+\end{problem}
+
+\begin{leanremark}\phantomsection\label{rem:lean}
+  \raggedright\small
+  \phantomsection\label{lean:character}
+  In \cite{GLN} Definitions~\ref{def:sheet} and~\ref{def:law} are
+  \leansrc{Reciprocity/FontaineMazur/Cover/Point.lean}{10}{SheetGroup}
+  and
+  \leansrc{Reciprocity/FontaineMazur/Cover/FrobeniusElements.lean}{16}{FrobeniusLaw},
+  with the sum
+  \leansrc{Reciprocity/FontaineMazur/Cover/FrobeniusElements.lean}{12}{frobeniusSum}
+  and the integral
+  \leansrc{Reciprocity/FontaineMazur/Cover/Point.lean}{181}{deg}.
+  The Lean law has a measure for every natural number, of mass
+  one at the primes outside \(B'\) and zero otherwise.
+  Fact~\ref{fact:character} is
+  \leansrc{Reciprocity/FontaineMazur/Character/TraceIsCharacter.lean}{106}{IsArithmetic.exists\_character},
+  whose conclusion is stated with the structures
+  \leansrc{Reciprocity/FontaineMazur/Character/Realisation.lean}{13}{Realisation}
+  and
+  \leansrc{Reciprocity/FontaineMazur/Character/Realisation.lean}{30}{Realisation.Realises}.
+  We take \(B'\) to be the primes excluded by the law.  This
+  includes every prime excluded by the relation, since at such
+  a prime the almost-everywhere assertion forces the measure
+  to be zero.
+  The property of having a curve is
+  \leansrc{Reciprocity/FontaineMazur/Character/Cover/Defs.lean}{10}{HasCurve},
+  a field of the first structure.  The Lean statement adds a
+  property of \(f\) when \(\tau\) is the trace of an irreducible
+  representation, which we do not use.
+
+  \phantomsection\label{lean:unitary}
+  Fact~\ref{fact:unitary} is
+  \leansrc{Reciprocity/FontaineMazur/Character/Compact/Main.lean}{18}{IsTrace.exists\_unitary}.
+  Problem~\ref{pr:induce} is a step of
+  \leansrc{Reciprocity/FontaineMazur/Character/Main.lean}{10}{Character.IsArithmetic.continues},
+  which lifts the coset representatives by
+  \leansrc{Reciprocity/FontaineMazur/Character/Realisation.lean}{42}{Realisation.exists\_isTransversal}
+  and conjugates by
+  \leansrc{Reciprocity/FontaineMazur/Character/Realisation.lean}{71}{Realisation.Realises.conj};
+  at the primes of \(B'\) outside \(B\) that proof uses only that
+  the coefficients are bounded.  Problem~\ref{pr:mean} is
+  \leansrc{Reciprocity/FontaineMazur/Character/Equidistribution.lean}{15}{integral\_eq\_of\_hasMean},
+  and Problem~\ref{pr:dense} is
+  \leansrc{Reciprocity/FontaineMazur/Character/Realisation.lean}{34}{Realisation.dense}.
+  The construction of \(K\) is not described here.  The other
+  problems are ours.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Definition~\ref{def:law}, Facts~\ref{fact:character}
+and~\ref{fact:unitary} and the formula of
+Problem~\ref{pr:induce}.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-formula}
+  \emph{Reconstruct.}  Derive the formula
+  \(b(p,j)=\int_K\tr U(k^{j})\,d\mu_p(k)\) for \(p\notin B'\)
+  and \(j\ge1\) from the two Facts.
+  Say where the surjectivity of \(\pi\) is used, and why one
+  conjugates \(k\) before taking its \(j\)-th power.
+\end{problem}
+
+\begin{problem}\label{pr:back-sequence}
+  \emph{Why this way?}  Definition~\ref{def:law} asserts a limit
+  along one sequence \(X_n\).  Problem~\ref{pr:mean} assumes a
+  limit as \(x\to\infty\) through all real numbers.  Where does
+  its proof use this, and why would a limit along an unrelated
+  sequence \(x_m\to\infty\) not suffice?
+\end{problem}
+
+\section*{Hints}
+\subsection*{\S\ref{sec:cover}}
+\begin{description}
+\item[\ref{pr:window}] Sum by parts against
+  \(A(t)=\sum_{p\le t}a_p\) with the weight \((\log t)/t\).  For
+  the second assertion approximate \(D\) uniformly by step
+  functions; the sums of \((\log p)/p\) over
+  \(X+y_1<\log p\le X+y_2\) are bounded in \(X\).
+\item[\ref{pr:artin}] The eigenvalues of \(\tau\) are roots of
+  unity.  For the limit, collect the primes with \(C_p=C\) and
+  apply Problem~\ref{pr:window} to the average of
+  \(D(u,k^{-1})\) over \(k\in C\).
+\item[\ref{pr:cubic}] The square of a transposition and the cube
+  of an element of order three are the identity, where the
+  character is \(2\).
+\item[\ref{pr:weight}] Compare \(g(k^i)\) and \(f(k^i)\) along
+  a sequence \(i\to\infty\) with \(k^i\to1\).  To find one,
+  take differences of exponents in a convergent subsequence
+  of the powers of \(k\).
+\item[\ref{pr:block}] Use Problem~\ref{rmo7-pr:two}.  The two
+  nontrivial homomorphisms are exchanged by conjugation by a
+  transposition.
+\item[\ref{pr:induce}] Use Problem~\ref{rmo7-pr:class}.  For
+  representatives \(x_i\) of \(G_{\Q}/H\), lift \(q(x_i)\)
+  through \(\pi\) and conjugate \(k\) by the lifts before
+  taking powers.
+\item[\ref{pr:mean}] Test the law with
+  \(D(u)\,\Phi_1(k^{-1})\), where \(\Phi_1\) is the real or the
+  imaginary part of \(\Phi\) and \(\int D=1\).
+\item[\ref{pr:invariants}] The operator \(\int_KU(k)\,dk\) is the
+  orthogonal projection onto the fixed vectors.
+\item[\ref{pr:dense}] If an open set contained no such element,
+  a nonnegative continuous function supported in it would vanish
+  \(\mu_p\)-almost everywhere for every \(p\).  Apply
+  Problem~\ref{pr:mean} with \(a_p=0\).
+\item[\ref{pr:bound}] If \(k\) lies over \(\varphi\) at \(p\), then
+  \(f(k)\) is zero or is a sum of \(\tau(1)\) numbers of modulus
+  one, by condition~(v) of Definition~\ref{rmo7-def:arithmetic}.
+  Use Problem~\ref{pr:dense}, and \(i=0\) for \(f(1)\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-formula}] Induce \(f\) to \(K\), evaluate the
+  induced function at \(k^{j}\) term by term, and integrate a
+  function that is constant almost everywhere.
+\item[\ref{pr:back-sequence}] The proof compares two limits of
+  the same sums, taken along the sequence that the law provides.
+\end{description}
+
+\begin{thebibliography}{GLN}
+\bibitem[GLN]{GLN} \href{https://github.com/constantterm/gln/tree/9924a35}{constantterm/gln} (anonymous), commit \texttt{9924a35}, Apache 2.0.
+\bibitem[LO]{LO} J.~C.~Lagarias and A.~M.~Odlyzko, \emph{Effective versions of the Chebotarev density theorem}, in \emph{Algebraic Number Fields} (A.~Fr\"ohlich, ed.), Academic Press, London, 1977, 409--464.
+\end{thebibliography}
+
+\end{document}

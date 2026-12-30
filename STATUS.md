@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Reciprocity and motives, Parts I and II (30 Dec)
+
+The twelve sheets on [reciprocity and motives](rmo.org) follow the anonymous Lean development `constantterm/gln` at commit `9924a35`.  RMO 1–5 recover local factors from point counts, specialize the Hasse–Weil theorem and compute three Sato–Tate distributions for elliptic curves.  RMO 6–11 prove Theorem R from quoted results.  We induce the trace to the absolute Galois group of the rationals, deduce integrality of the masses in the explicit formula from positivity and compute the order of the pole from a mean over primes.  RMO 12 compares two completions and lists the results proved and quoted in both Parts.
+
 #### Langlands for GL<sub>n</sub> via the Gaussian model, Part VIII (30 Dec)
 
 [LGN 47–52](lgn.org) deduce that the partial \(L\)-function of a cuspidal eigenform of rank at least two over a number field is entire and has no zeros in \(\operatorname{Re}s>1/2\).  From a hypothetical zero in the strip we obtain two classes whose pairing is nonzero by a calculation with moments and zero by a sign estimate.  We quote the analytic inputs, the construction of the classes, the moment identities, a nonvanishing criterion and the sign estimate from `constantterm/gln`.  The result over the rationals enters the proof of law (vi) of Part I.
