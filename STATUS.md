@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Langlands for GL<sub>n</sub> via the Gaussian model, Part IV (30 Dec)
+
+[LGN 25–31](lgn.org) attach irreducible \(\ell\)-adic Galois representations to L-algebraic cuspidal automorphic representations over number fields.  The sheets describe the proof of the companion lemma in `constantterm/gln` and deduce irreducibility from quoted results on Satake traces and pure representations.  For a Maass cusp eigenform of Laplace eigenvalue \(1/4\) we obtain an Artin representation from a theorem quoted for rank-two eigenforms and prove that complex conjugation has determinant one.
+
 #### Langlands for GL<sub>n</sub> via the Gaussian model, Part III (30 Dec)
 
 [LGN 19–24](lgn.org) deduce functoriality by composing Shapiro's homomorphism with representations of the \(L\)-group.  The sheets treat base change, induction and Asai lifts and show how real twists of the inputs affect the lift.  The construction of a lift with prescribed local parameters at every place uses compatibility with the local correspondence and comparisons of local parameters quoted from `constantterm/gln`.  We also quote uniqueness up to local isomorphism from the same source.
