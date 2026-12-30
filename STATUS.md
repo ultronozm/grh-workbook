@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Langlands for GL<sub>n</sub> via the Gaussian model, Part III (30 Dec)
+
+[LGN 19–24](lgn.org) deduce functoriality by composing Shapiro's homomorphism with representations of the \(L\)-group.  The sheets treat base change, induction and Asai lifts and show how real twists of the inputs affect the lift.  The construction of a lift with prescribed local parameters at every place uses compatibility with the local correspondence and comparisons of local parameters quoted from `constantterm/gln`.  We also quote uniqueness up to local isomorphism from the same source.
+
 #### Langlands for GL<sub>n</sub> via the Gaussian model, Part II (30 Dec)
 
 [LGN 13–18](lgn.org) attach to a Maass cusp eigenform for \(\mathrm{SL}_2(\mathbb{Z})\) a continuous irreducible representation of the compact kernel of an absolute cover into \(\mathrm{SU}(2)\).  At almost every prime, the normalized Hecke eigenvalue is the trace of every Frobenius element translated into the kernel.  The argument uses geometric and analytic results quoted from `constantterm/gln` and is independent of the cover theorem in LGN 7.
