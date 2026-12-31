@@ -42,6 +42,10 @@ A review for economy and literal wording, of the kind applied earlier to RCC and
 
 [RMO 13–19](rmo.org) prove Theorem M on weights and monodromy from Grothendieck's theorem and a bound quoted from `constantterm/gln`.  We deduce the weight–monodromy theorem for the \(\ell\)-adic cohomology of smooth proper varieties over \(p\)-adic fields with \(p\ne\ell\).  We quote the de Rham theorem for semisimple integral pure representations and outline its proof.  For the Jacobian of \(X_0(23)\) we recover Frobenius traces from point counts at \(3\), \(5\) and \(7\) and compute the Euler factor at \(23\) from the two normalized newforms of weight two, level \(23\) and trivial character.
 
+#### Langlands for GL<sub>n</sub> via the Gaussian model, Part XI (30 Dec)
+
+[LGN 64–68](lgn.org) deduce from Theorem A and other results quoted from `constantterm/gln` that the spectrum of \(\mathrm{SL}_2\) at a finite place of residue field size \(q\) consists of the unit circle and \(q^{\pm1}\).  For \(\mathrm{GL}_n\) we obtain the absolute values of the parameters from a partition of \(n\).  We quote Theorem F on generic temperedness and examine the estimate for Steinberg vectors in a two-dimensional example.  [RMO 16](rmo.org) now includes selected consequences of `Results.periodRings`.
+
 #### Langlands for GL<sub>n</sub> via the Gaussian model, Part X (30 Dec)
 
 [LGN 58–63](lgn.org) relate the points of \(y^2=x^3-x\) in a world to zeros of the completed Riemann zeta function.  From a multiplicity bound quoted from `constantterm/gln` we deduce that the dimension of the eigenspace of the flow with exponent \(s\) is at most the multiplicity of the zero at \(s\).  We quote equality in a hard world in characteristic zero and show in an example that the eigenspaces with \(|\operatorname{Im}s|<100\) span a space of dimension \(58\).  We also show that exponents paired nontrivially by the cup product sum to one and compute the mass of each nonzero level for the integral of the crossing measures.
