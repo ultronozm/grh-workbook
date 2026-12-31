@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Reciprocity and motives, Part III (31 Dec)
+
+[RMO 13–19](rmo.org) prove Theorem M on weights and monodromy from Grothendieck's theorem and a bound quoted from `constantterm/gln`.  We deduce the weight–monodromy theorem for the \(\ell\)-adic cohomology of smooth proper varieties over \(p\)-adic fields with \(p\ne\ell\).  We quote the de Rham theorem for semisimple integral pure representations and outline its proof.  For the Jacobian of \(X_0(23)\) we recover Frobenius traces from point counts at \(3\), \(5\) and \(7\) and compute the Euler factor at \(23\) from the two normalized newforms of weight two, level \(23\) and trivial character.
+
 #### Langlands for GL<sub>n</sub> via the Gaussian model, Part IX (30 Dec)
 
 [LGN 53–57](lgn.org) complete the discussion of Laplace eigenvalue \(1/4\) in LGN 31.  We prove that if \(T_nf=\lambda f\) for one \(n\ge1\) and a nonzero Maass form \(f\) of Laplace eigenvalue \(1/4\), then \(\lambda\) is an algebraic integer.  Two theorems quoted from `constantterm/gln` give the correspondence between normal newforms of eigenvalue \(1/4\) and irreducible even two-dimensional Artin representations over \(\mathbb{Q}\) up to conjugation.  For a continuous \(\ell\)-adic Galois representation over a number field unramified outside finitely many places, we deduce finiteness of the image from finiteness of inertia above \(\ell\), using two quoted results and the Chebotarev density theorem.
