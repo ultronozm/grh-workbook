@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Economy pass on the newer areas (31 Dec)
+
+A review for economy and literal wording, of the kind applied earlier to RCC and LGN 1–31, was applied to LGN 32–63, Artin Part IV, PCV, RMO and SEC: quoted material no problem uses was cut and several statements were restated literally.  No label cited from another sheet changed.
+
 #### The section conjecture, Part I (31 Dec)
 
 [SEC 1–6](sec.org) deduce the section conjecture for proper curves over number fields from results quoted from the anonymous Lean development `constantterm/gln` at commit `9924a35`.  We attach a marked extension to a section, realize it over almost every completion and apply a local-to-global theorem.  Pulling back a place along a field embedding gives the place fixed by the section.  We quote the comparison with curves and the example of a curve of genus at least two over every number field.
