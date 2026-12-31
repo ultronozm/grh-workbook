@@ -1,0 +1,449 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[lgn1-]{20270215T010000--the-datum-of-a-langlands-group__workbook}
+\externaldocument[lgn25-]{20270218T010000--weights-at-the-real-place__workbook}
+\externaldocument[lgn31-]{20270218T070000--eigenvalue-one-quarter-and-artin-representations__workbook}
+\externaldocument[lgn53-]{20270222T010000--hecke-eigenvalues-in-a-cyclotomic-ring__workbook}
+\externaldocument[lgn110-]{20270304T060000--from-the-upper-half-plane-to-the-group__workbook}
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270304T070000\endcsname
+  \chapnumber{20270304T070000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}{Example}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{fact}{Fact}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/constantterm/gln/blob/9924a35/#1\#L#2}{\texttt{#3} (\nolinkurl{#1}:#2)}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\A}{\mathbb{A}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Zhat}{\widehat{\Z}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\SL}{\mathrm{SL}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{The adèlic lift and the Hecke polynomial}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+The form \(\phi\) of a rank-two eigenform over \(\Q\) is a function
+on \(\GL_2(\A)\), invariant on the left under \(\GL_2(\Q)\), where
+\(\A\) is the adèle ring of \(\Q\).  A classical datum
+(Definition~\ref{lgn110-def:datum}) supplies only a function
+\(\Phi\) on \(\GL_2^+(\R)\).  For which subgroup \(U\) of
+\(\GL_2(\A)\) is \(\GL_2(\A)=\GL_2(\Q)\,U\), so that the value of
+\(\Phi\) at the real component of \(u\in U\) can define
+\(\phi(\gamma u)\)?
+
+\paragraph{Prerequisites.}
+From Chapter~\ref{lgn110-chap} we use classical data
+(Definition~\ref{lgn110-def:datum}),
+Problem~\ref{lgn110-pr:centre} and
+Proposition~\ref{lgn110-prop:datum}.  We use forms of rank two and
+their Satake multisets (Section~\ref{lgn1-sec:forms}) and
+rank-two eigenforms with their exponents
+(Definition~\ref{lgn31-def:exponents}).  We use the adèle ring of
+\(\Q\), Haar measure on compact groups and the Chinese remainder
+theorem.
+
+\paragraph{Notation.}
+Write \(\Zhat:=\prod_p\Z_p\) and \(\A=\R\times\A_f\), where
+\(\A_f\) is the ring of finite adèles.  For \(g\in\GL_2(\A)\)
+write \(g_{\infty}\in\GL_2(\R)\) and \(g_p\in\GL_2(\Q_p)\) for its
+components.  The group \(\GL_2(\Q)\) is embedded diagonally in
+\(\GL_2(\A)\).  As in Section~\ref{lgn1-sec:forms}, a matrix in
+\(\GL_2(\Q_p)\) or in \(\GL_2(\R)\) is also regarded as the
+element of \(\GL_2(\A)\) with that component and components \(1\)
+elsewhere; for \(h\in\GL_2(\Q)\) we write
+\(h_{(p)}\) for the element with component \(h\) at \(p\) and \(1\)
+elsewhere.  For \(x\in\A\) write
+\(n(x):=\begin{pmatrix}1&x\\0&1\end{pmatrix}\in\GL_2(\A)\).  Write
+\[
+  U_1:=\GL_2^+(\R)\times\GL_2(\Zhat)\subseteq\GL_2(\A).
+\]
+Throughout, \(N\ge1\) is an integer.  For \(u\in U_1\) write
+\(\bar{u}\in\GL_2(\Z/N)\) for the reduction modulo \(N\) of its
+component in \(\GL_2(\Zhat)\), and write
+\[
+  U_N:=\{u\in U_1:\ \text{the lower row of }\bar{u}\text{ is }(0,1)\}.
+\]
+The groups \(U_N\) are open subgroups of \(\GL_2(\A)\).
+
+We quote the following factorization from \cite{GLN}
+(\hyperref[lean:class]{Lean details}).
+
+\begin{fact}\label{fact:class-one}
+  Every \(g\in\GL_2(\A)\) is a product \(\gamma u\) with
+  \(u\in U_1\) and \(\gamma\in\GL_2(\Q)\) upper triangular.
+  Moreover \(\GL_2(\Q)\cap U_1=\SL_2(\Z)\).
+\end{fact}
+
+\section{The lift}\label{sec:lift}
+
+From a classical datum \((\Phi,\chi,s,(A_p)_p)\) of level \(N\) we
+construct a function \(\phi\) on \(\GL_2(\A)\) and verify the
+conditions on a form of rank two with exponents \((s,-s)\).
+
+\begin{problem}\label{pr:rows}
+  Let \((c,d)\in(\Z/N)^2\) with \(c\,\Z/N+d\,\Z/N=\Z/N\).  Show
+  that \((c,d)\) is the reduction of a pair of coprime integers.
+  Check that for \(N=4\) the pair \((0,3)\) is the reduction of
+  \((4,3)\).
+\end{problem}
+
+\begin{problem}\label{pr:approx}
+  Show that every \(g\in\GL_2(\A)\) is a product \(\gamma u\) with
+  \(\gamma\in\GL_2(\Q)\) and \(u\in U_N\), and that
+  \(\GL_2(\Q)\cap U_N=\Gamma_1(N)\).
+\end{problem}
+
+In the rest of this chapter \((\Phi,\chi,s,(A_p)_p)\) is a
+classical datum of level \(N\), and
+\[
+  \phi(\gamma u):=\Phi(u_{\infty})\qquad
+  (\gamma\in\GL_2(\Q),\ u\in U_N).
+\]
+
+\begin{problem}\label{pr:define}
+  Show that \(\phi\) is a well-defined function on \(\GL_2(\A)\),
+  that \(\phi(\gamma g)=\phi(g)\) for \(\gamma\in\GL_2(\Q)\), and
+  that \(\phi\) is bounded and not identically zero.
+\end{problem}
+
+\begin{problem}\label{pr:continuous}
+  Show that \(\phi\) is continuous and that \(\phi(gk)=\phi(g)\)
+  for every \(k\in\GL_2(\Zhat)\) congruent to \(1\) modulo \(N\).
+\end{problem}
+
+\begin{problem}\label{pr:triangular}
+  Let \(u\in U_1\) be such that the lower left entry of \(\bar{u}\)
+  is \(0\), and write \(\bar{u}_{22}\) for its lower right entry.
+  Show that
+  \[
+    \chi(\bar{u}_{22})\,\phi(u)=\Phi(u_{\infty}).
+  \]
+\end{problem}
+
+Every idèle \(z\) of \(\Q\) is a product \(q\,t\,w\) with
+\(q\in\Q^{\times}\), a real number \(t>0\) and \(w\in\Zhat^{\times}\),
+and \(w\) is determined by \(z\).  Write \(\bar{w}\in(\Z/N)^{\times}\)
+for the reduction of \(w\), and \(\varpi_p\) for the idèle with
+component \(p\) at \(p\) and \(1\) elsewhere.
+
+\begin{problem}\label{pr:central}
+  For an idèle \(z=q\,t\,w\) write
+  \(\omega(z):=\chi(\bar{w})^{-1}\).  Show that \(\omega\) is a
+  continuous unitary character of the idèles, that
+  \(\phi(zg)=\omega(z)\phi(g)\) for all \(g\), where \(z\) acts as
+  a scalar matrix, and that \(\omega(\varpi_p)=\chi(p)\) for
+  \(p\nmid N\).
+\end{problem}
+
+\begin{problem}\label{pr:exponents}
+  Let \(D_{ab}\) be the operators of Section~\ref{lgn1-sec:forms}
+  at the embedding of \(\Q\) into \(\C\).  Show that
+  \((D_{ab}\phi)(\gamma u)=(D_{ab}\Phi)(u_{\infty})\) for
+  \(\gamma\in\GL_2(\Q)\) and \(u\in U_N\), where on the right
+  \(D_{ab}\) is the operator of
+  Definition~\ref{lgn110-def:slash}.  Deduce that \(\phi\)
+  satisfies the conditions of
+  Definition~\ref{lgn31-def:exponents} on exponents \((s,-s)\).
+\end{problem}
+
+Write \(dx\) for the Haar measure of total mass \(1\) on the
+compact group \(\A/\Q\).
+
+\begin{problem}\label{pr:cusp}
+  Show that
+  \[
+    \int_{\A/\Q}\phi\bigl(n(x)g\bigr)\,dx=0
+    \qquad(g\in\GL_2(\A)).
+  \]
+\end{problem}
+
+\section{Hecke operators}\label{sec:hecke}
+
+For a prime \(p\nmid N\) we deduce the equation of the Hecke
+operator at \(p\) for \(\phi\) from condition~(vi) of
+Definition~\ref{lgn110-def:datum}.  For the first Hecke operator
+of Section~\ref{lgn1-sec:forms} at \(p\), with \(\varpi_p=p\), we
+take the \(p+1\) representatives
+\begin{equation}\label{eq:right}
+  \begin{pmatrix}p&b\\0&1\end{pmatrix}\quad(0\le b<p),\qquad
+  \begin{pmatrix}1&0\\0&p\end{pmatrix}.
+\end{equation}
+The lattices \(D\Z_p^2\), for \(D\) in~\eqref{eq:right}, are the
+\(p+1\) sublattices of index \(p\) in \(\Z_p^2\); their images
+modulo \(p\) are the \(p+1\) lines in \(\F_p^2\).
+Condition~(vi) is a sum over the \(p+1\) integer matrices
+\begin{equation}\label{eq:left}
+  \begin{pmatrix}p&0\\0&1\end{pmatrix},\qquad
+  \begin{pmatrix}1&b\\0&p\end{pmatrix}\quad(0\le b<p).
+\end{equation}
+
+\begin{problem}\label{pr:cosets}
+  Let \(p\nmid N\) be a prime and \(u\in U_N\).
+  \begin{enumerate}
+  \item[(i)] Show that for each \(D\) in~\eqref{eq:right} there is
+    exactly one \(B\) in~\eqref{eq:left} with
+    \(p^{-1}B\,u\,D_{(p)}\in U_1\).  Show that \(D\mapsto B\) is a
+    bijection and that the lower row of the reduction modulo \(N\)
+    of \(p^{-1}B\,u\,D_{(p)}\) is \((0,B_{22}/p)\).
+  \item[(ii)] Deduce that
+    \[
+      \sum_{D}\phi\bigl(u\,D_{(p)}\bigr)=\sqrt{p}\,A_p\,\phi(u),
+    \]
+    the sum over the matrices in~\eqref{eq:right}.
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:roots}
+  For each prime \(p\nmid N\) choose \(\alpha_p,\beta_p\in\C\) with
+  \(\alpha_p+\beta_p=A_p\) and \(\alpha_p\beta_p=\chi(p)\), and for
+  \(p\mid N\) choose \(\alpha_p,\beta_p\) arbitrarily.  Show that
+  \(\phi\) with these pairs is a rank-two eigenform of level
+  \((N)\) over \(\Q\), with exponents \((s,-s)\).
+\end{problem}
+
+\begin{problem}\label{pr:polynomial}
+  Let \(w\ge0\) be an integer and suppose that
+  \(A_p=a_p\,p^{-w/2}\) for all \(p\nmid N\).  Show that the
+  numbers of Problem~\ref{pr:roots} satisfy, for every \(p\nmid N\),
+  \[
+    (X-p^{w/2}\alpha_p)(X-p^{w/2}\beta_p)=X^2-a_pX+\chi(p)p^w .
+  \]
+  Check that for the datum of \(\Delta\)
+  (Example~\ref{lgn110-eg:data}), with \(w=11\), this is the
+  polynomial \(P_p\) of Example~\ref{lgn25-eg:delta}, and that for
+  the datum of the form of level \(229\), with \(w=0\), it is
+  \(X^2-1\), \(X^2+X+1\) and \((X-1)^2\) at \(p=2,3,37\).
+\end{problem}
+
+Proposition~\ref{lgn110-prop:datum} and
+Problems~\ref{pr:roots} and~\ref{pr:polynomial} prove
+Fact~\ref{lgn31-fact:dictionary}, in the following form.
+
+\begin{theorem}\label{thm:dictionary}
+  Let \(f\) be a Maass cusp eigenform of level \(N\), character
+  \(\chi\), eigenvalue \(1/4+t^2\) with \(t\in\C\), and Hecke
+  eigenvalues \(a_p\).  There is a rank-two eigenform over \(\Q\)
+  of level \((N)\), with exponents \((it,-it)\) at the embedding of
+  \(\Q\), such that for every prime \(p\nmid N\)
+  \[
+    (X-\alpha_p)(X-\beta_p)=X^2-a_pX+\chi(p).
+  \]
+
+  Let \(f\) be a holomorphic cusp eigenform of weight \(k\ge1\),
+  level \(N\), character \(\chi\) and Hecke eigenvalues \(a_p\).
+  There is a rank-two eigenform over \(\Q\) of level \((N)\), with
+  exponents \(\bigl(\tfrac{k-1}{2},-\tfrac{k-1}{2}\bigr)\), such
+  that for every prime \(p\nmid N\)
+  \[
+    \bigl(X-p^{(k-1)/2}\alpha_p\bigr)
+    \bigl(X-p^{(k-1)/2}\beta_p\bigr)=X^2-a_pX+\chi(p)p^{k-1}.
+  \]
+\end{theorem}
+
+\begin{leanremark}\phantomsection\label{rem:lean}
+  \raggedright\small
+  \phantomsection\label{lean:class}
+  In \cite{GLN} the group \(U_1\) is
+  \leansrc{GaussianModel/RankTwo/Automorphic/LevelOneMaassForms/ClassNumberOne.lean}{35}{reduced}.
+  Fact~\ref{fact:class-one} is
+  \leansrc{GaussianModel/RankTwo/Automorphic/LevelOneMaassForms/ClassNumberOne.lean}{124}{exists\_upper},
+  from
+  \leansrc{GaussianModel/RankTwo/Automorphic/LevelOneMaassForms/ClassNumberOne.lean}{108}{exists\_reduced},
+  with
+  \leansrc{GaussianModel/RankTwo/Automorphic/LevelOneMaassForms/ClassNumberOne.lean}{59}{modular\_reduced}
+  and
+  \leansrc{GaussianModel/RankTwo/Automorphic/LevelOneMaassForms/ClassNumberOne.lean}{63}{exists\_modular}
+  for the intersection.
+
+  \medskip
+  \phantomsection\label{lean:lift}
+  The reduction \(u\mapsto\bar{u}\), the component \(u_{\infty}\)
+  and the group \(U_N\) are
+  \leansrc{GaussianModel/FiniteCovers/CuspForms/Classical/ResidueStrongApproximation.lean}{66}{bar},
+  \leansrc{GaussianModel/FiniteCovers/CuspForms/Classical/ResidueStrongApproximation.lean}{78}{part}
+  and
+  \leansrc{GaussianModel/FiniteCovers/CuspForms/Classical/ResidueStrongApproximation.lean}{91}{level}.
+  Problems~\ref{pr:rows} and~\ref{pr:approx} are
+  \leansrc{GaussianModel/FiniteCovers/CuspForms/Classical/ResidueStrongApproximation.lean}{117}{exists\_coprime},
+  \leansrc{GaussianModel/FiniteCovers/CuspForms/Classical/ResidueStrongApproximation.lean}{134}{exists\_principal}
+  and
+  \leansrc{GaussianModel/FiniteCovers/CuspForms/Classical/ResidueStrongApproximation.lean}{143}{exists\_level};
+  the example with \(N=4\) is ours.  The function \(\phi\) is
+  characterized by
+  \leansrc{GaussianModel/FiniteCovers/CuspForms/Classical/AdelicLift.lean}{13}{Lifts}
+  and constructed in
+  \leansrc{GaussianModel/FiniteCovers/CuspForms/Classical/AdelicLift.lean}{15}{OnGroup.exists\_lift}.
+  Problems~\ref{pr:define}--\ref{pr:central} are
+  \leansrc{GaussianModel/FiniteCovers/CuspForms/Classical/AdelicLift.lean}{60}{left},
+  \leansrc{GaussianModel/FiniteCovers/CuspForms/Classical/AdelicLift.lean}{64}{right},
+  \leansrc{GaussianModel/FiniteCovers/CuspForms/Classical/AdelicLift.lean}{84}{continuous},
+  \leansrc{GaussianModel/FiniteCovers/CuspForms/Classical/AdelicLift.lean}{93}{triangular}
+  and
+  \leansrc{GaussianModel/FiniteCovers/CuspForms/Classical/AdelicLift.lean}{111}{exists\_central},
+  with
+  \leansrc{GaussianModel/FiniteCovers/CuspForms/Classical/Hecke.lean}{51}{uniformizer}
+  for \(\omega(\varpi_p)\).  Problem~\ref{pr:exponents} is
+  \leansrc{GaussianModel/FiniteCovers/CuspForms/Classical/Exponents.lean}{59}{hasExponents}.
+  Problem~\ref{pr:cusp} is
+  \leansrc{GaussianModel/FiniteCovers/CuspForms/Classical/AdelicLift.lean}{127}{horocycle}
+  and
+  \leansrc{GaussianModel/FiniteCovers/CuspForms/Classical/AdelicLift.lean}{152}{cuspidal}.
+
+  \medskip
+  \phantomsection\label{lean:hecke}
+  Problem~\ref{pr:cosets} is
+  \leansrc{GaussianModel/FiniteCovers/CuspForms/Classical/Hecke.lean}{102}{hecke},
+  whose single step is
+  \leansrc{GaussianModel/FiniteCovers/CuspForms/Classical/Hecke.lean}{60}{step}.
+  In Problem~\ref{pr:roots} we allow arbitrary pairs at the primes
+  dividing \(N\).  The construction in
+  \leansrc{GaussianModel/FiniteCovers/CuspForms/Classical/Hecke.lean}{145}{exists\_eigenform}
+  chooses roots at every prime and gives level \((N)\).
+  Problem~\ref{pr:polynomial} is part of
+  \leansrc{GaussianModel/FiniteCovers/CuspForms/Classical/Exponents.lean}{75}{OnGroup.hasAdelicForm}.
+  With only the prime divisors of the level specified,
+  Theorem~\ref{thm:dictionary} is
+  \leansrc{GaussianModel/FiniteCovers/CuspForms/Classical/ClassicalAdelicCorrespondence.lean}{8}{dictionary},
+  stated with
+  \leansrc{GaussianModel/FiniteCovers/Statement/ClassicalModularForms.lean}{47}{HasAdelicForm}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Fact~\ref{fact:class-one}, Problem~\ref{pr:cosets} and
+Theorem~\ref{thm:dictionary}.  Attempt these problems without
+consulting the chapter.
+
+\begin{problem}\label{pr:back-pairing}
+  \emph{Reconstruct.}  Outline the proof that
+  \(\sum_D\phi(u\,D_{(p)})=\sqrt{p}\,A_p\,\phi(u)\) for
+  \(u\in U_N\) and \(p\nmid N\).  How are the \(p+1\) matrices
+  \(D\) matched with the \(p+1\) integer matrices \(B\) of
+  condition~(vi)?  Where does the factor \(\chi(p)\) of
+  condition~(vi) come from?
+\end{problem}
+
+\begin{problem}\label{pr:back-nebentypus}
+  \emph{Why this way?}  The function \(\Phi\) is invariant on the
+  left under \(\Gamma_1(N)\), and under \(\Gamma_0(N)\) only up to
+  \(\chi\).  Where does the proof that \(\phi\) is well defined use
+  the condition \(\bar{u}_{22}=1\) in the definition of \(U_N\)?
+  Which formula replaces \(\phi(u)=\Phi(u_{\infty})\) on the larger
+  group of \(u\in U_1\) with lower left entry of \(\bar{u}\) equal
+  to \(0\)?
+\end{problem}
+
+\section*{Hints}
+\subsection*{\S\ref{sec:lift}}
+\begin{description}
+\item[\ref{pr:rows}] Choose a nonzero lift \(C\) of \(c\).  For
+  each prime dividing \(C\) but not \(N\), require the lift of
+  \(d\) to be \(1\) modulo that prime.
+\item[\ref{pr:approx}] By Fact~\ref{fact:class-one} take
+  \(g=\gamma u\) with \(u\in U_1\).  Lift the lower row of
+  \(\bar{u}^{-1}\) to coprime integers by Problem~\ref{pr:rows} and
+  complete them to a matrix \(\delta\in\SL_2(\Z)\); then
+  \(\delta u\in U_N\).  For the intersection use the second
+  assertion of Fact~\ref{fact:class-one}.
+\item[\ref{pr:define}] If \(\gamma u=\gamma'u'\), then
+  \(u'u^{-1}\in\Gamma_1(N)\); apply conditions~(iv) and~(i) of
+  Definition~\ref{lgn110-def:datum}.
+\item[\ref{pr:continuous}] On the open set \(\gamma U_N\) the
+  function \(\phi\) is \(\gamma u\mapsto\Phi(u_{\infty})\).  For
+  \(k\) as stated, \(uk\in U_N\) and \((uk)_{\infty}=u_{\infty}\).
+\item[\ref{pr:triangular}] Choose \(\delta\in\SL_2(\Z)\) with
+  \(\delta u\in U_N\) as in Problem~\ref{pr:approx}.  Compute the
+  lower row of \(\bar{\delta}\bar{u}\) to show that
+  \(\delta\in\Gamma_0(N)\) and
+  \(\delta_{22}\bar{u}_{22}=1\) in \(\Z/N\), then apply
+  condition~(iv).
+\item[\ref{pr:central}] For \(g=\gamma u\) with \(u\in U_N\) we
+  have \(\phi(zg)=\phi(twu)\); apply
+  Problem~\ref{pr:triangular} to \(twu\) and condition~(iii).  For
+  \(\varpi_p\) take \(q=p\), \(t=1/p\), and \(w\) with components
+  \(1\) at \(p\) and \(1/p\) at the other primes.
+\item[\ref{pr:exponents}] For real \(t\) near \(0\) the element
+  \(u\exp(tE_{ab})\) lies in \(U_N\), and \(\exp(tE_{ab})\) and
+  \(1+tE_{ab}\) have the same derivative at \(t=0\).  The sum
+  \(D_{11}+D_{22}\) annihilates \(\Phi\) by
+  Problem~\ref{lgn110-pr:centre}, and the operator \(C\) of
+  Definition~\ref{lgn31-def:exponents} is \(\sum_{a,b}D_{ab}D_{ba}\).
+\item[\ref{pr:cusp}] Use the upper triangular factorization of
+  Fact~\ref{fact:class-one}.  For diagonal entries \(a,d\) of
+  \(\gamma\), we have \(n(x)\gamma=\gamma n((d/a)x)\), and
+  multiplication by a nonzero rational preserves the measure
+  \(dx\).  For
+  \(u\in U_1\) represent
+  each class by \(x\) with integral finite part.  Choose
+  \(\delta\in\SL_2(\Z)\) with \(\delta n(x)u\in U_N\).  The same
+  \(\delta\) works for \(x+t\) with \(t\) real.  Average over
+  \(0\le t\le N\) and use translation invariance, Fubini and
+  condition~(v).
+\end{description}
+
+\subsection*{\S\ref{sec:hecke}}
+\begin{description}
+\item[\ref{pr:cosets}] At \(p\) the determinant of
+  \(p^{-1}Bu_pD\) is a unit.  Test integrality by comparing
+  \(\ker\bar{B}\) and \(\bar{u}_p\operatorname{im}\bar{D}\), with
+  bars here denoting reduction modulo \(p\).  Which lines in
+  \(\F_p^2\) occur on each side?  For item~(ii) use
+  Problem~\ref{pr:triangular} and remove the scalar \(p^{-1}\) at
+  the real place by condition~(iii).
+\item[\ref{pr:roots}] The conditions on a form are
+  Problems~\ref{pr:define}, \ref{pr:continuous},
+  \ref{pr:central} and~\ref{pr:cusp}.  The first Hecke operator at
+  \(p\) is the sum of Problem~\ref{pr:cosets}, after writing
+  \(g=\gamma u\).  The second is translation by the scalar
+  \(\varpi_p\).
+\item[\ref{pr:polynomial}] Expand the product.  For the form of
+  level \(229\) recall \(a_2=0\), \(a_3=-1\), \(a_{37}=2\) and
+  \(\chi(2)=-1\), \(\chi(3)=\chi(37)=1\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-pairing}] Multiply \(uD_{(p)}\) on the left by a
+  rational matrix \(p^{-1}B\) which brings it back into \(U_1\);
+  integrality at \(p\) is a condition on lines in \(\F_p^2\).  The
+  lower right entry of the result modulo \(N\) is \(1\) or
+  \(p^{-1}\).
+\item[\ref{pr:back-nebentypus}] Two factorizations of \(g\) differ
+  by an element of \(\GL_2(\Q)\cap U_N\).  For the larger group recall
+  Problem~\ref{pr:triangular}.
+\end{description}
+
+\begin{thebibliography}{GLN}
+\bibitem[GLN]{GLN} \href{https://github.com/constantterm/gln/tree/9924a35}{constantterm/gln} (anonymous), commit \texttt{9924a35}, Apache 2.0.
+\end{thebibliography}
+
+\end{document}

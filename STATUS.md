@@ -34,6 +34,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Langlands for GL<sub>n</sub> via the Gaussian model, Parts XX and XXI (31 Dec)
+
+[LGN 105–109](lgn.org) pass from agreement at almost all primes to agreement at every prime off the level, prove irreducibility and give the descent and splitting arguments quoted in LGN 27 and 99.  [LGN 110–113](lgn.org) lift classical cusp eigenforms to the adèles and recover the trace at the real place and the weight from a two-step functional equation.  LGN 27, 31 and 99 now link to the proofs.
+
 #### Economy pass on the newer areas (31 Dec)
 
 A review for economy and literal wording, of the kind applied earlier to RCC and LGN 1–31, was applied to LGN 32–63, Artin Part IV, PCV, RMO and SEC: quoted material no problem uses was cut and several statements were restated literally.  No label cited from another sheet changed.

@@ -1,0 +1,371 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[lgn4-]{20270215T040000--which-group-is-unique__workbook}
+\externaldocument[lgn7-]{20270215T070000--cusp-forms-are-covers__workbook}
+\externaldocument[lgn25-]{20270218T010000--weights-at-the-real-place__workbook}
+\externaldocument[lgn27-]{20270218T030000--finite-image-in-weight-zero__workbook}
+\externaldocument[lgn28-]{20270218T040000--recurrences-and-l-adic-approximation__workbook}
+\externaldocument[lgn31-]{20270218T070000--eigenvalue-one-quarter-and-artin-representations__workbook}
+\externaldocument[lgn99-]{20270303T010000--the-central-section-acts-trivially__workbook}
+\externaldocument[lgn105-]{20270304T010000--a-logarithm-supported-at-one-place__workbook}
+\externaldocument[lgn106-]{20270304T020000--frobenius-powers-and-three-known-sequences__workbook}
+\externaldocument[lgn107-]{20270304T030000--from-almost-all-primes-to-every-prime__workbook}
+\externaldocument[lgn108-]{20270304T040000--irreducibility-by-a-mean-square__workbook}
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270304T050000\endcsname
+  \chapnumber{20270304T050000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}{Example}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{fact}{Fact}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/constantterm/gln/blob/9924a35/#1\#L#2}{\texttt{#3} (\nolinkurl{#1}:#2)}}
+\newcommand{\leanfile}[2]{\href{https://github.com/constantterm/gln/blob/9924a35/#1}{\texttt{#2}}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\SU}{\mathrm{SU}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{A central section from a proper map}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+On the group \(\R\times S^1\), where \(S^1\subset\C^{\times}\) is
+the unit circle, let \(q(t,w):=t\).  The continuous homomorphisms
+\(s:\R\to\R\times S^1\) with \(q\circ s=\mathrm{id}\) are the maps
+\(t\mapsto(t,e^{i\tau t})\), \(\tau\in\R\).  Now let \(X\) be a
+skew-Hermitian matrix of size two and trace zero, and let \(\R\)
+act on \(\SU(2)\) by \(t\cdot g:=e^{tX}ge^{-tX}\).  On the
+semidirect product \(\R\ltimes\SU(2)\), is there such a
+homomorphism \(s\) whose image is central?
+
+We prove Fact~\ref{lgn99-fact:split}: if \(N\) is a Hausdorff
+topological group and \(q:N\to\R\) a continuous surjective
+homomorphism which is proper, then there is a continuous
+homomorphism \(s:\R\to N\) with values in the center of \(N\) such
+that \(q(s(t))=t\) for all real \(t\).
+
+\paragraph{Prerequisites.}
+We use topological groups, simultaneous diagonalization of
+commuting unitary matrices and Zorn's lemma.  The closed subgroups
+of \(\R\) are \(\R\) and the groups \(b\Z\), \(b\ge0\).
+A continuous map is \emph{proper} if the inverse image
+of every compact set is compact.  A proper continuous map to
+a locally compact Hausdorff space is closed, as one sees by
+restricting to compact neighborhoods in the target.
+
+Throughout, \(N\) is a Hausdorff topological group,
+\(q:N\to\R\) is a continuous surjective homomorphism which is
+proper, and \(K:=\ker q\).  In particular \(N\) is locally
+compact, since each \(q^{-1}([t-1,t+1])\) is a compact
+neighborhood of every point above \(t\).
+We quote two results on compact groups from \cite{GLN}
+(\hyperref[lean:pw]{Lean details}).  The first is a form of the
+Peter--Weyl theorem.
+
+\begin{fact}\label{fact:peter-weyl}
+  Let \(P\) be a compact Hausdorff topological group and \(V\) a
+  neighborhood of \(1\) in \(P\).  There are an integer
+  \(n\ge0\) and a continuous homomorphism
+  \(\pi:P\to\mathrm{U}(n)\) with \(\ker\pi\subseteq V\).
+\end{fact}
+
+\begin{fact}\label{fact:inner}
+  Let \(P\) be a compact Hausdorff topological group,
+  \(\pi:P\to\mathrm{U}(n)\) a continuous homomorphism, \(Y\) a
+  topological space and \(y_0\in Y\).  Let
+  \((y,k)\mapsto\alpha_y(k)\) be a continuous map
+  \(Y\times P\to P\) such that every \(\alpha_y\) is a
+  homomorphism and \(\alpha_{y_0}\) is the identity.  Then
+  \(y_0\) has a neighborhood \(Y_0\) such that for every \(y\in Y_0\)
+  there is a \(c\in P\) with
+  \[
+    \pi(\alpha_y(k))=\pi(c^{-1}kc)\qquad\text{for all }k\in P.
+  \]
+\end{fact}
+
+\section{An element which commutes with the kernel}\label{sec:commute}
+
+For each real \(t\ne0\) we find a central element of \(N\) which
+\(q\) maps to \(t\).
+
+\begin{problem}\label{pr:proper}
+  Show that \(K\) and every set \(q^{-1}(t)\) are compact, and
+  that \(q\) is an open map.
+\end{problem}
+
+\begin{problem}\label{pr:fix}
+  Let \(\pi:K\to\mathrm{U}(n)\) be a continuous homomorphism and
+  \[
+    C_{\pi}:=\{z\in N:\ \pi(zkz^{-1})=\pi(k)\ \text{for all }
+    k\in K\}.
+  \]
+  Show that \(C_{\pi}\) is a subgroup of \(N\) and that
+  \(q(C_{\pi})=\R\).
+\end{problem}
+
+\begin{problem}\label{pr:centralize}
+  Prove that for every real \(t\) there is a \(z\in N\) with
+  \(q(z)=t\) which commutes with every element of \(K\).
+\end{problem}
+
+\begin{problem}\label{pr:central}
+  Let \(z\in N\) commute with every element of \(K\), and suppose
+  that \(q(z)\ne0\).  Show that the centralizer of \(z\) in \(N\)
+  is a closed subgroup whose image under \(q\) contains
+  \(r\,q(z)\) for every rational \(r\).  Deduce that \(z\) is
+  central in \(N\).
+\end{problem}
+
+\section{A minimal subgroup}\label{sec:minimal}
+
+Among the closed central subgroups of \(N\) which \(q\) maps onto
+\(\R\) we choose a minimal one, \(A\), and show that \(q\) is
+injective on it.  The inverse of \(q|_A\) is then the section.
+
+\begin{problem}\label{pr:zorn}
+  Let \(\mathcal{S}\) be the set of closed subgroups \(S\) of the
+  center of \(N\) with \(q(S)=\R\).  Show that the center of \(N\)
+  belongs to \(\mathcal{S}\), and that the intersection of a
+  nonempty totally ordered subset of \(\mathcal{S}\) belongs to
+  \(\mathcal{S}\).  Deduce that \(\mathcal{S}\) has a minimal
+  element.
+\end{problem}
+
+Let \(A\) be a minimal element of \(\mathcal{S}\).  It is a
+closed commutative subgroup of \(N\), and the restriction of
+\(q\) to \(A\) is proper and surjective.  Suppose that
+\(a\in A\cap K\) and \(a\ne1\).
+
+\begin{problem}\label{pr:character}
+  Choose \(z\in A\) with \(q(z)=1\).  Show that the group
+  \(\langle z\rangle\) generated by \(z\) is closed in \(A\) and
+  meets \(K\) only in \(1\), and that the compact set
+  \(A\cap q^{-1}([0,1])\) maps onto \(A/\langle z\rangle\).
+  Deduce that there is a continuous homomorphism
+  \(\chi:A\to S^1\) with \(\chi(a)\ne1\).
+\end{problem}
+
+With \(\chi\) as in Problem~\ref{pr:character} write
+\[
+  B:=\{x\in\R:\ e^{ix}\in\chi(A\cap K)\}.
+\]
+It is a closed subgroup of \(\R\), because \(\chi(A\cap K)\) is a
+compact subgroup of \(S^1\), and it contains \(2\pi\).  Hence
+\(B=\R\), or \(B=b\Z\) with \(b>0\) and \(2\pi=nb\) for an integer
+\(n\ge1\).
+
+\begin{problem}\label{pr:dense}
+  Suppose that \(B=\R\).  Show that \(q(\ker\chi)=\R\), and that
+  this contradicts the minimality of \(A\).
+\end{problem}
+
+\begin{problem}\label{pr:cyclic}
+  Suppose that \(B=b\Z\) and \(2\pi=nb\).  Show that
+  \(\{h^n:h\in A\}\) belongs to \(\mathcal{S}\), and deduce from
+  the minimality of \(A\) that \(a=h^n\) for some \(h\in A\).
+  Show that \(h\in K\) and that \(\chi(a)=1\).
+\end{problem}
+
+\begin{problem}\label{pr:section}
+  Conclude that \(A\cap K=\{1\}\), and prove
+  Fact~\ref{lgn99-fact:split}.
+\end{problem}
+
+\begin{problem}\label{pr:torus}
+  Take \(N=\R\times S^1\) and \(q(t,w)=t\).  Show that the minimal
+  elements of \(\mathcal{S}\) are the groups
+  \(\{(t,e^{i\tau t}):t\in\R\}\), \(\tau\in\R\).  Now take
+  \(N=\R\times\mu_3\), where \(\mu_3\subset S^1\) is the group of
+  cube roots of unity, the element \(A:=N\) of \(\mathcal{S}\),
+  which is not minimal, and \(\chi(t,w):=w\).  Show that
+  \(B=(2\pi/3)\Z\), so that \(n=3\), and that
+  \(\{h^3:h\in A\}=\R\times\{1\}\).
+\end{problem}
+
+\begin{problem}\label{pr:su2}
+  Let \(N=\R\ltimes\SU(2)\) be the group of the opening, with
+  product
+  \[
+    (t,g)(t',g')=(t+t',\,g\,e^{tX}g'e^{-tX})
+  \]
+  and \(q(t,g)=t\).  Show that \(s(t):=(t,e^{-tX})\) is a
+  continuous homomorphism with central image and
+  \(q\circ s=\mathrm{id}\).  For the inclusion
+  \(\pi:\SU(2)\to\mathrm{U}(2)\) show that the group of
+  Problem~\ref{pr:fix} is
+  \(C_{\pi}=\{(t,\pm e^{-tX}):t\in\R\}\).
+\end{problem}
+
+\paragraph{Results of the Part.}
+Problem~\ref{pr:section} proves Fact~\ref{lgn99-fact:split}.
+With this input, Theorem~\ref{lgn99-thm:still}(ii) gives
+Fact~\ref{lgn27-fact:no-legs}.  Independently,
+Problems~\ref{lgn108-pr:weight}--\ref{lgn108-pr:artin} prove
+Fact~\ref{lgn27-fact:artin}.
+
+Now let a rank-two eigenform have exponents \((0,0)\) at every
+embedding.  Choose an absolute cover in a large equipped world
+with an admissible real Weil map (Fact~\ref{lgn4-fact:group})
+and a label for the field of the eigenform
+(Fact~\ref{lgn7-thm:covers}).  Fact~\ref{lgn31-fact:rank-two}
+gives a realization of weight zero.  By
+Problem~\ref{lgn25-pr:zero} and Fact~\ref{lgn27-fact:no-legs}
+it has finite image.  Fact~\ref{lgn27-fact:artin} now gives the
+Galois representation of Problem~\ref{lgn31-pr:almost}.
+Applying Problem~\ref{lgn108-pr:quarter} to it proves
+Fact~\ref{lgn31-fact:every-prime}.
+
+For the central section we quoted Facts~\ref{fact:peter-weyl}
+and~\ref{fact:inner} from \cite{GLN}, and for descent
+Facts~\ref{lgn27-fact:components} and~\ref{lgn28-fact:stage}.
+For the passage to every prime off the level we quoted
+Fact~\ref{lgn105-fact:separate} on ideal characters of modulus
+\((1)\), Facts~\ref{lgn106-fact:primitive}
+and~\ref{lgn106-fact:hecke-regular} on primitive ideal characters
+and Fact~\ref{lgn106-fact:twists} on rank-two eigenforms.  Its
+proof in \cite{GLN} uses the Riemann hypothesis for rank-two
+eigenforms.  For irreducibility we quoted
+Fact~\ref{lgn108-fact:cyclic} on cyclic extensions and
+Fact~\ref{lgn108-fact:means} on residues.  Part~(i) of the latter
+uses the Rankin--Selberg method.  The deduction of
+Fact~\ref{lgn31-fact:every-prime} above also quotes
+Facts~\ref{lgn4-fact:group}, \ref{lgn7-thm:covers}
+and~\ref{lgn31-fact:rank-two}, and the proof of
+Theorem~\ref{lgn99-thm:still} quotes further results.
+
+\begin{leanremark}\phantomsection\label{rem:lean}
+  \raggedright\small
+  \phantomsection\label{lean:pw}
+  Fact~\ref{fact:peter-weyl} is
+  \leansrc{GaussianModel/Foundations/Galois/CompactGroups/PeterWeyl.lean}{66}{exists\_rep}.
+  Fact~\ref{fact:inner} is
+  \leansrc{GaussianModel/Foundations/Galois/CompactGroups/NearlyInnerAutomorphisms.lean}{52}{IsTrace.eventually\_inner},
+  applied to the real part of the trace
+  (\leansrc{GaussianModel/Foundations/Galois/CompactGroups/NearlyInnerAutomorphisms.lean}{14}{exists\_isTrace}).
+  Its proof averages \(\pi(\alpha_y(k)k^{-1})\) over \(P\) to a
+  matrix \(T\) and takes for \(c\) an element at which the real
+  part of the trace of \(T\pi(c)\) is largest; such a matrix
+  \(\pi(c)\) is unique for \(T\) near \(1\), by
+  \leansrc{GaussianModel/Foundations/Galois/CompactGroups/NearlyInnerAutomorphisms.lean}{23}{IsTrace.unique\_max}.
+
+  \phantomsection\label{lean:section}
+  Problems~\ref{pr:fix} and~\ref{pr:centralize} are
+  \leansrc{GaussianModel/Foundations/Galois/CompactGroups/SplitExtension.lean}{24}{exists\_centralizes},
+  Problem~\ref{pr:central} is
+  \leansrc{GaussianModel/Foundations/Galois/CompactGroups/SplitExtension.lean}{54}{exists\_central},
+  Problem~\ref{pr:character} is
+  \leansrc{GaussianModel/Foundations/Galois/CompactGroups/SplitExtension.lean}{76}{exists\_char\_of\_ker},
+  Problems~\ref{pr:dense} and~\ref{pr:cyclic} are
+  \leansrc{GaussianModel/Foundations/Galois/CompactGroups/SplitExtension.lean}{89}{injective\_of\_minimal},
+  and Problems~\ref{pr:zorn} and~\ref{pr:section} are
+  \leansrc{GaussianModel/Foundations/Galois/CompactGroups/SplitExtension.lean}{112}{exists\_section}.
+  Problems~\ref{pr:torus} and~\ref{pr:su2} are ours.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Facts~\ref{fact:peter-weyl} and~\ref{fact:inner} and
+Problems~\ref{pr:fix}, \ref{pr:zorn} and~\ref{pr:cyclic}.  Attempt
+these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-reconstruct}
+  \emph{Reconstruct.}  Let \(\pi:K\to\mathrm{U}(n)\) be a
+  continuous homomorphism.  Outline the proof that the group
+  \(C_{\pi}\) of Problem~\ref{pr:fix} satisfies
+  \(q(C_{\pi})=\R\).  Which property of \(\R\) is used last?
+\end{problem}
+
+\begin{problem}\label{pr:back-why}
+  \emph{Why this way?}  The map \(q(x,y):=x\) on \(\R\times\R\) is
+  not proper.  Which assertion of Problem~\ref{pr:proper} fails
+  for it?  Problem~\ref{pr:zorn} uses the compactness of
+  \(q^{-1}(t)\) to intersect a chain.  Where do
+  Problems~\ref{pr:character} and~\ref{pr:cyclic} use that \(q\)
+  is proper?
+\end{problem}
+
+\section*{Hints}
+\subsection*{\S\ref{sec:commute}}
+\begin{description}
+\item[\ref{pr:proper}] A closed continuous surjection is a
+  quotient map, and for a homomorphism \(q\) the set
+  \(q^{-1}(q(W))=WK\) is open if \(W\) is open.
+\item[\ref{pr:fix}] Apply Fact~\ref{fact:inner} with \(P=K\),
+  \(Y=N\), \(y_0=1\) and \(\alpha_z(k)=zkz^{-1}\): for \(z\) near
+  \(1\) there is \(c\in K\) with \(zc\in C_{\pi}\), and
+  \(q(zc)=q(z)\).  So \(q(C_{\pi})\) contains a neighborhood of
+  \(0\).
+\item[\ref{pr:centralize}] For each closed neighborhood \(V\) of \(1\)
+  in \(K\), consider the closed subset of \(q^{-1}(t)\) on which
+  \(zkz^{-1}k^{-1}\in V\) for every \(k\in K\).  Use
+  Fact~\ref{fact:peter-weyl} and Problem~\ref{pr:fix} for the
+  intersection of finitely many neighborhoods.
+\item[\ref{pr:central}] For \(d\ge1\) take \(w\) centralizing \(K\)
+  with \(q(w)=q(z)/d\).  Use \(zw^{-d}\in K\), then closedness
+  of \(q\) and density of \(\Q\).
+\end{description}
+
+\subsection*{\S\ref{sec:minimal}}
+\begin{description}
+\item[\ref{pr:zorn}] The center is closed, and
+  Problem~\ref{pr:central} gives central elements over every
+  \(t\ne0\).  For a chain and a real \(t\), the sets
+  \(S\cap q^{-1}(t)\) are nonempty, compact and totally ordered by
+  inclusion.
+\item[\ref{pr:character}] Over each bounded interval there are only
+  finitely many powers of \(z\).  Apply Fact~\ref{fact:peter-weyl}
+  to the quotient and diagonalize simultaneously.
+\item[\ref{pr:dense}] For \(h\in A\) choose \(g\in A\cap K\) with
+  \(\chi(g)=\chi(h)\), and consider \(hg^{-1}\).
+\item[\ref{pr:cyclic}] For a compact interval \(I\) the powers in
+  \(q^{-1}(I)\) come from \(A\cap q^{-1}(I/n)\).  Use
+  \(q(h^n)=nq(h)\) again when \(h^n=a\).
+\item[\ref{pr:section}] The restriction of \(q\) to \(A\) is a
+  closed continuous bijection onto \(\R\).
+\item[\ref{pr:torus}] By Problem~\ref{pr:section} a minimal
+  element is the image of a section; conversely \(q\) is
+  bijective on each of these closed groups.
+\item[\ref{pr:su2}] Compute \((t,g)(t',e^{-t'X})\) and
+  \((t',e^{-t'X})(t,g)\).  The element \((t,g)\) commutes with
+  \((0,k)\) if and only if \(ge^{tX}\) commutes with \(k\), and
+  the center of \(\SU(2)\) is \(\{\pm1\}\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-reconstruct}] Apply local innerness to conjugation,
+  correct the lift by an element of \(K\) and use openness of \(q\).
+\item[\ref{pr:back-why}] Consider the strip over \([0,1]\) and the
+  image of the power map over a compact interval.
+\end{description}
+
+\begin{thebibliography}{GLN}
+\bibitem[GLN]{GLN} \href{https://github.com/constantterm/gln/tree/9924a35}{constantterm/gln} (anonymous), commit \texttt{9924a35}, Apache 2.0.
+\end{thebibliography}
+
+\end{document}
