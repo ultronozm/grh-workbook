@@ -28,7 +28,7 @@ PAGE = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Withdrawn: {title}</title>
-<link rel="stylesheet" href="tex.css">
+<link rel="stylesheet" href="tex-site/tex.css">
 </head>
 <body>
 <div class="my-links-container"><a href="index.html" class="my-link">home</a></div>
@@ -75,7 +75,7 @@ MOVED_PAGE = """<!DOCTYPE html>
 <meta http-equiv="refresh" content="0; url={target}">
 <link rel="canonical" href="{target}">
 <title>Moved: {title}</title>
-<link rel="stylesheet" href="tex.css">
+<link rel="stylesheet" href="tex-site/tex.css">
 </head>
 <body>
 <div class="my-links-container"><a href="index.html" class="my-link">home</a></div>
