@@ -1,5 +1,9 @@
 # GRH and more via exercises
 
+## 31 December 2026.  Maps for every area
+
+Each goal page and the landing page now link to a map.  The eight new maps show which Parts cite earlier Parts and which sheets cite earlier sheets.  The Artin map links to each statement, Part and sheet, including the side sheet.
+
 ## 16 December 2026.  Artin Part II and abc Part I
 
 ART 6–9 prove Theorem I from four statements deferred to later Parts.  A new goal, abc, following OpenAI's proof: ABC 1–3 deduce abc from a bound on separated lists of exceptional triples and state the two results from which it follows.
