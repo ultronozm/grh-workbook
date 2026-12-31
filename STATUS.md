@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Langlands for GL<sub>n</sub> via the Gaussian model, Part IX (30 Dec)
+
+[LGN 53–57](lgn.org) complete the discussion of Laplace eigenvalue \(1/4\) in LGN 31.  We prove that if \(T_nf=\lambda f\) for one \(n\ge1\) and a nonzero Maass form \(f\) of Laplace eigenvalue \(1/4\), then \(\lambda\) is an algebraic integer.  Two theorems quoted from `constantterm/gln` give the correspondence between normal newforms of eigenvalue \(1/4\) and irreducible even two-dimensional Artin representations over \(\mathbb{Q}\) up to conjugation.  For a continuous \(\ell\)-adic Galois representation over a number field unramified outside finitely many places, we deduce finiteness of the image from finiteness of inertia above \(\ell\), using two quoted results and the Chebotarev density theorem.
+
 #### Reciprocity and motives, Parts I and II (30 Dec)
 
 The twelve sheets on [reciprocity and motives](rmo.org) follow the anonymous Lean development `constantterm/gln` at commit `9924a35`.  RMO 1–5 recover local factors from point counts, specialize the Hasse–Weil theorem and compute three Sato–Tate distributions for elliptic curves.  RMO 6–11 prove Theorem R from quoted results.  We induce the trace to the absolute Galois group of the rationals, deduce integrality of the masses in the explicit formula from positivity and compute the order of the pole from a mean over primes.  RMO 12 compares two completions and lists the results proved and quoted in both Parts.
