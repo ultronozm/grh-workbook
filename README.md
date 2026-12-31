@@ -2,7 +2,7 @@
 
 **Site: <https://ultronozm.github.io/grh-workbook/>**
 
-The site presents recent proofs as series of exercise sheets.  Its landing page (source: [index.org](index.org)) leads to ten goal pages, one per area, and a joint [catalogue](all.org) of all sheets.
+The site presents recent proofs as series of exercise sheets.  Its landing page (source: [index.org](index.org)) leads to eleven goal pages, one per area, and a joint [catalogue](all.org) of all sheets.
 
 [GRH via exercises](grh.org) presents Alpöge's proof of the generalized Riemann hypothesis for Dirichlet $L$-functions, following the rewritten Lean proof (<https://github.com/lsernau/grh-lean>, commit `72fead1`, on which the Lean community's repository is now based), in the style of Onishchik–Vinberg.  Parts I–V treat one ingredient per sheet in its simplest setting; Part VI states the ingredients in the generality of the proof and deduces the theorem.  The [map](https://ultronozm.github.io/grh-workbook/flowchart.html) includes a seminar plan.
 
@@ -23,6 +23,8 @@ The site presents recent proofs as series of exercise sheets.  Its landing page 
 [The p-curvature conjecture](pcv.org) follows the anonymous Lean development [constantterm/gln](https://github.com/constantterm/gln/tree/9924a35).  PCV 1–6 relate a divisibility test for differential equations on the line to Grothendieck’s and Katz’s conjectures in several variables.  PCV 7–12 deduce algebraicity on the line from results on denominators, monodromy and Frobenius and a trace relation obtained by Stepanov’s method.  The goal page lists the main results quoted in each Part.
 
 [Reciprocity and motives](rmo.org) follows the anonymous Lean development [constantterm/gln](https://github.com/constantterm/gln/tree/9924a35).  RMO 1–5 recover Euler factors from point counts and specialize the quoted Hasse–Weil and Sato–Tate theorems.  RMO 6–11 deduce the Riemann hypothesis and the order of the pole for the incomplete Euler product of an integral pure representation from results quoted in the sheets.  RMO 12 compares two completions and states a purity theorem for representations with integer traces.
+
+[The section conjecture](sec.org) follows the anonymous Lean development [constantterm/gln](https://github.com/constantterm/gln/tree/9924a35).  SEC 1–6 deduce the section conjecture for smooth proper geometrically connected curves of genus at least two over number fields from quoted results.  The key step is to find the unique place of the maximal unramified extension of the function field fixed by a given section.
 
 The earlier version of the workbook, which followed the Lean code as first released, is kept under the tag `original-route`.  The site as built from it on 25 November 2026 is kept, frozen, in the directory `original-route/` (static files, not processed by the build; served at `original-route/`).  Its withdrawn sheets are listed in `scripts/withdrawn.tsv`; the site answers their old URLs with a short page that links to the GRH guide (`scripts/make-withdrawn.py`).
 

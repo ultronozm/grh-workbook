@@ -30,6 +30,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### The section conjecture, Part I (31 Dec)
+
+[SEC 1–6](sec.org) deduce the section conjecture for proper curves over number fields from results quoted from the anonymous Lean development `constantterm/gln` at commit `9924a35`.  We attach a marked extension to a section, realize it over almost every completion and apply a local-to-global theorem.  Pulling back a place along a field embedding gives the place fixed by the section.  We quote the comparison with curves and the example of a curve of genus at least two over every number field.
+
 #### Reciprocity and motives, Part III (31 Dec)
 
 [RMO 13–19](rmo.org) prove Theorem M on weights and monodromy from Grothendieck's theorem and a bound quoted from `constantterm/gln`.  We deduce the weight–monodromy theorem for the \(\ell\)-adic cohomology of smooth proper varieties over \(p\)-adic fields with \(p\ne\ell\).  We quote the de Rham theorem for semisimple integral pure representations and outline its proof.  For the Jacobian of \(X_0(23)\) we recover Frobenius traces from point counts at \(3\), \(5\) and \(7\) and compute the Euler factor at \(23\) from the two normalized newforms of weight two, level \(23\) and trivial character.

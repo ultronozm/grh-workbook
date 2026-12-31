@@ -272,11 +272,12 @@ GOALS = {
     "EC": ("25d68c0", "lean", "~/work/repos/openai/math", True),
     # The BSD sheets cite OpenAI's release of 25 December 2026.
     "BSD": ("0364b3e", "lean", "~/work/repos/openai/math", True),
-    # RCC, LGN, PCV, RMO and Artin Part IV cite constantterm/gln with root-relative paths.
+    # RCC, LGN, PCV, RMO, SEC and Artin Part IV cite constantterm/gln with root-relative paths.
     "RCC": ("9924a35", "", "~/work/repos/rh-ref/gln", True),
     "LGN": ("9924a35", "", "~/work/repos/rh-ref/gln", True),
     "PCV": ("9924a35", "", "~/work/repos/rh-ref/gln", True),
     "RMO": ("9924a35", "", "~/work/repos/rh-ref/gln", True),
+    "SEC": ("9924a35", "", "~/work/repos/rh-ref/gln", True),
     # Zhuang's sheets pin the revision in the link macros and use root-relative paths.
     "RH": (None, "", "~/work/repos/rh-ref/zhuang-understanding-rh", True),
 }
@@ -356,6 +357,7 @@ def main():
     lgn = ids("20270215T000000--lgn-workbook__guide.org")
     pcv = ids("20270301T000000--pcv-workbook__guide.org")
     rmo = ids("20270310T000000--rmo-workbook__guide.org")
+    sec = ids("20270320T000000--sec-workbook__guide.org")
     # ERH Parts XVIII-XXII, from the Part heading to the side sheets, cite
     # Zhuang's Lean development.
     guide = (ROOT / "20261214T000000--erh-workbook__guide.org").read_text(encoding="utf-8")
@@ -369,7 +371,8 @@ def main():
             else "RCC" if p.name[:15] in rcc
             else "LGN" if p.name[:15] in lgn
             else "PCV" if p.name[:15] in pcv
-            else "RMO" if p.name[:15] in rmo else draft_goal(p) for p in sheets}
+            else "RMO" if p.name[:15] in rmo
+            else "SEC" if p.name[:15] in sec else draft_goal(p) for p in sheets}
     return int(any([check_goal([p for p in sheets if goal[p] == name], name) for name in GOALS]))
 
 

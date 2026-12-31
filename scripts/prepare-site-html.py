@@ -85,7 +85,8 @@ def main():
                         else "rcc" if chapter[1].startswith("RCC ")
                         else "lgn" if chapter[1].startswith("LGN ")
                         else "pcv" if chapter[1].startswith("PCV ")
-                        else "rmo" if chapter[1].startswith("RMO ") else "erh")
+                        else "rmo" if chapter[1].startswith("RMO ")
+                        else "sec" if chapter[1].startswith("SEC ") else "erh")
                 # A sheet's one link up is "contents", to its goal page;
                 # "home" is reserved for the landing page.
                 contents = f'<a href="{goal}.html" class="my-link">contents</a>'
@@ -94,7 +95,7 @@ def main():
                     output = output.replace(f'\n      {home}', "", 1)
                 else:
                     output = output.replace(home, contents, 1)
-        if page.name in {"grh.html", "erh.html", "artin.html", "abc.html", "elliptic.html", "bsd.html", "rcc.html", "lgn.html", "pcv.html", "rmo.html", "all.html"} and page.parent == Path("."):
+        if page.name in {"grh.html", "erh.html", "artin.html", "abc.html", "elliptic.html", "bsd.html", "rcc.html", "lgn.html", "pcv.html", "rmo.html", "sec.html", "all.html"} and page.parent == Path("."):
             # Org puts the count opt-in on the paragraph and its Overview link.
             # Exercises has already emitted the progress attributes here.
             output = re.sub(r'(<(?:p|a)\b[^<>]*?) class="tex-site-exercises-index-link"',
