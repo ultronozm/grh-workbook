@@ -42,6 +42,10 @@ A review for economy and literal wording, of the kind applied earlier to RCC and
 
 [RMO 13–19](rmo.org) prove Theorem M on weights and monodromy from Grothendieck's theorem and a bound quoted from `constantterm/gln`.  We deduce the weight–monodromy theorem for the \(\ell\)-adic cohomology of smooth proper varieties over \(p\)-adic fields with \(p\ne\ell\).  We quote the de Rham theorem for semisimple integral pure representations and outline its proof.  For the Jacobian of \(X_0(23)\) we recover Frobenius traces from point counts at \(3\), \(5\) and \(7\) and compute the Euler factor at \(23\) from the two normalized newforms of weight two, level \(23\) and trivial character.
 
+#### Langlands for GL<sub>n</sub> via the Gaussian model, Part XV (30 Dec)
+
+[LGN 84–89](lgn.org) examine the geometric estimates used in the cover theorem.  We deduce the pairing in LGN 15 from estimates on level sets and prove a lemma for choosing the vectors in LGN 16.  We quote the geometric constructions and the passage to the tree.  In rank at least three we deduce the criterion for nonpersistence in LGN 75 from a construction and a limit of weighted prime sums quoted from `constantterm/gln`.
+
 #### Langlands for GL<sub>n</sub> via the Gaussian model, Part XIV (30 Dec)
 
 [LGN 78–83](lgn.org) deduce the transfers used in the construction of the Langlands group from results quoted from `constantterm/gln`.  We descend a product from a Galois closure to the given number field and quote the passage from results on Galois representations to induction and base change.  The proof uses neither the Langlands group nor the Riemann hypothesis of LGN 47–52.
