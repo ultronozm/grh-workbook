@@ -42,6 +42,10 @@ A review for economy and literal wording, of the kind applied earlier to RCC and
 
 [RMO 13–19](rmo.org) prove Theorem M on weights and monodromy from Grothendieck's theorem and a bound quoted from `constantterm/gln`.  We deduce the weight–monodromy theorem for the \(\ell\)-adic cohomology of smooth proper varieties over \(p\)-adic fields with \(p\ne\ell\).  We quote the de Rham theorem for semisimple integral pure representations and outline its proof.  For the Jacobian of \(X_0(23)\) we recover Frobenius traces from point counts at \(3\), \(5\) and \(7\) and compute the Euler factor at \(23\) from the two normalized newforms of weight two, level \(23\) and trivial character.
 
+#### Langlands for GL<sub>n</sub> via the Gaussian model, Parts XVIII and XIX (30 Dec)
+
+[LGN 99–104](lgn.org) prove triviality on the central section in every weight, the finite image assertion of LGN 27 and the six exponentials theorem.  A quantitative form of Kronecker's theorem gives the approximation modulo one used in LGN 95.  We deduce the persistence estimate of LGN 92 using two results quoted from `constantterm/gln`, superrigidity over \(\mathbb{R}\) and persistence of a nonzero limit.
+
 #### Langlands for GL<sub>n</sub> via the Gaussian model, Parts XVI and XVII (30 Dec)
 
 [LGN 90–98](lgn.org) prove the Weil-number theorem and the companion lemma quoted in LGN 26, including the results on traces used in LGN 28.  We quote rationality from the infinity type, estimates and comparisons of traces, and results on approximation and Galois representations.  The Maass form of level 229 and Laplace eigenvalue 1/4 is a running example.
