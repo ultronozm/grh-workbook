@@ -42,6 +42,10 @@ A review for economy and literal wording, of the kind applied earlier to RCC and
 
 [RMO 13–19](rmo.org) prove Theorem M on weights and monodromy from Grothendieck's theorem and a bound quoted from `constantterm/gln`.  We deduce the weight–monodromy theorem for the \(\ell\)-adic cohomology of smooth proper varieties over \(p\)-adic fields with \(p\ne\ell\).  We quote the de Rham theorem for semisimple integral pure representations and outline its proof.  For the Jacobian of \(X_0(23)\) we recover Frobenius traces from point counts at \(3\), \(5\) and \(7\) and compute the Euler factor at \(23\) from the two normalized newforms of weight two, level \(23\) and trivial character.
 
+#### Langlands for GL<sub>n</sub> via the Gaussian model, Part XIV (30 Dec)
+
+[LGN 78–83](lgn.org) deduce the transfers used in the construction of the Langlands group from results quoted from `constantterm/gln`.  We descend a product from a Galois closure to the given number field and quote the passage from results on Galois representations to induction and base change.  The proof uses neither the Langlands group nor the Riemann hypothesis of LGN 47–52.
+
 #### Langlands for GL<sub>n</sub> via the Gaussian model, Part XIII (30 Dec)
 
 [LGN 74–77](lgn.org) prove the first assertion of the cover theorem of LGN 7 in every rank from geometric estimates and other results quoted from `constantterm/gln`.  We first represent the Satake systems of cuspidal eigenforms over \(\mathbb{Q}(i)\), descend to \(\mathbb{Q}\) and pass to every number field by averaging over Hecke characters.  We then prove irreducibility on each absolute cover.
