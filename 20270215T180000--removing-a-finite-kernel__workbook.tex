@@ -1,0 +1,441 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[rcc10-]{20270211T010000--how-closely-do-two-subspaces-agree-at-a-prime__workbook}
+\externaldocument[rcc11-]{20270211T020000--prime-windows-and-translation-invariance__workbook}
+\externaldocument[rcc17-]{20270211T080000--rank-height-and-tensor-products__workbook}
+\externaldocument[rcc23-]{20270211T125000--the-code-and-its-quotient__workbook}
+\externaldocument[lgn6-]{20270215T060000--translation-and-the-absolute-cover__workbook}
+\externaldocument[lgn13-]{20270215T130000--fixed-fields-and-closed-subgroups__workbook}
+
+\newcounter{chap}
+\input{chapters}
+\ifcsname chapters@20270215T180000\endcsname
+  \chapnumber{20270215T180000}
+\else
+  \renewcommand{\thechap}{?}
+\fi
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{fact}{Fact}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/constantterm/gln/blob/9924a35/#1\#L#2}{\texttt{#3} (\nolinkurl{#1}:#2)}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\DeclareMathOperator{\rk}{rk}
+\setlength{\emergencystretch}{2em}
+
+\title{Removing a finite kernel}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+Given the crossing obstruction, Theorem~\ref{rcc23-thm:code}
+for the field \(\Q\) gives a Lipschitz code \(A(z)\) on a
+Lie quotient \(Z_1\) of the idèle class group of \(\Q\).  The
+kernel \(F\) of the position on \(Z_1\) is finite: it is the image
+of the profinite group of finite units, and a Lie group has no
+small subgroups.  A theta family is indexed by \(\R\).  If \(F\) has
+order two, with nontrivial element \(f\), the sum \(A(z)+A(zf)\)
+depends only on the position of \(z\).  Does the sum satisfy the
+congruences that \(A\) satisfies at the primes?
+
+\paragraph{Prerequisites.}
+We use codes and Lipschitz codes (Definition~\ref{rcc10-def:code}),
+the reduced distance \(d_V\) and the height
+(Definitions~\ref{rcc17-def:reduction}
+and~\ref{rcc17-def:degree}), theta families, fields, constants and
+flows (Definitions~\ref{lgn6-def:theta}, \ref{lgn6-def:base}
+and~\ref{lgn6-def:flow}) and the conjugacy of embeddings of a
+Galois extension (Fact~\ref{lgn13-fact:conj}).
+
+Fix a world \(M\) and write \(h\) for its height.  Fix a flow
+\((Z_1,\ell,r_0)\) whose kernel \(F:=\ker\ell\) is finite, effective
+pairwise disjoint divisors \(P_p\) of degree one indexed by the
+rational primes, and elements \(\theta_p\in Z_1\) with
+\(\ell(\theta_p)=\log p\).  In Definition~\ref{rcc10-def:code}
+these are \(D_p\) and \(a_p\).  For a code we also assume the
+prime distribution of Problem~\ref{rcc11-pr:quotient}: for
+every continuous compactly supported \(g:Z_1\to\R\),
+\[
+  \lim_{\ell(x)\to\infty}
+  \sum_p\frac{\log p}{p}g(\theta_p x^{-1})
+  =\int_{Z_1}g(z)\,d z ,
+\]
+where the Haar measure of \(Z_1\) is the product of the
+probability measure on \(F\) and Lebesgue measure on
+\(r_0(\R)\).  \emph{Almost all} primes means all but finitely
+many.
+
+\section{Lipschitz families}\label{sec:lip}
+
+\begin{definition}\label{def:lip}
+  Let \(I\) be a finite set.  A family of subspaces
+  \(B(z)\subseteq M^I\), \(z\in Z_1\), is \emph{Lipschitz} with
+  constants \((C,C')\) if the following conditions hold.
+  \begin{enumerate}
+  \item[(i)] Each \(B(z)\) is a bundle and
+    \(h(B(z))\le Ce^{\ell(z)}\).
+  \item[(ii)] For every \(a>0\), almost all \(p\) satisfy
+    \[
+      d_V\bigl(B(z\theta_p^j),B(z)\bigr)\le C'a,\qquad
+      V:=ae^{\ell(z)}\log p\,P_p,
+    \]
+    for every \(z\in Z_1\) and every integer \(j\ge1\).
+  \end{enumerate}
+\end{definition}
+
+The family of a Lipschitz code is Lipschitz
+(\hyperref[lean:lip]{Lean details}).
+
+\begin{problem}\label{pr:theta-is-lip}
+  Take \(Z_1=\R\), \(\ell=r_0=\operatorname{id}\) and
+  \(\theta_p=\log p\).  Show that the family \(A\) of a theta family
+  \((P_p,A)\) is Lipschitz.  Which two clauses of
+  Definition~\ref{lgn6-def:theta} does a Lipschitz family
+  \(B(t)\subseteq M\), \(t\in\R\), need in addition to be the family
+  of a theta family with the divisors \(P_p\)?
+\end{problem}
+
+\begin{problem}\label{pr:shift}
+  Let \(B\) be Lipschitz with constants \((C,C')\) and
+  \(u\in Z_1\).  Show that \(z\mapsto B(uz)\) is Lipschitz with
+  constants \((Ce^{\ell(u)},C'e^{-\ell(u)})\).  For
+  \(\ell(u)=\log2\) and \((C,C')=(3,3)\), what are the new
+  constants?
+\end{problem}
+
+\begin{problem}\label{pr:lines}
+  In \(\Z^2\) with basis \(e_1,e_2\) and a prime \(p\), let
+  \[
+    X=X'=Y=\Z e_1,\qquad Y'=\Z(e_1+pe_2).
+  \]
+  Show that \(X\) and \(Y\) have the same image in
+  \((\Z/p)^2\), and so do \(X'\) and \(Y'\), but \(X+X'\) and
+  \(Y+Y'\) have ranks \(1\) and \(2\).  Do congruences of the
+  summands force equality of the ranks of the sums?
+\end{problem}
+
+The next Fact is quoted from \cite{GLN}
+(\hyperref[lean:lip-ops]{Lean details}).
+
+\begin{fact}\label{fact:lip-ops}
+  Let \(B\) and \(B'\) be Lipschitz families with constants
+  \((C_1,C'_1)\) and \((C_2,C'_2)\).
+  \begin{enumerate}
+  \item[(a)] The family \(z\mapsto B(z)\times B'(z)\) is
+    Lipschitz with constants \((C_1+C_2,C'_1+C'_2)\).
+  \item[(b)] Let \(f\) be an integer matrix such that the rank of
+    \(fB(z)\) does not depend on \(z\).  Then \(z\mapsto fB(z)\)
+    is Lipschitz with constants \((C_1,2(C'_1+1))\).  The same
+    holds for inverse images \(f^{-1}B(z)\) of constant rank.
+  \item[(c)] For a site permutation \(g\), the family
+    \(z\mapsto gB(z)\) is Lipschitz with constants
+    \((C_1,C'_1)\).  A constant family with neutral value is
+    Lipschitz with constants \((0,0)\).
+  \end{enumerate}
+\end{fact}
+
+\begin{problem}\label{pr:sum-constant}
+  Let \(B,B'\subseteq M^I\) be Lipschitz with constants \((1,1)\)
+  and \((1,2)\), and suppose \(\rk(B(z)+B'(z))\) does not depend
+  on \(z\).  Find constants for \(z\mapsto B(z)+B'(z)\) from
+  Fact~\ref{fact:lip-ops}.
+\end{problem}
+
+\section{The orbits of a field}\label{sec:orbits}
+
+Let \(c\) be a Lipschitz code on \(Z_1\) with divisors \(P_p\),
+elements \(\theta_p\) and family \(A(z)\subseteq M\).  Write \(N_c\)
+for the smallest field containing the constants and all \(A(z)\).
+The next Fact is quoted from \cite{GLN}
+(\hyperref[lean:acts]{Lean details}).
+
+\begin{fact}\label{fact:acts}
+  \begin{enumerate}
+  \item[(a)] There is a right action of \(Z_1\) on the members of
+    \(N_c\) in every power, with continuous orbit maps, such that
+    each \(u\in Z_1\) acts by an embedding of \(N_c\) that fixes
+    the constants and
+    \[
+      A(z)\cdot u=A(zu)\qquad(z,u\in Z_1).
+    \]
+  \item[(b)] Write \(N_c^F\) for the field of members fixed by
+    \(F\).  The extension \(N_c/N_c^F\) is Galois
+    (Definition~\ref{lgn6-def:absolute}) for the image of \(F\)
+    in the group of permutations of the members of \(N_c\).
+  \item[(c)] For every member \(X\) of \(N_c\) there is a member
+    \(Y\subseteq M\) of \(N_c\) such that each \(u\in Z_1\) fixes
+    \(Y\) if and only if it fixes \(X\).
+  \item[(d)] If \(A(z)=A(z')\), then \(\ell(z)=\ell(z')\).
+  \end{enumerate}
+\end{fact}
+
+Each embedding preserves rank, intersections, images and inverse
+images by integer matrices and commutes with site permutations.
+Write \(\mathcal{P}\) for the set of members \(X\) of \(N_c\)
+whose orbit \(u\mapsto X\cdot u\) is a Lipschitz family.
+
+\begin{problem}\label{pr:class}
+  Show that \(\mathcal{P}\) contains the constants and every
+  \(A(z)\).  Show that \(\mathcal{P}\) is closed under products,
+  under images and inverse images by integer matrices and under
+  site permutations.
+\end{problem}
+
+\begin{problem}\label{pr:cap}
+  Express \(X\cap Y\) as an inverse image of \(X\times Y\), and
+  \(X+Y\) as an image.  Deduce that \(\mathcal{P}\) is closed
+  under intersections and sums.
+\end{problem}
+
+We quote from \cite{GLN} a description of \(N_c\)
+(\hyperref[lean:acts]{Lean details}).  The members of \(N_c\) in a
+power \(M^I\) are the limits, for the rank distance, of subspaces
+obtained from constants and site permutations of the \(A(z)\) by
+finitely many products, intersections, images and inverse images.
+
+\begin{problem}\label{pr:dense}
+  Deduce from this description that \(\mathcal{P}\) is dense in
+  \(N_c\) in every power.
+\end{problem}
+
+\section{Summing over the kernel}\label{sec:sum}
+
+For \(Y\in\mathcal{P}\) put
+\[
+  S(Y):=\sum_{f\in F}Y\cdot f .
+\]
+
+\begin{problem}\label{pr:sums}
+  Show that \(S(Y)\in\mathcal{P}\) and \(S(Y)\cdot f=S(Y)\) for
+  \(f\in F\).  Answer the opening question.
+\end{problem}
+
+\begin{problem}\label{pr:approximate}
+  Let \(X\) be a member of \(N_c^F\) and \(Y_n\in\mathcal{P}\)
+  with \(d(Y_n,X)\to0\).  Show that \(d(S(Y_n),X)\to0\).
+\end{problem}
+
+\begin{problem}\label{pr:descend}
+  Let \(Y\in\mathcal{P}\), \(Y\subseteq M\), and put
+  \(B(t):=S(Y)\cdot r_0(t)\) for \(t\in\R\).  Show that
+  \(B(\ell(z))=S(Y)\cdot z\) for \(z\in Z_1\).  Deduce that
+  \(z\mapsto B(\ell(z))\) is Lipschitz, and show that \(B\) is
+  uniformly continuous on \(\R\).
+\end{problem}
+
+Chapter~\ref{lgn13-chap} states Fact~\ref{lgn13-fact:conj} for a
+world that has swaps and for a Galois extension whose smaller
+field contains the constants.  The field \(N_c^F\) contains the
+constants by Fact~\ref{fact:acts}(a).  In \cite{GLN} the Fact is
+proved for every world, and we use it for \(M\)
+(\hyperref[lean:theta]{Lean details}).
+
+\begin{problem}\label{pr:contradiction}
+  Suppose that \(B(1)=B(0)\) for every family \(B\) as in
+  Problem~\ref{pr:descend}.  Show that \(r_0(1)\) fixes every
+  member of \(N_c^F\).  Deduce from Fact~\ref{lgn13-fact:conj},
+  applied to the Galois extension \(N_c/N_c^F\) of
+  Fact~\ref{fact:acts}(b),
+  that there is \(f\in F\) with \(X\cdot r_0(1)=X\cdot f\) for all
+  \(X\) in \(N_c\).  Apply this to \(X=A(1)\), with \(1\) the
+  identity of \(Z_1\), and obtain the equality \(1=0\) of
+  positions from Fact~\ref{fact:acts}(d).
+\end{problem}
+
+\begin{problem}\label{pr:assemble}
+  Prove Theorem~\ref{thm:theta}.  For each clause of
+  Definition~\ref{lgn6-def:theta}, say which of
+  Definition~\ref{def:lip} and
+  Problems~\ref{pr:descend} and~\ref{pr:contradiction} supplies
+  it.
+\end{problem}
+
+\begin{theorem}\label{thm:theta}
+  Let \(c\) be a Lipschitz code on a flow \(Z_1\) with finite
+  kernel.  There is a uniformly continuous family of bundles
+  \(A'(t)\subseteq M\), \(t\in\R\), with \(A'(1)\ne A'(0)\), such
+  that \(z\mapsto A'(\ell(z))\) is Lipschitz.  With the divisors
+  \(P_p\) of \(c\), the family \(A'\) is a theta family.
+\end{theorem}
+
+\begin{example}\label{eg:line-code}
+  Let \(Z_1=\R\).  Then \(F=1\), \(S(Y)=Y\) and \(N_c^F=N_c\).
+  The family \(B(t)=A(0)\cdot t=A(t)\) of
+  Problem~\ref{pr:descend} is the family of the code, and
+  \(A(1)\ne A(0)\) by Fact~\ref{fact:acts}(d).
+\end{example}
+
+\begin{leanremark}\phantomsection\label{rem:lean}
+  \raggedright\small
+  \phantomsection\label{lean:lip}
+  The prime distribution is part of
+  \leansrc{GaussianModel/Foundations/Defs/Code.lean}{9}{Primes}.
+  Definition~\ref{def:lip} is
+  \leansrc{GaussianModel/Foundations/Orbits/Congruence.lean}{12}{Orbits.Lipschitz};
+  the family of a Lipschitz code satisfies it by
+  \leansrc{GaussianModel/Foundations/Orbits/Congruence.lean}{18}{Code.Lipschitz.family}.
+  For a theta family the code on the flow \(\R\) and its
+  properties are
+  \leansrc{GaussianModel/Foundations/Integers/ThetaCode.lean}{36}{Theta.code},
+  \leansrc{GaussianModel/Foundations/Integers/ThetaCode.lean}{48}{Theta.lipschitz}
+  and
+  \leansrc{GaussianModel/Foundations/Integers/ThetaCode.lean}{51}{Theta.faithful}.
+  For one coordinate Problem~\ref{pr:shift} is
+  \leansrc{GaussianModel/Foundations/Integers/ThetaCodeExistence.lean}{15}{shift}.
+
+  \phantomsection\label{lean:lip-ops}
+  Fact~\ref{fact:lip-ops}(a) is
+  \leansrc{GaussianModel/Foundations/Orbits/Congruence.lean}{44}{Lipschitz.prod}.
+  Part~(b) is
+  \leansrc{GaussianModel/Foundations/Orbits/Congruence.lean}{62}{Lipschitz.map}
+  and
+  \leansrc{GaussianModel/Foundations/Orbits/Congruence.lean}{72}{Lipschitz.comap},
+  both proved from
+  \leansrc{GaussianModel/Foundations/Orbits/Congruence.lean}{51}{Lipschitz.step},
+  which produces the constant \(2(C'+1)\).  Part~(c) is
+  \leansrc{GaussianModel/Foundations/Orbits/Congruence.lean}{41}{Lipschitz.perm}
+  and
+  \leansrc{GaussianModel/Foundations/Orbits/Congruence.lean}{34}{Lipschitz.const}.
+
+  \phantomsection\label{lean:acts}
+  Fact~\ref{fact:acts}(a) is
+  \leansrc{GaussianModel/Foundations/Integers/Basic.lean}{151}{exists\_acts},
+  applied at line~26 of
+  \leansrc{GaussianModel/Foundations/Integers/ThetaCodeExistence.lean}{24}{exists\_invariant}.
+  Part~(b) is the action
+  \leansrc{GaussianModel/Foundations/Integers/Algebraic.lean}{21}{action}
+  of the kernel with
+  \leansrc{GaussianModel/Foundations/Integers/Algebraic.lean}{29}{fixed\_action}.
+  Part~(c) is
+  \leansrc{GaussianModel/Foundations/Integers/PrimitiveElement.lean}{12}{Acts.exists\_unit}
+  and part~(d) is
+  \leansrc{GaussianModel/Foundations/CodesAndCurves/Translation.lean}{174}{Code.pos\_eq}.
+  The description of the members of \(N_c\) in
+  Problem~\ref{pr:dense} is
+  \leansrc{GaussianModel/Foundations/Integers/Basic.lean}{73}{fieldOf\_toClass}.
+
+  \phantomsection\label{lean:theta}
+  Theorem~\ref{thm:theta} is
+  \leansrc{GaussianModel/Foundations/Integers/ThetaCodeExistence.lean}{24}{exists\_invariant}.
+  Its proof is the argument of
+  Problems~\ref{pr:class}--\ref{pr:contradiction}: lines 27--36
+  define \(\mathcal{P}\) and prove its density, lines 39--50 treat
+  the sums and lines 52--58 give the contradiction, using
+  \leansrc{GaussianModel/Foundations/Galois/Conjugate.lean}{96}{conjugate},
+  which has no hypothesis on swaps.
+  The theta family is formed in the proof of
+  \leansrc{GaussianModel/Foundations/Integers/ThetaCodeExistence.lean}{71}{exists\_level},
+  for the code over \(\Q\) given by
+  \leansrc{GaussianModel/Foundations/Theta/Main.lean}{16}{exists\_code}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Definition~\ref{def:lip}, Facts~\ref{fact:lip-ops}
+and~\ref{fact:acts} and Theorem~\ref{thm:theta}.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-why}
+  \emph{Why this way?}  The proof forms \(S(Y)\) for
+  \(Y\in\mathcal{P}\) and not only \(S(A(z))\).  Which step of
+  Problem~\ref{pr:contradiction} would fail with the sums
+  \(S(A(z))\) alone?
+\end{problem}
+
+\begin{problem}\label{pr:back-extreme}
+  \emph{Extreme case.}  Let \(F\) be trivial.  Prove
+  Theorem~\ref{thm:theta} directly from the code axioms and
+  Fact~\ref{fact:acts}(d).
+\end{problem}
+
+\section*{Hints}
+\subsection*{\S\ref{sec:lip}}
+\begin{description}
+\item[\ref{pr:theta-is-lip}] Compare
+  Definition~\ref{def:lip} with
+  Definition~\ref{lgn6-def:theta}(ii)--(iii) term by term.  A
+  Lipschitz family may be constant, and
+  Definition~\ref{def:lip} does not mention continuity.
+\item[\ref{pr:shift}] Write
+  \(ae^{\ell(z)}=(ae^{-\ell(u)})e^{\ell(uz)}\) and apply
+  Definition~\ref{def:lip}(ii) to \(B\) at \(uz\) with
+  \(ae^{-\ell(u)}\) in place of \(a\).  The constants are
+  \((6,3/2)\).
+\item[\ref{pr:lines}] The image of \(Y+Y'\) in \((\Z/p)^2\) is
+  still a line.  Before reduction the two generators have
+  determinant \(p\).
+\item[\ref{pr:sum-constant}] The sum is the image of
+  \(B(z)\times B'(z)\) under \((x,y)\mapsto x+y\).  The constants
+  are \((2,8)\).
+\end{description}
+
+\subsection*{\S\ref{sec:orbits}}
+\begin{description}
+\item[\ref{pr:class}] The orbit of \(A(z)\) is \(u\mapsto A(zu)\);
+  use Problem~\ref{pr:shift}.  The orbit of \(fX\) is
+  \(u\mapsto f(X\cdot u)\), and its rank does not depend on \(u\)
+  because each \(u\) preserves rank.
+\item[\ref{pr:cap}] Use the diagonal \(x\mapsto(x,x)\) and the
+  addition \((x,y)\mapsto x+y\).
+\item[\ref{pr:dense}] Each subspace in the description lies in
+  \(\mathcal{P}\) by Problems~\ref{pr:class} and~\ref{pr:cap}.
+\end{description}
+
+\subsection*{\S\ref{sec:sum}}
+\begin{description}
+\item[\ref{pr:sums}] The orbit of \(Y\cdot f\) is
+  \(u\mapsto Y\cdot(fu)\), a shift of the orbit of \(Y\) as in
+  Problem~\ref{pr:shift}.  Then use Problem~\ref{pr:cap}.  Right
+  multiplication by \(f\) permutes \(F\).
+\item[\ref{pr:approximate}] Each \(f\) is an isometry and
+  \(X\cdot f=X\).  For sums,
+  \(d(X_1+X_2,Y_1+Y_2)\le d(X_1,Y_1)+d(X_2,Y_2)\).
+\item[\ref{pr:descend}] Write \(z=r_0(\ell(z))f\) with
+  \(f\in F\).  The orbit map of \(S(Y)\) is continuous, \(r_0\) is
+  a homomorphism, and each element of \(Z_1\) acts by an
+  isometry; hence \(d(B(s),B(t))=d(B(s-t),B(0))\).
+\item[\ref{pr:contradiction}] For \(X\subseteq M\) in \(N_c^F\)
+  use Problems~\ref{pr:dense} and~\ref{pr:approximate} and pass to
+  the limit; for a member in another power use
+  Fact~\ref{fact:acts}(c).  In Fact~\ref{lgn13-fact:conj} take
+  the inclusion of \(N_c\) and the embedding
+  \(X\mapsto X\cdot r_0(1)\), and the identity for both points.
+  Finally \(A(1)\cdot r_0(1)=A(r_0(1))\) and \(A(1)\cdot f=A(f)\).
+\item[\ref{pr:assemble}] Take \(A'=B\) for a family of
+  Problem~\ref{pr:descend} with \(B(1)\ne B(0)\).  At
+  \(z=r_0(t)\) the Lipschitz condition is
+  Definition~\ref{lgn6-def:theta}(iii), because
+  \(\ell(r_0(t)\theta_p^j)=t+j\log p\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-why}] We proved density for \(\mathcal{P}\).
+  What would give the approximation in
+  Problem~\ref{pr:approximate} using only \(Y_n=A(z_n)\)?
+\item[\ref{pr:back-extreme}] Take \(A'(t):=A(r_0(t))\).
+\end{description}
+
+\begin{thebibliography}{GLN}
+\bibitem[GLN]{GLN} \href{https://github.com/constantterm/gln/tree/9924a35}{constantterm/gln} (anonymous), commit \texttt{9924a35}, Apache 2.0.
+\end{thebibliography}
+
+\end{document}

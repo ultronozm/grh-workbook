@@ -1,5 +1,17 @@
 # GRH and more via exercises
 
+## 1 January 2027.  The construction of the Langlands group
+
+[LGN 13–41](lgn.org) construct the group of the absolute cover and a large equipped world with a theta family.  LGN 146–149 assemble the datum and verify the eight laws using the cover theorem and other quoted inputs.  The 28 new sheets add 330 problems.  Published filenames and tags are unchanged.
+
+| Former LGN numbers | Current LGN numbers |
+| --- | --- |
+| 1–12 | 1–12 |
+| 13–68 | 42–97 |
+| 69 | 31 |
+| 70–73 | 21–24 |
+| 74–121 | 98–145 |
+
 ## 1 January 2027.  The group of motions and weight–monodromy
 
 [ATC 1–15](atc.org) construct the group of motions and relate the positions over a prime to places and ramification.  The six Parts already in the workbook are now Parts II–VII, ATC 16–44.  ATC 45–47 study the Weil quotient, sections and the choice of price.  ATC 48–49 deduce weight–monodromy from estimates in Paper V.  The twenty new sheets add 301 problems.
@@ -54,17 +66,17 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 [ATC 16–31](atc.org) follow OpenAI’s series of 30 December 2026.  We deduce the Riemann hypothesis for Hecke characters, then GRH and Ramanujan for unitary cuspidal representations from quoted results.  We recover a representation of the group of motions from two Hecke equations.  In the converse direction a pole detects the required cusp form.  We deduce functoriality and the strong Artin conjecture.
 
-#### Langlands for GL<sub>n</sub> via the Gaussian model, Parts XXII and XXIII (31 Dec)
+#### Langlands for GL<sub>n</sub> via the Gaussian model, Parts XXV and XXVI (31 Dec)
 
-[LGN 114–117](lgn.org) attach flags to leading digits, average marks over Frobenius elements and define sliding functions.  [LGN 118–121](lgn.org) quote the box theorem, prove that a sliding exponential has an integer exponent and deduce superrigidity for LGN 95 and 104 from four quoted statements.  They identify the quoted results on rational functionals, weights and unitary representations used in LGN 97–98.
+[LGN 138–141](lgn.org) attach flags to leading digits, average marks over Frobenius elements and define sliding functions.  [LGN 142–145](lgn.org) quote the box theorem, prove that a sliding exponential has an integer exponent and deduce superrigidity for LGN 119 and 128 from four quoted statements.  They identify the quoted results on rational functionals, weights and unitary representations used in LGN 121–122.
 
-#### Langlands for GL<sub>n</sub> via the Gaussian model, Parts XX and XXI (31 Dec)
+#### Langlands for GL<sub>n</sub> via the Gaussian model, Parts XXIII and XXIV (31 Dec)
 
-[LGN 105–109](lgn.org) pass from agreement at almost all primes to agreement at every prime off the level, prove irreducibility and give the descent and splitting arguments quoted in LGN 27 and 99.  [LGN 110–113](lgn.org) lift classical cusp eigenforms to the adèles and recover the trace at the real place and the weight from a two-step functional equation.  LGN 27, 31 and 99 now link to the proofs.
+[LGN 129–133](lgn.org) pass from agreement at almost all primes to agreement at every prime off the level, prove irreducibility and give the descent and splitting arguments quoted in LGN 56 and 123.  [LGN 134–137](lgn.org) lift classical cusp eigenforms to the adèles and recover the trace at the real place and the weight from a two-step functional equation.  LGN 56, 60 and 123 now link to the proofs.
 
 #### Economy pass on the newer areas (31 Dec)
 
-A review for economy and literal wording, of the kind applied earlier to RCC and LGN 1–31, was applied to LGN 32–63, Artin Part IV, PCV, RMO and SEC: quoted material no problem uses was cut and several statements were restated literally.  No label cited from another sheet changed.
+A review for economy and literal wording, of the kind applied earlier to RCC and to LGN 1–12 and 42–60, was applied to LGN 61–92, Artin Part IV, PCV, RMO and SEC: quoted material no problem uses was cut and several statements were restated literally.  No label cited from another sheet changed.
 
 #### The section conjecture, Part I (31 Dec)
 
@@ -74,77 +86,77 @@ A review for economy and literal wording, of the kind applied earlier to RCC and
 
 [RMO 13–19](rmo.org) prove Theorem M on weights and monodromy from Grothendieck's theorem and a bound quoted from `constantterm/gln`.  We deduce the weight–monodromy theorem for the \(\ell\)-adic cohomology of smooth proper varieties over \(p\)-adic fields with \(p\ne\ell\).  We quote the de Rham theorem for semisimple integral pure representations and outline its proof.  For the Jacobian of \(X_0(23)\) we recover Frobenius traces from point counts at \(3\), \(5\) and \(7\) and compute the Euler factor at \(23\) from the two normalized newforms of weight two, level \(23\) and trivial character.
 
-#### Langlands for GL<sub>n</sub> via the Gaussian model, Parts XVIII and XIX (30 Dec)
+#### Langlands for GL<sub>n</sub> via the Gaussian model, Parts XXI and XXII (30 Dec)
 
-[LGN 99–104](lgn.org) prove triviality on the central section in every weight, the finite image assertion of LGN 27 and the six exponentials theorem.  A quantitative form of Kronecker's theorem gives the approximation modulo one used in LGN 95.  We deduce the persistence estimate of LGN 92 using two results quoted from `constantterm/gln`, superrigidity over \(\mathbb{R}\) and persistence of a nonzero limit.
+[LGN 123–128](lgn.org) prove triviality on the central section in every weight, the finite image assertion of LGN 56 and the six exponentials theorem.  A quantitative form of Kronecker's theorem gives the approximation modulo one used in LGN 119.  We deduce the persistence estimate of LGN 116 using two results quoted from `constantterm/gln`, superrigidity over \(\mathbb{R}\) and persistence of a nonzero limit.
 
-#### Langlands for GL<sub>n</sub> via the Gaussian model, Parts XVI and XVII (30 Dec)
+#### Langlands for GL<sub>n</sub> via the Gaussian model, Parts XIX and XX (30 Dec)
 
-[LGN 90–98](lgn.org) prove the Weil-number theorem and the companion lemma quoted in LGN 26, including the results on traces used in LGN 28.  We quote rationality from the infinity type, estimates and comparisons of traces, and results on approximation and Galois representations.  The Maass form of level 229 and Laplace eigenvalue 1/4 is a running example.
+[LGN 114–122](lgn.org) prove the Weil-number theorem and the companion lemma quoted in LGN 55, including the results on traces used in LGN 57.  We quote rationality from the infinity type, estimates and comparisons of traces, and results on approximation and Galois representations.  The Maass form of level 229 and Laplace eigenvalue 1/4 is a running example.
+
+#### Langlands for GL<sub>n</sub> via the Gaussian model, Part XVIII (30 Dec)
+
+[LGN 108–113](lgn.org) examine the geometric estimates used in the cover theorem.  We deduce the pairing in LGN 44 from estimates on level sets and prove a lemma for choosing the vectors in LGN 45.  We quote the geometric constructions and the passage to the tree.  In rank at least three we deduce the criterion for nonpersistence in LGN 99 from a construction and a limit of weighted prime sums quoted from `constantterm/gln`.
+
+#### Langlands for GL<sub>n</sub> via the Gaussian model, Part XVII (30 Dec)
+
+[LGN 102–107](lgn.org) deduce the transfers used in the construction of the Langlands group from results quoted from `constantterm/gln`.  We descend a product from a Galois closure to the given number field and quote the passage from results on Galois representations to induction and base change.  The proof uses neither the Langlands group nor the Riemann hypothesis of LGN 76–81.
+
+#### Langlands for GL<sub>n</sub> via the Gaussian model, Part XVI (30 Dec)
+
+[LGN 98–101](lgn.org) prove the first assertion of the cover theorem of LGN 7 in every rank from geometric estimates and other results quoted from `constantterm/gln`.  We first represent the Satake systems of cuspidal eigenforms over \(\mathbb{Q}(i)\), descend to \(\mathbb{Q}\) and pass to every number field by averaging over Hecke characters.  We then prove irreducibility on each absolute cover.
+
+#### Langlands for GL<sub>n</sub> via the Gaussian model, Parts III and V (30 Dec)
+
+[LGN 21–24 and 31](lgn.org) deduce both existence assertions of LGN 6 from results quoted from `constantterm/gln`.  We obtain a large equipped world with a theta family.  For any theta family in a large world we prove that the fields of its Lie covers form a countable set and deduce the existence of an absolute cover.  The countability argument uses the Riemann hypothesis for \(\zeta\) from RCC 1–24.
 
 #### Langlands for GL<sub>n</sub> via the Gaussian model, Part XV (30 Dec)
 
-[LGN 84–89](lgn.org) examine the geometric estimates used in the cover theorem.  We deduce the pairing in LGN 15 from estimates on level sets and prove a lemma for choosing the vectors in LGN 16.  We quote the geometric constructions and the passage to the tree.  In rank at least three we deduce the criterion for nonpersistence in LGN 75 from a construction and a limit of weighted prime sums quoted from `constantterm/gln`.
+[LGN 93–97](lgn.org) deduce from Theorem A and other results quoted from `constantterm/gln` that the spectrum of \(\mathrm{SL}_2\) at a finite place of residue field size \(q\) consists of the unit circle and \(q^{\pm1}\).  For \(\mathrm{GL}_n\) we obtain the absolute values of the parameters from a partition of \(n\).  We quote Theorem F on generic temperedness and examine the estimate for Steinberg vectors in a two-dimensional example.  [RMO 16](rmo.org) now includes selected consequences of `Results.periodRings`.
 
 #### Langlands for GL<sub>n</sub> via the Gaussian model, Part XIV (30 Dec)
 
-[LGN 78–83](lgn.org) deduce the transfers used in the construction of the Langlands group from results quoted from `constantterm/gln`.  We descend a product from a Galois closure to the given number field and quote the passage from results on Galois representations to induction and base change.  The proof uses neither the Langlands group nor the Riemann hypothesis of LGN 47–52.
+[LGN 87–92](lgn.org) relate the points of \(y^2=x^3-x\) in a world to zeros of the completed Riemann zeta function.  From a multiplicity bound quoted from `constantterm/gln` we deduce that the dimension of the eigenspace of the flow with exponent \(s\) is at most the multiplicity of the zero at \(s\).  We quote equality in a hard world in characteristic zero and show in an example that the eigenspaces with \(|\operatorname{Im}s|<100\) span a space of dimension \(58\).  We also show that exponents paired nontrivially by the cup product sum to one and compute the mass of each nonzero level for the integral of the crossing measures.
 
 #### Langlands for GL<sub>n</sub> via the Gaussian model, Part XIII (30 Dec)
 
-[LGN 74–77](lgn.org) prove the first assertion of the cover theorem of LGN 7 in every rank from geometric estimates and other results quoted from `constantterm/gln`.  We first represent the Satake systems of cuspidal eigenforms over \(\mathbb{Q}(i)\), descend to \(\mathbb{Q}\) and pass to every number field by averaging over Hecke characters.  We then prove irreducibility on each absolute cover.
-
-#### Langlands for GL<sub>n</sub> via the Gaussian model, Part XII (30 Dec)
-
-[LGN 69–73](lgn.org) deduce both existence assertions of LGN 6 from results quoted from `constantterm/gln`.  We obtain a large equipped world with a theta family.  For any theta family in a large world we prove that the fields of its Lie covers form a countable set and deduce the existence of an absolute cover.  The countability argument uses the Riemann hypothesis for \(\zeta\) from RCC 1–24.
-
-#### Langlands for GL<sub>n</sub> via the Gaussian model, Part XI (30 Dec)
-
-[LGN 64–68](lgn.org) deduce from Theorem A and other results quoted from `constantterm/gln` that the spectrum of \(\mathrm{SL}_2\) at a finite place of residue field size \(q\) consists of the unit circle and \(q^{\pm1}\).  For \(\mathrm{GL}_n\) we obtain the absolute values of the parameters from a partition of \(n\).  We quote Theorem F on generic temperedness and examine the estimate for Steinberg vectors in a two-dimensional example.  [RMO 16](rmo.org) now includes selected consequences of `Results.periodRings`.
-
-#### Langlands for GL<sub>n</sub> via the Gaussian model, Part X (30 Dec)
-
-[LGN 58–63](lgn.org) relate the points of \(y^2=x^3-x\) in a world to zeros of the completed Riemann zeta function.  From a multiplicity bound quoted from `constantterm/gln` we deduce that the dimension of the eigenspace of the flow with exponent \(s\) is at most the multiplicity of the zero at \(s\).  We quote equality in a hard world in characteristic zero and show in an example that the eigenspaces with \(|\operatorname{Im}s|<100\) span a space of dimension \(58\).  We also show that exponents paired nontrivially by the cup product sum to one and compute the mass of each nonzero level for the integral of the crossing measures.
-
-#### Langlands for GL<sub>n</sub> via the Gaussian model, Part IX (30 Dec)
-
-[LGN 53–57](lgn.org) complete the discussion of Laplace eigenvalue \(1/4\) in LGN 31.  We prove that if \(T_nf=\lambda f\) for one \(n\ge1\) and a nonzero Maass form \(f\) of Laplace eigenvalue \(1/4\), then \(\lambda\) is an algebraic integer.  Two theorems quoted from `constantterm/gln` give the correspondence between normal newforms of eigenvalue \(1/4\) and irreducible even two-dimensional Artin representations over \(\mathbb{Q}\) up to conjugation.  For a continuous \(\ell\)-adic Galois representation over a number field unramified outside finitely many places, we deduce finiteness of the image from finiteness of inertia above \(\ell\), using two quoted results and the Chebotarev density theorem.
+[LGN 82–86](lgn.org) complete the discussion of Laplace eigenvalue \(1/4\) in LGN 60.  We prove that if \(T_nf=\lambda f\) for one \(n\ge1\) and a nonzero Maass form \(f\) of Laplace eigenvalue \(1/4\), then \(\lambda\) is an algebraic integer.  Two theorems quoted from `constantterm/gln` give the correspondence between normal newforms of eigenvalue \(1/4\) and irreducible even two-dimensional Artin representations over \(\mathbb{Q}\) up to conjugation.  For a continuous \(\ell\)-adic Galois representation over a number field unramified outside finitely many places, we deduce finiteness of the image from finiteness of inertia above \(\ell\), using two quoted results and the Chebotarev density theorem.
 
 #### Reciprocity and motives, Parts I and II (30 Dec)
 
 The twelve sheets on [reciprocity and motives](rmo.org) follow the anonymous Lean development `constantterm/gln` at commit `9924a35`.  RMO 1–5 recover local factors from point counts, specialize the Hasse–Weil theorem and compute three Sato–Tate distributions for elliptic curves.  RMO 6–11 prove Theorem R from quoted results.  We induce the trace to the absolute Galois group of the rationals, deduce integrality of the masses in the explicit formula from positivity and compute the order of the pole from a mean over primes.  RMO 12 compares two completions and lists the results proved and quoted in both Parts.
 
-#### Langlands for GL<sub>n</sub> via the Gaussian model, Part VIII (30 Dec)
+#### Langlands for GL<sub>n</sub> via the Gaussian model, Part XII (30 Dec)
 
-[LGN 47–52](lgn.org) deduce that the partial \(L\)-function of a cuspidal eigenform of rank at least two over a number field is entire and has no zeros in \(\operatorname{Re}s>1/2\).  From a hypothetical zero in the strip we obtain two classes whose pairing is nonzero by a calculation with moments and zero by a sign estimate.  We quote the analytic inputs, the construction of the classes, the moment identities, a nonvanishing criterion and the sign estimate from `constantterm/gln`.  The result over the rationals enters the proof of law (vi) of Part I.
+[LGN 76–81](lgn.org) deduce that the partial \(L\)-function of a cuspidal eigenform of rank at least two over a number field is entire and has no zeros in \(\operatorname{Re}s>1/2\).  From a hypothetical zero in the strip we obtain two classes whose pairing is nonzero by a calculation with moments and zero by a sign estimate.  We quote the analytic inputs, the construction of the classes, the moment identities, a nonvanishing criterion and the sign estimate from `constantterm/gln`.  The result over the rationals enters the proof of law (vi) of Part I.
 
 #### The p-curvature conjecture, Parts I–III (30 Dec)
 
 The twelve sheets on [the p-curvature conjecture](pcv.org) follow the anonymous Lean development `constantterm/gln` at commit `9924a35`.  PCV 1–6 introduce the test for algebraic solutions on the line and deduce the statements of Grothendieck and Katz in several variables using five quoted implications.  PCV 7–9 reduce the theorem on the line to irreducible systems.  PCV 10–12 use quoted results on monodromy, conjugate systems and Frobenius to bound the orders of ratios of eigenvalues.  A trace relation quoted from the same source then gives algebraicity.
 
-#### Langlands for GL<sub>n</sub> via the Gaussian model, Parts VI and VII (30 Dec)
+#### Langlands for GL<sub>n</sub> via the Gaussian model, Parts X and XI (30 Dec)
 
-[LGN 38–42](lgn.org) deduce the Ramanujan bound at every unramified place and GRH for partial Euler products of forms and pairs of forms from the laws of a Langlands group.  With additional results quoted from `constantterm/gln` we obtain Selberg's bound and equidistribution of Frobenius conjugacy classes in logarithmic mean.  [LGN 43–46](lgn.org) give two deductions of the Ramanujan bound with Hecke equations at just one finite place, without assuming a Langlands group.  One uses bounded power sums and a quoted transfer, the other a sign theorem for intersection numbers and the Hermite form.
+[LGN 67–71](lgn.org) deduce the Ramanujan bound at every unramified place and GRH for partial Euler products of forms and pairs of forms from the laws of a Langlands group.  With additional results quoted from `constantterm/gln` we obtain Selberg's bound and equidistribution of Frobenius conjugacy classes in logarithmic mean.  [LGN 72–75](lgn.org) give two deductions of the Ramanujan bound with Hecke equations at just one finite place, without assuming a Langlands group.  One uses bounded power sums and a quoted transfer, the other a sign theorem for intersection numbers and the Hermite form.
 
-#### Langlands for GL<sub>n</sub> via the Gaussian model, Part V (30 Dec)
+#### Langlands for GL<sub>n</sub> via the Gaussian model, Part IX (30 Dec)
 
-[LGN 32–37](lgn.org) attach a cuspidal automorphic representation to a continuous irreducible \(\ell\)-adic Galois representation over a number field, unramified at almost all finite places and de Rham above \(\ell\).  Prescribed splitting and quadratic twists recover a single form over the number field from lists of forms over the rationals.  We deduce the result over the rationals from the case of abelian CM fields.  For these fields we quote from `constantterm/gln` a criterion for cuspidality and the results that verify its hypotheses.
+[LGN 61–66](lgn.org) attach a cuspidal automorphic representation to a continuous irreducible \(\ell\)-adic Galois representation over a number field, unramified at almost all finite places and de Rham above \(\ell\).  Prescribed splitting and quadratic twists recover a single form over the number field from lists of forms over the rationals.  We deduce the result over the rationals from the case of abelian CM fields.  For these fields we quote from `constantterm/gln` a criterion for cuspidality and the results that verify its hypotheses.
 
 #### Artin Part IV.  Strong Artin (30 Dec)
 
 [ART 29–33](artin.org) attach a cuspidal representation to each irreducible Artin representation over a number field.  A pairing of power sums reduces an integral combination of power sums of cusp forms to the power sums of one form up to sign.  We quote orthogonality, induction in rank one, the local parameters at the remaining places and the entireness of a completed Euler product from `constantterm/gln`.  We deduce Artin's holomorphy conjecture and Dedekind's conjecture.
 
-#### Langlands for GL<sub>n</sub> via the Gaussian model, Part IV (30 Dec)
+#### Langlands for GL<sub>n</sub> via the Gaussian model, Part VIII (30 Dec)
 
-[LGN 25–31](lgn.org) attach irreducible \(\ell\)-adic Galois representations to L-algebraic cuspidal automorphic representations over number fields.  The sheets describe the proof of the companion lemma in `constantterm/gln` and deduce irreducibility from quoted results on Satake traces and pure representations.  For a Maass cusp eigenform of Laplace eigenvalue \(1/4\) we obtain an Artin representation from a theorem quoted for rank-two eigenforms and prove that complex conjugation has determinant one.
+[LGN 54–60](lgn.org) attach irreducible \(\ell\)-adic Galois representations to L-algebraic cuspidal automorphic representations over number fields.  The sheets describe the proof of the companion lemma in `constantterm/gln` and deduce irreducibility from quoted results on Satake traces and pure representations.  For a Maass cusp eigenform of Laplace eigenvalue \(1/4\) we obtain an Artin representation from a theorem quoted for rank-two eigenforms and prove that complex conjugation has determinant one.
 
-#### Langlands for GL<sub>n</sub> via the Gaussian model, Part III (30 Dec)
+#### Langlands for GL<sub>n</sub> via the Gaussian model, Part VII (30 Dec)
 
-[LGN 19–24](lgn.org) deduce functoriality by composing Shapiro's homomorphism with representations of the \(L\)-group.  The sheets treat base change, induction and Asai lifts and show how real twists of the inputs affect the lift.  The construction of a lift with prescribed local parameters at every place uses compatibility with the local correspondence and comparisons of local parameters quoted from `constantterm/gln`.  We also quote uniqueness up to local isomorphism from the same source.
+[LGN 48–53](lgn.org) deduce functoriality by composing Shapiro's homomorphism with representations of the \(L\)-group.  The sheets treat base change, induction and Asai lifts and show how real twists of the inputs affect the lift.  The construction of a lift with prescribed local parameters at every place uses compatibility with the local correspondence and comparisons of local parameters quoted from `constantterm/gln`.  We also quote uniqueness up to local isomorphism from the same source.
 
-#### Langlands for GL<sub>n</sub> via the Gaussian model, Part II (30 Dec)
+#### Langlands for GL<sub>n</sub> via the Gaussian model, Part VI (30 Dec)
 
-[LGN 13–18](lgn.org) attach to a Maass cusp eigenform for \(\mathrm{SL}_2(\mathbb{Z})\) a continuous irreducible representation of the compact kernel of an absolute cover into \(\mathrm{SU}(2)\).  At almost every prime, the normalized Hecke eigenvalue is the trace of every Frobenius element translated into the kernel.  The argument uses geometric and analytic results quoted from `constantterm/gln` and is independent of the cover theorem in LGN 7.
+[LGN 42–47](lgn.org) attach to a Maass cusp eigenform for \(\mathrm{SL}_2(\mathbb{Z})\) a continuous irreducible representation of the compact kernel of an absolute cover into \(\mathrm{SU}(2)\).  At almost every prime, the normalized Hecke eigenvalue is the trace of every Frobenius element translated into the kernel.  The argument uses geometric and analytic results quoted from `constantterm/gln` and is independent of the cover theorem in LGN 7.
 
 #### Economy pass on RCC 10–24 and LGN 1–12 (29 Dec)
 
