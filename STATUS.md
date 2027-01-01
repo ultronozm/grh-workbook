@@ -1,16 +1,20 @@
 # GRH and more via exercises
 
-## 1 January 2027.  Reading the arithmetic tensor curve, Parts IV–VI
+## 1 January 2027.  The group of motions and weight–monodromy
 
-[ATC 17–29](atc.org) now collect the Frobenius conventions in ATC 17 and mark optional sections.  Three new problems express the sign of the functional equation as a product of local constants, bound the reciprocal roots of the Euler polynomials and prove multiplicativity in exact sequences.
+[ATC 1–15](atc.org) construct the group of motions and relate the positions over a prime to places and ramification.  The six Parts already in the workbook are now Parts II–VII, ATC 16–44.  ATC 45–47 study the Weil quotient, sections and the choice of price.  ATC 48–49 deduce weight–monodromy from estimates in Paper V.  The twenty new sheets add 301 problems.
 
-## 1 January 2027.  Reading the arithmetic tensor curve, Parts I–III
+## 1 January 2027.  Reading the arithmetic tensor curve, Parts V–VII
 
-The [ATC map](atc-flowchart.html) now shows which earlier chapters each proof uses.  [ATC 1–16](atc.org) mark optional material and add six problems on the action of time, convergence of the prime power sum and functoriality.
+[ATC 32–44](atc.org) now collect the Frobenius conventions in ATC 32 and mark optional sections.  Three new problems express the sign of the functional equation as a product of local constants, bound the reciprocal roots of the Euler polynomials and prove multiplicativity in exact sequences.
 
-## 1 January 2027.  The arithmetic tensor curve, Parts IV–VI
+## 1 January 2027.  Reading the arithmetic tensor curve, Parts II–IV
 
-ATC 17–22 deduce Hasse–Weil and geometric reciprocity.  ATC 23–27 identify central orders with Selmer dimensions and recover the rank formula for abelian varieties.  ATC 28–29 treat Fontaine–Mazur for labels zero and one.
+The [ATC map](atc-flowchart.html) now shows which earlier chapters each proof uses.  [ATC 16–31](atc.org) mark optional material and add six problems on the action of time, convergence of the prime power sum and functoriality.
+
+## 1 January 2027.  The arithmetic tensor curve, Parts V–VII
+
+ATC 32–37 deduce Hasse–Weil and geometric reciprocity.  ATC 38–42 identify central orders with Selmer dimensions and recover the rank formula for abelian varieties.  ATC 43–44 treat Fontaine–Mazur for labels zero and one.
 
 ## 31 December 2026.  Maps for every area
 
@@ -46,9 +50,9 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
-#### The arithmetic tensor curve, Parts I–III (1 Jan)
+#### The arithmetic tensor curve, Parts II–IV (1 Jan)
 
-[ATC 1–16](atc.org) follow OpenAI’s series of 30 December 2026.  We deduce the Riemann hypothesis for Hecke characters, then GRH and Ramanujan for unitary cuspidal representations from quoted results.  We recover a representation of the group of motions from two Hecke equations.  In the converse direction a pole detects the required cusp form.  We deduce functoriality and the strong Artin conjecture.
+[ATC 16–31](atc.org) follow OpenAI’s series of 30 December 2026.  We deduce the Riemann hypothesis for Hecke characters, then GRH and Ramanujan for unitary cuspidal representations from quoted results.  We recover a representation of the group of motions from two Hecke equations.  In the converse direction a pole detects the required cusp form.  We deduce functoriality and the strong Artin conjecture.
 
 #### Langlands for GL<sub>n</sub> via the Gaussian model, Parts XXII and XXIII (31 Dec)
 
