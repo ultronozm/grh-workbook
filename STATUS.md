@@ -1,5 +1,9 @@
 # GRH and more via exercises
 
+## 1 January 2027.  Reading the arithmetic tensor curve, Parts I–III
+
+The [ATC map](atc-flowchart.html) now shows which earlier chapters each proof uses.  [ATC 1–16](atc.org) mark optional material and add six problems on the action of time, convergence of the prime power sum and functoriality.
+
 ## 1 January 2027.  The arithmetic tensor curve, Parts IV–VI
 
 ATC 17–22 deduce Hasse–Weil and geometric reciprocity.  ATC 23–27 identify central orders with Selmer dimensions and recover the rank formula for abelian varieties.  ATC 28–29 treat Fontaine–Mazur for labels zero and one.
