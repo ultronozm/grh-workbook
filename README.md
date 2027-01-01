@@ -2,7 +2,7 @@
 
 **Site: <https://ultronozm.github.io/grh-workbook/>**
 
-The site presents recent proofs as series of exercise sheets.  Its landing page (source: [index.org](index.org)) leads to eleven goal pages, one per area, and a joint [catalogue](all.org) of all sheets.
+The site presents recent proofs as series of exercise sheets.  Its landing page (source: [index.org](index.org)) leads to twelve goal pages, one per area, and a joint [catalogue](all.org) of all sheets.
 
 [GRH via exercises](grh.org) presents Alpöge's proof of the generalized Riemann hypothesis for Dirichlet $L$-functions, following the rewritten Lean proof (<https://github.com/lsernau/grh-lean>, commit `72fead1`, on which the Lean community's repository is now based), in the style of Onishchik–Vinberg.  Parts I–V treat one ingredient per sheet in its simplest setting; Part VI states the ingredients in the generality of the proof and deduces the theorem.  The [map](https://ultronozm.github.io/grh-workbook/flowchart.html) includes a seminar plan.
 
@@ -25,6 +25,8 @@ The site presents recent proofs as series of exercise sheets.  Its landing page 
 [Reciprocity and motives](rmo.org) follows the anonymous Lean development [constantterm/gln](https://github.com/constantterm/gln/tree/9924a35).  RMO 1–5 recover Euler factors from point counts and specialize the quoted Hasse–Weil and Sato–Tate theorems.  RMO 6–11 deduce the Riemann hypothesis and the order of the pole for the incomplete Euler product of an integral pure representation from results quoted in the sheets.  RMO 12 compares two completions and states a purity theorem for representations with integer traces.
 
 [The section conjecture](sec.org) follows the anonymous Lean development [constantterm/gln](https://github.com/constantterm/gln/tree/9924a35).  SEC 1–6 deduce the section conjecture for smooth proper geometrically connected curves of genus at least two over number fields from quoted results.  The key step is to find the unique place of the maximal unramified extension of the function field fixed by a given section.
+
+[The arithmetic tensor curve](atc.org) follows [OpenAI’s series of 30 December 2026](https://github.com/openai/math/tree/a2bbc6fd79/preprints/The-arithmetic-tensor-curve-December-30-2026).  ATC 1–6 treat Hecke characters and the divisor of the completed function of a unitary coefficient.  ATC 7–12 deduce GRH and Ramanujan for unitary cuspidal representations from results quoted in the sheets.  ATC 13–16 prove reciprocity from a pole criterion and deduce functoriality and the strong Artin conjecture.
 
 The earlier version of the workbook, which followed the Lean code as first released, is kept under the tag `original-route`.  The site as built from it on 25 November 2026 is kept, frozen, in the directory `original-route/` (static files, not processed by the build; served at `original-route/`).  Its withdrawn sheets are listed in `scripts/withdrawn.tsv`; the site answers their old URLs with a short page that links to the GRH guide (`scripts/make-withdrawn.py`).
 

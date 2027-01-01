@@ -34,6 +34,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### The arithmetic tensor curve, Parts I–III (1 Jan)
+
+[ATC 1–16](atc.org) follow OpenAI’s series of 30 December 2026.  We deduce the Riemann hypothesis for Hecke characters, then GRH and Ramanujan for unitary cuspidal representations from quoted results.  We recover a representation of the group of motions from two Hecke equations.  In the converse direction a pole detects the required cusp form.  We deduce functoriality and the strong Artin conjecture.
+
 #### Langlands for GL<sub>n</sub> via the Gaussian model, Parts XXII and XXIII (31 Dec)
 
 [LGN 114–117](lgn.org) attach flags to leading digits, average marks over Frobenius elements and define sliding functions.  [LGN 118–121](lgn.org) quote the box theorem, prove that a sliding exponential has an integer exponent and deduce superrigidity for LGN 95 and 104 from four quoted statements.  They identify the quoted results on rational functionals, weights and unitary representations used in LGN 97–98.
