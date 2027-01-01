@@ -34,6 +34,10 @@ Proved here in general are the deductions: the theorem from A, B and C; Theorem 
 
 ### What changed
 
+#### Langlands for GL<sub>n</sub> via the Gaussian model, Parts XXII and XXIII (31 Dec)
+
+[LGN 114–117](lgn.org) attach flags to leading digits, average marks over Frobenius elements and define sliding functions.  [LGN 118–121](lgn.org) quote the box theorem, prove that a sliding exponential has an integer exponent and deduce superrigidity for LGN 95 and 104 from four quoted statements.  They identify the quoted results on rational functionals, weights and unitary representations used in LGN 97–98.
+
 #### Langlands for GL<sub>n</sub> via the Gaussian model, Parts XX and XXI (31 Dec)
 
 [LGN 105–109](lgn.org) pass from agreement at almost all primes to agreement at every prime off the level, prove irreducibility and give the descent and splitting arguments quoted in LGN 27 and 99.  [LGN 110–113](lgn.org) lift classical cusp eigenforms to the adèles and recover the trace at the real place and the weight from a two-step functional equation.  LGN 27, 31 and 99 now link to the proofs.
