@@ -1,5 +1,9 @@
 # GRH and more via exercises
 
+## 1 January 2027.  Reading the arithmetic tensor curve, Parts IV–VI
+
+[ATC 17–29](atc.org) now collect the Frobenius conventions in ATC 17 and mark optional sections.  Three new problems express the sign of the functional equation as a product of local constants, bound the reciprocal roots of the Euler polynomials and prove multiplicativity in exact sequences.
+
 ## 1 January 2027.  Reading the arithmetic tensor curve, Parts I–III
 
 The [ATC map](atc-flowchart.html) now shows which earlier chapters each proof uses.  [ATC 1–16](atc.org) mark optional material and add six problems on the action of time, convergence of the prime power sum and functoriality.
