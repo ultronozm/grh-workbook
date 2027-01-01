@@ -1,5 +1,9 @@
 # GRH and more via exercises
 
+## 1 January 2027.  The arithmetic tensor curve, Parts IV–VI
+
+ATC 17–22 deduce Hasse–Weil and geometric reciprocity.  ATC 23–27 identify central orders with Selmer dimensions and recover the rank formula for abelian varieties.  ATC 28–29 treat Fontaine–Mazur for labels zero and one.
+
 ## 31 December 2026.  Maps for every area
 
 Each goal page and the landing page now link to a map.  The eight new maps show which Parts cite earlier Parts and which sheets cite earlier sheets.  The Artin map links to each statement, Part and sheet, including the side sheet.
