@@ -1,0 +1,663 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\OK}{\mathcal{O}_K}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\nrm}[1]{\lVert #1\rVert}
+\newcommand{\ii}{\sqrt{-1}}
+\newcommand{\Cdim}{C_{\mathrm{dim}}}
+\newcommand{\Cmask}{C_{\mathrm{mask}}}
+\newcommand{\Mm}{\mathcal{M}}
+\newcommand{\Dec}{\mathcal{D}}
+\newcommand{\Hc}{\mathcal{H}}
+\newcommand{\Pc}{\mathcal{P}}
+\newcommand{\Jc}{\mathcal{J}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\Act}{\operatorname{Act}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Piid}{\Pi_{\mathrm{id}}}
+\newcommand{\cins}{c_{\mathrm{ins}}}
+\newcommand{\pA}{\mathsf{A}}
+\newcommand{\pL}{\mathsf{L}}
+\newcommand{\pM}{\mathsf{M}}
+\newcommand{\pT}{\mathsf{T}}
+\newcommand{\sA}{s_{\mathsf{A}}}
+\newcommand{\AT}{\{\mathsf{A},\mathsf{T}\}}
+\newcommand{\AMT}{\{\mathsf{A},\mathsf{M},\mathsf{T}\}}
+\newcommand{\ALMT}{\{\mathsf{A},\mathsf{L},\mathsf{M},\mathsf{T}\}}
+\newcommand{\MT}{\lvert\mathsf{MT}\rvert}
+\newcommand{\ba}{\mathbf{a}}
+\newcommand{\bv}{\mathbf{v}}
+\newcommand{\bxi}{\boldsymbol{\xi}}
+\newcommand{\balpha}{\boldsymbol{\alpha}}
+\newcommand{\bomega}{\boldsymbol{\omega}}
+\newcommand{\at}{\mathbin{\text{@}}}
+\title{One test among many positions}
+
+\paragraph{Prerequisites.}
+From Chapter~\ref{ab11-chap}: Definitions~\ref{ab11-def:parameters},
+\ref{ab11-def:char-zero}, \ref{ab11-def:discrepancy},
+\ref{ab11-def:residue} and~\ref{ab11-def:transport},
+Section~\ref{ab11-sec:interact} with
+Problem~\ref{ab11-pr:decoded}, and
+Proposition~\ref{ab11-prop:I}.  From Chapter~\ref{ab27-chap}:
+Definitions~\ref{ab27-def:notation}, \ref{ab27-def:points},
+\ref{ab27-def:W}, \ref{ab27-def:stack}, \ref{ab27-def:reference}
+and~\ref{ab27-def:marked}, Proposition~\ref{ab27-prop:geometry},
+Lemma~\ref{ab27-lem:B}, Proposition~\ref{ab27-prop:C}, and
+Problems~\ref{ab27-pr:gain}, \ref{ab27-pr:monotone},
+\ref{ab27-pr:pigeonhole} and~\ref{ab27-pr:increment}.  Placed arrays over a ring, reductions and
+lifts (Definition~\ref{a1-def:array} and Section~\ref{a1-sec:pair}),
+tensor functionals at a finite place (Definition~\ref{a1-def:local}), Problem~\ref{rf-pr:collapse} and
+Theorem~\ref{rf-thm:adelic}.  Geometric tensor functionals and their
+conditions (G1)--(G6) (Definition~\ref{gt-def:gtf}) and
+Problems~\ref{gt-pr:ghz-value} and~\ref{gt-pr:one-point}.  Contexts and
+copies (Definitions~\ref{cl-def:context} and~\ref{cl-def:context-copy}) and
+Theorem~\ref{cl-thm:copy}.  Restrictions, products, direct sums, shared
+labels and width (Definitions~\ref{ts-def:restriction},
+\ref{ts-def:tensor-product}, \ref{ts-def:directsum}
+and~\ref{ts-def:width}).
+
+\begin{recalledproposition}[Recalled from Proposition~\ref{ab11-prop:I}]
+  Let \((b_0,\beta,\lambda,\zeta,\Cdim,\Cmask)\) be a parameter list.
+  There is a real \(B_0\ge1\) such that for every real \(B\ge B_0\) and
+  every integer \(n\ge1\) there is a real \(h_0\) for which no transport
+  data with this parameter list, \(B\) and \(n\) satisfy
+  \(h_1\ge h_0(1+\log(rD))\).
+\end{recalledproposition}
+
+This chapter proves it \cite[\S12.2]{abc}.  Besides Lemma~\ref{ab27-lem:B} and
+Proposition~\ref{ab27-prop:C}, the proof uses two statements proved in
+later chapters: rules for upper bounds attached to arrays over \(\F_p\)
+(Proposition~\ref{prop:R}, proved in Chapter~\ref{ab30-chap}), and a
+bound for the errors of a decoder (Lemma~\ref{lem:E}, proved in
+Chapter~\ref{ab33-chap}).
+
+\section{Costs over the residue field}\label{sec:costs}
+
+Lemma~\ref{ab27-lem:B} and Proposition~\ref{ab27-prop:C} bound \(\Hc\)
+on arrays over \(K\), while the decoders are defined only over \(\F_p\).
+Which bound attached to an array over \(\F_p\) is at most \(\Hc(X)\) for
+the reduction of every integral \(X\), satisfies the rules for products,
+restrictions and sums without error terms, and is at least \(\Hc(\Phi)\)
+minus a constant for the reduction of one array \(\Phi\) chosen before
+\(p\)?  Definition~\ref{def:cost} gives it: a bound for the value, on
+some lift of the array, of one tensor functional at a finite place;
+Proposition~\ref{prop:R} lists its properties.
+
+Let \(v\) be a finite place of \(K\) and \(\theta>0\).
+
+\begin{definition}\label{def:dominated}
+  A tensor functional \(\Pc\) over \(K\) at \((v,\theta)\) is
+  \emph{dominated by \(\Hc\)} if
+  \(\Pc(X)\le\Hc(X)+\theta\log\nrm{X}_v\) for every nonzero placed array
+  \(X\) over \(K\).
+\end{definition}
+
+This inequality is~\eqref{rf-eq:upper} with \(F=K\) and
+\(\beta=\theta\), so Theorem~\ref{rf-thm:adelic} provides, for every
+finite place \(v\) and every \(\theta>0\), a tensor functional at
+\((v,\theta)\) dominated by \(\Hc\).
+
+Let \(v\) be an unramified place of \(K\) of degree one above a prime
+\(p\) (Section~\ref{ab3-sec:obstruction}).  Its residue field \(k_v\)
+(Section~\ref{rf-sec:local}) is identified with \(\F_p\) by the unique
+ring isomorphism, and the reduction of an array over \(K\) integral at
+\(v\) (Definition~\ref{a1-def:array} and Section~\ref{a1-sec:pair}) is
+an array over \(\F_p\) of the same format.  A lift of an array
+\(\bar{X}\) over \(\F_p\) (Definition~\ref{a1-def:array} and
+Section~\ref{a1-sec:pair}) is an array over \(R_v\) whose reduction is
+\(\bar{X}\).
+
+\begin{definition}\label{def:cost}
+  Let \(\Pc\) be a tensor functional over \(K\) at \((v,\theta)\), and
+  \(c\) a real number.  A placed array \(\bar{X}\) over \(\F_p\)
+  \emph{costs at most \(c\)} (with respect to \(\Pc\)) if
+  \(\bar{X}=0\), or some lift \(X\) of \(\bar{X}\) has
+  \(\Pc(X)\le c\).
+\end{definition}
+
+\begin{example}\label{eg:cost}
+  Let \(K=\Q\), let \(v\) be the place above a prime \(p\), and \(\Pc\) a
+  tensor functional over \(K\) at \((v,\theta)\).  Place rows at the
+  origin and columns at \((1,0)\).  The \(2\times2\) matrix over \(\F_p\)
+  with all entries \(1\) has the lifts \(X'\), with all entries \(1\),
+  and \(X:=\left(\begin{smallmatrix}1&1\\1&1+p\end{smallmatrix}\right)\).
+  Subtracting the first row from the second and then the first column
+  from the second, operations which are invertible over \(\Z\), turns
+  \(X'\) into \(\diag(1,0)\) and \(X\) into \(\diag(1,p)\).  Restrictions
+  by integral matrices do not increase \(\Pc\), so
+  \(\Pc(X')=\Pc(\diag(1,0))=\Pc(1)=0\), and, by the direct sum rule and
+  Problem~\ref{rf-pr:collapse},
+  \(\Pc(X)=\log(1+e^{\Pc(p)})=\log(1+p^{-\theta})\).  So the matrix costs
+  at most \(0\).  For comparison, \(\Hc(X')=0\) and \(\Hc(X)=\log2\).
+\end{example}
+
+The following replaces \cite[Proposition~9.4]{abc}, which compares
+\(\Hc\) with functions on arrays over \(\F_p\) up to errors that tend to
+\(0\) as \(p\) grows.  Chapter~\ref{ab30-chap} proves it.
+
+\begin{proposition}[R, costs]\label{prop:R}
+  Let \(\theta>0\).  In (R1)--(R5), \(v\) is an unramified place of
+  \(K\) of degree one above \(p\), \(\Pc\) is a tensor functional over
+  \(K\) at \((v,\theta)\), and costs are taken with respect to \(\Pc\).
+  \begin{itemize}
+  \item[(R1)] If \(\Pc\) is dominated by \(\Hc\) and \(X\) is a placed
+    array over \(K\) integral at \(v\) with \(X\ne0\), then
+    \(\bar{X}\) costs at most \(\Hc(X)\).
+  \item[(R2)] If \(\bar{X},\bar{X}'\) cost at most \(c,c'\), then
+    \(\bar{X}\otimes\bar{X}'\) costs at most \(c+c'\).
+  \item[(R3)] If \(\bar{X}\) costs at most \(c\), so does every
+    restriction of \(\bar{X}\) over \(\F_p\).
+  \item[(R4)] If \(\bar{X}_1,\dots,\bar{X}_q\) (\(q\ge1\)) have one
+    format and each costs at most \(c\), and \(\Sigma\subset\R^2\) is a
+    finite nonempty set containing their supports, then
+    \(\sum_j\bar{X}_j\) costs at most \(c+W(\Sigma)\log q\).
+  \item[(R5)] For a finite nonempty \(\Sigma\subset\R^2\) and an integer
+    \(q\ge1\), \(\GHZ_{\Sigma}(q)\) over \(\F_p\) costs at most
+    \(W(\Sigma)\log q\).
+  \item[(R6)] (Recovery.)  Let \(\Phi\ne0\) be a placed array over \(K\),
+    \(\Sigma\subset\R^2\) a finite nonempty set containing its support, and
+    \(e_1\ge1\) an integer with \(\theta\ge W(\Sigma)e_1\).  For all but finitely many
+    unramified places \(v\) of \(K\) of degree one, \(\Phi\) is integral
+    at \(v\), \(\bar{\Phi}\ne0\), and there is a tensor functional
+    \(\Pc\) over \(K\) at \((v,\theta)\), dominated by \(\Hc\), with the
+    following property.  Let \(z,z'\in\Sigma\) and let \(q\ge1\) be an
+    integer such that \(\Phi\) has at most \(p^{e_1}/q^2\) entries, \(p\)
+    the prime below \(v\).  If \(\bar{\Phi}\otimes\GHZ_{\{z,z'\}}(q)\)
+    costs at most \(c\) with respect to \(\Pc\), then
+    \[
+      \Hc(\Phi)+\lvert z-z'\rvert\log q\le c+W(\Sigma)\log2+1 .
+    \]
+  \end{itemize}
+\end{proposition}
+
+\section{The test of one factor}\label{sec:test}
+
+Part~VII applies the decoder for a target \(i_*\) to one factor of a
+product of stacks, as Section~\ref{ab11-sec:interact} describes.  What
+is the result for \(\bar{C}_{i_*}\) and for \(\bar{U}_{i_*-1}\) when all
+discrepancies vanish?  Problem~\ref{pr:act-ideal} answers: the ideal
+outputs of Definition~\ref{def:test}.
+
+In this section, transport data are given, together with a prime \(p\)
+in their set of primes, its residue part (with place \(v\), space \(V\),
+integer \(b\), map \(\pi\), sections \(\Phi^-_{\xi}\),
+\(\Phi^+_{ij,\omega}\) and decoders \(\Dec_{\bomega}\)), and a target
+\(2\le i_*\le N\).  The entries of the transports have denominators
+prime to \(p\) (Definition~\ref{ab11-def:residue}) and the probes are
+over \(\OK\), so the arrays \(W_i\), \(W_i\otimes S\) for probe matrices
+\(S\), \(U_j\), \(C_j\) and \(X_m(U_j,C_{j'})\) are integral at \(v\).
+Reduction commutes with products and ordinary sums, so the reduction of
+a stack is the stack of the reductions of its blocks, and
+\(\overline{X_m(U,C)}=X_m(\bar{U},\bar{C})\).  An array over \(\F_p\)
+\emph{in the format of stacks} is one with the format of the stacks
+\(\bar{U}_j\) and \(\bar{C}_j\).
+
+\begin{definition}\label{def:test}
+  For a placed array \(\bar{X}\) over \(\F_p\) in the format of stacks,
+  \(\Act(\bar{X})\) is the image of
+  \(\bar{X}\otimes\GHZ_{\AT}((\dim V)^n)\), the wire indexed by
+  \(\bv\), under the identity at \(\pL\) and \(\pM\) and the following
+  local maps at \(\pA\) and \(\pT\):
+  \[
+    \begin{aligned}
+      e_{\bxi}\otimes e_{\bv}&\longmapsto
+                               e_{\bxi}\otimes\sum_{\ba}\gamma_{\bv,\ba}(\bxi)\,e_{\ba}
+      &&\text{at }\pA,\\
+      e_{\bomega}\otimes e_{\varrho}\otimes e_{\bv}&\longmapsto
+                                                     \sum_{\varrho',\ba'}\delta^{\bomega}_{\varrho',\ba'}(\varrho,\bv)\,
+                                                     e_{\bomega}\otimes e_{\varrho'}\otimes e_{\ba'}
+      &&\text{at }\pT,
+    \end{aligned}
+  \]
+  where \(\ba,\ba'\) run over \(\{1,\dots,b\}^n\) and \(\varrho'\) over
+  \(\{1,\dots,r\}\), the numbers \(\gamma_{\bv,\ba}(\bxi)\) are given by
+  \(\bigotimes_j\Phi^-_{\xi_j}e_{a_j}=\sum_{\bv}\gamma_{\bv,\ba}(\bxi)f_{\bv}\),
+  and \(\delta^{\bomega}_{\varrho',\ba'}(\varrho,\bv)\) is the
+  coefficient of \(e_{\ba'}\otimes e_{\varrho'}\) in
+  \((I\otimes\bar{S}_{i_*,1})\Dec_{\bomega}(f_{\bv}\otimes e_{\varrho})\).
+  So \(\Act(\bar{X})\) has the format of
+  \(\bar{X}\otimes\GHZ_{\AT}(b^n)\), with \(\ba\) at \(\pA\) and
+  \(\ba'\) at \(\pT\).  The \emph{ideal output} of \(\bar{C}_{i_*}\) is
+  \(\bar{C}_{i_*}\otimes\GHZ_{\AT}(b^n)\), and that of
+  \(\bar{U}_{i_*-1}\) is \(0\).  Write \(\Piid:=\Pi+\sA n\log b\).
+\end{definition}
+
+The map \(\Act\) is the test of \cite[\S12.1]{abc}, except that there
+the output of the decoder is not followed by \(\bar{S}_{i_*,1}\).
+
+\begin{problem}\label{pr:act-ideal}
+  Let \(\bar{X}\) be a stack over \(\F_p\) whose block with tag
+  \(\tau=(i,\ell)\) is \(\bar{W}_i\otimes\bar{S}\).  Show that the entry of
+  \(\Act(\bar{X})\) at
+  \((\bxi,\ba;\balpha;\tau,\balpha',\nu;\bomega,\varrho,\ba')\) with
+  \(\bxi=\mu^-(\balpha)\) and \(\bomega=\mu^+(\balpha')\) is the
+  coefficient of \(e_{\ba'}\otimes e_{\varrho}\) in
+  \((I\otimes\bar{S}_{i_*,1})\Dec_{\bomega}(A(e_{\ba})\otimes\bar{S}e_{\nu})\),
+  with \(A\) as in Section~\ref{ab11-sec:interact} for the label \(i\),
+  the rows \(\balpha'\) and the columns \(\balpha\), and that the other
+  entries with tag \(\tau\) are \(0\).  Deduce that if
+  \(\Delta_{ij}=0\) for all \(i\le i_*\) and all \(j\), then
+  \(\Act(\bar{C}_{i_*})\) and \(\Act(\bar{U}_{i_*-1})\) are their ideal
+  outputs.
+\end{problem}
+% End problem: E7LL
+
+\begin{problem}\label{pr:act-cost}
+  Let \(\Pc\) be a tensor functional over \(K\) at \((v,\theta)\).  Show
+  that if \(\bar{X}\) costs at most \(c\), then \(\Act(\bar{X})\) costs
+  at most \(c+\sA n\log\dim V\).
+\end{problem}
+% End problem: E7LM
+
+For \(\bar{X}=\bar{U}_{i_*-1}\) and \(\Pc\) dominated by \(\Hc\),
+Problem~\ref{pr:act-cost} with (R1), Lemma~\ref{ab27-lem:B} and
+condition (a) of Definition~\ref{ab11-def:residue} gives the bound
+\(\Piid+n(\MT+\sA\log\Cdim)\) for the cost of \(\Act(\bar{U}_{i_*-1})\).
+Chapter~\ref{ab33-chap} proves the following \cite[Lemma~12.1]{abc}; it
+holds for every tensor functional at \((v,\theta)\), dominated by
+\(\Hc\) or not.
+
+\begin{lemma}[E, decoding errors]\label{lem:E}
+  Let transport data be given with
+  \[
+    \log3\le\tfrac14\beta\lambda B,\qquad
+    g\log\Cdim+\MT\le23c_1B .
+  \]
+  Let \(p\) be a prime in their set of primes, with its residue part
+  and its place \(v\), let \(2\le i_*\le N\), let \(e_1\ge1\) be an integer with
+  \(ND^{2n}(b\dim V)^n\le p^{e_1}\), and let \(\Pc\) be a tensor
+  functional over \(K\) at \((v,\theta)\) with \(\theta\ge we_1\).  Then
+  \(\Act(\bar{U}_{i_*-1})\) and
+  \(\Act(\bar{C}_{i_*})-\bar{C}_{i_*}\otimes\GHZ_{\AT}(b^n)\) cost at
+  most \(\Piid-c_1nB+1\).
+\end{lemma}
+
+\section{The test at one of \texorpdfstring{\(m\)}{m} positions}\label{sec:positions}
+
+Section~\ref{sec:proof} bounds the cost of the array \(Y_*\) of
+Definition~\ref{def:outputs} through the output \(Y\) of a test at one
+of \(m\) positions and the difference \(Y-Y_*\).  In \(Y\) the tested
+position \(k'\) is the index of a wire of size \(m\) between \(\pA\) and
+\(\pT\), while the marked position \(k\) is an index at \(\pM\) alone,
+so \(Y\) is a sum over the \(m^2\) pairs \((k',k)\).  Bounding \(m^2\)
+terms by (R4) would add \(2w\log m\), which is more than
+\(\sA\log m+\epsilon\log m\).  Of how many arrays with known bounds for
+their costs is \(Y-Y_*\) the sum?  Problem~\ref{pr:grouping} answers:
+\(2m\).
+
+\begin{definition}\label{def:outputs}
+  For placed arrays \(U,C\) over \(K\) of one format and \(m\ge1\),
+  \[
+    \Phi_m(U,C):=\sum_{k=1}^me_k^{\pA}\otimes e_k^{\pM}\otimes
+    e_k^{\pT}\otimes U^{\otimes(k-1)}\otimes C\otimes U^{\otimes(m-k)},
+  \]
+  with three new legs indexed by \(\{1,\dots,m\}\), at \(\pA\), \(\pM\)
+  and \(\pT\).  In the setting of Section~\ref{sec:test} write
+  \(U:=U_{i_*-1}\), \(C:=C_{i_*}\) and \(\Phi_m:=\Phi_m(U,C)\), and
+  let \(m\ge2\).  For arrays \(\bar{X}_1,\dots,\bar{X}_m\) over \(\F_p\)
+  in the format of stacks and \(1\le k'\le m\), write
+  \(\Act_{k'}(\bar{X}_1\otimes\dots\otimes\bar{X}_m)\) for the image of
+  \(\bar{X}_1\otimes\dots\otimes\bar{X}_m\otimes\GHZ_{\AT}((\dim V)^n)\)
+  under the local maps of Definition~\ref{def:test}, applied to the legs
+  of the factor \(\bar{X}_{k'}\) and to the wire; its legs are those of
+  \(\bar{X}_1\otimes\dots\otimes\bar{X}_m\), followed by \(\ba\) at
+  \(\pA\) and \(\ba'\) at \(\pT\).  The \emph{tested position} is
+  \(k'\).  Define
+  \begin{gather*}
+    Y:=\sum_{k'=1}^m\sum_{k=1}^me_{k'}^{\pA}\otimes e_k^{\pM}\otimes
+    e_{k'}^{\pT}\otimes
+    \Act_{k'}\bigl(\bar{U}^{\otimes(k-1)}\otimes\bar{C}\otimes
+    \bar{U}^{\otimes(m-k)}\bigr),\\
+    Y_*:=\bar{\Phi}_m\otimes\GHZ_{\AT}(b^n),
+  \end{gather*}
+  with \(\ba\) at \(\pA\) and \(\ba'\) at \(\pT\) last.  Then \(Y\) and
+  \(Y_*\) have one format; we write \(k'\) for the index of
+  \(\bar{\Phi}_m\) at \(\pA\) and \(\pT\).
+\end{definition}
+
+By Lemma~\ref{ab27-lem:B} and Problem~\ref{ab27-pr:monotone},
+\(\Pi-5\epsilon nB\le\Hc(X)\le\Pi+\MT n\) for \(X=U_{i_*-1}\) and for
+\(X=C_{i_*}\).  By Proposition~\ref{ab27-prop:C}, with the numbers
+\(h_0\) and \(\cins\) defined there, if \(h_1\ge h_0(1+\log(rD))\) and
+\(\Hc(U_{i_*})\le\Hc(U_{i_*-1})+1/m_*\), then
+\(\Hc(X_m(U_{i_*-1},C_{i_*}))\le m\Hc(U_{i_*-1})+\cins\) for
+\(1\le m\le m_*\).  For \(2\le m\le m_*\) write
+\[
+  Z:=(m-1)\Hc(U)+\Piid+\sA\log m .
+\]
+
+\begin{problem}\label{pr:Y}
+  Let \(\Pc\) be a tensor functional over \(K\) at \((v,\theta)\)
+  dominated by \(\Hc\), and let \(h_1\) and \(i_*\) satisfy the
+  hypotheses of Proposition~\ref{ab27-prop:C}.  Show that \(Y\) is a
+  restriction of
+  \(X_m(\bar{U},\bar{C})\otimes\GHZ_{\AT}(m)\otimes\GHZ_{\AT}((\dim V)^n)\),
+  and that \(Y\) costs at most
+  \(Z+\cins+n(\MT+\sA\log\Cdim)\) \cite[(12.3)]{abc}.
+\end{problem}
+% End problem: E7LR
+
+\begin{problem}\label{pr:grouping-three}
+  For \(m=3\), list the nine pairs \((k',k)\) of \(Y\), writing for each
+  the product of the three factors \(\bar{U}\) and \(\bar{C}\) with the
+  tested factor underlined.  Check that for \(k'=2\) the products with
+  \(k=1\) and \(k=3\), with the tested factor removed, are the products
+  that follow \(e_1^{\pM}\) and \(e_2^{\pM}\) in
+  \(X_2(\bar{U},\bar{C})\).
+\end{problem}
+% End problem: E7LS
+
+\begin{problem}\label{pr:grouping}
+  For \(1\le k'\le m\), let \(Y'_{k'}\) be the difference between the
+  term of \(Y\) with \((k',k')\) and the term of \(Y_*\) with index
+  \(k'\), and let \(Y''_{k'}\) be the sum of the terms of \(Y\) with
+  \((k',k)\), \(k\ne k'\).  Show that
+  \(Y-Y_*=\sum_{k'}(Y'_{k'}+Y''_{k'})\), that \(Y'_{k'}\) is a restriction
+  of
+  \(\bar{U}^{\otimes(m-1)}\otimes(\Act(\bar{C})-\bar{C}\otimes\GHZ_{\AT}(b^n))\),
+  and that \(Y''_{k'}\) is a restriction of
+  \(X_{m-1}(\bar{U},\bar{C})\otimes\Act(\bar{U})\) \cite[(12.5)]{abc}.
+\end{problem}
+% End problem: E7LT
+
+\begin{problem}\label{pr:errors-cost}
+  Let \(\Pc\) be dominated by \(\Hc\), and let the hypotheses of
+  Lemma~\ref{lem:E} and Proposition~\ref{ab27-prop:C} hold.  Show that
+  each of the \(2m\) arrays \(Y'_{k'}\), \(Y''_{k'}\) costs at most
+  \((m-1)\Hc(U)+\cins+\Piid-c_1nB+1\), and that for \(m=m_*\) the array
+  \(Y-Y_*\) costs at most \(Z+\cins+1+(w+\epsilon)\log2\).
+\end{problem}
+% End problem: E7LU
+
+\section{The matched array over \texorpdfstring{\(K\)}{K}}\label{sec:matched}
+
+Section~\ref{sec:proof} bounds \(\Hc(\Phi_{m_*})\) from above, through
+(R6).  In \(X_m(U,C)\) the marked position is an index at \(\pM\)
+alone; in \(\Phi_m(U,C)\) it is an index at \(\pA\), \(\pM\) and
+\(\pT\), but not at \(\pL\).  How much larger than \((m-1)\Hc(U)+\Hc(C)\) must
+\(\Hc(\Phi_m(U,C))\) be?  Proposition~\ref{prop:lower} answers: larger
+by at least \(W(\AMT)\log m\).  In this section \(U\) and \(C\) are
+nonzero placed arrays over \(K\) of one format with supports in
+\(\ALMT\), and \(m\ge1\); write
+\(G_k:=U^{\otimes(k-1)}\otimes C\otimes U^{\otimes(m-k)}\).
+
+\begin{problem}\label{pr:context}
+  Show that \(\Phi_m(U,C)\) is isomorphic to the context \(\Phi'\) on
+  \(\ALMT\) over \(K\) (Definition~\ref{cl-def:context}) with terms
+  indexed by \(\{1,\dots,m\}\), index \(k\) at \(\pA\),
+  \(\pM\) and \(\pT\), a one-element set of indices at
+  \(\pL\), and the arrays \(G_k\).  Show that the value
+  \(f\colon k\mapsto k\) is held throughout \(\AMT\), and that
+  \(\Phi'[f\at\ALMT]\) and the direct sum of \(G_1,\dots,G_m\) on
+  \(\ALMT\) are restrictions of each other.
+\end{problem}
+% End problem: E7LW
+
+\begin{problem}\label{pr:lower}
+  Deduce from Problem~\ref{pr:context}, Theorem~\ref{cl-thm:copy} for
+  the sets \(\AMT\subseteq\ALMT\), and (G3)--(G5) that
+  \(\Hc(\Phi_m(U,C))\ge\Hc(G_1)+w\log m-(w-W(\AMT))\log m\).
+\end{problem}
+% End problem: E7LX
+
+Problems~\ref{pr:context} and~\ref{pr:lower} give the following, the
+lower bound of \cite[(12.4)]{abc} without the reduction to \(\F_p\).
+
+\begin{proposition}\label{prop:lower}
+  Let \(U,C\) be nonzero placed arrays over \(K\) of one format with
+  supports in \(\ALMT\), and \(m\ge1\).  Then
+  \[
+    \Hc(\Phi_m(U,C))\ge(m-1)\Hc(U)+\Hc(C)+W(\AMT)\log m .
+  \]
+\end{proposition}
+
+\begin{problem}\label{pr:lower-toy}
+  For the scalar \(U=C=1\), show that
+  \(\Phi_m(1,1)=\GHZ_{\AMT}(m)\), so that
+  Proposition~\ref{prop:lower} is an equality, while
+  \(\Hc(X_m(1,1))=0\).  Using
+  Proposition~\ref{ab27-prop:geometry}(iii), show that
+  \(W(\AMT)\log m\) exceeds the value \(\sA\log m\) of
+  \(\GHZ_{\AT}(m)\) by at least \(\frac{19}{20}\epsilon\log m\).
+\end{problem}
+% End problem: E7LZ
+
+\begin{problem}\label{pr:margin}
+  In the setting of Section~\ref{sec:positions}, with \(m=m_*\), show
+  that \(\Hc(\Phi_{m_*})+\sA n\log b\ge Z+90\epsilon nB\).
+\end{problem}
+% End problem: E7M2
+
+\section{Proof of Proposition~\ref{ab11-prop:I}}\label{sec:proof}
+
+Problems~\ref{pr:Y}, \ref{pr:errors-cost} and~\ref{pr:margin} bound
+costs over \(\F_p\) with respect to a functional dominated by \(\Hc\)
+and bound \(\Hc(\Phi_{m_*})\) from below.  By (R6), a bound for the cost
+of \(Y_*\) gives an upper bound for \(\Hc(\Phi_{m_*})\), for one
+functional chosen after \(\Phi_{m_*}\).  In which order are \(B_0\),
+\(h_0\), \(i_*\), \(\theta\) and \(p\) chosen?
+Problem~\ref{pr:constants} answers.  Let \(B_0\ge1\) be such that every
+\(B\ge B_0\) satisfies
+\begin{equation}\label{eq:B}
+  \begin{gathered}
+    \text{(B1)}\ e^B\ge g+2,\qquad
+    \text{(B2)}\ \log3\le\tfrac14\beta\lambda B,\qquad
+    \text{(B3)}\ g\log\Cdim+\MT\le23c_1B,\\
+    \text{(B4)}\ 90\epsilon B>\cins+2+\MT+\sA\log\Cdim+(3w+\epsilon)\log2 .
+  \end{gathered}
+\end{equation}
+
+\begin{problem}\label{pr:ideal-cost}
+  Under the hypotheses of Problem~\ref{pr:errors-cost}, with \(m=m_*\),
+  show that \(Y_*=Y-(Y-Y_*)\) costs at most
+  \(Z+\cins+1+n(\MT+\sA\log\Cdim)+(2w+\epsilon)\log2\).
+\end{problem}
+% End problem: E7M4
+
+\begin{problem}\label{pr:constants}
+  Show that \(B_0\) can be chosen depending only on the parameter list,
+  and that \(h_0\) of Proposition~\ref{ab27-prop:C} depends only on
+  \(b_0,\zeta,B,n\).  Let transport data with \(B\ge B_0\) and
+  \(h_1\ge h_0(1+\log(rD))\) be given.  Take \(i_*\) from
+  Problems~\ref{ab27-pr:pigeonhole} and~\ref{ab27-pr:increment}, and
+  \(\Phi:=\Phi_{m_*}\), \(\Sigma:=\ALMT\), \(e_1:=2ne_0+1\),
+  \(\theta:=we_1\).  Show that there is a prime \(p\) in the set of
+  primes of the transport data, larger than the number of entries of
+  \(\Phi\) and than \(ND^{2n}\), whose residue part has a place \(v\)
+  that is not among the exceptions of (R6).  Show that \(\Phi\) has at
+  most \(p^{e_1}/b^{2n}\) entries and that
+  \(ND^{2n}(b\dim V)^n\le p^{e_1}\).
+\end{problem}
+% End problem: E7M5
+
+\begin{problem}\label{pr:proof}
+  With these choices, apply (R6) with \(q=b^n\), \(z=\pA\) and
+  \(z'=\pT\), and use Problems~\ref{pr:margin} and~\ref{pr:ideal-cost},
+  to show that
+  \(90\epsilon nB\le\cins+2+n(\MT+\sA\log\Cdim)+(3w+\epsilon)\log2\).
+  Multiply (B4) by \(n\) to obtain a contradiction.  The term
+  \(\sA n\log b\) of Problems~\ref{pr:margin} and~\ref{pr:ideal-cost}
+  has cancelled; why is there no bound for it in terms of \(B\) and
+  \(n\)?
+\end{problem}
+% End problem: E7M6
+
+Problems~\ref{pr:ideal-cost}--\ref{pr:proof} give
+Proposition~\ref{ab11-prop:I}, with \(h_0\) as in
+Proposition~\ref{ab27-prop:C} and any \(B_0\ge1\) such that every
+\(B\ge B_0\) satisfies \eqref{eq:B}.
+
+\begin{example}\label{eg:B0}
+  For \((\beta,\lambda,\Cmask,\Cdim,\zeta)=(1/10,1/10,2,2,1)\), as in
+  Example~\ref{ab27-eg:points}: \(\MT\approx4\), \(\sA=5.01\),
+  \(w\approx5.01\), \(\epsilon\approx3.08\cdot10^{-23}\) and
+  \(\cins\approx32.39\).  The thresholds for \(B\) in (B1)--(B4) are
+  \(\log6\approx1.79\), \(400\log3\approx439.4\), \(2.94\cdot10^5\) and
+  \(1.89\cdot10^{22}\), to three digits.  For the constants of
+  Example~\ref{ab11-eg:constants} with \(\zeta=1\), (B4) requires
+  \(B>8.3\cdot10^{71}\).
+\end{example}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ABC/Cost/UpperDefs.lean}{33}{\nolinkurl{UpperPrice}}
+  is Proposition~\ref{prop:R} without (R1) and (R6):
+  \nolinkurl{Cheap L T c} is ``costs at most \(c\)'', the fields
+  \leansrc{OAI/NumberTheory/ABC/Cost/UpperDefs.lean}{39}{\nolinkurl{tmul'}}, \leansrc{OAI/NumberTheory/ABC/Cost/UpperDefs.lean}{42}{\nolinkurl{res'}}, \leansrc{OAI/NumberTheory/ABC/Cost/UpperDefs.lean}{45}{\nolinkurl{sum}} and
+  \leansrc{OAI/NumberTheory/ABC/Cost/UpperDefs.lean}{52}{\nolinkurl{wire}} are (R2)--(R5), and the zero array is cheap at every
+  cost (\leansrc{OAI/NumberTheory/ABC/Cost/UpperDefs.lean}{37}{\nolinkurl{zero}}).
+  \leansrc{OAI/NumberTheory/ABC/Cost/UpperDefs.lean}{72}{\nolinkurl{Recovers}}
+  and
+  \leansrc{OAI/NumberTheory/ABC/Cost/UpperDefs.lean}{91}{\nolinkurl{Recovery}}
+  add (R1) and (R6) as the fields \leansrc{OAI/NumberTheory/ABC/Cost/UpperDefs.lean}{76}{\nolinkurl{reduce}} and
+  \leansrc{OAI/NumberTheory/ABC/Cost/UpperDefs.lean}{78}{\nolinkurl{recover}}, with loss \nolinkurl{Flat.width s * Real.log 2 + 1}.
+  The test is
+  \leansrc{OAI/NumberTheory/ABC/Cost/FocusAct.lean}{30}{\nolinkurl{act}};
+  \leansrc{OAI/NumberTheory/ABC/Cost/FocusDefs.lean}{30}{\nolinkurl{focal}}
+  and
+  \leansrc{OAI/NumberTheory/ABC/Cost/FocusDefs.lean}{33}{\nolinkurl{focus}}
+  give \(\Phi_m\);
+  \leansrc{OAI/NumberTheory/ABC/Cost/FocusPlay.lean}{77}{\nolinkurl{actual}}
+  is \(Y\), and
+  \leansrc{OAI/NumberTheory/ABC/Cost/FocusPlay.lean}{89}{\nolinkurl{flaw}},
+  \leansrc{OAI/NumberTheory/ABC/Cost/FocusPlay.lean}{93}{\nolinkurl{sum_flaw}},
+  \leansrc{OAI/NumberTheory/ABC/Cost/FocusPlay.lean}{165}{\nolinkurl{res_hit}},
+  \leansrc{OAI/NumberTheory/ABC/Cost/FocusPlay.lean}{177}{\nolinkurl{res_miss}}
+  and
+  \leansrc{OAI/NumberTheory/ABC/Cost/FocusPlay.lean}{286}{\nolinkurl{res_actual}}
+  are Problems~\ref{pr:grouping} and~\ref{pr:Y}.
+  \leansrc{OAI/NumberTheory/ABC/Cost/FocusLower.lean}{81}{\nolinkurl{focus_lower}}
+  is Proposition~\ref{prop:lower}.
+  \leansrc{OAI/NumberTheory/ABC/Cost/FocusSpec.lean}{45}{\nolinkurl{HasTest}}
+  asks for local maps at \(\pA\) and \(\pT\) whose two errors cost at
+  most a given number, as in Lemma~\ref{lem:E}, and the conclusion of
+  \leansrc{OAI/NumberTheory/ABC/Cost/FocusSpec.lean}{57}{\nolinkurl{Activation}},
+  proved as
+  \leansrc{OAI/NumberTheory/ABC/Cost/FocusResult.lean}{93}{\nolinkurl{activation}},
+  is the inequality of Problem~\ref{pr:proof} before the numbers are
+  inserted.
+  \leansrc{OAI/NumberTheory/ABC/Cost/FinalSelect.lean}{38}{\nolinkurl{select_residue}}
+  is the choice of \(p\) in Problem~\ref{pr:constants}, with exponent
+  \nolinkurl{1 + e * σ.n * 2} equal to \(e_1\), and
+  \leansrc{OAI/NumberTheory/ABC/Cost/FinalNumbers.lean}{103}{\nolinkurl{mismatch}}
+  is the final contradiction.
+  The Lean proof shows \(\Hc(U_{i+1})>\Hc(U_i)+1/m_*\) at every label
+  \(i\) at which the saving and the separation hold
+  (\leansrc{OAI/NumberTheory/ABC/Cost/FinalAssembly.lean}{46}{\nolinkurl{PriceJump}}),
+  and
+  \leansrc{OAI/NumberTheory/ABC/Cost/Main.lean}{34}{\nolinkurl{no_transport}}
+  is Proposition~\ref{ab11-prop:I}.  The Lean proof takes the constants
+  to be powers of one scale, allows any ring map
+  \(\OK\to\F_p\), and, as here, follows the decoder by the first probe
+  of the target (module documentation of
+  \leanfile{OAI/NumberTheory/ABC/Cost/FocusDefs.lean}{\nolinkurl{Cost/FocusDefs.lean}}).
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Definitions~\ref{def:cost}, \ref{def:test}
+and~\ref{def:outputs}, Proposition~\ref{prop:R}, Lemma~\ref{lem:E} and
+Proposition~\ref{prop:lower}.  Attempt these problems without consulting
+the chapter.
+
+\begin{problem}\label{pr:back-one-test}
+  \emph{Reconstruct.}  Outline the proof of
+  Proposition~\ref{ab11-prop:I} from Lemma~\ref{ab27-lem:B},
+  Proposition~\ref{ab27-prop:C} and Lemma~\ref{lem:E}: the three arrays
+  \(Y\), \(Y_*\) and \(Y-Y_*\), the bound for each, and the one step
+  that returns from \(\F_p\) to \(K\).  You may look up the definitions
+  of \(\Act\), \(Y\), \(Y_*\) and of costs, and the rules (R1)--(R6).
+\end{problem}
+% End problem: E7M8
+
+\begin{problem}\label{pr:back-position-pairs}
+  \emph{Why this way?}  If the \(m^2\) terms \((k',k)\) of \(Y-Y_*\)
+  were bounded one by one by (R4), which multiple of \(\log m\) would
+  the bound of Problem~\ref{pr:errors-cost} contain, and why does the
+  proof then fail?  Where does the proof use that \(\Phi_m\) is an array
+  over \(K\), and not over \(\F_p\)?
+\end{problem}
+% End problem: E7M9
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:test}}
+\begin{description}
+\item[\ref{pr:act-ideal}] Sum first over the wire index \(\bv\), then
+  over the input row \(\varrho\); the entries of \(\bar{W}_i\) supply the
+  factor \(\prod_j(\bar{R}_{ij})_{\alpha'_j\alpha_j}\).  For the ideal
+  outputs, all \(\Delta_j\) vanish, so \(A=A_{\varnothing}\); apply
+  Problem~\ref{ab11-pr:decoded}.
+\item[\ref{pr:act-cost}] \(\Act(\bar{X})\) is a restriction of a
+  product of \(\bar{X}\) and a wire between \(\pA\) and \(\pT\), whose
+  width is \(\sA\).
+\end{description}
+
+\subsection*{\S\ref{sec:positions}}
+\begin{description}
+\item[\ref{pr:Y}] The local maps at \(\pA\) and \(\pT\) are block
+  diagonal in the index \(k'\) of the wire of size \(m\).  For the bound
+  use (R1)--(R3), (R5), Proposition~\ref{ab27-prop:C}, the upper bound of
+  Lemma~\ref{ab27-lem:B} for one factor \(\Hc(U)\), and condition (a)
+  of Definition~\ref{ab11-def:residue}.
+\item[\ref{pr:grouping-three}] In the term \((k',k)\) the tested
+  factor is the factor \(k'\), and \(\bar{C}\) is the factor \(k\).
+\item[\ref{pr:grouping}] Moving the tested factor to the end permutes
+  factors at each point, and attaching a fixed \(e_{k'}\) is a local
+  map; for \(k\ne k'\) use the increasing bijection from
+  \(\{1,\dots,m-1\}\) onto \(\{1,\dots,m\}\setminus\{k'\}\) at \(\pM\).
+\item[\ref{pr:errors-cost}] (R1)--(R3), Lemma~\ref{lem:E} and
+  Proposition~\ref{ab27-prop:C} at \(m-1\); then (R4) with
+  \(\Sigma=\ALMT\) for \(2m\) arrays,
+  \(w\log(2m)=w\log2+\sA\log m+\epsilon\log m\), and
+  Problem~\ref{ab27-pr:gain}.
+\end{description}
+
+\subsection*{\S\ref{sec:matched}}
+\begin{description}
+\item[\ref{pr:context}] After the copy, the indices are
+  pairs; restrict to the pairs \((k,k)\), and to \((1,k)\) at \(\pL\).
+\item[\ref{pr:lower}] The direct sum has value
+  \(\Hc(G_1)+w\log m\) by (G4), since all \(\Hc(G_k)\) are equal by
+  (G3).
+\item[\ref{pr:lower-toy}] Problems~\ref{gt-pr:ghz-value}
+  and~\ref{gt-pr:one-point}.
+\item[\ref{pr:margin}] Lemma~\ref{ab27-lem:B} for \(C\),
+  Proposition~\ref{prop:lower}, Proposition~\ref{ab27-prop:geometry}(iii)
+  and Problem~\ref{ab27-pr:gain}.
+\end{description}
+
+\subsection*{\S\ref{sec:proof}}
+\begin{description}
+\item[\ref{pr:ideal-cost}] Multiplying by \(-1\) at one point is a
+  restriction; then (R4) with two terms, each costing at most the larger
+  of the bounds of Problems~\ref{pr:Y} and~\ref{pr:errors-cost}.
+\item[\ref{pr:constants}] Each of (B1)--(B4) is a lower bound on \(B\)
+  in terms of the parameter list.  The set of primes is infinite; for
+  the sizes, \(b\le\dim V\le p^{e_0}\), since \(\pi\) has a section.
+\item[\ref{pr:proof}] Apply (R6) to \(Y_*\) with the bound of
+  Problem~\ref{pr:ideal-cost}; then subtract Problem~\ref{pr:margin}.
+  For the last step, \(\cins+2+(3w+\epsilon)\log2>0\).  The size \(b\)
+  of the residue part is chosen with \(p\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-one-test}] Bound \(Y\) through the reduction of
+  \(X_{m_*}\) and two wires, \(Y-Y_*\) through \(2m_*\) grouped errors,
+  and \(Y_*\) as their difference; then compare with the lower bound for
+  \(\Phi_{m_*}\) over \(K\) through the recovery rule.
+\item[\ref{pr:back-position-pairs}] Compare \(w\log(m^2)\) with
+  \(\sA\log m+\epsilon\log m\), and recall to which kind of functional
+  Theorem~\ref{cl-thm:copy} applies.
+\end{description}
+
+\begin{thebibliography}{OL}
+\bibitem[abc]{abc} OpenAI, \emph{The abc conjecture}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [abc], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}

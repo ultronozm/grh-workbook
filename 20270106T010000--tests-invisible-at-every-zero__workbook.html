@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-6f65/w987WQGNVAaNXrHQI3o7Ont1xqeOcAYL8Z4ZqI=' 'sha256-El2T2Lp0YDcNb5Zgmz5ePtA2CWjF0bB2ZR48YJYkqHI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>ART 25. Tests invisible at every zero</title>
+  <link rel="stylesheet" href="tex-site/tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"Q":"\\mathbb{Q}","R":"\\mathbb{R}","C":"\\mathbb{C}","iu":"\\sqrt{-1}","Gal":"\\operatorname{Gal}","ord":"\\operatorname{ord}","tr":"\\operatorname{tr}","Irr":"\\operatorname{Irr}","Fm":"\\mathcal{F}","W":"\\mathcal{W}","HS":"\\mathrm{HS}","norm":["\\lVert#1\\rVert",1]}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20270106T010000--tests-invisible-at-every-zero__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="ART 25">
+<meta name="tex-site:chapter" content="ART 25">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org","bsd.org","rcc.org","lgn.org","pcv.org","rmo.org","sec.org","atc.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *","BSD Part *","RCC Part *","LGN Part *","PCV Part *","RMO Part *","SEC Part *","ATC Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20270106T010000--tests-invisible-at-every-zero__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-27 16:46:17
+      <a href="20270106T010000--tests-invisible-at-every-zero__workbook.tex" class="my-link">tex</a>
+      <a href="20270106T010000--tests-invisible-at-every-zero__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20270106T010000--tests-invisible-at-every-zero__workbook.tex" class="my-link">history</a>
+
+      <a href="artin.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">ART 25. Tests invisible at every zero <a class="stable-tag" href="tag/EBFH.html" title="Stable tag: cite as Tag EBFH">Tag EBFH</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:matrices" id="toc-sec:matrices">§25.1. Fourier matrices at the zeros</a></li>
+<li><a href="#sec:PI" id="toc-sec:PI">§25.2. The theorem</a></li>
+<li><a href="#sec:unbounded" id="toc-sec:unbounded">§25.3. The support is unbounded</a></li>
+<li><a href="#sec:PH" id="toc-sec:PH">§25.4. General nodes, and the proof of Theorem PI</a></li>
+<li><a href="#sec:low" id="toc-sec:low">§25.5. A node near zero</a></li>
+<li><a href="#sec:plan" id="toc-sec:plan">§25.6. The plan of the Part</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§25.7. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secmatrices" id="toc-secmatrices">§25.1</a></li>
+<li><a href="#secpi" id="toc-secpi">§25.2</a></li>
+<li><a href="#secunbounded" id="toc-secunbounded">§25.3</a></li>
+<li><a href="#secph" id="toc-secph">§25.4</a></li>
+<li><a href="#seclow" id="toc-seclow">§25.5</a></li>
+<li><a href="#secback" id="toc-secback">§25.7</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Chapter <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#chap" data-reference-type="ref" data-reference="ar1-chap">ART 1</a>: Artin <span class="math inline">\(L\)</span>-functions and their completions (Definitions <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#def:artin-L" data-reference-type="ref" data-reference="ar1-def:artin-L">1.2.2</a> and <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#def:completed" data-reference-type="ref" data-reference="ar1-def:completed">1.3.1</a>) and the statements of Theorems <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#thm:artin" data-reference-type="ref" data-reference="ar1-thm:artin">1.1.1</a>, <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#thm:erh" data-reference-type="ref" data-reference="ar1-thm:erh">1.1.3</a> and <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#thm:meromorphy" data-reference-type="ref" data-reference="ar1-thm:meromorphy">1.3.1</a>, which this Part uses. Problem <a href="20270104T020000--an-upper-bound-is-enough__workbook.html#pr:eta" data-reference-type="ref" data-reference="ar3-pr:eta">3.1.1</a>. Jensen’s formula <span class="citation" data-cites="Ah">[<a href="#ref-Ah">Ah</a>, Ch. 5, §3.1]</span>; differentiation under the integral sign; unitary representations of finite groups. We write <span class="math inline">\(\sqrt{-1}\)</span> for the imaginary unit. In an estimate <span class="math inline">\(X\ll Y\)</span> the implied constant depends only on the field <span class="math inline">\(L\)</span> and the rate <span class="math inline">\(a\)</span> introduced below. The Hermite interpolation of Part II is a different theorem and is not used.</p>
+<p>This Part proves Theorem <a href="#thm:PI" data-reference-type="ref" data-reference="thm:PI">25.2.1</a>, following <span class="citation" data-cites="Ar">[<a href="#ref-Ar">Ar</a>, §6]</span>. Let <span class="math inline">\(L\)</span> be a number field, Galois over <span class="math inline">\(\mathbb{Q}\)</span> with group <span class="math inline">\(G\)</span>, and <span class="math inline">\(f\)</span> a real smooth function on <span class="math inline">\(\mathbb{R}\times G\)</span> that decays exponentially. The theorem gives a function <span class="math inline">\(P\ge0\)</span>, supported in a prescribed closed set, such that <span class="math inline">\(f-P\)</span> is invisible at the zeros (Definition <a href="#def:matrix" data-reference-type="ref" data-reference="def:matrix">25.1.2</a>): for each irreducible representation <span class="math inline">\(\varrho\)</span> of <span class="math inline">\(G\)</span>, a matrix-valued Fourier transform of <span class="math inline">\(f-P\)</span> vanishes at each zero of the Artin <span class="math inline">\(L\)</span>-function of <span class="math inline">\(\varrho\)</span>, to the order of the zero. The proof uses Theorems <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#thm:artin" data-reference-type="ref" data-reference="ar1-thm:artin">1.1.1</a>, <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#thm:erh" data-reference-type="ref" data-reference="ar1-thm:erh">1.1.3</a> and <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#thm:meromorphy" data-reference-type="ref" data-reference="ar1-thm:meromorphy">1.3.1</a> only through Problem <a href="#pr:entire" data-reference-type="ref" data-reference="pr:entire">25.1.1</a>: the completed <span class="math inline">\(L\)</span>-functions are entire, and their zeros have real part <span class="math inline">\(\tfrac12\)</span>.</p>
+<p>The BSD area uses Theorem <a href="#thm:PI" data-reference-type="ref" data-reference="thm:PI">25.2.1</a> for the Riemann–Roch theorem of <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>]</span> (Chapter <a href="20270206T030000--riemann-roch-on-two-arithmetic-axes__workbook.html#chap" data-reference-type="ref" data-reference="rr3-chap">BSD 19</a>). There a real function <span class="math inline">\(p\)</span> on <span class="math inline">\(\mathbb{R}\times G\)</span> is given, and <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>]</span> constructs its spaces of sections first for the functions <span class="math inline">\(p\)</span> such that <span class="math inline">\(e^{x/2}p\)</span> is invisible at the zeros. For every other <span class="math inline">\(p\)</span> the theorem gives a function <span class="math inline">\(P\ge0\)</span>, supported in a prescribed half-line, such that <span class="math inline">\(e^{x/2}p+P\)</span> is invisible at the zeros, and <span class="math inline">\(p\)</span> is replaced by <span class="math inline">\(p+e^{-x/2}P\)</span> <span class="citation" data-cites="Ar">[<a href="#ref-Ar">Ar</a>, §1.1]</span>; Problem <a href="#pr:null-seam" data-reference-type="ref" data-reference="pr:null-seam">25.2.3</a> isolates this step.</p>
+<p>For <span class="math inline">\(L=\mathbb{Q}\)</span> the theorem answers the following question. Let <span class="math inline">\(\varphi\ge0\)</span> be a smooth function on <span class="math inline">\(\mathbb{R}\)</span> with compact support, not identically zero. Is there a function <span class="math inline">\(P\ge0\)</span>, supported far to the right of <span class="math inline">\(\varphi\)</span>, such that <span class="math display">\[\int_{\mathbb{R}}e^{\sqrt{-1}\gamma x}\bigl(\varphi(x)+P(x)\bigr)\,dx=0\]</span> for every zero <span class="math inline">\(\tfrac12+\sqrt{-1}\gamma\)</span> of the Riemann zeta function? For one zero and its complex conjugate a translate of <span class="math inline">\(\varphi\)</span> by an odd multiple of <span class="math inline">\(\pi/\gamma\)</span> serves (Problem <a href="#pr:one-pair" data-reference-type="ref" data-reference="pr:one-pair">25.1.3</a>). For all zeros at once the answer is Theorem <a href="#thm:PI" data-reference-type="ref" data-reference="thm:PI">25.2.1</a>: such a <span class="math inline">\(P\)</span> exists with any exponential rate of decay, its support may be prescribed in a half-line, and the same holds for the zeros of all Artin <span class="math inline">\(L\)</span>-functions of a Galois extension of <span class="math inline">\(\mathbb{Q}\)</span>. The support of <span class="math inline">\(P\)</span> cannot be bounded (Problem <a href="#pr:unbounded" data-reference-type="ref" data-reference="pr:unbounded">25.3.2</a>).</p>
+<h1 id="sec:matrices">§25.1. Fourier matrices at the zeros <a class="stable-tag" href="tag/EBFJ.html" title="Stable tag: cite as Tag EBFJ">Tag EBFJ</a></h1>
+<p>This section defines when a function on <span class="math inline">\(\mathbb{R}\times G\)</span> is invisible at the zeros of the Artin <span class="math inline">\(L\)</span>-functions of a Galois extension <span class="math inline">\(L/\mathbb{Q}\)</span> with group <span class="math inline">\(G\)</span> (Definition <a href="#def:matrix" data-reference-type="ref" data-reference="def:matrix">25.1.2</a>).</p>
+<p>Throughout this Part <span class="math inline">\(L\)</span> is a number field, Galois over <span class="math inline">\(\mathbb{Q}\)</span>, with discriminant <span class="math inline">\(D_L\)</span> and group <span class="math inline">\(G:=\operatorname{Gal}(L/\mathbb{Q})\)</span> of order <span class="math inline">\(d\)</span>. Theorems <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#thm:artin" data-reference-type="ref" data-reference="ar1-thm:artin">1.1.1</a> and <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#thm:meromorphy" data-reference-type="ref" data-reference="ar1-thm:meromorphy">1.3.1</a> call the Galois group <span class="math inline">\(\Gamma\)</span>; from Section <a href="#sec:PH" data-reference-type="ref" data-reference="sec:PH">25.4</a> on, <span class="math inline">\(\Gamma\)</span> denotes a set of real numbers. We denote by <span class="math inline">\(dg\)</span> the uniform probability measure on <span class="math inline">\(G\)</span>. For each irreducible character <span class="math inline">\(\chi\)</span> of <span class="math inline">\(G\)</span> choose a unitary representation <span class="math inline">\(\varrho\)</span> of <span class="math inline">\(G\)</span> on a space <span class="math inline">\(V_{\varrho}\)</span> of dimension <span class="math inline">\(d_{\varrho}\)</span>, with character <span class="math inline">\(\chi_{\varrho}=\chi\)</span>. Sums over <span class="math inline">\(\varrho\)</span> run over these representations; <span class="math inline">\(\mathbf{1}\)</span> is the trivial one, and <span class="math inline">\(\overline{\varrho}\)</span> is the one with character <span class="math inline">\(\overline{\chi_{\varrho}}\)</span>.</p>
+<p>For a character <span class="math inline">\(\chi\)</span> of <span class="math inline">\(G\)</span> we denote by <span class="math inline">\(\xi(s,\chi)\)</span> the completed <span class="math inline">\(L\)</span>-function of Definition <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#def:completed" data-reference-type="ref" data-reference="ar1-def:completed">1.3.1</a>, formed with the group <span class="math inline">\(G\)</span> of automorphisms of <span class="math inline">\(L\)</span>; it is meromorphic on <span class="math inline">\(\mathbb{C}\)</span> by Theorem <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#thm:meromorphy" data-reference-type="ref" data-reference="ar1-thm:meromorphy">1.3.1</a>. For real <span class="math inline">\(u\)</span> write <span class="math display">\[s_u:=\tfrac12+\sqrt{-1}u,\qquad
+  m_{\varrho}(u):=\operatorname{ord}_{s=s_u}\xi(s,\chi_{\varrho}).\]</span> By the next problem, <span class="math inline">\(m_{\varrho}(u)\ge0\)</span>, every zero of <span class="math inline">\(\xi(s,\chi_{\varrho})\)</span> is a point <span class="math inline">\(s_u\)</span> with <span class="math inline">\(u\)</span> real, <span class="math inline">\(m_{\overline{\varrho}}(-u)=m_{\varrho}(u)\)</span> and <span class="math inline">\(m_{\mathbf{1}}(0)=0\)</span>.</p>
+<div id="pr:entire" class="problem tex-env" data-tex-kind="problem" data-tex-number="25.1.1" data-progress-ids="[&quot;EBFK&quot;,&quot;20270106T010000--tests-invisible-at-every-zero__workbook.tex#pr:entire&quot;]"><a class="stable-tag" href="tag/EBFK.html" title="Stable tag: cite as Tag EBFK">Tag EBFK</a>
+<p><strong>Problem 25.1.1</strong>. Let <span class="math inline">\(\chi\)</span> be an irreducible character of <span class="math inline">\(G\)</span>. (a) Deduce from Theorems <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#thm:artin" data-reference-type="ref" data-reference="ar1-thm:artin">1.1.1</a>, <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#thm:erh" data-reference-type="ref" data-reference="ar1-thm:erh">1.1.3</a> and <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#thm:meromorphy" data-reference-type="ref" data-reference="ar1-thm:meromorphy">1.3.1</a> that <span class="math inline">\(\xi(s,\chi)\)</span> is entire and that its zeros have real part <span class="math inline">\(\tfrac12\)</span>. (b) Show that <span class="math inline">\(\xi(\overline{s},\overline{\chi})=\overline{\xi(s,\chi)}\)</span>. (c) Show that <span class="math inline">\(\xi(\tfrac12,\mathbf{1})\ne0\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270106T020000--a-positive-function-with-zeros-at-the-nodes__workbook.html">Chapter ART 26</a>; <a href="20270206T020000--lengths-poles-and-seams__workbook.html">Chapter BSD 18</a>; <a href="20270206T040000--hearing-the-zeros__workbook.html">Chapter BSD 20</a></div><!-- used-in:end -->
+</div>
+<p>The functions to be interpolated depend on a real variable and on a second variable in a finite set, which is <span class="math inline">\(G\)</span> in this section.</p>
+<div id="def:decay" class="definition tex-env" data-tex-kind="definition" data-tex-number="25.1.1"><a class="stable-tag" href="tag/EBFL.html" title="Stable tag: cite as Tag EBFL">Tag EBFL</a>
+<p><strong>Definition 25.1.1</strong>. Let <span class="math inline">\(J\)</span> be a finite nonempty set, whose elements we call <em>labels</em>. A function <span class="math inline">\(f\colon\mathbb{R}\times J\to\mathbb{C}\)</span> is <em>smooth</em> if <span class="math inline">\(x\mapsto f(x,h)\)</span> is smooth for every <span class="math inline">\(h\in J\)</span>. For real <span class="math inline">\(a&gt;0\)</span>, an integer <span class="math inline">\(j\ge0\)</span> and a smooth <span class="math inline">\(f\)</span> put <span class="math display">\[\lVert f\rVert_{a,j}:=\max_{0\le l\le j}\,\sup_{x\in\mathbb{R},\,h\in J}
+    e^{a\lvert x\rvert}\lvert\partial_x^{l}f(x,h)\rvert .\]</span> A smooth function <span class="math inline">\(f\)</span> has <em>decay <span class="math inline">\(a\)</span></em> if <span class="math inline">\(\lVert f\rVert_{a,j}&lt;\infty\)</span> for every <span class="math inline">\(j\ge0\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270106T020000--a-positive-function-with-zeros-at-the-nodes__workbook.html">Chapter ART 26</a>; <a href="20270106T030000--interpolating-a-cluster-of-nodes__workbook.html">Chapter ART 27</a>; <a href="20270206T020000--lengths-poles-and-seams__workbook.html">Chapter BSD 18</a></div><!-- used-in:end -->
+</div>
+<p>A smooth function with compact support has decay <span class="math inline">\(a\)</span> for every <span class="math inline">\(a&gt;0\)</span>. Let <span class="math inline">\(f\colon\mathbb{R}\times J\to\mathbb{C}\)</span> be measurable and <span class="math inline">\(a&gt;0\)</span> such that <span class="math inline">\(e^{a\lvert x\rvert}f(x,h)\)</span> is integrable in <span class="math inline">\(x\)</span> for every <span class="math inline">\(h\)</span>. The <em>transform</em> of <span class="math inline">\(f\)</span> is <span class="math display">\[\widehat{f}(z,h):=\int_{\mathbb{R}}e^{zx}f(x,h)\,dx
+  \qquad(\lvert\operatorname{Re}z\rvert\le a),\]</span> which is holomorphic in <span class="math inline">\(\lvert\operatorname{Re}z\rvert&lt;a\)</span>. We write <span class="math inline">\(\widehat{f}(z)\)</span> if <span class="math inline">\(J\)</span> has one element. Functions of decay <span class="math inline">\(a&#39;\)</span> have transforms on <span class="math inline">\(\lvert\operatorname{Re}z\rvert\le a\)</span> for every <span class="math inline">\(a&lt;a&#39;\)</span>.</p>
+<div id="def:matrix" class="definition tex-env" data-tex-kind="definition" data-tex-number="25.1.2"><a class="stable-tag" href="tag/EBFM.html" title="Stable tag: cite as Tag EBFM">Tag EBFM</a>
+<p><strong>Definition 25.1.2</strong>. Let <span class="math inline">\(f\colon\mathbb{R}\times G\to\mathbb{C}\)</span> be measurable and <span class="math inline">\(a&gt;0\)</span> such that <span class="math inline">\(e^{a\lvert x\rvert}f(x,g)\)</span> is integrable in <span class="math inline">\(x\)</span> for every <span class="math inline">\(g\)</span>. The <em>Fourier matrix</em> of <span class="math inline">\(f\)</span> at <span class="math inline">\(\varrho\)</span> and <span class="math inline">\(s\in\mathbb{C}\)</span> with <span class="math inline">\(\lvert\operatorname{Re}s-\tfrac12\rvert\le a\)</span> is <span class="math display">\[\mathcal{F}_{\varrho}(s;f):=\int_{\mathbb{R}\times G}e^{(s-1/2)x}f(x,g)\,
+    \varrho(g)^{-1}\,dx\,dg\ \in\operatorname{End}(V_{\varrho}).\]</span> The function <span class="math inline">\(f\)</span> is <em>invisible at the zeros</em> if for every <span class="math inline">\(\varrho\)</span> and every real <span class="math inline">\(u\)</span> with <span class="math inline">\(m_{\varrho}(u)&gt;0\)</span>, <span class="math display">\[\partial_s^{l}\mathcal{F}_{\varrho}(s_u;f)=0
+    \qquad(0\le l&lt;m_{\varrho}(u)).\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:G-trivial">Problem 25.1.2</a>, <a href="#pr:invariants">Problem 25.4.3</a>; <a href="20270206T020000--lengths-poles-and-seams__workbook.html">Chapter BSD 18</a>: <a href="20270206T020000--lengths-poles-and-seams__workbook.html#def:energy">Definition 18.4.1</a></div><!-- used-in:end -->
+</div>
+<p>The matrix <span class="math inline">\(\mathcal{F}_{\varrho}(s;f)\)</span> is that of <span class="citation" data-cites="Ar">[<a href="#ref-Ar">Ar</a>, Definition 1.2]</span>. Its entries in a basis of <span class="math inline">\(V_{\varrho}\)</span> are holomorphic in <span class="math inline">\(s\)</span> for <span class="math inline">\(\lvert\operatorname{Re}s-\tfrac12\rvert&lt;a\)</span>.</p>
+<div id="pr:G-trivial" class="problem tex-env" data-tex-kind="problem" data-tex-number="25.1.2" data-progress-ids="[&quot;EBFN&quot;,&quot;20270106T010000--tests-invisible-at-every-zero__workbook.tex#pr:G-trivial&quot;]"><a class="stable-tag" href="tag/EBFN.html" title="Stable tag: cite as Tag EBFN">Tag EBFN</a>
+<p><strong>Problem 25.1.2</strong>. Let <span class="math inline">\(f\)</span> and <span class="math inline">\(a\)</span> be as in Definition <a href="#def:matrix" data-reference-type="ref" data-reference="def:matrix">25.1.2</a>. Show that <span class="math display">\[\mathcal{F}_{\varrho}(\tfrac12+z;f)=\int_{G}\widehat{f}(z,g)\,
+    \varrho(g)^{-1}\,dg\qquad(\lvert\operatorname{Re}z\rvert\le a),\]</span> so that <span class="math inline">\(\mathcal{F}_{\mathbf{1}}(s_u;f)=\widehat{f}(\sqrt{-1}u)\)</span> when <span class="math inline">\(G\)</span> is trivial. Deduce that <span class="math inline">\(f\)</span> is invisible at the zeros if, for every <span class="math inline">\(g\in G\)</span> and every real <span class="math inline">\(u\)</span>, the function <span class="math inline">\(\widehat{f}(\cdot,g)\)</span> vanishes at <span class="math inline">\(\sqrt{-1}u\)</span> to order at least <span class="math inline">\(\max_{\varrho}m_{\varrho}(u)\)</span>.</p>
+</div>
+<p>We denote by <span class="math inline">\(\gamma_1&lt;\gamma_2&lt;\cdots\)</span> the positive ordinates <span class="math inline">\(\gamma\)</span> of the zeros <span class="math inline">\(\tfrac12+\sqrt{-1}\gamma\)</span> of the Riemann zeta function; <span class="math inline">\(\gamma_1=14.134725\)</span> and <span class="math inline">\(\gamma_2=21.022040\)</span>.</p>
+<div id="pr:one-pair" class="problem tex-env" data-tex-kind="problem" data-tex-number="25.1.3" data-progress-ids="[&quot;EBFP&quot;,&quot;20270106T010000--tests-invisible-at-every-zero__workbook.tex#pr:one-pair&quot;]"><a class="stable-tag" href="tag/EBFP.html" title="Stable tag: cite as Tag EBFP">Tag EBFP</a>
+<p><strong>Problem 25.1.3</strong>. Let <span class="math inline">\(\varphi\)</span> be integrable on <span class="math inline">\(\mathbb{R}\)</span> and <span class="math inline">\(\gamma&gt;0\)</span>. Show that the transform of <span class="math inline">\(x\mapsto\varphi(x)+\varphi(x-\pi/\gamma)\)</span> at <span class="math inline">\(\sqrt{-1}u\)</span>, <span class="math inline">\(u\)</span> real, is <span class="math inline">\(\widehat{\varphi}(\sqrt{-1}u)(1+e^{\sqrt{-1}\pi u/\gamma})\)</span>, which vanishes at <span class="math inline">\(u=\pm\gamma\)</span>. For <span class="math inline">\(\gamma=\gamma_1\)</span> check that the translation is by <span class="math inline">\(0.2223\)</span> and that the factor <span class="math inline">\(1+e^{\sqrt{-1}\pi u/\gamma_1}\)</span> has absolute value <span class="math inline">\(1.3856\)</span> at <span class="math inline">\(u=\gamma_2\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270106T020000--a-positive-function-with-zeros-at-the-nodes__workbook.html">Chapter ART 26</a></div><!-- used-in:end -->
+</div>
+<p>Invisibility requires that the matrices <span class="math inline">\(\mathcal{F}_{\varrho}(s_u;f)\)</span> at the zeros and some of their derivatives vanish. The following sum contains the matrices and not the derivatives; it is zero if and only if these matrices vanish. Problem <a href="#pr:half-line" data-reference-type="ref" data-reference="pr:half-line">25.2.2</a> and Section <a href="20270106T040000--imposing-the-support__workbook.html#sec:single" data-reference-type="ref" data-reference="pi4-sec:single">28.5</a> use it.</p>
+<div id="def:weil" class="definition tex-env" data-tex-kind="definition" data-tex-number="25.1.3"><a class="stable-tag" href="tag/EBFQ.html" title="Stable tag: cite as Tag EBFQ">Tag EBFQ</a>
+<p><strong>Definition 25.1.3</strong>. For a matrix <span class="math inline">\(M\in\operatorname{End}(V_{\varrho})\)</span> write <span class="math inline">\(\lVert M\rVert_{\mathrm{HS}}^{2}:=\operatorname{tr}(MM^{*})\)</span>, with <span class="math inline">\(M^{*}\)</span> the adjoint. For a real smooth function <span class="math inline">\(f\)</span> of decay <span class="math inline">\(a&gt;0\)</span> on <span class="math inline">\(\mathbb{R}\times G\)</span> put <span class="math display">\[\mathcal{W}(f):=\frac12\sum_{\varrho}\sum_{u}m_{\varrho}(u)\,
+    \lVert\mathcal{F}_{\varrho}(s_u;f)\rVert_{\mathrm{HS}}^{2},\]</span> the inner sum over the real <span class="math inline">\(u\)</span> with <span class="math inline">\(m_{\varrho}(u)&gt;0\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270106T040000--imposing-the-support__workbook.html">Chapter ART 28</a>; <a href="20270206T020000--lengths-poles-and-seams__workbook.html">Chapter BSD 18</a></div><!-- used-in:end -->
+</div>
+<p>For compactly supported <span class="math inline">\(f\)</span> of bounded variation, <span class="citation" data-cites="Ar">[<a href="#ref-Ar">Ar</a>, Definition 2.2]</span> defines <span class="math inline">\(\mathcal{W}(f)\)</span> as the sum, in our notation, of <span class="math inline">\(\tfrac12\operatorname{ord}_{s}\xi(s,\chi_{\varrho})\,
+\operatorname{tr}\bigl(\mathcal{F}_{\varrho}(s;f)\mathcal{F}_{\varrho}(1-\overline{s};f)^{*}\bigr)\)</span> over <span class="math inline">\(\varrho\)</span> and over the zeros and poles <span class="math inline">\(s\)</span> with <span class="math inline">\(0&lt;\operatorname{Re}s&lt;1\)</span>; by Problem <a href="#pr:entire" data-reference-type="ref" data-reference="pr:entire">25.1.1</a> this is the sum above. The extension to functions of decay <span class="math inline">\(a\)</span> is in <span class="citation" data-cites="Ar">[<a href="#ref-Ar">Ar</a>, §6.2]</span>.</p>
+<p>Problem <a href="#pr:converges" data-reference-type="ref" data-reference="pr:converges">25.1.4</a> deduces the convergence of the sum from the following count of zeros. Since <span class="math inline">\(\zeta_L=\prod_{\varrho}L(s,\chi_{\varrho})^{d_{\varrho}}\)</span> by Problem <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#pr:induction" data-reference-type="ref" data-reference="ar1-pr:induction">1.2.4</a>, the left side of the count is the number of zeros <span class="math inline">\(s_u\)</span> of <span class="math inline">\(\zeta_L\)</span> with <span class="math inline">\(\lvert u-v\rvert\le1\)</span>, with multiplicity. For a given <span class="math inline">\(L\)</span>, <span class="citation" data-cites="Ar">[<a href="#ref-Ar">Ar</a>, Lemma 2.1]</span> bounds it by a constant times <span class="math inline">\(\log(2+\lvert v\rvert)\)</span>.</p>
+<div id="fact:count" class="fact tex-env" data-tex-kind="fact" data-tex-number="25.1.1">
+<p><strong>Fact 25.1.1</strong>. <em>For every real <span class="math inline">\(v\)</span>, <span class="math display">\[\sum_{\varrho}d_{\varrho}\sum_{u:\,\lvert u-v\rvert\le1}
+    m_{\varrho}(u)\le c\bigl(\log\lvert D_L\rvert+d\log(2+\lvert v\rvert)\bigr)\]</span> with an absolute constant <span class="math inline">\(c\)</span> <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>, Lemma 5.1]</span>; compare <span class="citation" data-cites="IK">[<a href="#ref-IK">IK</a>, Proposition 5.7]</span>.</em></p>
+</div>
+<div id="pr:converges" class="problem tex-env" data-tex-kind="problem" data-tex-number="25.1.4" data-progress-ids="[&quot;EBFR&quot;,&quot;20270106T010000--tests-invisible-at-every-zero__workbook.tex#pr:converges&quot;]"><a class="stable-tag" href="tag/EBFR.html" title="Stable tag: cite as Tag EBFR">Tag EBFR</a>
+<p><strong>Problem 25.1.4</strong>. Let <span class="math inline">\(f\)</span> be a real smooth function of decay <span class="math inline">\(a&gt;0\)</span> on <span class="math inline">\(\mathbb{R}\times G\)</span>. (a) Show that <span class="math inline">\(\lVert\mathcal{F}_{\varrho}(s_u;f)\rVert_{\mathrm{HS}}\ll(1+\lvert u\rvert)^{-2}
+  \lVert f\rVert_{a,2}\)</span> for real <span class="math inline">\(u\)</span>. (b) Deduce from Fact <a href="#fact:count" data-reference-type="ref" data-reference="fact:count">25.1.1</a> that the sum defining <span class="math inline">\(\mathcal{W}(f)\)</span> converges and that <span class="math inline">\(0\le\mathcal{W}(f)\ll\lVert f\rVert_{a,2}^{2}\)</span>. (c) Show that <span class="math inline">\(\mathcal{W}(f)=0\)</span> if <span class="math inline">\(f\)</span> is invisible at the zeros.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270206T020000--lengths-poles-and-seams__workbook.html">Chapter BSD 18</a>: <a href="20270206T020000--lengths-poles-and-seams__workbook.html#pr:energy-converges">Problem 18.4.1</a>; <a href="20270206T050000--why-the-correction-is-the-energy__workbook.html">Chapter BSD 21</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:PI">§25.2. The theorem <a class="stable-tag" href="tag/EBFS.html" title="Stable tag: cite as Tag EBFS">Tag EBFS</a></h1>
+<p>This section states Theorem <a href="#thm:PI" data-reference-type="ref" data-reference="thm:PI">25.2.1</a>, the theorem of this Part. The support of the function <span class="math inline">\(P\)</span> of the theorem is prescribed inside a closed set <span class="math inline">\(E\)</span>. The proof needs intervals in <span class="math inline">\(E\)</span> of every length, and its bounds depend on how far from a base point <span class="math inline">\(T\)</span> these intervals are.</p>
+<div id="def:room" class="definition tex-env" data-tex-kind="definition" data-tex-number="25.2.1"><a class="stable-tag" href="tag/EBFT.html" title="Stable tag: cite as Tag EBFT">Tag EBFT</a>
+<p><strong>Definition 25.2.1</strong>. Let <span class="math inline">\(E\subset\mathbb{R}\)</span> be closed, <span class="math inline">\(T\in\mathbb{R}\)</span> and <span class="math inline">\(C\ge1\)</span>. The set <span class="math inline">\(E\)</span> has <em>room at <span class="math inline">\(T\)</span></em> with constant <span class="math inline">\(C\)</span> if for each real <span class="math inline">\(\lambda\ge1\)</span> there is a <span class="math inline">\(u\in\mathbb{R}\)</span> with <span class="math display">\[\lvert u-T\rvert\le C\lambda\qquad\text{and}\qquad
+    [u-\lambda/2,\,u+\lambda/2]\subset E .\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270106T040000--imposing-the-support__workbook.html">Chapter ART 28</a>: <a href="20270106T040000--imposing-the-support__workbook.html#def:intervals">Definition 28.2.1</a></div><!-- used-in:end -->
+</div>
+<p>This is <span class="citation" data-cites="Ar">[<a href="#ref-Ar">Ar</a>, Definition 6.3]</span>.</p>
+<div id="pr:room" class="problem tex-env" data-tex-kind="problem" data-tex-number="25.2.1" data-progress-ids="[&quot;EBFU&quot;,&quot;20270106T010000--tests-invisible-at-every-zero__workbook.tex#pr:room&quot;]"><a class="stable-tag" href="tag/EBFU.html" title="Stable tag: cite as Tag EBFU">Tag EBFU</a>
+<p><strong>Problem 25.2.1</strong>. (a) Each of the half-lines <span class="math inline">\([T,\infty)\)</span> and <span class="math inline">\((-\infty,T]\)</span> has room at <span class="math inline">\(T\)</span> with constant <span class="math inline">\(1\)</span>. (b) The set <span class="math inline">\(\bigcup_{i\ge0}[4^{i},2\cdot4^{i}]\)</span> has room at <span class="math inline">\(0\)</span> with constant <span class="math inline">\(5\)</span>. (c) A bounded set has room at no point.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270106T040000--imposing-the-support__workbook.html">Chapter ART 28</a>; <a href="20270206T030000--riemann-roch-on-two-arithmetic-axes__workbook.html">Chapter BSD 19</a></div><!-- used-in:end -->
+</div>
+<p>The following is <span class="citation" data-cites="Ar">[<a href="#ref-Ar">Ar</a>, Corollary 6.5]</span> with its estimate <span class="citation" data-cites="Ar">[<a href="#ref-Ar">Ar</a>, (6.4)]</span>. Section <a href="#sec:PH" data-reference-type="ref" data-reference="sec:PH">25.4</a> deduces it from Theorem <a href="#thm:PH" data-reference-type="ref" data-reference="thm:PH">25.4.1</a>.</p>
+<div id="thm:PI" class="theorem tex-env" data-tex-kind="theorem" data-tex-number="25.2.1"><a class="stable-tag" href="tag/EBFV.html" title="Stable tag: cite as Tag EBFV">Tag EBFV</a>
+<p><strong>Theorem 25.2.1</strong> (PI, positive interpolation at the Artin zeros). <em>Let <span class="math inline">\(0&lt;a&lt;B\)</span>, and let <span class="math inline">\(E\subset\mathbb{R}\)</span> be a closed set with room at <span class="math inline">\(T\)</span> with constant <span class="math inline">\(C\)</span>. For every real smooth function <span class="math inline">\(f\)</span> of decay <span class="math inline">\(a\)</span> on <span class="math inline">\(\mathbb{R}\times G\)</span> there is a smooth function <span class="math inline">\(P\ge0\)</span> of decay <span class="math inline">\(B\)</span> on <span class="math inline">\(\mathbb{R}\times G\)</span>, supported in <span class="math inline">\(E\times G\)</span>, such that <span class="math inline">\(f-P\)</span> is invisible at the zeros. There are an integer <span class="math inline">\(k\ge0\)</span>, depending only on <span class="math inline">\(L,a,B,C\)</span>, and constants <span class="math inline">\(C_j\)</span>, depending only on <span class="math inline">\(L,a,B,C,j\)</span>, such that <span class="math inline">\(P\)</span> may be chosen with <span class="math display">\[\lVert P(T+\cdot,\cdot)\rVert_{B,j}\le C_j\,e^{a\lvert T\rvert}
+    \lVert f\rVert_{a,j+k}\qquad(j\ge0).\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:half-line">Problem 25.2.2</a>, <a href="#pr:null-seam">Problem 25.2.3</a>, <a href="#pr:PI">Problem 25.4.4</a>, <a href="#pr:back-maximum">Problem 25.7.2</a>; <a href="20270106T040000--imposing-the-support__workbook.html">Chapter ART 28</a>: <a href="20270106T040000--imposing-the-support__workbook.html#pr:single-positive">Problem 28.5.2</a> <details><summary>and 12 more</summary><div><a href="20270206T010000--riemann-roch-on-the-square-of-a-curve__workbook.html">Chapter BSD 17</a>; <a href="20270206T020000--lengths-poles-and-seams__workbook.html">Chapter BSD 18</a>: <a href="20270206T020000--lengths-poles-and-seams__workbook.html#pr:null-exists">Problem 18.4.5</a>; <a href="20270206T030000--riemann-roch-on-two-arithmetic-axes__workbook.html">Chapter BSD 19</a>: <a href="20270206T030000--riemann-roch-on-two-arithmetic-axes__workbook.html#pr:allowance">Problem 19.3.1</a>, <a href="20270206T030000--riemann-roch-on-two-arithmetic-axes__workbook.html#pr:back-interp">Problem 19.4.2</a>; Chapter BSD 21: <a href="20270206T050000--why-the-correction-is-the-energy__workbook.html#pr:where">Problem 21.4.3</a>; <a href="20270206T060000--sections-as-an-intersection__workbook.html">Chapter BSD 22</a>; <a href="20270206T070000--cohomology-from-wide-divisors__workbook.html">Chapter BSD 23</a>; <a href="20270206T080000--changing-the-packet__workbook.html">Chapter BSD 24</a>; <a href="20270206T090000--the-intersection-of-two-conditions__workbook.html">Chapter BSD 25</a>; <a href="20270206T110000--from-local-bounds-to-the-mixed-difference__workbook.html">Chapter BSD 27</a></div></details></div><!-- used-in:end -->
+</div>
+<p>The next problem is <span class="citation" data-cites="Ar">[<a href="#ref-Ar">Ar</a>, Theorem 1.3]</span> for the trivial group.</p>
+<div id="pr:half-line" class="problem tex-env" data-tex-kind="problem" data-tex-number="25.2.2" data-progress-ids="[&quot;EBFW&quot;,&quot;20270106T010000--tests-invisible-at-every-zero__workbook.tex#pr:half-line&quot;]"><a class="stable-tag" href="tag/EBFW.html" title="Stable tag: cite as Tag EBFW">Tag EBFW</a>
+<p><strong>Problem 25.2.2</strong>. Let <span class="math inline">\(G\)</span> be trivial, <span class="math inline">\(B&gt;0\)</span> and <span class="math inline">\(T_0&gt;1\)</span>, and let <span class="math inline">\(\varphi\ge0\)</span> be a smooth function on <span class="math inline">\(\mathbb{R}\)</span> with support in <span class="math inline">\([-1,1]\)</span>. Deduce from Theorem <a href="#thm:PI" data-reference-type="ref" data-reference="thm:PI">25.2.1</a> that there is a smooth <span class="math inline">\(P\ge0\)</span> of decay <span class="math inline">\(B\)</span>, supported in <span class="math inline">\([T_0,\infty)\)</span>, such that <span class="math inline">\(\varphi+P\)</span> is invisible at the zeros. Show that <span class="math inline">\(\mathcal{W}(\varphi+P)=0\)</span>, and that <span class="math inline">\(\mathcal{W}(\varphi)&gt;0\)</span> if <span class="math inline">\(\widehat{\varphi}(\sqrt{-1}\gamma)\ne0\)</span> for some zero <span class="math inline">\(\tfrac12+\sqrt{-1}\gamma\)</span> of the zeta function.</p>
+</div>
+<p>The next problem is the step of <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>]</span> described at the beginning of the chapter, with <span class="math inline">\(f=e^{x/2}p\)</span>. The paper <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>]</span> also uses that the added function <span class="math inline">\(e^{-x/2}P\)</span> is at most a function <span class="math inline">\(q\)</span> such that <span class="math inline">\(e^{x/2}q\)</span> is invisible at the zeros; the problem gives <span class="math inline">\(q=e^{-x/2}(P+P&#39;)\)</span> <span class="citation" data-cites="Ar">[<a href="#ref-Ar">Ar</a>, §1.1]</span>.</p>
+<div id="pr:null-seam" class="problem tex-env" data-tex-kind="problem" data-tex-number="25.2.3" data-progress-ids="[&quot;EBFX&quot;,&quot;20270106T010000--tests-invisible-at-every-zero__workbook.tex#pr:null-seam&quot;]"><a class="stable-tag" href="tag/EBFX.html" title="Stable tag: cite as Tag EBFX">Tag EBFX</a>
+<p><strong>Problem 25.2.3</strong>. Let <span class="math inline">\(f\)</span> be a real smooth function of decay <span class="math inline">\(a\)</span> on <span class="math inline">\(\mathbb{R}\times G\)</span>, and let <span class="math inline">\(P\)</span> and <span class="math inline">\(P&#39;\)</span> be functions as in Theorem <a href="#thm:PI" data-reference-type="ref" data-reference="thm:PI">25.2.1</a> for <span class="math inline">\(-f\)</span> and for <span class="math inline">\(f\)</span>, with the same <span class="math inline">\(E\)</span>. Show that <span class="math inline">\(f+P\)</span> and <span class="math inline">\(P+P&#39;\)</span> are invisible at the zeros and that <span class="math inline">\(0\le P\le P+P&#39;\)</span>.</p>
+</div>
+<h1 id="sec:unbounded">§25.3. The support is unbounded <a class="stable-tag" href="tag/EBFY.html" title="Stable tag: cite as Tag EBFY">Tag EBFY</a></h1>
+<p>Could the function <span class="math inline">\(P\)</span> of Problem <a href="#pr:half-line" data-reference-type="ref" data-reference="pr:half-line">25.2.2</a> have compact support? It could not, unless <span class="math inline">\(\varphi=0\)</span> <span class="citation" data-cites="Ar">[<a href="#ref-Ar">Ar</a>, Example 6.6]</span>. The transform of <span class="math inline">\(\varphi+P\)</span> would be an entire function with at most a constant times <span class="math inline">\(r\)</span> zeros in the disk <span class="math inline">\(\lvert z\rvert\le r\)</span> (Fact <a href="#fact:jensen" data-reference-type="ref" data-reference="fact:jensen">25.3.1</a>, Problem <a href="#pr:type" data-reference-type="ref" data-reference="pr:type">25.3.1</a>). It would vanish at <span class="math inline">\(\pm\sqrt{-1}\gamma\)</span> for every zero <span class="math inline">\(\tfrac12+\sqrt{-1}\gamma\)</span> of the zeta function, and the number of these zeros with <span class="math inline">\(0&lt;\gamma\le r\)</span> exceeds every constant times <span class="math inline">\(r\)</span> for large <span class="math inline">\(r\)</span> (Fact <a href="#fact:rvm" data-reference-type="ref" data-reference="fact:rvm">25.3.2</a>).</p>
+<div id="fact:jensen" class="fact tex-env" data-tex-kind="fact" data-tex-number="25.3.1">
+<p><strong>Fact 25.3.1</strong> (Jensen). <em>Let <span class="math inline">\(H\)</span> be an entire function with <span class="math inline">\(H(0)\ne0\)</span>, and for <span class="math inline">\(r&gt;0\)</span> let <span class="math inline">\(n(r)\)</span> be the number of zeros of <span class="math inline">\(H\)</span> in <span class="math inline">\(\lvert z\rvert\le r\)</span>, counted with multiplicity. Then <span class="math display">\[n(r)\log2\le\max_{\lvert z\rvert=2r}
+    \log\Bigl\lvert\frac{H(z)}{H(0)}\Bigr\rvert\]</span> <span class="citation" data-cites="Ah">[<a href="#ref-Ah">Ah</a>, Ch. 5, §3.1]</span>: in Jensen’s formula for the disk of radius <span class="math inline">\(2r\)</span> each zero in <span class="math inline">\(\lvert z\rvert\le r\)</span> contributes at least <span class="math inline">\(\log2\)</span>.</em></p>
+</div>
+<div id="fact:rvm" class="fact tex-env" data-tex-kind="fact" data-tex-number="25.3.2">
+<p><strong>Fact 25.3.2</strong> (Riemann–von Mangoldt). <em>For <span class="math inline">\(r\ge2\)</span> let <span class="math inline">\(N(r)\)</span> be the number of zeros <span class="math inline">\(\tfrac12+\sqrt{-1}\gamma\)</span> of the zeta function with <span class="math inline">\(0&lt;\gamma\le r\)</span>, counted with multiplicity. Then <span class="math display">\[N(r)=\frac{r}{2\pi}\log\frac{r}{2\pi e}+O(\log r)\]</span> with an absolute implied constant <span class="citation" data-cites="Ti">[<a href="#ref-Ti">Ti</a>, Theorem 9.4]</span>.</em></p>
+</div>
+<div id="pr:type" class="problem tex-env" data-tex-kind="problem" data-tex-number="25.3.1" data-progress-ids="[&quot;EBFZ&quot;,&quot;20270106T010000--tests-invisible-at-every-zero__workbook.tex#pr:type&quot;]"><a class="stable-tag" href="tag/EBFZ.html" title="Stable tag: cite as Tag EBFZ">Tag EBFZ</a>
+<p><strong>Problem 25.3.1</strong>. Let <span class="math inline">\(h\ge0\)</span> be an integrable function on <span class="math inline">\(\mathbb{R}\)</span>, not zero almost everywhere, with support in <span class="math inline">\([-c,c]\)</span>. Show that <span class="math inline">\(H:=\widehat{h}\)</span> is entire, that <span class="math inline">\(H(0)&gt;0\)</span> and that <span class="math inline">\(\lvert H(z)\rvert\le H(0)\,e^{c\lvert\operatorname{Re}z\rvert}\)</span>. Deduce that the number <span class="math inline">\(n(r)\)</span> of Fact <a href="#fact:jensen" data-reference-type="ref" data-reference="fact:jensen">25.3.1</a> for this <span class="math inline">\(H\)</span> is at most <span class="math inline">\(2cr/\log2\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:unbounded">Problem 25.3.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:unbounded" class="problem tex-env" data-tex-kind="problem" data-tex-number="25.3.2" data-progress-ids="[&quot;EBG2&quot;,&quot;20270106T010000--tests-invisible-at-every-zero__workbook.tex#pr:unbounded&quot;]"><a class="stable-tag" href="tag/EBG2.html" title="Stable tag: cite as Tag EBG2">Tag EBG2</a>
+<p><strong>Problem 25.3.2</strong>. Let <span class="math inline">\(G\)</span> be trivial. Deduce from Problem <a href="#pr:type" data-reference-type="ref" data-reference="pr:type">25.3.1</a> and Fact <a href="#fact:rvm" data-reference-type="ref" data-reference="fact:rvm">25.3.2</a> that no function <span class="math inline">\(h\)</span> as in Problem <a href="#pr:type" data-reference-type="ref" data-reference="pr:type">25.3.1</a> is invisible at the zeros. For <span class="math inline">\(c=1\)</span>, check that the main term of <span class="math inline">\(2N(r)\)</span> exceeds <span class="math inline">\(2r/\log2\)</span> exactly when <span class="math inline">\(r&gt;2\pi e\cdot e^{2\pi/\log2}\approx1.48\times10^{5}\)</span>.</p>
+</div>
+<h1 id="sec:PH">§25.4. General nodes, and the proof of Theorem PI <a class="stable-tag" href="tag/EBG3.html" title="Stable tag: cite as Tag EBG3">Tag EBG3</a></h1>
+<p>The proof of Theorem <a href="#thm:PI" data-reference-type="ref" data-reference="thm:PI">25.2.1</a> uses two properties of the ordinates of the zeros: they are symmetric about <span class="math inline">\(0\)</span>, and at most a constant times <span class="math inline">\(\log(2+\lvert u\rvert)\)</span> of them lie in <span class="math inline">\([u,u+1]\)</span>. This section states the theorem for every set of real numbers with these properties (Theorem <a href="#thm:PH" data-reference-type="ref" data-reference="thm:PH">25.4.1</a>) and deduces Theorem <a href="#thm:PI" data-reference-type="ref" data-reference="thm:PI">25.2.1</a> from it.</p>
+<div id="def:nodes" class="definition tex-env" data-tex-kind="definition" data-tex-number="25.4.1"><a class="stable-tag" href="tag/EBG4.html" title="Stable tag: cite as Tag EBG4">Tag EBG4</a>
+<p><strong>Definition 25.4.1</strong>. A <em>set of nodes</em> consists of a discrete subset <span class="math inline">\(\Gamma\subset\mathbb{R}\)</span> with <span class="math inline">\(-\Gamma=\Gamma\)</span> and of integers <span class="math inline">\(m_{\gamma}\ge1\)</span> for <span class="math inline">\(\gamma\in\Gamma\)</span>, with <span class="math inline">\(m_{-\gamma}=m_{\gamma}\)</span>, such that for some real <span class="math inline">\(D_0&gt;0\)</span> <span class="math display">\[\sum_{\gamma\in\Gamma\cap[u,u+1]}m_{\gamma}\le
+    D_0\log(2+\lvert u\rvert)\qquad(u\in\mathbb{R}).\]</span> The points <span class="math inline">\(\sqrt{-1}\gamma\)</span>, <span class="math inline">\(\gamma\in\Gamma\)</span>, are the <em>nodes</em>, <span class="math inline">\(m_{\gamma}\)</span> is the <em>multiplicity</em> of <span class="math inline">\(\sqrt{-1}\gamma\)</span>, and <span class="math inline">\(D_0\)</span> is a <em>density constant</em>. Let <span class="math inline">\(f\)</span> be a function on <span class="math inline">\(\mathbb{R}\times J\)</span> with a transform on <span class="math inline">\(\lvert\operatorname{Re}z\rvert\le a\)</span> for some <span class="math inline">\(a&gt;0\)</span>. The <em>jet</em> of <span class="math inline">\(\widehat{f}\)</span> at the node <span class="math inline">\(\sqrt{-1}\gamma\)</span> and the label <span class="math inline">\(h\in J\)</span> is <span class="math inline">\(\bigl(\partial_z^{l}\widehat{f}(\sqrt{-1}\gamma,h)\bigr)_{0\le l&lt;m_{\gamma}}\)</span>. The <em>Hermite data</em> of <span class="math inline">\(f\)</span> are the jets of <span class="math inline">\(\widehat{f}\)</span> at all nodes and labels.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270106T020000--a-positive-function-with-zeros-at-the-nodes__workbook.html">Chapter ART 26</a>: <a href="20270106T020000--a-positive-function-with-zeros-at-the-nodes__workbook.html#pr:back-density">Problem 26.4.3</a>; <a href="20270106T030000--interpolating-a-cluster-of-nodes__workbook.html">Chapter ART 27</a></div><!-- used-in:end -->
+</div>
+<p>This is <span class="citation" data-cites="Ar">[<a href="#ref-Ar">Ar</a>, Definition 6.2]</span>. The following is <span class="citation" data-cites="Ar">[<a href="#ref-Ar">Ar</a>, Theorem 6.4]</span>; Chapters <a href="20270106T020000--a-positive-function-with-zeros-at-the-nodes__workbook.html#chap" data-reference-type="ref" data-reference="pi2-chap">ART 26</a>–<a href="20270106T040000--imposing-the-support__workbook.html#chap" data-reference-type="ref" data-reference="pi4-chap">ART 28</a> prove it. It assumes no lower bound for the distances between nodes. At the node <span class="math inline">\(0\)</span> it prescribes the jets only up to constants <span class="math inline">\(c_l\)</span>, the same for all labels; Problem <a href="#pr:zero-node" data-reference-type="ref" data-reference="pr:zero-node">25.4.1</a> shows that some such freedom is needed.</p>
+<div id="thm:PH" class="theorem tex-env" data-tex-kind="theorem" data-tex-number="25.4.1"><a class="stable-tag" href="tag/EBG5.html" title="Stable tag: cite as Tag EBG5">Tag EBG5</a>
+<p><strong>Theorem 25.4.1</strong> (PH, positive Hermite interpolation). <em>Let <span class="math inline">\(0&lt;a&lt;B\)</span>, let <span class="math inline">\((\Gamma,m)\)</span> be a set of nodes with density constant <span class="math inline">\(D_0\)</span>, let <span class="math inline">\(J\)</span> be a finite nonempty set and let <span class="math inline">\(E\subset\mathbb{R}\)</span> be a closed set with room at <span class="math inline">\(T\)</span> with constant <span class="math inline">\(C\)</span>. For every real smooth function <span class="math inline">\(f\)</span> of decay <span class="math inline">\(a\)</span> on <span class="math inline">\(\mathbb{R}\times J\)</span> there are a smooth function <span class="math inline">\(P\ge0\)</span> of decay <span class="math inline">\(B\)</span> on <span class="math inline">\(\mathbb{R}\times J\)</span>, supported in <span class="math inline">\(E\times J\)</span>, and real numbers <span class="math inline">\(c_l\)</span> such that for all <span class="math inline">\(\gamma\in\Gamma\)</span>, <span class="math inline">\(0\le l&lt;m_{\gamma}\)</span> and <span class="math inline">\(h\in J\)</span> <span class="math display">\[\partial_z^{l}\bigl(\widehat{P}-\widehat{f}\bigr)(\sqrt{-1}\gamma,h)=
+    \begin{cases}
+      0&amp;\gamma\ne0,\\
+      c_l&amp;\gamma=0.
+    \end{cases}\]</span> There is an integer <span class="math inline">\(k\ge0\)</span>, depending only on <span class="math inline">\(a,B,C,D_0\)</span>, with the following property. Let <span class="math inline">\(\delta&gt;0\)</span> be such that <span class="math inline">\(\lvert\gamma\rvert\ge\delta\)</span> for every nonzero <span class="math inline">\(\gamma\in\Gamma\)</span>. Then <span class="math inline">\(P\)</span> may be chosen with <span class="math display">\[\lVert P(T+\cdot,\cdot)\rVert_{B,j}\le C_j\,e^{a\lvert T\rvert}
+    \lVert f\rVert_{a,j+k}\qquad(j\ge0),\]</span> where <span class="math inline">\(C_j\)</span> depends only on <span class="math inline">\(a,B,C,D_0,j\)</span> and <span class="math inline">\(\delta\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:zero-node">Problem 25.4.1</a>, <a href="#pr:PI">Problem 25.4.4</a>, <a href="#pr:back-maximum">Problem 25.7.2</a>; <a href="20270106T020000--a-positive-function-with-zeros-at-the-nodes__workbook.html">Chapter ART 26</a>; <a href="20270106T030000--interpolating-a-cluster-of-nodes__workbook.html">Chapter ART 27</a>; <a href="20270106T040000--imposing-the-support__workbook.html">Chapter ART 28</a> <details><summary>and 4 more</summary><div>Chapter ART 28: <a href="20270106T040000--imposing-the-support__workbook.html#pr:translate">Problem 28.1.1</a>, <a href="20270106T040000--imposing-the-support__workbook.html#pr:PH">Problem 28.3.2</a>, <a href="20270106T040000--imposing-the-support__workbook.html#pr:constant">Problem 28.3.3</a>, <a href="20270106T040000--imposing-the-support__workbook.html#pr:back-iteration">Problem 28.6.1</a></div></details></div><!-- used-in:end -->
+</div>
+<div id="pr:zero-node" class="problem tex-env" data-tex-kind="problem" data-tex-number="25.4.1" data-progress-ids="[&quot;EBG6&quot;,&quot;20270106T010000--tests-invisible-at-every-zero__workbook.tex#pr:zero-node&quot;]"><a class="stable-tag" href="tag/EBG6.html" title="Stable tag: cite as Tag EBG6">Tag EBG6</a>
+<p><strong>Problem 25.4.1</strong>. Let <span class="math inline">\(0\in\Gamma\)</span>, and let <span class="math inline">\(f\le0\)</span> be a real smooth function of decay <span class="math inline">\(a\)</span> on <span class="math inline">\(\mathbb{R}\times J\)</span>, not identically zero. Show that no function <span class="math inline">\(P\ge0\)</span> as in Theorem <a href="#thm:PH" data-reference-type="ref" data-reference="thm:PH">25.4.1</a> has <span class="math inline">\(c_0=0\)</span>.</p>
+</div>
+<p>The next three problems deduce Theorem <a href="#thm:PI" data-reference-type="ref" data-reference="thm:PI">25.2.1</a>.</p>
+<div id="pr:artin-nodes" class="problem tex-env" data-tex-kind="problem" data-tex-number="25.4.2" data-progress-ids="[&quot;EBG7&quot;,&quot;20270106T010000--tests-invisible-at-every-zero__workbook.tex#pr:artin-nodes&quot;]"><a class="stable-tag" href="tag/EBG7.html" title="Stable tag: cite as Tag EBG7">Tag EBG7</a>
+<p><strong>Problem 25.4.2</strong>. Let <span class="math inline">\(\Gamma\)</span> be the set of real <span class="math inline">\(u\)</span> with <span class="math inline">\(m_{\varrho}(u)&gt;0\)</span> for some <span class="math inline">\(\varrho\)</span>, and <span class="math inline">\(m_{\gamma}:=\max_{\varrho}m_{\varrho}(\gamma)\)</span> for <span class="math inline">\(\gamma\in\Gamma\)</span>. Show that <span class="math inline">\((\Gamma,m)\)</span> is a set of nodes with a density constant depending only on <span class="math inline">\(L\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:PI">Problem 25.4.4</a>; <a href="20270106T030000--interpolating-a-cluster-of-nodes__workbook.html">Chapter ART 27</a>; <a href="20270106T040000--imposing-the-support__workbook.html">Chapter ART 28</a></div><!-- used-in:end -->
+</div>
+<div id="pr:invariants" class="problem tex-env" data-tex-kind="problem" data-tex-number="25.4.3" data-progress-ids="[&quot;EBG8&quot;,&quot;20270106T010000--tests-invisible-at-every-zero__workbook.tex#pr:invariants&quot;]"><a class="stable-tag" href="tag/EBG8.html" title="Stable tag: cite as Tag EBG8">Tag EBG8</a>
+<p><strong>Problem 25.4.3</strong>. Let <span class="math inline">\(P\)</span> and <span class="math inline">\(f\)</span> be functions on <span class="math inline">\(\mathbb{R}\times G\)</span> as in Definition <a href="#def:matrix" data-reference-type="ref" data-reference="def:matrix">25.1.2</a>, and <span class="math inline">\(l\ge0\)</span>. Suppose that <span class="math inline">\(\partial_z^{l}(\widehat{P}-\widehat{f})(0,g)\)</span> is a number <span class="math inline">\(c_l\)</span> independent of <span class="math inline">\(g\in G\)</span>. Show that <span class="math inline">\(\partial_s^{l}\mathcal{F}_{\varrho}(\tfrac12;P-f)=
+  c_l\int_{G}\varrho(g)^{-1}\,dg\)</span>, and that this matrix is <span class="math inline">\(0\)</span> if <span class="math inline">\(\varrho\ne\mathbf{1}\)</span>.</p>
+</div>
+<div id="pr:PI" class="problem tex-env" data-tex-kind="problem" data-tex-number="25.4.4" data-progress-ids="[&quot;EBG9&quot;,&quot;20270106T010000--tests-invisible-at-every-zero__workbook.tex#pr:PI&quot;]"><a class="stable-tag" href="tag/EBG9.html" title="Stable tag: cite as Tag EBG9">Tag EBG9</a>
+<p><strong>Problem 25.4.4</strong>. Deduce Theorem <a href="#thm:PI" data-reference-type="ref" data-reference="thm:PI">25.2.1</a> from Theorem <a href="#thm:PH" data-reference-type="ref" data-reference="thm:PH">25.4.1</a>, applied with <span class="math inline">\(J=G\)</span> to the set of nodes of Problem <a href="#pr:artin-nodes" data-reference-type="ref" data-reference="pr:artin-nodes">25.4.2</a>.</p>
+</div>
+<h1 id="sec:low">§25.5. A node near zero <a class="stable-tag" href="tag/EBGA.html" title="Stable tag: cite as Tag EBGA">Tag EBGA</a></h1>
+<p>In Theorem <a href="#thm:PH" data-reference-type="ref" data-reference="thm:PH">25.4.1</a> the constants <span class="math inline">\(C_j\)</span> depend on a lower bound <span class="math inline">\(\delta\)</span> for <span class="math inline">\(\lvert\gamma\rvert\)</span> over the nonzero <span class="math inline">\(\gamma\in\Gamma\)</span>. The proof gives <span class="math inline">\(C_j\)</span> at most a constant times <span class="math inline">\(e^{c/\delta}\)</span>, with <span class="math inline">\(c\)</span> independent of <span class="math inline">\(\delta\)</span> (Problem <a href="20270106T040000--imposing-the-support__workbook.html#pr:constant" data-reference-type="ref" data-reference="pi4-pr:constant">28.3.3</a>). This section shows that no bound by a power of <span class="math inline">\(1/\delta\)</span> is possible. The reason is that for <span class="math inline">\(P\ge0\)</span> the integrand of <span class="math inline">\(\operatorname{Re}\widehat{P}(\sqrt{-1}\delta)=\int\cos(\delta x)P(x)\,dx\)</span> is negative only where <span class="math inline">\(\cos(\delta x)&lt;0\)</span>, at distance at least <span class="math inline">\(\pi/(2\delta)\)</span> from <span class="math inline">\(0\)</span>. The translate of Problem <a href="#pr:one-pair" data-reference-type="ref" data-reference="pr:one-pair">25.1.3</a>, for a zero with ordinate <span class="math inline">\(\gamma\)</span>, is at distance <span class="math inline">\(\pi/\gamma\)</span>.</p>
+<div id="pr:why-far" class="problem tex-env" data-tex-kind="problem" data-tex-number="25.5.1" data-progress-ids="[&quot;EBGB&quot;,&quot;20270106T010000--tests-invisible-at-every-zero__workbook.tex#pr:why-far&quot;]"><a class="stable-tag" href="tag/EBGB.html" title="Stable tag: cite as Tag EBGB">Tag EBGB</a>
+<p><strong>Problem 25.5.1</strong>. Let <span class="math inline">\(\delta&gt;0\)</span>, let <span class="math inline">\(\varphi\ge0\)</span> be integrable, not zero almost everywhere, with support in <span class="math inline">\(\lvert x\rvert&lt;\pi/(2\delta)\)</span>, and let <span class="math inline">\(P\ge0\)</span> be integrable with <span class="math inline">\(\widehat{\varphi}(\sqrt{-1}\delta)+\widehat{P}(\sqrt{-1}\delta)=0\)</span>. Show that <span class="math inline">\(\int_{\lvert x\rvert&gt;\pi/(2\delta)}P(x)\,dx&gt;0\)</span>.</p>
+</div>
+<p>The next problem is <span class="citation" data-cites="Ar">[<a href="#ref-Ar">Ar</a>, Remark 6.12]</span>.</p>
+<div id="pr:low-node" class="problem tex-env" data-tex-kind="problem" data-tex-number="25.5.2" data-progress-ids="[&quot;EBGC&quot;,&quot;20270106T010000--tests-invisible-at-every-zero__workbook.tex#pr:low-node&quot;]"><a class="stable-tag" href="tag/EBGC.html" title="Stable tag: cite as Tag EBGC">Tag EBGC</a>
+<p><strong>Problem 25.5.2</strong>. Let <span class="math inline">\(f\)</span> be a real smooth function on <span class="math inline">\(\mathbb{R}\)</span> with compact support and <span class="math inline">\(\int f=-2\)</span>, and let <span class="math inline">\(\delta&gt;0\)</span> be so small that <span class="math inline">\(\operatorname{Re}\widehat{f}(\sqrt{-1}\delta)\le-1\)</span>. Let <span class="math inline">\(B&gt;0\)</span> and let <span class="math inline">\(P\ge0\)</span> be a smooth function of decay <span class="math inline">\(B\)</span> on <span class="math inline">\(\mathbb{R}\)</span> with <span class="math inline">\(\widehat{P}(\sqrt{-1}\delta)=\widehat{f}(\sqrt{-1}\delta)\)</span>. Show that <span class="math display">\[\int_{\lvert x\rvert\ge\pi/(2\delta)}P(x)\,dx\ge1
+    \qquad\text{and}\qquad
+    \lVert P\rVert_{B,0}\ge\frac{B}{2}\,e^{B\pi/(2\delta)} .\]</span> For <span class="math inline">\(B=1\)</span> and <span class="math inline">\(\delta=\tfrac{1}{10}\)</span> the lower bound is <span class="math inline">\(3.3\times10^{6}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-sign">Problem 25.7.3</a>; <a href="20270106T020000--a-positive-function-with-zeros-at-the-nodes__workbook.html">Chapter ART 26</a>; <a href="20270106T040000--imposing-the-support__workbook.html">Chapter ART 28</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:plan">§25.6. The plan of the Part <a class="stable-tag" href="tag/EBGD.html" title="Stable tag: cite as Tag EBGD">Tag EBGD</a></h1>
+<p>Chapters <a href="20270106T020000--a-positive-function-with-zeros-at-the-nodes__workbook.html#chap" data-reference-type="ref" data-reference="pi2-chap">ART 26</a>–<a href="20270106T040000--imposing-the-support__workbook.html#chap" data-reference-type="ref" data-reference="pi4-chap">ART 28</a> prove Theorem <a href="#thm:PH" data-reference-type="ref" data-reference="thm:PH">25.4.1</a> in three steps.</p>
+<p>First, Chapter <a href="20270106T020000--a-positive-function-with-zeros-at-the-nodes__workbook.html#chap" data-reference-type="ref" data-reference="pi2-chap">ART 26</a> constructs for each <span class="math inline">\(b&gt;0\)</span> a function <span class="math inline">\(q_b\)</span> on <span class="math inline">\(\mathbb{R}\)</span> with <span class="math inline">\(q_b(x)\ge e^{-b\lvert x\rvert}\)</span> whose transform vanishes at every nonzero node to the order of its multiplicity (Proposition <a href="20270106T020000--a-positive-function-with-zeros-at-the-nodes__workbook.html#prop:majorant" data-reference-type="ref" data-reference="pi2-prop:majorant">26.3.1</a>). Adding a multiple of a translate of <span class="math inline">\(q_b\)</span> to a real function that is <span class="math inline">\(O(e^{-b\lvert x-u\rvert})\)</span> makes it nonnegative and does not change the jets of its transform at the nonzero nodes.</p>
+<p>Second, Chapter <a href="20270106T030000--interpolating-a-cluster-of-nodes__workbook.html#chap" data-reference-type="ref" data-reference="pi3-chap">ART 27</a> constructs for each integer <span class="math inline">\(n\)</span> and each real <span class="math inline">\(u_n\)</span> a function <span class="math inline">\(v_n\)</span> with <span class="math inline">\(v_n(x,h)=O(e^{-b\lvert x-u_n\rvert})\)</span>. The transform of <span class="math inline">\(v_n\)</span> has the jets of <span class="math inline">\(\widehat{f}\)</span> at the nodes <span class="math inline">\(\sqrt{-1}\gamma\)</span> with <span class="math inline">\(\gamma\)</span> in an interval of length at most <span class="math inline">\(\tfrac32\)</span> near <span class="math inline">\(n\)</span>, and zero jets at all other nodes (Proposition <a href="20270106T030000--interpolating-a-cluster-of-nodes__workbook.html#prop:cluster" data-reference-type="ref" data-reference="pi3-prop:cluster">27.4.1</a>). The bound for <span class="math inline">\(v_n\)</span> contains no reciprocal of a distance between nodes.</p>
+<p>Third, Chapter <a href="20270106T040000--imposing-the-support__workbook.html#chap" data-reference-type="ref" data-reference="pi4-chap">ART 28</a> chooses each <span class="math inline">\(u_n\)</span> at the center of an interval contained in <span class="math inline">\(E\)</span>, multiplies the nonnegative function made from <span class="math inline">\(v_n\)</span> by a function supported in that interval, and interpolates the discarded part again. The sum over these repetitions is the function <span class="math inline">\(P\)</span> (Problem <a href="20270106T040000--imposing-the-support__workbook.html#pr:PH" data-reference-type="ref" data-reference="pi4-pr:PH">28.3.2</a>).</p>
+<div class="leanremark tex-env">
+<p><em>In the Lean formalization 1</em>. Theorems <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#thm:artin" data-reference-type="ref" data-reference="ar1-thm:artin">1.1.1</a>, <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#thm:erh" data-reference-type="ref" data-reference="ar1-thm:erh">1.1.3</a> and <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#thm:meromorphy" data-reference-type="ref" data-reference="ar1-thm:meromorphy">1.3.1</a> are proved in <span class="citation" data-cites="AL">[<a href="#ref-AL">AL</a>]</span>; the Lean remark of Chapter <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#chap" data-reference-type="ref" data-reference="ar1-chap">ART 1</a> names the declarations. Nothing in <span class="citation" data-cites="AL">[<a href="#ref-AL">AL</a>]</span> corresponds to Theorems <a href="#thm:PI" data-reference-type="ref" data-reference="thm:PI">25.2.1</a> and <a href="#thm:PH" data-reference-type="ref" data-reference="thm:PH">25.4.1</a>.</p>
+</div>
+<h1 id="sec:back">§25.7. Looking back <a class="stable-tag" href="tag/EBGE.html" title="Stable tag: cite as Tag EBGE">Tag EBGE</a></h1>
+<p>Recall positive interpolation at the Artin zeros (Theorem <a href="#thm:PI" data-reference-type="ref" data-reference="thm:PI">25.2.1</a>) and positive Hermite interpolation (Theorem <a href="#thm:PH" data-reference-type="ref" data-reference="thm:PH">25.4.1</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-jensen" class="problem tex-env" data-tex-kind="problem" data-tex-number="25.7.1" data-progress-ids="[&quot;EBGF&quot;,&quot;20270106T010000--tests-invisible-at-every-zero__workbook.tex#pr:back-jensen&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EBGF.html" title="Stable tag: cite as Tag EBGF">Tag EBGF</a>
+<p><strong>Problem 25.7.1</strong>. <em>Reconstruct.</em> Let <span class="math inline">\(\varphi\ge0\)</span> be a nonzero smooth function on <span class="math inline">\(\mathbb{R}\)</span> with compact support. Prove that no function <span class="math inline">\(P\ge0\)</span> with compact support makes <span class="math inline">\(\varphi+P\)</span> invisible at the zeros of the zeta function. The inputs are Jensen’s bound for the number of zeros of an entire function in a disk (Fact <a href="#fact:jensen" data-reference-type="ref" data-reference="fact:jensen">25.3.1</a>) and the count of the zeros of the zeta function up to a height (Fact <a href="#fact:rvm" data-reference-type="ref" data-reference="fact:rvm">25.3.2</a>).</p>
+</div>
+<div id="pr:back-maximum" class="problem tex-env" data-tex-kind="problem" data-tex-number="25.7.2" data-progress-ids="[&quot;EBGG&quot;,&quot;20270106T010000--tests-invisible-at-every-zero__workbook.tex#pr:back-maximum&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EBGG.html" title="Stable tag: cite as Tag EBGG">Tag EBGG</a>
+<p><strong>Problem 25.7.2</strong>. <em>Why this way?</em> Where does the deduction of Theorem <a href="#thm:PI" data-reference-type="ref" data-reference="thm:PI">25.2.1</a> from Theorem <a href="#thm:PH" data-reference-type="ref" data-reference="thm:PH">25.4.1</a> use that <span class="math inline">\(\xi(\tfrac12,\mathbf{1})\ne0\)</span>?</p>
+</div>
+<div id="pr:back-sign" class="problem tex-env" data-tex-kind="problem" data-tex-number="25.7.3" data-progress-ids="[&quot;EBGH&quot;,&quot;20270106T010000--tests-invisible-at-every-zero__workbook.tex#pr:back-sign&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EBGH.html" title="Stable tag: cite as Tag EBGH">Tag EBGH</a>
+<p><strong>Problem 25.7.3</strong>. <em>Vary it.</em> In Problem <a href="#pr:low-node" data-reference-type="ref" data-reference="pr:low-node">25.5.2</a> drop the hypothesis <span class="math inline">\(P\ge0\)</span>. Is <span class="math inline">\(\lVert P\rVert_{B,0}\)</span> still bounded below by a quantity that tends to infinity as <span class="math inline">\(\delta\to0\)</span>? Which ingredient of the plan of Section <a href="#sec:plan" data-reference-type="ref" data-reference="sec:plan">25.6</a> must therefore produce the dependence of <span class="math inline">\(C_j\)</span> on <span class="math inline">\(\delta\)</span>?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secmatrices">§<a href="#sec:matrices" data-reference-type="ref" data-reference="sec:matrices">25.1</a></h2>
+<dl>
+<dt><a href="#pr:entire" data-reference-type="ref" data-reference="pr:entire">25.1.1</a></dt>
+<dd>
+<p>(a) By Theorems <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#thm:meromorphy" data-reference-type="ref" data-reference="ar1-thm:meromorphy">1.3.1</a> and <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#thm:erh" data-reference-type="ref" data-reference="ar1-thm:erh">1.1.3</a> the zeros and poles are on the line. There the Gamma factors and <span class="math inline">\(s(s-1)\)</span> are holomorphic and nonzero, and Theorem <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#thm:artin" data-reference-type="ref" data-reference="ar1-thm:artin">1.1.1</a> applies with <span class="math inline">\(F=L\)</span>, <span class="math inline">\(k=\mathbb{Q}\)</span>. (b) The coefficients <span class="math inline">\(\Lambda_{\sigma}(m)\)</span> are real; compare the two sides for <span class="math inline">\(\operatorname{Re}s&gt;1\)</span>. (c) <span class="math inline">\(L(s,\mathbf{1})=\zeta(s)\)</span> by Problem <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#pr:trivial" data-reference-type="ref" data-reference="ar1-pr:trivial">1.2.2</a>; then Problem <a href="20270104T020000--an-upper-bound-is-enough__workbook.html#pr:eta" data-reference-type="ref" data-reference="ar3-pr:eta">3.1.1</a>.</p>
+</dd>
+<dt><a href="#pr:G-trivial" data-reference-type="ref" data-reference="pr:G-trivial">25.1.2</a></dt>
+<dd>
+<p>Fubini’s theorem; then differentiate the displayed identity <span class="math inline">\(l\)</span> times in <span class="math inline">\(z\)</span>.</p>
+</dd>
+<dt><a href="#pr:one-pair" data-reference-type="ref" data-reference="pr:one-pair">25.1.3</a></dt>
+<dd>
+<p>Substitute <span class="math inline">\(x\mapsto x+\pi/\gamma\)</span> in the second integral. <span class="math inline">\(\lvert1+e^{\sqrt{-1}t}\rvert=2\lvert\cos(t/2)\rvert\)</span>.</p>
+</dd>
+<dt><a href="#pr:converges" data-reference-type="ref" data-reference="pr:converges">25.1.4</a></dt>
+<dd>
+<p>(a) Integrate by parts twice in <span class="math inline">\(x\)</span> for <span class="math inline">\(\lvert u\rvert\ge1\)</span>; <span class="math inline">\(\lVert\varrho(g)^{-1}\rVert_{\mathrm{HS}}^{2}=d_{\varrho}\)</span>. (b) Group the <span class="math inline">\(u\)</span> by the integer <span class="math inline">\(v\)</span> nearest to them.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secpi">§<a href="#sec:PI" data-reference-type="ref" data-reference="sec:PI">25.2</a></h2>
+<dl>
+<dt><a href="#pr:room" data-reference-type="ref" data-reference="pr:room">25.2.1</a></dt>
+<dd>
+<p>(b) The least power <span class="math inline">\(4^{i}\ge\lambda\)</span> is less than <span class="math inline">\(4\lambda\)</span>; start the interval at <span class="math inline">\(4^{i}\)</span>.</p>
+</dd>
+<dt><a href="#pr:half-line" data-reference-type="ref" data-reference="pr:half-line">25.2.2</a></dt>
+<dd>
+<p>Apply the theorem to <span class="math inline">\(f:=-\varphi\)</span> with any <span class="math inline">\(a&lt;B\)</span> and <span class="math inline">\(E:=[T_0,\infty)\)</span>.</p>
+</dd>
+<dt><a href="#pr:null-seam" data-reference-type="ref" data-reference="pr:null-seam">25.2.3</a></dt>
+<dd>
+<p>The invisible functions form a vector space.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secunbounded">§<a href="#sec:unbounded" data-reference-type="ref" data-reference="sec:unbounded">25.3</a></h2>
+<dl>
+<dt><a href="#pr:type" data-reference-type="ref" data-reference="pr:type">25.3.1</a></dt>
+<dd>
+<p><span class="math inline">\(\lvert e^{zx}\rvert\le
+  e^{c\lvert\operatorname{Re}z\rvert}\)</span> on the support of <span class="math inline">\(h\)</span>.</p>
+</dd>
+<dt><a href="#pr:unbounded" data-reference-type="ref" data-reference="pr:unbounded">25.3.2</a></dt>
+<dd>
+<p>The transform of <span class="math inline">\(h\)</span> vanishes at <span class="math inline">\(\pm\sqrt{-1}\gamma\)</span> to the order of the zero, so <span class="math inline">\(n(r)\ge2N(r)\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secph">§<a href="#sec:PH" data-reference-type="ref" data-reference="sec:PH">25.4</a></h2>
+<dl>
+<dt><a href="#pr:zero-node" data-reference-type="ref" data-reference="pr:zero-node">25.4.1</a></dt>
+<dd>
+<p><span class="math inline">\(\widehat{P}(0,h)\)</span> and <span class="math inline">\(\widehat{f}(0,h)\)</span> are integrals.</p>
+</dd>
+<dt><a href="#pr:artin-nodes" data-reference-type="ref" data-reference="pr:artin-nodes">25.4.2</a></dt>
+<dd>
+<p>Problem <a href="#pr:entire" data-reference-type="ref" data-reference="pr:entire">25.1.1</a>(b) for the symmetry; Fact <a href="#fact:count" data-reference-type="ref" data-reference="fact:count">25.1.1</a> with <span class="math inline">\(v\)</span> the midpoint of <span class="math inline">\([u,u+1]\)</span>.</p>
+</dd>
+<dt><a href="#pr:invariants" data-reference-type="ref" data-reference="pr:invariants">25.4.3</a></dt>
+<dd>
+<p>Problem <a href="#pr:G-trivial" data-reference-type="ref" data-reference="pr:G-trivial">25.1.2</a>. The matrix <span class="math inline">\(\int_{G}\varrho(g)^{-1}\,dg\)</span> is the projection onto the vectors fixed by <span class="math inline">\(G\)</span>.</p>
+</dd>
+<dt><a href="#pr:PI" data-reference-type="ref" data-reference="pr:PI">25.4.4</a></dt>
+<dd>
+<p>At a node <span class="math inline">\(\gamma\ne0\)</span> use Problem <a href="#pr:G-trivial" data-reference-type="ref" data-reference="pr:G-trivial">25.1.2</a> with <span class="math inline">\(m_{\gamma}\ge m_{\varrho}(\gamma)\)</span>; at <span class="math inline">\(\gamma=0\)</span> use Problems <a href="#pr:invariants" data-reference-type="ref" data-reference="pr:invariants">25.4.3</a> and <a href="#pr:entire" data-reference-type="ref" data-reference="pr:entire">25.1.1</a>(c). A lower bound <span class="math inline">\(\delta\)</span> and a density constant are determined by <span class="math inline">\(L\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="seclow">§<a href="#sec:low" data-reference-type="ref" data-reference="sec:low">25.5</a></h2>
+<dl>
+<dt><a href="#pr:why-far" data-reference-type="ref" data-reference="pr:why-far">25.5.1</a></dt>
+<dd>
+<p>Take real parts: <span class="math inline">\(\int\cos(\delta x)(\varphi+P)(x)\,dx=0\)</span>.</p>
+</dd>
+<dt><a href="#pr:low-node" data-reference-type="ref" data-reference="pr:low-node">25.5.2</a></dt>
+<dd>
+<p><span class="math inline">\(\cos(\delta x)\ge0\)</span> for <span class="math inline">\(\lvert x\rvert\le\pi/(2\delta)\)</span> and <span class="math inline">\(\cos\ge-1\)</span>; then <span class="math inline">\(P(x)\le\lVert P\rVert_{B,0}\,e^{-B\lvert x\rvert}\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">25.7</a></h2>
+<dl>
+<dt><a href="#pr:back-jensen" data-reference-type="ref" data-reference="pr:back-jensen">25.7.1</a></dt>
+<dd>
+<p>Bound the entire transform by its value at <span class="math inline">\(0\)</span>, count its zeros in a disk, and compare with the zeros of the zeta function below the same height.</p>
+</dd>
+<dt><a href="#pr:back-maximum" data-reference-type="ref" data-reference="pr:back-maximum">25.7.2</a></dt>
+<dd>
+<p>Consider the constants <span class="math inline">\(c_l\)</span> at the node <span class="math inline">\(0\)</span>, and ask which representations have a nonzero matrix for a function constant in <span class="math inline">\(g\)</span>.</p>
+</dd>
+<dt><a href="#pr:back-sign" data-reference-type="ref" data-reference="pr:back-sign">25.7.3</a></dt>
+<dd>
+<p>Try <span class="math inline">\(P=f\)</span>.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-Ah">
+<p><span class="bib-label">[Ah]</span> L. V. Ahlfors, <em>Complex Analysis</em>, 3rd ed., McGraw-Hill, 1979.</p>
+</div>
+<div class="bib-entry" id="ref-AL">
+<p><span class="bib-label">[AL]</span> L. Sernau, with Claude, <em>abc, Riemann, Vojta and related theorems, in Lean 4</em>, <a href="https://github.com/lsernau/abc-lean" class="uri">https://github.com/lsernau/abc-lean</a>, commit <code>6b1a33c</code>; a rewriting of the Lean proofs in the release of Alpöge et al., <a href="https://math.mit.edu/~drew/alpoge-anon-claude/" class="uri">https://math.mit.edu/~drew/alpoge-anon-claude/</a>.</p>
+</div>
+<div class="bib-entry" id="ref-Ar">
+<p><span class="bib-label">[Ar]</span> OpenAI, <em>Artin holomorphy and positive interpolation</em>, December 25, 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0364b3e</code>.</p>
+</div>
+<div class="bib-entry" id="ref-IK">
+<p><span class="bib-label">[IK]</span> H. Iwaniec and E. Kowalski, <em>Analytic Number Theory</em>, Amer. Math. Soc. Colloq. Publ. 53, Amer. Math. Soc., 2004.</p>
+</div>
+<div class="bib-entry" id="ref-S1">
+<p><span class="bib-label">[S1]</span> OpenAI, <em>Synthetic arithmetic cohomology I. Construction and Riemann–Roch</em>, December 25, 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0364b3e</code>.</p>
+</div>
+<div class="bib-entry" id="ref-Ti">
+<p><span class="bib-label">[Ti]</span> E. C. Titchmarsh, <em>The Theory of the Riemann Zeta-function</em>, 2nd ed., revised by D. R. Heath-Brown, Oxford Univ. Press, 1986.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

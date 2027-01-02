@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-6f65/w987WQGNVAaNXrHQI3o7Ont1xqeOcAYL8Z4ZqI=' 'sha256-7usVrUZMo/5YRs/iYRxDmVAqdjaOCthtqx83Y59oNQI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>RCC 18. Gaussian flags and charged bits</title>
+  <link rel="stylesheet" href="tex-site/tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/constantterm/gln/blob/9924a35/#1\\#L#2}{\\texttt{#3} (\\nolinkurl{#1}:#2)}",3],"R":"\\mathbb{R}","Q":"\\mathbb{Q}","Z":"\\mathbb{Z}","rk":"\\operatorname{rk}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20270211T090000--gaussian-flags-and-charged-bits__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="RCC 18">
+<meta name="tex-site:chapter" content="RCC 18">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org","bsd.org","rcc.org","lgn.org","pcv.org","rmo.org","sec.org","atc.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *","BSD Part *","RCC Part *","LGN Part *","PCV Part *","RMO Part *","SEC Part *","ATC Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20270211T090000--gaussian-flags-and-charged-bits__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-29 17:23:11
+      <a href="20270211T090000--gaussian-flags-and-charged-bits__workbook.tex" class="my-link">tex</a>
+      <a href="20270211T090000--gaussian-flags-and-charged-bits__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20270211T090000--gaussian-flags-and-charged-bits__workbook.tex" class="my-link">history</a>
+
+      <a href="rcc.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">RCC 18. Gaussian flags and charged bits <a class="stable-tag" href="tag/ECXJ.html" title="Stable tag: cite as Tag ECXJ">Tag ECXJ</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:law" id="toc-sec:law">§18.1. Two flags at a time</a></li>
+<li><a href="#sec:gaussian" id="toc-sec:gaussian">§18.2. The model for readings</a></li>
+<li><a href="#sec:charges" id="toc-sec:charges">§18.3. What the Riemann hypothesis uses</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§18.4. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#seclaw" id="toc-seclaw">§18.1</a></li>
+<li><a href="#secgaussian" id="toc-secgaussian">§18.2</a></li>
+<li><a href="#seccharges" id="toc-seccharges">§18.3</a></li>
+<li><a href="#secback" id="toc-secback">§18.4</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<p>Read the first of two independent fair bits, then both. A Gaussian model assigns a decreasing family of subspaces to each reading. Why is the distance between these families one? We define flags, Gaussian models and readings, and the charges of Theorem <a href="20270211T080000--rank-height-and-tensor-products__workbook.html#thm:world" data-reference-type="ref" data-reference="rcc17-thm:world">17.3.1</a>, which retain from the Gaussian law only the moment bounds used to construct a code.</p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Rank, sites and neutral bundles (Definitions <a href="20270211T080000--rank-height-and-tensor-products__workbook.html#def:world" data-reference-type="ref" data-reference="rcc17-def:world">17.1.1</a> and <a href="20270211T080000--rank-height-and-tensor-products__workbook.html#def:degree" data-reference-type="ref" data-reference="rcc17-def:degree">17.2.1</a>), second moments and conditional probability.</p>
+<h1 id="sec:law">§18.1. Two flags at a time <a class="stable-tag" href="tag/ECXK.html" title="Stable tag: cite as Tag ECXK">Tag ECXK</a></h1>
+<p>We measure a decreasing family by the ranks of its steps. The flag laws below use only the lattice of subspaces of <span class="math inline">\(M\)</span>, complete for the rank metric, with <span class="math inline">\(\operatorname{rk}(M)=1\)</span>.</p>
+<div id="def:flag" class="definition tex-env" data-tex-kind="definition" data-tex-number="18.1.1"><a class="stable-tag" href="tag/ECXL.html" title="Stable tag: cite as Tag ECXL">Tag ECXL</a>
+<p><strong>Definition 18.1.1</strong>. A <em>flag</em> is a family <span class="math inline">\(y=(y(t))_{t\in\mathbb{R}}\)</span> of subspaces of <span class="math inline">\(M\)</span>, its <em>steps</em>, such that the following conditions hold. We have <span class="math inline">\(y(t)\subseteq y(s)\)</span> for <span class="math inline">\(s\le t\)</span>. There is a probability measure on <span class="math inline">\(\mathbb{R}\)</span> with finite second moment, the <em>law</em> of <span class="math inline">\(y\)</span>, such that a random variable <span class="math inline">\(Y\)</span> with this law satisfies <span class="math display">\[\Pr(Y\ge t)=\operatorname{rk}(y(t))\qquad(t\in\mathbb{R}).\]</span> The law is unique, since a probability measure on <span class="math inline">\(\mathbb{R}\)</span> is determined by its tails. The <em>mean</em> of <span class="math inline">\(y\)</span> is <span class="math inline">\(\mathbb{E}Y\)</span> and its <em>norm</em> is <span class="math inline">\(\|y\|:=(\mathbb{E}Y^2)^{1/2}\)</span>. In a world, a flag is <em>neutral</em>, or <em>supported on</em> a set of sites, if every step is (<span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span>, <a href="#lean:law">Lean details</a>).</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270215T100000--gaussian-charts-digits-and-shears__workbook.html">Chapter LGN 10</a>; <a href="20270215T171000--what-the-transposition-of-two-blocks-costs__workbook.html">Chapter LGN 32</a>; <a href="20270215T174000--one-world-for-countably-many-requests__workbook.html">Chapter LGN 35</a>; <a href="20270216T030000--from-rounding-errors-to-intersections__workbook.html">Chapter LGN 44</a>; <a href="20270223T050000--zeros-are-points__workbook.html">Chapter LGN 91</a>; <a href="20270305T010000--leading-digits-as-flags__workbook.html">Chapter LGN 138</a> <details><summary>and 1 more</summary><div><a href="20270211T100000--from-the-cost-of-a-swap-to-a-world__workbook.html">Chapter RCC 19</a></div></details></div><!-- used-in:end -->
+</div>
+<div id="eg:constant" class="example tex-env" data-tex-kind="example" data-tex-number="18.1.1">
+<p><strong>Example 18.1.1</strong>. The <em>constant flag</em> of weight <span class="math inline">\(b\in\mathbb{R}\)</span> has step <span class="math inline">\(M\)</span> for <span class="math inline">\(t\le b\)</span> and <span class="math inline">\(0\)</span> for <span class="math inline">\(t&gt;b\)</span>. Its law is the point mass at <span class="math inline">\(b\)</span>. In Example <a href="20270211T080000--rank-height-and-tensor-products__workbook.html#eg:vector" data-reference-type="ref" data-reference="rcc17-eg:vector">17.1.1</a> the flags are the filtrations of Definition <a href="20270105T103000--a-cone-of-flags-with-real-jumps__workbook.html#def:flag" data-reference-type="ref" data-reference="cv2-def:flag">ART 8.2.1</a>. The condition <span class="math inline">\(x_a=\bigcap_{b&lt;a}x_b\)</span> there holds because <span class="math inline">\(t\mapsto\Pr(Y\ge t)\)</span> is continuous from the left.</p>
+</div>
+<p>We quote the joint law and the rule for addition from <span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span> (<a href="#lean:law">Lean details</a>).</p>
+<div id="fact:joint" class="fact tex-env" data-tex-kind="fact" data-tex-number="18.1.1">
+<p><strong>Fact 18.1.1</strong>. <em>For flags <span class="math inline">\(y,z\)</span> there is a unique probability measure on <span class="math inline">\(\mathbb{R}^2\)</span>, their <em>joint law</em>, with the following property. If <span class="math inline">\((Y,Z)\)</span> has this law, then <span class="math display">\[\Pr(Y\ge s,\ Z\ge t)=\operatorname{rk}(y(s)\cap z(t))\qquad(s,t\in\mathbb{R}).\]</span> Its marginals are the laws of <span class="math inline">\(y\)</span> and <span class="math inline">\(z\)</span>, respectively. The <em>sum</em> of <span class="math inline">\(y\)</span> and <span class="math inline">\(z\)</span> is the flag <span class="math display">\[(y+z)(t):=\bigwedge_{a\in\mathbb{Q}}\bigl(y(a)+z(t-a)\bigr),\]</span> where the meet is the greatest lower bound among the subspaces of <span class="math inline">\(M\)</span>. Its law is that of <span class="math inline">\(Y+Z\)</span> under the joint law.</em></p>
+</div>
+<div id="def:pairing" class="definition tex-env" data-tex-kind="definition" data-tex-number="18.1.2"><a class="stable-tag" href="tag/ECXM.html" title="Stable tag: cite as Tag ECXM">Tag ECXM</a>
+<p><strong>Definition 18.1.2</strong>. For flags <span class="math inline">\(y,z\)</span> and <span class="math inline">\((Y,Z)\)</span> distributed by their joint law, the <em>pairing</em> and the <em>distance</em> are <span class="math display">\[\langle y,z\rangle:=\mathbb{E}(YZ),\qquad
+    d_2(y,z):=\bigl(\mathbb{E}(Y-Z)^2\bigr)^{1/2}.\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270215T171000--what-the-transposition-of-two-blocks-costs__workbook.html">Chapter LGN 32</a>; <a href="20270215T174000--one-world-for-countably-many-requests__workbook.html">Chapter LGN 35</a>; <a href="20270216T030000--from-rounding-errors-to-intersections__workbook.html">Chapter LGN 44</a>; <a href="20270223T050000--zeros-are-points__workbook.html">Chapter LGN 91</a>; <a href="20270305T010000--leading-digits-as-flags__workbook.html">Chapter LGN 138</a></div><!-- used-in:end -->
+</div>
+<div id="pr:coin" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.1.1" data-progress-ids="[&quot;ECXN&quot;,&quot;20270211T090000--gaussian-flags-and-charged-bits__workbook.tex#pr:coin&quot;]"><a class="stable-tag" href="tag/ECXN.html" title="Stable tag: cite as Tag ECXN">Tag ECXN</a>
+<p><strong>Problem 18.1.1</strong>. Construct a neutral flag with the law of a fair bit in a world. Check that its step at <span class="math inline">\(1\)</span> has rank <span class="math inline">\(1/2\)</span>.</p>
+</div>
+<div id="pr:constant" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.1.2" data-progress-ids="[&quot;ECXP&quot;,&quot;20270211T090000--gaussian-flags-and-charged-bits__workbook.tex#pr:constant&quot;]"><a class="stable-tag" href="tag/ECXP.html" title="Stable tag: cite as Tag ECXP">Tag ECXP</a>
+<p><strong>Problem 18.1.2</strong>. Check the meet formula for two constant flags of weights <span class="math inline">\(b,c\)</span>. Show that the step at <span class="math inline">\(b+c\)</span> is still <span class="math inline">\(M\)</span>.</p>
+</div>
+<div id="pr:atoms" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.1.3" data-progress-ids="[&quot;ECXQ&quot;,&quot;20270211T090000--gaussian-flags-and-charged-bits__workbook.tex#pr:atoms&quot;]"><a class="stable-tag" href="tag/ECXQ.html" title="Stable tag: cite as Tag ECXQ">Tag ECXQ</a>
+<p><strong>Problem 18.1.3</strong>. In a two-dimensional space with normalized dimension, take the whole space through <span class="math inline">\(-1\)</span>, a line on <span class="math inline">\((-1,1]\)</span>, then zero. For two distinct middle lines show that the joint law assigns mass <span class="math inline">\(1/2\)</span> to each of <span class="math inline">\((1,-1),(-1,1)\)</span>. Check the pairing <span class="math inline">\(-1\)</span> and distance <span class="math inline">\(2\)</span>.</p>
+</div>
+<div id="pr:three" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.1.4" data-progress-ids="[&quot;ECXR&quot;,&quot;20270211T090000--gaussian-flags-and-charged-bits__workbook.tex#pr:three&quot;]"><a class="stable-tag" href="tag/ECXR.html" title="Stable tag: cite as Tag ECXR">Tag ECXR</a>
+<p><strong>Problem 18.1.4</strong>. Show that three distinct middle lines cannot be represented by three random variables on one probability space with all the prescribed pair laws.</p>
+</div>
+<div id="pr:zero" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.1.5" data-progress-ids="[&quot;ECXS&quot;,&quot;20270211T090000--gaussian-flags-and-charged-bits__workbook.tex#pr:zero&quot;]"><a class="stable-tag" href="tag/ECXS.html" title="Stable tag: cite as Tag ECXS">Tag ECXS</a>
+<p><strong>Problem 18.1.5</strong>. Prove that <span class="math inline">\(d_2(y,z)=0\)</span> implies <span class="math inline">\(y=z\)</span>.</p>
+</div>
+<h1 id="sec:gaussian">§18.2. The model for readings <a class="stable-tag" href="tag/ECXT.html" title="Stable tag: cite as Tag ECXT">Tag ECXT</a></h1>
+<p>We first describe the changes of coordinates allowed before we read a word.</p>
+<div id="def:gate" class="definition tex-env" data-tex-kind="definition" data-tex-number="18.2.1"><a class="stable-tag" href="tag/ECXU.html" title="Stable tag: cite as Tag ECXU">Tag ECXU</a>
+<p><strong>Definition 18.2.1</strong>. Let <span class="math inline">\(I\)</span> be a set and <span class="math inline">\(A\)</span> a finite set of <span class="math inline">\(\ell&gt;1\)</span> <em>letters</em>. The elements of <span class="math inline">\(A^I\)</span> are <em>words</em>. A <em>gate on</em> <span class="math inline">\(T\subseteq I\)</span> is a permutation <span class="math inline">\(\gamma\)</span> of <span class="math inline">\(A^I\)</span> satisfying <span class="math display">\[\begin{align*}
+    (\gamma x)_i&amp;=x_i\qquad (i\notin T),\\
+    x|_T=y|_T&amp;\quad\Longrightarrow\quad
+               (\gamma x)|_T=(\gamma y)|_T
+\end{align*}\]</span> for all words <span class="math inline">\(x,y\)</span>. A <em>gate</em> is a gate on some finite <span class="math inline">\(T\)</span>. The gates on <span class="math inline">\(T\)</span> form a group, as do all gates. For finite <span class="math inline">\(T\)</span>, a gate <span class="math inline">\(\gamma\)</span> on <span class="math inline">\(T\)</span> and <span class="math inline">\(B\subseteq T\)</span> the <em>reading</em> of <span class="math inline">\(B\)</span> after <span class="math inline">\(\gamma\)</span> is the function <span class="math inline">\(k(x):=(\gamma x)|_B\)</span> on words. Give the letters of a word independent uniform laws. For functions <span class="math inline">\(k,k&#39;\)</span> on words, each depending on finitely many letters, write <span class="math display">\[H(k\mid k&#39;):=\mathbb{E}_x\log_{\ell}
+    \frac{\Pr_y(k&#39;(y)=k&#39;(x))}
+    {\Pr_y(k&#39;(y)=k&#39;(x),\ k(y)=k(x))}\]</span> for conditional entropy, with <span class="math inline">\(y\)</span> an independent word (<span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span>, <a href="#lean:gaussian">Lean details</a>).</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#def:gaussian">Definition 18.2.3</a>, <a href="#def:charge">Definition 18.3.1</a>; <a href="20270215T174000--one-world-for-countably-many-requests__workbook.html">Chapter LGN 35</a>; <a href="20270215T175000--all-number-fields-at-once__workbook.html">Chapter LGN 36</a>: <a href="20270215T175000--all-number-fields-at-once__workbook.html#def:bits">Definition 36.2.1</a>; <a href="20270216T030000--from-rounding-errors-to-intersections__workbook.html">Chapter LGN 44</a> <details><summary>and 1 more</summary><div><a href="20270305T010000--leading-digits-as-flags__workbook.html">Chapter LGN 138</a></div></details></div><!-- used-in:end -->
+</div>
+<div id="eg:parity" class="example tex-env" data-tex-kind="example" data-tex-number="18.2.1">
+<p><strong>Example 18.2.1</strong>. On bits the permutation <span class="math inline">\((x_1,x_2)\mapsto(x_1,x_1+x_2\bmod 2)\)</span> is a gate on the pair. It leaves the first bit alone but is not a gate on the second bit alone.</p>
+</div>
+<div id="def:aut" class="definition tex-env" data-tex-kind="definition" data-tex-number="18.2.2"><a class="stable-tag" href="tag/ECXV.html" title="Stable tag: cite as Tag ECXV">Tag ECXV</a>
+<p><strong>Definition 18.2.2</strong>. In a world, <span class="math inline">\(\operatorname{Aut}(M)\)</span> denotes the group of automorphisms <span class="math inline">\(\tau\)</span> of the abelian group <span class="math inline">\(M\)</span> such that the graphs of <span class="math inline">\(\tau\)</span> and <span class="math inline">\(\tau^{-1}\)</span> in <span class="math inline">\(M^2\)</span> are neutral bundles. It acts on flags by <span class="math inline">\((\tau y)(t):=\tau(y(t))\)</span>, and <span class="math inline">\(\tau y\)</span> has the law of <span class="math inline">\(y\)</span>. An element of <span class="math inline">\(\operatorname{Aut}(M)\)</span> is <em>supported on</em> a set of sites if its graph is (<span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span>, <a href="#lean:gaussian">Lean details</a>).</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270305T010000--leading-digits-as-flags__workbook.html">Chapter LGN 138</a></div><!-- used-in:end -->
+</div>
+<div id="def:gaussian" class="definition tex-env" data-tex-kind="definition" data-tex-number="18.2.3"><a class="stable-tag" href="tag/ECXW.html" title="Stable tag: cite as Tag ECXW">Tag ECXW</a>
+<p><strong>Definition 18.2.3</strong>. Let <span class="math inline">\(A,I\)</span> be as in Definition <a href="#def:gate" data-reference-type="ref" data-reference="def:gate">18.2.1</a>. A <em>Gaussian model</em> for <span class="math inline">\(A,I\)</span> in a world consists of an injection <span class="math inline">\(\iota\colon I\to\mathbb{R}\)</span> into the sites and, for every finite <span class="math inline">\(T\subseteq I\)</span>, a homomorphism <span class="math inline">\(g_T\)</span> from the group of gates on <span class="math inline">\(T\)</span> to <span class="math inline">\(\operatorname{Aut}(M)\)</span> and a flag <span class="math inline">\(q_T(c)\)</span> for each <span class="math inline">\(c\in\mathbb{R}^I\)</span> vanishing outside <span class="math inline">\(T\)</span>. The following conditions must hold for all finite <span class="math inline">\(T\)</span>, all gates <span class="math inline">\(\gamma\)</span> on <span class="math inline">\(T\)</span> and all <span class="math inline">\(c,c&#39;\in\mathbb{R}^I\)</span> vanishing outside <span class="math inline">\(T\)</span> (<span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span>, <a href="#lean:gaussian">Lean details</a>).</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> The flag <span class="math inline">\(q_T(c)\)</span> is neutral, and <span class="math inline">\(g_T(\gamma)q_T(c)\)</span> is supported on <span class="math inline">\(\iota(T)\)</span>. Write <span class="math inline">\(N(0,\sigma^2)\)</span> for the centered normal law of variance <span class="math inline">\(\sigma^2\)</span>, the point mass at zero if <span class="math inline">\(\sigma=0\)</span>. Then <span class="math display">\[\operatorname{law}(q_T(c))=N(0,c\cdot c),\qquad
+      \langle q_T(c),q_T(c&#39;)\rangle=c\cdot c&#39;.\]</span></p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> Write <span class="math inline">\(I_t(c):=\{i\in I:c_i\ge t\}\)</span>. We have <span class="math inline">\(g_T(\gamma)q_T(c)=q_T(c&#39;)\)</span> if for every <span class="math inline">\(t\in\mathbb{R}\)</span> and all words <span class="math inline">\(x,y\)</span>, <span class="math display">\[x|_{I_t(c)}=y|_{I_t(c)}
+      \quad\Longleftrightarrow\quad
+      (\gamma x)|_{I_t(c&#39;)}=(\gamma y)|_{I_t(c&#39;)}.\]</span></p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iii)</span> For a reading <span class="math inline">\(k(x)=(\gamma x)|_B\)</span> with <span class="math inline">\(B\subseteq T\)</span>, write <span class="math inline">\(y_{T,k}:=g_T(\gamma^{-1})q_T(1_B)\)</span>, where <span class="math inline">\(1_B\)</span> is the indicator of <span class="math inline">\(B\)</span>. For two readings <span class="math inline">\(k,k&#39;\)</span> on the same <span class="math inline">\(T\)</span>, <span class="math display">\[d_2(y_{T,k},y_{T,k&#39;})\le
+      \sqrt{H(k\mid k&#39;)}+\sqrt{H(k&#39;\mid k)}.\]</span></p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iv)</span> For every finite <span class="math inline">\(S\subseteq I\)</span> disjoint from <span class="math inline">\(T\)</span> there is a <span class="math inline">\(\tau\in\operatorname{Aut}(M)\)</span> supported on <span class="math inline">\(\iota(S\cup T)\)</span> such that <span class="math display">\[\tau\bigl(g_S(\eta)q_S(b)+g_T(\gamma)q_T(c)\bigr)
+      =g_{S\cup T}(\eta\gamma)q_{S\cup T}(b+c)\]</span> for all gates <span class="math inline">\(\eta\)</span> on <span class="math inline">\(S\)</span> and <span class="math inline">\(\gamma\)</span> on <span class="math inline">\(T\)</span>, and all <span class="math inline">\(b,c\in\mathbb{R}^I\)</span> vanishing outside <span class="math inline">\(S,T\)</span>, respectively.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#def:read">Definition 18.2.4</a></div><!-- used-in:end -->
+</div>
+<div id="pr:bits" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.2.1" data-progress-ids="[&quot;ECXX&quot;,&quot;20270211T090000--gaussian-flags-and-charged-bits__workbook.tex#pr:bits&quot;]"><a class="stable-tag" href="tag/ECXX.html" title="Stable tag: cite as Tag ECXX">Tag ECXX</a>
+<p><strong>Problem 18.2.1</strong>. For identity gates on two bits, read the first bit as <span class="math inline">\(k\)</span> and both as <span class="math inline">\(k&#39;\)</span>. Show that <span class="math inline">\(d_2=1\)</span> and the two conditional entropies in order are <span class="math inline">\(0,1\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: Chapter LGN 10: <a href="20270215T100000--gaussian-charts-digits-and-shears__workbook.html#pr:back-bits">Problem 10.6.1</a></div><!-- used-in:end -->
+</div>
+<div id="pr:parity" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.2.2" data-progress-ids="[&quot;ECXY&quot;,&quot;20270211T090000--gaussian-flags-and-charged-bits__workbook.tex#pr:parity&quot;]"><a class="stable-tag" href="tag/ECXY.html" title="Stable tag: cite as Tag ECXY">Tag ECXY</a>
+<p><strong>Problem 18.2.2</strong>. Show that the gate in Example <a href="#eg:parity" data-reference-type="ref" data-reference="eg:parity">18.2.1</a> fixes the flag for coefficients <span class="math inline">\((1,1)\)</span>. Check that the readings of the whole pair before and after the gate have the same fibers but take different values at <span class="math inline">\((1,0)\)</span>.</p>
+</div>
+<div id="pr:xor" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.2.3" data-progress-ids="[&quot;ECXZ&quot;,&quot;20270211T090000--gaussian-flags-and-charged-bits__workbook.tex#pr:xor&quot;]"><a class="stable-tag" href="tag/ECXZ.html" title="Stable tag: cite as Tag ECXZ">Tag ECXZ</a>
+<p><strong>Problem 18.2.3</strong>. Compare the first bit with the parity of the pair. Check that the entropy bound gives <span class="math inline">\(d_2\le2\)</span>. Show that the distance is <span class="math inline">\(\sqrt{2}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270305T010000--leading-digits-as-flags__workbook.html">Chapter LGN 138</a></div><!-- used-in:end -->
+</div>
+<div id="pr:equal" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.2.4" data-progress-ids="[&quot;ECY2&quot;,&quot;20270211T090000--gaussian-flags-and-charged-bits__workbook.tex#pr:equal&quot;]"><a class="stable-tag" href="tag/ECY2.html" title="Stable tag: cite as Tag ECY2">Tag ECY2</a>
+<p><strong>Problem 18.2.4</strong>. Show that two readings after gates on the same finite set <span class="math inline">\(T\)</span>, with the same fibers, give the same flag.</p>
+</div>
+<p>We next require one homomorphism and one family of flags for all finite <span class="math inline">\(T\)</span> at once.</p>
+<div id="def:read" class="definition tex-env" data-tex-kind="definition" data-tex-number="18.2.4"><a class="stable-tag" href="tag/ECY3.html" title="Stable tag: cite as Tag ECY3">Tag ECY3</a>
+<p><strong>Definition 18.2.4</strong>. A world <em>has readings</em> if for every <span class="math inline">\(A\)</span> with <span class="math inline">\(\ell&gt;1\)</span> letters and every countably infinite <span class="math inline">\(I\)</span> there are an injection <span class="math inline">\(\iota\colon I\to\mathbb{R}\)</span> into the sites, a homomorphism <span class="math inline">\(g\)</span> from the group of all gates to <span class="math inline">\(\operatorname{Aut}(M)\)</span> and a flag <span class="math inline">\(q(c)\)</span> for each finitely supported <span class="math inline">\(c\in\mathbb{R}^I\)</span>, such that the following conditions hold (<span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span>, <a href="#lean:read">Lean details</a>).</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> The flag <span class="math inline">\(q(c)\)</span> is neutral and supported on <span class="math inline">\(\iota(\operatorname{supp}c)\)</span>. The law and the pairing are as in Definition <a href="#def:gaussian" data-reference-type="ref" data-reference="def:gaussian">18.2.3</a>(i). The rule of Definition <a href="#def:gaussian" data-reference-type="ref" data-reference="def:gaussian">18.2.3</a>(ii) holds for every gate <span class="math inline">\(\gamma\)</span>, with <span class="math inline">\(g,q\)</span> in place of <span class="math inline">\(g_T,q_T\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> If <span class="math inline">\(\gamma\)</span> is a gate on <span class="math inline">\(T\subseteq I\)</span>, then <span class="math inline">\(g(\gamma)\)</span> is supported on <span class="math inline">\(\iota(T)\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iii)</span> Let <span class="math inline">\(k\)</span> be a function on words depending on finitely many letters, all of whose nonempty fibers have the same probability <span class="math inline">\(\ell^{-m}\)</span>, for an integer <span class="math inline">\(m\ge0\)</span>. Write <span class="math inline">\(y_k:=g(\gamma^{-1})q(1_B)\)</span> for any gate <span class="math inline">\(\gamma\)</span> and finite <span class="math inline">\(B\subseteq I\)</span> such that the reading of <span class="math inline">\(B\)</span> after <span class="math inline">\(\gamma\)</span> has the same fibers as <span class="math inline">\(k\)</span>. For two such functions <span class="math inline">\(k,k&#39;\)</span>, <span class="math display">\[d_2(y_k,y_{k&#39;})\le
+      \sqrt{H(k\mid k&#39;)}+\sqrt{H(k&#39;\mid k)}.\]</span></p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:fibers">Problem 18.2.5</a>; <a href="20270215T060000--translation-and-the-absolute-cover__workbook.html">Chapter LGN 6</a>: <a href="20270215T060000--translation-and-the-absolute-cover__workbook.html#def:equipped">Definition 6.4.3</a>; <a href="20270225T010000--a-large-equipped-world__workbook.html">Chapter LGN 31</a>; <a href="20270215T173000--what-a-limit-keeps__workbook.html">Chapter LGN 34</a>; <a href="20270215T175000--all-number-fields-at-once__workbook.html">Chapter LGN 36</a> <details><summary>and 5 more</summary><div><a href="20270216T030000--from-rounding-errors-to-intersections__workbook.html">Chapter LGN 44</a>; <a href="20270305T010000--leading-digits-as-flags__workbook.html">Chapter LGN 138</a>: <a href="20270305T010000--leading-digits-as-flags__workbook.html#pr:normal">Problem 138.2.1</a>, <a href="20270305T010000--leading-digits-as-flags__workbook.html#pr:entropy">Problem 138.3.2</a>, <a href="20270305T010000--leading-digits-as-flags__workbook.html#pr:back-why-variable">Problem 138.5.1</a></div></details></div><!-- used-in:end -->
+</div>
+<div id="pr:fibers" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.2.5" data-progress-ids="[&quot;ECY4&quot;,&quot;20270211T090000--gaussian-flags-and-charged-bits__workbook.tex#pr:fibers&quot;]"><a class="stable-tag" href="tag/ECY4.html" title="Stable tag: cite as Tag ECY4">Tag ECY4</a>
+<p><strong>Problem 18.2.5</strong>. Show that a function <span class="math inline">\(k\)</span> as in Definition <a href="#def:read" data-reference-type="ref" data-reference="def:read">18.2.4</a>(iii) depending on <span class="math inline">\(n\)</span> letters has the same fibers as the reading of some <span class="math inline">\(m\)</span> letters after a gate. Check that Definition <a href="#def:read" data-reference-type="ref" data-reference="def:read">18.2.4</a>(i) makes <span class="math inline">\(y_k\)</span> independent of the choice of <span class="math inline">\(\gamma,B\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270216T030000--from-rounding-errors-to-intersections__workbook.html">Chapter LGN 44</a>; <a href="20270305T010000--leading-digits-as-flags__workbook.html">Chapter LGN 138</a></div><!-- used-in:end -->
+</div>
+<p>We quote the compatibility result of <span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span> (<a href="#lean:read">Lean details</a>).</p>
+<div id="fact:read" class="fact tex-env" data-tex-kind="fact" data-tex-number="18.2.1">
+<p><strong>Fact 18.2.1</strong>. <em>The maps <span class="math inline">\(g,q\)</span> of Definition <a href="#def:read" data-reference-type="ref" data-reference="def:read">18.2.4</a> restrict to a Gaussian model with <span class="math inline">\(\tau=1\)</span> in Definition <a href="#def:gaussian" data-reference-type="ref" data-reference="def:gaussian">18.2.3</a>(iv).</em></p>
+</div>
+<h1 id="sec:charges">§18.3. What the Riemann hypothesis uses <a class="stable-tag" href="tag/ECY5.html" title="Stable tag: cite as Tag ECY5">Tag ECY5</a></h1>
+<p>To distinguish translates we need a dot product and a fourth moment estimate for finitely many bits.</p>
+<div id="def:charge" class="definition tex-env" data-tex-kind="definition" data-tex-number="18.3.1"><a class="stable-tag" href="tag/ECY6.html" title="Stable tag: cite as Tag ECY6">Tag ECY6</a>
+<p><strong>Definition 18.3.1</strong>. Let <span class="math inline">\(I\)</span> be a finite set, whose elements we call <em>bits</em>, let <span class="math inline">\(\iota\colon I\to\mathbb{R}\)</span> be an injection into the sites of a world and let <span class="math inline">\(C\in\mathbb{R}\)</span>. <em>Charges</em> for <span class="math inline">\(\iota\)</span> with fourth moment bound <span class="math inline">\(C\)</span> consist of a flag <span class="math inline">\(q_{\xi}\)</span> for each <span class="math inline">\(\xi\in\mathbb{R}^I\)</span> and an action of the group of permutations of <span class="math inline">\(\{0,1\}^I\)</span> on the set of subspaces of each power of <span class="math inline">\(M\)</span>, such that the following conditions hold. Gates are those of Definition <a href="#def:gate" data-reference-type="ref" data-reference="def:gate">18.2.1</a> with <span class="math inline">\(A=\{0,1\}\)</span> (<span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span>, <a href="#lean:charges">Lean details</a>).</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> Each <span class="math inline">\(q_{\xi}\)</span> is neutral and supported on <span class="math inline">\(\iota(\operatorname{supp}\xi)\)</span>. For <span class="math inline">\(Y_{\xi}\)</span> with the law of <span class="math inline">\(q_{\xi}\)</span>, the fourth moment is finite and <span class="math display">\[\mathbb{E}Y_{\xi}=0,\quad
+      \langle q_{\xi},q_{\eta}\rangle=\xi\cdot\eta,\quad
+      \mathbb{E}Y_{\xi}^4\le C\|\xi\|^4\]</span> with the Euclidean norm <span class="math inline">\(\|\xi\|\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> The action preserves whole spaces, intersections, images and inverse images by integer matrices, ranks, bundles and heights. A gate on <span class="math inline">\(T\)</span> fixes every subspace supported on <span class="math inline">\(\iota(T)^c\)</span>. For every <span class="math inline">\(S\supseteq\iota(T)\)</span> it takes subspaces supported on <span class="math inline">\(S\)</span> to subspaces supported on <span class="math inline">\(S\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iii)</span> A gate on <span class="math inline">\(T\)</span> fixes <span class="math inline">\(q_{\xi}\)</span> step by step if <span class="math inline">\(\xi\)</span> is constant on <span class="math inline">\(T\)</span>. For a permutation <span class="math inline">\(\sigma\)</span> of <span class="math inline">\(I\)</span>, the gate <span class="math inline">\(x\mapsto x\circ\sigma\)</span> takes <span class="math inline">\(q_{\xi}\)</span> to <span class="math inline">\(q_{\xi\circ\sigma}\)</span>.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270215T175000--all-number-fields-at-once__workbook.html">Chapter LGN 36</a>; <a href="20270301T100000--algebraic-monodromy-and-conjugate-systems__workbook.html">Chapter PCV 10</a>; <a href="20270211T080000--rank-height-and-tensor-products__workbook.html">Chapter RCC 17</a>; <a href="20270211T105000--charged-bits-and-large-matrices__workbook.html">Chapter RCC 20</a>; <a href="20270211T125000--the-code-and-its-quotient__workbook.html">Chapter RCC 23</a></div><!-- used-in:end -->
+</div>
+<div id="pr:move" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.3.1" data-progress-ids="[&quot;ECY7&quot;,&quot;20270211T090000--gaussian-flags-and-charged-bits__workbook.tex#pr:move&quot;]"><a class="stable-tag" href="tag/ECY7.html" title="Stable tag: cite as Tag ECY7">Tag ECY7</a>
+<p><strong>Problem 18.3.1</strong>. Show that interchanging two bits takes the flag for <span class="math inline">\((1,0)\)</span> to one at distance <span class="math inline">\(\sqrt{2}\)</span>, while every gate on the pair fixes the flag for <span class="math inline">\((1,1)\)</span>.</p>
+</div>
+<div id="pr:tails" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.3.2" data-progress-ids="[&quot;ECY8&quot;,&quot;20270211T090000--gaussian-flags-and-charged-bits__workbook.tex#pr:tails&quot;]"><a class="stable-tag" href="tag/ECY8.html" title="Stable tag: cite as Tag ECY8">Tag ECY8</a>
+<p><strong>Problem 18.3.2</strong>. For <span class="math inline">\(\|\xi\|=1\)</span> prove <span class="math inline">\(\Pr(\lvert Y_{\xi}\rvert&gt;t)\le C/t^4\)</span> for <span class="math inline">\(t&gt;0\)</span>. Show that the scalar moment conditions with <span class="math inline">\(C=3\)</span> allow both a random fair sign and a standard normal variable.</p>
+</div>
+<div id="rem:lean" class="leanremark tex-env" data-tex-kind="leanremark" data-tex-number="18.3">
+<p><em>In the Lean formalization 1</em>. </p>
+<p><span id="lean:law" data-label="lean:law"></span> We specialize <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Flag/Defs.lean#L8"><code>Flag.IsLaw</code> (<code>GaussianModel/Foundations/Flag/Defs.lean</code>:8)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Flag/Defs.lean#L15"><code>Flag</code> (<code>GaussianModel/Foundations/Flag/Defs.lean</code>:15)</a> of <span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span> to total rank one. For two flags see <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Flag/Defs.lean#L49"><code>Flag.IsJoint</code> (<code>GaussianModel/Foundations/Flag/Defs.lean</code>:49)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Flag/JointLaw.lean#L57"><code>Flag.isJoint</code> (<code>GaussianModel/Foundations/Flag/JointLaw.lean</code>:57)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Flag/JointLaw.lean#L75"><code>Flag.joint_snd</code> (<code>GaussianModel/Foundations/Flag/JointLaw.lean</code>:75)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Flag/Defs.lean#L55"><code>Flag.pair</code> (<code>GaussianModel/Foundations/Flag/Defs.lean</code>:55)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Flag/Defs.lean#L59"><code>Flag.d2</code> (<code>GaussianModel/Foundations/Flag/Defs.lean</code>:59)</a>. Addition uses <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Flag/Sum.lean#L63"><code>Flag.add_apply</code> (<code>GaussianModel/Foundations/Flag/Sum.lean</code>:63)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Flag/Sum.lean#L65"><code>Flag.law_add</code> (<code>GaussianModel/Foundations/Flag/Sum.lean</code>:65)</a>. For the triangle inequality see <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Flag/TriangleInequality.lean#L92"><code>Flag.d2_triangle</code> (<code>GaussianModel/Foundations/Flag/TriangleInequality.lean</code>:92)</a>.</p>
+<p><span id="lean:gaussian" data-label="lean:gaussian"></span> The action and the entropy bound are specified in <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Motives/FlagAutomorphisms.lean#L15"><code>Motives.Aut</code> (<code>GaussianModel/Foundations/Motives/FlagAutomorphisms.lean</code>:15)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Motives/FlagAutomorphisms.lean#L55"><code>Motives.Aut.smul_apply</code> (<code>GaussianModel/Foundations/Motives/FlagAutomorphisms.lean</code>:55)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Motives/Readings/Defs.lean#L8"><code>Motives.GateOn</code> (<code>GaussianModel/Foundations/Motives/Readings/Defs.lean</code>:8)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Motives/Readings/Defs.lean#L31"><code>Motives.Gate</code> (<code>GaussianModel/Foundations/Motives/Readings/Defs.lean</code>:31)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Motives/Readings/Defs.lean#L50"><code>Motives.condEntropy</code> (<code>GaussianModel/Foundations/Motives/Readings/Defs.lean</code>:50)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Motives/Readings/SampleSpaces.lean#L6"><code>Motives.GaussianModel</code> (<code>GaussianModel/Foundations/Motives/Readings/SampleSpaces.lean</code>:6)</a>.</p>
+<p><span id="lean:read" data-label="lean:read"></span> See <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Motives/Readings/Defs.lean#L46"><code>Motives.Reads</code> (<code>GaussianModel/Foundations/Motives/Readings/Defs.lean</code>:46)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Motives/Readings/Defs.lean#L55"><code>Motives.Charts</code> (<code>GaussianModel/Foundations/Motives/Readings/Defs.lean</code>:55)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Motives/Readings/Defs.lean#L70"><code>Motives.Charts.Entropic</code> (<code>GaussianModel/Foundations/Motives/Readings/Defs.lean</code>:70)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Motives/Readings/Defs.lean#L79"><code>Motives.SitedCharts</code> (<code>GaussianModel/Foundations/Motives/Readings/Defs.lean</code>:79)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Motives/Readings/Defs.lean#L84"><code>Motives.HasReadings</code> (<code>GaussianModel/Foundations/Motives/Readings/Defs.lean</code>:84)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Motives/Readings/Basic.lean#L56"><code>Motives.Charts.flag_eq</code> (<code>GaussianModel/Foundations/Motives/Readings/Basic.lean</code>:56)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Motives/Readings/Gluing.lean#L174"><code>Motives.HasReadings.model</code> (<code>GaussianModel/Foundations/Motives/Readings/Gluing.lean</code>:174)</a>.</p>
+<p><span id="lean:charges" data-label="lean:charges"></span> See <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/ChargedBits/Defs.lean#L10"><code>IsGate</code> (<code>GaussianModel/Foundations/ChargedBits/Defs.lean</code>:10)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/ChargedBits/Defs.lean#L14"><code>Charges</code> (<code>GaussianModel/Foundations/ChargedBits/Defs.lean</code>:14)</a>.</p>
+</div>
+<h1 id="sec:back">§18.4. Looking back <a class="stable-tag" href="tag/ECY9.html" title="Stable tag: cite as Tag ECY9">Tag ECY9</a></h1>
+<p>Recall Definitions <a href="#def:flag" data-reference-type="ref" data-reference="def:flag">18.1.1</a>, <a href="#def:gaussian" data-reference-type="ref" data-reference="def:gaussian">18.2.3</a> and <a href="#def:charge" data-reference-type="ref" data-reference="def:charge">18.3.1</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-law" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.4.1" data-progress-ids="[&quot;ECYA&quot;,&quot;20270211T090000--gaussian-flags-and-charged-bits__workbook.tex#pr:back-law&quot;]" data-progress-review=""><a class="stable-tag" href="tag/ECYA.html" title="Stable tag: cite as Tag ECYA">Tag ECYA</a>
+<p><strong>Problem 18.4.1</strong>. <em>Reconstruct.</em> Recover the joint tail formula. Express the squared distance between the flags of the readings of <span class="math inline">\(B,B&#39;\subseteq T\)</span> after the identity gate as a cardinality.</p>
+</div>
+<div id="pr:back-normal" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.4.2" data-progress-ids="[&quot;ECYB&quot;,&quot;20270211T090000--gaussian-flags-and-charged-bits__workbook.tex#pr:back-normal&quot;]" data-progress-review=""><a class="stable-tag" href="tag/ECYB.html" title="Stable tag: cite as Tag ECYB">Tag ECYB</a>
+<p><strong>Problem 18.4.2</strong>. <em>Why this way?</em> For a unit coefficient vector, which of the two definitions, Gaussian model or charges, requires a standard normal law? Does the distance calculation for coefficient vectors require normality?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="seclaw">§<a href="#sec:law" data-reference-type="ref" data-reference="sec:law">18.1</a></h2>
+<dl>
+<dt><a href="#pr:coin" data-reference-type="ref" data-reference="pr:coin">18.1.1</a></dt>
+<dd>
+<p>Use a packing of two copies for the step on <span class="math inline">\((0,1]\)</span>.</p>
+</dd>
+<dt><a href="#pr:constant" data-reference-type="ref" data-reference="pr:constant">18.1.2</a></dt>
+<dd>
+<p>For the meet to vanish one rational cut must make both summands zero. Write the strict inequalities.</p>
+</dd>
+<dt><a href="#pr:atoms" data-reference-type="ref" data-reference="pr:atoms">18.1.3</a></dt>
+<dd>
+<p>Intersect the two lines to find the mass at <span class="math inline">\((1,1)\)</span>, then use the marginals.</p>
+</dd>
+<dt><a href="#pr:three" data-reference-type="ref" data-reference="pr:three">18.1.4</a></dt>
+<dd>
+<p>Compare each of the last two signs with the first, outside the union of two null sets.</p>
+</dd>
+<dt><a href="#pr:zero" data-reference-type="ref" data-reference="pr:zero">18.1.5</a></dt>
+<dd>
+<p>Compare the variables almost surely, then the two steps with their intersection at each threshold.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secgaussian">§<a href="#sec:gaussian" data-reference-type="ref" data-reference="sec:gaussian">18.2</a></h2>
+<dl>
+<dt><a href="#pr:bits" data-reference-type="ref" data-reference="pr:bits">18.2.1</a></dt>
+<dd>
+<p>Expand the square using the dot product of the indicators. Count the choices for the missing letters in each direction.</p>
+</dd>
+<dt><a href="#pr:parity" data-reference-type="ref" data-reference="pr:parity">18.2.2</a></dt>
+<dd>
+<p>List the threshold sets. Agreement on the full pair is preserved in both directions.</p>
+</dd>
+<dt><a href="#pr:xor" data-reference-type="ref" data-reference="pr:xor">18.2.3</a></dt>
+<dd>
+<p>Read both coordinates after the gate of Example <a href="#eg:parity" data-reference-type="ref" data-reference="eg:parity">18.2.1</a>. How does applying the same automorphism to both flags affect the ranks of intersections of their steps?</p>
+</dd>
+<dt><a href="#pr:equal" data-reference-type="ref" data-reference="pr:equal">18.2.4</a></dt>
+<dd>
+<p>Compute the entropy terms fiber by fiber.</p>
+</dd>
+<dt><a href="#pr:fibers" data-reference-type="ref" data-reference="pr:fibers">18.2.5</a></dt>
+<dd>
+<p>Send each fiber to a prescribed prefix. Compose one gate with the inverse of the other and compare indicator thresholds.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="seccharges">§<a href="#sec:charges" data-reference-type="ref" data-reference="sec:charges">18.3</a></h2>
+<dl>
+<dt><a href="#pr:move" data-reference-type="ref" data-reference="pr:move">18.3.1</a></dt>
+<dd>
+<p>Apply the permutation law before computing the pairing. Test constancy on the whole pair.</p>
+</dd>
+<dt><a href="#pr:tails" data-reference-type="ref" data-reference="pr:tails">18.3.2</a></dt>
+<dd>
+<p>Apply Markov’s inequality to the fourth power. Integrate by parts against the Gaussian density twice.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">18.4</a></h2>
+<dl>
+<dt><a href="#pr:back-law" data-reference-type="ref" data-reference="pr:back-law">18.4.1</a></dt>
+<dd>
+<p>Take ranks of intersections for the tails, expand the square, then count the indices belonging to just one set.</p>
+</dd>
+<dt><a href="#pr:back-normal" data-reference-type="ref" data-reference="pr:back-normal">18.4.2</a></dt>
+<dd>
+<p>Compare the conditions on one unit vector. Identify the highest moment in the expansion of a squared distance.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-GLN">
+<p><span class="bib-label">[GLN]</span> <a href="https://github.com/constantterm/gln/tree/9924a35">constantterm/gln</a> (anonymous), commit <code>9924a35</code>, Apache 2.0.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-6f65/w987WQGNVAaNXrHQI3o7Ont1xqeOcAYL8Z4ZqI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-mPmMcAn9Mr/xz/jQiYn0AX9iXG/jPMtQkb6ao3a0Nck='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>LGN 111. A greedy choice of vectors</title>
+  <link rel="stylesheet" href="tex-site/tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/constantterm/gln/blob/9924a35/#1\\#L#2}{\\texttt{#3} (\\nolinkurl{#1}:#2)}",3],"R":"\\mathbb{R}","Kc":"\\mathcal{K}","tr":"\\operatorname{tr}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20270228T040000--a-greedy-choice-of-vectors__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="LGN 111">
+<meta name="tex-site:chapter" content="LGN 111">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org","bsd.org","rcc.org","lgn.org","pcv.org","rmo.org","sec.org","atc.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *","BSD Part *","RCC Part *","LGN Part *","PCV Part *","RMO Part *","SEC Part *","ATC Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20270228T040000--a-greedy-choice-of-vectors__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2027-01-01 09:47:45
+      <a href="20270228T040000--a-greedy-choice-of-vectors__workbook.tex" class="my-link">tex</a>
+      <a href="20270228T040000--a-greedy-choice-of-vectors__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20270228T040000--a-greedy-choice-of-vectors__workbook.tex" class="my-link">history</a>
+
+      <a href="lgn.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">LGN 111. A greedy choice of vectors <a class="stable-tag" href="tag/EFMP.html" title="Stable tag: cite as Tag EFMP">Tag EFMP</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:model" id="toc-sec:model">§111.1. A model with one class</a></li>
+<li><a href="#sec:greedy" id="toc-sec:greedy">§111.2. Choosing several vectors</a></li>
+<li><a href="#sec:recurs" id="toc-sec:recurs">§111.3. What is quoted</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§111.4. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secmodel" id="toc-secmodel">§111.1</a></li>
+<li><a href="#secgreedy" id="toc-secgreedy">§111.2</a></li>
+<li><a href="#secrecurs" id="toc-secrecurs">§111.3</a></li>
+<li><a href="#secback" id="toc-secback">§111.4</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<p>At each nonleaf vertex of the tree of Fact <a href="20270216T040000--why-a-small-representation-occurs__workbook.html#fact:sample" data-reference-type="ref" data-reference="lgn45-fact:sample">45.4.1</a> there are real numbers <span class="math inline">\(c_1,\ldots,c_K\)</span> and vectors <span class="math inline">\(X_1,\ldots,X_K\)</span> with <span class="math display">\[\Bigl\|\frac1K\sum_{k=1}^Kc_kX_k\Bigr\|+\frac{\gamma}{2}
+  \le\frac1{2K}\sum_{k=1}^Kc_k^2 .\]</span> In <span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span> each <span class="math inline">\(c_k\)</span> is a limit of numbers <span class="math inline">\(b_p\)</span>. How does a bound for one weighted sum over primes lead to a choice of <span class="math inline">\(K\)</span> terms, with repetitions allowed, satisfying an inequality of this form? How large a <span class="math inline">\(K\)</span> suffices?</p>
+<p>We answer in a model (Problem <a href="#pr:choice" data-reference-type="ref" data-reference="pr:choice">111.2.3</a>). The construction of the tree from the chosen primes is quoted (Fact <a href="#fact:recurs" data-reference-type="ref" data-reference="fact:recurs">111.3.1</a>).</p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Chapter <a href="20270216T040000--why-a-small-representation-occurs__workbook.html#chap" data-reference-type="ref" data-reference="lgn45-chap">LGN 45</a>. We keep from it the real numbers <span class="math inline">\(b_p\)</span>, the cutoff <span class="math inline">\(R\)</span>, the window sums <span class="math inline">\(W_{P,h}\)</span> (Definition <a href="20270216T040000--why-a-small-representation-occurs__workbook.html#def:window" data-reference-type="ref" data-reference="lgn45-def:window">45.1.1</a>) and the sum <span class="math inline">\(G_R(P)\)</span> defined before Problem <a href="20270216T040000--why-a-small-representation-occurs__workbook.html#pr:cutoff" data-reference-type="ref" data-reference="lgn45-pr:cutoff">45.1.1</a>. We fix an auxiliary pair <span class="math inline">\((S,(F_p)_p)\)</span> (Fact <a href="20270216T040000--why-a-small-representation-occurs__workbook.html#fact:traces" data-reference-type="ref" data-reference="lgn45-fact:traces">45.2.1</a>) and write <span class="math display">\[\mathcal{K}:=\ker\ell_S,\qquad z_p:=F_pr_S(-\log p)\in\mathcal{K},\qquad
+  \omega_p:=\frac{\log p}{p}.\]</span> The compact group <span class="math inline">\(\mathcal{K}\)</span>, denoted by <span class="math inline">\(K_S\)</span> in Section <a href="20270216T040000--why-a-small-representation-occurs__workbook.html#sec:degree" data-reference-type="ref" data-reference="lgn45-sec:degree">45.3</a>, carries its Haar probability measure <span class="math inline">\(dk\)</span>. Hilbert spaces are real, and <span class="math inline">\(\mathbb{R}^e\)</span> has its standard inner product and norm <span class="math inline">\(\lvert\cdot\rvert\)</span>.</p>
+<h1 id="sec:model">§111.1. A model with one class <a class="stable-tag" href="tag/EFMQ.html" title="Stable tag: cite as Tag EFMQ">Tag EFMQ</a></h1>
+<p>From an assumed bound for one weighted sum over primes we deduce the following: for every vector <span class="math inline">\(w\)</span> of norm at most one, some prime <span class="math inline">\(p\)</span> and some conjugate of <span class="math inline">\(z_p\)</span> satisfy an inequality with a margin <span class="math inline">\(\gamma/2\)</span> (Problem <a href="#pr:conjugate" data-reference-type="ref" data-reference="pr:conjugate">111.1.4</a>).</p>
+<div id="pr:schur" class="problem tex-env" data-tex-kind="problem" data-tex-number="111.1.1" data-progress-ids="[&quot;EFMR&quot;,&quot;20270228T040000--a-greedy-choice-of-vectors__workbook.tex#pr:schur&quot;]"><a class="stable-tag" href="tag/EFMR.html" title="Stable tag: cite as Tag EFMR">Tag EFMR</a>
+<p><strong>Problem 111.1.1</strong>. Let <span class="math inline">\(\sigma\colon S\to\mathrm{U}(d)\)</span> be an irreducible continuous representation, <span class="math inline">\(u,v\in\mathbb{C}^d\)</span> and <span class="math inline">\(f(k):=v^*\sigma(k)u\)</span> for <span class="math inline">\(k\in\mathcal{K}\)</span>. Prove that, for <span class="math inline">\(z,y\in\mathcal{K}\)</span>, <span class="math display">\[\int_{\mathcal{K}}f(kzk^{-1}y)\,dk=\frac{\operatorname{tr}\sigma(z)}{d}\,f(y).\]</span></p>
+</div>
+<div id="def:A" class="definition tex-env" data-tex-kind="definition" data-tex-number="111.1.1"><a class="stable-tag" href="tag/EFMS.html" title="Stable tag: cite as Tag EFMS">Tag EFMS</a>
+<p><strong>Definition 111.1.1</strong>. Let <span class="math inline">\(e\ge1\)</span> and let <span class="math inline">\(f\colon\mathcal{K}\to\mathbb{R}^e\)</span> be continuous with <span class="math inline">\(\lvert f\rvert\le1\)</span>. For <span class="math inline">\(y\in\mathcal{K}\)</span> write <span class="math display">\[f_p(y):=\int_{\mathcal{K}}f(kz_pk^{-1}y)\,dk\in\mathbb{R}^e .\]</span> <em>Assumption (A)</em> for <span class="math inline">\(f\)</span> is the following statement. For every <span class="math inline">\(\varepsilon&gt;0\)</span> and every sufficiently large <span class="math inline">\(P\)</span> there is <span class="math inline">\(y\in\mathcal{K}\)</span> with <span class="math display">\[\begin{multline*}
+    \Bigl\lvert\sum_{\substack{P\le\log p&lt;P+1\\
+        \lvert b_p\rvert\le R}}\omega_pb_pf_p(y)\Bigr\rvert\\
+    &lt;\tfrac14W_{P,1}\bigl(b^2\mathbf{1}_{\lvert b\rvert\le R}\bigr)
+    +\tfrac54W_{P,1}\bigl(\lvert b\rvert
+    \mathbf{1}_{\lvert b\rvert&gt;R}\bigr)+\tfrac19+\varepsilon .
+\end{multline*}\]</span></p>
+</div>
+<p>Let <span class="math inline">\(f\)</span> be as in Problem <a href="#pr:schur" data-reference-type="ref" data-reference="pr:schur">111.1.1</a> with <span class="math inline">\(d\ge3\)</span> and <span class="math inline">\(\lvert f\rvert\le1\)</span>. Write <span class="math inline">\(\chi_p:=\operatorname{tr}\sigma(z_p)\)</span>. By that problem the sum in Definition <a href="#def:A" data-reference-type="ref" data-reference="def:A">111.1.1</a> is <span class="math inline">\(f(y)\)</span> times <span class="math inline">\(W_{P,1}\bigl(b\,(\chi_p/d)_p\,\mathbf{1}_{\lvert b\rvert\le
+  R}\bigr)\)</span>. The Cauchy–Schwarz inequality and Fact <a href="20270216T040000--why-a-small-representation-occurs__workbook.html#fact:squares" data-reference-type="ref" data-reference="lgn45-fact:squares">45.3.1</a>, used as in Problem <a href="20270216T040000--why-a-small-representation-occurs__workbook.html#pr:square" data-reference-type="ref" data-reference="lgn45-pr:square">45.3.2</a>, then give the inequality of Definition <a href="#def:A" data-reference-type="ref" data-reference="def:A">111.1.1</a> for the map <span class="math inline">\((\operatorname{Re}f,\operatorname{Im}f)\colon\mathcal{K}\to\mathbb{R}^2\)</span> and every <span class="math inline">\(y\)</span>. For other maps <span class="math inline">\(f\)</span> we assume (A) and do not prove it.</p>
+<p>By Fact <a href="20270216T040000--why-a-small-representation-occurs__workbook.html#fact:squares" data-reference-type="ref" data-reference="lgn45-fact:squares">45.3.1</a> for the trivial representation, <span class="math inline">\(W_{P,1}(1)&lt;2\)</span> for all sufficiently large <span class="math inline">\(P\)</span>. Let <span class="math inline">\(\gamma&gt;0\)</span>, and let <span class="math inline">\(f\)</span> be as in Definition <a href="#def:A" data-reference-type="ref" data-reference="def:A">111.1.1</a>.</p>
+<div id="pr:margin" class="problem tex-env" data-tex-kind="problem" data-tex-number="111.1.2" data-progress-ids="[&quot;EFMT&quot;,&quot;20270228T040000--a-greedy-choice-of-vectors__workbook.tex#pr:margin&quot;]"><a class="stable-tag" href="tag/EFMT.html" title="Stable tag: cite as Tag EFMT">Tag EFMT</a>
+<p><strong>Problem 111.1.2</strong>. Suppose that (A) holds for <span class="math inline">\(f\)</span>. Show that for every sufficiently large <span class="math inline">\(P\)</span> with <span class="math inline">\(G_R(P)\ge\tfrac19+3\gamma\)</span> there is <span class="math inline">\(y\in\mathcal{K}\)</span> with <span class="math display">\[\Bigl\lvert\sum_p\omega_pb_pf_p(y)\Bigr\rvert
+    &lt;\sum_p\omega_p\Bigl(\frac{b_p^2}{2}-\frac{\gamma}{2}\Bigr),\]</span> where both sums are over the primes with <span class="math inline">\(P\le\log p&lt;P+1\)</span> and <span class="math inline">\(\lvert b_p\rvert\le R\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:conjugate">Problem 111.1.4</a></div><!-- used-in:end -->
+</div>
+<div id="pr:place" class="problem tex-env" data-tex-kind="problem" data-tex-number="111.1.3" data-progress-ids="[&quot;EFMU&quot;,&quot;20270228T040000--a-greedy-choice-of-vectors__workbook.tex#pr:place&quot;]"><a class="stable-tag" href="tag/EFMU.html" title="Stable tag: cite as Tag EFMU">Tag EFMU</a>
+<p><strong>Problem 111.1.3</strong>. Let <span class="math inline">\(X\)</span> be a finite set. For <span class="math inline">\(x\in X\)</span> let <span class="math inline">\(\omega_x&gt;0\)</span>, <span class="math inline">\(b_x\in\mathbb{R}\)</span> with <span class="math inline">\(\lvert b_x\rvert\le R\)</span> and <span class="math inline">\(g_x\in\mathbb{R}^e\)</span> with <span class="math inline">\(\lvert g_x\rvert\le1\)</span>. Let <span class="math inline">\(\gamma&#39;\)</span> be real with <span class="math display">\[\Bigl\lvert\sum_{x\in X}\omega_xb_xg_x\Bigr\rvert
+    &lt;\sum_{x\in X}\omega_x\Bigl(\frac{b_x^2}{2}-\gamma&#39;\Bigr).\]</span> Prove that for every <span class="math inline">\(w\in\mathbb{R}^e\)</span> with <span class="math inline">\(\lvert w\rvert\le1\)</span> there is <span class="math inline">\(x\in X\)</span> with <span class="math inline">\(\langle w,b_xg_x\rangle\le b_x^2/2-\gamma&#39;\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:except">Problem 111.1.5</a></div><!-- used-in:end -->
+</div>
+<div id="pr:conjugate" class="problem tex-env" data-tex-kind="problem" data-tex-number="111.1.4" data-progress-ids="[&quot;EFMV&quot;,&quot;20270228T040000--a-greedy-choice-of-vectors__workbook.tex#pr:conjugate&quot;]"><a class="stable-tag" href="tag/EFMV.html" title="Stable tag: cite as Tag EFMV">Tag EFMV</a>
+<p><strong>Problem 111.1.4</strong>. Let <span class="math inline">\(P\)</span> and <span class="math inline">\(y\)</span> be as in Problem <a href="#pr:margin" data-reference-type="ref" data-reference="pr:margin">111.1.2</a> and <span class="math inline">\(w\in\mathbb{R}^e\)</span> with <span class="math inline">\(\lvert w\rvert\le1\)</span>. Show that there are a prime <span class="math inline">\(p\)</span> with <span class="math inline">\(P\le\log p&lt;P+1\)</span> and <span class="math inline">\(\lvert b_p\rvert\le R\)</span>, and <span class="math inline">\(k\in\mathcal{K}\)</span>, such that <span class="math display">\[\bigl\langle w,b_pf(kz_pk^{-1}y)\bigr\rangle
+    \le\frac{b_p^2}{2}-\frac{\gamma}{2}.\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:choice">Problem 111.2.3</a></div><!-- used-in:end -->
+</div>
+<p>In <span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span> the conjugate of <span class="math inline">\(F_p\)</span> must be the Frobenius element of a place above <span class="math inline">\(p\)</span> outside an exceptional set. One then corrects its position by a central element, which in our model is <span class="math inline">\(r_S(-\log p)\)</span>. We record the lower bound used in choosing the place (<a href="#lean:mean">Lean details</a>). The primes of degree one in an auxiliary number field are grouped by their ray class <span class="math inline">\(\mathfrak{c}\in\mathrm{Cl}\)</span> and by boxes of side <span class="math inline">\(h\)</span> in <span class="math inline">\(\mathbb{R}^{1+\delta}\)</span>, with first coordinate <span class="math inline">\(\log p\)</span> and <span class="math inline">\(\delta\)</span> further real coordinates. Here <span class="math inline">\(p\)</span> in <span class="math inline">\(\log p\)</span> and <span class="math inline">\(\omega_p\)</span> denotes the norm. In one box let <span class="math inline">\(m_{\mathfrak{c}}\)</span> bound the measure of the exceptional places of class <span class="math inline">\(\mathfrak{c}\)</span>, weighting the measure above <span class="math inline">\(p\)</span> by <span class="math inline">\(\omega_p\)</span>. For a margin <span class="math inline">\(\gamma\)</span>, the sum defining <span class="math inline">\(G_R(P)\)</span>, now taken over the box, must be at least <span class="math display">\[(\tfrac19+3\gamma)h^{\delta+1}
+  +2\lvert\mathrm{Cl}\rvert(R^2+R)\sum_{\mathfrak{c}}m_{\mathfrak{c}} .\]</span> The class and the translating element <span class="math inline">\(y\)</span> are chosen before the exceptional set and <span class="math inline">\(w\)</span>. In the finite model of the next problem the exceptional set only removes terms.</p>
+<div id="pr:except" class="problem tex-env" data-tex-kind="problem" data-tex-number="111.1.5" data-progress-ids="[&quot;EFMW&quot;,&quot;20270228T040000--a-greedy-choice-of-vectors__workbook.tex#pr:except&quot;]"><a class="stable-tag" href="tag/EFMW.html" title="Stable tag: cite as Tag EFMW">Tag EFMW</a>
+<p><strong>Problem 111.1.5</strong>. In Problem <a href="#pr:place" data-reference-type="ref" data-reference="pr:place">111.1.3</a> let <span class="math inline">\(\nu\ge0\)</span> and <span class="math inline">\(E\subseteq X\)</span> with <span class="math inline">\(\sum_{x\in E}\omega_x\le\nu\)</span>, and suppose <span class="math display">\[\Bigl\lvert\sum_{x\in X}\omega_xb_xg_x\Bigr\rvert
+    +\Bigl(\frac{R^2}{2}+R\Bigr)\nu
+    &lt;\sum_{x\in X}\omega_x\Bigl(\frac{b_x^2}{2}-\gamma&#39;\Bigr)\]</span> with <span class="math inline">\(\gamma&#39;\ge0\)</span>. Show that the element <span class="math inline">\(x\)</span> of Problem <a href="#pr:place" data-reference-type="ref" data-reference="pr:place">111.1.3</a> can be chosen outside <span class="math inline">\(E\)</span>.</p>
+</div>
+<h1 id="sec:greedy">§111.2. Choosing several vectors <a class="stable-tag" href="tag/EFMX.html" title="Stable tag: cite as Tag EFMX">Tag EFMX</a></h1>
+<p>Problem <a href="#pr:conjugate" data-reference-type="ref" data-reference="pr:conjugate">111.1.4</a> supplies, for each <span class="math inline">\(w\)</span>, one vector <span class="math inline">\(b_pf(kz_pk^{-1}y)\)</span>. We choose <span class="math inline">\(K\)</span> such vectors successively, each for a direction <span class="math inline">\(w\)</span> determined by the sum of those already chosen.</p>
+<p>Let <span class="math inline">\(V_a\)</span>, <span class="math inline">\(a\in\mathcal{A}\)</span>, be vectors of a Hilbert space with <span class="math inline">\(\|V_a\|\le\Lambda\)</span>, and let <span class="math inline">\(q\colon\mathcal{A}\to\mathbb{R}\)</span>. Suppose that for every vector <span class="math inline">\(w\)</span> with <span class="math inline">\(\|w\|\le1\)</span> there is <span class="math inline">\(a\in\mathcal{A}\)</span> with <span class="math inline">\(\langle w,V_a\rangle\le q(a)\)</span>. Fix a real number <span class="math inline">\(M&gt;0\)</span>.</p>
+<div id="pr:step" class="problem tex-env" data-tex-kind="problem" data-tex-number="111.2.1" data-progress-ids="[&quot;EFMY&quot;,&quot;20270228T040000--a-greedy-choice-of-vectors__workbook.tex#pr:step&quot;]"><a class="stable-tag" href="tag/EFMY.html" title="Stable tag: cite as Tag EFMY">Tag EFMY</a>
+<p><strong>Problem 111.2.1</strong>. For a vector <span class="math inline">\(Y\)</span> write <span class="math inline">\(r:=\sqrt{M^2+\|Y\|^2}\)</span>. Show that there is <span class="math inline">\(a\in\mathcal{A}\)</span> with <span class="math display">\[\sqrt{M^2+\|Y+V_a\|^2}\le r+q(a)+\frac{\Lambda^2}{2M}.\]</span></p>
+</div>
+<div id="pr:greedy" class="problem tex-env" data-tex-kind="problem" data-tex-number="111.2.2" data-progress-ids="[&quot;EFMZ&quot;,&quot;20270228T040000--a-greedy-choice-of-vectors__workbook.tex#pr:greedy&quot;]"><a class="stable-tag" href="tag/EFMZ.html" title="Stable tag: cite as Tag EFMZ">Tag EFMZ</a>
+<p><strong>Problem 111.2.2</strong>. Prove that for every integer <span class="math inline">\(K\ge0\)</span> there are <span class="math inline">\(a_1,\ldots,a_K\in\mathcal{A}\)</span>, not necessarily distinct, with <span class="math display">\[\Bigl\|\sum_{k=1}^KV_{a_k}\Bigr\|\le M+\sum_{k=1}^K
+    \Bigl(q(a_k)+\frac{\Lambda^2}{2M}\Bigr).\]</span></p>
+</div>
+<div id="eg:signs" class="example tex-env" data-tex-kind="example" data-tex-number="111.2.1">
+<p><strong>Example 111.2.1</strong>. Let <span class="math inline">\(v_i\)</span>, <span class="math inline">\(i\in I\)</span>, be unit vectors with <span class="math inline">\(I\)</span> nonempty, <span class="math inline">\(\mathcal{A}:=I\times\{1,-1\}\)</span>, <span class="math inline">\(V_{(i,s)}:=sv_i\)</span>, <span class="math inline">\(\Lambda=1\)</span> and <span class="math inline">\(q=0\)</span>. For every <span class="math inline">\(w\)</span> one of <span class="math inline">\(\langle w,v_i\rangle\)</span>, <span class="math inline">\(\langle w,-v_i\rangle\)</span> is at most <span class="math inline">\(0\)</span>. Problem <a href="#pr:greedy" data-reference-type="ref" data-reference="pr:greedy">111.2.2</a> with <span class="math inline">\(K=200\)</span> and <span class="math inline">\(M=10\)</span> gives signs <span class="math inline">\(s_k\)</span> and indices <span class="math inline">\(i_k\)</span> with <span class="math display">\[\Bigl\|\sum_{k=1}^{200}s_kv_{i_k}\Bigr\|
+    \le10+\frac{200}{20}=20=\sqrt{2K}.\]</span></p>
+</div>
+<div id="pr:choice" class="problem tex-env" data-tex-kind="problem" data-tex-number="111.2.3" data-progress-ids="[&quot;EFN2&quot;,&quot;20270228T040000--a-greedy-choice-of-vectors__workbook.tex#pr:choice&quot;]"><a class="stable-tag" href="tag/EFN2.html" title="Stable tag: cite as Tag EFN2">Tag EFN2</a>
+<p><strong>Problem 111.2.3</strong>. Let <span class="math inline">\(\gamma_0&gt;0\)</span>. For <span class="math inline">\(a\in\mathcal{A}\)</span> let <span class="math inline">\(b_a\in\mathbb{R}\)</span> with <span class="math inline">\(\lvert b_a\rvert\le R\)</span> and <span class="math inline">\(g_a\)</span> a vector of norm at most one. Suppose that for every <span class="math inline">\(w\)</span> with <span class="math inline">\(\|w\|\le1\)</span> there is <span class="math inline">\(a\)</span> with <span class="math inline">\(\langle w,b_ag_a\rangle\le b_a^2/2-3\gamma_0\)</span>. For every integer <span class="math inline">\(K&gt;(R/\gamma_0)^2\)</span> deduce that there are <span class="math inline">\(a_1,\ldots,a_K\)</span> with <span class="math display">\[\Bigl\|\frac1K\sum_{k=1}^Kb_{a_k}g_{a_k}\Bigr\|+\gamma_0
+    \le\frac1{2K}\sum_{k=1}^Kb_{a_k}^2 .\]</span> In the setting of Problem <a href="#pr:conjugate" data-reference-type="ref" data-reference="pr:conjugate">111.1.4</a>, deduce that <span class="math inline">\(K&gt;(6R/\gamma)^2\)</span> suffices for this inequality with <span class="math inline">\(\gamma_0=\gamma/6\)</span>, <span class="math inline">\(a=(p,k)\)</span>, <span class="math inline">\(b_a=b_p\)</span> and <span class="math inline">\(g_a=f(kz_pk^{-1}y)\)</span>, where <span class="math inline">\(p\)</span> ranges over the primes in that problem and <span class="math inline">\(k\in\mathcal{K}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:loss">Problem 111.2.4</a>, <a href="#pr:back-greedy-parameter">Problem 111.4.1</a></div><!-- used-in:end -->
+</div>
+<div id="pr:loss" class="problem tex-env" data-tex-kind="problem" data-tex-number="111.2.4" data-progress-ids="[&quot;EFN3&quot;,&quot;20270228T040000--a-greedy-choice-of-vectors__workbook.tex#pr:loss&quot;]"><a class="stable-tag" href="tag/EFN3.html" title="Stable tag: cite as Tag EFN3">Tag EFN3</a>
+<p><strong>Problem 111.2.4</strong>. Let <span class="math inline">\(K\)</span> be a positive integer, <span class="math inline">\(l_1,\ldots,l_K\)</span> real numbers with <span class="math inline">\(\lvert l_k\rvert\le R\)</span>, and <span class="math inline">\(u_k,v_k\)</span> vectors of a normed space with <span class="math inline">\(\|u_k-v_k\|\le\epsilon\)</span>. Prove <span class="math display">\[\Bigl\|\frac1K\sum_kl_ku_k-\frac1K\sum_kl_kv_k\Bigr\|
+    \le R\epsilon .\]</span> Deduce that the inequality of Problem <a href="#pr:choice" data-reference-type="ref" data-reference="pr:choice">111.2.3</a> holds with <span class="math inline">\(\gamma_0/2\)</span> in place of <span class="math inline">\(\gamma_0\)</span> after each <span class="math inline">\(g_{a_k}\)</span> is replaced by a vector within <span class="math inline">\(\gamma_0/(2R)\)</span> of it, and with <span class="math inline">\(\gamma_0/4\)</span> after a second replacement within <span class="math inline">\(\gamma_0/(4R)\)</span>.</p>
+</div>
+<h1 id="sec:recurs">§111.3. What is quoted <a class="stable-tag" href="tag/EFN4.html" title="Stable tag: cite as Tag EFN4">Tag EFN4</a></h1>
+<p>We quote the tree construction of <span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span> with the constants allowed by its proof (<a href="#lean:recurs">Lean details</a>).</p>
+<div id="fact:recurs" class="fact tex-env" data-tex-kind="fact" data-tex-number="111.3.1">
+<p><strong>Fact 111.3.1</strong>. <em>Assume the hypotheses of Fact <a href="20270216T040000--why-a-small-representation-occurs__workbook.html#fact:sample" data-reference-type="ref" data-reference="lgn45-fact:sample">45.4.1</a>, with <span class="math inline">\(m&gt;\tfrac19\)</span> and <span class="math inline">\(G_R(P)\ge m\)</span> for arbitrarily large <span class="math inline">\(P\)</span>. Let <span class="math inline">\(\gamma_0&gt;0\)</span> with <span class="math inline">\(11\gamma_0&lt;m-\tfrac19\)</span>, and let <span class="math inline">\(K\)</span> be an integer with <span class="math inline">\(K&gt;(R/\gamma_0)^2\)</span>. Then the conclusion of Fact <a href="20270216T040000--why-a-small-representation-occurs__workbook.html#fact:sample" data-reference-type="ref" data-reference="lgn45-fact:sample">45.4.1</a> holds with this <span class="math inline">\(K\)</span> and with <span class="math inline">\(\gamma=\gamma_0/2\)</span>.</em></p>
+</div>
+<p>In the bound before Problem <a href="#pr:except" data-reference-type="ref" data-reference="pr:except">111.1.5</a> take <span class="math inline">\(\gamma=3\gamma_0\)</span>, so the coefficient of <span class="math inline">\(h^{\delta+1}\)</span> is <span class="math inline">\(\tfrac19+9\gamma_0\)</span>. With this bound the arithmetic argument of <span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span> gives the margin <span class="math inline">\(3\gamma_0\)</span> for one place. For the same <span class="math inline">\(\gamma\)</span>, Problem <a href="#pr:conjugate" data-reference-type="ref" data-reference="pr:conjugate">111.1.4</a> gives only <span class="math inline">\(3\gamma_0/2\)</span>. The remaining <span class="math inline">\(2\gamma_0\)</span> in <span class="math inline">\(11\gamma_0&lt;m-\tfrac19\)</span> accounts for the exceptional sets. For a continuous map <span class="math inline">\(F\)</span> from a compact group <span class="math inline">\(G\)</span> to a Euclidean unit ball the construction selects <span class="math inline">\(K\)</span> places with coefficients <span class="math inline">\(\lvert b_k\rvert\le R\)</span> and elements <span class="math inline">\(g_k,g_0\in G\)</span> such that <span class="math display">\[\Bigl\lvert\frac1K\sum_kb_kF(g_kg_0)\Bigr\rvert+\frac{\gamma_0}2
+  \le\frac1{2K}\sum_kb_k^2 .\]</span> Indeed, <span class="math inline">\(F\)</span> is approximated within <span class="math inline">\(\gamma_0/(2R)\)</span> by a map factoring through a Lie quotient. This is the first replacement in Problem <a href="#pr:loss" data-reference-type="ref" data-reference="pr:loss">111.2.4</a>. For the second, given a vector <span class="math inline">\(X\)</span> at a vertex, one chooses <span class="math inline">\(F\)</span> and a linear isometry <span class="math inline">\(T\)</span> into the Hilbert space of the orbit so that <span class="math inline">\(\|TF(g)-gX\|\le\gamma_0/(4R)\)</span> for all <span class="math inline">\(g\)</span>. The common factor <span class="math inline">\(g_0\)</span> acts by an isometry. Passage to the limit leaves the margin <span class="math inline">\(\gamma_0/4=\gamma/2\)</span> of Fact <a href="20270216T040000--why-a-small-representation-occurs__workbook.html#fact:sample" data-reference-type="ref" data-reference="lgn45-fact:sample">45.4.1</a>(i). We do not derive the choice of places, the exceptional sets or the compatible isometries of the tree.</p>
+<div id="pr:depth" class="problem tex-env" data-tex-kind="problem" data-tex-number="111.3.1" data-progress-ids="[&quot;EFN5&quot;,&quot;20270228T040000--a-greedy-choice-of-vectors__workbook.tex#pr:depth&quot;]"><a class="stable-tag" href="tag/EFN5.html" title="Stable tag: cite as Tag EFN5">Tag EFN5</a>
+<p><strong>Problem 111.3.1</strong>. Suppose that the cutoff of Chapter <a href="20270216T040000--why-a-small-representation-occurs__workbook.html#chap" data-reference-type="ref" data-reference="lgn45-chap">LGN 45</a> is <span class="math inline">\(R=576\)</span>. Take <span class="math inline">\(m=17/144\)</span> (Problem <a href="20270216T040000--why-a-small-representation-occurs__workbook.html#pr:gain" data-reference-type="ref" data-reference="lgn45-pr:gain">45.1.2</a>) and <span class="math inline">\(\gamma_0=1/1600\)</span>. Check that <span class="math inline">\(11\gamma_0&lt;m-\tfrac19=1/144\)</span>. For the tree of Fact <a href="#fact:recurs" data-reference-type="ref" data-reference="fact:recurs">111.3.1</a> show that <span class="math inline">\(K&gt;921600^2\)</span>, that the lower bound <span class="math inline">\(\gamma/(2R)\)</span> of Problem <a href="20270216T040000--why-a-small-representation-occurs__workbook.html#pr:discrepancy" data-reference-type="ref" data-reference="lgn45-pr:discrepancy">45.5.1</a> equals <span class="math inline">\(1/3686400\)</span>, and that a depth greater than <span class="math inline">\(3686400^2\approx1.36\times10^{13}\)</span> suffices for the contradiction after Problem <a href="20270216T040000--why-a-small-representation-occurs__workbook.html#pr:iteration" data-reference-type="ref" data-reference="lgn45-pr:iteration">45.5.3</a>.</p>
+</div>
+<div id="rem:lean" class="leanremark tex-env" data-tex-kind="leanremark" data-tex-number="111.3">
+<p><em>In the Lean formalization 1</em>. </p>
+<p><span id="lean:mean" data-label="lean:mean"></span> In <span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span> the average over conjugates is <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/Sampling/ClassConvolution.lean#L9"><code>mean</code> (<code>GaussianModel/RankTwo/Arithmetic/Sampling/ClassConvolution.lean</code>:9)</a>, and Problem <a href="#pr:schur" data-reference-type="ref" data-reference="pr:schur">111.1.1</a> is <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/Sampling/ClassConvolution.lean#L39"><code>mean_entry</code> (<code>GaussianModel/RankTwo/Arithmetic/Sampling/ClassConvolution.lean</code>:39)</a> with the scalar <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/Sampling/ClassConvolution.lean#L37"><code>scalar</code> (<code>GaussianModel/RankTwo/Arithmetic/Sampling/ClassConvolution.lean</code>:37)</a>; the passage from matrix coefficients to continuous maps is <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/Sampling/ClassConvolution.lean#L102"><code>sum_sq_le</code> (<code>GaussianModel/RankTwo/Arithmetic/Sampling/ClassConvolution.lean</code>:102)</a>. The estimate used in place of (A) in <span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span> is <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/Sampling/FrobeniusMeans.lean#L125"><code>AreClasses.mean_lt</code> (<code>GaussianModel/RankTwo/Arithmetic/Sampling/FrobeniusMeans.lean</code>:125)</a>, with the central correction to Frobenius in <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/Sampling/FrobeniusMeans.lean#L12"><code>still</code> (<code>GaussianModel/RankTwo/Arithmetic/Sampling/FrobeniusMeans.lean</code>:12)</a> and the summands for the size and tail in <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/Sampling/FrobeniusMeans.lean#L71"><code>size</code> (<code>GaussianModel/RankTwo/Arithmetic/Sampling/FrobeniusMeans.lean</code>:71)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/Sampling/FrobeniusMeans.lean#L72"><code>tail</code> (<code>GaussianModel/RankTwo/Arithmetic/Sampling/FrobeniusMeans.lean</code>:72)</a>.</p>
+<p>The proof applies <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/Sampling/FrobeniusMeans.lean#L31"><code>exists_mean_lt</code> (<code>GaussianModel/RankTwo/Arithmetic/Sampling/FrobeniusMeans.lean</code>:31)</a> to <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/Sampling/FrobeniusMeans.lean#L100"><code>AreClasses.scalar_le</code> (<code>GaussianModel/RankTwo/Arithmetic/Sampling/FrobeniusMeans.lean</code>:100)</a>: lines 110–118 treat representations of dimension at most two by the hypothesis on traces, and lines 119–123 give the bound <span class="math inline">\(1/9\)</span> in dimension at least three.</p>
+<p>The family and cancellation hypothesis are specified by <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/BaseField/Covers/Frobenius.lean#L10"><code>Cover.AreClasses</code> (<code>GaussianModel/RankTwo/BaseField/Covers/Frobenius.lean</code>:10)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/GeometricHypotheses.lean#L18"><code>AreClasses</code> (<code>GaussianModel/RankTwo/Arithmetic/GeometricHypotheses.lean</code>:18)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/GeometricHypotheses.lean#L13"><code>Cancels</code> (<code>GaussianModel/RankTwo/Arithmetic/GeometricHypotheses.lean</code>:13)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/GeometricHypotheses.lean#L23"><code>CorrelatesWithTrace</code> (<code>GaussianModel/RankTwo/Arithmetic/GeometricHypotheses.lean</code>:23)</a>. The phase multiplies the trace without conjugation. For Chapter <a href="20270216T040000--why-a-small-representation-occurs__workbook.html#chap" data-reference-type="ref" data-reference="lgn45-chap">LGN 45</a> one takes the inverse phase, as in <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Automorphic/Covers/GeometricConclusions.lean#L60"><code>correlates_traces</code> (<code>GaussianModel/RankTwo/Automorphic/Covers/GeometricConclusions.lean</code>:60)</a>. For the lifts and boxes see <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Lattices/NumberFieldDatum.lean#L7"><code>Datum</code> (<code>GaussianModel/RankTwo/Lattices/NumberFieldDatum.lean</code>:7)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Lattices/RayClasses.lean#L142"><code>RayPrime</code> (<code>GaussianModel/RankTwo/Lattices/RayClasses.lean</code>:142)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Lattices/RayClasses.lean#L41"><code>Posn.lift</code> (<code>GaussianModel/RankTwo/Lattices/RayClasses.lean</code>:41)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Lattices/DegreeOnePrimes.lean#L301"><code>RayPrime.lift_frob</code> (<code>GaussianModel/RankTwo/Lattices/DegreeOnePrimes.lean</code>:301)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/Sampling/GenericPositions.lean#L13"><code>primesAt</code> (<code>GaussianModel/RankTwo/Arithmetic/Sampling/GenericPositions.lean</code>:13)</a>.</p>
+<p>Problems <a href="#pr:margin" data-reference-type="ref" data-reference="pr:margin">111.1.2</a>–<a href="#pr:except" data-reference-type="ref" data-reference="pr:except">111.1.5</a> follow <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/Sampling/FrobeniusConjugates.lean#L35"><code>AreClasses.exists_place</code> (<code>GaussianModel/RankTwo/Arithmetic/Sampling/FrobeniusConjugates.lean</code>:35)</a>, which uses the spreading of places above a prime, with <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/Sampling/FrobeniusConjugates.lean#L29"><code>Sampling.IsFrob</code> (<code>GaussianModel/RankTwo/Arithmetic/Sampling/FrobeniusConjugates.lean</code>:29)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/Sampling/GenericPositions.lean#L65"><code>windowOn</code> (<code>GaussianModel/RankTwo/Arithmetic/Sampling/GenericPositions.lean</code>:65)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/Sampling/FrobeniusConjugates.lean#L8"><code>Sampling.gain</code> (<code>GaussianModel/RankTwo/Arithmetic/Sampling/FrobeniusConjugates.lean</code>:8)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/Sampling/FrobeniusConjugates.lean#L31"><code>Sampling.price</code> (<code>GaussianModel/RankTwo/Arithmetic/Sampling/FrobeniusConjugates.lean</code>:31)</a>. There the hypothesis has <span class="math inline">\(3\gamma\)</span> and the conclusion <span class="math inline">\(\gamma\)</span>.</p>
+<p><span id="lean:recurs" data-label="lean:recurs"></span> Problem <a href="#pr:greedy" data-reference-type="ref" data-reference="pr:greedy">111.2.2</a> is <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/Sampling/Basic.lean#L9"><code>exists_samples</code> (<code>GaussianModel/RankTwo/Arithmetic/Sampling/Basic.lean</code>:9)</a>, and Problem <a href="#pr:choice" data-reference-type="ref" data-reference="pr:choice">111.2.3</a> is its use in <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/Sampling/FrobeniusConjugates.lean#L72"><code>AreClasses.exists_places</code> (<code>GaussianModel/RankTwo/Arithmetic/Sampling/FrobeniusConjugates.lean</code>:72)</a>, with <span class="math inline">\(3\gamma_0\)</span> for the margin in the choice of one place. The first part of the proof of Fact <a href="#fact:recurs" data-reference-type="ref" data-reference="fact:recurs">111.3.1</a> establishes the property <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/Defs.lean#L98"><code>Closure.RecursAtPlaces</code> (<code>GaussianModel/RankTwo/Arithmetic/Defs.lean</code>:98)</a> of a position, for the group and tests of <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/Defs.lean#L12"><code>Closure</code> (<code>GaussianModel/RankTwo/Arithmetic/Defs.lean</code>:12)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/Defs.lean#L79"><code>Closure.Test</code> (<code>GaussianModel/RankTwo/Arithmetic/Defs.lean</code>:79)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/Defs.lean#L95"><code>Closure.Test.value</code> (<code>GaussianModel/RankTwo/Arithmetic/Defs.lean</code>:95)</a>. The test values are integrated ranks. The positions and test values must approximate prescribed positions and limits along a reference ultrafilter. The recurrence is proved in <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/Sampling/Recurrence.lean#L52"><code>recurs</code> (<code>GaussianModel/RankTwo/Arithmetic/Sampling/Recurrence.lean</code>:52)</a>, with the Lie quotient from <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/Sampling/Basic.lean#L32"><code>exists_factor</code> (<code>GaussianModel/RankTwo/Arithmetic/Sampling/Basic.lean</code>:32)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/Sampling/Recurrence.lean#L13"><code>exists_reference</code> (<code>GaussianModel/RankTwo/Arithmetic/Sampling/Recurrence.lean</code>:13)</a>, under the hypothesis <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/Sampling/Defs.lean#L7"><code>Values</code> (<code>GaussianModel/RankTwo/Arithmetic/Sampling/Defs.lean</code>:7)</a>. The constants <span class="math inline">\(11\gamma_0\)</span>, <span class="math inline">\(K\)</span> and <span class="math inline">\(\gamma_0/2\)</span> are chosen in the proof of <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/Sampling/Recurrence.lean#L97"><code>volume_not_recurs_le</code> (<code>GaussianModel/RankTwo/Arithmetic/Sampling/Recurrence.lean</code>:97)</a>. The positions at which recurrence is sought lie in <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/PositionBoxes.lean#L11"><code>box</code> (<code>GaussianModel/RankTwo/Arithmetic/PositionBoxes.lean</code>:11)</a>; the exceptional sets are measured by <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/PositionBoxes.lean#L53"><code>legs</code> (<code>GaussianModel/RankTwo/Arithmetic/PositionBoxes.lean</code>:53)</a>, with <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/PositionBoxes.lean#L76"><code>legs_le</code> (<code>GaussianModel/RankTwo/Arithmetic/PositionBoxes.lean</code>:76)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/PositionBoxes.lean#L87"><code>mul_le_legs</code> (<code>GaussianModel/RankTwo/Arithmetic/PositionBoxes.lean</code>:87)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/Sampling/GenericPositions.lean#L78"><code>Fits</code> (<code>GaussianModel/RankTwo/Arithmetic/Sampling/GenericPositions.lean</code>:78)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Arithmetic/Sampling/GenericPositions.lean#L116"><code>exists_fits</code> (<code>GaussianModel/RankTwo/Arithmetic/Sampling/GenericPositions.lean</code>:116)</a>.</p>
+<p>The second part is <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/HybridCorrelationCriterion/EigenvalueCorrelation/RecurrentUltrafiltersSample.lean#L54"><code>exists_samples</code> (<code>GaussianModel/RankTwo/HybridCorrelationCriterion/EigenvalueCorrelation/RecurrentUltrafiltersSample.lean</code>:54)</a>, with <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/HybridCorrelationCriterion/EigenvalueCorrelation/RecurrentUltrafiltersSample.lean#L8"><code>exists_euclidean</code> (<code>GaussianModel/RankTwo/HybridCorrelationCriterion/EigenvalueCorrelation/RecurrentUltrafiltersSample.lean</code>:8)</a> and Problem <a href="#pr:loss" data-reference-type="ref" data-reference="pr:loss">111.2.4</a> as <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/HybridCorrelationCriterion/EigenvalueCorrelation/RecurrentUltrafiltersSample.lean#L26"><code>dist_means</code> (<code>GaussianModel/RankTwo/HybridCorrelationCriterion/EigenvalueCorrelation/RecurrentUltrafiltersSample.lean</code>:26)</a>. The tree is the formulation of Chapter <a href="20270216T040000--why-a-small-representation-occurs__workbook.html#chap" data-reference-type="ref" data-reference="lgn45-chap">LGN 45</a>. Its construction uses the proofs of <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/HybridCorrelationCriterion/EigenvalueCorrelation/AlgebraicPart.lean#L65"><code>exists_start</code> (<code>GaussianModel/RankTwo/HybridCorrelationCriterion/EigenvalueCorrelation/AlgebraicPart.lean</code>:65)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/HybridCorrelationCriterion/EigenvalueCorrelation/MatrixCoefficients.lean#L42"><code>Start.exists_functional</code> (<code>GaussianModel/RankTwo/HybridCorrelationCriterion/EigenvalueCorrelation/MatrixCoefficients.lean</code>:42)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/HybridCorrelationCriterion/EigenvalueCorrelation/Main.lean#L16"><code>Start.exists_next</code> (<code>GaussianModel/RankTwo/HybridCorrelationCriterion/EigenvalueCorrelation/Main.lean</code>:16)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/HybridCorrelationCriterion/EigenvalueCorrelation/Main.lean#L51"><code>Data.correlates</code> (<code>GaussianModel/RankTwo/HybridCorrelationCriterion/EigenvalueCorrelation/Main.lean</code>:51)</a>; see the Lean remark of Chapter <a href="20270216T040000--why-a-small-representation-occurs__workbook.html#chap" data-reference-type="ref" data-reference="lgn45-chap">LGN 45</a>. The model of Section <a href="#sec:model" data-reference-type="ref" data-reference="sec:model">111.1</a>, Example <a href="#eg:signs" data-reference-type="ref" data-reference="eg:signs">111.2.1</a> and the numbers of Problem <a href="#pr:depth" data-reference-type="ref" data-reference="pr:depth">111.3.1</a> are ours.</p>
+</div>
+<h1 id="sec:back">§111.4. Looking back <a class="stable-tag" href="tag/EFN6.html" title="Stable tag: cite as Tag EFN6">Tag EFN6</a></h1>
+<p>Recall Problems <a href="#pr:step" data-reference-type="ref" data-reference="pr:step">111.2.1</a> and <a href="#pr:choice" data-reference-type="ref" data-reference="pr:choice">111.2.3</a>. Attempt this problem without consulting the chapter.</p>
+<div id="pr:back-greedy-parameter" class="problem tex-env" data-tex-kind="problem" data-tex-number="111.4.1" data-progress-ids="[&quot;EFN7&quot;,&quot;20270228T040000--a-greedy-choice-of-vectors__workbook.tex#pr:back-greedy-parameter&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EFN7.html" title="Stable tag: cite as Tag EFN7">Tag EFN7</a>
+<p><strong>Problem 111.4.1</strong>. <em>Vary it.</em> For <span class="math inline">\(K\ge1\)</span> show that the minimum of <span class="math inline">\(M+KR^2/(2M)\)</span> over <span class="math inline">\(M&gt;0\)</span> is <span class="math inline">\(R\sqrt{2K}\)</span>, attained at <span class="math inline">\(M=R\sqrt{K/2}\)</span>. For which <span class="math inline">\(K\)</span> is the value <span class="math inline">\(M=R^2/\gamma_0\)</span> used for Problem <a href="#pr:choice" data-reference-type="ref" data-reference="pr:choice">111.2.3</a> smaller than this minimizer?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secmodel">§<a href="#sec:model" data-reference-type="ref" data-reference="sec:model">111.1</a></h2>
+<dl>
+<dt><a href="#pr:schur" data-reference-type="ref" data-reference="pr:schur">111.1.1</a></dt>
+<dd>
+<p>Write <span class="math inline">\(\sigma(kzk^{-1}y)\)</span> as a product and integrate the factor <span class="math inline">\(\sigma(kzk^{-1})\)</span> by Problem <a href="20270216T040000--why-a-small-representation-occurs__workbook.html#pr:scalar" data-reference-type="ref" data-reference="lgn45-pr:scalar">45.3.1</a>.</p>
+</dd>
+<dt><a href="#pr:margin" data-reference-type="ref" data-reference="pr:margin">111.1.2</a></dt>
+<dd>
+<p>Take <span class="math inline">\(\varepsilon&lt;\gamma\)</span> in (A). Bound the right side of the claim from below by <span class="math inline">\(\tfrac12W_{P,1}(b^2\mathbf{1}_{\lvert b\rvert\le R})-\gamma\)</span>, and compare <span class="math inline">\(\tfrac54\)</span> with the coefficient <span class="math inline">\(2\)</span> in <span class="math inline">\(G_R(P)\)</span>.</p>
+</dd>
+<dt><a href="#pr:place" data-reference-type="ref" data-reference="pr:place">111.1.3</a></dt>
+<dd>
+<p>Otherwise sum the opposite inequalities with the weights <span class="math inline">\(\omega_x\)</span>, and bound the left side by the norm of the weighted sum.</p>
+</dd>
+<dt><a href="#pr:conjugate" data-reference-type="ref" data-reference="pr:conjugate">111.1.4</a></dt>
+<dd>
+<p>Apply Problem <a href="#pr:place" data-reference-type="ref" data-reference="pr:place">111.1.3</a> to the vectors <span class="math inline">\(f_p(y)\)</span> with <span class="math inline">\(\gamma&#39;=\gamma/2\)</span>. A continuous function on <span class="math inline">\(\mathcal{K}\)</span> has minimum at most its Haar average.</p>
+</dd>
+<dt><a href="#pr:except" data-reference-type="ref" data-reference="pr:except">111.1.5</a></dt>
+<dd>
+<p>If the inequality failed for every <span class="math inline">\(x\notin E\)</span>, sum over <span class="math inline">\(X\)</span> as before. For <span class="math inline">\(x\in E\)</span> use <span class="math inline">\(\langle w,b_xg_x\rangle\ge-\lvert b_x\rvert\)</span> and <span class="math inline">\(b_x^2/2+\lvert b_x\rvert\le R^2/2+R\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secgreedy">§<a href="#sec:greedy" data-reference-type="ref" data-reference="sec:greedy">111.2</a></h2>
+<dl>
+<dt><a href="#pr:step" data-reference-type="ref" data-reference="pr:step">111.2.1</a></dt>
+<dd>
+<p>Test the hypothesis with <span class="math inline">\(w=Y/r\)</span> and use the tangent line to the square root at <span class="math inline">\(r^2\)</span>.</p>
+</dd>
+<dt><a href="#pr:greedy" data-reference-type="ref" data-reference="pr:greedy">111.2.2</a></dt>
+<dd>
+<p>Prove the stronger bound for <span class="math inline">\(\sqrt{M^2+\|\sum_kV_{a_k}\|^2}\)</span> by induction on <span class="math inline">\(K\)</span>, starting from the value <span class="math inline">\(M\)</span> at <span class="math inline">\(K=0\)</span>.</p>
+</dd>
+<dt><a href="#pr:choice" data-reference-type="ref" data-reference="pr:choice">111.2.3</a></dt>
+<dd>
+<p>Take <span class="math inline">\(\Lambda=R\)</span>, <span class="math inline">\(V_a=b_ag_a\)</span>, <span class="math inline">\(q(a)=b_a^2/2-3\gamma_0\)</span> and <span class="math inline">\(M=R^2/\gamma_0\)</span> in Problem <a href="#pr:greedy" data-reference-type="ref" data-reference="pr:greedy">111.2.2</a>. Compare <span class="math inline">\(M/K\)</span> with <span class="math inline">\(\gamma_0\)</span>.</p>
+</dd>
+<dt><a href="#pr:loss" data-reference-type="ref" data-reference="pr:loss">111.2.4</a></dt>
+<dd>
+<p>Bound the difference term by term.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secrecurs">§<a href="#sec:recurs" data-reference-type="ref" data-reference="sec:recurs">111.3</a></h2>
+<dl>
+<dt><a href="#pr:depth" data-reference-type="ref" data-reference="pr:depth">111.3.1</a></dt>
+<dd>
+<p>Here <span class="math inline">\(\gamma=1/3200\)</span>. Compare the lower bound for the squared norm at depth <span class="math inline">\(n\)</span> with <span class="math inline">\(1\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">111.4</a></h2>
+<dl>
+<dt><a href="#pr:back-greedy-parameter" data-reference-type="ref" data-reference="pr:back-greedy-parameter">111.4.1</a></dt>
+<dd>
+<p>Apply the inequality between the arithmetic and geometric means to the two terms, then compare <span class="math inline">\(R^2/\gamma_0\)</span> with <span class="math inline">\(R\sqrt{K/2}\)</span>.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-GLN">
+<p><span class="bib-label">[GLN]</span> <a href="https://github.com/constantterm/gln/tree/9924a35">constantterm/gln</a> (anonymous), commit <code>9924a35</code>, Apache 2.0.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

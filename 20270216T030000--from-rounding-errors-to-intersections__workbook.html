@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-6f65/w987WQGNVAaNXrHQI3o7Ont1xqeOcAYL8Z4ZqI=' 'sha256-HTNRRzfWx8ubAVscunVbTODZ4g5jRJPuY3DB9WU5ROU=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>LGN 44. From rounding errors to intersections</title>
+  <link rel="stylesheet" href="tex-site/tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/constantterm/gln/blob/9924a35/#1\\#L#2}{\\texttt{#3} (\\nolinkurl{#1}:#2)}",3],"R":"\\mathbb{R}","Z":"\\mathbb{Z}","rk":"\\operatorname{rk}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20270216T030000--from-rounding-errors-to-intersections__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="LGN 44">
+<meta name="tex-site:chapter" content="LGN 44">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org","bsd.org","rcc.org","lgn.org","pcv.org","rmo.org","sec.org","atc.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *","BSD Part *","RCC Part *","LGN Part *","PCV Part *","RMO Part *","SEC Part *","ATC Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20270216T030000--from-rounding-errors-to-intersections__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2027-01-01 09:47:45
+      <a href="20270216T030000--from-rounding-errors-to-intersections__workbook.tex" class="my-link">tex</a>
+      <a href="20270216T030000--from-rounding-errors-to-intersections__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20270216T030000--from-rounding-errors-to-intersections__workbook.tex" class="my-link">history</a>
+
+      <a href="lgn.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">LGN 44. From rounding errors to intersections <a class="stable-tag" href="tag/EDET.html" title="Stable tag: cite as Tag EDET">Tag EDET</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:tails" id="toc-sec:tails">§44.1. One pair of readings</a></li>
+<li><a href="#sec:marks" id="toc-sec:marks">§44.2. Rounding lattice coordinates</a></li>
+<li><a href="#sec:scales" id="toc-sec:scales">§44.3. Half a limiting eigenvalue</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§44.4. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#sectails" id="toc-sectails">§44.1</a></li>
+<li><a href="#secmarks" id="toc-secmarks">§44.2</a></li>
+<li><a href="#secscales" id="toc-secscales">§44.3</a></li>
+<li><a href="#secback" id="toc-secback">§44.4</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<p>Read two uniformly distributed tuples of residues modulo <span class="math inline">\(2^T\)</span> from the same random bits. Each tuple gives a Gaussian flag. Suppose the two residues in each coordinate differ modulo <span class="math inline">\(2^T\)</span> by an integer of absolute value at most <span class="math inline">\(r\)</span>. How far apart can the steps at the same threshold be? We bound the distance independently of the threshold and the number of coordinates, then compare the ranks of the intersections of the two steps with a given subspace. For a fixed number of coordinates, <span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span> proves that the distance at threshold <span class="math inline">\(t\sqrt{T}\)</span> tends to zero as <span class="math inline">\(T\to\infty\)</span> with <span class="math inline">\(r\)</span> and <span class="math inline">\(t\)</span> fixed (<a href="#lean:marks">Lean details</a>). We also compute a pairing arising from the Hecke averages of Problem <a href="20270216T010000--the-omitted-neighbor__workbook.html#pr:limit" data-reference-type="ref" data-reference="lgn42-pr:limit">42.3.1</a>.</p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>We use ranks and the distance <span class="math inline">\(d(X,X&#39;)=\operatorname{rk}(X+X&#39;)-\operatorname{rk}(X\cap X&#39;)\)</span> between subspaces in a world (Definition <a href="20270211T080000--rank-height-and-tensor-products__workbook.html#def:world" data-reference-type="ref" data-reference="rcc17-def:world">RCC 17.1.1</a>). We use flags, their joint laws and the distance <span class="math inline">\(d_2\)</span> (Definitions <a href="20270211T090000--gaussian-flags-and-charged-bits__workbook.html#def:flag" data-reference-type="ref" data-reference="rcc18-def:flag">RCC 18.1.1</a> and <a href="20270211T090000--gaussian-flags-and-charged-bits__workbook.html#def:pairing" data-reference-type="ref" data-reference="rcc18-def:pairing">RCC 18.1.2</a>, Fact <a href="20270211T090000--gaussian-flags-and-charged-bits__workbook.html#fact:joint" data-reference-type="ref" data-reference="rcc18-fact:joint">RCC 18.1.1</a>), gates and worlds with readings (Definitions <a href="20270211T090000--gaussian-flags-and-charged-bits__workbook.html#def:gate" data-reference-type="ref" data-reference="rcc18-def:gate">RCC 18.2.1</a> and <a href="20270211T090000--gaussian-flags-and-charged-bits__workbook.html#def:read" data-reference-type="ref" data-reference="rcc18-def:read">RCC 18.2.4</a>), and the function <span class="math inline">\(\phi\)</span> of Fact <a href="20270216T010000--the-omitted-neighbor__workbook.html#fact:row" data-reference-type="ref" data-reference="lgn42-fact:row">42.3.1</a>. The world is equipped (Definition <a href="20270215T060000--translation-and-the-absolute-cover__workbook.html#def:equipped" data-reference-type="ref" data-reference="lgn6-def:equipped">6.4.3</a>), so it has readings. The letters are the two bits <span class="math inline">\(0,1\)</span>, a word is a sequence of independent fair bits indexed by a countably infinite set, and <span class="math inline">\(H(k\mid k&#39;)\)</span> is the conditional entropy of Definition <a href="20270211T090000--gaussian-flags-and-charged-bits__workbook.html#def:gate" data-reference-type="ref" data-reference="rcc18-def:gate">RCC 18.2.1</a>, in bits. Hilbert spaces are real. In the limit as <span class="math inline">\(p\to\infty\)</span> the form and the real parameters <span class="math inline">\(s,c\)</span> are fixed.</p>
+<h1 id="sec:tails">§44.1. One pair of readings <a class="stable-tag" href="tag/EDEU.html" title="Stable tag: cite as Tag EDEU">Tag EDEU</a></h1>
+<p>We bound the distance between the steps of two flags at one threshold in terms of the number of values taken by the difference of the two functions that define the flags.</p>
+<p>For an integer <span class="math inline">\(n\ge0\)</span>, a <em>reading of length <span class="math inline">\(n\)</span></em> is a function <span class="math inline">\(k\)</span> on words that depends on finitely many bits and whose nonempty fibers all have probability <span class="math inline">\(2^{-n}\)</span>. Choose a gate <span class="math inline">\(\gamma\)</span> and a set <span class="math inline">\(B\)</span> of <span class="math inline">\(n\)</span> coordinates such that the restriction of <span class="math inline">\(\gamma x\)</span> to <span class="math inline">\(B\)</span> has the same fibers as <span class="math inline">\(k(x)\)</span> (Problem <a href="20270211T090000--gaussian-flags-and-charged-bits__workbook.html#pr:fibers" data-reference-type="ref" data-reference="rcc18-pr:fibers">RCC 18.2.5</a>). The flag <span class="math display">\[y_k:=g(\gamma^{-1})q(1_B)\]</span> of Definition <a href="20270211T090000--gaussian-flags-and-charged-bits__workbook.html#def:read" data-reference-type="ref" data-reference="rcc18-def:read">RCC 18.2.4</a>(iii) does not depend on this choice, and its law is the centered normal law <span class="math inline">\(N(0,n)\)</span> of variance <span class="math inline">\(n\)</span>. For readings <span class="math inline">\(k,k&#39;\)</span>, of any lengths, that definition requires <span class="math display">\[d_2(y_k,y_{k&#39;})\le\sqrt{H(k\mid k&#39;)}+\sqrt{H(k&#39;\mid k)}.\]</span> Write <span class="math inline">\((Y,Y&#39;)\)</span> for a random pair distributed by the joint law of <span class="math inline">\(y_k\)</span> and <span class="math inline">\(y_{k&#39;}\)</span>. Then <span class="math display">\[\begin{align*}
+  d_2(y_k,y_{k&#39;})^2&amp;=\mathbb{E}\bigl[(Y-Y&#39;)^2\bigr],\\
+  \Pr(Y\ge a,\ Y&#39;\ge a&#39;)&amp;=\operatorname{rk}\bigl(y_k(a)\cap y_{k&#39;}(a&#39;)\bigr)
+                          \qquad(a,a&#39;\in\mathbb{R}).
+\end{align*}\]</span> We evaluate <span class="math inline">\(k,k&#39;\)</span> on the same random word when computing the entropies. The two flags alone determine the joint law of <span class="math inline">\((Y,Y&#39;)\)</span>.</p>
+<div id="eg:carry" class="example tex-env" data-tex-kind="example" data-tex-number="44.1.1">
+<p><strong>Example 44.1.1</strong>. Write <span class="math inline">\(x_1,x_2,x_3\)</span> for the bits at three distinct coordinates and write <span class="math inline">\(k:=x_1+2x_2\)</span>, <span class="math inline">\(k&#39;:=k+x_3\)</span> modulo <span class="math inline">\(4\)</span>. Both are readings of length <span class="math inline">\(2\)</span>. Each of the eight pairs <span class="math inline">\((j,j)\)</span>, <span class="math inline">\((j,j+1)\)</span> of residues is the value of <span class="math inline">\((k,k&#39;)\)</span> with probability <span class="math inline">\(1/8\)</span>. Each conditional entropy is one bit, so <span class="math inline">\(d_2(y_k,y_{k&#39;})\le2\)</span>.</p>
+</div>
+<div id="pr:offsets" class="problem tex-env" data-tex-kind="problem" data-tex-number="44.1.1" data-progress-ids="[&quot;EDEV&quot;,&quot;20270216T030000--from-rounding-errors-to-intersections__workbook.tex#pr:offsets&quot;]"><a class="stable-tag" href="tag/EDEV.html" title="Stable tag: cite as Tag EDEV">Tag EDEV</a>
+<p><strong>Problem 44.1.1</strong>. Let <span class="math inline">\(k,k&#39;\)</span> be readings with values in one abelian group such that <span class="math inline">\(k-k&#39;\)</span> takes at most <span class="math inline">\(C\)</span> values. Prove that <span class="math display">\[d_2(y_k,y_{k&#39;})^2\le4\log_2C.\]</span> In particular <span class="math inline">\(y_k=y_{k&#39;}\)</span> if <span class="math inline">\(k-k&#39;\)</span> is constant.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:gap">Problem 44.1.3</a></div><!-- used-in:end -->
+</div>
+<p>Let <span class="math inline">\(k,k&#39;\)</span> be readings of the same length <span class="math inline">\(n&gt;0\)</span>. For real <span class="math inline">\(t\)</span> write <span class="math display">\[A_t:=y_k(t\sqrt{n}),\qquad A&#39;_t:=y_{k&#39;}(t\sqrt{n}),\qquad
+  Q(t):=\Pr(G\ge t),\]</span> where <span class="math inline">\(G\)</span> is a standard normal variable. Thus <span class="math inline">\(\operatorname{rk}(A_t)=\operatorname{rk}(A&#39;_t)=Q(t)\)</span>. Recall the identity <span class="math inline">\(\operatorname{rk}(X+X&#39;)+\operatorname{rk}(X\cap X&#39;)=\operatorname{rk}(X)+\operatorname{rk}(X&#39;)\)</span> of Problem <a href="20270211T080000--rank-height-and-tensor-products__workbook.html#pr:modular" data-reference-type="ref" data-reference="rcc17-pr:modular">RCC 17.1.3</a>.</p>
+<div id="pr:disagreement" class="problem tex-env" data-tex-kind="problem" data-tex-number="44.1.2" data-progress-ids="[&quot;EDEW&quot;,&quot;20270216T030000--from-rounding-errors-to-intersections__workbook.tex#pr:disagreement&quot;]"><a class="stable-tag" href="tag/EDEW.html" title="Stable tag: cite as Tag EDEW">Tag EDEW</a>
+<p><strong>Problem 44.1.2</strong>. Show that <span class="math inline">\(d(A_t,A&#39;_t)=2\Pr(Y\ge t\sqrt{n},\ Y&#39;&lt;t\sqrt{n})\)</span>.</p>
+</div>
+<div id="pr:gap" class="problem tex-env" data-tex-kind="problem" data-tex-number="44.1.3" data-progress-ids="[&quot;EDEX&quot;,&quot;20270216T030000--from-rounding-errors-to-intersections__workbook.tex#pr:gap&quot;]"><a class="stable-tag" href="tag/EDEX.html" title="Stable tag: cite as Tag EDEX">Tag EDEX</a>
+<p><strong>Problem 44.1.3</strong>. Suppose that <span class="math inline">\(k-k&#39;\)</span> takes at most <span class="math inline">\(C\)</span> values, as in Problem <a href="#pr:offsets" data-reference-type="ref" data-reference="pr:offsets">44.1.1</a>. For every <span class="math inline">\(h&gt;0\)</span> prove <span class="math display">\[d(A_t,A&#39;_t)\le
+    2\left(Q(t)-Q(t+h)+\frac{4\log_2C}{nh^2}\right).\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:uniform">Problem 44.1.4</a></div><!-- used-in:end -->
+</div>
+<div id="pr:uniform" class="problem tex-env" data-tex-kind="problem" data-tex-number="44.1.4" data-progress-ids="[&quot;EDEY&quot;,&quot;20270216T030000--from-rounding-errors-to-intersections__workbook.tex#pr:uniform&quot;]"><a class="stable-tag" href="tag/EDEY.html" title="Stable tag: cite as Tag EDEY">Tag EDEY</a>
+<p><strong>Problem 44.1.4</strong>. In Problem <a href="#pr:gap" data-reference-type="ref" data-reference="pr:gap">44.1.3</a> let <span class="math inline">\(C&gt;1\)</span>. Deduce that <span class="math display">\[d(A_t,A&#39;_t)\le9\left(\frac{\log_2C}{n}\right)^{1/3}
+    \qquad(t\in\mathbb{R}).\]</span></p>
+</div>
+<h1 id="sec:marks">§44.2. Rounding lattice coordinates <a class="stable-tag" href="tag/EDEZ.html" title="Stable tag: cite as Tag EDEZ">Tag EDEZ</a></h1>
+<p>We apply Section <a href="#sec:tails" data-reference-type="ref" data-reference="sec:tails">44.1</a> to tuples of residues modulo <span class="math inline">\(2^T\)</span> and compare the intersections of the resulting subspaces with a further subspace.</p>
+<div id="def:mark" class="definition tex-env" data-tex-kind="definition" data-tex-number="44.2.1"><a class="stable-tag" href="tag/EDF2.html" title="Stable tag: cite as Tag EDF2">Tag EDF2</a>
+<p><strong>Definition 44.2.1</strong>. Let <span class="math inline">\(T&gt;0\)</span> and <span class="math inline">\(m\ge0\)</span> be integers. Let <span class="math inline">\(k\)</span> be a function on words that depends on finitely many bits, takes values in <span class="math inline">\((\mathbb{Z}/2^T)^{m+1}\)</span> and is uniformly distributed there. It is a reading of length <span class="math inline">\(n=(m+1)T\)</span>. Its <em>mark</em> at <span class="math inline">\(t\in\mathbb{R}\)</span> is the subspace <span class="math display">\[M_t:=y_k(t\sqrt{T})=A_{t/\sqrt{m+1}}\]</span> (<span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span>, <a href="#lean:marks">Lean details</a>). Thus <span class="math inline">\(\operatorname{rk}(M_t)=Q(t/\sqrt{m+1})\)</span>, and in particular <span class="math inline">\(\operatorname{rk}(M_0)=1/2\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:carries">Problem 44.2.1</a>; <a href="20270228T020000--half-spaces-of-a-gaussian-vector__workbook.html">Chapter LGN 109</a></div><!-- used-in:end -->
+</div>
+<div id="pr:carries" class="problem tex-env" data-tex-kind="problem" data-tex-number="44.2.1" data-progress-ids="[&quot;EDF3&quot;,&quot;20270216T030000--from-rounding-errors-to-intersections__workbook.tex#pr:carries&quot;]"><a class="stable-tag" href="tag/EDF3.html" title="Stable tag: cite as Tag EDF3">Tag EDF3</a>
+<p><strong>Problem 44.2.1</strong>. Let <span class="math inline">\(k,k&#39;\)</span> be as in Definition <a href="#def:mark" data-reference-type="ref" data-reference="def:mark">44.2.1</a>, with marks <span class="math inline">\(M_t,M&#39;_t\)</span>, and let <span class="math inline">\(r\ge0\)</span> be an integer. Suppose that each coordinate of <span class="math inline">\(k-k&#39;\)</span> is always the class of an integer in <span class="math inline">\([-r,r]\)</span>. Show that <span class="math display">\[d(M_t,M&#39;_t)\le9\left(\frac{\log_2(2r+1)}{T}\right)^{1/3}
+    \qquad(t\in\mathbb{R}).\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:intersections">Problem 44.2.2</a>; <a href="20270216T060000--the-representation-on-the-compact-kernel__workbook.html">Chapter LGN 47</a></div><!-- used-in:end -->
+</div>
+<div id="pr:intersections" class="problem tex-env" data-tex-kind="problem" data-tex-number="44.2.2" data-progress-ids="[&quot;EDF4&quot;,&quot;20270216T030000--from-rounding-errors-to-intersections__workbook.tex#pr:intersections&quot;]"><a class="stable-tag" href="tag/EDF4.html" title="Stable tag: cite as Tag EDF4">Tag EDF4</a>
+<p><strong>Problem 44.2.2</strong>. Let <span class="math inline">\(A,A&#39;,L\)</span> be subspaces of one power of the world with <span class="math inline">\(\operatorname{rk}(A)=\operatorname{rk}(A&#39;)\)</span>. Prove that <span class="math display">\[\lvert\operatorname{rk}(A\cap L)-\operatorname{rk}(A&#39;\cap L)\rvert\le d(A,A&#39;)/2.\]</span> For the marks of Problem <a href="#pr:carries" data-reference-type="ref" data-reference="pr:carries">44.2.1</a> and a subspace <span class="math inline">\(L\)</span> of the world itself, deduce that <span class="math inline">\(\operatorname{rk}(M_t\cap L)\)</span> and <span class="math inline">\(\operatorname{rk}(M&#39;_t\cap L)\)</span> differ by at most <span class="math inline">\((9/2)(\log_2(2r+1)/T)^{1/3}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-rank">Problem 44.4.1</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:scales">§44.3. Half a limiting eigenvalue <a class="stable-tag" href="tag/EDF5.html" title="Stable tag: cite as Tag EDF5">Tag EDF5</a></h1>
+<p>We compute a pairing in which the dependence on a real parameter <span class="math inline">\(s\)</span> cancels (<span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span>, <a href="#lean:scales">Lean details</a>). Write <span class="math inline">\(\phi\)</span> for the real function of Fact <a href="20270216T010000--the-omitted-neighbor__workbook.html#fact:row" data-reference-type="ref" data-reference="lgn42-fact:row">42.3.1</a>, with <span class="math inline">\(\int\phi^2=1\)</span>. For <span class="math inline">\(c\in\mathbb{R}\)</span> write <span class="math display">\[v:=\frac{e^{s/2}}{1+e^s}=\frac{1}{2\cosh(s/2)},\qquad
+  \psi:=vc\phi.\]</span> Along a sequence of primes tending to infinity with <span class="math inline">\(b_p\to c\)</span> and <span class="math inline">\(q_p/\sqrt{p}\to v\)</span>, the average in Problem <a href="20270216T010000--the-omitted-neighbor__workbook.html#pr:limit" data-reference-type="ref" data-reference="lgn42-pr:limit">42.3.1</a>(ii) is <span class="math inline">\(\psi(gh_p)+o(1)\)</span> uniformly in <span class="math inline">\(g\)</span>.</p>
+<div id="pr:projection" class="problem tex-env" data-tex-kind="problem" data-tex-number="44.3.1" data-progress-ids="[&quot;EDF6&quot;,&quot;20270216T030000--from-rounding-errors-to-intersections__workbook.tex#pr:projection&quot;]"><a class="stable-tag" href="tag/EDF6.html" title="Stable tag: cite as Tag EDF6">Tag EDF6</a>
+<p><strong>Problem 44.3.1</strong>. Let <span class="math inline">\(J\colon V_0\to V\)</span> be a linear isometry of Hilbert spaces, <span class="math inline">\(D_0\in V_0\)</span> and <span class="math inline">\(\eta\in V\)</span>. Write <span class="math inline">\(D:=JD_0\)</span>. Assume that <span class="math display">\[\|\eta\|^2\le\int\phi^2,\qquad
+    \langle D,\eta\rangle=\cosh(s/2)\int\psi\phi.\]</span> For the adjoint <span class="math inline">\(J^*\)</span> and <span class="math inline">\(v_0:=J^*\eta\)</span> prove that <span class="math display">\[\langle D_0,v_0\rangle=c/2,\qquad\|v_0\|\le1.\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270216T040000--why-a-small-representation-occurs__workbook.html">Chapter LGN 45</a>; <a href="20270228T010000--primitive-classes-on-a-surface-with-two-rulings__workbook.html">Chapter LGN 108</a>; <a href="20270228T030000--the-near-class-and-the-far-class__workbook.html">Chapter LGN 110</a>: <a href="20270228T030000--the-near-class-and-the-far-class__workbook.html#pr:half">Problem 110.3.5</a></div><!-- used-in:end -->
+</div>
+<div id="rem:lean" class="leanremark tex-env" data-tex-kind="leanremark" data-tex-number="44.3">
+<p><em>In the Lean formalization 1</em>. </p>
+<p><span id="lean:marks" data-label="lean:marks"></span> For readings and the laws of flags see <a href="https://github.com/constantterm/gln/blob/9924a35/Challenge.lean#L14392"><code>Reads</code> (<code>Challenge.lean</code>:14392)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/Challenge.lean#L14396"><code>condEntropy</code> (<code>Challenge.lean</code>:14396)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/Challenge.lean#L14401"><code>Charts</code> (<code>Challenge.lean</code>:14401)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/Challenge.lean#L14412"><code>Charts.flag</code> (<code>Challenge.lean</code>:14412)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/Challenge.lean#L14416"><code>Charts.Entropic</code> (<code>Challenge.lean</code>:14416)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/Challenge.lean#L15257"><code>Equipped</code> (<code>Challenge.lean</code>:15257)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/Challenge.lean#L11913"><code>Flag</code> (<code>Challenge.lean</code>:11913)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/Challenge.lean#L11944"><code>IsJoint</code> (<code>Challenge.lean</code>:11944)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/Challenge.lean#L11954"><code>d2</code> (<code>Challenge.lean</code>:11954)</a> of <span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span>. The mark is <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Planes/Markings/IndependentResidues.lean#L10"><code>mark</code> (<code>GaussianModel/RankTwo/Planes/Markings/IndependentResidues.lean</code>:10)</a>, with rank given by <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Planes/Markings/GaussianTails.lean#L40"><code>rk_flag</code> (<code>GaussianModel/RankTwo/Planes/Markings/GaussianTails.lean</code>:40)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Planes/Markings/Main.lean#L24"><code>mark_eq</code> (<code>GaussianModel/RankTwo/Planes/Markings/Main.lean</code>:24)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Planes/Markings/Main.lean#L27"><code>mark_spec</code> (<code>GaussianModel/RankTwo/Planes/Markings/Main.lean</code>:27)</a>. There <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Planes/Markings/GaussianTails.lean#L42"><code>condEntropy_le_card</code> (<code>GaussianModel/RankTwo/Planes/Markings/GaussianTails.lean</code>:42)</a> bounds each entropy by <span class="math inline">\(C/\log2\)</span>, and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Planes/Markings/GaussianTails.lean#L48"><code>eventually_near</code> (<code>GaussianModel/RankTwo/Planes/Markings/GaussianTails.lean</code>:48)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Planes/Markings/Main.lean#L33"><code>eventually_mark</code> (<code>GaussianModel/RankTwo/Planes/Markings/Main.lean</code>:33)</a> prove convergence to zero at each fixed threshold. The latter estimate is used in <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Planes/Markings/Main.lean#L73"><code>hasMarks</code> (<code>GaussianModel/RankTwo/Planes/Markings/Main.lean</code>:73)</a>. The bound <span class="math inline">\(4\log_2C\)</span>, the rate uniform in the threshold and Problem <a href="#pr:intersections" data-reference-type="ref" data-reference="pr:intersections">44.2.2</a> are our deductions.</p>
+<p><span id="lean:scales" data-label="lean:scales"></span> The average in <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Congruence/FibreToQuadrics/Types/HypothesesAlongPath.lean#L12"><code>eventually_avg</code> (<code>GaussianModel/RankTwo/Congruence/FibreToQuadrics/Types/HypothesesAlongPath.lean</code>:12)</a> is used with an auxiliary scale in <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Congruence/FibreToQuadrics/Types/HypothesesAlongPath.lean#L103"><code>Pairs.exists_isTyped</code> (<code>GaussianModel/RankTwo/Congruence/FibreToQuadrics/Types/HypothesesAlongPath.lean</code>:103)</a>. In <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Congruence/FibreToQuadrics/FarSide.lean#L44"><code>Huge.hasFarSide</code> (<code>GaussianModel/RankTwo/Congruence/FibreToQuadrics/FarSide.lean</code>:44)</a> the function paired with <span class="math inline">\(\phi\)</span> is <span class="math inline">\(c\phi/(2\cosh(s/2))\)</span>. For the norm and pairing in Problem <a href="#pr:projection" data-reference-type="ref" data-reference="pr:projection">44.3.1</a> see <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Descent/Defs.lean#L134"><code>Classes.norm</code> (<code>GaussianModel/RankTwo/Descent/Defs.lean</code>:134)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/RankTwo/Descent/Defs.lean#L139"><code>Classes.exists_far</code> (<code>GaussianModel/RankTwo/Descent/Defs.lean</code>:139)</a>.</p>
+</div>
+<h1 id="sec:back">§44.4. Looking back <a class="stable-tag" href="tag/EDF7.html" title="Stable tag: cite as Tag EDF7">Tag EDF7</a></h1>
+<p>Recall Problems <a href="#pr:carries" data-reference-type="ref" data-reference="pr:carries">44.2.1</a>, <a href="#pr:intersections" data-reference-type="ref" data-reference="pr:intersections">44.2.2</a> and <a href="#pr:projection" data-reference-type="ref" data-reference="pr:projection">44.3.1</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-rank" class="problem tex-env" data-tex-kind="problem" data-tex-number="44.4.1" data-progress-ids="[&quot;EDF8&quot;,&quot;20270216T030000--from-rounding-errors-to-intersections__workbook.tex#pr:back-rank&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EDF8.html" title="Stable tag: cite as Tag EDF8">Tag EDF8</a>
+<p><strong>Problem 44.4.1</strong>. <em>Why this way?</em> Where does the proof of the factor <span class="math inline">\(1/2\)</span> in Problem <a href="#pr:intersections" data-reference-type="ref" data-reference="pr:intersections">44.2.2</a> use the equality <span class="math inline">\(\operatorname{rk}(A)=\operatorname{rk}(A&#39;)\)</span>? Find subspaces of unequal rank for which the inequality fails.</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="sectails">§<a href="#sec:tails" data-reference-type="ref" data-reference="sec:tails">44.1</a></h2>
+<dl>
+<dt><a href="#pr:offsets" data-reference-type="ref" data-reference="pr:offsets">44.1.1</a></dt>
+<dd>
+<p>Given the value of <span class="math inline">\(k&#39;\)</span>, how many values can <span class="math inline">\(k\)</span> take? Use the entropy bound for a finite support. For a constant offset compare the fibers.</p>
+</dd>
+<dt><a href="#pr:disagreement" data-reference-type="ref" data-reference="pr:disagreement">44.1.2</a></dt>
+<dd>
+<p>Express <span class="math inline">\(\operatorname{rk}(A_t+A&#39;_t)\)</span> by the identity recalled above. Both marginal ranks are <span class="math inline">\(Q(t)\)</span>.</p>
+</dd>
+<dt><a href="#pr:gap" data-reference-type="ref" data-reference="pr:gap">44.1.3</a></dt>
+<dd>
+<p>Split the event according to whether <span class="math inline">\(Y&lt;(t+h)\sqrt{n}\)</span>. On the remaining part use Chebyshev’s inequality for <span class="math inline">\(Y-Y&#39;\)</span>.</p>
+</dd>
+<dt><a href="#pr:uniform" data-reference-type="ref" data-reference="pr:uniform">44.1.4</a></dt>
+<dd>
+<p>The standard normal density is at most <span class="math inline">\(1/\sqrt{2\pi}\)</span>. Take <span class="math inline">\(h=(\log_2C/n)^{1/3}\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secmarks">§<a href="#sec:marks" data-reference-type="ref" data-reference="sec:marks">44.2</a></h2>
+<dl>
+<dt><a href="#pr:carries" data-reference-type="ref" data-reference="pr:carries">44.2.1</a></dt>
+<dd>
+<p>Take <span class="math inline">\(C=(2r+1)^{m+1}\)</span> and <span class="math inline">\(n=(m+1)T\)</span> in Problem <a href="#pr:uniform" data-reference-type="ref" data-reference="pr:uniform">44.1.4</a>. Treat <span class="math inline">\(r=0\)</span> by Problem <a href="#pr:offsets" data-reference-type="ref" data-reference="pr:offsets">44.1.1</a>.</p>
+</dd>
+<dt><a href="#pr:intersections" data-reference-type="ref" data-reference="pr:intersections">44.2.2</a></dt>
+<dd>
+<p>Apply the rank identity to <span class="math inline">\(A\cap L\)</span> and <span class="math inline">\(A\cap A&#39;\)</span>, whose sum lies in <span class="math inline">\(A\)</span>. Then interchange <span class="math inline">\(A\)</span> and <span class="math inline">\(A&#39;\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secscales">§<a href="#sec:scales" data-reference-type="ref" data-reference="sec:scales">44.3</a></h2>
+<dl>
+<dt><a href="#pr:projection" data-reference-type="ref" data-reference="pr:projection">44.3.1</a></dt>
+<dd>
+<p>Use <span class="math inline">\(\langle J^*\eta,x\rangle=\langle\eta,Jx\rangle\)</span> with <span class="math inline">\(x=D_0\)</span>, then with <span class="math inline">\(x=v_0\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">44.4</a></h2>
+<dl>
+<dt><a href="#pr:back-rank" data-reference-type="ref" data-reference="pr:back-rank">44.4.1</a></dt>
+<dd>
+<p>Write the distance as the sum of the rank lost from <span class="math inline">\(A\)</span> and the rank lost from <span class="math inline">\(A&#39;\)</span> on passing to <span class="math inline">\(A\cap A&#39;\)</span>. Try <span class="math inline">\(A&#39;\subset A\)</span> and <span class="math inline">\(L\)</span> the whole space.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-GLN">
+<p><span class="bib-label">[GLN]</span> <a href="https://github.com/constantterm/gln/tree/9924a35">constantterm/gln</a> (anonymous), commit <code>9924a35</code>, Apache 2.0.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-6f65/w987WQGNVAaNXrHQI3o7Ont1xqeOcAYL8Z4ZqI=' 'sha256-dfXbiZcRwtGSZGYmfqTSUkdHDEiS1cN2j+2x5QlSqeQ=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>LGN 58. From a trace function to a representation</title>
+  <link rel="stylesheet" href="tex-site/tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/constantterm/gln/blob/9924a35/#1\\#L#2}{\\texttt{#3} (\\nolinkurl{#1}:#2)}",3],"leanfile":["\\href{https://github.com/constantterm/gln/blob/9924a35/#1}{\\texttt{#2}}",2],"Q":"\\mathbb{Q}","R":"\\mathbb{R}","C":"\\mathbb{C}","Z":"\\mathbb{Z}","Qlb":"\\overline{\\Q}_{\\ell}","tr":"\\operatorname{tr}","pos":"\\operatorname{pos}","Gal":"\\operatorname{Gal}","GL":"\\mathrm{GL}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20270218T050000--from-a-trace-function-to-a-representation__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="LGN 58">
+<meta name="tex-site:chapter" content="LGN 58">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org","bsd.org","rcc.org","lgn.org","pcv.org","rmo.org","sec.org","atc.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *","BSD Part *","RCC Part *","LGN Part *","PCV Part *","RMO Part *","SEC Part *","ATC Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20270218T050000--from-a-trace-function-to-a-representation__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2027-01-01 09:47:45
+      <a href="20270218T050000--from-a-trace-function-to-a-representation__workbook.tex" class="my-link">tex</a>
+      <a href="20270218T050000--from-a-trace-function-to-a-representation__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20270218T050000--from-a-trace-function-to-a-representation__workbook.tex" class="my-link">history</a>
+
+      <a href="lgn.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">LGN 58. From a trace function to a representation <a class="stable-tag" href="tag/EDPH.html" title="Stable tag: cite as Tag EDPH">Tag EDPH</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:virtual" id="toc-sec:virtual">§58.1. A combination of characters</a></li>
+<li><a href="#sec:selection" id="toc-sec:selection">§58.2. Separating weights and recovering matrix entries</a></li>
+<li><a href="#sec:assemble" id="toc-sec:assemble">§58.3. The companion</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§58.4. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secvirtual" id="toc-secvirtual">§58.1</a></li>
+<li><a href="#secselection" id="toc-secselection">§58.2</a></li>
+<li><a href="#secassemble" id="toc-secassemble">§58.3</a></li>
+<li><a href="#secback" id="toc-secback">§58.4</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<p>How can one express the matrix coefficients of an irreducible representation as linear combinations of translates of its trace? The answer lets us deduce continuity of the representation from continuity of its trace. We describe how <span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span> passes from the <span class="math inline">\(\ell\)</span>-adic functions of Chapter <a href="20270218T040000--recurrences-and-l-adic-approximation__workbook.html#chap" data-reference-type="ref" data-reference="lgn57-chap">LGN 57</a> to a Galois representation. We quote the existence of this representation and deduce the companion lemma (Fact <a href="20270218T020000--weil-numbers-and-the-companion-lemma__workbook.html#fact:companion" data-reference-type="ref" data-reference="lgn55-fact:companion">55.2.1</a>).</p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>We use Burnside’s theorem on irreducible matrix groups, Newton’s identities, decomposition and inertia groups and Chapters <a href="20270218T010000--weights-at-the-real-place__workbook.html#chap" data-reference-type="ref" data-reference="lgn54-chap">LGN 54</a>–<a href="20270218T040000--recurrences-and-l-adic-approximation__workbook.html#chap" data-reference-type="ref" data-reference="lgn57-chap">LGN 57</a>. In this Part <span class="math inline">\(\ell\)</span> is a prime number, and the position of Definition <a href="20270215T060000--translation-and-the-absolute-cover__workbook.html#def:flow" data-reference-type="ref" data-reference="lgn6-def:flow">6.2.1</a> is written <span class="math inline">\(\operatorname{pos}\)</span>. As in those chapters, <span class="math inline">\(Z\)</span> is the group of an absolute cover of a large equipped world, <span class="math inline">\(K\)</span> is a number field with a label <span class="math inline">\((U,\lambda)\)</span> (Definition <a href="20270215T070000--cusp-forms-are-covers__workbook.html#def:label" data-reference-type="ref" data-reference="lgn7-def:label">7.1.2</a>), and <span class="math inline">\(q_v=p^{f_v}\)</span> is the size of the residue field of a finite place <span class="math inline">\(v\mid p\)</span> of <span class="math inline">\(K\)</span>. <em>Almost all</em> means all outside a finite set.</p>
+<p>We fix integers <span class="math inline">\(d,a\ge0\)</span>, a system <span class="math inline">\(\alpha\)</span> for <span class="math inline">\(K\)</span> and a continuous homomorphism <span class="math inline">\(\rho:U\to\mathrm{U}(d)\)</span> of weight <span class="math inline">\(a\)</span> which realizes <span class="math inline">\(\alpha\)</span> (Definition <a href="20270218T010000--weights-at-the-real-place__workbook.html#def:rep-weight" data-reference-type="ref" data-reference="lgn54-def:rep-weight">54.2.1</a>, Section <a href="20270215T040000--which-group-is-unique__workbook.html#sec:dual" data-reference-type="ref" data-reference="lgn4-sec:dual">4.2</a>). Recall the polynomials <span class="math display">\[P_v(X)=\prod_{\xi\in\alpha_v}\bigl(X-q_v^{a/2}\xi\bigr)\]</span> of Definition <a href="20270218T010000--weights-at-the-real-place__workbook.html#def:polynomial" data-reference-type="ref" data-reference="lgn54-def:polynomial">54.1.3</a>. Write <span class="math inline">\(G_F:=\operatorname{Gal}(\overline{\mathbb{Q}}/F)\)</span> for <span class="math inline">\(F\subseteq\overline{\mathbb{Q}}\)</span> and <span class="math inline">\(G_K:=\operatorname{Gal}(\overline{K}/K)\)</span>.</p>
+<p>We make the replacements of Fact <a href="20270218T040000--recurrences-and-l-adic-approximation__workbook.html#fact:stage" data-reference-type="ref" data-reference="lgn57-fact:stage">57.1.1</a>, which preserve the weight and the realized system. For the homomorphism <span class="math inline">\(\gamma:Z\to G_{\mathbb{Q}}\)</span> of that Fact we have <span class="math inline">\(U=\gamma^{-1}(G_k)\)</span>, where <span class="math inline">\(k\subset\overline{\mathbb{Q}}\)</span> is a subfield with a ring isomorphism <span class="math inline">\(k\to K\)</span>. By this isomorphism we identify the finite places of <span class="math inline">\(k\)</span> with those of <span class="math inline">\(K\)</span>. Write <span class="math inline">\(I_p\subseteq G_{\mathbb{Q}}\)</span> for the closed subgroup generated by all inertia groups above <span class="math inline">\(p\)</span>. Each <span class="math inline">\(z\)</span> in the set <span class="math inline">\(C_p\)</span> of that Fact has position <span class="math inline">\(\log p\)</span>, and <span class="math inline">\(\gamma(z)\in\sigma I_p\)</span> for some arithmetic Frobenius <span class="math inline">\(\sigma\)</span> at <span class="math inline">\(p\)</span>. We write <span class="math inline">\(f\)</span> for the Weil function of weight <span class="math inline">\(a\)</span> of Fact <a href="20270218T040000--recurrences-and-l-adic-approximation__workbook.html#fact:trace-function" data-reference-type="ref" data-reference="lgn57-fact:trace-function">57.2.1</a> and <span class="math inline">\(E&#39;\)</span> for its real number field (Definition <a href="20270218T040000--recurrences-and-l-adic-approximation__workbook.html#def:weil-function" data-reference-type="ref" data-reference="lgn57-def:weil-function">57.2.2</a>). For almost all <span class="math inline">\(p\)</span>, every <span class="math inline">\(z\in C_p\)</span> and every <span class="math inline">\(m\ge1\)</span>, the number <span class="math inline">\(f(z^m)\)</span> is an integer of <span class="math inline">\(E&#39;\)</span>.</p>
+<p>For <span class="math inline">\(F=k\)</span> or <span class="math inline">\(\mathbb{Q}\)</span>, recall that a homomorphism <span class="math inline">\(r:G_F\to\mathrm{GL}_d(\Omega)\)</span> over a field <span class="math inline">\(\Omega\)</span> <em>has polynomial <span class="math inline">\(P\)</span> at</em> a finite place <span class="math inline">\(v\)</span> of <span class="math inline">\(F\)</span> if it is trivial on every inertia group above <span class="math inline">\(v\)</span> and <span class="math inline">\(\det(X-r(\sigma))=P\)</span> for every arithmetic Frobenius <span class="math inline">\(\sigma\)</span> at <span class="math inline">\(v\)</span> (Definition <a href="20270218T020000--weil-numbers-and-the-companion-lemma__workbook.html#def:has-polynomial" data-reference-type="ref" data-reference="lgn55-def:has-polynomial">55.2.1</a>). At a prime above <span class="math inline">\(v\)</span> an arithmetic Frobenius acts on the residue field by <span class="math inline">\(x\mapsto x^{q_v}\)</span>.</p>
+<h1 id="sec:virtual">§58.1. A combination of characters <a class="stable-tag" href="tag/EDPJ.html" title="Stable tag: cite as Tag EDPJ">Tag EDPJ</a></h1>
+<p>We combine the <span class="math inline">\(\ell\)</span>-adic functions of Chapter <a href="20270218T040000--recurrences-and-l-adic-approximation__workbook.html#chap" data-reference-type="ref" data-reference="lgn57-chap">LGN 57</a> to recover the values <span class="math inline">\(f(z^m)\)</span> for <span class="math inline">\(z\in C_p\)</span> and <span class="math inline">\(m\ge1\)</span> at almost all <span class="math inline">\(p\)</span>.</p>
+<p>The fields <span class="math inline">\(\overline{\mathbb{Q}}_{\ell}\)</span> and <span class="math inline">\(\mathbb{C}\)</span> are isomorphic as rings. Fix a ring isomorphism <span class="math display">\[j:\overline{\mathbb{Q}}_{\ell}\longrightarrow\mathbb{C}.\]</span> We apply <span class="math inline">\(j\)</span> to polynomials coefficient by coefficient. Let <span class="math inline">\(b_1,\dots,b_s\)</span> be an integral basis of <span class="math inline">\(E&#39;\)</span>. For <span class="math inline">\(1\le i\le s\)</span> choose an additive map <span class="math inline">\(\varphi_i:\mathbb{R}\to\mathbb{Q}\)</span> such that <span class="math display">\[x=\sum_{i=1}^s\varphi_i(x)\,b_i\qquad(x\in E&#39;).\]</span> Each <span class="math inline">\(\varphi_i\)</span> takes integer values on the integers of <span class="math inline">\(E&#39;\)</span>. For each <span class="math inline">\(i\)</span> let <span class="math inline">\(\chi_i:G_{\mathbb{Q}}\to\mathbb{Q}_{\ell}\)</span> be the function of Facts <a href="20270218T040000--recurrences-and-l-adic-approximation__workbook.html#fact:approximant" data-reference-type="ref" data-reference="lgn57-fact:approximant">57.3.1</a> and <a href="20270218T040000--recurrences-and-l-adic-approximation__workbook.html#fact:all-frobenius" data-reference-type="ref" data-reference="lgn57-fact:all-frobenius">57.4.1</a> for <span class="math inline">\(\varphi=\varphi_i\)</span>. Thus for almost all <span class="math inline">\(p\)</span>, every <span class="math inline">\(z\in C_p\)</span>, every arithmetic Frobenius <span class="math inline">\(\sigma\)</span> at <span class="math inline">\(p\)</span>, every <span class="math inline">\(\sigma&#39;\in\sigma I_p\)</span> and every <span class="math inline">\(m\ge0\)</span>, <span id="eq:coordinate" class="math display">\[\begin{equation}
+\label{eq:coordinate}\tag{58.1.1}
+  \chi_i(\sigma&#39;^m)=\varphi_i\bigl(f(z^m)\bigr).
+\end{equation}\]</span> Define <span class="math inline">\(\chi:G_{\mathbb{Q}}\to\mathbb{C}\)</span> by <span class="math display">\[\chi(\sigma):=\sum_{i=1}^sb_i\,j\bigl(\chi_i(\sigma)\bigr).\]</span></p>
+<div id="pr:sum" class="problem tex-env" data-tex-kind="problem" data-tex-number="58.1.1" data-progress-ids="[&quot;EDPK&quot;,&quot;20270218T050000--from-a-trace-function-to-a-representation__workbook.tex#pr:sum&quot;]"><a class="stable-tag" href="tag/EDPK.html" title="Stable tag: cite as Tag EDPK">Tag EDPK</a>
+<p><strong>Problem 58.1.1</strong>. Show that for almost all <span class="math inline">\(p\)</span>, every <span class="math inline">\(z\in C_p\)</span> and every <span class="math inline">\(m\ge1\)</span>, <span class="math display">\[\chi\bigl(\gamma(z)^m\bigr)=f(z^m).\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270302T090000--choosing-the-companion__workbook.html">Chapter LGN 122</a></div><!-- used-in:end -->
+</div>
+<p>We quote the following description of <span class="math inline">\(\chi\)</span> from <span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span> (<a href="#lean:virtual">Lean details</a>).</p>
+<div id="fact:virtual" class="fact tex-env" data-tex-kind="fact" data-tex-number="58.1.1">
+<p><strong>Fact 58.1.1</strong>. <em>The functions <span class="math inline">\(\chi_i\)</span> can be chosen so that <span class="math inline">\(\chi\)</span> is a finite complex linear combination of functions <span class="math inline">\(j\circ\operatorname{tr}r\)</span>. Here each <span class="math inline">\(r\)</span> is a continuous irreducible representation of <span class="math inline">\(G_{\mathbb{Q}}\)</span> over <span class="math inline">\(\overline{\mathbb{Q}}_{\ell}\)</span>.</em></p>
+</div>
+<p>We also quote from <span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span> the existence of a representation of <span class="math inline">\(G_k\)</span> matching the scaled eigenvalues of <span class="math inline">\(\rho\)</span> (<a href="#lean:partner">Lean details</a>).</p>
+<div id="fact:partner" class="fact tex-env" data-tex-kind="fact" data-tex-number="58.1.2">
+<p><strong>Fact 58.1.2</strong>. <em>There is a continuous semisimple representation <span class="math inline">\(r:G_k\to\mathrm{GL}_d(\overline{\mathbb{Q}}_{\ell})\)</span>, irreducible if <span class="math inline">\(\rho\)</span> is irreducible, with the following properties for almost all <span class="math inline">\(p\)</span>. It is trivial on <span class="math inline">\(G_k\cap I_p\)</span>. For every <span class="math inline">\(z\in C_p\)</span> and every integer <span class="math inline">\(n\ge0\)</span> with <span class="math inline">\(z^n\in U\)</span>, <span class="math display">\[j\det\bigl(X-r(\gamma(z^n))\bigr)
+    =\det\bigl(X-p^{an/2}\rho(z^n)\bigr).\]</span></em></p>
+</div>
+<p>To pass from traces to characteristic polynomials we use Newton’s identities. The power sums <span class="math inline">\(p_1,\dots,p_d\)</span> determine a multiset of <span class="math inline">\(d\)</span> complex numbers. For <span class="math inline">\(d=2\)</span> the product of the two numbers is <span class="math inline">\((p_1^2-p_2)/2\)</span> (Problem <a href="20270215T010000--the-datum-of-a-langlands-group__workbook.html#pr:powers" data-reference-type="ref" data-reference="lgn1-pr:powers">1.3.2</a>).</p>
+<div id="pr:newton" class="problem tex-env" data-tex-kind="problem" data-tex-number="58.1.2" data-progress-ids="[&quot;EDPL&quot;,&quot;20270218T050000--from-a-trace-function-to-a-representation__workbook.tex#pr:newton&quot;]"><a class="stable-tag" href="tag/EDPL.html" title="Stable tag: cite as Tag EDPL">Tag EDPL</a>
+<p><strong>Problem 58.1.2</strong>. Let <span class="math inline">\(z\in C_p\)</span> and <span class="math inline">\(n\ge0\)</span> with <span class="math inline">\(z^n\in U\)</span>, and let <span class="math inline">\(r:G_k\to\mathrm{GL}_d(\overline{\mathbb{Q}}_{\ell})\)</span> be a homomorphism. Show that the polynomial identity of Fact <a href="#fact:partner" data-reference-type="ref" data-reference="fact:partner">58.1.2</a> at <span class="math inline">\(n\)</span> follows from the trace identities <span class="math display">\[j\bigl(\operatorname{tr}r(\gamma(z^{nt}))\bigr)
+    =p^{ant/2}\operatorname{tr}\rho(z^{nt})\qquad(1\le t\le d).\]</span> For monic quadratics with <span class="math inline">\((p_1,p_2)=(-24,-3520)\)</span> and <span class="math inline">\((-14,-1054)\)</span>, recover the constant terms <span class="math inline">\(2048\)</span> and <span class="math inline">\(625=5^4\)</span>, respectively (Problem <a href="20270218T020000--weil-numbers-and-the-companion-lemma__workbook.html#pr:powers" data-reference-type="ref" data-reference="lgn55-pr:powers">55.1.5</a> and Example <a href="20270218T040000--recurrences-and-l-adic-approximation__workbook.html#eg:gaussian" data-reference-type="ref" data-reference="lgn57-eg:gaussian">57.2.1</a>).</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270302T090000--choosing-the-companion__workbook.html">Chapter LGN 122</a>: <a href="20270302T090000--choosing-the-companion__workbook.html#pr:realize">Problem 122.3.3</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:selection">§58.2. Separating weights and recovering matrix entries <a class="stable-tag" href="tag/EDPM.html" title="Stable tag: cite as Tag EDPM">Tag EDPM</a></h1>
+<p>We give analogues of three steps in the proof of Fact <a href="#fact:partner" data-reference-type="ref" data-reference="fact:partner">58.1.2</a> in <span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span>. We do not prove the Fact. First, the proof writes <span class="math inline">\(\chi|_{G_k}\)</span> as a complex linear combination of functions <span class="math inline">\(\eta\)</span>, each of which is <span class="math inline">\(j\)</span> composed with the trace of an irreducible representation of <span class="math inline">\(G_k\)</span> over <span class="math inline">\(\overline{\mathbb{Q}}_{\ell}\)</span>. For each <span class="math inline">\(\eta\)</span> it finds the character <span class="math inline">\(\psi\)</span> of an irreducible unitary representation of <span class="math inline">\(U\)</span> and an integer <span class="math inline">\(w\)</span> such that, for almost all <span class="math inline">\(p\)</span>, <span class="math display">\[\eta(\gamma(z^n))=p^{wn/2}\psi(z^n)
+  \qquad(z\in C_p,\ n\ge0,\ z^n\in U).\]</span> To see how to separate the weights <span class="math inline">\(w\)</span>, we let the power vary at one prime.</p>
+<div id="pr:growth" class="problem tex-env" data-tex-kind="problem" data-tex-number="58.2.1" data-progress-ids="[&quot;EDPN&quot;,&quot;20270218T050000--from-a-trace-function-to-a-representation__workbook.tex#pr:growth&quot;]"><a class="stable-tag" href="tag/EDPN.html" title="Stable tag: cite as Tag EDPN">Tag EDPN</a>
+<p><strong>Problem 58.2.1</strong>. Let <span class="math inline">\(\zeta_1,\dots,\zeta_N\)</span> be distinct complex numbers of modulus one, <span class="math inline">\(c_1,\dots,c_N\in\mathbb{C}\)</span> and <span class="math inline">\(A_m:=\sum_{i=1}^Nc_i\zeta_i^m\)</span>. Prove <span class="math display">\[\frac1M\sum_{m=0}^{M-1}|A_m|^2\longrightarrow\sum_{i=1}^N|c_i|^2
+    \qquad(M\to\infty).\]</span> Deduce that if <span class="math inline">\(A_m\to0\)</span> as <span class="math inline">\(m\to\infty\)</span> then every <span class="math inline">\(c_i=0\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:weights">Problem 58.2.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:weights" class="problem tex-env" data-tex-kind="problem" data-tex-number="58.2.2" data-progress-ids="[&quot;EDPP&quot;,&quot;20270218T050000--from-a-trace-function-to-a-representation__workbook.tex#pr:weights&quot;]"><a class="stable-tag" href="tag/EDPP.html" title="Stable tag: cite as Tag EDPP">Tag EDPP</a>
+<p><strong>Problem 58.2.2</strong>. Let <span class="math inline">\(p\)</span> be a prime and <span class="math inline">\(W\)</span> a finite set of integers. For each <span class="math inline">\(w\in W\)</span> let <span class="math inline">\((A_{w,m})_{m\ge1}\)</span> be a sequence of the form in Problem <a href="#pr:growth" data-reference-type="ref" data-reference="pr:growth">58.2.1</a>. Suppose that <span class="math display">\[\sum_{w\in W}p^{wm/2}A_{w,m}=0\qquad(m\ge1).\]</span> Prove <span class="math inline">\(A_{w,m}=0\)</span> for all <span class="math inline">\(w\in W\)</span> and <span class="math inline">\(m\ge1\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270302T090000--choosing-the-companion__workbook.html">Chapter LGN 122</a></div><!-- used-in:end -->
+</div>
+<p>The proof in <span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span> expresses <span class="math inline">\(2\operatorname{Re}\operatorname{tr}R|_U\)</span> as a linear combination of the <span class="math inline">\(\psi\)</span> with <span class="math inline">\(w=a\)</span>, where <span class="math inline">\(R\)</span> is the induced representation of Section <a href="20270218T040000--recurrences-and-l-adic-approximation__workbook.html#sec:trace" data-reference-type="ref" data-reference="lgn57-sec:trace">57.2</a>. By linear independence of irreducible characters, each constituent of <span class="math inline">\(R\oplus\overline{R}\)</span> on <span class="math inline">\(U\)</span> has one of these characters. To obtain the traces for <span class="math inline">\(\rho\)</span>, one selects a corresponding <span class="math inline">\(\eta\)</span> for each constituent of <span class="math inline">\(\rho\)</span>, with multiplicity. For this the constituents of <span class="math inline">\(\rho\)</span> must occur in the restriction of <span class="math inline">\(R\)</span> to <span class="math inline">\(U\)</span>.</p>
+<div id="pr:restrict" class="problem tex-env" data-tex-kind="problem" data-tex-number="58.2.3" data-progress-ids="[&quot;EDPQ&quot;,&quot;20270218T050000--from-a-trace-function-to-a-representation__workbook.tex#pr:restrict&quot;]"><a class="stable-tag" href="tag/EDPQ.html" title="Stable tag: cite as Tag EDPQ">Tag EDPQ</a>
+<p><strong>Problem 58.2.3</strong>. Among the coset representatives which define <span class="math inline">\(R\)</span> (Section <a href="20270218T040000--recurrences-and-l-adic-approximation__workbook.html#sec:trace" data-reference-type="ref" data-reference="lgn57-sec:trace">57.2</a>), let <span class="math inline">\(g_1\in U\)</span> be the representative of the coset <span class="math inline">\(U\)</span>. For <span class="math inline">\(u\in U\)</span> show that the block of <span class="math inline">\(R(u)\)</span> in position <span class="math inline">\((1,1)\)</span> is <span class="math inline">\(\rho(g_1^{-1}ug_1)\)</span> and that the other blocks in its first row and first column are zero. Deduce that the restriction of <span class="math inline">\(R\)</span> to <span class="math inline">\(U\)</span> contains a subrepresentation isomorphic to <span class="math inline">\(\rho\)</span>, and hence so does the restriction of <span class="math inline">\(R\oplus\overline{R}\)</span>, whose character is <span class="math inline">\(2\operatorname{Re}\operatorname{tr}R\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270302T090000--choosing-the-companion__workbook.html">Chapter LGN 122</a></div><!-- used-in:end -->
+</div>
+<p>Finally we pass from continuity of the trace to continuity of the matrix entries in the irreducible case. Let <span class="math inline">\(G\)</span> be a group, <span class="math inline">\(\Omega\)</span> an algebraically closed field and <span class="math inline">\(r&#39;:G\to\mathrm{GL}_d(\Omega)\)</span> an irreducible representation. By Burnside’s theorem the matrices <span class="math inline">\(r&#39;(g)\)</span>, <span class="math inline">\(g\in G\)</span>, span the <span class="math inline">\(\Omega\)</span>-vector space of all <span class="math inline">\(d\times d\)</span> matrices.</p>
+<div id="pr:burnside" class="problem tex-env" data-tex-kind="problem" data-tex-number="58.2.4" data-progress-ids="[&quot;EDPR&quot;,&quot;20270218T050000--from-a-trace-function-to-a-representation__workbook.tex#pr:burnside&quot;]"><a class="stable-tag" href="tag/EDPR.html" title="Stable tag: cite as Tag EDPR">Tag EDPR</a>
+<p><strong>Problem 58.2.4</strong>. Let <span class="math inline">\(B\)</span> be a <span class="math inline">\(d\times d\)</span> matrix over <span class="math inline">\(\Omega\)</span>. Show that there are finitely many <span class="math inline">\(g_i\in G\)</span> and <span class="math inline">\(c_i\in\Omega\)</span> such that <span class="math display">\[\operatorname{tr}\bigl(r&#39;(g)B\bigr)=\sum_ic_i\operatorname{tr}r&#39;(gg_i)\qquad(g\in G).\]</span> Deduce that every matrix entry of <span class="math inline">\(r&#39;\)</span> is such a combination of translates of <span class="math inline">\(\operatorname{tr}r&#39;\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270302T080000--class-functions-and-irreducible-characters__workbook.html">Chapter LGN 121</a></div><!-- used-in:end -->
+</div>
+<div id="pr:continuous" class="problem tex-env" data-tex-kind="problem" data-tex-number="58.2.5" data-progress-ids="[&quot;EDPS&quot;,&quot;20270218T050000--from-a-trace-function-to-a-representation__workbook.tex#pr:continuous&quot;]"><a class="stable-tag" href="tag/EDPS.html" title="Stable tag: cite as Tag EDPS">Tag EDPS</a>
+<p><strong>Problem 58.2.5</strong>. Let <span class="math inline">\(G\)</span> be a topological group and <span class="math inline">\(r&#39;:G\to\mathrm{GL}_d(\overline{\mathbb{Q}}_{\ell})\)</span> an irreducible representation such that <span class="math inline">\(\operatorname{tr}r&#39;\)</span> is continuous. Deduce that <span class="math inline">\(r&#39;\)</span> is continuous.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-semisimple">Problem 58.4.1</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:assemble">§58.3. The companion <a class="stable-tag" href="tag/EDPT.html" title="Stable tag: cite as Tag EDPT">Tag EDPT</a></h1>
+<p>We deduce the companion lemma from Fact <a href="#fact:partner" data-reference-type="ref" data-reference="fact:partner">58.1.2</a>. Let <span class="math inline">\(r\)</span> be the representation of that Fact. We use that any two arithmetic Frobenius elements <span class="math inline">\(\sigma,\sigma&#39;\in G_k\)</span> at a place <span class="math inline">\(v\)</span> of <span class="math inline">\(k\)</span> satisfy <span class="math inline">\(\sigma&#39;=\tau\sigma\tau^{-1}\iota\)</span> for some <span class="math inline">\(\tau\in G_k\)</span> and some <span class="math inline">\(\iota\)</span> in the inertia group at a prime above <span class="math inline">\(v\)</span>.</p>
+<div id="pr:inertia" class="problem tex-env" data-tex-kind="problem" data-tex-number="58.3.1" data-progress-ids="[&quot;EDPU&quot;,&quot;20270218T050000--from-a-trace-function-to-a-representation__workbook.tex#pr:inertia&quot;]"><a class="stable-tag" href="tag/EDPU.html" title="Stable tag: cite as Tag EDPU">Tag EDPU</a>
+<p><strong>Problem 58.3.1</strong>. Let <span class="math inline">\(p\)</span> be a prime unramified in the normal closure of <span class="math inline">\(k\)</span> such that <span class="math inline">\(r\)</span> is trivial on <span class="math inline">\(G_k\cap I_p\)</span>. Show that <span class="math inline">\(I_p\subseteq G_k\)</span> and that <span class="math inline">\(r\)</span> is trivial on <span class="math inline">\(I_p\)</span>, hence on the inertia group in <span class="math inline">\(G_k\)</span> at every prime above every <span class="math inline">\(v\mid p\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:companion">Problem 58.3.4</a></div><!-- used-in:end -->
+</div>
+<p>By Fact <a href="20270218T040000--recurrences-and-l-adic-approximation__workbook.html#fact:stage" data-reference-type="ref" data-reference="lgn57-fact:stage">57.1.1</a>, for almost all <span class="math inline">\(p\)</span> and each place <span class="math inline">\(v\mid p\)</span> there are <span class="math inline">\(z\in C_p\)</span>, a labeled Frobenius <span class="math inline">\(u=z^{f_v}\)</span> at <span class="math inline">\(v\)</span> and an arithmetic Frobenius <span class="math inline">\(\sigma_v\in G_k\)</span> at <span class="math inline">\(v\)</span> with <span class="math inline">\(\sigma_v^{-1}\gamma(u)\in I_p\)</span>.</p>
+<div id="pr:arithmetic" class="problem tex-env" data-tex-kind="problem" data-tex-number="58.3.2" data-progress-ids="[&quot;EDPV&quot;,&quot;20270218T050000--from-a-trace-function-to-a-representation__workbook.tex#pr:arithmetic&quot;]"><a class="stable-tag" href="tag/EDPV.html" title="Stable tag: cite as Tag EDPV">Tag EDPV</a>
+<p><strong>Problem 58.3.2</strong>. For almost all <span class="math inline">\(p\)</span> and each <span class="math inline">\(v\mid p\)</span>, with <span class="math inline">\(z,u,\sigma_v\)</span> as above, show that <span class="math display">\[r(\sigma_v)=r(\gamma(u)),\qquad
+    j\det\bigl(X-r(\sigma_v)\bigr)=P_v(X).\]</span> Deduce that <span class="math inline">\(j\det(X-r(\sigma))=P_v(X)\)</span> for every arithmetic Frobenius <span class="math inline">\(\sigma\in G_k\)</span> at <span class="math inline">\(v\)</span>.</p>
+</div>
+<p>The companion lemma prescribes an embedding of a number field into <span class="math inline">\(\overline{\mathbb{Q}}_{\ell}\)</span>. We adapt <span class="math inline">\(j\)</span> to this embedding.</p>
+<div id="pr:transport" class="problem tex-env" data-tex-kind="problem" data-tex-number="58.3.3" data-progress-ids="[&quot;EDPW&quot;,&quot;20270218T050000--from-a-trace-function-to-a-representation__workbook.tex#pr:transport&quot;]"><a class="stable-tag" href="tag/EDPW.html" title="Stable tag: cite as Tag EDPW">Tag EDPW</a>
+<p><strong>Problem 58.3.3</strong>. Let <span class="math inline">\(E\subset\mathbb{C}\)</span> be a number field and <span class="math inline">\(\mu:E\to\overline{\mathbb{Q}}_{\ell}\)</span> a field embedding. Show that there is a ring isomorphism <span class="math inline">\(j:\overline{\mathbb{Q}}_{\ell}\to\mathbb{C}\)</span> such that <span class="math inline">\(j(\mu(x))=x\)</span> for all <span class="math inline">\(x\in E\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:companion">Problem 58.3.4</a></div><!-- used-in:end -->
+</div>
+<div id="pr:companion" class="problem tex-env" data-tex-kind="problem" data-tex-number="58.3.4" data-progress-ids="[&quot;EDPX&quot;,&quot;20270218T050000--from-a-trace-function-to-a-representation__workbook.tex#pr:companion&quot;]"><a class="stable-tag" href="tag/EDPX.html" title="Stable tag: cite as Tag EDPX">Tag EDPX</a>
+<p><strong>Problem 58.3.4</strong>. By Fact <a href="20270218T020000--weil-numbers-and-the-companion-lemma__workbook.html#fact:weil" data-reference-type="ref" data-reference="lgn55-fact:weil">55.1.1</a> choose a number field <span class="math inline">\(E\subset\mathbb{C}\)</span> with <span class="math inline">\(P_v\in E[X]\)</span> for almost all <span class="math inline">\(v\)</span>. Deduce from Facts <a href="20270218T040000--recurrences-and-l-adic-approximation__workbook.html#fact:stage" data-reference-type="ref" data-reference="lgn57-fact:stage">57.1.1</a> and <a href="#fact:partner" data-reference-type="ref" data-reference="fact:partner">58.1.2</a> and Problems <a href="#pr:inertia" data-reference-type="ref" data-reference="pr:inertia">58.3.1</a>–<a href="#pr:transport" data-reference-type="ref" data-reference="pr:transport">58.3.3</a> that <span class="math inline">\(\alpha\)</span> is compatible of weight <span class="math inline">\(a\)</span> with this <span class="math inline">\(E\)</span> (Definition <a href="20270218T020000--weil-numbers-and-the-companion-lemma__workbook.html#def:compatible" data-reference-type="ref" data-reference="lgn55-def:compatible">55.2.2</a>), as asserted in Fact <a href="20270218T020000--weil-numbers-and-the-companion-lemma__workbook.html#fact:companion" data-reference-type="ref" data-reference="lgn55-fact:companion">55.2.1</a>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270218T070000--eigenvalue-one-quarter-and-artin-representations__workbook.html">Chapter LGN 60</a>; <a href="20270302T090000--choosing-the-companion__workbook.html">Chapter LGN 122</a></div><!-- used-in:end -->
+</div>
+<div id="eg:gaussian" class="example tex-env" data-tex-kind="example" data-tex-number="58.3.1">
+<p><strong>Example 58.3.1</strong>. Let <span class="math inline">\(K=\mathbb{Q}(i)\)</span> and let <span class="math inline">\(\rho\)</span> be the character <span class="math inline">\(\omega\)</span> of Problem <a href="20270218T010000--weights-at-the-real-place__workbook.html#pr:gaussian" data-reference-type="ref" data-reference="lgn54-pr:gaussian">54.2.6</a>. Under the hypothesis of that problem it has weight <span class="math inline">\(4\)</span>, and <span class="math inline">\(P_v=X-w^4\)</span> at the place <span class="math inline">\(v=(w)\)</span>. For an embedding <span class="math inline">\(\mu:\mathbb{Q}(i)\to\overline{\mathbb{Q}}_{\ell}\)</span>, Problem <a href="#pr:companion" data-reference-type="ref" data-reference="pr:companion">58.3.4</a> gives a continuous character <span class="math inline">\(r\)</span> of <span class="math inline">\(G_{\mathbb{Q}(i)}\)</span> with <span class="math inline">\(r(\sigma)=\mu(w^4)\)</span> at every arithmetic Frobenius <span class="math inline">\(\sigma\)</span> at <span class="math inline">\((w)\)</span>, for almost all prime ideals <span class="math inline">\((w)\)</span>. The number <span class="math inline">\(w^4\)</span> does not depend on the generator <span class="math inline">\(w\)</span> of the ideal, because <span class="math inline">\(i^4=1\)</span>. At two primes where the formula holds, <span class="math inline">\(w\equiv w&#39;\pmod{\ell^t}\)</span> in <span class="math inline">\(\mathbb{Z}[i]\)</span> implies that the Frobenius values are congruent modulo <span class="math inline">\(\ell^t\)</span> in <span class="math inline">\(\mu(\mathbb{Z}[i])\)</span>.</p>
+</div>
+<div id="rem:lean" class="leanremark tex-env" data-tex-kind="leanremark" data-tex-number="58.3">
+<p><em>In the Lean formalization 1</em>. </p>
+<p><span id="lean:virtual" data-label="lean:virtual"></span> Problem <a href="#pr:sum" data-reference-type="ref" data-reference="pr:sum">58.1.1</a> and Fact <a href="#fact:virtual" data-reference-type="ref" data-reference="fact:virtual">58.1.1</a> are <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/FiniteCovers/Companions/RealTraces.lean#L13"><code>IsWeilFunction.exists_motives</code> (<code>GaussianModel/FiniteCovers/Companions/RealTraces.lean</code>:13)</a>. It combines the coordinates as in Section <a href="#sec:virtual" data-reference-type="ref" data-reference="sec:virtual">58.1</a> and uses <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/FiniteCovers/Companions/Defs.lean#L28"><code>IsVirtual</code> (<code>GaussianModel/FiniteCovers/Companions/Defs.lean</code>:28)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/FiniteCovers/Companions/Traces.lean#L69"><code>isVirtual</code> (<code>GaussianModel/FiniteCovers/Companions/Traces.lean</code>:69)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/FiniteCovers/Companions/VirtualSystems/Main.lean#L139"><code>mem_motives</code> (<code>GaussianModel/FiniteCovers/Companions/VirtualSystems/Main.lean</code>:139)</a>. The span of traces is <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/FiniteCovers/Companions/Defs.lean#L35"><code>motives</code> (<code>GaussianModel/FiniteCovers/Companions/Defs.lean</code>:35)</a>, defined from <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Statement/Representations.lean#L43"><code>System</code> (<code>GaussianModel/Foundations/Statement/Representations.lean</code>:43)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Statement/Representations.lean#L62"><code>Motive</code> (<code>GaussianModel/Foundations/Statement/Representations.lean</code>:62)</a>. We transport the complex constituents by <span class="math inline">\(j^{-1}\)</span>. Each <span class="math inline">\(r\)</span> in Fact <a href="#fact:virtual" data-reference-type="ref" data-reference="fact:virtual">58.1.1</a> is isomorphic to a subrepresentation of <span class="math inline">\(V\otimes_{\mathbb{Q}_{\ell}}\overline{\mathbb{Q}}_{\ell}\)</span>, where <span class="math inline">\(V\)</span> is a finite-dimensional continuous semisimple representation of <span class="math inline">\(G_{\mathbb{Q}}\)</span> over <span class="math inline">\(\mathbb{Q}_{\ell}\)</span>, unramified at almost all primes. Continuity of <span class="math inline">\(r\)</span> follows by restriction. Fact <a href="#fact:virtual" data-reference-type="ref" data-reference="fact:virtual">58.1.1</a> omits an integrality and growth condition on the traces of <span class="math inline">\(V\)</span>.</p>
+<p><span id="lean:partner" data-label="lean:partner"></span> Fact <a href="#fact:partner" data-reference-type="ref" data-reference="fact:partner">58.1.2</a> is <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/FiniteCovers/Companions/Main.lean#L25"><code>HasClasses.exists_galois</code> (<code>GaussianModel/FiniteCovers/Companions/Main.lean</code>:25)</a>. For <span class="math inline">\(u\in U\)</span> the matrix <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/FiniteCovers/Defs.lean#L42"><code>Rep.</code><span class="math inline">\(\Theta\)</span> (<code>GaussianModel/FiniteCovers/Defs.lean</code>:42)</a> evaluates to <span class="math inline">\(e^{a\operatorname{pos}(u)/2}\rho(u)\)</span>. At <span class="math inline">\(u=z^n\)</span> the scalar is <span class="math inline">\(p^{an/2}\)</span>. The class <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/FiniteCovers/MainStatements.lean#L24"><code>HasCompanions</code> (<code>GaussianModel/FiniteCovers/MainStatements.lean</code>:24)</a> records the inertia and polynomial assertions, with instance in <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/FiniteCovers/Assembly/Purity/Companions.lean"><code>Assembly/Purity/Companions</code></a>, line 8. Problem <a href="#pr:weights" data-reference-type="ref" data-reference="pr:weights">58.2.2</a> is an analogue, for one prime, of <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/FiniteCovers/Companions/Representations/UnitaryCharacters.lean#L29"><code>eq_zero_of_weights</code> (<code>GaussianModel/FiniteCovers/Companions/Representations/UnitaryCharacters.lean</code>:29)</a>, which separates periodic functions along varying primes. See also <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/FiniteCovers/Companions/Representations/UnitaryCharacters.lean#L46"><code>eq_sum_of_weights</code> (<code>GaussianModel/FiniteCovers/Companions/Representations/UnitaryCharacters.lean</code>:46)</a>. Problem <a href="#pr:restrict" data-reference-type="ref" data-reference="pr:restrict">58.2.3</a> corresponds to <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/FiniteCovers/Companions/Representations/InducedTrace.lean#L56"><code>mem_pieces_restrict</code> (<code>GaussianModel/FiniteCovers/Companions/Representations/InducedTrace.lean</code>:56)</a>. For the restriction and the matching of characters see <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/FiniteCovers/Companions/Representations/UnitaryCharacters.lean#L67"><code>restrict_mem_span</code> (<code>GaussianModel/FiniteCovers/Companions/Representations/UnitaryCharacters.lean</code>:67)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/SlidingFunctions/Packets/Matching.lean#L38"><code>Matches</code> (<code>GaussianModel/Foundations/SlidingFunctions/Packets/Matching.lean</code>:38)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/FiniteCovers/Companions/Representations/UnitaryCharacters.lean#L88"><code>exists_partner</code> (<code>GaussianModel/FiniteCovers/Companions/Representations/UnitaryCharacters.lean</code>:88)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/FiniteCovers/Companions/Representations/UnitaryCharacters.lean#L96"><code>exists_motive</code> (<code>GaussianModel/FiniteCovers/Companions/Representations/UnitaryCharacters.lean</code>:96)</a>, with <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/FiniteCovers/Companions/Representations/Main.lean#L10"><code>exists_matches</code> (<code>GaussianModel/FiniteCovers/Companions/Representations/Main.lean</code>:10)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/FiniteCovers/Companions/Representations/Main.lean#L27"><code>exists_sum</code> (<code>GaussianModel/FiniteCovers/Companions/Representations/Main.lean</code>:27)</a>. Continuity, as in Problems <a href="#pr:burnside" data-reference-type="ref" data-reference="pr:burnside">58.2.4</a> and <a href="#pr:continuous" data-reference-type="ref" data-reference="pr:continuous">58.2.5</a>, is <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/FiniteCovers/Companions/Representations/AdicMotives.lean#L18"><code>continuous_of_adic</code> (<code>GaussianModel/FiniteCovers/Companions/Representations/AdicMotives.lean</code>:18)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/FiniteCovers/Companions/Representations/AdicMotives.lean#L25"><code>exists_continuous</code> (<code>GaussianModel/FiniteCovers/Companions/Representations/AdicMotives.lean</code>:25)</a>.</p>
+<p><span id="lean:assemble" data-label="lean:assemble"></span> The deduction of Problem <a href="#pr:companion" data-reference-type="ref" data-reference="pr:companion">58.3.4</a> is <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/FiniteCovers/Assembly/CoverTheorems.lean#L79"><code>compatible</code> (<code>GaussianModel/FiniteCovers/Assembly/CoverTheorems.lean</code>:79)</a>. Its first lines choose <span class="math inline">\(j\)</span> as in Problem <a href="#pr:transport" data-reference-type="ref" data-reference="pr:transport">58.3.3</a>. Problem <a href="#pr:arithmetic" data-reference-type="ref" data-reference="pr:arithmetic">58.3.2</a> is <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/FiniteCovers/Assembly/ArtinRepresentations.lean#L21"><code>eventually_exists_isFrob_isFrobAt_mem_inertia</code> (<code>GaussianModel/FiniteCovers/Assembly/ArtinRepresentations.lean</code>:21)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/FiniteCovers/Assembly/ArtinRepresentations.lean#L27"><code>eventually_hasPolynomial</code> (<code>GaussianModel/FiniteCovers/Assembly/ArtinRepresentations.lean</code>:27)</a>. The proof of Fact <a href="#fact:partner" data-reference-type="ref" data-reference="fact:partner">58.1.2</a> compares traces of powers as in Problem <a href="#pr:newton" data-reference-type="ref" data-reference="pr:newton">58.1.2</a>. Problem <a href="#pr:growth" data-reference-type="ref" data-reference="pr:growth">58.2.1</a> and Example <a href="#eg:gaussian" data-reference-type="ref" data-reference="eg:gaussian">58.3.1</a> are ours.</p>
+</div>
+<h1 id="sec:back">§58.4. Looking back <a class="stable-tag" href="tag/EDPY.html" title="Stable tag: cite as Tag EDPY">Tag EDPY</a></h1>
+<p>Recall Fact <a href="#fact:partner" data-reference-type="ref" data-reference="fact:partner">58.1.2</a> and Problems <a href="#pr:burnside" data-reference-type="ref" data-reference="pr:burnside">58.2.4</a> and <a href="#pr:arithmetic" data-reference-type="ref" data-reference="pr:arithmetic">58.3.2</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-semisimple" class="problem tex-env" data-tex-kind="problem" data-tex-number="58.4.1" data-progress-ids="[&quot;EDPZ&quot;,&quot;20270218T050000--from-a-trace-function-to-a-representation__workbook.tex#pr:back-semisimple&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EDPZ.html" title="Stable tag: cite as Tag EDPZ">Tag EDPZ</a>
+<p><strong>Problem 58.4.1</strong>. <em>Why this way?</em> Give a topological group <span class="math inline">\(G\)</span> and a discontinuous homomorphism <span class="math inline">\(r&#39;:G\to\mathrm{GL}_2(\overline{\mathbb{Q}}_{\ell})\)</span> with continuous trace. Which hypothesis of Problem <a href="#pr:continuous" data-reference-type="ref" data-reference="pr:continuous">58.2.5</a> fails for it?</p>
+</div>
+<div id="pr:back-dimension" class="problem tex-env" data-tex-kind="problem" data-tex-number="58.4.2" data-progress-ids="[&quot;EDQ2&quot;,&quot;20270218T050000--from-a-trace-function-to-a-representation__workbook.tex#pr:back-dimension&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EDQ2.html" title="Stable tag: cite as Tag EDQ2">Tag EDQ2</a>
+<p><strong>Problem 58.4.2</strong>. <em>Extreme case.</em> What does the display of Fact <a href="#fact:partner" data-reference-type="ref" data-reference="fact:partner">58.1.2</a> say at <span class="math inline">\(n=0\)</span>? Where does the deduction of the companion lemma use the case <span class="math inline">\(n=f_v\)</span>?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secvirtual">§<a href="#sec:virtual" data-reference-type="ref" data-reference="sec:virtual">58.1</a></h2>
+<dl>
+<dt><a href="#pr:sum" data-reference-type="ref" data-reference="pr:sum">58.1.1</a></dt>
+<dd>
+<p>Use <a href="#eq:coordinate" data-reference-type="eqref" data-reference="eq:coordinate">(58.1.1)</a> with <span class="math inline">\(\sigma&#39;=\gamma(z)\)</span> and recall that <span class="math inline">\(j\)</span> fixes <span class="math inline">\(\mathbb{Q}\)</span>.</p>
+</dd>
+<dt><a href="#pr:newton" data-reference-type="ref" data-reference="pr:newton">58.1.2</a></dt>
+<dd>
+<p>Take the traces of the <span class="math inline">\(t\)</span>-th powers of the two matrices. Transferring coefficients by <span class="math inline">\(j\)</span> commutes with taking power sums.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secselection">§<a href="#sec:selection" data-reference-type="ref" data-reference="sec:selection">58.2</a></h2>
+<dl>
+<dt><a href="#pr:growth" data-reference-type="ref" data-reference="pr:growth">58.2.1</a></dt>
+<dd>
+<p>Expand <span class="math inline">\(|A_m|^2\)</span> and sum the geometric series with ratio <span class="math inline">\(\zeta_i\overline{\zeta_k}\ne1\)</span>.</p>
+</dd>
+<dt><a href="#pr:weights" data-reference-type="ref" data-reference="pr:weights">58.2.2</a></dt>
+<dd>
+<p>Divide by the largest power of <span class="math inline">\(p\)</span> and let <span class="math inline">\(m\to\infty\)</span>. Then repeat with the remaining terms.</p>
+</dd>
+<dt><a href="#pr:restrict" data-reference-type="ref" data-reference="pr:restrict">58.2.3</a></dt>
+<dd>
+<p>For <span class="math inline">\(u\in U\)</span> and a representative <span class="math inline">\(g_i\notin U\)</span> the cosets <span class="math inline">\(ug_iU\)</span> and <span class="math inline">\(U\)</span> differ. Conjugate by <span class="math inline">\(\rho(g_1)\)</span>.</p>
+</dd>
+<dt><a href="#pr:burnside" data-reference-type="ref" data-reference="pr:burnside">58.2.4</a></dt>
+<dd>
+<p>Write <span class="math inline">\(B=\sum_ic_ir&#39;(g_i)\)</span>. For the matrix entries take <span class="math inline">\(B\)</span> with one entry <span class="math inline">\(1\)</span> and all others <span class="math inline">\(0\)</span>.</p>
+</dd>
+<dt><a href="#pr:continuous" data-reference-type="ref" data-reference="pr:continuous">58.2.5</a></dt>
+<dd>
+<p>Right translation by <span class="math inline">\(g_i\)</span> is continuous on <span class="math inline">\(G\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secassemble">§<a href="#sec:assemble" data-reference-type="ref" data-reference="sec:assemble">58.3</a></h2>
+<dl>
+<dt><a href="#pr:inertia" data-reference-type="ref" data-reference="pr:inertia">58.3.1</a></dt>
+<dd>
+<p>An inertia group above <span class="math inline">\(p\)</span> acts trivially on every finite extension of <span class="math inline">\(\mathbb{Q}\)</span> unramified at <span class="math inline">\(p\)</span>. The inertia group in <span class="math inline">\(G_k\)</span> at a prime is the intersection of <span class="math inline">\(G_k\)</span> with the inertia group in <span class="math inline">\(G_{\mathbb{Q}}\)</span>.</p>
+</dd>
+<dt><a href="#pr:arithmetic" data-reference-type="ref" data-reference="pr:arithmetic">58.3.2</a></dt>
+<dd>
+<p>Use <span class="math inline">\(p^{af_v/2}=q_v^{a/2}\)</span> and recall what it means for <span class="math inline">\(\rho\)</span> to realize <span class="math inline">\(\alpha\)</span>.</p>
+</dd>
+<dt><a href="#pr:transport" data-reference-type="ref" data-reference="pr:transport">58.3.3</a></dt>
+<dd>
+<p>Start from any ring isomorphism <span class="math inline">\(j_0:\overline{\mathbb{Q}}_{\ell}\to\mathbb{C}\)</span>. The embedding <span class="math inline">\(j_0\circ\mu\)</span> of <span class="math inline">\(E\)</span> into <span class="math inline">\(\mathbb{C}\)</span> extends to an automorphism of <span class="math inline">\(\mathbb{C}\)</span>.</p>
+</dd>
+<dt><a href="#pr:companion" data-reference-type="ref" data-reference="pr:companion">58.3.4</a></dt>
+<dd>
+<p>For each <span class="math inline">\(\mu\)</span> adapt <span class="math inline">\(j\)</span> to <span class="math inline">\(\mu\)</span>. Extend the identification of <span class="math inline">\(k\)</span> with <span class="math inline">\(K\)</span> to their algebraic closures and transport <span class="math inline">\(r\)</span> along the induced isomorphism of Galois groups.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">58.4</a></h2>
+<dl>
+<dt><a href="#pr:back-semisimple" data-reference-type="ref" data-reference="pr:back-semisimple">58.4.1</a></dt>
+<dd>
+<p>Give <span class="math inline">\(\mathbb{Z}\)</span> the <span class="math inline">\(p\)</span>-adic topology for a prime <span class="math inline">\(p\ne\ell\)</span>. Use the integer as the upper right entry of a unipotent triangular matrix.</p>
+</dd>
+<dt><a href="#pr:back-dimension" data-reference-type="ref" data-reference="pr:back-dimension">58.4.2</a></dt>
+<dd>
+<p>Compare degrees at <span class="math inline">\(n=0\)</span>. How is <span class="math inline">\(z\)</span> chosen for <span class="math inline">\(v\mid p\)</span> in Problem <a href="#pr:arithmetic" data-reference-type="ref" data-reference="pr:arithmetic">58.3.2</a>?</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-GLN">
+<p><span class="bib-label">[GLN]</span> <a href="https://github.com/constantterm/gln/tree/9924a35">constantterm/gln</a> (anonymous), commit <code>9924a35</code>, Apache 2.0.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

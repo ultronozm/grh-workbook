@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-6f65/w987WQGNVAaNXrHQI3o7Ont1xqeOcAYL8Z4ZqI=' 'sha256-fWzLbC0E1c7X16rWJbSn1pRIUWukHKxGOooUCMGwwxk=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>BSD 18. Lengths, poles and seams</title>
+  <link rel="stylesheet" href="tex-site/tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"Q":"\\mathbb{Q}","R":"\\mathbb{R}","Z":"\\mathbb{Z}","C":"\\mathbb{C}","Ga":"\\Gamma_{\\mathrm{arith}}","Ec":"\\mathcal{E}","HS":"\\mathrm{HS}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20270206T020000--lengths-poles-and-seams__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="BSD 18">
+<meta name="tex-site:chapter" content="BSD 18">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org","bsd.org","rcc.org","lgn.org","pcv.org","rmo.org","sec.org","atc.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *","BSD Part *","RCC Part *","LGN Part *","PCV Part *","RMO Part *","SEC Part *","ATC Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20270206T020000--lengths-poles-and-seams__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-27 16:46:17
+      <a href="20270206T020000--lengths-poles-and-seams__workbook.tex" class="my-link">tex</a>
+      <a href="20270206T020000--lengths-poles-and-seams__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20270206T020000--lengths-poles-and-seams__workbook.tex" class="my-link">history</a>
+
+      <a href="bsd.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">BSD 18. Lengths, poles and seams <a class="stable-tag" href="tag/EBQF.html" title="Stable tag: cite as Tag EBQF">Tag EBQF</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:count" id="toc-sec:count">§18.1. A length from a count of integers</a></li>
+<li><a href="#sec:poles" id="toc-sec:poles">§18.2. Poles on one axis</a></li>
+<li><a href="#sec:seams" id="toc-sec:seams">§18.3. Seams and their two masses</a></li>
+<li><a href="#sec:energy" id="toc-sec:energy">§18.4. The energy</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§18.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#seccount" id="toc-seccount">§18.1</a></li>
+<li><a href="#secpoles" id="toc-secpoles">§18.2</a></li>
+<li><a href="#secseams" id="toc-secseams">§18.3</a></li>
+<li><a href="#secenergy" id="toc-secenergy">§18.4</a></li>
+<li><a href="#secback" id="toc-secback">§18.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Chapter <a href="20270206T010000--riemann-roch-on-the-square-of-a-curve__workbook.html#chap" data-reference-type="ref" data-reference="rr1-chap">BSD 17</a>. From Chapter <a href="20270106T010000--tests-invisible-at-every-zero__workbook.html#chap" data-reference-type="ref" data-reference="pi1-chap">ART 25</a>: the Fourier matrices and the functions invisible at the zeros (Definition <a href="20270106T010000--tests-invisible-at-every-zero__workbook.html#def:matrix" data-reference-type="ref" data-reference="pi1-def:matrix">ART 25.1.2</a>), the norms <span class="math inline">\(\lVert f\rVert_{a,j}\)</span> (Definition <a href="20270106T010000--tests-invisible-at-every-zero__workbook.html#def:decay" data-reference-type="ref" data-reference="pi1-def:decay">ART 25.1.1</a>), the count of zeros (Fact <a href="20270106T010000--tests-invisible-at-every-zero__workbook.html#fact:count" data-reference-type="ref" data-reference="pi1-fact:count">ART 25.1.1</a>), Problems <a href="20270106T010000--tests-invisible-at-every-zero__workbook.html#pr:entire" data-reference-type="ref" data-reference="pi1-pr:entire">ART 25.1.1</a> and <a href="20270106T010000--tests-invisible-at-every-zero__workbook.html#pr:converges" data-reference-type="ref" data-reference="pi1-pr:converges">ART 25.1.4</a>, and Theorem <a href="20270106T010000--tests-invisible-at-every-zero__workbook.html#thm:PI" data-reference-type="ref" data-reference="pi1-thm:PI">ART 25.2.1</a>, which we use without its proof. Abelian categories: subobjects, their sums and intersections, short exact sequences. The places of a number field <span class="math inline">\(L\)</span>, with <span class="math inline">\(\sum_{v\mid u}[L_v:\mathbb{Q}_u]=[L:\mathbb{Q}]\)</span> for every place <span class="math inline">\(u\)</span> of <span class="math inline">\(\mathbb{Q}\)</span>.</p>
+<p>Throughout, the <em>level</em> <span class="math inline">\(L\)</span> is a totally imaginary number field, Galois over <span class="math inline">\(\mathbb{Q}\)</span>; we write <span class="math inline">\(G:=\operatorname{Gal}(L/\mathbb{Q})\)</span>, <span class="math inline">\(d:=\lvert G\rvert\)</span>, and <span class="math inline">\(dg\)</span> for the uniform probability measure on <span class="math inline">\(G\)</span>. The example is <span class="math inline">\(L=\mathbb{Q}(i)\)</span>. In <span class="math inline">\(A\ll B\)</span> the implied constant is absolute; in <span class="math inline">\(A\ll_LB\)</span> it depends only on <span class="math inline">\(L\)</span> and on the decay rate named in the statement.</p>
+<p>Theorem <a href="20270206T010000--riemann-roch-on-the-square-of-a-curve__workbook.html#thm:zeta" data-reference-type="ref" data-reference="rr1-thm:zeta">17.4.1</a> is about a divisor <span class="math inline">\((a[\infty],b[\infty];-n)\)</span> with real coefficients and about lengths that are real numbers. This chapter defines these terms. On one axis, a pole prescribes a bound for sections at each place, and the length of the sections is the growth rate of a count of integers: for the bound <span class="math inline">\(e^{A}\)</span> at infinity and <span class="math inline">\(e^{-s}\)</span> at a prime it is <span class="math inline">\(\max(A-s,0)\)</span> (Problem <a href="#pr:count" data-reference-type="ref" data-reference="pr:count">18.1.1</a>). On two axes, a seam is a function <span class="math inline">\(p(t,g)\)</span> that prescribes an order of vanishing along each translate of the diagonal; the function <span class="math inline">\(n\)</span> is an example. A seam has two masses, one for each axis, and an energy, which is a sum over the zeros of the Artin <span class="math inline">\(L\)</span>-functions of <span class="math inline">\(L/\mathbb{Q}\)</span>. These three numbers are the only data of a seam that occur in the formula of Theorem <a href="20270206T030000--riemann-roch-on-two-arithmetic-axes__workbook.html#thm:RR" data-reference-type="ref" data-reference="rr3-thm:RR">19.1.1</a>.</p>
+<h1 id="sec:count">§18.1. A length from a count of integers <a class="stable-tag" href="tag/EBQG.html" title="Stable tag: cite as Tag EBQG">Tag EBQG</a></h1>
+<p>This section computes, in the simplest case, the number that Theorem <a href="20270206T010000--riemann-roch-on-the-square-of-a-curve__workbook.html#thm:zeta" data-reference-type="ref" data-reference="rr1-thm:zeta">17.4.1</a> calls a length, and then defines lengths.</p>
+<p>For a prime <span class="math inline">\(q\)</span> and an integer <span class="math inline">\(m\)</span> write <span class="math inline">\(\lvert m\rvert_q:=q^{-k}\)</span> if <span class="math inline">\(q^k\)</span> is the exact power of <span class="math inline">\(q\)</span> dividing <span class="math inline">\(m\ne0\)</span>, and <span class="math inline">\(\lvert0\rvert_q:=0\)</span>. The next problem is <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>, Example 1.2]</span>.</p>
+<div id="pr:count" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.1.1" data-progress-ids="[&quot;EBQH&quot;,&quot;20270206T020000--lengths-poles-and-seams__workbook.tex#pr:count&quot;]"><a class="stable-tag" href="tag/EBQH.html" title="Stable tag: cite as Tag EBQH">Tag EBQH</a>
+<p><strong>Problem 18.1.1</strong>. Let <span class="math inline">\(q\)</span> be a prime, <span class="math inline">\(A\)</span> real and <span class="math inline">\(s\ge0\)</span>. For an integer <span class="math inline">\(N\ge1\)</span> let <span class="math inline">\(c_N\)</span> be the number of integers <span class="math inline">\(m\)</span> with <span class="math inline">\(\lvert m\rvert\le e^{NA}\)</span> and <span class="math inline">\(\lvert m\rvert_q\le e^{-Ns}\)</span>. Show that <span class="math display">\[c_N=1+2\Bigl\lfloor\frac{e^{NA}}{q^{r}}\Bigr\rfloor
+    \quad\text{with }r:=\Bigl\lceil\frac{Ns}{\log q}\Bigr\rceil,
+    \qquad\frac1N\log c_N\longrightarrow\max(A-s,0)
+    \quad(N\to\infty).\]</span> For <span class="math inline">\(A=2\)</span>, <span class="math inline">\(s=\tfrac12\)</span>, <span class="math inline">\(q=3\)</span> the values of <span class="math inline">\(\tfrac1N\log c_N\)</span> at <span class="math inline">\(N=10,100,300\)</span> are <span class="math inline">\(1.5200\)</span>, <span class="math inline">\(1.5016\)</span>, <span class="math inline">\(1.5006\)</span>.</p>
+</div>
+<p>For <span class="math inline">\(A=s=0\)</span> the count is <span class="math inline">\(3\)</span> for every <span class="math inline">\(N\)</span>, and the limit is <span class="math inline">\(0\)</span>. In the cohomology of Connes and Consani <span class="citation" data-cites="CC">[<a href="#ref-CC">CC</a>]</span> the same bounds give an <span class="math inline">\(H^0\)</span> of dimension one, because <span class="math inline">\(1\)</span> generates <span class="math inline">\(\{-1,0,1\}\)</span> <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>, §1.2]</span>. The lengths of this Part are growth rates and not numbers of generators.</p>
+<div id="def:length" class="definition tex-env" data-tex-kind="definition" data-tex-number="18.1.1"><a class="stable-tag" href="tag/EBQJ.html" title="Stable tag: cite as Tag EBQJ">Tag EBQJ</a>
+<p><strong>Definition 18.1.1</strong> (Length). A <em>length</em> on an abelian category is a function <span class="math inline">\(\ell\)</span> from its objects to <span class="math inline">\([0,\infty)\)</span> such that</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> <span class="math inline">\(\ell(X)=\ell(Y)\)</span> if <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> are isomorphic;</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> <span class="math inline">\(\ell(X)=\ell(X&#39;)+\ell(X&#39;&#39;)\)</span> for every short exact sequence <span class="math inline">\(0\to X&#39;\to X\to X&#39;&#39;\to0\)</span>;</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iii)</span> <span class="math inline">\(\ell(X)=0\)</span> only if <span class="math inline">\(X=0\)</span>.</p></li>
+</ol>
+<p>If the category has a tensor product, <span class="math inline">\(\ell\)</span> is <em>multiplicative</em> if <span class="math inline">\(\ell(X\otimes Y)=\ell(X)\ell(Y)\)</span> for all objects <span class="math inline">\(X,Y\)</span>. We write <span class="math inline">\(\ell X\)</span> for <span class="math inline">\(\ell(X)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270206T010000--riemann-roch-on-the-square-of-a-curve__workbook.html">Chapter BSD 17</a>; <a href="20270206T060000--sections-as-an-intersection__workbook.html">Chapter BSD 22</a>; Chapter BSD 25: <a href="20270206T090000--the-intersection-of-two-conditions__workbook.html#pr:euler">Problem 25.1.1</a></div><!-- used-in:end -->
+</div>
+<p>This is <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>, Definition 2.1]</span>. The dimension is a multiplicative length on finite-dimensional vector spaces. The length of Fact <a href="#fact:axis" data-reference-type="ref" data-reference="fact:axis">18.2.1</a> takes every nonnegative real value.</p>
+<div id="pr:equal-length" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.1.2" data-progress-ids="[&quot;EBQK&quot;,&quot;20270206T020000--lengths-poles-and-seams__workbook.tex#pr:equal-length&quot;]"><a class="stable-tag" href="tag/EBQK.html" title="Stable tag: cite as Tag EBQK">Tag EBQK</a>
+<p><strong>Problem 18.1.2</strong>. Let <span class="math inline">\(\ell\)</span> be a length and <span class="math inline">\(X&#39;,X&#39;&#39;\)</span> subobjects of an object <span class="math inline">\(X\)</span>. Show that <span class="math inline">\(X&#39;=X&#39;&#39;\)</span> if <span class="math inline">\(X&#39;\subseteq X&#39;&#39;\)</span> and <span class="math inline">\(\ell X&#39;=\ell X&#39;&#39;\)</span>, and that <span class="math display">\[\ell(X&#39;+X&#39;&#39;)+\ell(X&#39;\cap X&#39;&#39;)=\ell X&#39;+\ell X&#39;&#39; .\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270206T060000--sections-as-an-intersection__workbook.html">Chapter BSD 22</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:poles">§18.2. Poles on one axis <a class="stable-tag" href="tag/EBQL.html" title="Stable tag: cite as Tag EBQL">Tag EBQL</a></h1>
+<p>This section defines the bounds for poles on one axis and states which objects of sections <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>]</span> attaches to them. The bounds of Problem <a href="#pr:count" data-reference-type="ref" data-reference="pr:count">18.1.1</a> sit at two places of <span class="math inline">\(\mathbb{Q}\)</span>; in general they sit at places of <span class="math inline">\(L\)</span> and on intervals of a real coordinate. An <em>axis</em> at the level <span class="math inline">\(L\)</span> is the disjoint union of the set of places of <span class="math inline">\(L\)</span> and <span class="math inline">\(\mathbb{R}\times G\)</span>.</p>
+<div id="def:poles" class="definition tex-env" data-tex-kind="definition" data-tex-number="18.2.1"><a class="stable-tag" href="tag/EBQM.html" title="Stable tag: cite as Tag EBQM">Tag EBQM</a>
+<p><strong>Definition 18.2.1</strong> (Cells, poles, widths). Fix the level <span class="math inline">\(L\)</span>.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> A <em>place cell</em> is a place <span class="math inline">\(v\)</span> of <span class="math inline">\(L\)</span>. Its <em>mass</em> is <span class="math inline">\([L_v:\mathbb{Q}_u]/d\)</span>, where <span class="math inline">\(u\)</span> is the place of <span class="math inline">\(\mathbb{Q}\)</span> below <span class="math inline">\(v\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> A <em>time cell</em> is a set <span class="math inline">\([\tau,\tau&#39;)\times\{g\}\)</span> with real <span class="math inline">\(\tau&lt;\tau&#39;\)</span> and <span class="math inline">\(g\in G\)</span>, called its <em>label</em>. Its mass is <span class="math inline">\((\tau&#39;-\tau)/d\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iii)</span> A <em>pole</em> is a real function <span class="math inline">\(B\)</span> on the axis that is a finite real linear combination of indicator functions <span class="math inline">\(\mathbf{1}_C\)</span> of cells <span class="math inline">\(C\)</span>. Its <em>width</em> <span class="math inline">\(w(B)\)</span> is the corresponding combination of the masses of the cells.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iv)</span> For poles <span class="math inline">\(B,B&#39;\)</span> we write <span class="math inline">\(B\le B&#39;\)</span> if <span class="math inline">\(B(x)\le B&#39;(x)\)</span> at every point <span class="math inline">\(x\)</span>, and <span class="math inline">\(B\wedge B&#39;\)</span> for the pointwise minimum, which is a pole.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(v)</span> A <em>drop</em> is a pole <span class="math inline">\(s\mathbf{1}_C\)</span> with <span class="math inline">\(C\)</span> a cell and <span class="math inline">\(s\ge0\)</span>; its mass is its width.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270206T060000--sections-as-an-intersection__workbook.html">Chapter BSD 22</a>; <a href="20270206T080000--changing-the-packet__workbook.html">Chapter BSD 24</a>; <a href="20270206T090000--the-intersection-of-two-conditions__workbook.html">Chapter BSD 25</a>; <a href="20270206T100000--one-frobenius-displacement__workbook.html">Chapter BSD 26</a></div><!-- used-in:end -->
+</div>
+<p>This is <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>, Definition 2.2]</span>. The width does not depend on the way <span class="math inline">\(B\)</span> is written, since it is the integral of <span class="math inline">\(B\)</span> for the measure that gives each place its mass and has density <span class="math inline">\(dt\,dg\)</span> on <span class="math inline">\(\mathbb{R}\times G\)</span>. The place cells carry bounds such as those of Problem <a href="#pr:count" data-reference-type="ref" data-reference="pr:count">18.1.1</a>: the pole with coefficient <span class="math inline">\(A\)</span> at the places above <span class="math inline">\(\infty\)</span> and <span class="math inline">\(-s\)</span> at the places above the prime <span class="math inline">\(q\)</span> has width <span class="math inline">\(A-s\)</span> (Problem <a href="#pr:masses" data-reference-type="ref" data-reference="pr:masses">18.2.1</a>). The time cells are the cells on which a seam is tested (Definition <a href="#def:joint" data-reference-type="ref" data-reference="def:joint">18.3.3</a>).</p>
+<div id="pr:masses" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.2.1" data-progress-ids="[&quot;EBQN&quot;,&quot;20270206T020000--lengths-poles-and-seams__workbook.tex#pr:masses&quot;]"><a class="stable-tag" href="tag/EBQN.html" title="Stable tag: cite as Tag EBQN">Tag EBQN</a>
+<p><strong>Problem 18.2.1</strong>. At the level <span class="math inline">\(\mathbb{Q}(i)\)</span>, show that the place cells above <span class="math inline">\(2\)</span>, above <span class="math inline">\(3\)</span> and above <span class="math inline">\(\infty\)</span> have mass <span class="math inline">\(1\)</span>, and that the two place cells above <span class="math inline">\(5\)</span> have mass <span class="math inline">\(\tfrac12\)</span> each. At any level, show that the pole with coefficient <span class="math inline">\(1\)</span> at every place above a given place of <span class="math inline">\(\mathbb{Q}\)</span> and <span class="math inline">\(0\)</span> elsewhere has width <span class="math inline">\(1\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:chain">Problem 18.2.2</a>; <a href="20270206T070000--cohomology-from-wide-divisors__workbook.html">Chapter BSD 23</a>; <a href="20270206T100000--one-frobenius-displacement__workbook.html">Chapter BSD 26</a></div><!-- used-in:end -->
+</div>
+<p>At the level <span class="math inline">\(\mathbb{Q}(i)\)</span> we write <span class="math inline">\(a[\infty]\)</span> for the pole <span class="math inline">\(a\mathbf{1}_v\)</span>, <span class="math inline">\(v\)</span> the infinite place; it has width <span class="math inline">\(a\)</span>.</p>
+<p>The following is the part of <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>, Theorem 2.9]</span> about one axis. These sheets do not prove it.</p>
+<div id="fact:axis" class="fact tex-env" data-tex-kind="fact" data-tex-number="18.2.1">
+<p><strong>Fact 18.2.1</strong> (Sections on one axis). <em>There are a <span class="math inline">\(\mathbb{Q}\)</span>-linear abelian category with a tensor product that is exact in each variable, a multiplicative length <span class="math inline">\(\ell\)</span> on it, and for every pole <span class="math inline">\(B\)</span> at every level an object <span class="math inline">\(\Gamma_{\mathrm{arith}}(B)\)</span>, with monomorphisms <span class="math inline">\(\Gamma_{\mathrm{arith}}(B)\to\Gamma_{\mathrm{arith}}(B&#39;)\)</span> for <span class="math inline">\(B\le B&#39;\)</span> that are compatible with composition, such that for all poles <span class="math inline">\(B,B&#39;\le B&#39;&#39;\)</span> <span class="math display">\[\ell\,\Gamma_{\mathrm{arith}}(B)=\max(w(B),0),\qquad
+    \Gamma_{\mathrm{arith}}(B)\cap\Gamma_{\mathrm{arith}}(B&#39;)=\Gamma_{\mathrm{arith}}(B\wedge B&#39;),\]</span> the intersection being taken among the subobjects of <span class="math inline">\(\Gamma_{\mathrm{arith}}(B&#39;&#39;)\)</span>.</em></p>
+</div>
+<div id="pr:chain" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.2.2" data-progress-ids="[&quot;EBQP&quot;,&quot;20270206T020000--lengths-poles-and-seams__workbook.tex#pr:chain&quot;]"><a class="stable-tag" href="tag/EBQP.html" title="Stable tag: cite as Tag EBQP">Tag EBQP</a>
+<p><strong>Problem 18.2.2</strong>. Let <span class="math inline">\(A_0\)</span> be the pole with coefficient <span class="math inline">\(1\)</span> at every place above a given prime and <span class="math inline">\(0\)</span> elsewhere (Problem <a href="#pr:masses" data-reference-type="ref" data-reference="pr:masses">18.2.1</a>). Show that <span class="math display">\[\Gamma_{\mathrm{arith}}(A_0)\supsetneq\Gamma_{\mathrm{arith}}(A_0/2)\supsetneq\Gamma_{\mathrm{arith}}(A_0/3)\supsetneq\cdots,\]</span> and deduce that the object <span class="math inline">\(\Gamma_{\mathrm{arith}}(A_0)\)</span>, of length <span class="math inline">\(1\)</span>, has no composition series.</p>
+</div>
+<p>On the projective line, a line bundle of degree one has a two-dimensional space of sections. It is the direct sum of the line of sections vanishing at a point <span class="math inline">\(x\)</span> and the line of sections vanishing at a point <span class="math inline">\(y\ne x\)</span>. The next problem is the analogue for two drops <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>, Example 2.11]</span>.</p>
+<div id="pr:two-cells" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.2.3" data-progress-ids="[&quot;EBQQ&quot;,&quot;20270206T020000--lengths-poles-and-seams__workbook.tex#pr:two-cells&quot;]"><a class="stable-tag" href="tag/EBQQ.html" title="Stable tag: cite as Tag EBQQ">Tag EBQQ</a>
+<p><strong>Problem 18.2.3</strong>. Let <span class="math inline">\(X,Y\)</span> be drops on disjoint cells, of masses <span class="math inline">\(u,v\)</span>, and <span class="math inline">\(B\)</span> a pole with <span class="math inline">\(w(B)=u+v\)</span>. Show that <span class="math display">\[\Gamma_{\mathrm{arith}}(B)=\Gamma_{\mathrm{arith}}(B-X)\oplus\Gamma_{\mathrm{arith}}(B-Y).\]</span></p>
+</div>
+<h1 id="sec:seams">§18.3. Seams and their two masses <a class="stable-tag" href="tag/EBQR.html" title="Stable tag: cite as Tag EBQR">Tag EBQR</a></h1>
+<p>This section defines the data that prescribe vanishing along the translates of the diagonal on two axes.</p>
+<p>Each of the two axes carries a coordinate <span class="math inline">\((t_j,g_j)\in\mathbb{R}\times G\)</span>, <span class="math inline">\(j=1,2\)</span>. The <em>relative coordinate</em> is <span class="math display">\[(t,g):=(t_1-t_2,\ g_1g_2^{-1})\in\mathbb{R}\times G .\]</span> Recall that a smooth function <span class="math inline">\(f\)</span> on <span class="math inline">\(\mathbb{R}\times G\)</span> has decay <span class="math inline">\(a&gt;0\)</span> if <span class="math inline">\(\lVert f\rVert_{a,j}=\max_{0\le l\le j}\sup_{t,g}
+e^{a\lvert t\rvert}\lvert\partial_t^lf(t,g)\rvert\)</span> is finite for every <span class="math inline">\(j\ge0\)</span> (Definition <a href="20270106T010000--tests-invisible-at-every-zero__workbook.html#def:decay" data-reference-type="ref" data-reference="pi1-def:decay">ART 25.1.1</a>).</p>
+<div id="def:seam" class="definition tex-env" data-tex-kind="definition" data-tex-number="18.3.1"><a class="stable-tag" href="tag/EBQS.html" title="Stable tag: cite as Tag EBQS">Tag EBQS</a>
+<p><strong>Definition 18.3.1</strong> (Seam). A <em>seam</em> at the level <span class="math inline">\(L\)</span> is a real function <span class="math inline">\(p\)</span> on <span class="math inline">\(\mathbb{R}\times G\)</span> such that the function <span class="math display">\[f(t,g):=e^{t/2}p(t,g),\]</span> called the <em>balanced function</em> of <span class="math inline">\(p\)</span>, is smooth of decay <span class="math inline">\(a\)</span> for some <span class="math inline">\(a&gt;\tfrac12\)</span>. The <em>masses</em> of <span class="math inline">\(p\)</span> are <span class="math display">\[\mu(p):=\int_{\mathbb{R}\times G}p(t,g)\,dt\,dg,\qquad
+    \nu(p):=\int_{\mathbb{R}\times G}e^{t}p(t,g)\,dt\,dg .\]</span> A seam is <em>effective</em> if <span class="math inline">\(p\ge0\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270206T050000--why-the-correction-is-the-energy__workbook.html">Chapter BSD 21</a>; <a href="20270206T060000--sections-as-an-intersection__workbook.html">Chapter BSD 22</a>; <a href="20270206T100000--one-frobenius-displacement__workbook.html">Chapter BSD 26</a></div><!-- used-in:end -->
+</div>
+<p>This is <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>, Definitions 2.3 and 5.4]</span>. The two integrals are those of <span class="math inline">\(e^{-t/2}f\)</span> and <span class="math inline">\(e^{t/2}f\)</span>, which converge because <span class="math inline">\(a&gt;\tfrac12\)</span>.</p>
+<div id="def:divisor" class="definition tex-env" data-tex-kind="definition" data-tex-number="18.3.2"><a class="stable-tag" href="tag/EBQT.html" title="Stable tag: cite as Tag EBQT">Tag EBQT</a>
+<p><strong>Definition 18.3.2</strong> (Divisor on two axes). A <em>divisor on two axes</em> at the level <span class="math inline">\(L\)</span> is a triple <span class="math inline">\(D=(B_1,B_2;p)\)</span> of two poles and a seam. Its <em>widths</em> are <span class="math display">\[w_1:=w(B_1)+\mu(p),\qquad w_2:=w(B_2)+\nu(p).\]</span> A <em>rectangle</em> is a divisor with <span class="math inline">\(p=0\)</span>. We write <span class="math inline">\(D\le D&#39;\)</span> if <span class="math inline">\(B_1\le B_1&#39;\)</span>, <span class="math inline">\(B_2\le B_2&#39;\)</span> and <span class="math inline">\(p\le p&#39;\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: Chapter BSD 17: <a href="20270206T010000--riemann-roch-on-the-square-of-a-curve__workbook.html#thm:zeta">Theorem 17.4.1</a>; <a href="20270206T060000--sections-as-an-intersection__workbook.html">Chapter BSD 22</a>; <a href="20270206T080000--changing-the-packet__workbook.html">Chapter BSD 24</a></div><!-- used-in:end -->
+</div>
+<p>This is <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>, Definition 2.4]</span>. The seam of a divisor is the analogue of the coefficient of a curve in a divisor on a surface. Thus vanishing to order <span class="math inline">\(p\ge0\)</span> is prescribed by the divisor <span class="math inline">\((B_1,B_2;-p)\)</span>, whose widths are <span class="math inline">\(w(B_1)-\mu(p)\)</span> and <span class="math inline">\(w(B_2)-\nu(p)\)</span>. The function <span class="math inline">\(n\)</span> of Theorem <a href="20270206T010000--riemann-roch-on-the-square-of-a-curve__workbook.html#thm:zeta" data-reference-type="ref" data-reference="rr1-thm:zeta">17.4.1</a>, which does not depend on <span class="math inline">\(g\)</span>, is an effective seam, so that <span class="math inline">\((a[\infty],b[\infty];-n)\)</span> is a divisor on two axes at the level <span class="math inline">\(\mathbb{Q}(i)\)</span>; from here on a seam is called <span class="math inline">\(p\)</span>, as in <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>]</span>.</p>
+<div id="pr:why-exp" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.3.1" data-progress-ids="[&quot;EBQU&quot;,&quot;20270206T020000--lengths-poles-and-seams__workbook.tex#pr:why-exp&quot;]"><a class="stable-tag" href="tag/EBQU.html" title="Stable tag: cite as Tag EBQU">Tag EBQU</a>
+<p><strong>Problem 18.3.1</strong>. In Problem <a href="20270206T010000--riemann-roch-on-the-square-of-a-curve__workbook.html#pr:genus" data-reference-type="ref" data-reference="rr1-pr:genus">17.2.4</a>, on the square of a curve over a finite field with <span class="math inline">\(q\)</span> elements, the numbers <span class="math inline">\(a-\mu\)</span> and <span class="math inline">\(b-\nu\)</span> are <span class="math inline">\(a-\sum_kn_k\)</span> and <span class="math inline">\(b-\sum_kn_kq^k\)</span>. Show that these are the widths <span class="math inline">\(w_1,w_2\)</span> of <span class="math inline">\((B_1,B_2;-p)\)</span> when <span class="math inline">\(w(B_1)=a\)</span>, <span class="math inline">\(w(B_2)=b\)</span> and the measure <span class="math inline">\(p(t)\,dt\)</span> is replaced by the sum of the point masses <span class="math inline">\(n_k\)</span> at <span class="math inline">\(t=k\log q\)</span>.</p>
+</div>
+<p>The examples of this Part use the normal density <span class="math display">\[\kappa_{\beta}(t):=\frac{1}{\beta\sqrt{2\pi}}e^{-t^2/(2\beta^2)}
+  \qquad(\beta&gt;0)\]</span> and the seam <span class="math inline">\(p_{\beta}(t,g):=e^{-t/2}\kappa_{\beta}(t)\)</span>, which does not depend on <span class="math inline">\(g\)</span>. For a seam <span class="math inline">\(p\)</span> that does not depend on <span class="math inline">\(g\)</span> write <span class="math inline">\(P(s):=\int_{\mathbb{R}}p(t)e^{st}\,dt\)</span>, as in Section <a href="20270206T010000--riemann-roch-on-the-square-of-a-curve__workbook.html#sec:plan" data-reference-type="ref" data-reference="rr1-sec:plan">17.4</a>, so that <span class="math inline">\(\mu(p)=P(0)\)</span> and <span class="math inline">\(\nu(p)=P(1)\)</span>.</p>
+<div id="pr:gauss-masses" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.3.2" data-progress-ids="[&quot;EBQV&quot;,&quot;20270206T020000--lengths-poles-and-seams__workbook.tex#pr:gauss-masses&quot;]"><a class="stable-tag" href="tag/EBQV.html" title="Stable tag: cite as Tag EBQV">Tag EBQV</a>
+<p><strong>Problem 18.3.2</strong>. For <span class="math inline">\(p=p_{\beta}\)</span> show that <span class="math inline">\(P(s)=e^{\beta^2(s-1/2)^2/2}\)</span>, so that <span class="math inline">\(\mu(p_{\beta})=\nu(p_{\beta})=e^{\beta^2/8}\)</span>. This is <span class="math inline">\(1.0012508\)</span> for <span class="math inline">\(\beta=\tfrac1{10}\)</span> and <span class="math inline">\(1.0050125\)</span> for <span class="math inline">\(\beta=\tfrac15\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270206T030000--riemann-roch-on-two-arithmetic-axes__workbook.html">Chapter BSD 19</a>: <a href="20270206T030000--riemann-roch-on-two-arithmetic-axes__workbook.html#pr:gauss-chi">Problem 19.1.3</a></div><!-- used-in:end -->
+</div>
+<p>Interchanging the two axes replaces <span class="math inline">\((t,g)\)</span> by <span class="math inline">\((-t,g^{-1})\)</span> and a seam <span class="math inline">\(p\)</span> by the seam <span class="math inline">\(\check{p}\)</span> of the next problem <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>, §5.2]</span>.</p>
+<div id="pr:swap" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.3.3" data-progress-ids="[&quot;EBQW&quot;,&quot;20270206T020000--lengths-poles-and-seams__workbook.tex#pr:swap&quot;]"><a class="stable-tag" href="tag/EBQW.html" title="Stable tag: cite as Tag EBQW">Tag EBQW</a>
+<p><strong>Problem 18.3.3</strong>. For a seam <span class="math inline">\(p\)</span> put <span class="math inline">\(\check{p}(t,g):=e^{-t}p(-t,g^{-1})\)</span>. Show that <span class="math inline">\(\check{p}\)</span> is a seam with balanced function <span class="math inline">\(f(-t,g^{-1})\)</span>, and that <span class="math inline">\(\mu(\check{p})=\nu(p)\)</span> and <span class="math inline">\(\nu(\check{p})=\mu(p)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:energy-converges">Problem 18.4.1</a>; <a href="20270206T030000--riemann-roch-on-two-arithmetic-axes__workbook.html">Chapter BSD 19</a></div><!-- used-in:end -->
+</div>
+<p>We state for information what the sections of a divisor <span class="math inline">\((B_1,B_2;-p)\)</span> are when <span class="math inline">\(p\)</span> is effective with compact support. Theorem <a href="20270206T030000--riemann-roch-on-two-arithmetic-axes__workbook.html#thm:RR" data-reference-type="ref" data-reference="rr3-thm:RR">19.1.1</a> refers to this definition, and no problem of this Part uses it. Write <span class="math inline">\(W(B_1,B_2):=\Gamma_{\mathrm{arith}}(B_1)\otimes\Gamma_{\mathrm{arith}}(B_2)\)</span>. A pole or a seam at the level <span class="math inline">\(L\)</span> defines one at every level <span class="math inline">\(L&#39;\supseteq L\)</span>, by composition with the restriction of places and of automorphisms from <span class="math inline">\(L&#39;\)</span> to <span class="math inline">\(L\)</span>.</p>
+<div id="def:joint" class="definition tex-env" data-tex-kind="definition" data-tex-number="18.3.3"><a class="stable-tag" href="tag/EBQX.html" title="Stable tag: cite as Tag EBQX">Tag EBQX</a>
+<p><strong>Definition 18.3.3</strong> (Joint kernel). Let <span class="math inline">\(B_1,B_2\)</span> be poles and <span class="math inline">\(p\)</span> an effective seam. A <em>test</em> consists of time cells <span class="math inline">\(C_1,C_2\)</span> and real numbers <span class="math inline">\(s,r&gt;0\)</span> for which there is <span class="math inline">\(\epsilon&gt;0\)</span> with <span class="math display">\[s+e^{-t}r\le p(t,g)-\epsilon\]</span> for all <span class="math inline">\((t_1,g_1)\in C_1\)</span>, <span class="math inline">\((t_2,g_2)\in C_2\)</span> and <span class="math inline">\((t,g)=(t_1-t_2,g_1g_2^{-1})\)</span>. The <em>joint kernel</em> <span class="math inline">\(Z(p)\)</span> is the largest subobject of <span class="math inline">\(W(B_1,B_2)\)</span> contained in <span class="math display">\[W(B_1-s\mathbf{1}_{C_1},B_2)+W(B_1,B_2-r\mathbf{1}_{C_2})\]</span> for every test, at every level containing <span class="math inline">\(L\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:order-two">Problem 18.3.4</a>; Chapter BSD 19: <a href="20270206T030000--riemann-roch-on-two-arithmetic-axes__workbook.html#thm:RR">Theorem 19.1.1</a>; <a href="20270206T090000--the-intersection-of-two-conditions__workbook.html">Chapter BSD 25</a></div><!-- used-in:end -->
+</div>
+<p>This is <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>, Definition 2.5]</span>; the existence of the largest subobject is part of <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>, Theorem 2.8]</span>. At relative time <span class="math inline">\(t\)</span>, a depth <span class="math inline">\(r\)</span> on the second axis counts as the depth <span class="math inline">\(e^{-t}r\)</span> on the first; the factor <span class="math inline">\(e^{t}\)</span> in <span class="math inline">\(\nu(p)\)</span> is the inverse conversion. The condition is membership in a sum of two subobjects, not in one of them. The next problem shows the same for vanishing to order two at a point of a surface <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>, §2.2]</span>.</p>
+<div id="pr:order-two" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.3.4" data-progress-ids="[&quot;EBQY&quot;,&quot;20270206T020000--lengths-poles-and-seams__workbook.tex#pr:order-two&quot;]"><a class="stable-tag" href="tag/EBQY.html" title="Stable tag: cite as Tag EBQY">Tag EBQY</a>
+<p><strong>Problem 18.3.4</strong>. Let <span class="math inline">\(k\)</span> be a field. A power series in <span class="math inline">\(k[[x,y]]\)</span> vanishes to order two at the origin if its coefficients of <span class="math inline">\(1\)</span>, <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span> vanish. Show that the ideal of these series is <span class="math display">\[\bigl((x)+(y^2)\bigr)\cap\bigl((x^2)+(y)\bigr),\]</span> and that <span class="math inline">\(x^2+y^2\)</span> lies in it but in neither <span class="math inline">\((x)\)</span> nor <span class="math inline">\((y)\)</span>. Which subobject in Definition <a href="#def:joint" data-reference-type="ref" data-reference="def:joint">18.3.3</a> corresponds to the ideal <span class="math inline">\((x^s)+(y^r)\)</span>?</p>
+</div>
+<h1 id="sec:energy">§18.4. The energy <a class="stable-tag" href="tag/EBQZ.html" title="Stable tag: cite as Tag EBQZ">Tag EBQZ</a></h1>
+<p>This section defines the third number attached to a seam, the sum over zeros that Theorem <a href="20270206T030000--riemann-roch-on-two-arithmetic-axes__workbook.html#thm:RR" data-reference-type="ref" data-reference="rr3-thm:RR">19.1.1</a> subtracts from the product of the widths.</p>
+<p>Let <span class="math inline">\(\varrho\)</span> run over the irreducible unitary representations of <span class="math inline">\(G\)</span>, one from each isomorphism class, with space <span class="math inline">\(V_{\varrho}\)</span>, character <span class="math inline">\(\chi_{\varrho}\)</span> and dimension <span class="math inline">\(d_{\varrho}\)</span>. The completed <span class="math inline">\(L\)</span>-function <span class="math inline">\(\xi(s,\chi_{\varrho})\)</span> (Definition <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#def:completed" data-reference-type="ref" data-reference="ar1-def:completed">ART 1.3.1</a>) is entire and its zeros have real part <span class="math inline">\(\tfrac12\)</span> (Problem <a href="20270106T010000--tests-invisible-at-every-zero__workbook.html#pr:entire" data-reference-type="ref" data-reference="pi1-pr:entire">ART 25.1.1</a>); this rests on Theorems <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#thm:artin" data-reference-type="ref" data-reference="ar1-thm:artin">ART 1.1.1</a> and <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#thm:erh" data-reference-type="ref" data-reference="ar1-thm:erh">ART 1.1.3</a>. Write <span class="math display">\[s_u:=\tfrac12+iu,\qquad
+  m_{\varrho}(u):=\operatorname{ord}_{s=s_u}\xi(s,\chi_{\varrho})
+  \qquad(u\in\mathbb{R}),\]</span> and <span class="math inline">\(\mathcal{Z}_{\varrho}\)</span> for the multiset of the real numbers <span class="math inline">\(u\)</span> with <span class="math inline">\(m_{\varrho}(u)&gt;0\)</span>, each taken <span class="math inline">\(m_{\varrho}(u)\)</span> times. For the trivial representation <span class="math inline">\(\mathbf{1}\)</span>, the numbers <span class="math inline">\(s_u\)</span> with <span class="math inline">\(u\in\mathcal{Z}_{\mathbf{1}}\)</span> are the nontrivial zeros of <span class="math inline">\(\zeta\)</span>. Write <span class="math inline">\(\lVert M\rVert_{\mathrm{HS}}^2:=\operatorname{tr}(MM^*)\)</span> for an endomorphism <span class="math inline">\(M\)</span> of <span class="math inline">\(V_{\varrho}\)</span>.</p>
+<div id="def:energy" class="definition tex-env" data-tex-kind="definition" data-tex-number="18.4.1"><a class="stable-tag" href="tag/EBR2.html" title="Stable tag: cite as Tag EBR2">Tag EBR2</a>
+<p><strong>Definition 18.4.1</strong> (Packet, energy, null seams). Let <span class="math inline">\(p\)</span> be a seam with balanced function <span class="math inline">\(f\)</span>. For each <span class="math inline">\(\varrho\)</span> and <span class="math inline">\(u\in\mathbb{R}\)</span> write <span class="math display">\[f_{\varrho}(u):=\int_{\mathbb{R}\times G}f(t,g)\,e^{iut}\varrho(g)^{-1}\,dt\,dg
+    \in\operatorname{End}(V_{\varrho}),\]</span> which is <span class="math inline">\(\mathcal{F}_{\varrho}(s_u;f)\)</span> in the notation of Definition <a href="20270106T010000--tests-invisible-at-every-zero__workbook.html#def:matrix" data-reference-type="ref" data-reference="pi1-def:matrix">ART 25.1.2</a>. The <em>packet</em> of <span class="math inline">\(p\)</span> is the family <span class="math inline">\(\alpha(p):=(f_{\varrho}(u))_{\varrho,\,u\in\mathcal{Z}_{\varrho}}\)</span>. The <em>energy</em> of <span class="math inline">\(p\)</span> is <span class="math display">\[\mathcal{E}(p):=\frac12\sum_{\varrho}\sum_{u\in\mathcal{Z}_{\varrho}}
+    \lVert f_{\varrho}(u)\rVert_{\mathrm{HS}}^2 ,\]</span> the inner sum over the multiset. The seam <span class="math inline">\(p\)</span> is <em>null</em> if <span class="math inline">\(\alpha(p)=0\)</span>, that is, if <span class="math inline">\(\mathcal{E}(p)=0\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270206T010000--riemann-roch-on-the-square-of-a-curve__workbook.html">Chapter BSD 17</a>; <a href="20270206T030000--riemann-roch-on-two-arithmetic-axes__workbook.html">Chapter BSD 19</a>; <a href="20270206T040000--hearing-the-zeros__workbook.html">Chapter BSD 20</a>: <a href="20270206T040000--hearing-the-zeros__workbook.html#pr:matrices">Problem 20.3.2</a>; <a href="20270206T050000--why-the-correction-is-the-energy__workbook.html">Chapter BSD 21</a>; <a href="20270206T060000--sections-as-an-intersection__workbook.html">Chapter BSD 22</a> <details><summary>and 2 more</summary><div><a href="20270206T080000--changing-the-packet__workbook.html">Chapter BSD 24</a>; <a href="20270206T100000--one-frobenius-displacement__workbook.html">Chapter BSD 26</a></div></details></div><!-- used-in:end -->
+</div>
+<p>This is <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>, Definitions 2.6 and 5.2]</span>. In the notation of Definition <a href="20270106T010000--tests-invisible-at-every-zero__workbook.html#def:weil" data-reference-type="ref" data-reference="pi1-def:weil">ART 25.1.3</a>, <span class="math inline">\(\mathcal{E}(p)=\mathcal{W}(f)\)</span>. The packet is additive in <span class="math inline">\(p\)</span>. If the balanced function of <span class="math inline">\(p\)</span> is invisible at the zeros (Definition <a href="20270106T010000--tests-invisible-at-every-zero__workbook.html#def:matrix" data-reference-type="ref" data-reference="pi1-def:matrix">ART 25.1.2</a>), then <span class="math inline">\(p\)</span> is null.</p>
+<div id="pr:energy-converges" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.4.1" data-progress-ids="[&quot;EBR3&quot;,&quot;20270206T020000--lengths-poles-and-seams__workbook.tex#pr:energy-converges&quot;]"><a class="stable-tag" href="tag/EBR3.html" title="Stable tag: cite as Tag EBR3">Tag EBR3</a>
+<p><strong>Problem 18.4.1</strong>. Let <span class="math inline">\(p\)</span> be a seam whose balanced function <span class="math inline">\(f\)</span> has decay <span class="math inline">\(a\)</span>. Deduce from Problem <a href="20270106T010000--tests-invisible-at-every-zero__workbook.html#pr:converges" data-reference-type="ref" data-reference="pi1-pr:converges">ART 25.1.4</a> that the sum defining <span class="math inline">\(\mathcal{E}(p)\)</span> converges, with <span class="math inline">\(\mathcal{E}(p)\ll_L\lVert f\rVert_{a,2}^2\)</span>. Show that <span class="math inline">\(\mathcal{E}(-p)=\mathcal{E}(p)=\mathcal{E}(\check{p})\)</span>, with <span class="math inline">\(\check{p}\)</span> as in Problem <a href="#pr:swap" data-reference-type="ref" data-reference="pr:swap">18.3.3</a>.</p>
+</div>
+<div id="pr:label-free" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.4.2" data-progress-ids="[&quot;EBR4&quot;,&quot;20270206T020000--lengths-poles-and-seams__workbook.tex#pr:label-free&quot;]"><a class="stable-tag" href="tag/EBR4.html" title="Stable tag: cite as Tag EBR4">Tag EBR4</a>
+<p><strong>Problem 18.4.2</strong>. Let <span class="math inline">\(p\)</span> be a seam that does not depend on <span class="math inline">\(g\)</span>. Show that <span class="math inline">\(f_{\varrho}(u)=0\)</span> for <span class="math inline">\(\varrho\ne\mathbf{1}\)</span>, and that <span class="math display">\[\mathcal{E}(p)=\frac12\sum_{\rho}\lvert P(\rho)\rvert^2 ,\]</span> the sum over the nontrivial zeros <span class="math inline">\(\rho\)</span> of <span class="math inline">\(\zeta\)</span> with multiplicity.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270206T030000--riemann-roch-on-two-arithmetic-axes__workbook.html">Chapter BSD 19</a>; <a href="20270206T040000--hearing-the-zeros__workbook.html">Chapter BSD 20</a></div><!-- used-in:end -->
+</div>
+<p>By Problem <a href="#pr:label-free" data-reference-type="ref" data-reference="pr:label-free">18.4.2</a> the energy of a seam that does not depend on <span class="math inline">\(g\)</span> is the same at every level. More generally, passing from a seam to the seam that it defines at a larger level changes neither its masses nor its energy <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>, §5.2]</span>: the representations of the smaller Galois group keep their <span class="math inline">\(L\)</span>-functions (Problem <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#pr:inflate" data-reference-type="ref" data-reference="ar1-pr:inflate">ART 1.2.5</a>), and the other representations give the matrix zero.</p>
+<p>Write <span class="math inline">\(\gamma_1\le\gamma_2\le\cdots\)</span> for the positive ordinates of the zeros of <span class="math inline">\(\zeta\)</span>, repeated according to multiplicity. The first three are <span class="math inline">\(14.134725\)</span>, <span class="math inline">\(21.022040\)</span>, <span class="math inline">\(25.010858\)</span>, and <span class="math inline">\(21\)</span> of them are less than <span class="math inline">\(80\)</span>.</p>
+<div id="pr:gauss-energy" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.4.3" data-progress-ids="[&quot;EBR5&quot;,&quot;20270206T020000--lengths-poles-and-seams__workbook.tex#pr:gauss-energy&quot;]"><a class="stable-tag" href="tag/EBR5.html" title="Stable tag: cite as Tag EBR5">Tag EBR5</a>
+<p><strong>Problem 18.4.3</strong>. For the seam <span class="math inline">\(p_{1/10}\)</span> show that <span class="math inline">\(\lvert P(\tfrac12+i\gamma)\rvert^2=e^{-\gamma^2/100}\)</span>, which is <span class="math inline">\(0.13562\)</span>, <span class="math inline">\(0.01204\)</span>, <span class="math inline">\(0.00192\)</span> at <span class="math inline">\(\gamma_1,\gamma_2,\gamma_3\)</span>, and that <span class="math inline">\(\mathcal{E}(p_{1/10})=\sum_{k\ge1}e^{-\gamma_k^2/100}\)</span>. Show that the terms with <span class="math inline">\(\gamma_k&gt;80\)</span> contribute <span class="math inline">\(\ll e^{-64}\)</span>. The sum is <span class="math inline">\(0.14970\)</span>; show that <span class="math inline">\(\gamma_1\)</span> gives <span class="math inline">\(91\%\)</span> of it. For <span class="math inline">\(\beta^2=\tfrac12\)</span> the term of <span class="math inline">\(\gamma_1\)</span> would be <span class="math inline">\(e^{-\gamma_1^2/2}\approx4\times10^{-44}\)</span>, which is why the examples take <span class="math inline">\(\beta\)</span> small.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270206T030000--riemann-roch-on-two-arithmetic-axes__workbook.html">Chapter BSD 19</a>; Chapter BSD 20: <a href="20270206T040000--hearing-the-zeros__workbook.html#pr:gauss-translate">Problem 20.1.2</a></div><!-- used-in:end -->
+</div>
+<p>Chapter <a href="20270206T040000--hearing-the-zeros__workbook.html#chap" data-reference-type="ref" data-reference="rr4-chap">BSD 20</a> adds to a seam a translate of it. The next problem computes the masses and the packet of the translate.</p>
+<div id="pr:translate-seam" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.4.4" data-progress-ids="[&quot;EBR6&quot;,&quot;20270206T020000--lengths-poles-and-seams__workbook.tex#pr:translate-seam&quot;]"><a class="stable-tag" href="tag/EBR6.html" title="Stable tag: cite as Tag EBR6">Tag EBR6</a>
+<p><strong>Problem 18.4.4</strong>. For a seam <span class="math inline">\(p\)</span>, <span class="math inline">\(u\in\mathbb{R}\)</span> and <span class="math inline">\(h\in G\)</span> put <span class="math display">\[p_{u,h}(t,g):=e^{-u/2}p(t-u,h^{-1}g).\]</span> Show that <span class="math inline">\(\mu(p_{u,h})=e^{-u/2}\mu(p)\)</span> and <span class="math inline">\(\nu(p_{u,h})=e^{u/2}\nu(p)\)</span>, and that the balanced function <span class="math inline">\(f^{u,h}\)</span> of <span class="math inline">\(p_{u,h}\)</span> satisfies <span class="math display">\[f^{u,h}_{\varrho}(v)=e^{iuv}f_{\varrho}(v)\varrho(h)^{-1}
+    \qquad(v\in\mathbb{R}).\]</span> Deduce <span class="math inline">\(\mathcal{E}(p_{u,h})=\mathcal{E}(p)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270206T040000--hearing-the-zeros__workbook.html">Chapter BSD 20</a></div><!-- used-in:end -->
+</div>
+<p>Theorem <a href="20270106T010000--tests-invisible-at-every-zero__workbook.html#thm:PI" data-reference-type="ref" data-reference="pi1-thm:PI">ART 25.2.1</a> produces null seams (Problem <a href="#pr:null-exists" data-reference-type="ref" data-reference="pr:null-exists">18.4.5</a>). A nonzero null seam does not have compact support: at every level, <span class="math inline">\(\mathcal{E}(p)\ge c_{\lambda}\int f^2\,dt\,dg\)</span> for every seam <span class="math inline">\(p\)</span> supported in <span class="math inline">\(I\times G\)</span> with <span class="math inline">\(I\)</span> an interval of length <span class="math inline">\(\lambda\)</span>, where <span class="math inline">\(c_{\lambda}&gt;0\)</span> depends only on <span class="math inline">\(\lambda\)</span> <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>, Proposition 5.7]</span>. These sheets neither prove nor use this inequality.</p>
+<div id="pr:null-exists" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.4.5" data-progress-ids="[&quot;EBR7&quot;,&quot;20270206T020000--lengths-poles-and-seams__workbook.tex#pr:null-exists&quot;]"><a class="stable-tag" href="tag/EBR7.html" title="Stable tag: cite as Tag EBR7">Tag EBR7</a>
+<p><strong>Problem 18.4.5</strong>. Let <span class="math inline">\(p\)</span> be a seam and <span class="math inline">\(T\in\mathbb{R}\)</span>. Deduce from Theorem <a href="20270106T010000--tests-invisible-at-every-zero__workbook.html#thm:PI" data-reference-type="ref" data-reference="pi1-thm:PI">ART 25.2.1</a> that there is an effective seam, vanishing for <span class="math inline">\(t&lt;T\)</span>, whose sum with <span class="math inline">\(p\)</span> is null.</p>
+</div>
+<h1 id="sec:back">§18.5. Looking back <a class="stable-tag" href="tag/EBR8.html" title="Stable tag: cite as Tag EBR8">Tag EBR8</a></h1>
+<p>Recall the poles and their widths (Definition <a href="#def:poles" data-reference-type="ref" data-reference="def:poles">18.2.1</a>), the sections on one axis (Fact <a href="#fact:axis" data-reference-type="ref" data-reference="fact:axis">18.2.1</a>), seams and their masses (Definition <a href="#def:seam" data-reference-type="ref" data-reference="def:seam">18.3.1</a>) and the energy (Definition <a href="#def:energy" data-reference-type="ref" data-reference="def:energy">18.4.1</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-growth" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.5.1" data-progress-ids="[&quot;EBR9&quot;,&quot;20270206T020000--lengths-poles-and-seams__workbook.tex#pr:back-growth&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EBR9.html" title="Stable tag: cite as Tag EBR9">Tag EBR9</a>
+<p><strong>Problem 18.5.1</strong>. <em>Reconstruct.</em> Prove that the number of integers <span class="math inline">\(m\)</span> with <span class="math inline">\(\lvert m\rvert\le e^{NA}\)</span> and <span class="math inline">\(\lvert m\rvert_q\le e^{-Ns}\)</span> has growth rate <span class="math inline">\(\max(A-s,0)\)</span> as <span class="math inline">\(N\to\infty\)</span>.</p>
+</div>
+<div id="pr:back-weights" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.5.2" data-progress-ids="[&quot;EBRA&quot;,&quot;20270206T020000--lengths-poles-and-seams__workbook.tex#pr:back-weights&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EBRA.html" title="Stable tag: cite as Tag EBRA">Tag EBRA</a>
+<p><strong>Problem 18.5.2</strong>. <em>Why this way?</em> The energy uses the transform of the balanced function <span class="math inline">\(e^{t/2}p\)</span> at real frequencies. For a seam that does not depend on <span class="math inline">\(g\)</span>, at which points <span class="math inline">\(s\)</span> is <span class="math inline">\(P(s)\)</span> evaluated? What would replace these points if the energy used the transform of <span class="math inline">\(p\)</span> at real frequencies, and what would then happen to the identity <span class="math inline">\(\mathcal{E}(\check{p})=\mathcal{E}(p)\)</span>?</p>
+</div>
+<div id="pr:back-levels" class="problem tex-env" data-tex-kind="problem" data-tex-number="18.5.3" data-progress-ids="[&quot;EBRB&quot;,&quot;20270206T020000--lengths-poles-and-seams__workbook.tex#pr:back-levels&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EBRB.html" title="Stable tag: cite as Tag EBRB">Tag EBRB</a>
+<p><strong>Problem 18.5.3</strong>. <em>Vary it.</em> At the level <span class="math inline">\(\mathbb{Q}(i)\)</span> let <span class="math inline">\(p\)</span> be a seam that vanishes unless <span class="math inline">\(g=1\)</span>, and <span class="math inline">\(\overline{p}(t):=\int_Gp(t,g)\,dg\)</span> its average. Show that <span class="math inline">\(p\)</span> and <span class="math inline">\(\overline{p}\)</span> have the same masses. Which terms of <span class="math inline">\(\mathcal{E}(p)\)</span> are missing from <span class="math inline">\(\mathcal{E}(\overline{p})\)</span>?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="seccount">§<a href="#sec:count" data-reference-type="ref" data-reference="sec:count">18.1</a></h2>
+<dl>
+<dt><a href="#pr:count" data-reference-type="ref" data-reference="pr:count">18.1.1</a></dt>
+<dd>
+<p>The second condition says <span class="math inline">\(q^r\mid m\)</span>. Count the multiples of <span class="math inline">\(q^r\)</span> in an interval, and use <span class="math inline">\(q^r=e^{Ns+O(1)}\)</span>. If <span class="math inline">\(A&lt;s\)</span> the count is <span class="math inline">\(1\)</span> for large <span class="math inline">\(N\)</span>.</p>
+</dd>
+<dt><a href="#pr:equal-length" data-reference-type="ref" data-reference="pr:equal-length">18.1.2</a></dt>
+<dd>
+<p>Apply additivity to <span class="math inline">\(0\to X&#39;\to X&#39;&#39;\to X&#39;&#39;/X&#39;\to0\)</span> and to <span class="math inline">\(0\to X&#39;\cap X&#39;&#39;\to X&#39;\oplus X&#39;&#39;\to X&#39;+X&#39;&#39;\to0\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secpoles">§<a href="#sec:poles" data-reference-type="ref" data-reference="sec:poles">18.2</a></h2>
+<dl>
+<dt><a href="#pr:masses" data-reference-type="ref" data-reference="pr:masses">18.2.1</a></dt>
+<dd>
+<p>The primes <span class="math inline">\(2\)</span> and <span class="math inline">\(3\)</span> and the infinite place have one place above them, and <span class="math inline">\(5=(2+i)(2-i)\)</span>.</p>
+</dd>
+<dt><a href="#pr:chain" data-reference-type="ref" data-reference="pr:chain">18.2.2</a></dt>
+<dd>
+<p>The lengths are <span class="math inline">\(1,\tfrac12,\tfrac13,\dots\)</span>. In an object with a composition series of <span class="math inline">\(n\)</span> terms, a strictly decreasing chain of subobjects has at most <span class="math inline">\(n\)</span> terms.</p>
+</dd>
+<dt><a href="#pr:two-cells" data-reference-type="ref" data-reference="pr:two-cells">18.2.3</a></dt>
+<dd>
+<p>The intersection is <span class="math inline">\(\Gamma_{\mathrm{arith}}(B-X-Y)\)</span>, of width <span class="math inline">\(0\)</span>. Compare the length of the sum with <span class="math inline">\(\ell\,\Gamma_{\mathrm{arith}}(B)\)</span> by Problem <a href="#pr:equal-length" data-reference-type="ref" data-reference="pr:equal-length">18.1.2</a>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secseams">§<a href="#sec:seams" data-reference-type="ref" data-reference="sec:seams">18.3</a></h2>
+<dl>
+<dt><a href="#pr:gauss-masses" data-reference-type="ref" data-reference="pr:gauss-masses">18.3.2</a></dt>
+<dd>
+<p>Complete the square in the exponent.</p>
+</dd>
+<dt><a href="#pr:swap" data-reference-type="ref" data-reference="pr:swap">18.3.3</a></dt>
+<dd>
+<p>Substitute <span class="math inline">\((t,g)\mapsto(-t,g^{-1})\)</span>, which preserves <span class="math inline">\(dt\,dg\)</span>.</p>
+</dd>
+<dt><a href="#pr:order-two" data-reference-type="ref" data-reference="pr:order-two">18.3.4</a></dt>
+<dd>
+<p>Both sides are spanned by monomials. List the monomials <span class="math inline">\(x^ky^l\)</span> in each of the two sums of ideals. For the question, compare with the kernel of <span class="math inline">\(k[[x,y]]\to k[x]/(x^s)\otimes k[y]/(y^r)\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secenergy">§<a href="#sec:energy" data-reference-type="ref" data-reference="sec:energy">18.4</a></h2>
+<dl>
+<dt><a href="#pr:energy-converges" data-reference-type="ref" data-reference="pr:energy-converges">18.4.1</a></dt>
+<dd>
+<p>The matrix of <span class="math inline">\(\check{p}\)</span> at <span class="math inline">\((\varrho,u)\)</span> is the adjoint of <span class="math inline">\(f_{\varrho}(u)\)</span>, because <span class="math inline">\(f\)</span> is real and <span class="math inline">\(\varrho\)</span> is unitary.</p>
+</dd>
+<dt><a href="#pr:label-free" data-reference-type="ref" data-reference="pr:label-free">18.4.2</a></dt>
+<dd>
+<p>The average of <span class="math inline">\(\varrho(g)^{-1}\)</span> over <span class="math inline">\(G\)</span> is the projection onto the invariants of <span class="math inline">\(V_{\varrho}\)</span>. The zeros <span class="math inline">\(\tfrac12\pm i\gamma\)</span> give equal terms.</p>
+</dd>
+<dt><a href="#pr:gauss-energy" data-reference-type="ref" data-reference="pr:gauss-energy">18.4.3</a></dt>
+<dd>
+<p>By Fact <a href="20270106T010000--tests-invisible-at-every-zero__workbook.html#fact:count" data-reference-type="ref" data-reference="pi1-fact:count">ART 25.1.1</a> with <span class="math inline">\(G=1\)</span>, the number of <span class="math inline">\(\gamma_k\)</span> in <span class="math inline">\([n,n+1]\)</span> is <span class="math inline">\(\ll\log(2+n)\)</span>. Compare <span class="math inline">\(\sum_{n\ge80}\log(2+n)e^{-n^2/100}\)</span> with its first term.</p>
+</dd>
+<dt><a href="#pr:translate-seam" data-reference-type="ref" data-reference="pr:translate-seam">18.4.4</a></dt>
+<dd>
+<p>Substitute <span class="math inline">\((t,g)\mapsto(t+u,hg)\)</span> and use <span class="math inline">\(\varrho(hg)^{-1}=\varrho(g)^{-1}\varrho(h)^{-1}\)</span>.</p>
+</dd>
+<dt><a href="#pr:null-exists" data-reference-type="ref" data-reference="pr:null-exists">18.4.5</a></dt>
+<dd>
+<p>Take <span class="math inline">\(e^{-t/2}Q\)</span>, where <span class="math inline">\(Q\ge0\)</span> is the function that the theorem attaches to <span class="math inline">\(-f\)</span> and the half-line <span class="math inline">\([T,\infty)\)</span>, with a rate of decay greater than <span class="math inline">\(\tfrac12\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">18.5</a></h2>
+<dl>
+<dt><a href="#pr:back-growth" data-reference-type="ref" data-reference="pr:back-growth">18.5.1</a></dt>
+<dd>
+<p>Translate the second condition into a divisibility, count multiples in an interval, and take logarithms.</p>
+</dd>
+<dt><a href="#pr:back-weights" data-reference-type="ref" data-reference="pr:back-weights">18.5.2</a></dt>
+<dd>
+<p>Write the transform of <span class="math inline">\(e^{t/2}p\)</span> at the frequency <span class="math inline">\(u\)</span> as a value of <span class="math inline">\(P\)</span>, then apply the swap of the two axes to the line of these points.</p>
+</dd>
+<dt><a href="#pr:back-levels" data-reference-type="ref" data-reference="pr:back-levels">18.5.3</a></dt>
+<dd>
+<p>The averaged seam does not depend on <span class="math inline">\(g\)</span>, so only one of the two characters of <span class="math inline">\(G\)</span> gives a nonzero matrix.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-CC">
+<p><span class="bib-label">[CC]</span> A. Connes and C. Consani, <a href="https://doi.org/10.1016/j.bulsci.2023.103293"><em>Riemann–Roch for <span class="math inline">\(\overline{\operatorname{Spec}\mathbb{Z}}\)</span></em></a>, Bull. Sci. Math. <strong>187</strong> (2023), 103293.</p>
+</div>
+<div class="bib-entry" id="ref-S1">
+<p><span class="bib-label">[S1]</span> OpenAI, <em>Synthetic arithmetic cohomology I. Construction and Riemann–Roch</em>, December 25, 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0364b3e</code>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

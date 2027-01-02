@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-6f65/w987WQGNVAaNXrHQI3o7Ont1xqeOcAYL8Z4ZqI=' 'sha256-ObL1honFRXcER481Y0sJXCG6tzyK/314ZdFimv0t/6I=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>LGN 141. Sliding functions</title>
+  <link rel="stylesheet" href="tex-site/tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/constantterm/gln/blob/9924a35/#1\\#L#2}{\\texttt{#3} (\\nolinkurl{#1}:#2)}",3],"R":"\\mathbb{R}","Q":"\\mathbb{Q}","C":"\\mathbb{C}","Z":"\\mathbb{Z}","Qlb":"\\overline{\\mathbb{Q}}_{\\ell}","pos":"\\operatorname{pos}","coh":"\\operatorname{coh}","fr":"\\operatorname{fr}","tr":"\\operatorname{tr}","GL":"\\mathrm{GL}","Sc":"\\mathcal{S}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20270305T040000--sliding-functions__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="LGN 141">
+<meta name="tex-site:chapter" content="LGN 141">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org","bsd.org","rcc.org","lgn.org","pcv.org","rmo.org","sec.org","atc.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *","BSD Part *","RCC Part *","LGN Part *","PCV Part *","RMO Part *","SEC Part *","ATC Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20270305T040000--sliding-functions__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2027-01-01 09:47:45
+      <a href="20270305T040000--sliding-functions__workbook.tex" class="my-link">tex</a>
+      <a href="20270305T040000--sliding-functions__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20270305T040000--sliding-functions__workbook.tex" class="my-link">history</a>
+
+      <a href="lgn.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">LGN 141. Sliding functions <a class="stable-tag" href="tag/EG97.html" title="Stable tag: cite as Tag EG97">Tag EG97</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:slides" id="toc-sec:slides">§141.1. The definition</a></li>
+<li><a href="#sec:exact" id="toc-sec:exact">§141.2. An exact case</a></li>
+<li><a href="#sec:theorem" id="toc-sec:theorem">§141.3. The quoted theorem</a></li>
+<li><a href="#sec:examples" id="toc-sec:examples">§141.4. Four examples</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§141.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secslides" id="toc-secslides">§141.1</a></li>
+<li><a href="#secexact" id="toc-secexact">§141.2</a></li>
+<li><a href="#sectheorem" id="toc-sectheorem">§141.3</a></li>
+<li><a href="#secexamples" id="toc-secexamples">§141.4</a></li>
+<li><a href="#secback" id="toc-secback">§141.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<p>Add <span class="math inline">\(u\,\varphi(\zeta)\)</span> to the shift of the mark at each <span class="math inline">\(\zeta\in Z\)</span>, where <span class="math inline">\(u\)</span> is a real function of finitely many controls. For the cyclotomic module, which continuous functions <span class="math inline">\(\varphi:Z\to\mathbb{R}\)</span> leave the coherence unchanged for every <span class="math inline">\(u\)</span>, every narrow pair and every <span class="math inline">\(N\ge1\)</span>? We first treat constant functions for the trivial module by translating a register. For modules of <span class="math inline">\(\ell\)</span>-adic systems over <span class="math inline">\(\mathbb{Q}\)</span> we quote the general answer from <span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span>.</p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Chapters <a href="20270305T010000--leading-digits-as-flags__workbook.html#chap" data-reference-type="ref" data-reference="lgn138-chap">LGN 138</a>–<a href="20270305T030000--averages-over-frobenius-elements-and-coherence__workbook.html#chap" data-reference-type="ref" data-reference="lgn140-chap">LGN 140</a> and their notation; in particular the cover and the world fixed in Chapter <a href="20270305T030000--averages-over-frobenius-elements-and-coherence__workbook.html#chap" data-reference-type="ref" data-reference="lgn140-chap">LGN 140</a>, the function <span class="math inline">\(b=b_0\circ\gamma\)</span> of a coefficient module with one type, narrow pairs and the coherence (Definitions <a href="20270305T030000--averages-over-frobenius-elements-and-coherence__workbook.html#def:narrow" data-reference-type="ref" data-reference="lgn140-def:narrow">140.3.1</a> and <a href="20270305T030000--averages-over-frobenius-elements-and-coherence__workbook.html#def:coherence" data-reference-type="ref" data-reference="lgn140-def:coherence">140.3.2</a>). We use <span class="math inline">\(\ell\)</span>-adic systems over <span class="math inline">\(\mathbb{Q}\)</span> and their constituents (Definition <a href="20270302T080000--class-functions-and-irreducible-characters__workbook.html#def:system" data-reference-type="ref" data-reference="lgn121-def:system">121.3.1</a>), and the ring isomorphism <span class="math inline">\(j:\overline{\mathbb{Q}}_{\ell}\to\mathbb{C}\)</span> fixed in Chapter <a href="20270302T080000--class-functions-and-irreducible-characters__workbook.html#chap" data-reference-type="ref" data-reference="lgn121-chap">LGN 121</a>. For a constituent <span class="math inline">\(U:G_{\mathbb{Q}}\to\mathrm{GL}_d(\overline{\mathbb{Q}}_{\ell})\)</span> we write <span class="math inline">\(jU\)</span> for the homomorphism <span class="math inline">\(G_{\mathbb{Q}}\to\mathrm{GL}_d(\mathbb{C})\)</span> obtained by applying <span class="math inline">\(j\)</span> to the matrix entries. A prime <span class="math inline">\(p\ne\ell\)</span> is <em>good</em> for a system <span class="math inline">\(\rho\)</span> if <span class="math inline">\(\rho\)</span> is trivial on <span class="math inline">\(I_p\)</span>. Recall that for <span class="math inline">\(\zeta\in C_p\)</span> we have <span class="math inline">\(\gamma(\zeta)\in F I_p\)</span> for some arithmetic Frobenius <span class="math inline">\(F\)</span> at <span class="math inline">\(p\)</span> (Fact <a href="20270218T040000--recurrences-and-l-adic-approximation__workbook.html#fact:stage" data-reference-type="ref" data-reference="lgn57-fact:stage">57.1.1</a>). Every <span class="math inline">\(z\in Z\)</span> is <span class="math inline">\(r_0(\xi)g\)</span> for a unique <span class="math inline">\(\xi\in\mathbb{R}\)</span> and a unique <span class="math inline">\(g\in\ker\operatorname{pos}\)</span>. <em>Almost everywhere</em> refers to the Haar measure of <span class="math inline">\(Z\)</span>.</p>
+<h4 id="what-this-part-proves-and-what-it-quotes." data-workbook-navigation>What this Part proves and what it quotes.</h4>
+<p>The problems prove uniformity of the first <span class="math inline">\(N\)</span> digits of an <span class="math inline">\(N\)</span>-variable function (Problem <a href="20270305T010000--leading-digits-as-flags__workbook.html#pr:fibers" data-reference-type="ref" data-reference="lgn138-pr:fibers">138.1.3</a>), the effect of translating the registers on a mark (Problem <a href="20270305T020000--the-mark-of-an-l-adic-vector__workbook.html#pr:translate" data-reference-type="ref" data-reference="lgn139-pr:translate">139.2.6</a>) and bounds for the norm of an average and its change under a shift (Problems <a href="20270305T030000--averages-over-frobenius-elements-and-coherence__workbook.html#pr:lower" data-reference-type="ref" data-reference="lgn140-pr:lower">140.2.5</a>, <a href="20270305T030000--averages-over-frobenius-elements-and-coherence__workbook.html#pr:upper" data-reference-type="ref" data-reference="lgn140-pr:upper">140.3.2</a> and <a href="20270305T030000--averages-over-frobenius-elements-and-coherence__workbook.html#pr:shift" data-reference-type="ref" data-reference="lgn140-pr:shift">140.3.3</a>). Here we prove that the sliding functions form a real vector space and that constants slide for the trivial module. Chapter <a href="20270305T030000--averages-over-frobenius-elements-and-coherence__workbook.html#chap" data-reference-type="ref" data-reference="lgn140-chap">LGN 140</a> takes the cover and its Frobenius classes from Fact <a href="20270218T040000--recurrences-and-l-adic-approximation__workbook.html#fact:stage" data-reference-type="ref" data-reference="lgn57-fact:stage">57.1.1</a>, the limit for continuous functions of compact support from Fact <a href="20270302T010000--a-real-representation-of-the-whole-group__workbook.html#fact:classes" data-reference-type="ref" data-reference="lgn114-fact:classes">114.1.1</a>(iii) and the map to the Galois group from Theorem <a href="20270215T162500--the-map-gamma-for-every-absolute-cover__workbook.html#thm:gamma" data-reference-type="ref" data-reference="lgn29-thm:gamma">29.1.1</a>. We quote from <span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span> the triangle inequality for <span class="math inline">\(d_2\)</span> (Chapter <a href="20270305T010000--leading-digits-as-flags__workbook.html#chap" data-reference-type="ref" data-reference="lgn138-chap">LGN 138</a>), the existence of the flags <span class="math inline">\(c_N(x)\)</span> (Fact <a href="20270305T010000--leading-digits-as-flags__workbook.html#fact:lead" data-reference-type="ref" data-reference="lgn138-fact:lead">138.4.1</a>) and of a module with one type (Fact <a href="20270305T020000--the-mark-of-an-l-adic-vector__workbook.html#fact:module" data-reference-type="ref" data-reference="lgn139-fact:module">139.3.1</a>), the laws of averages (Fact <a href="20270305T030000--averages-over-frobenius-elements-and-coherence__workbook.html#fact:average" data-reference-type="ref" data-reference="lgn140-fact:average">140.2.1</a>), the two limit results (Facts <a href="20270305T030000--averages-over-frobenius-elements-and-coherence__workbook.html#fact:limit" data-reference-type="ref" data-reference="lgn140-fact:limit">140.3.1</a> and <a href="20270305T030000--averages-over-frobenius-elements-and-coherence__workbook.html#fact:coherence" data-reference-type="ref" data-reference="lgn140-fact:coherence">140.3.2</a>) and the classification of sliding functions (Fact <a href="#fact:sliding" data-reference-type="ref" data-reference="fact:sliding">141.3.1</a>). We use the classification only in Section <a href="#sec:theorem" data-reference-type="ref" data-reference="sec:theorem">141.3</a> and the four examples of Section <a href="#sec:examples" data-reference-type="ref" data-reference="sec:examples">141.4</a>.</p>
+<h1 id="sec:slides">§141.1. The definition <a class="stable-tag" href="tag/EG98.html" title="Stable tag: cite as Tag EG98">Tag EG98</a></h1>
+<p>For a narrow pair <span class="math inline">\((\kappa,\delta)\)</span>, a function <span class="math inline">\(\varphi:Z\to\mathbb{R}\)</span> and a real function <span class="math inline">\(u\)</span> on the words in the controls which depends on a finite set of controls, we write <span class="math inline">\(\delta+u\varphi\)</span> for the family of shifts <span class="math display">\[(\delta+u\varphi)(\zeta)(x):=\delta(\zeta)(x)+u(x)\,\varphi(\zeta)+\mathbb{Z}.\]</span> If <span class="math inline">\(\varphi\)</span> is Borel, the pair <span class="math inline">\((\kappa,\delta+u\varphi)\)</span> is narrow.</p>
+<div id="def:slides" class="definition tex-env" data-tex-kind="definition" data-tex-number="141.1.1"><a class="stable-tag" href="tag/EG99.html" title="Stable tag: cite as Tag EG99">Tag EG99</a>
+<p><strong>Definition 141.1.1</strong>. Let <span class="math inline">\(M\)</span> be an integral coefficient module with one type, so that <span class="math inline">\(\operatorname{coh}_N(\kappa,\delta)\)</span> is defined for every <span class="math inline">\(N\ge1\)</span> and every narrow pair (Fact <a href="20270305T030000--averages-over-frobenius-elements-and-coherence__workbook.html#fact:coherence" data-reference-type="ref" data-reference="lgn140-fact:coherence">140.3.2</a>). A Borel function <span class="math inline">\(\varphi:Z\to\mathbb{R}\)</span> which is bounded on <span class="math inline">\(\{|\operatorname{pos}|\le B\}\)</span> for every real <span class="math inline">\(B\)</span> <em>slides</em> for <span class="math inline">\(M\)</span> if <span class="math display">\[\operatorname{coh}_N(\kappa,\delta+u\varphi)=\operatorname{coh}_N(\kappa,\delta)\]</span> for every <span class="math inline">\(N\ge1\)</span>, every narrow pair <span class="math inline">\((\kappa,\delta)\)</span> and every real function <span class="math inline">\(u\)</span> on the words in the controls which depends on a finite set of controls (<span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span>, <a href="#lean:slides">Lean details</a>).</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270305T050000--the-box-of-a-frame__workbook.html">Chapter LGN 142</a>: <a href="20270305T050000--the-box-of-a-frame__workbook.html#def:box">Definition 142.2.1</a>; <a href="20270305T060000--a-sliding-exponential-has-an-integer-exponent__workbook.html">Chapter LGN 143</a>; <a href="20270305T070000--superrigidity-from-a-bound-for-the-dimension__workbook.html">Chapter LGN 144</a></div><!-- used-in:end -->
+</div>
+<div id="pr:sum" class="problem tex-env" data-tex-kind="problem" data-tex-number="141.1.1" data-progress-ids="[&quot;EG9A&quot;,&quot;20270305T040000--sliding-functions__workbook.tex#pr:sum&quot;]"><a class="stable-tag" href="tag/EG9A.html" title="Stable tag: cite as Tag EG9A">Tag EG9A</a>
+<p><strong>Problem 141.1.1</strong>. Let <span class="math inline">\(\varphi\)</span> and <span class="math inline">\(\varphi&#39;\)</span> slide for <span class="math inline">\(M\)</span>. Prove that <span class="math inline">\(\varphi+\varphi&#39;\)</span> slides for <span class="math inline">\(M\)</span>.</p>
+</div>
+<div id="pr:scalar" class="problem tex-env" data-tex-kind="problem" data-tex-number="141.1.2" data-progress-ids="[&quot;EG9B&quot;,&quot;20270305T040000--sliding-functions__workbook.tex#pr:scalar&quot;]"><a class="stable-tag" href="tag/EG9B.html" title="Stable tag: cite as Tag EG9B">Tag EG9B</a>
+<p><strong>Problem 141.1.2</strong>. Show that the zero function slides for <span class="math inline">\(M\)</span> and that if <span class="math inline">\(\varphi\)</span> slides for <span class="math inline">\(M\)</span>, so does <span class="math inline">\(a\varphi\)</span> for <span class="math inline">\(a\in\mathbb{R}\)</span>.</p>
+</div>
+<h1 id="sec:exact">§141.2. An exact case <a class="stable-tag" href="tag/EG9C.html" title="Stable tag: cite as Tag EG9C">Tag EG9C</a></h1>
+<p>For the trivial module we prove that the constant functions slide. A shift by a function with values in the grid <span class="math inline">\(\ell^{-m}\mathbb{Z}\)</span> is the effect of a gate, and Fact <a href="20270305T010000--leading-digits-as-flags__workbook.html#fact:lead" data-reference-type="ref" data-reference="lgn138-fact:lead">138.4.1</a>(iv) reduces real values to values in the grid.</p>
+<div id="pr:exact" class="problem tex-env" data-tex-kind="problem" data-tex-number="141.2.1" data-progress-ids="[&quot;EG9D&quot;,&quot;20270305T040000--sliding-functions__workbook.tex#pr:exact&quot;]"><a class="stable-tag" href="tag/EG9D.html" title="Stable tag: cite as Tag EG9D">Tag EG9D</a>
+<p><strong>Problem 141.2.1</strong>. Let <span class="math inline">\(M\)</span> be the trivial module, <span class="math inline">\(a\in\mathbb{Z}\)</span>, <span class="math inline">\(m\ge0\)</span> an integer and <span class="math inline">\(u\)</span> a function from the words in the controls to <span class="math inline">\(\ell^{-m}\mathbb{Z}\)</span> which depends on a finite set of controls. Let <span class="math inline">\(n\ge m\)</span>, <span class="math inline">\(N\ge1\)</span> and let <span class="math inline">\((\kappa,\delta)\)</span> be narrow. Find a gate <span class="math inline">\(\eta\)</span> such that <span class="math display">\[m_{N,n}\bigl(1,\delta(\zeta)+ua\bigr)
+    =g(\eta)^{-1}\,m_{N,n}\bigl(1,\delta(\zeta)\bigr)
+    \qquad(\zeta\in Z).\]</span> Deduce that if the marking of <span class="math inline">\((\kappa,\delta)\)</span> is marked, then so is that of <span class="math inline">\((\kappa,\delta+ua)\)</span>, and the two pairs have the same energy <span class="math inline">\(E_{N,n}(z)\)</span> at every <span class="math inline">\(z\in Z\)</span>.</p>
+</div>
+<div id="pr:constants" class="problem tex-env" data-tex-kind="problem" data-tex-number="141.2.2" data-progress-ids="[&quot;EG9E&quot;,&quot;20270305T040000--sliding-functions__workbook.tex#pr:constants&quot;]"><a class="stable-tag" href="tag/EG9E.html" title="Stable tag: cite as Tag EG9E">Tag EG9E</a>
+<p><strong>Problem 141.2.2</strong>. Prove that for the trivial module every constant function <span class="math inline">\(\varphi=a\in\mathbb{R}\)</span> slides.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:trivial">Problem 141.4.1</a>; <a href="20270305T050000--the-box-of-a-frame__workbook.html">Chapter LGN 142</a></div><!-- used-in:end -->
+</div>
+<p>For the cyclotomic module (Example <a href="20270305T020000--the-mark-of-an-l-adic-vector__workbook.html#eg:coefs" data-reference-type="ref" data-reference="lgn139-eg:coefs">139.3.1</a>) we have <span class="math inline">\(b=\chi_{\ell}\circ\gamma\)</span>.</p>
+<div id="pr:cyclotomic-gate" class="problem tex-env" data-tex-kind="problem" data-tex-number="141.2.3" data-progress-ids="[&quot;EG9F&quot;,&quot;20270305T040000--sliding-functions__workbook.tex#pr:cyclotomic-gate&quot;]"><a class="stable-tag" href="tag/EG9F.html" title="Stable tag: cite as Tag EG9F">Tag EG9F</a>
+<p><strong>Problem 141.2.3</strong>. Let <span class="math inline">\(M\)</span> be the cyclotomic module, <span class="math inline">\(m\ge0\)</span> an integer, <span class="math inline">\(u\in\ell^{-m}\mathbb{Z}\)</span>, <span class="math inline">\(n\ge m\)</span>, and let <span class="math inline">\(\eta_u\)</span> be the gate of Problem <a href="20270305T020000--the-mark-of-an-l-adic-vector__workbook.html#pr:translate" data-reference-type="ref" data-reference="lgn139-pr:translate">139.2.6</a> for <span class="math inline">\(s=1\)</span> and the constant function <span class="math inline">\(u\)</span>. Show that, for every <span class="math inline">\(\zeta\in Z\)</span>, every shift <span class="math inline">\(\delta_0\)</span> and <span class="math inline">\(N\ge1\)</span>, <span class="math display">\[g(\eta_u)^{-1}\,m_{N,n}\bigl(b(\zeta),\delta_0\bigr)
+    =m_{N,n}\bigl(b(\zeta),\delta_0+\operatorname{fr}(u\,b(\zeta))\bigr),\]</span> and that <span class="math inline">\(\operatorname{fr}(u\,b(\zeta))=u\,e^{\operatorname{pos}(\zeta)}+\mathbb{Z}\)</span> for <span class="math inline">\(\zeta\in C_p\)</span>, <span class="math inline">\(p\ne\ell\)</span>. For <span class="math inline">\(\ell=2\)</span>, <span class="math inline">\(u=1/4\)</span> and <span class="math inline">\(\zeta\in C_p\)</span> with <span class="math inline">\(p=3,5,7,11\)</span>, check that this element of <span class="math inline">\(\mathbb{R}/\mathbb{Z}\)</span> is <span class="math inline">\(3/4,1/4,3/4,3/4\)</span>.</p>
+</div>
+<div id="eg:cyclotomic" class="example tex-env" data-tex-kind="example" data-tex-number="141.2.1">
+<p><strong>Example 141.2.1</strong>. Let <span class="math inline">\(\ell=2\)</span>, <span class="math inline">\(u=1/4\)</span> and <span class="math inline">\(\zeta=\theta^{-1}\)</span> with <span class="math inline">\(\theta\in C_3\)</span>. Then <span class="math inline">\(b(\zeta)=1/3\in\mathbb{Z}_2\)</span> and <span class="math inline">\(e^{\operatorname{pos}(\zeta)}=1/3\in\mathbb{R}\)</span>. The gate <span class="math inline">\(\eta_u\)</span> moves the shift of the mark at <span class="math inline">\(\zeta\)</span> by <span class="math inline">\(\operatorname{fr}(\tfrac{1}{4}\cdot\tfrac{1}{3})=3/4\)</span> (Problem <a href="20270305T020000--the-mark-of-an-l-adic-vector__workbook.html#pr:third" data-reference-type="ref" data-reference="lgn139-pr:third">139.1.2</a>), whereas <span class="math inline">\(u\,e^{\operatorname{pos}(\zeta)}+\mathbb{Z}=1/12+\mathbb{Z}\)</span>. The average at <span class="math inline">\(z\)</span> uses the points <span class="math inline">\(\theta_{p,s&#39;}z^{-1}\)</span>, which need not lie in <span class="math inline">\(C_p\)</span>. Thus the identity on <span class="math inline">\(C_p\)</span> in Problem <a href="#pr:cyclotomic-gate" data-reference-type="ref" data-reference="pr:cyclotomic-gate">141.2.3</a> does not prove that <span class="math inline">\(e^{\operatorname{pos}}\)</span> slides.</p>
+</div>
+<h1 id="sec:theorem">§141.3. The quoted theorem <a class="stable-tag" href="tag/EG9G.html" title="Stable tag: cite as Tag EG9G">Tag EG9G</a></h1>
+<p>We state the description in <span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span> of the sliding functions for a module of an <span class="math inline">\(\ell\)</span>-adic system over <span class="math inline">\(\mathbb{Q}\)</span>. It is expressed by traces of unitary representations of <span class="math inline">\(\ker\operatorname{pos}\)</span>.</p>
+<div id="def:realizes" class="definition tex-env" data-tex-kind="definition" data-tex-number="141.3.1"><a class="stable-tag" href="tag/EG9H.html" title="Stable tag: cite as Tag EG9H">Tag EG9H</a>
+<p><strong>Definition 141.3.1</strong>. Let <span class="math inline">\(U\)</span> be a constituent of an <span class="math inline">\(\ell\)</span>-adic system <span class="math inline">\(\rho\)</span> over <span class="math inline">\(\mathbb{Q}\)</span>, of dimension <span class="math inline">\(d\)</span>, and let <span class="math inline">\(w\in\mathbb{Z}\)</span>. A continuous irreducible unitary representation <span class="math inline">\(\pi:\ker\operatorname{pos}\to\mathrm{U}(d)\)</span> <em>realizes <span class="math inline">\(U\)</span> in weight <span class="math inline">\(w\)</span></em> if the following hold.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(1)</span> For every prime <span class="math inline">\(p\)</span> which is good for <span class="math inline">\(\rho\)</span> and every arithmetic Frobenius <span class="math inline">\(F\)</span> at <span class="math inline">\(p\)</span>, every eigenvalue of <span class="math inline">\(jU(F)\)</span> has absolute value <span class="math inline">\(p^{w/2}\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(2)</span> For almost all <span class="math inline">\(p\)</span>, almost every <span class="math inline">\(s&#39;\in V_p\)</span> and every integer <span class="math inline">\(n\ge0\)</span>, the eigenvalues of <span class="math inline">\(\pi\bigl(r_0(-n\log p)\,\theta_{p,s&#39;}^n\bigr)\)</span>, with multiplicities, are those of <span class="math inline">\(jU\bigl(\gamma(\theta_{p,s&#39;}^n)\bigr)\)</span> divided by <span class="math inline">\(p^{nw/2}\)</span>.</p></li>
+</ol>
+<p>For such <span class="math inline">\(\pi\)</span> and <span class="math inline">\(w\)</span> we write <span class="math display">\[t_{\pi,w}\bigl(r_0(\xi)g\bigr):=e^{w\xi/2}\,\operatorname{tr}\pi(g)
+    \qquad(\xi\in\mathbb{R},\ g\in\ker\operatorname{pos}),\]</span> a continuous function <span class="math inline">\(Z\to\mathbb{C}\)</span> (<span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span>, <a href="#lean:theorem">Lean details</a>).</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270305T080000--the-weight-of-a-constituent__workbook.html">Chapter LGN 145</a>: <a href="20270305T080000--the-weight-of-a-constituent__workbook.html#pr:realizes">Problem 145.4.3</a></div><!-- used-in:end -->
+</div>
+<p>We quote the following from <span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span> (<a href="#lean:theorem">Lean details</a>). In <span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span> the proof of (i) precedes the results on rational relations and weights used to prove (ii) and (iii).</p>
+<div id="fact:sliding" class="fact tex-env" data-tex-kind="fact" data-tex-number="141.3.1">
+<p><strong>Fact 141.3.1</strong>. <em>Let <span class="math inline">\(\rho:G_{\mathbb{Q}}\to\mathrm{GL}_r(\mathbb{Q}_{\ell})\)</span> be an <span class="math inline">\(\ell\)</span>-adic system over <span class="math inline">\(\mathbb{Q}\)</span> of rank <span class="math inline">\(r\ge1\)</span>, with matrix entries <span class="math inline">\(\rho_{ik}\)</span>, and let <span class="math inline">\(M\)</span> be a module of <span class="math inline">\(\rho\)</span> with one type.</em></p>
+<ol>
+<li class="tex-labeled-item"><p><em><span class="tex-item-label">(i)</span> <span class="math inline">\(M\)</span> is integral.</em></p></li>
+<li class="tex-labeled-item"><p><em><span class="tex-item-label">(ii)</span> There is a space <span class="math inline">\(\mathcal{S}\)</span> of continuous functions <span class="math inline">\(Z\to\mathbb{R}\)</span>, of dimension equal to the dimension of the <span class="math inline">\(\mathbb{Q}_{\ell}\)</span>-span of the functions <span class="math inline">\(\rho_{ik}\)</span> on <span class="math inline">\(G_{\mathbb{Q}}\)</span>, such that a function <span class="math inline">\(\varphi\)</span> as in Definition <a href="#def:slides" data-reference-type="ref" data-reference="def:slides">141.1.1</a> slides for <span class="math inline">\(M\)</span> if and only if it agrees almost everywhere with an element of <span class="math inline">\(\mathcal{S}\)</span>.</em></p></li>
+<li class="tex-labeled-item"><p><em><span class="tex-item-label">(iii)</span> Every constituent of <span class="math inline">\(\rho\)</span> is realized in some weight by some representation. For each isomorphism class of constituents choose a representative <span class="math inline">\(U\)</span>, a weight <span class="math inline">\(w_U\)</span> and a representation <span class="math inline">\(\pi_U\)</span> which realizes <span class="math inline">\(U\)</span> in weight <span class="math inline">\(w_U\)</span>, and write <span class="math inline">\(t_U:=t_{\pi_U,w_U}\)</span>. Let <span class="math inline">\(\varphi:Z\to\mathbb{C}\)</span> be Borel and bounded on <span class="math inline">\(\{|\operatorname{pos}|\le B\}\)</span> for every <span class="math inline">\(B\)</span>. Then the real and imaginary parts of <span class="math inline">\(\varphi\)</span> both slide for <span class="math inline">\(M\)</span> if and only if <span class="math inline">\(\varphi\)</span> agrees almost everywhere with a complex linear combination of functions <span class="math inline">\(\zeta\mapsto t_U(\zeta z)\)</span>, with <span class="math inline">\(U\)</span> one of these representatives and <span class="math inline">\(z\in Z\)</span>.</em></p></li>
+</ol>
+</div>
+<div id="pr:span" class="problem tex-env" data-tex-kind="problem" data-tex-number="141.3.1" data-progress-ids="[&quot;EG9J&quot;,&quot;20270305T040000--sliding-functions__workbook.tex#pr:span&quot;]"><a class="stable-tag" href="tag/EG9J.html" title="Stable tag: cite as Tag EG9J">Tag EG9J</a>
+<p><strong>Problem 141.3.1</strong>. In Fact <a href="#fact:sliding" data-reference-type="ref" data-reference="fact:sliding">141.3.1</a>, write <span class="math inline">\(\mathcal{T}\)</span> for the complex span of the functions <span class="math inline">\(\zeta\mapsto t_U(\zeta z)\)</span>. Prove that <span class="math inline">\(\mathcal{S}\)</span> is the set of real-valued functions in <span class="math inline">\(\mathcal{T}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:s3-sliding">Problem 141.4.4</a></div><!-- used-in:end -->
+</div>
+<div id="pr:translation" class="problem tex-env" data-tex-kind="problem" data-tex-number="141.3.2" data-progress-ids="[&quot;EG9K&quot;,&quot;20270305T040000--sliding-functions__workbook.tex#pr:translation&quot;]"><a class="stable-tag" href="tag/EG9K.html" title="Stable tag: cite as Tag EG9K">Tag EG9K</a>
+<p><strong>Problem 141.3.2</strong>. In Fact <a href="#fact:sliding" data-reference-type="ref" data-reference="fact:sliding">141.3.1</a>, let <span class="math inline">\(\varphi\)</span> slide for <span class="math inline">\(M\)</span> and <span class="math inline">\(z\in Z\)</span>. Prove that <span class="math inline">\(\zeta\mapsto\varphi(\zeta z)\)</span> slides for <span class="math inline">\(M\)</span>.</p>
+</div>
+<h1 id="sec:examples">§141.4. Four examples <a class="stable-tag" href="tag/EG9L.html" title="Stable tag: cite as Tag EG9L">Tag EG9L</a></h1>
+<p>In each example <span class="math inline">\(M\)</span> is a module with one type of the system named, and <span class="math inline">\(\mathcal{S}\)</span> is the space of Fact <a href="#fact:sliding" data-reference-type="ref" data-reference="fact:sliding">141.3.1</a>(ii).</p>
+<div id="pr:trivial" class="problem tex-env" data-tex-kind="problem" data-tex-number="141.4.1" data-progress-ids="[&quot;EG9M&quot;,&quot;20270305T040000--sliding-functions__workbook.tex#pr:trivial&quot;]"><a class="stable-tag" href="tag/EG9M.html" title="Stable tag: cite as Tag EG9M">Tag EG9M</a>
+<p><strong>Problem 141.4.1</strong>. Let <span class="math inline">\(M\)</span> be the trivial module. Deduce from Fact <a href="#fact:sliding" data-reference-type="ref" data-reference="fact:sliding">141.3.1</a>(ii) and Problem <a href="#pr:constants" data-reference-type="ref" data-reference="pr:constants">141.2.2</a> that <span class="math inline">\(\mathcal{S}\)</span> is the space of constant functions. For <span class="math inline">\(\alpha\in\mathbb{C}\)</span>, show that the real part of <span class="math inline">\(e^{\alpha\operatorname{pos}}\)</span> slides for <span class="math inline">\(M\)</span> only if <span class="math inline">\(\alpha=0\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: Chapter LGN 143: <a href="20270305T060000--a-sliding-exponential-has-an-integer-exponent__workbook.html#pr:examples">Problem 143.4.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:realize-cyclotomic" class="problem tex-env" data-tex-kind="problem" data-tex-number="141.4.2" data-progress-ids="[&quot;EG9N&quot;,&quot;20270305T040000--sliding-functions__workbook.tex#pr:realize-cyclotomic&quot;]"><a class="stable-tag" href="tag/EG9N.html" title="Stable tag: cite as Tag EG9N">Tag EG9N</a>
+<p><strong>Problem 141.4.2</strong>. Show that the trivial representation of <span class="math inline">\(\ker\operatorname{pos}\)</span> realizes <span class="math inline">\(\chi_{\ell}\)</span> in weight <span class="math inline">\(2\)</span>, with <span class="math inline">\(t_{\pi,w}=e^{\operatorname{pos}}\)</span>. Deduce that <span class="math inline">\(\mathcal{S}=\mathbb{R}\,e^{\operatorname{pos}}\)</span> for the cyclotomic module.</p>
+<!-- used-in:start --><div class="used-in">Used in: Chapter LGN 143: <a href="20270305T060000--a-sliding-exponential-has-an-integer-exponent__workbook.html#pr:examples">Problem 143.4.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:finite-image" class="problem tex-env" data-tex-kind="problem" data-tex-number="141.4.3" data-progress-ids="[&quot;EG9P&quot;,&quot;20270305T040000--sliding-functions__workbook.tex#pr:finite-image&quot;]"><a class="stable-tag" href="tag/EG9P.html" title="Stable tag: cite as Tag EG9P">Tag EG9P</a>
+<p><strong>Problem 141.4.3</strong>. Let <span class="math inline">\(\rho\)</span> have finite image and let <span class="math inline">\(U\)</span> be a constituent of <span class="math inline">\(\rho\)</span>. Show that <span class="math inline">\(U\)</span> has a basis in which every matrix <span class="math inline">\(jU(\sigma)\)</span> is unitary. In such a basis let <span class="math inline">\(\pi\)</span> be the restriction of <span class="math inline">\(jU\circ\gamma\)</span> to <span class="math inline">\(\ker\operatorname{pos}\)</span>. Prove that <span class="math inline">\(\pi\)</span> realizes <span class="math inline">\(U\)</span> in weight <span class="math inline">\(0\)</span> and that <span class="math inline">\(t_{\pi,0}=\operatorname{tr}(jU\circ\gamma)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:s3-sliding">Problem 141.4.4</a></div><!-- used-in:end -->
+</div>
+<div id="pr:s3-sliding" class="problem tex-env" data-tex-kind="problem" data-tex-number="141.4.4" data-progress-ids="[&quot;EG9Q&quot;,&quot;20270305T040000--sliding-functions__workbook.tex#pr:s3-sliding&quot;]"><a class="stable-tag" href="tag/EG9Q.html" title="Stable tag: cite as Tag EG9Q">Tag EG9Q</a>
+<p><strong>Problem 141.4.4</strong>. Let <span class="math inline">\(\rho\)</span> be the representation of Problem <a href="20270305T020000--the-mark-of-an-l-adic-vector__workbook.html#pr:s3" data-reference-type="ref" data-reference="lgn139-pr:s3">139.3.3</a>, with image isomorphic to <span class="math inline">\(S_3\)</span>. Show that <span class="math inline">\(\dim\mathcal{S}=4\)</span> by Fact <a href="#fact:sliding" data-reference-type="ref" data-reference="fact:sliding">141.3.1</a>(ii). The function <span class="math inline">\(\operatorname{tr}\rho\)</span> on <span class="math inline">\(G_{\mathbb{Q}}\)</span> takes the integer values <span class="math inline">\(2,0,-1\)</span>. Using Problems <a href="#pr:span" data-reference-type="ref" data-reference="pr:span">141.3.1</a> and <a href="#pr:finite-image" data-reference-type="ref" data-reference="pr:finite-image">141.4.3</a>, show that <span class="math inline">\(\mathcal{S}\)</span> consists of the functions <span class="math inline">\(\psi\circ\gamma\)</span>, where <span class="math inline">\(\psi\)</span> is a real linear combination of right translates of <span class="math inline">\(\operatorname{tr}\rho\)</span>.</p>
+</div>
+<div id="pr:sum-of-systems" class="problem tex-env" data-tex-kind="problem" data-tex-number="141.4.5" data-progress-ids="[&quot;EG9R&quot;,&quot;20270305T040000--sliding-functions__workbook.tex#pr:sum-of-systems&quot;]"><a class="stable-tag" href="tag/EG9R.html" title="Stable tag: cite as Tag EG9R">Tag EG9R</a>
+<p><strong>Problem 141.4.5</strong>. Let <span class="math inline">\(\rho=1\oplus\chi_{\ell}\)</span>, the sum of the trivial and the cyclotomic character. Prove that <span class="math inline">\(\mathcal{S}=\mathbb{R}\oplus\mathbb{R}\,e^{\operatorname{pos}}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: Chapter LGN 143: <a href="20270305T060000--a-sliding-exponential-has-an-integer-exponent__workbook.html#pr:examples">Problem 143.4.2</a></div><!-- used-in:end -->
+</div>
+<div id="rem:lean" class="leanremark tex-env" data-tex-kind="leanremark" data-tex-number="141.4">
+<p><em>In the Lean formalization 1</em>. </p>
+<p><span id="lean:slides" data-label="lean:slides"></span> Definition <a href="#def:slides" data-reference-type="ref" data-reference="def:slides">141.1.1</a> is <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Statement/Coherence.lean#L98"><code>SlidingFunctions.Frobenius.Slides</code> (<code>GaussianModel/Foundations/Statement/Coherence.lean</code>:98)</a>, with <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Statement/Coherence.lean#L87"><code>SlidingFunctions.IsLocallyBounded</code> (<code>GaussianModel/Foundations/Statement/Coherence.lean</code>:87)</a>. It does not require the module to be integral; we add this hypothesis so that the coherence is a limit. The variant <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/SlidingFunctions/Defs.lean#L130"><code>SlidingFunctions.Tower.Slide</code> (<code>GaussianModel/Foundations/SlidingFunctions/Defs.lean</code>:130)</a> for modules with several types agrees with it for one type by <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/SlidingFunctions/FunctionSpace/Linear.lean#L69"><code>SlidingFunctions.Tower.slide_iff_slides</code> (<code>GaussianModel/Foundations/SlidingFunctions/FunctionSpace/Linear.lean</code>:69)</a>. Problems <a href="#pr:sum" data-reference-type="ref" data-reference="pr:sum">141.1.1</a> and <a href="#pr:scalar" data-reference-type="ref" data-reference="pr:scalar">141.1.2</a> are the closure properties of <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/SlidingFunctions/FunctionSpace/Linear.lean#L50"><code>SlidingFunctions.Tower.sliding</code> (<code>GaussianModel/Foundations/SlidingFunctions/FunctionSpace/Linear.lean</code>:50)</a>, proved there by another route. Problems <a href="#pr:exact" data-reference-type="ref" data-reference="pr:exact">141.2.1</a>–<a href="#pr:cyclotomic-gate" data-reference-type="ref" data-reference="pr:cyclotomic-gate">141.2.3</a> and Example <a href="#eg:cyclotomic" data-reference-type="ref" data-reference="eg:cyclotomic">141.2.1</a> are ours.</p>
+<p><span id="lean:theorem" data-label="lean:theorem"></span> Definition <a href="#def:realizes" data-reference-type="ref" data-reference="def:realizes">141.3.1</a> is <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Statement/SlidingFunctions.lean#L26"><code>SlidingFunctions.Frobenius.Realises</code> (<code>GaussianModel/Foundations/Statement/SlidingFunctions.lean</code>:26)</a> for the subgroup <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Statement/SlidingFunctions.lean#L24"><code>SlidingFunctions.Frobenius.above</code> (<code>GaussianModel/Foundations/Statement/SlidingFunctions.lean</code>:24)</a> with <span class="math inline">\(k=\mathbb{Q}\)</span>; condition (1) is <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Statement/Representations.lean#L73"><code>SlidingFunctions.Motive.HasWeight</code> (<code>GaussianModel/Foundations/Statement/Representations.lean</code>:73)</a>. With <span class="math inline">\(j\)</span> restricted to <span class="math inline">\(\mathbb{Q}_{\ell}\)</span>, a <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Statement/Representations.lean#L62"><code>SlidingFunctions.Motive</code> (<code>GaussianModel/Foundations/Statement/Representations.lean</code>:62)</a> is an irreducible complex representation with a nonzero intertwining map into the representation obtained by applying <span class="math inline">\(j\)</span> to the entries of <span class="math inline">\(\rho\)</span>. The map is injective, and <span class="math inline">\(j^{-1}\)</span> transports the subrepresentation to <span class="math inline">\(\overline{\mathbb{Q}}_{\ell}\)</span>. Isomorphic constituents can use the same realization since the two conditions refer only to eigenvalues. Fact <a href="#fact:sliding" data-reference-type="ref" data-reference="fact:sliding">141.3.1</a>(i) is <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/SlidingFunctions/IntegerTraces/Defs.lean#L19"><code>SlidingFunctions.IntegerFacts.integral</code> (<code>GaussianModel/Foundations/SlidingFunctions/IntegerTraces/Defs.lean</code>:19)</a>. Fact <a href="#fact:sliding" data-reference-type="ref" data-reference="fact:sliding">141.3.1</a>(ii) and (iii) are the fields <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Statement/SlidingFunctions.lean#L61"><code>SlidingFunctions.Frobenius.SlidingFunctionCoherence.real</code> (<code>GaussianModel/Foundations/Statement/SlidingFunctions.lean</code>:61)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Statement/SlidingFunctions.lean#L64"><code>SlidingFunctions.Frobenius.SlidingFunctionCoherence.complex</code> (<code>GaussianModel/Foundations/Statement/SlidingFunctions.lean</code>:64)</a>, and the first sentence of (iii) is the field <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Statement/SlidingFunctions.lean#L70"><code>SlidingFunctions.Frobenius.Theorems.one</code> (<code>GaussianModel/Foundations/Statement/SlidingFunctions.lean</code>:70)</a>. The classification for a module with one type is <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/SlidingFunctions/Packets/Dimension.lean#L58"><code>SlidingFunctions.Packets.theorem2</code> (<code>GaussianModel/Foundations/SlidingFunctions/Packets/Dimension.lean</code>:58)</a>. For the absolute cover see <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/SlidingFunctions/Assembly/CommonExtension.lean#L80"><code>SlidingFunctions.Ground.finally_packets</code> (<code>GaussianModel/Foundations/SlidingFunctions/Assembly/CommonExtension.lean</code>:80)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/FiniteCovers/Assembly/Motives.lean#L107"><code>FiniteCoverTheory.Join.exists_carried</code> (<code>GaussianModel/FiniteCovers/Assembly/Motives.lean</code>:107)</a>. Problems <a href="#pr:span" data-reference-type="ref" data-reference="pr:span">141.3.1</a>–<a href="#pr:sum-of-systems" data-reference-type="ref" data-reference="pr:sum-of-systems">141.4.5</a> are ours.</p>
+</div>
+<h1 id="sec:back">§141.5. Looking back <a class="stable-tag" href="tag/EG9S.html" title="Stable tag: cite as Tag EG9S">Tag EG9S</a></h1>
+<p>Recall Definitions <a href="#def:slides" data-reference-type="ref" data-reference="def:slides">141.1.1</a> and <a href="#def:realizes" data-reference-type="ref" data-reference="def:realizes">141.3.1</a> and Fact <a href="#fact:sliding" data-reference-type="ref" data-reference="fact:sliding">141.3.1</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-exact" class="problem tex-env" data-tex-kind="problem" data-tex-number="141.5.1" data-progress-ids="[&quot;EG9T&quot;,&quot;20270305T040000--sliding-functions__workbook.tex#pr:back-exact&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EG9T.html" title="Stable tag: cite as Tag EG9T">Tag EG9T</a>
+<p><strong>Problem 141.5.1</strong>. <em>Why this way?</em> In the proof that constants slide for the trivial module, a gate translated the register by <span class="math inline">\(u\)</span> modulo <span class="math inline">\(\mathbb{Z}\)</span> for <span class="math inline">\(u\)</span> with values in <span class="math inline">\(\ell^{-m}\mathbb{Z}\)</span>, <span class="math inline">\(m\le n\)</span>. Why is this impossible for some real <span class="math inline">\(u\)</span>? Which part of Fact <a href="20270305T010000--leading-digits-as-flags__workbook.html#fact:lead" data-reference-type="ref" data-reference="lgn138-fact:lead">138.4.1</a> compares the marks for real <span class="math inline">\(u\)</span> with those for <span class="math inline">\(u\)</span> with values in the grid, and why must its bound be independent of <span class="math inline">\(n\)</span>?</p>
+</div>
+<div id="pr:back-bridge" class="problem tex-env" data-tex-kind="problem" data-tex-number="141.5.2" data-progress-ids="[&quot;EG9U&quot;,&quot;20270305T040000--sliding-functions__workbook.tex#pr:back-bridge&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EG9U.html" title="Stable tag: cite as Tag EG9U">Tag EG9U</a>
+<p><strong>Problem 141.5.2</strong>. <em>Vary it.</em> For the cyclotomic module, <span class="math inline">\(u\in\ell^{-m}\mathbb{Z}\)</span>, <span class="math inline">\(n\ge m\)</span> and <span class="math inline">\(\zeta\in Z\)</span>, the gate <span class="math inline">\(\eta_u\)</span> moves the shift at <span class="math inline">\(\zeta\)</span> by <span class="math inline">\(\operatorname{fr}(uc)\)</span>, where <span class="math inline">\(c:=\chi_{\ell}(\gamma(\zeta))\)</span>. Suppose that <span class="math inline">\(c\)</span> is a rational number and that <span class="math inline">\(e^{\operatorname{pos}(\zeta)}=c\)</span>. Show that <span class="math inline">\(\operatorname{fr}(uc)=u\,e^{\operatorname{pos}(\zeta)}+\mathbb{Z}\)</span> if <span class="math inline">\(c\)</span> is an integer. For <span class="math inline">\(\ell=2\)</span> and <span class="math inline">\(u=1/4\)</span>, which step of the proof fails for <span class="math inline">\(c=1/3\)</span>, and what are the two sides?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secslides">§<a href="#sec:slides" data-reference-type="ref" data-reference="sec:slides">141.1</a></h2>
+<dl>
+<dt><a href="#pr:sum" data-reference-type="ref" data-reference="pr:sum">141.1.1</a></dt>
+<dd>
+<p>Apply the definition for <span class="math inline">\(\varphi&#39;\)</span> to the narrow pair <span class="math inline">\((\kappa,\delta+u\varphi)\)</span>.</p>
+</dd>
+<dt><a href="#pr:scalar" data-reference-type="ref" data-reference="pr:scalar">141.1.2</a></dt>
+<dd>
+<p>Replace <span class="math inline">\(u\)</span> by <span class="math inline">\(au\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secexact">§<a href="#sec:exact" data-reference-type="ref" data-reference="sec:exact">141.2</a></h2>
+<dl>
+<dt><a href="#pr:exact" data-reference-type="ref" data-reference="pr:exact">141.2.1</a></dt>
+<dd>
+<p>Take <span class="math inline">\(\eta=\eta_v\)</span> with <span class="math inline">\(v:=au\)</span> in Problem <a href="20270305T020000--the-mark-of-an-l-adic-vector__workbook.html#pr:translate" data-reference-type="ref" data-reference="lgn139-pr:translate">139.2.6</a>. An element of <span class="math inline">\(\operatorname{Aut}\)</span> commutes with multiplication of a flag by <span class="math inline">\(\kappa(\zeta)\)</span>. Then use Fact <a href="20270305T030000--averages-over-frobenius-elements-and-coherence__workbook.html#fact:average" data-reference-type="ref" data-reference="lgn140-fact:average">140.2.1</a>(c) and Problem <a href="20270305T030000--averages-over-frobenius-elements-and-coherence__workbook.html#pr:aut" data-reference-type="ref" data-reference="lgn140-pr:aut">140.2.3</a>.</p>
+</dd>
+<dt><a href="#pr:constants" data-reference-type="ref" data-reference="pr:constants">141.2.2</a></dt>
+<dd>
+<p>Given <span class="math inline">\(\varepsilon&gt;0\)</span>, choose <span class="math inline">\(m\)</span> and <span class="math inline">\(u&#39;\)</span> with values in <span class="math inline">\(\ell^{-m}\mathbb{Z}\)</span>, depending on the same controls as <span class="math inline">\(u\)</span>, with <span class="math inline">\(|au-u&#39;|\le\varepsilon\ell^{-N}\)</span>. For <span class="math inline">\(n\ge\max(m,N)\)</span> sufficiently large, compare the square roots of the energies for <span class="math inline">\(\delta+ua\)</span>, <span class="math inline">\(\delta+u&#39;\)</span> and <span class="math inline">\(\delta\)</span> by Problems <a href="20270305T030000--averages-over-frobenius-elements-and-coherence__workbook.html#pr:shift" data-reference-type="ref" data-reference="lgn140-pr:shift">140.3.3</a> and <a href="#pr:exact" data-reference-type="ref" data-reference="pr:exact">141.2.1</a>. To compare the energies, bound the sum of their square roots by Problems <a href="20270305T030000--averages-over-frobenius-elements-and-coherence__workbook.html#pr:upper" data-reference-type="ref" data-reference="lgn140-pr:upper">140.3.2</a> and <a href="20270305T030000--averages-over-frobenius-elements-and-coherence__workbook.html#pr:finite" data-reference-type="ref" data-reference="lgn140-pr:finite">140.1.2</a> before taking the two limits.</p>
+</dd>
+<dt><a href="#pr:cyclotomic-gate" data-reference-type="ref" data-reference="pr:cyclotomic-gate">141.2.3</a></dt>
+<dd>
+<p>Problem <a href="20270305T020000--the-mark-of-an-l-adic-vector__workbook.html#pr:translate" data-reference-type="ref" data-reference="lgn139-pr:translate">139.2.6</a> with <span class="math inline">\(v=u\)</span>. On <span class="math inline">\(C_p\)</span> the character <span class="math inline">\(\chi_{\ell}\circ\gamma\)</span> equals <span class="math inline">\(p\)</span>. Apply Definition <a href="20270305T020000--the-mark-of-an-l-adic-vector__workbook.html#def:frac" data-reference-type="ref" data-reference="lgn139-def:frac">139.1.1</a> to <span class="math inline">\(up\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="sectheorem">§<a href="#sec:theorem" data-reference-type="ref" data-reference="sec:theorem">141.3</a></h2>
+<dl>
+<dt><a href="#pr:span" data-reference-type="ref" data-reference="pr:span">141.3.1</a></dt>
+<dd>
+<p>Two continuous functions on <span class="math inline">\(Z\)</span> which agree almost everywhere are equal. Apply (ii) and (iii) to an element of <span class="math inline">\(\mathcal{S}\)</span>, then to a real-valued element of <span class="math inline">\(\mathcal{T}\)</span>; the zero function slides.</p>
+</dd>
+<dt><a href="#pr:translation" data-reference-type="ref" data-reference="pr:translation">141.3.2</a></dt>
+<dd>
+<p>By (iii) the function <span class="math inline">\(\varphi\)</span> agrees almost everywhere with an element of <span class="math inline">\(\mathcal{T}\)</span>. Right translation preserves <span class="math inline">\(\mathcal{T}\)</span> and the sets of measure zero.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secexamples">§<a href="#sec:examples" data-reference-type="ref" data-reference="sec:examples">141.4</a></h2>
+<dl>
+<dt><a href="#pr:trivial" data-reference-type="ref" data-reference="pr:trivial">141.4.1</a></dt>
+<dd>
+<p>The matrix entries of the trivial character span a line. A continuous function which is constant almost everywhere is constant. Write <span class="math inline">\(\alpha=\beta+i\beta&#39;\)</span> and compare <span class="math inline">\(e^{\beta\operatorname{pos}}\cos(\beta&#39;\operatorname{pos})\)</span> with a constant.</p>
+</dd>
+<dt><a href="#pr:realize-cyclotomic" data-reference-type="ref" data-reference="pr:realize-cyclotomic">141.4.2</a></dt>
+<dd>
+<p>For (2), almost every <span class="math inline">\(\theta_{p,s&#39;}\)</span> lies in <span class="math inline">\(C_p\)</span>, where for <span class="math inline">\(p\ne\ell\)</span> <span class="math inline">\(\chi_{\ell}\circ\gamma=p\)</span>. Then compute the translates of <span class="math inline">\(e^{\operatorname{pos}}\)</span> and apply Problem <a href="#pr:span" data-reference-type="ref" data-reference="pr:span">141.3.1</a>.</p>
+</dd>
+<dt><a href="#pr:finite-image" data-reference-type="ref" data-reference="pr:finite-image">141.4.3</a></dt>
+<dd>
+<p>Average a Hermitian form over the finite image and transport the resulting basis by <span class="math inline">\(j^{-1}\)</span>. The map <span class="math inline">\(\gamma\)</span> is trivial on <span class="math inline">\(r_0(\mathbb{R})\)</span> and maps <span class="math inline">\(\ker\operatorname{pos}\)</span> onto <span class="math inline">\(G_{\mathbb{Q}}\)</span>. The eigenvalues of a matrix of finite order are roots of unity.</p>
+</dd>
+<dt><a href="#pr:s3-sliding" data-reference-type="ref" data-reference="pr:s3-sliding">141.4.4</a></dt>
+<dd>
+<p>The span of the matrix entries has dimension <span class="math inline">\(4\)</span> by Problem <a href="20270305T020000--the-mark-of-an-l-adic-vector__workbook.html#pr:s3" data-reference-type="ref" data-reference="lgn139-pr:s3">139.3.3</a>. The translates of <span class="math inline">\(t_U\)</span> by <span class="math inline">\(z\)</span> are the functions <span class="math inline">\(\zeta\mapsto\operatorname{tr}jU(\gamma(\zeta)\gamma(z))\)</span>.</p>
+</dd>
+<dt><a href="#pr:sum-of-systems" data-reference-type="ref" data-reference="pr:sum-of-systems">141.4.5</a></dt>
+<dd>
+<p>Combine the realizations of Problems <a href="#pr:finite-image" data-reference-type="ref" data-reference="pr:finite-image">141.4.3</a> and <a href="#pr:realize-cyclotomic" data-reference-type="ref" data-reference="pr:realize-cyclotomic">141.4.2</a> in Problem <a href="#pr:span" data-reference-type="ref" data-reference="pr:span">141.3.1</a>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">141.5</a></h2>
+<dl>
+<dt><a href="#pr:back-exact" data-reference-type="ref" data-reference="pr:back-exact">141.5.1</a></dt>
+<dd>
+<p>Which differences of register values are possible? We compare real and grid values before taking the limit over <span class="math inline">\(n\)</span>.</p>
+</dd>
+<dt><a href="#pr:back-bridge" data-reference-type="ref" data-reference="pr:back-bridge">141.5.2</a></dt>
+<dd>
+<p>Compare the product in <span class="math inline">\(\mathbb{Q}_2\)</span> followed by <span class="math inline">\(\operatorname{fr}\)</span> with the product in <span class="math inline">\(\mathbb{R}\)</span> modulo <span class="math inline">\(\mathbb{Z}\)</span>, first for integers, then for <span class="math inline">\(1/3\)</span>.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-GLN">
+<p><span class="bib-label">[GLN]</span> <a href="https://github.com/constantterm/gln/tree/9924a35">constantterm/gln</a> (anonymous), commit <code>9924a35</code>, Apache 2.0.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

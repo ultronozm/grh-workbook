@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-6f65/w987WQGNVAaNXrHQI3o7Ont1xqeOcAYL8Z4ZqI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-zs1U1M2FNW6lgbkr4bKBQ0PB5DbRrPOACy+hjKfUZ+U='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>BSD 53. Packing and translation</title>
+  <link rel="stylesheet" href="tex-site/tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0364b3e/lean/#1\\#L#2}{#3}",3],"Q":"\\mathbb{Q}","Z":"\\mathbb{Z}","R":"\\mathbb{R}","N":"\\mathbb{N}","Ex":"\\mathbb{E}","Cc":"\\mathcal{C}","Jc":"\\mathcal{J}","Nc":"\\mathcal{N}","tr":"\\operatorname{tr}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20270207T040000--packing-and-translation__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="BSD 53">
+<meta name="tex-site:chapter" content="BSD 53">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org","bsd.org","rcc.org","lgn.org","pcv.org","rmo.org","sec.org","atc.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *","BSD Part *","RCC Part *","LGN Part *","PCV Part *","RMO Part *","SEC Part *","ATC Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20270207T040000--packing-and-translation__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-29 04:24:47
+      <a href="20270207T040000--packing-and-translation__workbook.tex" class="my-link">tex</a>
+      <a href="20270207T040000--packing-and-translation__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20270207T040000--packing-and-translation__workbook.tex" class="my-link">history</a>
+
+      <a href="bsd.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">BSD 53. Packing and translation <a class="stable-tag" href="tag/ECHH.html" title="Stable tag: cite as Tag ECHH">Tag ECHH</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:packing" id="toc-sec:packing">§53.1. The estimate to be applied</a></li>
+<li><a href="#sec:mean" id="toc-sec:mean">§53.2. One mean for every direction</a></li>
+<li><a href="#sec:moment" id="toc-sec:moment">§53.3. Why only the local count occurs</a></li>
+<li><a href="#sec:translate" id="toc-sec:translate">§53.4. Moving the second vertex to zero</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§53.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secback" id="toc-secback">§53.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<p>Let <span class="math inline">\(p\)</span> be the prime and <span class="math inline">\(K\)</span> the field of Theorem <a href="20270207T020000--a-cube-of-multiples__workbook.html#thm:points" data-reference-type="ref" data-reference="bs46-thm:points">51.4.1</a>, and let <span class="math inline">\(q_v\colon\mathbb{Z}^m\to\Gamma\)</span> be the homomorphisms of Definition <a href="20270207T020000--a-cube-of-multiples__workbook.html#def:tags" data-reference-type="ref" data-reference="bs46-def:tags">51.4.2</a>, one for each place <span class="math inline">\(v\mid p\)</span> of <span class="math inline">\(K\)</span>. For <span class="math inline">\(e\in\{-1,0,1\}^m\)</span> the tag <span class="math inline">\(z_v(e)=q_v(x+be)+z\)</span> is a balanced reading of the word <span class="math inline">\((x,z,b)\)</span>, and <span class="math inline">\(F[z_v(e)]\)</span> is its reading flag. This chapter quotes from <span class="citation" data-cites="Sha">[<a href="#ref-Sha">Sha</a>]</span> a map <span class="math inline">\(\Phi\)</span> that forms from the flags <span class="math inline">\(F[z_v(e)]\)</span>, one at each <span class="math inline">\(v\)</span>, a single flag <span class="math inline">\(Z_e\)</span>. It proves that the increment <span class="math display">\[\delta_e=\langle Z_e,F[x,z,b]\rangle-\langle Z_e,F[x,z]\rangle\]</span> of Definition <a href="20270207T030000--what-two-flags-have-in-common__workbook.html#def:increment" data-reference-type="ref" data-reference="bs47-def:increment">52.3.1</a> satisfies <span class="math inline">\(\lvert\delta_e\rvert\le P^{-4}\)</span> for some <span class="math inline">\(e\ne0\)</span> (Proposition <a href="#prop:upper" data-reference-type="ref" data-reference="prop:upper">53.4.1</a>).</p>
+<p>The proof has two steps. The vertices <span class="math inline">\(i\in\{0,1\}^m\)</span> give <span class="math inline">\(2^m\)</span> flags <span class="math inline">\(Z_i\)</span>. At one place <span class="math inline">\(v\)</span> the tag <span class="math inline">\(z_v(i)\)</span> depends on <span class="math inline">\(i\)</span> only through <span class="math inline">\(q_v(i)\)</span>, so at most <span class="math inline">\(\lvert\Gamma\rvert\)</span> different tags occur; but the pairs of vertices with the same tag change with <span class="math inline">\(v\)</span>, and no two of the flags <span class="math inline">\(Z_i\)</span> need be equal. Theorem <a href="#thm:packing" data-reference-type="ref" data-reference="thm:packing">53.1.1</a>, a statement about flags in any lattice, gives vertices <span class="math inline">\(i\ne j\)</span> with <span class="math inline">\(d(Z_i,Z_j)\)</span> at most about <span class="math inline">\(2\sqrt{\gamma}\,\log\lvert\Gamma\rvert/(m\log2)\)</span>; its hypothesis is verified in Section <a href="#sec:moment" data-reference-type="ref" data-reference="sec:moment">53.3</a>. The substitution of <span class="math inline">\(x-bj\)</span> for <span class="math inline">\(x\)</span> then replaces the pair <span class="math inline">\((i,j)\)</span> by <span class="math inline">\((i-j,0)\)</span>, and <span class="math inline">\(\delta_0=0\)</span> (Section <a href="#sec:translate" data-reference-type="ref" data-reference="sec:translate">53.4</a>). Chapter <a href="20270207T050000--repeating-a-block-of-digits__workbook.html#chap" data-reference-type="ref" data-reference="bs49-chap">BSD 54</a> proves, in the same lattice and with the same map <span class="math inline">\(\Phi\)</span>, that <span class="math inline">\(\delta_e\ge c/P\)</span> for every <span class="math inline">\(e\ne0\)</span>.</p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Chapter <a href="20270207T020000--a-cube-of-multiples__workbook.html#chap" data-reference-type="ref" data-reference="bs46-chap">BSD 51</a>: the abelian variety <span class="math inline">\(X\)</span> of dimension <span class="math inline">\(g\)</span> over <span class="math inline">\(F\)</span>, the integer <span class="math inline">\(B\)</span>, and the quantities of Definition <a href="20270207T020000--a-cube-of-multiples__workbook.html#def:scales" data-reference-type="ref" data-reference="bs46-def:scales">51.3.1</a>, namely <span class="math inline">\(P=\log p\)</span>, <span class="math inline">\(m\)</span>, the power of two <span class="math inline">\(r\)</span> with <span class="math inline">\(\gamma=\log r\)</span>, the group <span class="math inline">\(\Gamma\)</span>, the integer <span class="math inline">\(k_*\)</span>, the number <span class="math inline">\(G_y=\log\lvert\Gamma\rvert=k_*\gamma\)</span> and the power of two <span class="math inline">\(W\)</span>; the notation <span class="math inline">\([a]=\{0,\ldots,a-1\}\)</span>; the inequalities <span class="math display">\[\begin{gather*}
+  2\le r\le P,\qquad W\ge P^{30000},\qquad
+  P\le m\log2\le P^{105},\\
+  mr/W\le P^{-29000},\qquad G_y\le\sqrt{P}
+\end{gather*}\]</span> of Problems <a href="20270207T020000--a-cube-of-multiples__workbook.html#pr:entropy" data-reference-type="ref" data-reference="bs46-pr:entropy">51.3.2</a> and <a href="20270207T020000--a-cube-of-multiples__workbook.html#pr:range" data-reference-type="ref" data-reference="bs46-pr:range">51.3.3</a>, and <span class="math inline">\(m=\lfloor P^{100}\rfloor\ge P^{99}\)</span>; the independent uniform <span class="math inline">\(x\in[W]^m\)</span>, <span class="math inline">\(z\in\Gamma\)</span>, <span class="math inline">\(b\in[r]\)</span> and the readings <span class="math inline">\(U_v=q_v(x)+z\)</span> and <span class="math inline">\(z_v(e)\)</span> of Definition <a href="20270207T020000--a-cube-of-multiples__workbook.html#def:tags" data-reference-type="ref" data-reference="bs46-def:tags">51.4.2</a>. Chapter <a href="20270207T030000--what-two-flags-have-in-common__workbook.html#chap" data-reference-type="ref" data-reference="bs47-chap">BSD 52</a>: normalized rank lattices and flags (Definition <a href="20270207T030000--what-two-flags-have-in-common__workbook.html#def:lattice" data-reference-type="ref" data-reference="bs47-def:lattice">52.1.1</a>); pair laws, the trace <span class="math inline">\(\operatorname{tr}\)</span>, the norm, the pairing and the distance <span class="math inline">\(d\)</span> (Definition <a href="20270207T030000--what-two-flags-have-in-common__workbook.html#def:pair" data-reference-type="ref" data-reference="bs47-def:pair">52.1.2</a>); classical families and the operations on flags (Definition <a href="20270207T030000--what-two-flags-have-in-common__workbook.html#def:classical" data-reference-type="ref" data-reference="bs47-def:classical">52.1.3</a>, Fact <a href="20270207T030000--what-two-flags-have-in-common__workbook.html#fact:calculus" data-reference-type="ref" data-reference="bs47-fact:calculus">52.1.1</a>); gates, Gaussian families, balanced readings <span class="math inline">\(t\)</span> with entropy <span class="math inline">\(H(t)\)</span> and reading flag <span class="math inline">\(F[t]\)</span> (Definition <a href="20270207T030000--what-two-flags-have-in-common__workbook.html#def:reading" data-reference-type="ref" data-reference="bs47-def:reading">52.2.1</a>, Problem <a href="20270207T030000--what-two-flags-have-in-common__workbook.html#pr:fibers" data-reference-type="ref" data-reference="bs47-pr:fibers">52.2.2</a>); Facts <a href="20270207T030000--what-two-flags-have-in-common__workbook.html#fact:overlap" data-reference-type="ref" data-reference="bs47-fact:overlap">52.2.1</a> and <a href="20270207T030000--what-two-flags-have-in-common__workbook.html#fact:four" data-reference-type="ref" data-reference="bs47-fact:four">52.3.1</a>; and Problems <a href="20270207T030000--what-two-flags-have-in-common__workbook.html#pr:join-trace" data-reference-type="ref" data-reference="bs47-pr:join-trace">52.1.5</a>, <a href="20270207T030000--what-two-flags-have-in-common__workbook.html#pr:decreasing" data-reference-type="ref" data-reference="bs47-pr:decreasing">52.1.6</a>, <a href="20270207T030000--what-two-flags-have-in-common__workbook.html#pr:root-law" data-reference-type="ref" data-reference="bs47-pr:root-law">52.2.6</a> and <a href="20270207T030000--what-two-flags-have-in-common__workbook.html#pr:digit-distance" data-reference-type="ref" data-reference="bs47-pr:digit-distance">52.3.1</a>. Gaussian integrals and Tonelli’s theorem. Entropy <span class="citation" data-cites="CT">[<a href="#ref-CT">CT</a>, Ch. 2]</span>: for functions <span class="math inline">\(t\)</span>, <span class="math inline">\(t&#39;\)</span> of a uniformly distributed word, <span class="math inline">\(H(t\mid t&#39;)\)</span> is the average, over the values of <span class="math inline">\(t&#39;\)</span>, of the entropy <span class="math inline">\(-\sum_np_n\log p_n\)</span> of the conditional law <span class="math inline">\((p_n)\)</span> of <span class="math inline">\(t\)</span>; the chain rule is <span class="math inline">\(H(t,t&#39;&#39;\mid t&#39;)=H(t&#39;&#39;\mid t&#39;)+H(t\mid t&#39;&#39;,t&#39;)\)</span>.</p>
+<p>The score of a flag <span class="math inline">\(F\)</span> is <span class="math inline">\(w_F\)</span>, as in Definition <a href="20270207T030000--what-two-flags-have-in-common__workbook.html#def:pair" data-reference-type="ref" data-reference="bs47-def:pair">52.1.2</a>; inside <span class="math inline">\(\mathbb{E}\)</span> we write <span class="math inline">\(F\)</span> for <span class="math inline">\(w_F\)</span>, in the pair law or joint score law that the text names. We write <span class="math inline">\(u_+\)</span> for <span class="math inline">\(\max(u,0)\)</span>, and <span class="math inline">\(\mathcal{N}(0,\beta)\)</span> for the centered normal law of variance <span class="math inline">\(\beta\)</span>, which for <span class="math inline">\(\beta=0\)</span> is the point mass at <span class="math inline">\(0\)</span>. The fixed quantities are those of Chapter <a href="20270207T020000--a-cube-of-multiples__workbook.html#chap" data-reference-type="ref" data-reference="bs46-chap">BSD 51</a> and the number <span class="math inline">\(C_0\)</span> of Section <a href="#sec:mean" data-reference-type="ref" data-reference="sec:mean">53.2</a>. Every statement of this chapter is for <span class="math inline">\(P\ggg1\)</span>, that is, for <span class="math inline">\(P\)</span> large in terms of the fixed quantities.</p>
+<h1 id="sec:packing">§53.1. The estimate to be applied <a class="stable-tag" href="tag/ECHJ.html" title="Stable tag: cite as Tag ECHJ">Tag ECHJ</a></h1>
+<p>This section states the theorem on flags that Section <a href="#sec:translate" data-reference-type="ref" data-reference="sec:translate">53.4</a> applies. Its hypotheses are about countably many lists of flags with the same pair laws, called registers, and about weighted sums over the registers.</p>
+<div id="def:registers" class="definition tex-env" data-tex-kind="definition" data-tex-number="53.1.1"><a class="stable-tag" href="tag/ECHK.html" title="Stable tag: cite as Tag ECHK">Tag ECHK</a>
+<p><strong>Definition 53.1.1</strong>. Let <span class="math inline">\(n\ge2\)</span> be an integer, and let <span class="math inline">\(H_0\ge0\)</span> and <span class="math inline">\(0&lt;B_{\max}\le\infty\)</span>. A <em>system of registers</em> in a normalized rank lattice consists of flags <span class="math inline">\(R^k,E_1^k,\ldots,E_n^k\)</span> for each integer <span class="math inline">\(k\ge1\)</span>. The list <span class="math inline">\((R^k,E_1^k,\ldots,E_n^k)\)</span> is the <span class="math inline">\(k\)</span>-th <em>register</em>, with <em>root</em> <span class="math inline">\(R^k\)</span> and <em>endpoints</em> <span class="math inline">\(E_i^k\)</span>; these <span class="math inline">\(n+1\)</span> flags are the <em>listed</em> flags of the register. The system <em>satisfies the packing conditions with constants <span class="math inline">\((H_0,B_{\max})\)</span></em> if the following three conditions hold.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> The pair law of any two listed flags of the <span class="math inline">\(k\)</span>-th register does not depend on <span class="math inline">\(k\)</span>. The score <span class="math inline">\(V\)</span> of each listed flag has mean <span class="math inline">\(0\)</span>, and <span class="math inline">\(\mathbb{E}e^{u\lvert V\rvert}&lt;\infty\)</span> for some <span class="math inline">\(u&gt;0\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> Let <span class="math inline">\(S\)</span> be a finite set of registers, possibly empty, and let <span class="math inline">\(\mathcal{L}_S\)</span> be the smallest closed sublattice that contains <span class="math inline">\(0\)</span>, <span class="math inline">\(1\)</span> and every level of every listed flag of the registers in <span class="math inline">\(S\)</span>. Choose at most two flags, in total, all of whose levels lie in <span class="math inline">\(\mathcal{L}_S\)</span>, and from each of finitely many registers outside <span class="math inline">\(S\)</span> choose at most two of its listed flags. Then the chosen flags are classical together, and in their joint score law the flags chosen from each register outside <span class="math inline">\(S\)</span> are independent of all the other chosen flags.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iii)</span> Let <span class="math inline">\(\mu_k\ge0\)</span> be real numbers, all but finitely many equal to <span class="math inline">\(0\)</span>, with <span class="math inline">\(b_0:=\sum_k\mu_k^2\le B_{\max}\)</span>. Put <span class="math display">\[R^*:=\sum_k\mu_kR^k,\qquad E_i^*:=\sum_k\mu_kE_i^k,\qquad
+      J:=\bigvee_{i=1}^nE_i^*.\]</span> Then, in the pair law of <span class="math inline">\(J\)</span> and <span class="math inline">\(R^*\)</span>, <span class="math display">\[\log\mathbb{E}\exp(J-R^*)\le\tfrac12b_0+H_0.\]</span></p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#thm:model">Theorem 53.2.1</a>, <a href="#lem:moment">Lemma 53.3.1</a></div><!-- used-in:end -->
+</div>
+<p>By (ii) with <span class="math inline">\(S\)</span> empty, the summands of <span class="math inline">\(R^*\)</span> are classical together, and so are those of <span class="math inline">\(E_i^*\)</span>; the sums are formed in a joint score law (Fact <a href="20270207T030000--what-two-flags-have-in-common__workbook.html#fact:calculus" data-reference-type="ref" data-reference="bs47-fact:calculus">52.1.1</a>). The term <span class="math inline">\(\tfrac12b_0\)</span> in (iii) is <span class="math inline">\(\log\mathbb{E}e^Y\)</span> for a variable <span class="math inline">\(Y\)</span> of law <span class="math inline">\(\mathcal{N}(0,b_0)\)</span>.</p>
+<div id="pr:sum-law" class="problem tex-env" data-tex-kind="problem" data-tex-number="53.1.1" data-progress-ids="[&quot;ECHL&quot;,&quot;20270207T040000--packing-and-translation__workbook.tex#pr:sum-law&quot;]"><a class="stable-tag" href="tag/ECHL.html" title="Stable tag: cite as Tag ECHL">Tag ECHL</a>
+<p><strong>Problem 53.1.1</strong>. Let a system of registers satisfy (i) and (ii), let <span class="math inline">\((\mu_k)\)</span> be as in (iii), and let <span class="math inline">\(1\le i\le n\)</span>. Show that the pair law of <span class="math inline">\(E_i^*\)</span> and <span class="math inline">\(R^*\)</span> is the law of <span class="math inline">\(\bigl(\sum_k\mu_kX_k,\sum_k\mu_kY_k\bigr)\)</span>, where the pairs <span class="math inline">\((X_k,Y_k)\)</span> are independent and each has the pair law of <span class="math inline">\(E_i^1\)</span> and <span class="math inline">\(R^1\)</span>.</p>
+</div>
+<p>The following theorem, the packing theorem, is quoted from <span class="citation" data-cites="Sha">[<a href="#ref-Sha">Sha</a>, Theorem 4.4]</span>, where the conditions are <span class="citation" data-cites="Sha">[<a href="#ref-Sha">Sha</a>, Definition 4.1]</span>; this Part does not prove it. In it <span class="math inline">\(P\)</span> is any real number.</p>
+<div id="thm:packing" class="theorem tex-env" data-tex-kind="theorem" data-tex-number="53.1.1"><a class="stable-tag" href="tag/ECHM.html" title="Stable tag: cite as Tag ECHM">Tag ECHM</a>
+<p><strong>Theorem 53.1.1</strong> (Packing at finite scales). <em>There is an absolute constant <span class="math inline">\(P_0\)</span> with the following property. Let <span class="math inline">\(P\ge P_0\)</span>, let <span class="math inline">\(n\ge2\)</span> be an integer with <span class="math inline">\(\log n\le P^{105}\)</span>, and let <span class="math inline">\(P^{-1}\le H_0\le P\)</span>. Let a system of registers satisfy the packing conditions with constants <span class="math inline">\((H_0,P^{3000})\)</span>. Suppose that <span class="math display">\[\bigl\lvert d(R^k,E_i^k)-1\bigr\rvert\le P^{-10000}
+    \quad\text{for all }i,k,\]</span> and that <span class="math inline">\(\mathbb{E}e^{\lvert V\rvert/P}\le3\)</span> for the score <span class="math inline">\(V\)</span> of every listed flag. Then there are indices <span class="math inline">\(i\ne i&#39;\)</span> such that <span class="math display">\[d(E_i^k,E_{i&#39;}^k)\le\frac{(2+10/P)\,H_0}{\log n}
+    \quad\text{for every }k.\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:pack">Problem 53.4.5</a>, <a href="#pr:back-local-count">Problem 53.5.1</a>, <a href="#pr:back-wrap">Problem 53.5.2</a>; <a href="20270130T010000--the-coefficient-term-by-term__workbook.html">Chapter BSD 1</a>; <a href="20270207T010000--which-orders-can-occur__workbook.html">Chapter BSD 50</a>; <a href="20270207T050000--repeating-a-block-of-digits__workbook.html">Chapter BSD 54</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:mean">§53.2. One mean for every direction <a class="stable-tag" href="tag/ECHN.html" title="Stable tag: cite as Tag ECHN">Tag ECHN</a></h1>
+<p>This section quotes the second statement of the arithmetic input: a lattice and a map <span class="math inline">\(\Phi\)</span> with the properties that this chapter and Chapter <a href="20270207T050000--repeating-a-block-of-digits__workbook.html#chap" data-reference-type="ref" data-reference="bs49-chap">BSD 54</a> use. The first statement is Theorem <a href="20270207T020000--a-cube-of-multiples__workbook.html#thm:points" data-reference-type="ref" data-reference="bs46-thm:points">51.4.1</a>.</p>
+<p>Give every place <span class="math inline">\(v\mid p\)</span> of <span class="math inline">\(K\)</span> the weight <span class="math display">\[\alpha_v:=\frac{[K_v:\mathbb{Q}_p]}{[K:\mathbb{Q}]},\qquad\sum_{v\mid p}\alpha_v=1.\]</span> The places at which Definition <a href="20270207T020000--a-cube-of-multiples__workbook.html#def:tags" data-reference-type="ref" data-reference="bs46-def:tags">51.4.2</a> chose the offsets arbitrarily are included. A <em>tuple</em> is a family <span class="math inline">\(C=(C_v)_{v\mid p}\)</span> of flags of one lattice, and sums, multiples and translates of tuples are formed entry by entry.</p>
+<p>In Chapter <a href="20270207T030000--what-two-flags-have-in-common__workbook.html#chap" data-reference-type="ref" data-reference="bs47-chap">BSD 52</a> the readings <span class="math inline">\(x\)</span>, <span class="math inline">\(z\)</span>, <span class="math inline">\(b\)</span> are defined by three disjoint finite sets of addresses and bijections from their sets of bit strings to <span class="math inline">\([W]^m\)</span>, <span class="math inline">\(\Gamma\)</span> and <span class="math inline">\([r]\)</span>. A <em>copy of the word</em> is the union <span class="math inline">\(I\)</span> of three such sets, with such bijections and the readings <span class="math inline">\(x\)</span>, <span class="math inline">\(z\)</span>, <span class="math inline">\(b\)</span> that they define. We fix copies on pairwise disjoint sets of addresses <span class="math inline">\(I^1,I^2,\ldots\)</span>, and write <span class="math inline">\(x\)</span>, <span class="math inline">\(z\)</span>, <span class="math inline">\(b\)</span>, <span class="math inline">\(U_v\)</span>, <span class="math inline">\(z_v(e)\)</span> for the readings on any one of them.</p>
+<p>Let <span class="math inline">\(I\)</span> be a finite set of addresses. A <em>reading sum on <span class="math inline">\(I\)</span></em> is a flag <span class="math inline">\(\sum_nc_nF[t_n]\)</span>, a finite sum in which <span class="math inline">\(c_n\ge0\)</span> and the <span class="math inline">\(t_n\)</span> are balanced readings that depend on pairwise disjoint sets of addresses in <span class="math inline">\(I\)</span>. The flags <span class="math inline">\(F[t_n]\)</span> are classical together (Fact <a href="20270207T030000--what-two-flags-have-in-common__workbook.html#fact:overlap" data-reference-type="ref" data-reference="bs47-fact:overlap">52.2.1</a>, with a recoding of each <span class="math inline">\(t_n\)</span> on its own addresses), so the sum is formed in their joint score law. The zero flag is the empty sum.</p>
+<p>For a gate <span class="math inline">\(g\)</span> and a balanced reading <span class="math inline">\(t\)</span>, <span id="eq:gate-reading" class="math display">\[\begin{equation}
+\label{eq:gate-reading}\tag{53.2.1}
+  gF[t]=F[t\circ g^{-1}],
+\end{equation}\]</span> because <span class="math inline">\(\pi\circ g^{-1}\)</span> is a recoding for <span class="math inline">\(t\circ g^{-1}\)</span> when <span class="math inline">\(\pi\)</span> is a recoding for <span class="math inline">\(t\)</span>.</p>
+<p>Finally, for <span class="math inline">\(\kappa\ge0\)</span> write <span class="math inline">\(\theta(\kappa):=\lVert(\lvert\nu\rvert-\kappa)_+\rVert_2\)</span>, where <span class="math inline">\(\nu\)</span> is a standard normal variable. By dominated convergence <span class="math inline">\(\theta(\kappa)\to0\)</span> as <span class="math inline">\(\kappa\to\infty\)</span>. Fix <span class="math inline">\(C_0\ge2\)</span>, depending only on <span class="math inline">\(k_*\)</span>, with <span class="math inline">\(\theta(C_0)&lt;10^{-3}/\sqrt{k_*}\)</span>. The construction of <span class="citation" data-cites="Sha">[<a href="#ref-Sha">Sha</a>]</span> uses <span class="math inline">\(C_0\)</span> to build <span class="math inline">\(\Phi\)</span>; this workbook uses it only in the constant <span class="math inline">\(\eta\)</span> of Theorem <a href="20270207T050000--repeating-a-block-of-digits__workbook.html#thm:comparison" data-reference-type="ref" data-reference="bs49-thm:comparison">54.3.1</a>.</p>
+<p>The following theorem collects what this chapter and Chapter <a href="20270207T050000--repeating-a-block-of-digits__workbook.html#chap" data-reference-type="ref" data-reference="bs49-chap">BSD 54</a> use from <span class="citation" data-cites="Sha">[<a href="#ref-Sha">Sha</a>, Theorem 6.3]</span>, <span class="citation" data-cites="Sha">[<a href="#ref-Sha">Sha</a>, Theorem 21.3(i), (ii), (iv)]</span>, <span class="citation" data-cites="Sha">[<a href="#ref-Sha">Sha</a>, Lemma 22.3]</span> and the proof of <span class="citation" data-cites="Sha">[<a href="#ref-Sha">Sha</a>, Theorem 22.2]</span>, for the lattice and the map <span class="math inline">\(\Phi\)</span> of <span class="citation" data-cites="Sha">[<a href="#ref-Sha">Sha</a>, Proposition 23.4(1), (2)]</span>; this Part does not prove it. The set <span class="math inline">\(\mathcal{C}\)</span> below is the set of flags that <span class="citation" data-cites="Sha">[<a href="#ref-Sha">Sha</a>]</span> calls states of height zero.</p>
+<div id="thm:model" class="theorem tex-env" data-tex-kind="theorem" data-tex-number="53.2.1"><a class="stable-tag" href="tag/ECHP.html" title="Stable tag: cite as Tag ECHP">Tag ECHP</a>
+<p><strong>Theorem 53.2.1</strong> (Arithmetic input: the common mean). <em>Let <span class="math inline">\(p\)</span>, <span class="math inline">\(K\)</span> and the homomorphisms <span class="math inline">\(q_v\)</span> be as in Theorem <a href="20270207T020000--a-cube-of-multiples__workbook.html#thm:points" data-reference-type="ref" data-reference="bs46-thm:points">51.4.1</a>. For <span class="math inline">\(P\ggg1\)</span> there are a normalized rank lattice on which the gates act by length-preserving automorphisms, a Gaussian family in it (Definition <a href="20270207T030000--what-two-flags-have-in-common__workbook.html#def:reading" data-reference-type="ref" data-reference="bs47-def:reading">52.2.1</a>), a set <span class="math inline">\(\mathcal{C}\)</span> of flags, and a map <span class="math inline">\(\Phi\)</span> from the tuples of flags in <span class="math inline">\(\mathcal{C}\)</span> to <span class="math inline">\(\mathcal{C}\)</span>, with the following properties.</em></p>
+<ol>
+<li class="tex-labeled-item"><p><em><span class="tex-item-label">(a)</span> The set <span class="math inline">\(\mathcal{C}\)</span> contains the constant flags and the reading sums on every finite set of addresses. It is closed under sums, multiplication by nonnegative real numbers, finite joins and meets, and the action of gates.</em></p></li>
+<li class="tex-labeled-item"><p><em><span class="tex-item-label">(b)</span> Let <span class="math inline">\(C\)</span>, <span class="math inline">\(D\)</span> be tuples of flags in <span class="math inline">\(\mathcal{C}\)</span>. If <span class="math inline">\(C_v\le D_v\)</span> for all <span class="math inline">\(v\)</span>, then <span class="math inline">\(\Phi(C)\le\Phi(D)\)</span>. For a real number <span class="math inline">\(c\ge0\)</span>, real numbers <span class="math inline">\(u_v\)</span> and a gate <span class="math inline">\(g\)</span>, <span class="math display">\[\Phi(cC)=c\,\Phi(C),\qquad
+      \Phi\bigl((C_v+u_v)_v\bigr)=\Phi(C)+\sum_v\alpha_vu_v,\qquad
+      \Phi\bigl((gC_v)_v\bigr)=g\,\Phi(C).\]</span> Moreover <span class="math display">\[\operatorname{tr}\Phi(C)=\sum_v\alpha_v\operatorname{tr}C_v,\qquad
+      d\bigl(\Phi(C),\Phi(D)\bigr)\le\sum_v\alpha_v\,d(C_v,D_v),\]</span> and if all entries of <span class="math inline">\(C\)</span> are equal to one flag <span class="math inline">\(C&#39;\)</span>, then <span class="math inline">\(\Phi(C)=C&#39;\)</span>.</em></p></li>
+<li class="tex-labeled-item"><p><em><span class="tex-item-label">(c)</span> Let <span class="math inline">\(I\)</span>, <span class="math inline">\(I&#39;\)</span> be disjoint finite sets of addresses. If <span class="math inline">\(C\)</span> is a tuple of reading sums on <span class="math inline">\(I\)</span> and <span class="math inline">\(D\)</span> a tuple of reading sums on <span class="math inline">\(I&#39;\)</span>, then <span class="math display">\[\Phi(C+D)=\Phi(C)+\Phi(D).\]</span> Write <span class="math inline">\(\mathcal{J}_I\)</span> for the set that consists of the reading sums on <span class="math inline">\(I\)</span> and of the flags <span class="math inline">\(\Phi(C)\)</span> for tuples <span class="math inline">\(C\)</span> of reading sums on <span class="math inline">\(I\)</span>. For <span class="math inline">\(F,F&#39;\in\mathcal{J}_I\)</span> and <span class="math inline">\(G,G&#39;\in\mathcal{J}_{I&#39;}\)</span>, <span class="math display">\[d(F+G,\,F&#39;+G&#39;)^2=d(F,F&#39;)^2+d(G,G&#39;)^2.\]</span></em></p></li>
+<li class="tex-labeled-item"><p><em><span class="tex-item-label">(d)</span> For balanced readings <span class="math inline">\(t\)</span>, <span class="math inline">\(t&#39;\)</span>, <span class="math display">\[d(F[t],F[t&#39;])\le\sqrt{H(t\mid t&#39;)}+\sqrt{H(t&#39;\mid t)}.\]</span></em></p></li>
+<li class="tex-labeled-item"><p><em><span class="tex-item-label">(e)</span> On the <span class="math inline">\(k\)</span>-th copy of the word put, for each vertex <span class="math inline">\(i\in\{0,1\}^m\)</span>, <span class="math display">\[R_v:=\frac{F[U_v,b]}{\sqrt{\gamma}},\qquad
+      E_{i,v}:=\frac{F[z_v(i)]}{\sqrt{\gamma}},\qquad
+      R^k:=\Phi\bigl((R_v)_v\bigr),\qquad
+      E_i^k:=\Phi\bigl((E_{i,v})_v\bigr).\]</span> The system of registers <span class="math inline">\((R^k,(E_i^k)_i)\)</span>, with <span class="math inline">\(n=2^m\)</span>, satisfies conditions (i) and (ii) of Definition <a href="#def:registers" data-reference-type="ref" data-reference="def:registers">53.1.1</a>, and <span class="math inline">\(\mathbb{E}e^{\lvert V\rvert/P}\le3\)</span> for the score <span class="math inline">\(V\)</span> of every listed flag.</em></p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#lem:moment">Lemma 53.3.1</a>, <a href="#pr:pack">Problem 53.4.5</a>, <a href="#prop:upper">Proposition 53.4.1</a>, <a href="#pr:back-local-count">Problem 53.5.1</a>; <a href="20270130T010000--the-coefficient-term-by-term__workbook.html">Chapter BSD 1</a>; <a href="20270207T010000--which-orders-can-occur__workbook.html">Chapter BSD 50</a> <details><summary>and 5 more</summary><div><a href="20270207T030000--what-two-flags-have-in-common__workbook.html">Chapter BSD 52</a>; <a href="20270207T050000--repeating-a-block-of-digits__workbook.html">Chapter BSD 54</a>: <a href="20270207T050000--repeating-a-block-of-digits__workbook.html#thm:comparison">Theorem 54.3.1</a>, <a href="20270207T050000--repeating-a-block-of-digits__workbook.html#prop:gain">Proposition 54.4.1</a>, <a href="20270207T050000--repeating-a-block-of-digits__workbook.html#pr:back-repeat">Problem 54.5.1</a></div></details></div><!-- used-in:end -->
+</div>
+<p>In <span class="citation" data-cites="Sha">[<a href="#ref-Sha">Sha</a>]</span> the flag <span class="math inline">\(\Phi(C)\)</span> is constructed from spaces of sections over <span class="math inline">\(K\)</span> on which, at each place <span class="math inline">\(v\mid p\)</span>, the flag <span class="math inline">\(C_v\)</span> imposes conditions; the length of a cut counts the sections that satisfy them. Pairings with <span class="math inline">\(\Phi(C)\)</span> are estimated by evaluating the same sections at embeddings of <span class="math inline">\(K\)</span> in <span class="math inline">\(\overline{\mathbb{Q}}_p\)</span> <span class="citation" data-cites="Sha">[<a href="#ref-Sha">Sha</a>, §1.4]</span>. The lattice and <span class="math inline">\(\Phi\)</span> are constructed before any <span class="math inline">\(e\)</span> is chosen.</p>
+<p>From now on the lattice, the Gaussian family and <span class="math inline">\(\Phi\)</span> are those of Theorem <a href="#thm:model" data-reference-type="ref" data-reference="thm:model">53.2.1</a>. For <span class="math inline">\(e\in\{-1,0,1\}^m\)</span> put, on one copy of the word, <span class="math display">\[Z_e:=\Phi\bigl((F[z_v(e)])_v\bigr),\qquad
+  \delta_e:=\langle Z_e,F[x,z,b]\rangle-\langle Z_e,F[x,z]\rangle,\]</span> as in Definition <a href="20270207T030000--what-two-flags-have-in-common__workbook.html#def:increment" data-reference-type="ref" data-reference="bs47-def:increment">52.3.1</a>. A permutation of finitely many addresses induces a gate. The gate that exchanges two copies of the word carries each reading flag of one copy to the corresponding flag of the other by <a href="#eq:gate-reading" data-reference-type="eqref" data-reference="eq:gate-reading">(53.2.1)</a>, hence the flag <span class="math inline">\(Z_e\)</span> of one copy to the flag <span class="math inline">\(Z_e\)</span> of the other by (b), and it preserves pair laws. So <span class="math inline">\(\delta_e\)</span> does not depend on the copy. We drop the index <span class="math inline">\(k\)</span> when one copy is meant; then <span class="math inline">\(E_i=Z_i/\sqrt{\gamma}\)</span>.</p>
+<div id="pr:polarize" class="problem tex-env" data-tex-kind="problem" data-tex-number="53.2.1" data-progress-ids="[&quot;ECHQ&quot;,&quot;20270207T040000--packing-and-translation__workbook.tex#pr:polarize&quot;]"><a class="stable-tag" href="tag/ECHQ.html" title="Stable tag: cite as Tag ECHQ">Tag ECHQ</a>
+<p><strong>Problem 53.2.1</strong>. Let <span class="math inline">\(I\)</span>, <span class="math inline">\(I&#39;\)</span> be disjoint finite sets of addresses, and let <span class="math inline">\(F,F&#39;\in\mathcal{J}_I\)</span> and <span class="math inline">\(G,G&#39;\in\mathcal{J}_{I&#39;}\)</span>. Show that <span class="math display">\[\langle F+G,\,F&#39;+G&#39;\rangle=\langle F,F&#39;\rangle+\langle G,G&#39;\rangle.\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270207T050000--repeating-a-block-of-digits__workbook.html">Chapter BSD 54</a></div><!-- used-in:end -->
+</div>
+<div id="pr:root" class="problem tex-env" data-tex-kind="problem" data-tex-number="53.2.2" data-progress-ids="[&quot;ECHR&quot;,&quot;20270207T040000--packing-and-translation__workbook.tex#pr:root&quot;]"><a class="stable-tag" href="tag/ECHR.html" title="Stable tag: cite as Tag ECHR">Tag ECHR</a>
+<p><strong>Problem 53.2.2</strong>. Show that <span class="math inline">\(R_v=E_{0,v}+F[b]/\sqrt{\gamma}\)</span> for every <span class="math inline">\(v\)</span>, that <span class="math inline">\(R=E_0+F[b]/\sqrt{\gamma}\)</span>, and that <span class="math inline">\(d(E_0,R)=1\)</span>.</p>
+</div>
+<div id="pr:zero" class="problem tex-env" data-tex-kind="problem" data-tex-number="53.2.3" data-progress-ids="[&quot;ECHS&quot;,&quot;20270207T040000--packing-and-translation__workbook.tex#pr:zero&quot;]"><a class="stable-tag" href="tag/ECHS.html" title="Stable tag: cite as Tag ECHS">Tag ECHS</a>
+<p><strong>Problem 53.2.3</strong>. Show that <span class="math inline">\(\delta_0=0\)</span>.</p>
+</div>
+<h1 id="sec:moment">§53.3. Why only the local count occurs <a class="stable-tag" href="tag/ECHT.html" title="Stable tag: cite as Tag ECHT">Tag ECHT</a></h1>
+<p>This section proves condition (iii) of Definition <a href="#def:registers" data-reference-type="ref" data-reference="def:registers">53.1.1</a> for the registers of Theorem <a href="#thm:model" data-reference-type="ref" data-reference="thm:model">53.2.1</a>(e), with <span class="math inline">\(H_0=\max(1,\log\lvert\Gamma\rvert)\)</span>.</p>
+<p>Fix weights <span class="math inline">\((\mu_k)\)</span> as in (iii), with <span class="math inline">\(b_0=\sum_k\mu_k^2\)</span>, and put <span class="math display">\[R_v^*:=\sum_k\mu_kR_v^k,\qquad E_{i,v}^*:=\sum_k\mu_kE_{i,v}^k,\qquad
+  J_v:=\bigvee_iE_{i,v}^*,\]</span> where <span class="math inline">\(R_v^k\)</span> and <span class="math inline">\(E_{i,v}^k\)</span> are the flags <span class="math inline">\(R_v\)</span> and <span class="math inline">\(E_{i,v}\)</span> on the <span class="math inline">\(k\)</span>-th copy. These are flags at one place <span class="math inline">\(v\)</span>. The flags <span class="math inline">\(\mu_kR_v^k\)</span> are reading sums on the pairwise disjoint sets <span class="math inline">\(I^k\)</span>, so by (c), applied once for each <span class="math inline">\(k\)</span> with <span class="math inline">\(\mu_k&gt;0\)</span>, and by the first rule of (b), <span class="math display">\[R^*=\Phi\bigl((R_v^*)_v\bigr),\qquad
+  E_i^*=\Phi\bigl((E_{i,v}^*)_v\bigr).\]</span> Problems <a href="#pr:local-normal" data-reference-type="ref" data-reference="pr:local-normal">53.3.1</a>–<a href="#pr:local-join" data-reference-type="ref" data-reference="pr:local-join">53.3.3</a> bound the join at one place <span class="math inline">\(v\)</span>, and Problem <a href="#pr:positive-part" data-reference-type="ref" data-reference="pr:positive-part">53.3.4</a> carries the bound through <span class="math inline">\(\Phi\)</span>. In them <span class="math inline">\(Y\)</span> is a variable of law <span class="math inline">\(\mathcal{N}(0,b_0)\)</span>.</p>
+<div id="pr:local-normal" class="problem tex-env" data-tex-kind="problem" data-tex-number="53.3.1" data-progress-ids="[&quot;ECHU&quot;,&quot;20270207T040000--packing-and-translation__workbook.tex#pr:local-normal&quot;]"><a class="stable-tag" href="tag/ECHU.html" title="Stable tag: cite as Tag ECHU">Tag ECHU</a>
+<p><strong>Problem 53.3.1</strong>. Fix <span class="math inline">\(v\)</span> and a vertex <span class="math inline">\(i\)</span>. Show that in the pair law of <span class="math inline">\(E_{i,v}^*\)</span> and <span class="math inline">\(R_v^*\)</span> the difference of the scores has the law <span class="math inline">\(\mathcal{N}(0,b_0)\)</span>.</p>
+</div>
+<div id="pr:local-count" class="problem tex-env" data-tex-kind="problem" data-tex-number="53.3.2" data-progress-ids="[&quot;ECHV&quot;,&quot;20270207T040000--packing-and-translation__workbook.tex#pr:local-count&quot;]"><a class="stable-tag" href="tag/ECHV.html" title="Stable tag: cite as Tag ECHV">Tag ECHV</a>
+<p><strong>Problem 53.3.2</strong>. Fix <span class="math inline">\(v\)</span>. Show that as <span class="math inline">\(i\)</span> runs over <span class="math inline">\(\{0,1\}^m\)</span> at most <span class="math inline">\(\lvert\Gamma\rvert\)</span> different flags <span class="math inline">\(E_{i,v}^*\)</span> occur.</p>
+</div>
+<div id="pr:local-join" class="problem tex-env" data-tex-kind="problem" data-tex-number="53.3.3" data-progress-ids="[&quot;ECHW&quot;,&quot;20270207T040000--packing-and-translation__workbook.tex#pr:local-join&quot;]"><a class="stable-tag" href="tag/ECHW.html" title="Stable tag: cite as Tag ECHW">Tag ECHW</a>
+<p><strong>Problem 53.3.3</strong>. Fix <span class="math inline">\(v\)</span> and <span class="math inline">\(u\in\mathbb{R}\)</span>. Show that, in the pair law of <span class="math inline">\(J_v\)</span> and <span class="math inline">\(R_v^*\)</span>, <span class="math display">\[\mathbb{E}(J_v-R_v^*-u)_+\le\lvert\Gamma\rvert\,\mathbb{E}(Y-u)_+.\]</span></p>
+</div>
+<div id="pr:positive-part" class="problem tex-env" data-tex-kind="problem" data-tex-number="53.3.4" data-progress-ids="[&quot;ECHX&quot;,&quot;20270207T040000--packing-and-translation__workbook.tex#pr:positive-part&quot;]"><a class="stable-tag" href="tag/ECHX.html" title="Stable tag: cite as Tag ECHX">Tag ECHX</a>
+<p><strong>Problem 53.3.4</strong>. Let <span class="math inline">\(u\in\mathbb{R}\)</span>. Show that <span class="math display">\[J\vee(R^*+u)\le\Phi\bigl((J_v\vee(R_v^*+u))_v\bigr),\]</span> and deduce that, in the pair law of <span class="math inline">\(J\)</span> and <span class="math inline">\(R^*\)</span>, <span class="math display">\[\mathbb{E}(J-R^*-u)_+\le\lvert\Gamma\rvert\,\mathbb{E}(Y-u)_+.\]</span></p>
+</div>
+<div id="pr:integrate" class="problem tex-env" data-tex-kind="problem" data-tex-number="53.3.5" data-progress-ids="[&quot;ECHY&quot;,&quot;20270207T040000--packing-and-translation__workbook.tex#pr:integrate&quot;]"><a class="stable-tag" href="tag/ECHY.html" title="Stable tag: cite as Tag ECHY">Tag ECHY</a>
+<p><strong>Problem 53.3.5</strong>. Show that <span class="math inline">\(\int_{\mathbb{R}}(t-u)_+e^u\,du=e^t\)</span> for real <span class="math inline">\(t\)</span>, and deduce that <span class="math display">\[\log\mathbb{E}\exp(J-R^*)\le\tfrac12b_0+\log\lvert\Gamma\rvert.\]</span></p>
+</div>
+<p>Problems <a href="#pr:local-normal" data-reference-type="ref" data-reference="pr:local-normal">53.3.1</a>–<a href="#pr:integrate" data-reference-type="ref" data-reference="pr:integrate">53.3.5</a> give the following <span class="citation" data-cites="Sha">[<a href="#ref-Sha">Sha</a>, proof of Theorem 22.2]</span>. The proof uses pair laws only: no joint score law of all the endpoints occurs in it.</p>
+<div id="lem:moment" class="lemma tex-env" data-tex-kind="lemma" data-tex-number="53.3.1"><a class="stable-tag" href="tag/ECHZ.html" title="Stable tag: cite as Tag ECHZ">Tag ECHZ</a>
+<p><strong>Lemma 53.3.1</strong>. <em>The registers of Theorem <a href="#thm:model" data-reference-type="ref" data-reference="thm:model">53.2.1</a>(e) satisfy condition (iii) of Definition <a href="#def:registers" data-reference-type="ref" data-reference="def:registers">53.1.1</a> with <span class="math inline">\(H_0=\max(1,\log\lvert\Gamma\rvert)\)</span> and <span class="math inline">\(B_{\max}=\infty\)</span>.</em></p>
+</div>
+<h1 id="sec:translate">§53.4. Moving the second vertex to zero <a class="stable-tag" href="tag/ECJ2.html" title="Stable tag: cite as Tag ECJ2">Tag ECJ2</a></h1>
+<p>This section verifies the remaining hypothesis of Theorem <a href="#thm:packing" data-reference-type="ref" data-reference="thm:packing">53.1.1</a>, that every endpoint is at distance nearly <span class="math inline">\(1\)</span> from the root, applies the theorem, and deduces Proposition <a href="#prop:upper" data-reference-type="ref" data-reference="prop:upper">53.4.1</a>. It works on one copy of the word, and <span class="math inline">\(i\)</span>, <span class="math inline">\(j\)</span> are vertices.</p>
+<p>For a vertex <span class="math inline">\(j\)</span> let <span class="math inline">\(s_j\)</span> be the permutation of <span class="math inline">\([W]^m\times\Gamma\times[r]\)</span> that sends <span class="math inline">\((x,z,b)\)</span> to <span class="math inline">\((x&#39;,z,b)\)</span>, where <span class="math inline">\(x&#39;_a\)</span> is the element of <span class="math inline">\([W]\)</span> congruent to <span class="math inline">\(x_a-bj_a\)</span> modulo <span class="math inline">\(W\)</span> for <span class="math inline">\(1\le a\le m\)</span>. Let <span class="math inline">\(g_j\)</span> be the gate on the addresses of the copy whose inverse is the permutation of words that corresponds to <span class="math inline">\(s_j\)</span>. By <a href="#eq:gate-reading" data-reference-type="eqref" data-reference="eq:gate-reading">(53.2.1)</a>, <span class="math display">\[g_jF[t]=F[t\circ s_j]\]</span> for every balanced reading <span class="math inline">\(t\)</span> of the word. A gate preserves lengths, so <span class="math inline">\(g_j\)</span> preserves distances and pairings.</p>
+<div id="pr:wrap" class="problem tex-env" data-tex-kind="problem" data-tex-number="53.4.1" data-progress-ids="[&quot;ECJ3&quot;,&quot;20270207T040000--packing-and-translation__workbook.tex#pr:wrap&quot;]"><a class="stable-tag" href="tag/ECJ3.html" title="Stable tag: cite as Tag ECJ3">Tag ECJ3</a>
+<p><strong>Problem 53.4.1</strong>. Show that there is a set of words of probability at most <span class="math inline">\(mr/W\)</span> outside which <span class="math display">\[z_v(i)\circ s_j=z_v(i-j)\qquad\text{and}\qquad
+    (U_v,b)\circ s_j=(U_v-bq_v(j),\,b)\]</span> for all <span class="math inline">\(v\)</span> and all vertices <span class="math inline">\(i\)</span>, and that the reading <span class="math inline">\((U_v-bq_v(j),b)\)</span> has the same fibers as <span class="math inline">\((U_v,b)\)</span>.</p>
+</div>
+<div id="pr:error-entropy" class="problem tex-env" data-tex-kind="problem" data-tex-number="53.4.2" data-progress-ids="[&quot;ECJ4&quot;,&quot;20270207T040000--packing-and-translation__workbook.tex#pr:error-entropy&quot;]"><a class="stable-tag" href="tag/ECJ4.html" title="Stable tag: cite as Tag ECJ4">Tag ECJ4</a>
+<p><strong>Problem 53.4.2</strong>. Let <span class="math inline">\(t\)</span>, <span class="math inline">\(t&#39;\)</span> be functions of a uniformly distributed word with values in one set of at most <span class="math inline">\(a\)</span> elements, and suppose that <span class="math inline">\(t\ne t&#39;\)</span> with probability at most <span class="math inline">\(\rho\)</span>, where <span class="math inline">\(0&lt;\rho\le\tfrac12\)</span>. Show that <span class="math display">\[H(t\mid t&#39;)\le\rho\bigl(1+\log(1/\rho)+\log a\bigr).\]</span></p>
+</div>
+<div id="pr:gate" class="problem tex-env" data-tex-kind="problem" data-tex-number="53.4.3" data-progress-ids="[&quot;ECJ5&quot;,&quot;20270207T040000--packing-and-translation__workbook.tex#pr:gate&quot;]"><a class="stable-tag" href="tag/ECJ5.html" title="Stable tag: cite as Tag ECJ5">Tag ECJ5</a>
+<p><strong>Problem 53.4.3</strong>. Show that for all vertices <span class="math inline">\(i\)</span>, <span class="math inline">\(j\)</span>, <span class="math display">\[d(g_jZ_i,Z_{i-j})\le P^{-12000},\qquad
+    d(g_jR,R)\le P^{-12000}/\sqrt{\gamma}.\]</span></p>
+</div>
+<div id="pr:unit" class="problem tex-env" data-tex-kind="problem" data-tex-number="53.4.4" data-progress-ids="[&quot;ECJ6&quot;,&quot;20270207T040000--packing-and-translation__workbook.tex#pr:unit&quot;]"><a class="stable-tag" href="tag/ECJ6.html" title="Stable tag: cite as Tag ECJ6">Tag ECJ6</a>
+<p><strong>Problem 53.4.4</strong>. Show that <span class="math inline">\(\lvert d(E_i,R)-1\rvert\le P^{-10000}\)</span> for every vertex <span class="math inline">\(i\)</span>.</p>
+</div>
+<div id="pr:pack" class="problem tex-env" data-tex-kind="problem" data-tex-number="53.4.5" data-progress-ids="[&quot;ECJ7&quot;,&quot;20270207T040000--packing-and-translation__workbook.tex#pr:pack&quot;]"><a class="stable-tag" href="tag/ECJ7.html" title="Stable tag: cite as Tag ECJ7">Tag ECJ7</a>
+<p><strong>Problem 53.4.5</strong>. Show that the registers of Theorem <a href="#thm:model" data-reference-type="ref" data-reference="thm:model">53.2.1</a>(e) satisfy the hypotheses of Theorem <a href="#thm:packing" data-reference-type="ref" data-reference="thm:packing">53.1.1</a> with <span class="math inline">\(n=2^m\)</span> and <span class="math inline">\(H_0=\max(1,G_y)\)</span>, and deduce that there are vertices <span class="math inline">\(i\ne j\)</span> with <span class="math display">\[d(E_i,E_j)\le\frac{(2+10/P)\,H_0}{m\log2}.\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:translate">Problem 53.4.6</a></div><!-- used-in:end -->
+</div>
+<div id="pr:translate" class="problem tex-env" data-tex-kind="problem" data-tex-number="53.4.6" data-progress-ids="[&quot;ECJ8&quot;,&quot;20270207T040000--packing-and-translation__workbook.tex#pr:translate&quot;]"><a class="stable-tag" href="tag/ECJ8.html" title="Stable tag: cite as Tag ECJ8">Tag ECJ8</a>
+<p><strong>Problem 53.4.6</strong>. For the vertices <span class="math inline">\(i\ne j\)</span> of Problem <a href="#pr:pack" data-reference-type="ref" data-reference="pr:pack">53.4.5</a> put <span class="math inline">\(e:=i-j\)</span>. Show that <span class="math display">\[d(Z_e,Z_0)\le\sqrt{\gamma}\,d(E_i,E_j)+2P^{-12000}.\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:upper">Problem 53.4.7</a></div><!-- used-in:end -->
+</div>
+<div id="pr:upper" class="problem tex-env" data-tex-kind="problem" data-tex-number="53.4.7" data-progress-ids="[&quot;ECJ9&quot;,&quot;20270207T040000--packing-and-translation__workbook.tex#pr:upper&quot;]"><a class="stable-tag" href="tag/ECJ9.html" title="Stable tag: cite as Tag ECJ9">Tag ECJ9</a>
+<p><strong>Problem 53.4.7</strong>. For <span class="math inline">\(e\)</span> as in Problem <a href="#pr:translate" data-reference-type="ref" data-reference="pr:translate">53.4.6</a>, show that <span class="math display">\[\lvert\delta_e\rvert\le\frac{(2+11/P)\,H_0\,\gamma}{m\log2}
+    \le P^{-4}.\]</span></p>
+</div>
+<p>Problems <a href="#pr:wrap" data-reference-type="ref" data-reference="pr:wrap">53.4.1</a>–<a href="#pr:upper" data-reference-type="ref" data-reference="pr:upper">53.4.7</a> give the following <span class="citation" data-cites="Sha">[<a href="#ref-Sha">Sha</a>, Theorem 22.2 and Proposition 23.4(3)]</span>. The proof uses about the maps <span class="math inline">\(q_v\)</span> only that they are homomorphisms from <span class="math inline">\(\mathbb{Z}^m\)</span> to <span class="math inline">\(\Gamma\)</span>.</p>
+<div id="prop:upper" class="proposition tex-env" data-tex-kind="proposition" data-tex-number="53.4.1"><a class="stable-tag" href="tag/ECJA.html" title="Stable tag: cite as Tag ECJA">Tag ECJA</a>
+<p><strong>Proposition 53.4.1</strong>. <em>In the lattice of Theorem <a href="#thm:model" data-reference-type="ref" data-reference="thm:model">53.2.1</a>, for <span class="math inline">\(P\ggg1\)</span> there is a nonzero <span class="math inline">\(e\in\{-1,0,1\}^m\)</span> such that <span class="math display">\[\lvert\delta_e\rvert
+    \le\frac{(2+11/P)\,\max(1,G_y)\,\gamma}{m\log2}\le P^{-4}.\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-local-count">Problem 53.5.1</a>, <a href="#pr:back-wrap">Problem 53.5.2</a>; <a href="20270207T050000--repeating-a-block-of-digits__workbook.html">Chapter BSD 54</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark tex-env">
+<p><em>In the Lean formalization 1</em>. The names below are in the namespace <code>OAI.NumberTheory.ShaFiniteness</code>. The structure <a href="https://github.com/openai/math/blob/0364b3e/lean/OAI/NumberTheory/ShaFiniteness/Thermal/Interface.lean#L24"><code>Thermal.Input</code></a> and the statement <a href="https://github.com/openai/math/blob/0364b3e/lean/OAI/NumberTheory/ShaFiniteness/Thermal/Interface.lean#L50"><code>Thermal.Packing.collision</code></a>, proved in <a href="https://github.com/openai/math/blob/0364b3e/lean/OAI/NumberTheory/ShaFiniteness/Thermal/Packing.lean#L11"><code>Thermal.packing</code></a>, are the counterpart of Theorem <a href="#thm:packing" data-reference-type="ref" data-reference="thm:packing">53.1.1</a>, in another normalization; neither statement is a case of the other. In the Lean statement the term <span class="math inline">\(H_0\)</span> is not a parameter: the exponential moment is at most <span class="math inline">\(\exp(\tfrac12b_0+P^2)\)</span>. The weights are added one register at a time, each in <span class="math inline">\((0,\eta]\)</span> for a number <span class="math inline">\(\eta&gt;0\)</span> that is part of the data, as long as <span class="math inline">\(b_0\le P^{2000}\)</span>. The condition on the radius is one-sided, <span class="math inline">\(1-P^{-1000}\le d(R,E_i)^2\)</span>. The scores have mean <span class="math inline">\(0\)</span>, lie in <span class="math inline">\([-P^2,P^2]\)</span> and take finitely many values. The hypothesis on <span class="math inline">\(n\)</span> is <span class="math inline">\(P^{95}\le\log n\le P^{105}\)</span>, and the conclusion is <span class="math inline">\(d(E_i,E_j)\le P^{-6}\)</span> for some <span class="math inline">\(i\ne j\)</span>. The Lean parameter <a href="https://github.com/openai/math/blob/0364b3e/lean/OAI/NumberTheory/ShaFiniteness/Base.lean#L41"><code>Param.P</code></a> is <span class="math inline">\(2^{100t}\)</span> for a large integer <span class="math inline">\(t\)</span>; it is not <span class="math inline">\(\log p\)</span>.</p>
+<p>The map <span class="math inline">\(\Phi\)</span> comes from the instance <a href="https://github.com/openai/math/blob/0364b3e/lean/OAI/NumberTheory/ShaFiniteness/Tensor/Theorem.lean#L12"><code>tensorization</code></a>, and <span class="math inline">\(\delta_e\)</span> is <a href="https://github.com/openai/math/blob/0364b3e/lean/OAI/NumberTheory/ShaAV/SF/Edge/Interface.lean#L15"><code>TensorModel.digitV</code></a>. Problem <a href="#pr:gate" data-reference-type="ref" data-reference="pr:gate">53.4.3</a> corresponds to <a href="https://github.com/openai/math/blob/0364b3e/lean/OAI/NumberTheory/ShaAV/SF/Edge/Price.lean#L41"><code>EdgeV.translate</code></a>, with the error <span class="math inline">\(P^{-10000}\)</span>. Problem <a href="#pr:unit" data-reference-type="ref" data-reference="pr:unit">53.4.4</a> corresponds to <a href="https://github.com/openai/math/blob/0364b3e/lean/OAI/NumberTheory/ShaAV/SF/Edge/Price.lean#L62"><code>EdgeV.radius</code></a>, which states <span class="math inline">\(1-P^{-2000}\le d(R,E_i)\)</span>. Problems <a href="#pr:translate" data-reference-type="ref" data-reference="pr:translate">53.4.6</a> and <a href="#pr:upper" data-reference-type="ref" data-reference="pr:upper">53.4.7</a> correspond to <a href="https://github.com/openai/math/blob/0364b3e/lean/OAI/NumberTheory/ShaAV/SF/Edge/Price.lean#L107"><code>EdgeV.digit_small</code></a>, which deduces <span class="math inline">\(\lvert\delta_{i-j}\rvert\le P^{-4}\)</span> from <span class="math inline">\(d(E_i,E_j)\le2P^{-6}\)</span>. Proposition <a href="#prop:upper" data-reference-type="ref" data-reference="prop:upper">53.4.1</a>, with the bound <span class="math inline">\(P^{-4}\)</span> only, is the field <a href="https://github.com/openai/math/blob/0364b3e/lean/OAI/NumberTheory/ShaAV/SF/Edge/Interface.lean#L28"><code>EdgeCollisionV.collision</code></a>, proved by <a href="https://github.com/openai/math/blob/0364b3e/lean/OAI/NumberTheory/ShaAV/SF/Edge/Collision.lean#L79"><code>edgeCollisionV</code></a>.</p>
+</div>
+<h1 id="sec:back">§53.5. Looking back <a class="stable-tag" href="tag/ECJB.html" title="Stable tag: cite as Tag ECJB">Tag ECJB</a></h1>
+<p>Recall Theorems <a href="#thm:packing" data-reference-type="ref" data-reference="thm:packing">53.1.1</a> and <a href="#thm:model" data-reference-type="ref" data-reference="thm:model">53.2.1</a>, Lemma <a href="#lem:moment" data-reference-type="ref" data-reference="lem:moment">53.3.1</a> and Proposition <a href="#prop:upper" data-reference-type="ref" data-reference="prop:upper">53.4.1</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-local-count" class="problem tex-env" data-tex-kind="problem" data-tex-number="53.5.1" data-progress-ids="[&quot;ECJC&quot;,&quot;20270207T040000--packing-and-translation__workbook.tex#pr:back-local-count&quot;]" data-progress-review=""><a class="stable-tag" href="tag/ECJC.html" title="Stable tag: cite as Tag ECJC">Tag ECJC</a>
+<p><strong>Problem 53.5.1</strong>. <em>Reconstruct.</em> Outline the proof of Proposition <a href="#prop:upper" data-reference-type="ref" data-reference="prop:upper">53.4.1</a>. Inputs: packing at finite scales (Theorem <a href="#thm:packing" data-reference-type="ref" data-reference="thm:packing">53.1.1</a>); the common mean (Theorem <a href="#thm:model" data-reference-type="ref" data-reference="thm:model">53.2.1</a>); the four-point bound (Fact <a href="20270207T030000--what-two-flags-have-in-common__workbook.html#fact:four" data-reference-type="ref" data-reference="bs47-fact:four">52.3.1</a>). Say why the number <span class="math inline">\(\lvert\Gamma\rvert\)</span> of tags at one place occurs in the bound only through its logarithm, and which hypothesis produces the divisor <span class="math inline">\(m\log2\)</span>. You may look up the definitions of the registers and of the packing conditions.</p>
+</div>
+<div id="pr:back-wrap" class="problem tex-env" data-tex-kind="problem" data-tex-number="53.5.2" data-progress-ids="[&quot;ECJD&quot;,&quot;20270207T040000--packing-and-translation__workbook.tex#pr:back-wrap&quot;]" data-progress-review=""><a class="stable-tag" href="tag/ECJD.html" title="Stable tag: cite as Tag ECJD">Tag ECJD</a>
+<p><strong>Problem 53.5.2</strong>. <em>Vary it.</em> Suppose that every <span class="math inline">\(q_v\)</span> factors through <span class="math inline">\((\mathbb{Z}/W)^m\)</span>. Which two error terms in the proof of Proposition <a href="#prop:upper" data-reference-type="ref" data-reference="prop:upper">53.4.1</a> become <span class="math inline">\(0\)</span>, and which hypothesis of Theorem <a href="#thm:packing" data-reference-type="ref" data-reference="thm:packing">53.1.1</a> then holds exactly?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<dl>
+<dt><a href="#pr:sum-law" data-reference-type="ref" data-reference="pr:sum-law">53.1.1</a></dt>
+<dd>
+<p>Apply (ii) with <span class="math inline">\(S\)</span> empty, choosing <span class="math inline">\(E_i^k\)</span> and <span class="math inline">\(R^k\)</span> from each register with <span class="math inline">\(\mu_k&gt;0\)</span>. The sums are computed entry by entry in the joint score law (Fact <a href="20270207T030000--what-two-flags-have-in-common__workbook.html#fact:calculus" data-reference-type="ref" data-reference="bs47-fact:calculus">52.1.1</a>), and by (i) each block has the pair law of <span class="math inline">\(E_i^1\)</span> and <span class="math inline">\(R^1\)</span>.</p>
+</dd>
+<dt><a href="#pr:polarize" data-reference-type="ref" data-reference="pr:polarize">53.2.1</a></dt>
+<dd>
+<p>For any two flags <span class="math inline">\(A\)</span>, <span class="math inline">\(B\)</span>, <span class="math inline">\(2\langle A,B\rangle=\lVert A\rVert^2+\lVert B\rVert^2-d(A,B)^2\)</span> and <span class="math inline">\(\lVert A\rVert=d(A,0)\)</span>. The zero flag lies in <span class="math inline">\(\mathcal{J}_I\)</span> and in <span class="math inline">\(\mathcal{J}_{I&#39;}\)</span>; apply the last formula of (c) three times.</p>
+</dd>
+<dt><a href="#pr:root" data-reference-type="ref" data-reference="pr:root">53.2.2</a></dt>
+<dd>
+<p>Here <span class="math inline">\(z_v(0)=U_v\)</span>, and <span class="math inline">\(U_v\)</span> and <span class="math inline">\(b\)</span> are independent readings of disjoint sets of bits; use Fact <a href="20270207T030000--what-two-flags-have-in-common__workbook.html#fact:overlap" data-reference-type="ref" data-reference="bs47-fact:overlap">52.2.1</a>, then (c) and the last rule of (b). For the distance write <span class="math inline">\(E_0=E_0+0\)</span> and use <span class="math inline">\(\lVert F[b]\rVert^2=\gamma\)</span>.</p>
+</dd>
+<dt><a href="#pr:zero" data-reference-type="ref" data-reference="pr:zero">53.2.3</a></dt>
+<dd>
+<p>Write <span class="math inline">\(F[x,z,b]=F[x,z]+F[b]\)</span> and <span class="math inline">\(Z_0=Z_0+0\)</span>, and apply Problem <a href="#pr:polarize" data-reference-type="ref" data-reference="pr:polarize">53.2.1</a> to the bits of <span class="math inline">\((x,z)\)</span> and the bits of <span class="math inline">\(b\)</span>.</p>
+</dd>
+<dt><a href="#pr:local-normal" data-reference-type="ref" data-reference="pr:local-normal">53.3.1</a></dt>
+<dd>
+<p>In each register <span class="math inline">\(F[U_v,b]=F[z_v(i)]+F[b]\)</span> (Problem <a href="20270207T030000--what-two-flags-have-in-common__workbook.html#pr:root-law" data-reference-type="ref" data-reference="bs47-pr:root-law">52.2.6</a>). The flags <span class="math inline">\(F[z_v(i)]\)</span> and <span class="math inline">\(F[b]\)</span> of all the registers are classical together, with independent centered normal scores (Fact <a href="20270207T030000--what-two-flags-have-in-common__workbook.html#fact:overlap" data-reference-type="ref" data-reference="bs47-fact:overlap">52.2.1</a>, after recoding each copy by <span class="math inline">\((z_v(i),b)\)</span>). Compute both weighted sums in this joint law.</p>
+</dd>
+<dt><a href="#pr:local-count" data-reference-type="ref" data-reference="pr:local-count">53.3.2</a></dt>
+<dd>
+<p>The vertex <span class="math inline">\(i\)</span> enters <span class="math inline">\(z_v(i)\)</span> only through <span class="math inline">\(q_v(i)\)</span>.</p>
+</dd>
+<dt><a href="#pr:local-join" data-reference-type="ref" data-reference="pr:local-join">53.3.3</a></dt>
+<dd>
+<p>The left side is <span class="math inline">\(\operatorname{tr}\bigl(J_v\vee(R_v^*+u)\bigr)-\operatorname{tr}(R_v^*+u)\)</span> (Problem <a href="20270207T030000--what-two-flags-have-in-common__workbook.html#pr:join-trace" data-reference-type="ref" data-reference="bs47-pr:join-trace">52.1.5</a>). Start from <span class="math inline">\(R_v^*+u\)</span> and adjoin the different flags <span class="math inline">\(E_{i,v}^*\)</span> one at a time; by Problem <a href="20270207T030000--what-two-flags-have-in-common__workbook.html#pr:decreasing" data-reference-type="ref" data-reference="bs47-pr:decreasing">52.1.6</a> each step increases the trace by at most <span class="math inline">\(\operatorname{tr}\bigl(E_{i,v}^*\vee(R_v^*+u)\bigr)-\operatorname{tr}(R_v^*+u)\)</span>, which Problem <a href="#pr:local-normal" data-reference-type="ref" data-reference="pr:local-normal">53.3.1</a> evaluates.</p>
+</dd>
+<dt><a href="#pr:positive-part" data-reference-type="ref" data-reference="pr:positive-part">53.3.4</a></dt>
+<dd>
+<p>By the rules of (b), the right side is at least each <span class="math inline">\(E_i^*\)</span> and at least <span class="math inline">\(R^*+u\)</span>. Take traces, use the formula for <span class="math inline">\(\operatorname{tr}\Phi\)</span> twice, and subtract <span class="math inline">\(\operatorname{tr}(R^*+u)\)</span>.</p>
+</dd>
+<dt><a href="#pr:integrate" data-reference-type="ref" data-reference="pr:integrate">53.3.5</a></dt>
+<dd>
+<p>Integrate the inequality of Problem <a href="#pr:positive-part" data-reference-type="ref" data-reference="pr:positive-part">53.3.4</a> against <span class="math inline">\(e^u\,du\)</span> and exchange the integrals; <span class="math inline">\(\mathbb{E}e^Y=e^{b_0/2}\)</span>.</p>
+</dd>
+<dt><a href="#pr:wrap" data-reference-type="ref" data-reference="pr:wrap">53.4.1</a></dt>
+<dd>
+<p>The coordinate <span class="math inline">\(a\)</span> is changed by a multiple of <span class="math inline">\(W\)</span> only if <span class="math inline">\(x_a&lt;bj_a\)</span>, which for given <span class="math inline">\(b\)</span> has probability at most <span class="math inline">\(r/W\)</span>.</p>
+</dd>
+<dt><a href="#pr:error-entropy" data-reference-type="ref" data-reference="pr:error-entropy">53.4.2</a></dt>
+<dd>
+<p>Let <span class="math inline">\(\epsilon\)</span> be the indicator of <span class="math inline">\(t\ne t&#39;\)</span>. By the chain rule <span class="math inline">\(H(t\mid t&#39;)\le H(\epsilon)+H(t\mid t&#39;,\epsilon)\)</span>. The first term is at most <span class="math inline">\(-\rho\log\rho-(1-\rho)\log(1-\rho)\)</span>; use <span class="math inline">\(-(1-\rho)\log(1-\rho)\le\rho\)</span>.</p>
+</dd>
+<dt><a href="#pr:gate" data-reference-type="ref" data-reference="pr:gate">53.4.3</a></dt>
+<dd>
+<p>By Problems <a href="#pr:wrap" data-reference-type="ref" data-reference="pr:wrap">53.4.1</a> and <a href="#pr:error-entropy" data-reference-type="ref" data-reference="pr:error-entropy">53.4.2</a> with <span class="math inline">\(\rho=P^{-29000}\)</span> and <span class="math inline">\(a=\lvert\Gamma\rvert r\)</span>, property (d) bounds <span class="math inline">\(d(F[z_v(i)\circ s_j],F[z_v(i-j)])\)</span> and <span class="math inline">\(d(F[(U_v,b)\circ s_j],F[U_v,b])\)</span> at each <span class="math inline">\(v\)</span>; here <span class="math inline">\(\log a\le\sqrt{P}+\log P\)</span>. Then use the rule for gates and the inequality for distances in (b).</p>
+</dd>
+<dt><a href="#pr:unit" data-reference-type="ref" data-reference="pr:unit">53.4.4</a></dt>
+<dd>
+<p>Take <span class="math inline">\(j=i\)</span> in Problem <a href="#pr:gate" data-reference-type="ref" data-reference="pr:gate">53.4.3</a>. Since <span class="math inline">\(g_i\)</span> preserves distances, <span class="math inline">\(d(E_i,R)=d(g_iE_i,g_iR)\)</span>; compare with <span class="math inline">\(d(E_0,R)=1\)</span> (Problem <a href="#pr:root" data-reference-type="ref" data-reference="pr:root">53.2.2</a>).</p>
+</dd>
+<dt><a href="#pr:pack" data-reference-type="ref" data-reference="pr:pack">53.4.5</a></dt>
+<dd>
+<p>Conditions (i), (ii) and the bound for the scores are Theorem <a href="#thm:model" data-reference-type="ref" data-reference="thm:model">53.2.1</a>(e), condition (iii) is Lemma <a href="#lem:moment" data-reference-type="ref" data-reference="lem:moment">53.3.1</a>, and the radius is Problem <a href="#pr:unit" data-reference-type="ref" data-reference="pr:unit">53.4.4</a>. Check <span class="math inline">\(\log n=m\log2\le P^{105}\)</span> and <span class="math inline">\(1\le H_0\le\sqrt{P}\)</span>.</p>
+</dd>
+<dt><a href="#pr:translate" data-reference-type="ref" data-reference="pr:translate">53.4.6</a></dt>
+<dd>
+<p>Apply <span class="math inline">\(g_j\)</span> to <span class="math inline">\(Z_i\)</span> and to <span class="math inline">\(Z_j\)</span>, and use Problem <a href="#pr:gate" data-reference-type="ref" data-reference="pr:gate">53.4.3</a> for the pairs <span class="math inline">\((i,j)\)</span> and <span class="math inline">\((j,j)\)</span>.</p>
+</dd>
+<dt><a href="#pr:upper" data-reference-type="ref" data-reference="pr:upper">53.4.7</a></dt>
+<dd>
+<p>By Problems <a href="#pr:zero" data-reference-type="ref" data-reference="pr:zero">53.2.3</a> and <a href="20270207T030000--what-two-flags-have-in-common__workbook.html#pr:digit-distance" data-reference-type="ref" data-reference="bs47-pr:digit-distance">52.3.1</a>, <span class="math inline">\(\lvert\delta_e\rvert\le\sqrt{\gamma}\,d(Z_e,Z_0)\)</span>. Compare <span class="math inline">\(2\sqrt{\gamma}\,P^{-12000}\)</span> with <span class="math inline">\(H_0\gamma/(Pm\log2)\)</span>, using <span class="math inline">\(m\log2\le P^{105}\)</span> and <span class="math inline">\(\gamma\ge\log2\)</span>. For the last inequality use <span class="math inline">\(m\ge P^{99}\)</span>, <span class="math inline">\(H_0\le\sqrt{P}\)</span> and <span class="math inline">\(\gamma\le\log P\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">53.5</a></h2>
+<dl>
+<dt><a href="#pr:back-local-count" data-reference-type="ref" data-reference="pr:back-local-count">53.5.1</a></dt>
+<dd>
+<p>Count the tags at one place, bound the trace of the join there, and average over the places. Integrate against <span class="math inline">\(e^u\,du\)</span> to reach the exponential moment. Packing divides by the logarithm of the number of vertices.</p>
+</dd>
+<dt><a href="#pr:back-wrap" data-reference-type="ref" data-reference="pr:back-wrap">53.5.2</a></dt>
+<dd>
+<p>Reduce <span class="math inline">\(x-bj\)</span> modulo <span class="math inline">\(W\)</span> inside <span class="math inline">\(q_v\)</span>. Compare both endpoints and the root with their translates.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-CT">
+<p><span class="bib-label">[CT]</span> T. M. Cover and J. A. Thomas, <em>Elements of Information Theory</em>, 2nd ed., Wiley, 2006.</p>
+</div>
+<div class="bib-entry" id="ref-Sha">
+<p><span class="bib-label">[Sha]</span> OpenAI, <em>Finiteness of Tate–Shafarevich groups of abelian varieties over number fields</em>, December 19, 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0364b3e</code>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

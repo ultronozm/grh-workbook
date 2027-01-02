@@ -1,0 +1,706 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\HH}{\mathcal{H}}
+\title{Comparing tensors on the retained points}
+
+\paragraph{Prerequisites.}
+Tensors over a set and geometric tensor functionals
+(Chapters~\ref{ts-chap} and~\ref{gt-chap}), arrays and local norms
+(Chapter~\ref{rf-chap}), spectral points and normalization on subsets
+(Chapters~\ref{cl-chap} and~\ref{cf-chap}), tile data and blocked
+comparison (Definitions~\ref{f6-def:tile} and~\ref{f7-def:blocked}).
+In estimates as \(j\to\infty\), the field \(F'\), the functional
+\(\HH\), the set \(\Omega\), the tile data, the integers \(r,k\)
+and, once chosen, \(m_0\) and \(C_0\) are fixed.
+
+\section{The three requirements}\label{sec:goal}
+
+This chapter proves Theorem~\ref{f7-thm:retained}.  From tile data
+it constructs the retained points \(B\), the arrays \(D_0,Y_0\) on
+\(B\) and, for every large \(j\), the hidden points, the array
+\(R_j\) and the chunk lists for the trace comparison
+(Theorem~\ref{f7-thm:trace}).  The same \(D_0,Y_0\) must work for
+all large \(j\) since the trace argument chooses \(j\) after the
+accuracy and rate in the blocked comparison are prescribed
+(Section~\ref{f9-sec:trace}).
+
+Let \(F'\subset\overline{\Q}\) be a totally imaginary number field
+and let \(\Omega\) be a finite set of finite places of \(F'\) containing all
+those over \(2\).  We use the notation of Section~\ref{f1-sec:target}
+for arrays (Definition~\ref{a1-def:array}), formats, products,
+powers, restrictions and norms, and write \(O:=(0,0)\).
+Recall the terms \emph{integral at \(v\)} and \emph{integral}
+(Definition~\ref{rf-def:array} and Section~\ref{f7-sec:tile}).
+
+Recall blocked terms and blocked comparison
+(Definitions~\ref{f7-def:blocked-term} and~\ref{f7-def:blocked},
+\cite[Definition~A.2]{Arithmetic}).  For integral arrays \(U,V\)
+over \(F'\) on a finite set of at least two points,
+the condition at accuracy \(c\), rate \(\epsilon\) and seed bound
+\(b\) asks for integers \(M,n_0\ge1\) and a finite set of integral
+matrices such that for every integer \(n\ge n_0\) and every partition of
+\(\{1,\ldots,n\}\) into seeds of size at most \(b\),
+there are arrays \(P_n,G_n,L_n\) over \(F'\) in the format of
+\(U^n\) satisfying \eqref{f7-eq:test} for every entry index \(i\)
+and every \(v\mid\infty\),
+\[
+  U^n=P_n+G_n+L_n,\qquad
+  (G_n)_i\in2^{cn}\mathcal{O}_{F'},\qquad \lvert(L_n)_i\rvert_v\le2^{-cn}.
+\]
+Here \(P_n\) is the ordinary sum of the outputs of at most
+\(e^{\epsilon n}\) blocked terms from \(V^n\) with matrices in this
+set.  Each term has its own partition into blocks of size at most
+\(M\), each a union of seeds, and a scalar \(z\in F'\) with
+\(2^{Mn}z\in\mathcal{O}_{F'}\) and \(\lvert z\rvert_v\le e^{Mn}\) for all
+\(v\mid\infty\).
+We have \(U\preceq V\) if the condition holds for all integers
+\(c,b\ge1\) and all real \(\epsilon>0\).  This depends only on
+the classes under mutual restriction (Lemma~\ref{f7-lem:preorder},
+Theorem~\ref{f15-thm:order}, \cite[Lemma~A.3]{Arithmetic}).
+Thus \(D_0^j\preceq R_j\) in \eqref{eq:R} has a meaning although
+\(R_j\) is integral only outside \(\Omega\): it compares \(D_0^j\)
+with an integral multiple of \(R_j\).  The norm bound in
+\eqref{eq:R} is for \(R_j\) itself.
+
+Recall spectral points \(\chi\) and the spectral functional \(p\)
+associated with \((\chi,a)\), \(a\ge0\), with width \(w_p\)
+(Definitions~\ref{cl-def:spectrum} and~\ref{cl-def:functional}).
+We have \(p(0)=-\infty\) and \(p(T)=a\log\chi(T)\) for \(T\ne0\).
+Every spectral functional is additive on tensor products and
+invariant under mutual restriction, in particular under multiplication
+by a nonzero scalar.  Recall from Definition~\ref{f7-def:modular}
+that \(\chi\) is modular if it is monotone for \(\preceq\), and
+that for \(a>0\) the associated functional is then modular.
+
+\begin{example}\label{eg:rank}
+  Matrix rank is a spectral point on two points
+  (Problem~\ref{cl-pr:rank}).  It equals \(1\) on each \(2\times2\)
+  diagonal matrix unit and \(2\) on their sum.
+\end{example}
+
+Let \(\HH\) be the geometric tensor functional of the homogeneous
+minimal modular plane of Theorem~\ref{f7-thm:plane}.  On every
+finite \(P\subset\R^2\) with \(\lvert P\rvert\ge2\) its restriction
+is a modular spectral functional with \(w_{\HH}(P)=W(P)\)
+(Definition~\ref{f7-def:modular} and Problem~\ref{cl-pr:plane}).
+The width \(W(P)\) is half the perimeter of the convex hull of
+\(P\), counting a segment twice (Problems~\ref{ts-pr:width-hull},
+\ref{ts-pr:width-segment} and~\ref{ts-pr:width-perimeter}).
+Minimality means that every modular plane over \(F'\), homogeneous
+or not, with functional \(q\le\HH\) on all placed tensors has
+\(q=\HH\).  Chapter~\ref{f11-chap} uses minimality.
+
+Assume tile data for \(\HH,\Omega\) (Definition~\ref{f6-def:tile},
+with the convention on zero weights stated before it).  Recall the
+tile \(T_*\) with finite support \(S\subset\Z^2\) containing \(O\),
+the tree length \(\ell\), \(W_*=1+4\ell\) and the rational \(0<\rho<1\).
+The nonzero array \(T_*\) is integral at finite places outside
+\(\Omega\), with \(\log\lVert T_*\rVert_v\le-100\) at infinity.
+For \(v\in\Omega\) recall the decomposition \(T_*=E_v+Z_v\) in
+one format and the bounds \eqref{f6-eq:tile} for real \(t\),
+\begin{equation}\label{eq:tile}
+  \begin{aligned}
+    (1-t)\log\lVert E_v\rVert_v+t\log\lVert Z_v\rVert_v&\le-100
+    &&(0\le t\le\rho),\\
+    (1-t)\HH(E_v)+t\HH(Z_v)&\le\HH(T_*)-100W_*
+    &&(\rho\le t\le1).
+  \end{aligned}
+\end{equation}
+
+We must choose a finite set \(B\subset\R^2\) of at least two
+retained points and nonzero integral arrays \(D_0,Y_0\) on \(B\)
+with \(\HH(Y_0)<\HH(D_0)\).  For every sufficiently large integer
+\(j\) we need finitely many hidden points, a nonzero array \(R_j\)
+on the disjoint union, integral at finite places outside \(\Omega\),
+and chunk lists for \(R_j\), with their sums \(\mathcal{C}_{v,n}\)
+in the format of \(R_j^n\) (Section~\ref{f7-sec:retained},
+Definition~\ref{f7-def:chunks}).  If the following three conditions
+hold, the trace comparison gives \(\HH(D_0)\le\HH(Y_0)\)
+(Problem~\ref{f7-pr:contradiction}).
+
+With \(D_0\) padded to the union, we require the following comparison
+and norm bound, the latter for every \(v\mid\infty\).
+\begin{equation}\label{eq:R}
+  D_0^j\preceq R_j,\qquad \lVert R_j\rVert_v\le e^{-10j^2}.
+\end{equation}
+For every \(v\in\Omega\) and every integer \(n\ge1\),
+\begin{equation}\label{eq:F}
+  \lVert R_j^n-\mathcal{C}_{v,n}\rVert_v\le e^{-10j^2n}.
+\end{equation}
+For every \(v\in\Omega\), every finite sequence of chunks from the
+lists at \(v\) of total length \(n>0\) and nonnegative total weight,
+every choice of closures \(U_i\) of these chunks and every spectral
+functional \(p_B\) on \(B\) with \(w_{p_B}(B)=W(B)\),
+\begin{equation}\label{eq:S}
+  p_B\Bigl(\bigotimes_i U_i\Bigr)<jn\,p_B(Y_0).
+\end{equation}
+By Lemma~\ref{lem:compare}(i) the comparison in \eqref{eq:R} is
+equivalent to \(p(D_0^j)\le p(R_j)\) for every modular spectral
+functional \(p\) on \(B\sqcup X_j\).  In \eqref{eq:S}, by
+contrast, \(p_B\) ranges over all spectral functionals of width
+\(W(B)\) on \(B\), modular or not.
+
+\section{Two grids in the unit square}\label{sec:grid}
+
+For \eqref{eq:R} we form the product \(G_j\) of \(j^2+O(j)\) copies
+of the tile on a hidden grid of step \(1/j\) and of shared labels
+along its rows and columns.  The tiles make the norms at infinity
+small.  The shared labels join the grid to \(B\), for the lower
+bound at modular spectral functionals (Lemma~\ref{lem:square}(i)).  Only these labels have legs on \(B\),
+of total log dimension \(O(j)\).  This bounds products of closures
+at functionals far from \(\HH|_B\) (Problem~\ref{pr:far}).
+
+\begin{definition}[The two grids]\label{def:grid}
+  For integers \(k,j\ge1\) write
+  \[
+    B:=[0,1]^2\cap 2^{-k}\Z^2,\qquad X_j:=[0,1]^2\cap j^{-1}\Z^2.
+  \]
+  The point set is the disjoint union \(B\sqcup X_j\).  The points
+  of \(B\) are retained and those of \(X_j\) hidden, also where
+  the two grids have the same coordinates.
+  A \emph{tile origin} is an \(x\in X_j\) such that
+  \(x+S/j\subseteq X_j\).  Write \(I_j\) for the set of tile origins.
+  For \(x\in I_j\) and an array \(U\) on \(S\), write \(U_x\) for
+  its pushforward under \(S\to X_j,\ s\mapsto x+s/j\)
+  (Definition~\ref{ts-def:pushforward}).
+  The \emph{anchor} \(\operatorname{anchor}_B(y)\) of \(y\in[0,1]^2\)
+  is the point of \(B\) nearest to \(y\) in Euclidean distance,
+  with ties broken in favor of the lexicographically smallest point.
+\end{definition}
+
+\begin{example}\label{eg:origins}
+  For \(k=1,j=4\), the anchor of \((1/4,0)\) is \(O\).
+  For \(S=\{O,(1,0),(0,1)\}\) the origins form a \(4\) by \(4\) square.
+\end{example}
+
+\begin{problem}\label{pr:origins}
+  For large \(j\) show that
+  \[
+    \lvert I_j\rvert=\prod_{h=1}^2
+    (j+1-\max_{s\in S}s_h+\min_{s\in S}s_h)=j^2+O(j).
+  \]
+\end{problem}
+% End problem: E4ET
+
+To connect the grid to \(B\), recall the shared label
+\(\GHZ_P(r)=\sum_{i=1}^r\bigotimes_{x\in P}e_i\)
+of Definition~\ref{ts-def:directsum}, with standard basis vectors
+of \((F')^r\) at each point of the finite nonempty set \(P\),
+for integers \(r\ge1\).
+
+\begin{definition}[Scaffold]\label{def:scaffold}
+  Fix an integer \(r\ge2\).  On each row and each column of \(X_j\)
+  take the path through its points in increasing coordinate order,
+  and adjoin the anchor of each endpoint at that end.
+  Divide the path into \emph{pieces} of \(\lfloor\sqrt{j}\rfloor\) edges,
+  appending any remaining edges to the last piece.
+  The \emph{scaffold} \(\Gamma_j\) is the product of \(\GHZ_P(r)\)
+  over all pieces \(P\) of all rows and columns, where we also
+  write \(P\) for the vertex set of the piece.  Write
+  \[
+    G_j:=\Gamma_j\otimes\bigotimes_{x\in I_j}(T_*)_x
+  \]
+  on \(B\sqcup X_j\), and write \(A_*:=\log r\) and
+  \(N:=2A_*+\HH(T_*)\).
+\end{definition}
+
+Consecutive pieces of one path share an endpoint.
+
+\begin{example}\label{eg:paths}
+  At \(j=4\) each path has six edges, hence three pieces.
+  There are \(2(4+1)=10\) paths and hence \(30\) shared-label factors,
+  with \(20\) incidences at \(B\) (two anchors per path).
+\end{example}
+
+The number \(N\) is chosen as follows.  Place the hidden points
+at their coordinates and omit the anchors.  On each path the
+remaining pieces have lengths summing to one, so their shared labels
+have total value \(A_*\) under \(\HH\)
+(Problems~\ref{ts-pr:width-hull},
+\ref{ts-pr:width-segment} and~\ref{gt-pr:ghz-value}).
+By translation invariance and homogeneity each copy of the tile has value
+\(\HH(T_*)/j\) (Theorem~\ref{ml-thm:joint} and
+Definition~\ref{gt-def:gtf}(G6)).  Adding \(2(j+1)A_*\) to
+\(\lvert I_j\rvert\HH(T_*)/j\) gives \(Nj+O(1)\)
+by Problem~\ref{pr:origins}.
+
+\begin{problem}\label{pr:scaffold}
+  For \(x\in B\) write \(V_x\) for the space of \(G_j\) at \(x\).
+  Prove the following estimates.
+  \[
+    \begin{aligned}
+      \log\lVert\Gamma_j\rVert_v&=
+                                  \begin{cases}
+                                    0&v\text{ finite},\\
+                                    O(j^{3/2})&v\mid\infty,
+                                  \end{cases}\\
+      \sum_{x\in B}\log\dim V_x&=4(j+1)A_* .
+    \end{aligned}
+  \]
+\end{problem}
+% End problem: E4EV
+
+For a spectral functional \(p\) on a finite set \(I\) and
+\(\varnothing\ne P\subseteq I\), recall from
+Problems~\ref{cl-pr:diagonal}, \ref{e1-pr:triangle}
+and~\ref{e1-pr:tree} that
+\[
+  p(\GHZ_P(r))=w_p(P)\log r,\qquad
+  w_p(\{x,y\})\le w_p(P)\quad(x,y\in P).
+\]
+Thus on \(B\sqcup X_j\) the value of \(p\) on the shared label of a
+piece \(P\) is at least \(w_p(\{x,y\})\log r\) for all vertices
+\(x,y\) of \(P\).
+For \(\lvert P\rvert\ge2\) the restriction \(p|_P\) evaluates
+\(P\)-tensors after padding to \(I\) (Definition~\ref{cf-def:subset}).
+By \eqref{e1-eq:subset} it is the spectral functional associated
+with \((\chi_P,w_p(P))\) for some spectral point \(\chi_P\) on \(P\)
+(Theorem~\ref{cf-thm:subset}, \cite[\S2.2]{Euclidean}).
+It vanishes on nonzero \(P\)-tensors if \(w_p(P)=0\).
+
+To compare functionals on \(B\) we normalize the width on \(B\)
+when it is positive, leaving the width on \(B\sqcup X_j\) free.
+Since the convex hull of \(B\) is the unit square, \(W(B)=2\)
+by Problems~\ref{ts-pr:width-hull} and~\ref{ts-pr:width-perimeter}.
+
+\begin{definition}\label{def:extension}
+  Write \(K_B\) for the set of spectral functionals \(p_B\) on
+  \(B\) over \(F'\) with \(w_{p_B}(B)=2\), with the topology of
+  pointwise convergence on nonzero arrays.  A \emph{full extension}
+  of \(p_B\in K_B\) is a spectral functional \(p\) on \(B\sqcup X_j\)
+  over \(F'\) such that \(p(T)=p_B(T)\) for every \(B\)-tensor \(T\),
+  where on the left side \(T\) is padded to \(B\sqcup X_j\)
+  \cite[\S A4]{Arithmetic}.
+\end{definition}
+
+The spectrum \(X_B(F')\) is compact for pointwise convergence
+(Problem~\ref{cl-pr:compact}, \cite[\S2.1, p.~7]{Euclidean}).
+For \(w>0\) the map sending \(\chi\) to the spectral functional
+associated with \((\chi,w)\) is a homeomorphism onto the functionals
+\(p\) with \(w_p(B)=w\).  On nonzero arrays the inverse sends \(p\)
+to \(\exp(p/w)\), and every spectral point vanishes at zero.
+Taking \(w=2\) gives compactness of \(K_B\).
+
+\begin{example}\label{eg:scale}
+  If \(p\) is a spectral functional on \(B\sqcup X_j\) with
+  \(w_p(B)=3\), then \((2/3)p\) is a full extension
+  of \((2/3)p|_B\).
+\end{example}
+
+For \(p_B\) near \(\HH|_B\), the lower bound for \eqref{eq:R}
+must hold for every modular full extension.  For \eqref{eq:S}
+one full extension suffices.  Chapter~\ref{f11-chap}
+proves the following estimates for a finite nonempty list
+\(\mathcal{L}\) of nonzero arrays on \(S\), with integers
+\(r\ge2\), \(k\ge1\) as in Definitions~\ref{def:grid}
+and~\ref{def:scaffold}.  We apply them with \(\mathcal{L}\) the
+list of the nonzero arrays among \(E_v,Z_v\), \(v\in\Omega\).
+
+\begin{lemma}[Theorem~\ref{f11-thm:square}, {\cite[Lemma~A.7 and start of \S A5]{Arithmetic}}]\label{lem:square}
+  There exist \(r,k\) and a neighborhood \(\mathcal{U}\)
+  of \(\HH|_B\) in \(K_B\) such that, writing \(A_*:=\log r\),
+  \(N:=2A_*+\HH(T_*)\), we have \(N>2\) and for all large \(j\)
+  and every \(p_B\in\mathcal{U}\),
+  \begin{enumerate}
+  \item[(i)] every modular full extension \(p\) satisfies \(p(G_j)\ge(N-1)j\),
+  \item[(ii)] some full extension \(p\) admits \(e_x\ge0\)
+    with \(\sum_{x\in I_j}e_x\le\lvert I_j\rvert\) and
+    \[
+      \begin{aligned}
+        p(\Gamma_j)&\le(2A_*+1)j,\\
+        w_p(x+S/j)&\le W_*/j,\\
+        jp(U_x)&\le\HH(U)+e_x
+      \end{aligned}
+    \]
+    for every \(x\in I_j\) and \(U\in\mathcal{L}\).
+  \end{enumerate}
+\end{lemma}
+
+\section{Which terms to keep}\label{sec:chunks}
+
+The trace comparison uses one array \(\mathcal{C}_{v,n}\) for
+blocked terms with different partitions of the \(n\) copies of
+\(R_j\).  Can we write \(\mathcal{C}_{v,n}\), for every partition,
+as a sum of products of one chunk per part, with a number of chunks
+of each length \(b\) polynomial in \(b\)?
+
+Fix \(r,k,\mathcal{U}\) as in Lemma~\ref{lem:square}, an integer
+\(m_0\ge1\) and a nonzero integral array \(C_0\) on \(B\).
+For \(j\) large enough for that lemma and \(\lvert I_j\rvert>0\),
+write \(R_j:=G_j^{m_0}\otimes C_0^j\).
+It has \(a:=m_0\lvert I_j\rvert\) tile factors.
+Section~\ref{sec:choice} chooses \(m_0,C_0\) independently of \(j\)
+so that \(p_B(D_0)-p_B(C_0)\) and \(p_B(Y_0)-p_B(C_0)\) satisfy
+prescribed bounds.
+
+\begin{problem}\label{pr:norm}
+  Show that \(R_j\ne0\) is integral at finite places outside
+  \(\Omega\) and that for all sufficiently large \(j\) and
+  every \(v\mid\infty\),
+  \[
+    \log\lVert R_j\rVert_v\le-10j^2 .
+  \]
+\end{problem}
+% End problem: E4EZ
+
+Recall from Definition~\ref{f7-def:chunks} that for each \(v\in\Omega\)
+and integer \(b\ge1\) we need a list of at most \((b+1)^a\)
+chunks of length \(b\), each an array in the format of \(R_j^b\)
+with a rational weight.  The first bound in \eqref{eq:tile}
+bounds the norm at \(v\) of the omitted terms, and the second bounds
+products of closures of nonnegative total weight for comparison
+with \(Y_0^{jn}\).
+
+\begin{definition}[Chunk lists for the tile]\label{def:chunks}
+  For \(v\in\Omega\) and integers \(b\ge1\), \(0\le i\le b\),
+  write \(L_{b,i}\) for the ordinary sum of the \(\binom{b}{i}\)
+  products \(A_1\otimes\cdots\otimes A_b\) in which \(i\) of the
+  factors are \(Z_v\) and the other \(b-i\) are \(E_v\)
+  (one product for each set of \(i\) positions).
+  Number the \(a\) tile factors of \(R_j\) from \(1\) to \(a\)
+  and write \(x_h\) for the origin of factor \(h\).
+  The list \(\mathcal{L}_{v,b}\) has one entry for each
+  \((i_1,\ldots,i_a)\in\{0,\ldots,b\}^a\)
+  \cite[\S A5, before Lemma~A.8]{Arithmetic}.  The entry has weight
+  \(\sum_{h=1}^a(i_h-\rho b)\).
+  To form its array in the format of \(R_j^b\), group the tile
+  factors by \(h\) using the local permutations of product bases
+  \((t,h)\mapsto(h,t)\), where \(t\) indexes the copy of \(R_j\).
+  In this order replace the \(b\) copies of tile factor \(h\)
+  by \((L_{b,i_h})_{x_h}\) for each \(h\), then apply the inverse
+  permutations.  The other factors stay in their original positions.
+\end{definition}
+
+\begin{example}\label{eg:chunk}
+  With \(\rho=2/3\), take \(i_h=1\) for every \(h\) first at length
+  two, then at length one.  The sums on one tile are
+  \(E_v\otimes Z_v+Z_v\otimes E_v\) and \(Z_v\).
+  The weights \(-a/3,a/3\) sum to zero.
+\end{example}
+
+\begin{problem}\label{pr:list}
+  For given \(j,m_0\) show that \(\mathcal{L}_{v,b}\) has
+  \((b+1)^a\) entries counted with multiplicity, that their weights
+  are rational and that the ordinary sum of their arrays is \(R_j^b\).
+\end{problem}
+% End problem: E4F3
+
+\begin{problem}\label{pr:partition}
+  Let \(v\in\Omega\), \(n\ge1\), and let \(\mathcal{I}\) be any
+  partition of \(\{1,\ldots,n\}\).  Recall that
+  \(\mathcal{C}_{v,n}(\mathcal{I})\) is the sum of the products of
+  arrays over all choices, by list index, of one entry of matching
+  length per part with nonnegative total weight.  The factors are
+  placed in increasing order within each part and permuted back to
+  position order at each point (Definition~\ref{f7-def:chunks}).
+  Expand all \(an\) tile factors of \(R_j^n\) by \(T_*=E_v+Z_v\).
+  Show that for every \(\mathcal{I}\) this sum consists of precisely
+  the terms of the expansion with at least \(\rho an\) factors
+  \(Z_v\).  Write \(\mathcal{C}_{v,n}\) for this common sum.
+\end{problem}
+% End problem: E4F4
+
+\begin{problem}\label{pr:finite}
+  For all sufficiently large \(j\), prove \eqref{eq:F}
+  simultaneously for every \(v\in\Omega\) and every \(n\ge1\).
+\end{problem}
+% End problem: E4F5
+
+\section{The cost of a closure}\label{sec:closures}
+
+To choose \(Y_0\) for \eqref{eq:S} we bound products of closures
+in terms of \(p_B(C_0)\).  Recall from Definition~\ref{f7-def:chunks}
+that a closure of a chunk of length \(b\) is the image of its array
+under one linear form at each hidden point and one linear map at
+each retained point, all over \(F'\).  Each form may act on all
+\(b\) copies together.
+
+Take a finite sequence of chunks \((A_i,q_i)\) at one
+\(v\in\Omega\) of total length \(n>0\) and nonnegative total weight.
+Individual weights may be negative.  Choose arbitrary closures
+\(U_i\) and write \(U:=\bigotimes_i U_i\).
+If \(U=0\), then \eqref{eq:S} holds since \(p_B(0)=-\infty\) and
+\(Y_0\ne0\).  Assume \(U\ne0\).
+
+We need two bounds, one by the dimensions of the legs, for the
+legs on \(B\), and one for sums, for the sums \(L_{b,i}\) on each
+tile.  Let \(p\) be a spectral functional, \(P\) a nonempty
+subset of its point set, \(A\) a nonzero \(P\)-array with \(d_x\)
+indices at \(x\), and \(A'_1,\ldots,A'_m\) arrays of one format
+on \(P\), \(m\ge1\).  For \(\lvert P\rvert\ge2\) every spectral
+point \(\chi\) on \(P\) satisfies \(1\le\chi(A)\le\prod_{x\in P}d_x\).
+By \eqref{e1-eq:subset} and
+Problems~\ref{cl-pr:bounds} and~\ref{cl-pr:fold}
+\cite[\S\S2.1--2.2, pp.~7--9]{Euclidean}, after padding we have
+\[
+  \begin{aligned}
+    0\le p(A)&\le w_p(P)\sum_{x\in P}\log d_x,\\
+    p\Bigl(\sum_i A'_i\Bigr)&\le\max_i p(A'_i)+w_p(P)\log m .
+  \end{aligned}
+\]
+For a singleton \(p\) vanishes on nonzero tensors
+(Problem~\ref{e1-pr:triangle}).
+
+For \(p_B\in\mathcal{U}\) choose one full extension \(p\) as in
+Lemma~\ref{lem:square}(ii) for the whole sequence.
+
+\begin{problem}\label{pr:fold}
+  For \(x\in I_j\) and integers \(b\ge1\), \(0\le i\le b\), prove
+  \[
+    jp((L_{b,i})_x)\le(b-i)\HH(E_v)+i\HH(Z_v)+b e_x+bW_*\log 2 .
+  \]
+\end{problem}
+% End problem: E4F7
+
+\begin{problem}\label{pr:average}
+  Write \(P_{\mathrm{tiles}}\) for the tensor product of the
+  \((L_{b,i_h})_{x_h}\) over all chunks of the sequence and all
+  \(a\) tile factors of each chunk, before applying the closure
+  maps.  Prove
+  \[
+    \frac{j}{an}p(P_{\mathrm{tiles}})
+    \le\HH(T_*)-100W_*+1+W_*\log 2 .
+  \]
+\end{problem}
+% End problem: E4F8
+
+\begin{problem}\label{pr:near}
+  For the chosen extension \(p\), show that
+  \[
+    \begin{aligned}
+      p_B(U)&\le p\Bigl(\bigotimes_i A_i\Bigr)\\
+            &=m_0n\,p(\Gamma_j)+jn\,p_B(C_0)+p(P_{\mathrm{tiles}}).
+    \end{aligned}
+  \]
+  Deduce that for all sufficiently large \(j\), independently of
+  the sequence and of \(p_B\in\mathcal{U}\),
+  \[
+    p_B(U)\le jn\bigl(p_B(C_0)+m_0(N-10)\bigr).
+  \]
+\end{problem}
+% End problem: E4F9
+
+Outside \(\mathcal{U}\) the same bound with any constant in place
+of \(N-10\) suffices, if the constant is independent of
+\(m_0,C_0,j,n\).
+
+\begin{problem}\label{pr:far}
+  For each \(i\) choose linear forms and maps that give the closure
+  \(U_i\) of \((A_i,q_i)\).  Let \(U'\) be obtained from
+  \(\bigotimes_i A_i\) by applying only the linear forms at the
+  hidden points.  Show that \(U'\cong C_0^{jn}\otimes A\) for a
+  \(B\)-array \(A\) whose log dimensions over \(B\) sum to at most
+  \(4(j+1)A_*m_0n\), and that \(U\) is a restriction of \(U'\).
+  Deduce that for \(M_0:=N+16A_*\) and every \(p_B\in K_B\),
+  \[
+    p_B(U)\le jn\bigl(p_B(C_0)+m_0M_0\bigr).
+  \]
+\end{problem}
+% End problem: E4FA
+
+\section{Choosing the tensors on the retained points}\label{sec:choice}
+
+For the blocked comparison in \eqref{eq:R} we need an upper
+bound on \(p_B(D_0)-p_B(C_0)\).  For \eqref{eq:S} we need a
+lower bound on \(p_B(Y_0)-p_B(C_0)\).  At \(p_B=\HH|_B\) the
+first difference must be larger than the second.  We approximate
+two continuous functions on \(K_B\) by these differences divided
+by \(m_0\), with the same \(C_0,m_0\) since \(R_j\) occurs in both
+\eqref{eq:R} and \eqref{eq:S}.
+
+Of the following lemma, part (i) turns the inequalities of
+Problem~\ref{pr:extract} into the blocked comparison in
+\eqref{eq:R}, and part (ii) provides the arrays \(D_0,Y_0,C_0\).
+Chapter~\ref{f14-chap} proves both statements
+\cite[Lemma~A.4 and its proof]{Arithmetic}.
+
+\begin{lemma}[Theorem~\ref{f14-thm:blocked} and Lemma~\ref{f14-lem:dense}]\label{lem:compare}
+  Let \(B\) be any finite set with \(\lvert B\rvert\ge2\).
+  \begin{enumerate}
+  \item[(i)] For all \(B\)-tensors \(U,V\) over \(F'\), we have
+    \(U\preceq V\) if and only if \(\chi(U)\le\chi(V)\) for every
+    modular point \(\chi\) on \(B\) over \(F'\).
+  \item[(ii)] For \(w>0\), every compact set \(K\) of spectral
+    functionals \(p\) on \(B\) over \(F'\) with \(w_p(B)=w\)
+    (pointwise convergence on nonzero tensors), every continuous
+    \(f\colon K\to\R\) and every \(\epsilon>0\), there are nonzero
+    \(B\)-tensors \(C,D\) and an integer \(m\ge1\) with
+    \(\lvert f(p)-(p(C)-p(D))/m\rvert<\epsilon\) for all \(p\in K\).
+  \end{enumerate}
+\end{lemma}
+
+\begin{problem}\label{pr:cutoff}
+  To interpolate between the bounds outside \(\mathcal{U}\)
+  and the desired gap at \(\HH|_B\), construct a continuous
+  \(u\colon K_B\to[0,1]\) equal to one at \(\HH|_B\) and zero
+  outside \(\mathcal{U}\).  Write
+  \(f:=-(1-u)+u(N-2)\) and
+  \(g:=(1-u)(M_0+1)+u(N-5)\).
+  Since \(M_0>N>2\), we have \(f\le N-2\) and \(g\ge N-5\)
+  everywhere.
+\end{problem}
+% End problem: E4FD
+
+\begin{problem}\label{pr:common}
+  Find nonzero integral arrays \(D_0,Y_0,C_0\) on \(B\) and
+  an integer \(m_0\ge1\) such that, writing
+  \[
+    \begin{aligned}
+      d(p_B)&:=\frac{p_B(D_0)-p_B(C_0)}{m_0},\\
+      y(p_B)&:=\frac{p_B(Y_0)-p_B(C_0)}{m_0},
+    \end{aligned}
+  \]
+  we have \(\lvert d(p_B)-f(p_B)\rvert<1/4\) and
+  \(\lvert y(p_B)-g(p_B)\rvert<1/4\) for every \(p_B\in K_B\).
+\end{problem}
+% End problem: E4FE
+
+\begin{problem}\label{pr:gap}
+  At \(\HH|_B\) we have \(f-g=3\), so the two errors of less
+  than \(1/4\) give \(\HH(D_0)-\HH(Y_0)\ge5m_0/2\).
+  Prove \eqref{eq:S} for all sufficiently large \(j\) and all
+  products of closures specified in Section~\ref{sec:closures}.
+\end{problem}
+% End problem: E4FF
+
+\begin{problem}\label{pr:extract}
+  Show that for all large \(j\) every modular spectral functional
+  \(p\) on \(B\sqcup X_j\) satisfies \(p(D_0^j)\le p(R_j)\),
+  with \(D_0\) padded to \(B\sqcup X_j\).
+  Deduce \eqref{eq:R} from Lemma~\ref{lem:compare}(i) and
+  Problem~\ref{pr:norm}.
+\end{problem}
+% End problem: E4FG
+
+Problems~\ref{pr:norm}--\ref{pr:extract} prove the following
+theorem, which implies Theorem~\ref{f7-thm:retained}
+\cite[\S A3, Lemma~A.8 and end of \S A5]{Arithmetic}.
+
+\begin{theorem}\label{thm:retained}
+  Given tile data for \(\HH,\Omega\) as in Definition~\ref{f6-def:tile},
+  with \(\HH\) as in Theorem~\ref{f7-thm:plane}, choose
+  \(r,k,\mathcal{U}\) as in Lemma~\ref{lem:square}.
+  There are nonzero integral arrays \(C_0,D_0,Y_0\) on \(B\) and
+  an integer \(m_0\ge1\) with \(\HH(Y_0)<\HH(D_0)\) such that for
+  every sufficiently large integer \(j\) the following hold.
+  \begin{enumerate}
+  \item[(i)] \(R_j:=G_j^{m_0}\otimes C_0^j\) on \(B\sqcup X_j\)
+    is nonzero, integral at finite places outside \(\Omega\),
+    and satisfies \eqref{eq:R}.
+  \item[(ii)] Definition~\ref{def:chunks} gives chunk lists
+    (Definition~\ref{f7-def:chunks}) with
+    \(a:=m_0\lvert I_j\rvert\) and \((b+1)^a\) entries for
+    each \(v\in\Omega\) and integer \(b\ge1\).
+    Their sums \(\mathcal{C}_{v,n}\) satisfy \eqref{eq:F}
+    for every \(v\in\Omega\) and \(n\ge1\).
+  \item[(iii)] For every sequence from the lists at one \(v\in\Omega\)
+    of total length \(n>0\) and nonnegative total weight, every
+    product of its closures satisfies \eqref{eq:S}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/Boundary.lean}{164}{\nolinkurl{coupons}}
+  chooses three finite sets of tensors corresponding to \(D_0,C_0,Y_0\).
+  Each contains a nonzero tensor and is evaluated by the maximum
+  of the functional on its members
+  (\leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Menu.lean}{153}{\nolinkurl{Price.pay}}).
+  At the functional corresponding to \(\HH|_B\), the maximum for
+  \(Y_0\) is strictly smaller than that for \(D_0\).  The proof of
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/Amplification.lean}{222}{\nolinkurl{fence_square}}
+  uses bounds on the differences from the maximum for \(C_0\)
+  to deduce the reverse inequality from a failure of the height estimate.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the comparison on the retained points
+(Theorem~\ref{thm:retained}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-retained}
+  \emph{Reconstruct.}  Explain how to choose \(C_0,D_0,Y_0\)
+  using the square estimates (Lemma~\ref{lem:square}) and
+  spectral comparison and approximation (Lemma~\ref{lem:compare}).
+  Why does one full extension for each \(p_B\in\mathcal{U}\)
+  suffice to bound products of closures there, while the inequality
+  for blocked comparison must hold for every modular functional
+  \(p\) on the union, even when \(w_p(B)=0\)?
+\end{problem}
+% End problem: E4FK
+
+\begin{problem}\label{pr:back-chunk}
+  \emph{Vary it.}  Start with a chunk of negative weight and
+  append chunks at the same place until the total weight is
+  nonnegative.  For \(p_B\in\mathcal{U}\), why does one extension
+  chosen before appending the chunks still give the bound
+  of Problem~\ref{pr:near} for the product of closures?
+\end{problem}
+% End problem: E4FL
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:grid}}
+\begin{description}
+\item[\ref{pr:scaffold}] Count \(O(j^{3/2})\) pieces and
+  \(4(j+1)\) pairs \((P,x)\) of a piece \(P\) and a vertex
+  \(x\in B\) of \(P\).
+\end{description}
+
+\subsection*{\S\ref{sec:chunks}}
+\begin{description}
+\item[\ref{pr:norm}] By multiplicativity in product bases
+  (Section~\ref{f6-sec:height}), bound
+  \(\log\lVert R_j\rVert_v-j\log\lVert C_0\rVert_v\) by
+  \(-100a+O(m_0j^{3/2})\).
+\item[\ref{pr:finite}] Below \(\rho an\) occurrences of \(Z_v\),
+  aim for log norm at most \(-100an\) per term
+  (Problem~\ref{f6-pr:words}).  Apply the ultrametric inequality
+  to the omitted sum.
+\end{description}
+
+\subsection*{\S\ref{sec:closures}}
+\begin{description}
+\item[\ref{pr:fold}] Permute the copies at each point to compare
+  the at most \(2^b\) products of a given count.
+\item[\ref{pr:average}] Count the multiplicity of each \(e_x\).
+  Apply \eqref{eq:tile} at the overall fraction of \(Z_v\).
+\item[\ref{pr:near}] Compare \(\lvert I_j\rvert/j^2\) with its limit \(1\).
+\item[\ref{pr:far}] Move the \(C_0\) factors first by local flips
+  \(u\otimes c\mapsto c\otimes u\).
+\end{description}
+
+\subsection*{\S\ref{sec:choice}}
+\begin{description}
+\item[\ref{pr:cutoff}] Take piecewise linear cutoffs in the
+  finitely many evaluations defining a basic neighborhood.
+\item[\ref{pr:common}] Take powers for a common denominator and
+  products for a common subtracted tensor.  Choose bases and
+  clear denominators by scalars.
+\item[\ref{pr:gap}] Compare \(y\) with \(N-10\) on
+  \(\mathcal{U}\) and \(M_0\) outside.
+\item[\ref{pr:extract}] If \(w_p(B)>0\), multiply \(p\) by
+  \(2/w_p(B)\) to obtain a full extension of an element of
+  \(K_B\).  Compare \(d\) with \(N-1\) on \(\mathcal{U}\)
+  (Lemma~\ref{lem:square}(i)) and with \(0\) outside.
+  If \(w_p(B)=0\), then \(p(D_0^j)=0\) and \(p(R_j)=m_0p(G_j)\).
+  The comparison \(\preceq\) is with an integral multiple of \(R_j\).
+  The norm bound is for \(R_j\) itself.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-retained}] Bound closures, approximate differences, test blocked comparison.
+\item[\ref{pr:back-chunk}] Sum over origins, then use the overall frequency.
+\end{description}
+
+\begin{thebibliography}{Arithmetic}
+\bibitem[Arithmetic]{Arithmetic} OpenAI, \emph{Adelic comparison for tensors and Hodge filtrations}, preprint, 11~December 2026 edition, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}

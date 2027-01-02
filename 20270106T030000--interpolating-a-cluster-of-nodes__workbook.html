@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-6f65/w987WQGNVAaNXrHQI3o7Ont1xqeOcAYL8Z4ZqI=' 'sha256-Pnm/c93OjkR+YdQi9HqGAmPqDl1NoexVv6ulRiD/T0Q=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>ART 27. Interpolating a cluster of nodes</title>
+  <link rel="stylesheet" href="tex-site/tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"Q":"\\mathbb{Q}","R":"\\mathbb{R}","C":"\\mathbb{C}","Z":"\\mathbb{Z}","iu":"\\sqrt{-1}","Cc":"\\mathcal{C}","norm":["\\lVert#1\\rVert",1]}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20270106T030000--interpolating-a-cluster-of-nodes__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="ART 27">
+<meta name="tex-site:chapter" content="ART 27">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org","bsd.org","rcc.org","lgn.org","pcv.org","rmo.org","sec.org","atc.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *","BSD Part *","RCC Part *","LGN Part *","PCV Part *","RMO Part *","SEC Part *","ATC Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20270106T030000--interpolating-a-cluster-of-nodes__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-27 16:46:17
+      <a href="20270106T030000--interpolating-a-cluster-of-nodes__workbook.tex" class="my-link">tex</a>
+      <a href="20270106T030000--interpolating-a-cluster-of-nodes__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20270106T030000--interpolating-a-cluster-of-nodes__workbook.tex" class="my-link">history</a>
+
+      <a href="artin.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">ART 27. Interpolating a cluster of nodes <a class="stable-tag" href="tag/EBH9.html" title="Stable tag: cite as Tag EBH9">Tag EBH9</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:gaps" id="toc-sec:gaps">§27.1. Two close nodes</a></li>
+<li><a href="#sec:U" id="toc-sec:U">§27.2. The product <span class="math inline">\(U\)</span> and its contours</a></li>
+<li><a href="#sec:hermite" id="toc-sec:hermite">§27.3. Hermite’s formula</a></li>
+<li><a href="#sec:center" id="toc-sec:center">§27.4. Choosing the center of decay</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§27.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secgaps" id="toc-secgaps">§27.1</a></li>
+<li><a href="#secu" id="toc-secu">§27.2</a></li>
+<li><a href="#sechermite" id="toc-sechermite">§27.3</a></li>
+<li><a href="#seccenter" id="toc-seccenter">§27.4</a></li>
+<li><a href="#secback" id="toc-secback">§27.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Chapter <a href="20270106T010000--tests-invisible-at-every-zero__workbook.html#chap" data-reference-type="ref" data-reference="pi1-chap">ART 25</a>: decay and transforms (Definition <a href="20270106T010000--tests-invisible-at-every-zero__workbook.html#def:decay" data-reference-type="ref" data-reference="pi1-def:decay">25.1.1</a>), sets of nodes, jets and Hermite data (Definition <a href="20270106T010000--tests-invisible-at-every-zero__workbook.html#def:nodes" data-reference-type="ref" data-reference="pi1-def:nodes">25.4.1</a>). Chapter <a href="20270106T020000--a-positive-function-with-zeros-at-the-nodes__workbook.html#chap" data-reference-type="ref" data-reference="pi2-chap">ART 26</a>: the majorant <span class="math inline">\(q_b\)</span> (Proposition <a href="20270106T020000--a-positive-function-with-zeros-at-the-nodes__workbook.html#prop:majorant" data-reference-type="ref" data-reference="pi2-prop:majorant">26.3.1</a> and Problem <a href="20270106T020000--a-positive-function-with-zeros-at-the-nodes__workbook.html#pr:use" data-reference-type="ref" data-reference="pi2-pr:use">26.3.4</a>). Cauchy’s integral formula and Cauchy’s estimate for a derivative; Fourier inversion; shifting a line of integration. We write <span class="math inline">\(\sqrt{-1}\)</span> for the imaginary unit. Throughout, <span class="math inline">\(0&lt;a&lt;b\)</span>, <span class="math inline">\((\Gamma,m)\)</span> is a set of nodes with density constant <span class="math inline">\(D_0\)</span>, <span class="math inline">\(J\)</span> is a finite nonempty set of labels and <span class="math inline">\(f\)</span> is a real smooth function of decay <span class="math inline">\(a\)</span> on <span class="math inline">\(\mathbb{R}\times J\)</span>. Put <span class="math display">\[\tau:=4(b+1),\qquad r_n:=2+\lvert n\rvert\quad(n\in\mathbb{Z}).\]</span> In <span class="math inline">\(A\ll B\)</span> the implied constant depends only on <span class="math inline">\(a\)</span>, <span class="math inline">\(b\)</span>, <span class="math inline">\(D_0\)</span> and the numbers <span class="math inline">\(j,l\)</span> of derivatives; it does not depend on <span class="math inline">\(\Gamma\)</span>, <span class="math inline">\(J\)</span>, <span class="math inline">\(f\)</span>, <span class="math inline">\(n\)</span> or the points <span class="math inline">\(u_n\)</span> of Section <a href="#sec:center" data-reference-type="ref" data-reference="sec:center">27.4</a>.</p>
+<p>The <span class="math inline">\(6709\)</span>th and <span class="math inline">\(6710\)</span>th zeros of the zeta function have ordinates <span class="math inline">\(7005.0629\)</span> and <span class="math inline">\(7005.1006\)</span>, which differ by <span class="math inline">\(0.0377\)</span>. Among the nodes of Problem <a href="20270106T010000--tests-invisible-at-every-zero__workbook.html#pr:artin-nodes" data-reference-type="ref" data-reference="pi1-pr:artin-nodes">25.4.2</a> for <span class="math inline">\(L=\mathbb{Q}(\sqrt{-1})\)</span>, a zero of the <span class="math inline">\(L\)</span>-function of Problem <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#pr:factor" data-reference-type="ref" data-reference="ar1-pr:factor">1.2.1</a> with ordinate <span class="math inline">\(49.7231\)</span> lies <span class="math inline">\(0.0507\)</span> below a zero of the zeta function with ordinate <span class="math inline">\(49.7738\)</span>. The polynomial of degree at most one that is <span class="math inline">\(1\)</span> at one of two nodes and <span class="math inline">\(0\)</span> at the other has leading coefficient the reciprocal of their difference, which is <span class="math inline">\(26.5\)</span> in absolute value for the first pair (Problem <a href="#pr:lagrange" data-reference-type="ref" data-reference="pr:lagrange">27.1.1</a>). Theorem <a href="20270106T010000--tests-invisible-at-every-zero__workbook.html#thm:PH" data-reference-type="ref" data-reference="pi1-thm:PH">25.4.1</a> assumes no lower bound for such differences. How does its proof avoid their reciprocals? The values to be interpolated are those of one holomorphic function, <span class="math inline">\(\widehat{f}(\cdot,h)\)</span>. We interpolate at once at all the nodes <span class="math inline">\(\sqrt{-1}\gamma\)</span> with <span class="math inline">\(\gamma\)</span> in an interval of length at most <span class="math inline">\(\tfrac32\)</span>, by a contour integral. The integrand contains the nodes only in a product <span class="math inline">\(U\)</span> that vanishes at them, and the bound for the integral depends on the nodes only through the maximum of <span class="math inline">\(1/\lvert U\rvert\)</span> on the contour. The result is Proposition <a href="#prop:cluster" data-reference-type="ref" data-reference="prop:cluster">27.4.1</a>: functions <span class="math inline">\(v_n\)</span>, one for each integer <span class="math inline">\(n\)</span>, whose transforms have the jets of <span class="math inline">\(\widehat{f}\)</span> at the nodes of the <span class="math inline">\(n\)</span>th interval and zero jets at all other nodes, with <span class="math inline">\(v_n(x,h)\)</span> decaying like <span class="math inline">\(e^{-b\lvert x-u_n\rvert}\)</span> for a point <span class="math inline">\(u_n\)</span> of our choice.</p>
+<h1 id="sec:gaps">§27.1. Two close nodes <a class="stable-tag" href="tag/EBHA.html" title="Stable tag: cite as Tag EBHA">Tag EBHA</a></h1>
+<p>For two nodes, this section compares interpolation of arbitrary values with interpolation of the values of one holomorphic function.</p>
+<div id="pr:lagrange" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.1.1" data-progress-ids="[&quot;EBHB&quot;,&quot;20270106T030000--interpolating-a-cluster-of-nodes__workbook.tex#pr:lagrange&quot;]"><a class="stable-tag" href="tag/EBHB.html" title="Stable tag: cite as Tag EBHB">Tag EBHB</a>
+<p><strong>Problem 27.1.1</strong>. Let <span class="math inline">\(w_1\ne w_2\)</span> be complex numbers. Show that the polynomial of degree at most <span class="math inline">\(1\)</span> with the values <span class="math inline">\(1\)</span> at <span class="math inline">\(w_1\)</span> and <span class="math inline">\(0\)</span> at <span class="math inline">\(w_2\)</span> is <span class="math inline">\((z-w_2)/(w_1-w_2)\)</span>. For <span class="math inline">\(w_1=7005.0629\,\sqrt{-1}\)</span> and <span class="math inline">\(w_2=7005.1006\,\sqrt{-1}\)</span> check that its leading coefficient has absolute value <span class="math inline">\(26.5\)</span>.</p>
+</div>
+<div id="pr:divided" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.1.2" data-progress-ids="[&quot;EBHC&quot;,&quot;20270106T030000--interpolating-a-cluster-of-nodes__workbook.tex#pr:divided&quot;]"><a class="stable-tag" href="tag/EBHC.html" title="Stable tag: cite as Tag EBHC">Tag EBHC</a>
+<p><strong>Problem 27.1.2</strong>. Let <span class="math inline">\(g\)</span> be holomorphic on a convex open set containing <span class="math inline">\(w_1\ne w_2\)</span>. Show that the polynomial of degree at most <span class="math inline">\(1\)</span> that agrees with <span class="math inline">\(g\)</span> at <span class="math inline">\(w_1\)</span> and <span class="math inline">\(w_2\)</span> is <span class="math display">\[g(w_1)+(z-w_1)\int_0^1g&#39;\bigl(w_1+t(w_2-w_1)\bigr)\,dt ,\]</span> that <span class="math inline">\(g(w_1)\)</span> and the integral are at most, in absolute value, the suprema of <span class="math inline">\(\lvert g\rvert\)</span> and <span class="math inline">\(\lvert g&#39;\rvert\)</span> on the convex set, which do not depend on <span class="math inline">\(\lvert w_1-w_2\rvert\)</span>, and that the polynomial tends to <span class="math inline">\(g(w_1)+(z-w_1)g&#39;(w_1)\)</span> as <span class="math inline">\(w_2\to w_1\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:two-nodes">Problem 27.3.2</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:U">§27.2. The product <span class="math inline">\(U\)</span> and its contours <a class="stable-tag" href="tag/EBHD.html" title="Stable tag: cite as Tag EBHD">Tag EBHD</a></h1>
+<p>The contour integral of Section <a href="#sec:hermite" data-reference-type="ref" data-reference="sec:hermite">27.3</a> contains a function <span class="math inline">\(U\)</span> that is holomorphic on a vertical strip, vanishes at each node exactly to the order of its multiplicity, is bounded on the strip, and has a reciprocal of size at most a power of <span class="math inline">\(r_n\)</span> on a contour near height <span class="math inline">\(n\)</span>. This section constructs <span class="math inline">\(U\)</span> (Definition <a href="#def:U" data-reference-type="ref" data-reference="def:U">27.2.1</a>) and the contours (Proposition <a href="#prop:contours" data-reference-type="ref" data-reference="prop:contours">27.2.1</a>). An entire function with the prescribed zeros need not have the last property. For the zeros of the zeta function the function <span class="math inline">\(\xi(\tfrac12+z)\)</span>, with <span class="math inline">\(\xi(s):=\tfrac12s(s-1)\pi^{-s/2}\Gamma(s/2)\zeta(s)\)</span>, has these zeros; by Stirling’s formula <span class="math inline">\(\lvert\xi(\tfrac12+x+\sqrt{-1}y)\rvert\)</span> is at most a power of <span class="math inline">\(\lvert y\rvert\)</span> times <span class="math inline">\(e^{-\pi\lvert y\rvert/4}\)</span> for bounded <span class="math inline">\(x\)</span> and <span class="math inline">\(\lvert y\rvert\ge1\)</span>, so its reciprocal is exponentially large.</p>
+<div id="def:U" class="definition tex-env" data-tex-kind="definition" data-tex-number="27.2.1"><a class="stable-tag" href="tag/EBHE.html" title="Stable tag: cite as Tag EBHE">Tag EBHE</a>
+<p><strong>Definition 27.2.1</strong>. For <span class="math inline">\(z\in\mathbb{C}\)</span> with <span class="math inline">\(\lvert\operatorname{Re}z\rvert&lt;b+1\)</span> put <span class="math display">\[U(z):=\prod_{\gamma\in\Gamma}
+    \Bigl(\frac{z-\sqrt{-1}\gamma}{z-\sqrt{-1}\gamma+\tau}\Bigr)^{m_{\gamma}},\]</span> where the factors for <span class="math inline">\(\gamma\)</span> and <span class="math inline">\(-\gamma\)</span> are multiplied together before the product over <span class="math inline">\(\gamma\ge0\)</span> is formed.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270106T040000--imposing-the-support__workbook.html">Chapter ART 28</a></div><!-- used-in:end -->
+</div>
+<p>This is <span class="citation" data-cites="Ar">[<a href="#ref-Ar">Ar</a>, (6.5)]</span>. Problem <a href="#pr:U" data-reference-type="ref" data-reference="pr:U">27.2.1</a> shows that the product converges.</p>
+<div id="pr:U" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.2.1" data-progress-ids="[&quot;EBHF&quot;,&quot;20270106T030000--interpolating-a-cluster-of-nodes__workbook.tex#pr:U&quot;]"><a class="stable-tag" href="tag/EBHF.html" title="Stable tag: cite as Tag EBHF">Tag EBHF</a>
+<p><strong>Problem 27.2.1</strong>. (a) Show that <span class="math inline">\(\lvert z-\sqrt{-1}\gamma\rvert\le\lvert z-\sqrt{-1}\gamma+\tau\rvert\)</span> for real <span class="math inline">\(\gamma\)</span> and <span class="math inline">\(\operatorname{Re}z\ge-\tau/2\)</span>. (b) For <span class="math inline">\(\gamma&gt;0\)</span> show that the product of the factors of <span class="math inline">\(U\)</span> for <span class="math inline">\(\gamma\)</span> and <span class="math inline">\(-\gamma\)</span>, without the exponent <span class="math inline">\(m_{\gamma}\)</span>, is <span class="math inline">\(1-(2\tau z+\tau^{2})/((z+\tau)^{2}+\gamma^{2})\)</span>. Deduce that the product converges locally uniformly on <span class="math inline">\(\lvert\operatorname{Re}z\rvert&lt;b+1\)</span> to a holomorphic function <span class="math inline">\(U\)</span> with <span class="math inline">\(\lvert U\rvert\le1\)</span>, whose zeros are the nodes <span class="math inline">\(\sqrt{-1}\gamma\)</span>, of order <span class="math inline">\(m_{\gamma}\)</span>. (c) Show that <span class="math inline">\(\lvert U&#39;(z)\rvert\le1\)</span> for <span class="math inline">\(\lvert\operatorname{Re}z\rvert\le b\)</span>.</p>
+</div>
+<p>The next two problems bound <span class="math inline">\(\log(1/\lvert U\rvert)\)</span>, which is a sum over the nodes. The first bounds the sum over the nodes far from height <span class="math inline">\(n\)</span>. A node near height <span class="math inline">\(n\)</span> can be arbitrarily close to a given horizontal line, so the second chooses the line.</p>
+<div id="pr:far" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.2.2" data-progress-ids="[&quot;EBHG&quot;,&quot;20270106T030000--interpolating-a-cluster-of-nodes__workbook.tex#pr:far&quot;]"><a class="stable-tag" href="tag/EBHG.html" title="Stable tag: cite as Tag EBHG">Tag EBHG</a>
+<p><strong>Problem 27.2.2</strong>. Let <span class="math inline">\(n\in\mathbb{Z}\)</span> and <span class="math inline">\(z=x+\sqrt{-1}y\)</span> with <span class="math inline">\(\lvert x\rvert\le a/2\)</span> and <span class="math inline">\(n\le y\le n+2\)</span>. (a) Show that for <span class="math inline">\(\gamma\in\Gamma\)</span> with <span class="math inline">\(z\ne\sqrt{-1}\gamma\)</span> <span class="math display">\[\log\Bigl\lvert\frac{z-\sqrt{-1}\gamma+\tau}{z-\sqrt{-1}\gamma}\Bigr\rvert
+    =\frac12\log\Bigl(1+\frac{\tau^{2}+2\tau x}{x^{2}+(y-\gamma)^{2}}\Bigr).\]</span> (b) Show that <span class="math inline">\(\sum_{\gamma}m_{\gamma}\log\lvert(z-\sqrt{-1}\gamma+\tau)/(z-\sqrt{-1}\gamma)\rvert
+  \ll\log r_n\)</span>, the sum over the <span class="math inline">\(\gamma\in\Gamma\)</span> at distance greater than <span class="math inline">\(1\)</span> from <span class="math inline">\([n,n+2]\)</span>.</p>
+</div>
+<p>Write <span class="math inline">\(\log^{+}t:=\max(\log t,0)\)</span> for <span class="math inline">\(t&gt;0\)</span>.</p>
+<div id="pr:near" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.2.3" data-progress-ids="[&quot;EBHH&quot;,&quot;20270106T030000--interpolating-a-cluster-of-nodes__workbook.tex#pr:near&quot;]"><a class="stable-tag" href="tag/EBHH.html" title="Stable tag: cite as Tag EBHH">Tag EBHH</a>
+<p><strong>Problem 27.2.3</strong>. Let <span class="math inline">\(n\in\mathbb{Z}\)</span>. (a) Show that for every real <span class="math inline">\(\gamma\)</span> the mean of <span class="math inline">\(\log^{+}(1/\lvert y-\gamma\rvert)\)</span> over <span class="math inline">\(y\in[n,n+\tfrac12]\)</span> is at most <span class="math inline">\(4\)</span>. (b) Deduce that there is an <span class="math inline">\(\eta_n\in[n,n+\tfrac12]\)</span> with <span class="math inline">\(\eta_n\notin\Gamma\)</span> and <span class="math inline">\(\log(1/\lvert U(x+\sqrt{-1}\eta_n)\rvert)\ll\log r_n\)</span> for <span class="math inline">\(\lvert x\rvert\le a/2\)</span>.</p>
+</div>
+<p>Fix heights <span class="math inline">\(\eta_n\)</span> as in Problem <a href="#pr:near" data-reference-type="ref" data-reference="pr:near">27.2.3</a>(b) for all <span class="math inline">\(n\in\mathbb{Z}\)</span>; then <span class="math inline">\(\eta_n&lt;\eta_{n+1}\)</span>. We denote by <span class="math inline">\(\mathcal{C}_n\)</span> the boundary of the rectangle <span class="math display">\[\lvert\operatorname{Re}z\rvert&lt;a/2,\qquad
+  \eta_n&lt;\operatorname{Im}z&lt;\eta_{n+1},\]</span> with the positive orientation. On its vertical sides <span class="math inline">\(\lvert x\rvert=a/2\)</span>, so each term of Problem <a href="#pr:far" data-reference-type="ref" data-reference="pr:far">27.2.2</a>(a) is at most <span class="math inline">\(\tfrac12\log(1+4(\tau^{2}+a\tau)/a^{2})\)</span>, and the nodes at distance at most <span class="math inline">\(1\)</span> from <span class="math inline">\([n,n+2]\)</span> have total multiplicity <span class="math inline">\(O(\log r_n)\)</span>. With Problems <a href="#pr:far" data-reference-type="ref" data-reference="pr:far">27.2.2</a> and <a href="#pr:near" data-reference-type="ref" data-reference="pr:near">27.2.3</a> this gives the following, which is <span class="citation" data-cites="Ar">[<a href="#ref-Ar">Ar</a>, Lemma 6.8]</span>.</p>
+<div id="prop:contours" class="proposition tex-env" data-tex-kind="proposition" data-tex-number="27.2.1"><a class="stable-tag" href="tag/EBHJ.html" title="Stable tag: cite as Tag EBHJ">Tag EBHJ</a>
+<p><strong>Proposition 27.2.1</strong>. <em>There is an integer <span class="math inline">\(\kappa\ge0\)</span>, depending only on <span class="math inline">\(a\)</span>, <span class="math inline">\(b\)</span> and <span class="math inline">\(D_0\)</span>, such that <span class="math inline">\(\lvert U(w)\rvert^{-1}\ll r_n^{\kappa}\)</span> for all <span class="math inline">\(n\in\mathbb{Z}\)</span> and <span class="math inline">\(w\in\mathcal{C}_n\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270106T040000--imposing-the-support__workbook.html">Chapter ART 28</a></div><!-- used-in:end -->
+</div>
+<div id="def:cluster" class="definition tex-env" data-tex-kind="definition" data-tex-number="27.2.2"><a class="stable-tag" href="tag/EBHK.html" title="Stable tag: cite as Tag EBHK">Tag EBHK</a>
+<p><strong>Definition 27.2.2</strong>. For <span class="math inline">\(n\in\mathbb{Z}\)</span> the <span class="math inline">\(n\)</span>th <em>cluster</em> is the set of nodes <span class="math inline">\(\sqrt{-1}\gamma\)</span> with <span class="math inline">\(\eta_n&lt;\gamma&lt;\eta_{n+1}\)</span>, with their multiplicities.</p>
+</div>
+<p>Each node lies in exactly one cluster, since no <span class="math inline">\(\eta_n\)</span> is in <span class="math inline">\(\Gamma\)</span>. The <span class="math inline">\(n\)</span>th cluster is the set of nodes inside <span class="math inline">\(\mathcal{C}_n\)</span>. The bounds below are in terms of <span class="math display">\[S_n:=\max_{h\in J,\ w\in\mathcal{C}_n}\lvert\widehat{f}(w,h)\rvert .\]</span></p>
+<div id="pr:Sn" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.2.4" data-progress-ids="[&quot;EBHL&quot;,&quot;20270106T030000--interpolating-a-cluster-of-nodes__workbook.tex#pr:Sn&quot;]"><a class="stable-tag" href="tag/EBHL.html" title="Stable tag: cite as Tag EBHL">Tag EBHL</a>
+<p><strong>Problem 27.2.4</strong>. Show that <span class="math inline">\(S_n\ll r_n^{-l}\lVert f\rVert_{a,l}\)</span> for every integer <span class="math inline">\(l\ge0\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270106T040000--imposing-the-support__workbook.html">Chapter ART 28</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:hermite">§27.3. Hermite’s formula <a class="stable-tag" href="tag/EBHM.html" title="Stable tag: cite as Tag EBHM">Tag EBHM</a></h1>
+<p>This section writes the interpolating function as a contour integral (Problem <a href="#pr:residue" data-reference-type="ref" data-reference="pr:residue">27.3.1</a>) and inserts a factor that makes it decrease along the strip (Problem <a href="#pr:gaussian" data-reference-type="ref" data-reference="pr:gaussian">27.3.3</a>). Hermite wrote the polynomial that interpolates a function at the zeros of a polynomial as such an integral <span class="citation" data-cites="He">[<a href="#ref-He">He</a>]</span>; for interpolation at groups of zeros of an entire function see <span class="citation" data-cites="BT">[<a href="#ref-BT">BT</a>]</span>.</p>
+<p>For <span class="math inline">\(w,z\)</span> in the strip <span class="math inline">\(\lvert\operatorname{Re}z\rvert&lt;b+1\)</span> write <span class="math display">\[U[w,z]:=\frac{U(w)-U(z)}{w-z}\quad(w\ne z),\qquad
+  U[z,z]:=U&#39;(z).\]</span> This function is holomorphic in <span class="math inline">\(z\)</span> for each <span class="math inline">\(w\)</span>.</p>
+<div id="pr:residue" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.3.1" data-progress-ids="[&quot;EBHN&quot;,&quot;20270106T030000--interpolating-a-cluster-of-nodes__workbook.tex#pr:residue&quot;]"><a class="stable-tag" href="tag/EBHN.html" title="Stable tag: cite as Tag EBHN">Tag EBHN</a>
+<p><strong>Problem 27.3.1</strong>. Let <span class="math inline">\(n\in\mathbb{Z}\)</span> and let <span class="math inline">\(g\)</span> be holomorphic on an open set containing <span class="math inline">\(\mathcal{C}_n\)</span> and the rectangle that it bounds. Put <span class="math display">\[V(z):=\frac{1}{2\pi\sqrt{-1}}\int_{\mathcal{C}_n}g(w)\,U[w,z]\,
+    \frac{dw}{U(w)}\qquad(\lvert\operatorname{Re}z\rvert&lt;b+1).\]</span> Show that <span class="math inline">\(V\)</span> is holomorphic, that <span class="math inline">\(V-g\)</span> vanishes to order at least <span class="math inline">\(m_{\gamma}\)</span> at each node <span class="math inline">\(\sqrt{-1}\gamma\)</span> of the <span class="math inline">\(n\)</span>th cluster, and that <span class="math inline">\(V\)</span> vanishes to order at least <span class="math inline">\(m_{\gamma}\)</span> at every other node <span class="math inline">\(\sqrt{-1}\gamma\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:two-nodes">Problem 27.3.2</a>, <a href="#pr:gaussian">Problem 27.3.3</a></div><!-- used-in:end -->
+</div>
+<div id="pr:two-nodes" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.3.2" data-progress-ids="[&quot;EBHP&quot;,&quot;20270106T030000--interpolating-a-cluster-of-nodes__workbook.tex#pr:two-nodes&quot;]"><a class="stable-tag" href="tag/EBHP.html" title="Stable tag: cite as Tag EBHP">Tag EBHP</a>
+<p><strong>Problem 27.3.2</strong>. In Problem <a href="#pr:residue" data-reference-type="ref" data-reference="pr:residue">27.3.1</a> replace <span class="math inline">\(U\)</span> by the polynomial <span class="math inline">\((z-w_1)(z-w_2)\)</span>, with <span class="math inline">\(w_1\ne w_2\)</span>, and <span class="math inline">\(\mathcal{C}_n\)</span> by a circle around <span class="math inline">\(w_1\)</span> and <span class="math inline">\(w_2\)</span>, with <span class="math inline">\(g\)</span> holomorphic on an open set containing the closed disk. Show that <span class="math inline">\(V\)</span> is the polynomial of Problem <a href="#pr:divided" data-reference-type="ref" data-reference="pr:divided">27.1.2</a>.</p>
+</div>
+<p>The function <span class="math inline">\(V\)</span> of Problem <a href="#pr:residue" data-reference-type="ref" data-reference="pr:residue">27.3.1</a> is bounded on <span class="math inline">\(\lvert\operatorname{Re}z\rvert\le b\)</span>, but the bound <span class="math inline">\(\lvert U[w,z]\rvert\le2/\lvert w-z\rvert\)</span> gives only <span class="math inline">\(V(z)=O(1/\lvert\operatorname{Im}z\rvert)\)</span> as <span class="math inline">\(\operatorname{Im}z\to\pm\infty\)</span>, which does not suffice for the integrals against powers of <span class="math inline">\(z\)</span> in Section <a href="#sec:center" data-reference-type="ref" data-reference="sec:center">27.4</a>. The factor <span class="math inline">\(e^{(w-z)^{2}}\)</span> equals <span class="math inline">\(1\)</span> at <span class="math inline">\(w=z\)</span> and decreases like <span class="math inline">\(e^{-(\operatorname{Im}z)^{2}}\)</span>.</p>
+<div id="pr:gaussian" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.3.3" data-progress-ids="[&quot;EBHQ&quot;,&quot;20270106T030000--interpolating-a-cluster-of-nodes__workbook.tex#pr:gaussian&quot;]"><a class="stable-tag" href="tag/EBHQ.html" title="Stable tag: cite as Tag EBHQ">Tag EBHQ</a>
+<p><strong>Problem 27.3.3</strong>. With <span class="math inline">\(n\)</span> and <span class="math inline">\(g\)</span> as in Problem <a href="#pr:residue" data-reference-type="ref" data-reference="pr:residue">27.3.1</a> put <span class="math display">\[V(z):=\frac{1}{2\pi\sqrt{-1}}\int_{\mathcal{C}_n}g(w)\,U[w,z]\,
+    e^{(w-z)^{2}}\,\frac{dw}{U(w)}
+    \qquad(\lvert\operatorname{Re}z\rvert&lt;b+1).\]</span> Show that the three conclusions of Problem <a href="#pr:residue" data-reference-type="ref" data-reference="pr:residue">27.3.1</a> hold for this <span class="math inline">\(V\)</span>, and that <span class="math display">\[\lvert V(z)\rvert\ll r_n^{\kappa}\,\max_{\mathcal{C}_n}\lvert g\rvert\;
+    e^{-(\operatorname{Im}z-n)^{2}/2}
+    \qquad(\lvert\operatorname{Re}z\rvert\le b).\]</span></p>
+</div>
+<h1 id="sec:center">§27.4. Choosing the center of decay <a class="stable-tag" href="tag/EBHR.html" title="Stable tag: cite as Tag EBHR">Tag EBHR</a></h1>
+<p>Inverting the transform <span class="math inline">\(V\)</span> of Problem <a href="#pr:gaussian" data-reference-type="ref" data-reference="pr:gaussian">27.3.3</a> gives a function that decays like <span class="math inline">\(e^{-b\lvert x\rvert}\)</span> (the case <span class="math inline">\(u_n=0\)</span> of Problem <a href="#pr:decay-vn" data-reference-type="ref" data-reference="pr:decay-vn">27.4.1</a>). Chapter <a href="20270106T040000--imposing-the-support__workbook.html#chap" data-reference-type="ref" data-reference="pi4-chap">ART 28</a> needs decay away from a point <span class="math inline">\(u_n\)</span> of a prescribed set. To obtain it we interpolate <span class="math inline">\(e^{-zu_n}\widehat{f}(z,h)\)</span> in place of <span class="math inline">\(\widehat{f}(z,h)\)</span> and translate the resulting function by <span class="math inline">\(u_n\)</span>.</p>
+<div id="def:vn" class="definition tex-env" data-tex-kind="definition" data-tex-number="27.4.1"><a class="stable-tag" href="tag/EBHS.html" title="Stable tag: cite as Tag EBHS">Tag EBHS</a>
+<p><strong>Definition 27.4.1</strong>. Let <span class="math inline">\(n\in\mathbb{Z}\)</span> and <span class="math inline">\(u_n\in\mathbb{R}\)</span>. For <span class="math inline">\(h\in J\)</span> put <span class="math display">\[V_n(z,h):=\frac{1}{2\pi\sqrt{-1}}\int_{\mathcal{C}_n}e^{-wu_n}\,
+    \widehat{f}(w,h)\,U[w,z]\,e^{(w-z)^{2}}\,\frac{dw}{U(w)}
+    \qquad(\lvert\operatorname{Re}z\rvert&lt;b+1),\]</span> <span class="math display">\[v_n(x,h):=\frac{1}{2\pi\sqrt{-1}}\int_{-\sqrt{-1}\infty}^{\sqrt{-1}\infty}
+    e^{-z(x-u_n)}\,V_n(z,h)\,dz\qquad(x\in\mathbb{R}),\]</span> the second integral along the imaginary axis.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#prop:cluster">Proposition 27.4.1</a>, <a href="#pr:back-gauss">Problem 27.5.3</a></div><!-- used-in:end -->
+</div>
+<p>Thus <span class="math inline">\(V_n(\cdot,h)\)</span> is the function <span class="math inline">\(V\)</span> of Problem <a href="#pr:gaussian" data-reference-type="ref" data-reference="pr:gaussian">27.3.3</a> for <span class="math inline">\(g(w)=e^{-wu_n}\widehat{f}(w,h)\)</span>, which is holomorphic on <span class="math inline">\(\lvert\operatorname{Re}w\rvert&lt;a\)</span>. The definitions are from <span class="citation" data-cites="Ar">[<a href="#ref-Ar">Ar</a>, proof of Lemma 6.10]</span>.</p>
+<div id="pr:decay-vn" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.4.1" data-progress-ids="[&quot;EBHT&quot;,&quot;20270106T030000--interpolating-a-cluster-of-nodes__workbook.tex#pr:decay-vn&quot;]"><a class="stable-tag" href="tag/EBHT.html" title="Stable tag: cite as Tag EBHT">Tag EBHT</a>
+<p><strong>Problem 27.4.1</strong>. Show that <span class="math inline">\(v_n\)</span> is smooth and that for <span class="math inline">\(j\ge0\)</span> <span class="math display">\[\lvert\partial_x^{j}v_n(x,h)\rvert\ll e^{a\lvert u_n\rvert}\,
+    r_n^{\kappa+j}\,S_n\,e^{-b\lvert x-u_n\rvert}
+    \qquad(x\in\mathbb{R},\ h\in J).\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#prop:cluster">Proposition 27.4.1</a>, <a href="#pr:pn">Problem 27.4.3</a>, <a href="#pr:back-gauss">Problem 27.5.3</a>; <a href="20270106T040000--imposing-the-support__workbook.html">Chapter ART 28</a></div><!-- used-in:end -->
+</div>
+<div id="pr:jets-vn" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.4.2" data-progress-ids="[&quot;EBHU&quot;,&quot;20270106T030000--interpolating-a-cluster-of-nodes__workbook.tex#pr:jets-vn&quot;]"><a class="stable-tag" href="tag/EBHU.html" title="Stable tag: cite as Tag EBHU">Tag EBHU</a>
+<p><strong>Problem 27.4.2</strong>. Show that <span class="math inline">\(\widehat{v_n}(z,h)=e^{zu_n}V_n(z,h)\)</span> for <span class="math inline">\(\lvert\operatorname{Re}z\rvert&lt;b\)</span>. Deduce that <span class="math inline">\(\widehat{v_n}(\cdot,h)\)</span> has the jet of <span class="math inline">\(\widehat{f}(\cdot,h)\)</span> at each node of the <span class="math inline">\(n\)</span>th cluster and the jet <span class="math inline">\(0\)</span> at every other node.</p>
+</div>
+<p>Problems <a href="#pr:residue" data-reference-type="ref" data-reference="pr:residue">27.3.1</a>–<a href="#pr:jets-vn" data-reference-type="ref" data-reference="pr:jets-vn">27.4.2</a> give the following, which is <span class="citation" data-cites="Ar">[<a href="#ref-Ar">Ar</a>, Lemma 6.10]</span>.</p>
+<div id="prop:cluster" class="proposition tex-env" data-tex-kind="proposition" data-tex-number="27.4.1"><a class="stable-tag" href="tag/EBHV.html" title="Stable tag: cite as Tag EBHV">Tag EBHV</a>
+<p><strong>Proposition 27.4.1</strong>. <em>For each <span class="math inline">\(n\in\mathbb{Z}\)</span> and <span class="math inline">\(u_n\in\mathbb{R}\)</span> the function <span class="math inline">\(v_n\)</span> of Definition <a href="#def:vn" data-reference-type="ref" data-reference="def:vn">27.4.1</a> is a smooth complex function on <span class="math inline">\(\mathbb{R}\times J\)</span> that satisfies the bound of Problem <a href="#pr:decay-vn" data-reference-type="ref" data-reference="pr:decay-vn">27.4.1</a>. For each <span class="math inline">\(h\in J\)</span> its transform <span class="math inline">\(\widehat{v_n}(\cdot,h)\)</span> has the jet of <span class="math inline">\(\widehat{f}(\cdot,h)\)</span> at each node of the <span class="math inline">\(n\)</span>th cluster and the jet <span class="math inline">\(0\)</span> at every other node.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270106T010000--tests-invisible-at-every-zero__workbook.html">Chapter ART 25</a>; <a href="20270106T040000--imposing-the-support__workbook.html">Chapter ART 28</a>: <a href="20270106T040000--imposing-the-support__workbook.html#pr:back-iteration">Problem 28.6.1</a></div><!-- used-in:end -->
+</div>
+<p>The functions <span class="math inline">\(v_n\)</span> are complex. The next problem makes nonnegative functions from their real parts with the majorant of Chapter <a href="20270106T020000--a-positive-function-with-zeros-at-the-nodes__workbook.html#chap" data-reference-type="ref" data-reference="pi2-chap">ART 26</a>. Let <span class="math inline">\(\delta&gt;0\)</span> be a number with <span class="math inline">\(\lvert\gamma\rvert\ge\delta\)</span> for all nonzero <span class="math inline">\(\gamma\in\Gamma\)</span>, and let <span class="math inline">\(q_b\)</span> and <span class="math inline">\(c_1\)</span> be as in Proposition <a href="20270106T020000--a-positive-function-with-zeros-at-the-nodes__workbook.html#prop:majorant" data-reference-type="ref" data-reference="pi2-prop:majorant">26.3.1</a>. The same multiple of <span class="math inline">\(q_b\)</span> is added at every label; this is why <span class="math inline">\(S_n\)</span> is a maximum over the labels. Complex conjugation of <span class="math inline">\(v_n\)</span> exchanges the jets at <span class="math inline">\(\sqrt{-1}\gamma\)</span> and <span class="math inline">\(-\sqrt{-1}\gamma\)</span>, which may lie in different clusters, so we do not compute the jets of the real part of one <span class="math inline">\(v_n\)</span>; Problem <a href="20270106T040000--imposing-the-support__workbook.html#pr:jets-sum" data-reference-type="ref" data-reference="pi4-pr:jets-sum">28.2.3</a> computes the jets of the sum over <span class="math inline">\(n\)</span>.</p>
+<div id="pr:pn" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.4.3" data-progress-ids="[&quot;EBHW&quot;,&quot;20270106T030000--interpolating-a-cluster-of-nodes__workbook.tex#pr:pn&quot;]"><a class="stable-tag" href="tag/EBHW.html" title="Stable tag: cite as Tag EBHW">Tag EBHW</a>
+<p><strong>Problem 27.4.3</strong>. Let <span class="math inline">\(C&#39;\)</span> be the implied constant of Problem <a href="#pr:decay-vn" data-reference-type="ref" data-reference="pr:decay-vn">27.4.1</a> for <span class="math inline">\(j=0\)</span>, and put <span class="math display">\[p_n(x,h):=\operatorname{Re}v_n(x,h)+C&#39;e^{a\lvert u_n\rvert}\,
+    r_n^{\kappa}\,S_n\,q_b(x-u_n).\]</span> Show that <span class="math inline">\(p_n\ge0\)</span> and that for <span class="math inline">\(j\ge0\)</span> <span class="math display">\[\lvert\partial_x^{j}p_n(x,h)\rvert\ll e^{c_1/\delta}\,
+    e^{a\lvert u_n\rvert}\,r_n^{\kappa+j}\,S_n\,
+    e^{-b\lvert x-u_n\rvert}.\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270106T040000--imposing-the-support__workbook.html">Chapter ART 28</a>: <a href="20270106T040000--imposing-the-support__workbook.html#def:intervals">Definition 28.2.1</a></div><!-- used-in:end -->
+</div>
+<p>In the bound of Problem <a href="#pr:decay-vn" data-reference-type="ref" data-reference="pr:decay-vn">27.4.1</a> the factor <span class="math inline">\(e^{a\lvert u_n\rvert}\)</span> is absent when <span class="math inline">\(u_n=0\)</span>. By the next problem the series <span class="math inline">\(\sum_nv_n\)</span> then converges in every norm <span class="math inline">\(\lVert\cdot\rVert_{b,j}\)</span>. Chapter <a href="20270106T040000--imposing-the-support__workbook.html#chap" data-reference-type="ref" data-reference="pi4-chap">ART 28</a> takes <span class="math inline">\(\lvert u_n\rvert\le c(1+\log r_n)\)</span> with a number <span class="math inline">\(c\)</span> independent of <span class="math inline">\(n\)</span>, so that <span class="math inline">\(e^{a\lvert u_n\rvert}\)</span> is at most a constant times a power of <span class="math inline">\(r_n\)</span>, and bounds the sum by a norm of <span class="math inline">\(f\)</span> with more derivatives.</p>
+<div id="pr:price" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.4.4" data-progress-ids="[&quot;EBHX&quot;,&quot;20270106T030000--interpolating-a-cluster-of-nodes__workbook.tex#pr:price&quot;]"><a class="stable-tag" href="tag/EBHX.html" title="Stable tag: cite as Tag EBHX">Tag EBHX</a>
+<p><strong>Problem 27.4.4</strong>. Show that <span class="math inline">\(\lVert v_n(u_n+\cdot,\cdot)\rVert_{b,j}\ll e^{a\lvert u_n\rvert}\,
+  r_n^{-2}\,\lVert f\rVert_{a,j+\kappa+2}\)</span> for <span class="math inline">\(j\ge0\)</span>.</p>
+</div>
+<div class="leanremark tex-env">
+<p><em>In the Lean formalization 1</em>. Nothing in <span class="citation" data-cites="AL">[<a href="#ref-AL">AL</a>]</span> corresponds to this chapter.</p>
+</div>
+<h1 id="sec:back">§27.5. Looking back <a class="stable-tag" href="tag/EBHY.html" title="Stable tag: cite as Tag EBHY">Tag EBHY</a></h1>
+<p>Recall the bound for <span class="math inline">\(1/U\)</span> on the contours (Proposition <a href="#prop:contours" data-reference-type="ref" data-reference="prop:contours">27.2.1</a>) and the functions <span class="math inline">\(v_n\)</span> (Proposition <a href="#prop:cluster" data-reference-type="ref" data-reference="prop:cluster">27.4.1</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-hermite" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.5.1" data-progress-ids="[&quot;EBHZ&quot;,&quot;20270106T030000--interpolating-a-cluster-of-nodes__workbook.tex#pr:back-hermite&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EBHZ.html" title="Stable tag: cite as Tag EBHZ">Tag EBHZ</a>
+<p><strong>Problem 27.5.1</strong>. <em>Reconstruct.</em> Let <span class="math inline">\(g\)</span> be holomorphic near a rectangle whose boundary contains no node. Write a contour integral, built from <span class="math inline">\(g\)</span> and the product <span class="math inline">\(U\)</span>, that agrees with <span class="math inline">\(g\)</span> to order <span class="math inline">\(m_{\gamma}\)</span> at the nodes inside the rectangle and vanishes to order <span class="math inline">\(m_{\gamma}\)</span> at the nodes outside, and prove these two properties.</p>
+</div>
+<div id="pr:back-gap" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.5.2" data-progress-ids="[&quot;EBJ2&quot;,&quot;20270106T030000--interpolating-a-cluster-of-nodes__workbook.tex#pr:back-gap&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EBJ2.html" title="Stable tag: cite as Tag EBJ2">Tag EBJ2</a>
+<p><strong>Problem 27.5.2</strong>. <em>Why this way?</em> Had we interpolated at one node at a time, where would a lower bound for the distances between nodes have been needed? Which bound of the chapter replaces it?</p>
+</div>
+<div id="pr:back-gauss" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.5.3" data-progress-ids="[&quot;EBJ3&quot;,&quot;20270106T030000--interpolating-a-cluster-of-nodes__workbook.tex#pr:back-gauss&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EBJ3.html" title="Stable tag: cite as Tag EBJ3">Tag EBJ3</a>
+<p><strong>Problem 27.5.3</strong>. <em>Vary it.</em> Omit the factor <span class="math inline">\(e^{(w-z)^{2}}\)</span> from Definition <a href="#def:vn" data-reference-type="ref" data-reference="def:vn">27.4.1</a>. Which step in the proof of the bound of Problem <a href="#pr:decay-vn" data-reference-type="ref" data-reference="pr:decay-vn">27.4.1</a> fails?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secgaps">§<a href="#sec:gaps" data-reference-type="ref" data-reference="sec:gaps">27.1</a></h2>
+<dl>
+<dt><a href="#pr:divided" data-reference-type="ref" data-reference="pr:divided">27.1.2</a></dt>
+<dd>
+<p>The integral is <span class="math inline">\((g(w_2)-g(w_1))/(w_2-w_1)\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secu">§<a href="#sec:U" data-reference-type="ref" data-reference="sec:U">27.2</a></h2>
+<dl>
+<dt><a href="#pr:U" data-reference-type="ref" data-reference="pr:U">27.2.1</a></dt>
+<dd>
+<p>(b) The denominator vanishes only at <span class="math inline">\(z=-\tau\pm\sqrt{-1}\gamma\)</span>, and <span class="math inline">\(\sum_{\gamma}m_{\gamma}\gamma^{-2}&lt;\infty\)</span> by the density condition. (c) Cauchy’s estimate on the circles of radius <span class="math inline">\(r&lt;1\)</span> around <span class="math inline">\(z\)</span>; let <span class="math inline">\(r\to1\)</span>.</p>
+</dd>
+<dt><a href="#pr:far" data-reference-type="ref" data-reference="pr:far">27.2.2</a></dt>
+<dd>
+<p>(b) <span class="math inline">\(\log(1+t)\le t\)</span>. Group the <span class="math inline">\(\gamma\)</span> by the integer part of their distance to <span class="math inline">\([n,n+2]\)</span> and use the density condition.</p>
+</dd>
+<dt><a href="#pr:near" data-reference-type="ref" data-reference="pr:near">27.2.3</a></dt>
+<dd>
+<p>(a) The mean is largest when <span class="math inline">\(\gamma\)</span> is the midpoint. (b) By the density condition the nodes at distance at most <span class="math inline">\(1\)</span> from <span class="math inline">\([n,n+2]\)</span> have total multiplicity <span class="math inline">\(O(\log r_n)\)</span>. Bound each of their terms by a constant plus <span class="math inline">\(\log^{+}(1/\lvert y-\gamma\rvert)\)</span>, average the sum of these bounds over <span class="math inline">\(y\)</span>, and choose <span class="math inline">\(\eta_n\)</span> where the sum is at most its mean. For the other nodes use Problem <a href="#pr:far" data-reference-type="ref" data-reference="pr:far">27.2.2</a>.</p>
+</dd>
+<dt><a href="#pr:Sn" data-reference-type="ref" data-reference="pr:Sn">27.2.4</a></dt>
+<dd>
+<p>Integrate by parts <span class="math inline">\(l\)</span> times; <span class="math inline">\(\lvert e^{wx}\rvert\le e^{a\lvert x\rvert/2}\)</span> on <span class="math inline">\(\mathcal{C}_n\)</span>. Treat <span class="math inline">\(n\in\{-2,-1,0\}\)</span> separately.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="sechermite">§<a href="#sec:hermite" data-reference-type="ref" data-reference="sec:hermite">27.3</a></h2>
+<dl>
+<dt><a href="#pr:residue" data-reference-type="ref" data-reference="pr:residue">27.3.1</a></dt>
+<dd>
+<p>For <span class="math inline">\(z\)</span> not on <span class="math inline">\(\mathcal{C}_n\)</span> split the numerator <span class="math inline">\(U(w)-U(z)\)</span>. The term with <span class="math inline">\(U(z)\)</span> is <span class="math inline">\(U(z)\)</span> times a holomorphic function of <span class="math inline">\(z\)</span>. In the other term Cauchy’s formula gives <span class="math inline">\(g(z)\)</span> for <span class="math inline">\(z\)</span> inside <span class="math inline">\(\mathcal{C}_n\)</span> and <span class="math inline">\(0\)</span> for <span class="math inline">\(z\)</span> outside.</p>
+</dd>
+<dt><a href="#pr:two-nodes" data-reference-type="ref" data-reference="pr:two-nodes">27.3.2</a></dt>
+<dd>
+<p>Here <span class="math inline">\(U[w,z]\)</span> is a polynomial of degree <span class="math inline">\(1\)</span> in <span class="math inline">\(z\)</span>, so <span class="math inline">\(V\)</span> is one too.</p>
+</dd>
+<dt><a href="#pr:gaussian" data-reference-type="ref" data-reference="pr:gaussian">27.3.3</a></dt>
+<dd>
+<p>The splitting of Problem <a href="#pr:residue" data-reference-type="ref" data-reference="pr:residue">27.3.1</a> applies because the new factor is <span class="math inline">\(1\)</span> at <span class="math inline">\(w=z\)</span>. Bound <span class="math inline">\(U[w,z]\)</span> by Problem <a href="#pr:U" data-reference-type="ref" data-reference="pr:U">27.2.1</a>(c) and <span class="math inline">\(1/U(w)\)</span> by Proposition <a href="#prop:contours" data-reference-type="ref" data-reference="prop:contours">27.2.1</a>; the real part of <span class="math inline">\((w-z)^{2}\)</span> is <span class="math inline">\((\operatorname{Re}(w-z))^{2}-(\operatorname{Im}(w-z))^{2}\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="seccenter">§<a href="#sec:center" data-reference-type="ref" data-reference="sec:center">27.4</a></h2>
+<dl>
+<dt><a href="#pr:decay-vn" data-reference-type="ref" data-reference="pr:decay-vn">27.4.1</a></dt>
+<dd>
+<p><span class="math inline">\(\lvert e^{-wu_n}\rvert\le
+  e^{a\lvert u_n\rvert}\)</span> on <span class="math inline">\(\mathcal{C}_n\)</span>. Move the line of integration to <span class="math inline">\(\operatorname{Re}z=b\)</span> for <span class="math inline">\(x\ge u_n\)</span> and to <span class="math inline">\(\operatorname{Re}z=-b\)</span> for <span class="math inline">\(x&lt;u_n\)</span>. Each derivative in <span class="math inline">\(x\)</span> gives a factor <span class="math inline">\(-z\)</span>, and <span class="math inline">\(\int(b+\lvert y\rvert)^{j}e^{-(y-n)^{2}/2}\,dy\ll r_n^{j}\)</span>.</p>
+</dd>
+<dt><a href="#pr:jets-vn" data-reference-type="ref" data-reference="pr:jets-vn">27.4.2</a></dt>
+<dd>
+<p>Fourier inversion gives the identity on the imaginary axis; both sides are holomorphic on the strip. Then Problem <a href="#pr:gaussian" data-reference-type="ref" data-reference="pr:gaussian">27.3.3</a>, and the factor <span class="math inline">\(e^{zu_n}\)</span> does not vanish.</p>
+</dd>
+<dt><a href="#pr:pn" data-reference-type="ref" data-reference="pr:pn">27.4.3</a></dt>
+<dd>
+<p>Problem <a href="20270106T020000--a-positive-function-with-zeros-at-the-nodes__workbook.html#pr:use" data-reference-type="ref" data-reference="pi2-pr:use">26.3.4</a> with <span class="math inline">\(K:=C&#39;e^{a\lvert u_n\rvert}r_n^{\kappa}S_n\)</span>.</p>
+</dd>
+<dt><a href="#pr:price" data-reference-type="ref" data-reference="pr:price">27.4.4</a></dt>
+<dd>
+<p>Problem <a href="#pr:Sn" data-reference-type="ref" data-reference="pr:Sn">27.2.4</a> with <span class="math inline">\(l=j+\kappa+2\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">27.5</a></h2>
+<dl>
+<dt><a href="#pr:back-hermite" data-reference-type="ref" data-reference="pr:back-hermite">27.5.1</a></dt>
+<dd>
+<p>Use a divided difference of <span class="math inline">\(U\)</span>, divided by <span class="math inline">\(U\)</span> on the contour. Split it, and apply Cauchy’s formula inside and outside.</p>
+</dd>
+<dt><a href="#pr:back-gap" data-reference-type="ref" data-reference="pr:back-gap">27.5.2</a></dt>
+<dd>
+<p>Look at the leading coefficient in Problem <a href="#pr:lagrange" data-reference-type="ref" data-reference="pr:lagrange">27.1.1</a>, and at where the nodes enter the bound of Problem <a href="#pr:gaussian" data-reference-type="ref" data-reference="pr:gaussian">27.3.3</a>.</p>
+</dd>
+<dt><a href="#pr:back-gauss" data-reference-type="ref" data-reference="pr:back-gauss">27.5.3</a></dt>
+<dd>
+<p>Consider the convergence of the integral along the imaginary axis and the shift of the line of integration.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-AL">
+<p><span class="bib-label">[AL]</span> L. Sernau, with Claude, <em>abc, Riemann, Vojta and related theorems, in Lean 4</em>, <a href="https://github.com/lsernau/abc-lean" class="uri">https://github.com/lsernau/abc-lean</a>, commit <code>6b1a33c</code>; a rewriting of the Lean proofs in the release of Alpöge et al., <a href="https://math.mit.edu/~drew/alpoge-anon-claude/" class="uri">https://math.mit.edu/~drew/alpoge-anon-claude/</a>.</p>
+</div>
+<div class="bib-entry" id="ref-Ar">
+<p><span class="bib-label">[Ar]</span> OpenAI, <em>Artin holomorphy and positive interpolation</em>, December 25, 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0364b3e</code>.</p>
+</div>
+<div class="bib-entry" id="ref-BT">
+<p><span class="bib-label">[BT]</span> C. A. Berenstein and B. A. Taylor, A new look at interpolation theory for entire functions of one variable, <em>Adv. Math.</em> <strong>33</strong> (1979), 109–143.</p>
+</div>
+<div class="bib-entry" id="ref-He">
+<p><span class="bib-label">[He]</span> C. Hermite, Sur la formule d’interpolation de Lagrange, <em>J. Reine Angew. Math.</em> <strong>84</strong> (1878), 70–79.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-6f65/w987WQGNVAaNXrHQI3o7Ont1xqeOcAYL8Z4ZqI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-nhGv7sE21hTVa14ja0WMaiPQC/z0L8li6Rp0e/2TEE8='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>BSD 9. A rank-one coefficient by hand</title>
+  <link rel="stylesheet" href="tex-site/tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"Q":"\\mathbb{Q}","R":"\\mathbb{R}","Z":"\\mathbb{Z}","F":"\\mathbb{F}","Sha":"\\mathrm{Sha}","Bc":"\\mathcal{B}","Reg":"\\operatorname{Reg}","Lc":"\\mathcal{L}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20270131T030000--a-rank-one-coefficient-by-hand__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="BSD 9">
+<meta name="tex-site:chapter" content="BSD 9">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org","bsd.org","rcc.org","lgn.org","pcv.org","rmo.org","sec.org","atc.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *","BSD Part *","RCC Part *","LGN Part *","PCV Part *","RMO Part *","SEC Part *","ATC Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20270131T030000--a-rank-one-coefficient-by-hand__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-27 15:04:12
+      <a href="20270131T030000--a-rank-one-coefficient-by-hand__workbook.tex" class="my-link">tex</a>
+      <a href="20270131T030000--a-rank-one-coefficient-by-hand__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20270131T030000--a-rank-one-coefficient-by-hand__workbook.tex" class="my-link">history</a>
+
+      <a href="bsd.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">BSD 9. A rank-one coefficient by hand <a class="stable-tag" href="tag/EBDQ.html" title="Stable tag: cite as Tag EBDQ">Tag EBDQ</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:curve" id="toc-sec:curve">§9.1. The curve</a></li>
+<li><a href="#sec:descent" id="toc-sec:descent">§9.2. The rank</a></li>
+<li><a href="#sec:upper" id="toc-sec:upper">§9.3. An upper bound from the conductor</a></li>
+<li><a href="#sec:lower" id="toc-sec:lower">§9.4. A lower bound for the height</a></li>
+<li><a href="#sec:square" id="toc-sec:square">§9.5. The odd square</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§9.6. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secback" id="toc-secback">§9.6</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<p>Chapter <a href="20270131T020000--every-curve-from-two-twists__workbook.html#chap" data-reference-type="ref" data-reference="bs8-chap">BSD 8</a> deduced the formula of Birch and Swinnerton-Dyer, for every elliptic curve over <span class="math inline">\(\mathbb{Q}\)</span> of positive rank, from statements Q, Z and T and the formula for one curve, <span class="math display">\[E_5\colon y^2=x^3-25x,\]</span> the curve attached to the congruent number <span class="math inline">\(5\)</span> (Problem <a href="20270111T010000--counting-independent-points-by-a-central-zero__workbook.html#pr:triangle" data-reference-type="ref" data-reference="hw7-pr:triangle">EC 7.3.4</a>). How much of that one formula can be verified by hand? This chapter proves that <span class="math inline">\(E_5(\mathbb{Q})\)</span> has rank <span class="math inline">\(1\)</span> and that <span class="math inline">\(P:=(-4,6)\)</span> generates it modulo torsion. A theorem of Tian, Yuan and Zhang says that <span class="math inline">\(2L&#39;(E_5,1)/(\Omega_{E_5}H(P))\)</span> is the square of an odd integer. We prove that this integer is <span class="math inline">\(\pm1\)</span>: the conductor bounds <span class="math inline">\(L&#39;(E_5,1)\)</span> from above, an integral bounds the period from below, a congruence bounds the height from below, and the square is less than <span class="math inline">\(9\)</span>. The argument is that of <span class="citation" data-cites="Ell">[<a href="#ref-Ell">Ell</a>, §18.5]</span>.</p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Chapter <a href="20270130T010000--the-coefficient-term-by-term__workbook.html#chap" data-reference-type="ref" data-reference="bs1-chap">BSD 1</a>: the coefficient <span class="math inline">\(\mathcal{B}(E)\)</span>, with the period <span class="math inline">\(\Omega_E\)</span>, the indices <span class="math inline">\(c_p(E)=[E(\mathbb{Q}_p):E_0(\mathbb{Q}_p)]\)</span> and the height <span class="math inline">\(H=2\widehat{h}\)</span> (Definition <a href="20270130T010000--the-coefficient-term-by-term__workbook.html#def:coefficient" data-reference-type="ref" data-reference="bs1-def:coefficient">1.1.1</a>), and the series for a leading coefficient (Fact <a href="20270130T010000--the-coefficient-term-by-term__workbook.html#fact:series" data-reference-type="ref" data-reference="bs1-fact:series">1.5.1</a>). From Chapter <a href="20270111T010000--counting-independent-points-by-a-central-zero__workbook.html#chap" data-reference-type="ref" data-reference="hw7-chap">EC 7</a>: the canonical height, which is a quadratic form vanishing exactly on torsion (Definition <a href="20270111T010000--counting-independent-points-by-a-central-zero__workbook.html#def:height" data-reference-type="ref" data-reference="hw7-def:height">EC 7.1.2</a> and Fact <a href="20270111T010000--counting-independent-points-by-a-central-zero__workbook.html#fact:height" data-reference-type="ref" data-reference="hw7-fact:height">EC 7.1.2</a>). The group law in coordinates <span class="citation" data-cites="Sil">[<a href="#ref-Sil">Sil</a>, III §2]</span>. In this chapter <span class="math inline">\(\Omega:=\Omega_{E_5}\)</span>.</p>
+<h1 id="sec:curve">§9.1. The curve <a class="stable-tag" href="tag/EBDR.html" title="Stable tag: cite as Tag EBDR">Tag EBDR</a></h1>
+<p>This section computes the torsion subgroup and the local indices of <span class="math inline">\(E_5\)</span>, two of the terms of <span class="math inline">\(\mathcal{B}(E_5)\)</span>.</p>
+<p>The curve <span class="math inline">\(E_5\)</span> is the quadratic twist by <span class="math inline">\(5\)</span> of <span class="math inline">\(E_1\colon y^2=x^3-x\)</span>, which has conductor <span class="math inline">\(32\)</span> and root number <span class="math inline">\(1\)</span> <span class="citation" data-cites="Cre">[<a href="#ref-Cre">Cre</a>, Table 1]</span>. By Fact <a href="20270131T010000--a-quotient-with-no-zero__workbook.html#fact:twist-sign" data-reference-type="ref" data-reference="bs7-fact:twist-sign">7.1.1</a>, <span class="math inline">\(E_5\)</span> has conductor <span class="math inline">\(32\cdot5^2=800\)</span> and root number <span class="math inline">\(\chi_5(-32)=-1\)</span>. It has additive reduction at <span class="math inline">\(2\)</span> and at <span class="math inline">\(5\)</span>, because the exponents of <span class="math inline">\(2\)</span> and <span class="math inline">\(5\)</span> in the conductor exceed <span class="math inline">\(1\)</span>.</p>
+<div id="pr:basics" class="problem tex-env" data-tex-kind="problem" data-tex-number="9.1.1" data-progress-ids="[&quot;EBDS&quot;,&quot;20270131T030000--a-rank-one-coefficient-by-hand__workbook.tex#pr:basics&quot;]"><a class="stable-tag" href="tag/EBDS.html" title="Stable tag: cite as Tag EBDS">Tag EBDS</a>
+<p><strong>Problem 9.1.1</strong>. Check that the equation of <span class="math inline">\(E_5\)</span> has discriminant <span class="math inline">\(10^6\)</span>, and deduce that it is minimal. Check that <span class="math inline">\(\lvert E_5(\mathbb{F}_3)\rvert=4\)</span> and <span class="math inline">\(\lvert E_5(\mathbb{F}_7)\rvert=8\)</span>, and deduce from Fact <a href="20270130T010000--the-coefficient-term-by-term__workbook.html#fact:torsion" data-reference-type="ref" data-reference="bs1-fact:torsion">1.3.2</a> that <span class="math inline">\(E_5(\mathbb{Q})_{\mathrm{tors}}=\{O,(0,0),(5,0),(-5,0)\}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270323T050000--when-does-a-class-give-a-point__workbook.html">Chapter ATC 42</a></div><!-- used-in:end -->
+</div>
+<div id="pr:triangle" class="problem tex-env" data-tex-kind="problem" data-tex-number="9.1.2" data-progress-ids="[&quot;EBDT&quot;,&quot;20270131T030000--a-rank-one-coefficient-by-hand__workbook.tex#pr:triangle&quot;]"><a class="stable-tag" href="tag/EBDT.html" title="Stable tag: cite as Tag EBDT">Tag EBDT</a>
+<p><strong>Problem 9.1.2</strong>. Apply Problem <a href="20270111T010000--counting-independent-points-by-a-central-zero__workbook.html#pr:triangle" data-reference-type="ref" data-reference="hw7-pr:triangle">EC 7.3.4</a> with <span class="math inline">\(n=5\)</span> to <span class="math inline">\(P=(-4,6)\)</span>: check that the triangle has sides <span class="math inline">\(3/2\)</span>, <span class="math inline">\(20/3\)</span>, <span class="math inline">\(41/6\)</span>. Check that <span class="math inline">\(x(2P)=1681/144=(41/12)^2\)</span>.</p>
+</div>
+<p>The next problem gives <span class="math inline">\(c_2(E_5)=2\)</span> and <span class="math inline">\(c_5(E_5)=4\)</span>. With the torsion subgroup of order <span class="math inline">\(4\)</span>, Definition <a href="20270130T010000--the-coefficient-term-by-term__workbook.html#def:coefficient" data-reference-type="ref" data-reference="bs1-def:coefficient">1.1.1</a> then reads <span id="eq:B" class="math display">\[\begin{equation}
+\label{eq:B}\tag{9.1.1}
+  \mathcal{B}(E_5)=\Omega\,\operatorname{Reg}_{E_5}\,\lvert\mathrm{Sha}(E_5/\mathbb{Q})\rvert\cdot\frac{2\cdot4}{4^2}
+  =\tfrac12\,\Omega\,\operatorname{Reg}_{E_5}\,\lvert\mathrm{Sha}(E_5/\mathbb{Q})\rvert.
+\end{equation}\]</span></p>
+<div id="pr:local" class="problem tex-env" data-tex-kind="problem" data-tex-number="9.1.3" data-progress-ids="[&quot;EBDU&quot;,&quot;20270131T030000--a-rank-one-coefficient-by-hand__workbook.tex#pr:local&quot;]"><a class="stable-tag" href="tag/EBDU.html" title="Stable tag: cite as Tag EBDU">Tag EBDU</a>
+<p><strong>Problem 9.1.3</strong>. Show that the reduction of <span class="math inline">\(E_5\)</span> modulo <span class="math inline">\(2\)</span> has the singular point <span class="math inline">\((1,0)\)</span>, and that translation by <span class="math inline">\((5,0)\)</span>, which acts on abscissas by <span class="math inline">\(x\mapsto5(x+5)/(x-5)\)</span>, maps every point of <span class="math inline">\(E_5(\mathbb{Q}_2)\)</span> that reduces to <span class="math inline">\((1,0)\)</span> to a point of nonsingular reduction. Deduce <span class="math inline">\(c_2(E_5)=2\)</span>. Show in the same way, with the three points of order <span class="math inline">\(2\)</span>, that <span class="math inline">\(c_5(E_5)=4\)</span>.</p>
+</div>
+<h1 id="sec:descent">§9.2. The rank <a class="stable-tag" href="tag/EBDV.html" title="Stable tag: cite as Tag EBDV">Tag EBDV</a></h1>
+<p>This section proves that <span class="math inline">\(E_5(\mathbb{Q})\)</span> has rank <span class="math inline">\(1\)</span>, by descent through an isogeny of degree <span class="math inline">\(2\)</span> <span class="citation" data-cites="ST">[<a href="#ref-ST">ST</a>, III §§5–6]</span>.</p>
+<div id="fact:descent" class="fact tex-env" data-tex-kind="fact" data-tex-number="9.2.1">
+<p><strong>Fact 9.2.1</strong> (Descent by an isogeny of degree two). <em>Let <span class="math inline">\(b\)</span> be a nonzero integer, and consider the curves <span class="math inline">\(C\colon y^2=x^3+bx\)</span> and <span class="math inline">\(\overline{C}\colon y^2=x^3-4bx\)</span>. Define <span class="math inline">\(\alpha\colon C(\mathbb{Q})\to\mathbb{Q}^{\times}/\mathbb{Q}^{\times2}\)</span> by <span class="math display">\[\alpha(O):=1,\qquad\alpha(0,0):=b,\qquad
+    \alpha(x,y):=x\quad(x\ne0),\]</span> and define <span class="math inline">\(\overline{\alpha}\)</span> on <span class="math inline">\(\overline{C}(\mathbb{Q})\)</span> in the same way, with <span class="math inline">\(-4b\)</span> in place of <span class="math inline">\(b\)</span>. Then:</em></p>
+<ol>
+<li class="tex-labeled-item"><p><em><span class="tex-item-label">(i)</span> <span class="math inline">\(\alpha\)</span> and <span class="math inline">\(\overline{\alpha}\)</span> are homomorphisms, and the kernel of <span class="math inline">\(\alpha\)</span> is the image of <span class="math inline">\(\overline{C}(\mathbb{Q})\)</span> under an isogeny <span class="math inline">\(\overline{C}\to C\)</span> of degree <span class="math inline">\(2\)</span>;</em></p></li>
+<li class="tex-labeled-item"><p><em><span class="tex-item-label">(ii)</span> every point <span class="math inline">\((x,y)\in C(\mathbb{Q})\)</span> with <span class="math inline">\(x\ne0\)</span> has <span class="math inline">\(x=b_1m^2/e^2\)</span> for integers <span class="math inline">\(b_1,m,e\)</span> such that <span class="math inline">\(b_1\)</span> divides <span class="math inline">\(b\)</span>, <span class="math inline">\(\gcd(m,e)=1\)</span>, and <span class="math inline">\(b_1m^4+(b/b_1)e^4\)</span> is the square of an integer;</em></p></li>
+<li class="tex-labeled-item"><p><em><span class="tex-item-label">(iii)</span> <span class="math inline">\(2^{\operatorname{rank}C(\mathbb{Q})}
+    =\tfrac14\lvert\alpha(C(\mathbb{Q}))\rvert\,
+    \lvert\overline{\alpha}(\overline{C}(\mathbb{Q}))\rvert\)</span>.</em></p></li>
+</ol>
+</div>
+<p>By (ii), applied to <span class="math inline">\(C\)</span> and to <span class="math inline">\(\overline{C}\)</span>, the image of <span class="math inline">\(\alpha\)</span> consists of classes of divisors of <span class="math inline">\(b\)</span>, and that of <span class="math inline">\(\overline{\alpha}\)</span> of classes of divisors of <span class="math inline">\(4b\)</span>.</p>
+<div id="pr:alpha" class="problem tex-env" data-tex-kind="problem" data-tex-number="9.2.1" data-progress-ids="[&quot;EBDW&quot;,&quot;20270131T030000--a-rank-one-coefficient-by-hand__workbook.tex#pr:alpha&quot;]"><a class="stable-tag" href="tag/EBDW.html" title="Stable tag: cite as Tag EBDW">Tag EBDW</a>
+<p><strong>Problem 9.2.1</strong>. For <span class="math inline">\(C=E_5\)</span>, where <span class="math inline">\(b=-25\)</span>, show that the image of <span class="math inline">\(\alpha\)</span> is <span class="math inline">\(\{\pm1,\pm5\}\)</span> and that it is the image of the four points of order dividing <span class="math inline">\(2\)</span>.</p>
+</div>
+<div id="pr:alpha-bar" class="problem tex-env" data-tex-kind="problem" data-tex-number="9.2.2" data-progress-ids="[&quot;EBDX&quot;,&quot;20270131T030000--a-rank-one-coefficient-by-hand__workbook.tex#pr:alpha-bar&quot;]"><a class="stable-tag" href="tag/EBDX.html" title="Stable tag: cite as Tag EBDX">Tag EBDX</a>
+<p><strong>Problem 9.2.2</strong>. For <span class="math inline">\(\overline{C}\colon y^2=x^3+100x\)</span> show that the image of <span class="math inline">\(\overline{\alpha}\)</span> is <span class="math inline">\(\{1,5\}\)</span>, where <span class="math inline">\(5\)</span> is the class of the point <span class="math inline">\((5,25)\)</span>.</p>
+</div>
+<div id="pr:rank" class="problem tex-env" data-tex-kind="problem" data-tex-number="9.2.3" data-progress-ids="[&quot;EBDY&quot;,&quot;20270131T030000--a-rank-one-coefficient-by-hand__workbook.tex#pr:rank&quot;]"><a class="stable-tag" href="tag/EBDY.html" title="Stable tag: cite as Tag EBDY">Tag EBDY</a>
+<p><strong>Problem 9.2.3</strong>. Deduce that <span class="math inline">\(E_5(\mathbb{Q})\)</span> has rank <span class="math inline">\(1\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270323T050000--when-does-a-class-give-a-point__workbook.html">Chapter ATC 42</a>; <a href="20270131T020000--every-curve-from-two-twists__workbook.html">Chapter BSD 8</a>; <a href="20270205T050000--what-induction-cannot-see__workbook.html">Chapter BSD 48</a></div><!-- used-in:end -->
+</div>
+<p>The same descent gives the rank of <span class="math inline">\(E_1\)</span>, which Chapter <a href="20270131T020000--every-curve-from-two-twists__workbook.html#chap" data-reference-type="ref" data-reference="bs8-chap">BSD 8</a> uses.</p>
+<div id="pr:rank-zero" class="problem tex-env" data-tex-kind="problem" data-tex-number="9.2.4" data-progress-ids="[&quot;EBDZ&quot;,&quot;20270131T030000--a-rank-one-coefficient-by-hand__workbook.tex#pr:rank-zero&quot;]"><a class="stable-tag" href="tag/EBDZ.html" title="Stable tag: cite as Tag EBDZ">Tag EBDZ</a>
+<p><strong>Problem 9.2.4</strong>. Show that <span class="math inline">\(E_1\colon y^2=x^3-x\)</span> has rank <span class="math inline">\(0\)</span>: the image of <span class="math inline">\(\alpha\)</span> is <span class="math inline">\(\{\pm1\}\)</span>, and on <span class="math inline">\(y^2=x^3+4x\)</span> the image of <span class="math inline">\(\overline{\alpha}\)</span> is <span class="math inline">\(\{1,2\}\)</span>, where <span class="math inline">\(2\)</span> is the class of the point <span class="math inline">\((2,4)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270131T020000--every-curve-from-two-twists__workbook.html">Chapter BSD 8</a>; <a href="20270205T050000--what-induction-cannot-see__workbook.html">Chapter BSD 48</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:upper">§9.3. An upper bound from the conductor <a class="stable-tag" href="tag/EBE2.html" title="Stable tag: cite as Tag EBE2">Tag EBE2</a></h1>
+<p>The series of Fact <a href="20270130T010000--the-coefficient-term-by-term__workbook.html#fact:series" data-reference-type="ref" data-reference="bs1-fact:series">1.5.1</a> bounds a leading coefficient in terms of the conductor alone. Let <span class="math inline">\(E\)</span> be an elliptic curve over <span class="math inline">\(\mathbb{Q}\)</span> of conductor <span class="math inline">\(N\)</span>, and let <span class="math inline">\(a_n\)</span> be the Dirichlet coefficients of <span class="math inline">\(L(E,s)=\sum_{n\ge1}a_nn^{-s}\)</span>. Recall <span class="math display">\[A_N:=\frac{\sqrt{N}}{2\pi},\qquad
+  F(u):=\sum_{n\ge1}\frac{a_n}{n}\,e^{-nu/A_N}\quad(u&gt;0).\]</span></p>
+<div id="pr:dirichlet" class="problem tex-env" data-tex-kind="problem" data-tex-number="9.3.1" data-progress-ids="[&quot;EBE3&quot;,&quot;20270131T030000--a-rank-one-coefficient-by-hand__workbook.tex#pr:dirichlet&quot;]"><a class="stable-tag" href="tag/EBE3.html" title="Stable tag: cite as Tag EBE3">Tag EBE3</a>
+<p><strong>Problem 9.3.1</strong>. Show that <span class="math inline">\(\lvert a_n\rvert\le n\)</span> for every <span class="math inline">\(n\ge1\)</span>.</p>
+</div>
+<div id="pr:series-bound" class="problem tex-env" data-tex-kind="problem" data-tex-number="9.3.2" data-progress-ids="[&quot;EBE4&quot;,&quot;20270131T030000--a-rank-one-coefficient-by-hand__workbook.tex#pr:series-bound&quot;]"><a class="stable-tag" href="tag/EBE4.html" title="Stable tag: cite as Tag EBE4">Tag EBE4</a>
+<p><strong>Problem 9.3.2</strong>. Write <span class="math inline">\(t:=u/A_N\)</span>. Show that <span class="math display">\[\lvert F(u)\rvert\le\frac{1}{e^t-1}&lt;\frac{2}{e\,t^2},\]</span> and that, if <span class="math inline">\(E\)</span> has additive reduction at <span class="math inline">\(2\)</span>, <span class="math inline">\(\lvert F(u)\rvert\le(2\sinh t)^{-1}&lt;(2t)^{-1}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: Chapter BSD 10: <a href="20270131T040000--the-order-of-a-tate-shafarevich-group__workbook.html#pr:twist-bounds">Problem 10.6.3</a></div><!-- used-in:end -->
+</div>
+<div id="pr:parts" class="problem tex-env" data-tex-kind="problem" data-tex-number="9.3.3" data-progress-ids="[&quot;EBE5&quot;,&quot;20270131T030000--a-rank-one-coefficient-by-hand__workbook.tex#pr:parts&quot;]"><a class="stable-tag" href="tag/EBE5.html" title="Stable tag: cite as Tag EBE5">Tag EBE5</a>
+<p><strong>Problem 9.3.3</strong>. Let <span class="math inline">\(r\)</span> be the order of vanishing of <span class="math inline">\(L(E,s)\)</span> at <span class="math inline">\(s=1\)</span>. Suppose that <span class="math inline">\(\lvert F(u)\rvert&lt;c\,u^{-\lambda}\)</span> for all <span class="math inline">\(u\ge1\)</span>, with constants <span class="math inline">\(c,\lambda&gt;0\)</span>. Show that <span class="math inline">\(\lvert L^{(r)}(E,1)/r!\rvert&lt;2c/\lambda^r\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:dirichlet" data-reference-type="ref" data-reference="pr:dirichlet">9.3.1</a>–<a href="#pr:parts" data-reference-type="ref" data-reference="pr:parts">9.3.3</a> give the following <span class="citation" data-cites="Ell">[<a href="#ref-Ell">Ell</a>, Lemma 22.2]</span>.</p>
+<div id="lem:conductor" class="lemma tex-env" data-tex-kind="lemma" data-tex-number="9.3.1"><a class="stable-tag" href="tag/EBE6.html" title="Stable tag: cite as Tag EBE6">Tag EBE6</a>
+<p><strong>Lemma 9.3.1</strong> (Conductor bounds). <em>Let <span class="math inline">\(E\)</span> be an elliptic curve over <span class="math inline">\(\mathbb{Q}\)</span> of conductor <span class="math inline">\(N\)</span>, and let <span class="math inline">\(r\)</span> be the order of vanishing of <span class="math inline">\(L(E,s)\)</span> at <span class="math inline">\(s=1\)</span>. Then <span class="math display">\[\Bigl\lvert\frac{L^{(r)}(E,1)}{r!}\Bigr\rvert
+    &lt;\frac{A_N^2}{2^{r-2}e}.\]</span> If <span class="math inline">\(E\)</span> has additive reduction at <span class="math inline">\(2\)</span>, then also <span class="math inline">\(\lvert L^{(r)}(E,1)/r!\rvert&lt;A_N\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:L-bound">Problem 9.5.2</a>, <a href="#pr:back-additive">Problem 9.6.3</a>; <a href="20270131T040000--the-order-of-a-tate-shafarevich-group__workbook.html">Chapter BSD 10</a>: <a href="20270131T040000--the-order-of-a-tate-shafarevich-group__workbook.html#pr:upper">Problem 10.1.1</a>, <a href="20270131T040000--the-order-of-a-tate-shafarevich-group__workbook.html#pr:twist-bounds">Problem 10.6.3</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:lower">§9.4. A lower bound for the height <a class="stable-tag" href="tag/EBE7.html" title="Stable tag: cite as Tag EBE7">Tag EBE7</a></h1>
+<p>A point of small height would make the regulator small and the quotient <span class="math inline">\(L&#39;(E_5,1)/(\Omega\,\operatorname{Reg}_{E_5})\)</span> large. How small can <span class="math inline">\(H\)</span> be at a point of infinite order of <span class="math inline">\(E_5(\mathbb{Q})\)</span>?</p>
+<div id="pr:squares" class="problem tex-env" data-tex-kind="problem" data-tex-number="9.4.1" data-progress-ids="[&quot;EBE8&quot;,&quot;20270131T030000--a-rank-one-coefficient-by-hand__workbook.tex#pr:squares&quot;]"><a class="stable-tag" href="tag/EBE8.html" title="Stable tag: cite as Tag EBE8">Tag EBE8</a>
+<p><strong>Problem 9.4.1</strong>. On a curve <span class="math inline">\(y^2=x^3+ax^2+bx\)</span> show that <span class="math inline">\(x(2T)=\bigl((x^2-b)/(2y)\bigr)^2\)</span> for a point <span class="math inline">\(T=(x,y)\)</span> with <span class="math inline">\(y\ne0\)</span>. Deduce that for <span class="math inline">\(T\in E_5(\mathbb{Q})\)</span> of infinite order the three numbers <span class="math inline">\(x(2T)\)</span>, <span class="math inline">\(x(2T)-5\)</span> and <span class="math inline">\(x(2T)+5\)</span> are squares of nonzero rational numbers.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:common">Problem 9.4.3</a></div><!-- used-in:end -->
+</div>
+<div id="pr:twelve" class="problem tex-env" data-tex-kind="problem" data-tex-number="9.4.2" data-progress-ids="[&quot;EBE9&quot;,&quot;20270131T030000--a-rank-one-coefficient-by-hand__workbook.tex#pr:twelve&quot;]"><a class="stable-tag" href="tag/EBE9.html" title="Stable tag: cite as Tag EBE9">Tag EBE9</a>
+<p><strong>Problem 9.4.2</strong>. Let <span class="math inline">\(T\in E_5(\mathbb{Q})\)</span> have infinite order and write <span class="math inline">\(x(2T)=a^2/b^2\)</span> in lowest terms. Show that <span class="math inline">\(12\)</span> divides <span class="math inline">\(b\)</span>, and hence that <span class="math inline">\(a^2&gt;5b^2\ge720\)</span>. Check on <span class="math inline">\(T=P\)</span> that <span class="math inline">\(41^2-5\cdot12^2=31^2\)</span> and <span class="math inline">\(41^2+5\cdot12^2=49^2\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-twelve">Problem 9.6.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:common" class="problem tex-env" data-tex-kind="problem" data-tex-number="9.4.3" data-progress-ids="[&quot;EBEA&quot;,&quot;20270131T030000--a-rank-one-coefficient-by-hand__workbook.tex#pr:common&quot;]"><a class="stable-tag" href="tag/EBEA.html" title="Stable tag: cite as Tag EBEA">Tag EBEA</a>
+<p><strong>Problem 9.4.3</strong>. Let <span class="math inline">\(T\in E_5(\mathbb{Q})\)</span> have <span class="math inline">\(x(T)=u/v\)</span> with coprime integers <span class="math inline">\(u,v\)</span>, <span class="math inline">\(v&gt;0\)</span>, and suppose <span class="math inline">\(2T\ne O\)</span>. By Problem <a href="#pr:squares" data-reference-type="ref" data-reference="pr:squares">9.4.1</a>, <span class="math display">\[x(2T)=\frac{(u^2+25v^2)^2}{4uv\,(u^2-25v^2)}.\]</span> Show that the greatest common divisor of the numerator and the denominator divides <span class="math inline">\(2500\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:height-bound">Problem 9.4.4</a>, <a href="#pr:generator">Problem 9.4.5</a></div><!-- used-in:end -->
+</div>
+<div id="pr:height-bound" class="problem tex-env" data-tex-kind="problem" data-tex-number="9.4.4" data-progress-ids="[&quot;EBEB&quot;,&quot;20270131T030000--a-rank-one-coefficient-by-hand__workbook.tex#pr:height-bound&quot;]"><a class="stable-tag" href="tag/EBEB.html" title="Stable tag: cite as Tag EBEB">Tag EBEB</a>
+<p><strong>Problem 9.4.4</strong>. With <span class="math inline">\(T,u,v\)</span> as in Problem <a href="#pr:common" data-reference-type="ref" data-reference="pr:common">9.4.3</a> write <span class="math inline">\(B:=\max(\lvert u\rvert,v)\)</span>. Deduce that <span class="math inline">\(h_x(2T)\ge4\log B-\log2500\)</span> and that <span class="math inline">\(H(T)\ge\log B-\tfrac13\log2500\)</span>. Apply this to <span class="math inline">\(2T\)</span> and conclude that every point <span class="math inline">\(T\)</span> of infinite order has <span class="math display">\[H(T)=\tfrac14H(2T)
+    \ge\tfrac14\bigl(\log720-\tfrac13\log2500\bigr)&gt;0.99.\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:generator">Problem 9.4.5</a>, <a href="#pr:back-twelve">Problem 9.6.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:generator" class="problem tex-env" data-tex-kind="problem" data-tex-number="9.4.5" data-progress-ids="[&quot;EBEC&quot;,&quot;20270131T030000--a-rank-one-coefficient-by-hand__workbook.tex#pr:generator&quot;]"><a class="stable-tag" href="tag/EBEC.html" title="Stable tag: cite as Tag EBEC">Tag EBEC</a>
+<p><strong>Problem 9.4.5</strong>. In the notation of Problem <a href="#pr:height-bound" data-reference-type="ref" data-reference="pr:height-bound">9.4.4</a>, show that the numerator and the denominator of Problem <a href="#pr:common" data-reference-type="ref" data-reference="pr:common">9.4.3</a> are at most <span class="math inline">\(676B^4\)</span> in absolute value, so that <span class="math inline">\(H(T)\le\log B+\tfrac13\log676\)</span>. Deduce <span class="math inline">\(H(P)&lt;3.6\)</span> for <span class="math inline">\(P=(-4,6)\)</span>, and then that <span class="math inline">\(P\)</span> generates <span class="math inline">\(E_5(\mathbb{Q})\)</span> modulo torsion, so that <span class="math inline">\(\operatorname{Reg}_{E_5}=H(P)\)</span>. (The value, computed as in Problem <a href="20270111T010000--counting-independent-points-by-a-central-zero__workbook.html#pr:doubling" data-reference-type="ref" data-reference="hw7-pr:doubling">EC 7.1.2</a>, is <span class="math inline">\(H(P)\approx1.8994822\)</span>.)</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270323T050000--when-does-a-class-give-a-point__workbook.html">Chapter ATC 42</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:square">§9.5. The odd square <a class="stable-tag" href="tag/EBED.html" title="Stable tag: cite as Tag EBED">Tag EBED</a></h1>
+<p>This section determines <span class="math inline">\(L&#39;(E_5,1)\)</span> from the bounds of the last two sections and a theorem of Tian, Yuan and Zhang.</p>
+<div id="pr:period" class="problem tex-env" data-tex-kind="problem" data-tex-number="9.5.1" data-progress-ids="[&quot;EBEE&quot;,&quot;20270131T030000--a-rank-one-coefficient-by-hand__workbook.tex#pr:period&quot;]"><a class="stable-tag" href="tag/EBEE.html" title="Stable tag: cite as Tag EBEE">Tag EBEE</a>
+<p><strong>Problem 9.5.1</strong>. Show that <span class="math display">\[\Omega=\frac{2}{\sqrt{5}}\int_1^{\infty}\frac{d x}{\sqrt{x^3-x}}
+    &gt;\frac{4}{\sqrt{5}}.\]</span> (The value is <span class="math inline">\(\Omega\approx2.3452396\)</span>.)</p>
+</div>
+<p>For a squarefree positive integer <span class="math inline">\(n\)</span>, Tian, Yuan and Zhang define a number <span class="math inline">\(\mathcal{L}(n)\)</span>, up to sign, attached to <span class="math inline">\(y^2=x^3-n^2x\)</span> <span class="citation" data-cites="TYZ">[<a href="#ref-TYZ">TYZ</a>, p. 722]</span>. For <span class="math inline">\(n=5\)</span> their definition reads as follows: <span class="math inline">\(\mathcal{L}(5)=0\)</span> if <span class="math inline">\(L(E_5,s)\)</span> vanishes to order greater than <span class="math inline">\(1\)</span> at <span class="math inline">\(s=1\)</span>, and otherwise <span class="math inline">\(\mathcal{L}(5)^2=2L&#39;(E_5,1)/(\Omega\,\operatorname{Reg}_{E_5})\)</span>. They prove that <span class="math inline">\(\mathcal{L}(n)\)</span> is an integer when <span class="math inline">\(n\equiv5,6,7\pmod{8}\)</span>, and they give conditions under which it is odd <span class="citation" data-cites="TYZ">[<a href="#ref-TYZ">TYZ</a>, Theorem 1.4]</span>. For <span class="math inline">\(n=5\)</span> the conditions hold <span class="citation" data-cites="Ell">[<a href="#ref-Ell">Ell</a>, §18.5]</span>: each of the classes <span class="math inline">\(\pm1,\pm5\)</span> is the value of <span class="math inline">\(\alpha\)</span> at a point of order dividing <span class="math inline">\(2\)</span> (Problem <a href="#pr:alpha" data-reference-type="ref" data-reference="pr:alpha">9.2.1</a>), and the class group of <span class="math inline">\(\mathbb{Q}(\sqrt{-5})\)</span>, which has order <span class="math inline">\(2\)</span>, has no element of order <span class="math inline">\(4\)</span>. An odd integer is not zero, and the root number of <span class="math inline">\(E_5\)</span> is <span class="math inline">\(-1\)</span>. Hence:</p>
+<div id="fact:TYZ" class="fact tex-env" data-tex-kind="fact" data-tex-number="9.5.1">
+<p><strong>Fact 9.5.1</strong> (Tian–Yuan–Zhang). <em>The function <span class="math inline">\(L(E_5,s)\)</span> has a simple zero at <span class="math inline">\(s=1\)</span>, and there is an odd integer <span class="math inline">\(\mathcal{L}(5)\)</span> with <span class="math display">\[\mathcal{L}(5)^2=\frac{2L&#39;(E_5,1)}{\Omega\,\operatorname{Reg}_{E_5}}.\]</span></em></p>
+</div>
+<div id="pr:L-bound" class="problem tex-env" data-tex-kind="problem" data-tex-number="9.5.2" data-progress-ids="[&quot;EBEF&quot;,&quot;20270131T030000--a-rank-one-coefficient-by-hand__workbook.tex#pr:L-bound&quot;]"><a class="stable-tag" href="tag/EBEF.html" title="Stable tag: cite as Tag EBEF">Tag EBEF</a>
+<p><strong>Problem 9.5.2</strong>. Deduce from Lemma <a href="#lem:conductor" data-reference-type="ref" data-reference="lem:conductor">9.3.1</a> and Fact <a href="#fact:TYZ" data-reference-type="ref" data-reference="fact:TYZ">9.5.1</a> that <span class="math inline">\(0&lt;L&#39;(E_5,1)&lt;\sqrt{800}/(2\pi)&lt;4.51\)</span>.</p>
+</div>
+<div id="pr:one" class="problem tex-env" data-tex-kind="problem" data-tex-number="9.5.3" data-progress-ids="[&quot;EBEG&quot;,&quot;20270131T030000--a-rank-one-coefficient-by-hand__workbook.tex#pr:one&quot;]"><a class="stable-tag" href="tag/EBEG.html" title="Stable tag: cite as Tag EBEG">Tag EBEG</a>
+<p><strong>Problem 9.5.3</strong>. Deduce that <span class="math inline">\(\mathcal{L}(5)^2&lt;10/\bigl((4/\sqrt{5})\cdot0.99\bigr)&lt;6\)</span>, hence that <span class="math inline">\(\mathcal{L}(5)^2=1\)</span> and <span class="math display">\[L&#39;(E_5,1)=\tfrac12\,\Omega\,H(P)\approx2.2273704.\]</span> (The series of Fact <a href="20270130T010000--the-coefficient-term-by-term__workbook.html#fact:series" data-reference-type="ref" data-reference="bs1-fact:series">1.5.1</a> gives the same seven decimal places.)</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:what-remains">Problem 9.5.4</a>, <a href="#pr:back-twelve">Problem 9.6.2</a></div><!-- used-in:end -->
+</div>
+<p>By <a href="#eq:B" data-reference-type="eqref" data-reference="eq:B">(9.1.1)</a> and Problem <a href="#pr:one" data-reference-type="ref" data-reference="pr:one">9.5.3</a>, the equality <span class="math inline">\(L&#39;(E_5,1)=\mathcal{B}(E_5)\)</span> of Fact <a href="20270131T020000--every-curve-from-two-twists__workbook.html#fact:LLT" data-reference-type="ref" data-reference="bs8-fact:LLT">8.3.1</a> is equivalent to <span class="math inline">\(\mathrm{Sha}(E_5/\mathbb{Q})=0\)</span>, which this chapter does not prove. The source proves that <span class="math inline">\(\mathrm{Sha}(E_5/\mathbb{Q})\)</span> has no element of order <span class="math inline">\(2\)</span> by the descent of Section <a href="#sec:descent" data-reference-type="ref" data-reference="sec:descent">9.2</a> and none of order <span class="math inline">\(5\)</span> by a separate computation, and takes the other primes from a theorem of Kobayashi <span class="citation" data-cites="Ell">[<a href="#ref-Ell">Ell</a>, §18.5]</span>, <span class="citation" data-cites="Kob">[<a href="#ref-Kob">Kob</a>, Theorem 1.1]</span>.</p>
+<div id="pr:what-remains" class="problem tex-env" data-tex-kind="problem" data-tex-number="9.5.4" data-progress-ids="[&quot;EBEH&quot;,&quot;20270131T030000--a-rank-one-coefficient-by-hand__workbook.tex#pr:what-remains&quot;]"><a class="stable-tag" href="tag/EBEH.html" title="Stable tag: cite as Tag EBEH">Tag EBEH</a>
+<p><strong>Problem 9.5.4</strong>. Suppose Fact <a href="#fact:TYZ" data-reference-type="ref" data-reference="fact:TYZ">9.5.1</a> gave only an integer <span class="math inline">\(\mathcal{L}(5)\)</span>, not an odd one. Below which number would the bound of Problem <a href="#pr:one" data-reference-type="ref" data-reference="pr:one">9.5.3</a> have to lie for the conclusion <span class="math inline">\(\mathcal{L}(5)^2=1\)</span>? Would the bounds <span class="math inline">\(L&#39;(E_5,1)&lt;4.51\)</span>, <span class="math inline">\(\Omega&gt;4/\sqrt{5}\)</span> and <span class="math inline">\(H(P)&gt;0.99\)</span> suffice?</p>
+</div>
+<h1 id="sec:back">§9.6. Looking back <a class="stable-tag" href="tag/EBEJ.html" title="Stable tag: cite as Tag EBEJ">Tag EBEJ</a></h1>
+<p>Recall Lemma <a href="#lem:conductor" data-reference-type="ref" data-reference="lem:conductor">9.3.1</a>, Fact <a href="#fact:TYZ" data-reference-type="ref" data-reference="fact:TYZ">9.5.1</a> and Problems <a href="#pr:height-bound" data-reference-type="ref" data-reference="pr:height-bound">9.4.4</a> and <a href="#pr:one" data-reference-type="ref" data-reference="pr:one">9.5.3</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-outline" class="problem tex-env" data-tex-kind="problem" data-tex-number="9.6.1" data-progress-ids="[&quot;EBEK&quot;,&quot;20270131T030000--a-rank-one-coefficient-by-hand__workbook.tex#pr:back-outline&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EBEK.html" title="Stable tag: cite as Tag EBEK">Tag EBEK</a>
+<p><strong>Problem 9.6.1</strong>. <em>Reconstruct.</em> Outline the proof that <span class="math inline">\(L&#39;(E_5,1)=\tfrac12\Omega H(P)\)</span>, from the theorem of Tian, Yuan and Zhang (Fact <a href="#fact:TYZ" data-reference-type="ref" data-reference="fact:TYZ">9.5.1</a>) and the series for a leading coefficient (Fact <a href="20270130T010000--the-coefficient-term-by-term__workbook.html#fact:series" data-reference-type="ref" data-reference="bs1-fact:series">1.5.1</a>). Give the scale of each bound. You may look up the constants <span class="math inline">\(720\)</span> and <span class="math inline">\(2500\)</span>.</p>
+</div>
+<div id="pr:back-twelve" class="problem tex-env" data-tex-kind="problem" data-tex-number="9.6.2" data-progress-ids="[&quot;EBEL&quot;,&quot;20270131T030000--a-rank-one-coefficient-by-hand__workbook.tex#pr:back-twelve&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EBEL.html" title="Stable tag: cite as Tag EBEL">Tag EBEL</a>
+<p><strong>Problem 9.6.2</strong>. <em>Why this way?</em> What lower bound for <span class="math inline">\(H(T)\)</span> does the argument of Problem <a href="#pr:height-bound" data-reference-type="ref" data-reference="pr:height-bound">9.4.4</a> give if, in Problem <a href="#pr:twelve" data-reference-type="ref" data-reference="pr:twelve">9.4.2</a>, one uses only <span class="math inline">\(b\ge1\)</span>? Is it enough for Problem <a href="#pr:one" data-reference-type="ref" data-reference="pr:one">9.5.3</a>?</p>
+</div>
+<div id="pr:back-additive" class="problem tex-env" data-tex-kind="problem" data-tex-number="9.6.3" data-progress-ids="[&quot;EBEM&quot;,&quot;20270131T030000--a-rank-one-coefficient-by-hand__workbook.tex#pr:back-additive&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EBEM.html" title="Stable tag: cite as Tag EBEM">Tag EBEM</a>
+<p><strong>Problem 9.6.3</strong>. <em>Vary it.</em> Suppose that Lemma <a href="#lem:conductor" data-reference-type="ref" data-reference="lem:conductor">9.3.1</a> were used without its second bound, for additive reduction at <span class="math inline">\(2\)</span>. What bound for <span class="math inline">\(L&#39;(E_5,1)\)</span> results, and does the conclusion <span class="math inline">\(\mathcal{L}(5)^2&lt;9\)</span> survive?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<dl>
+<dt><a href="#pr:basics" data-reference-type="ref" data-reference="pr:basics">9.1.1</a></dt>
+<dd>
+<p>The discriminant of <span class="math inline">\(y^2=x^3+ax+b\)</span> is <span class="math inline">\(-16(4a^3+27b^2)\)</span>. At a prime where an equation is not minimal the discriminant is divisible by the twelfth power. The order of the torsion subgroup has prime-to-<span class="math inline">\(3\)</span> part dividing <span class="math inline">\(4\)</span> and prime-to-<span class="math inline">\(7\)</span> part dividing <span class="math inline">\(8\)</span>.</p>
+</dd>
+<dt><a href="#pr:triangle" data-reference-type="ref" data-reference="pr:triangle">9.1.2</a></dt>
+<dd>
+<p>For the double, use the tangent at <span class="math inline">\(P\)</span>, or the formula <span class="math inline">\(x(2T)=((x^2+25)/(2y))^2\)</span>.</p>
+</dd>
+<dt><a href="#pr:local" data-reference-type="ref" data-reference="pr:local">9.1.3</a></dt>
+<dd>
+<p>A point reduces to <span class="math inline">\((1,0)\)</span> exactly when <span class="math inline">\(x\)</span> is an odd <span class="math inline">\(2\)</span>-adic integer; then one of <span class="math inline">\(x-5\)</span>, <span class="math inline">\(x+5\)</span> has valuation <span class="math inline">\(1\)</span>, and the other has odd valuation at least <span class="math inline">\(3\)</span> because <span class="math inline">\(x(x-5)(x+5)\)</span> is a square. Since <span class="math inline">\((5,0)\)</span> itself reduces to <span class="math inline">\((1,0)\)</span>, the index is <span class="math inline">\(2\)</span>. At <span class="math inline">\(5\)</span> the singular point is <span class="math inline">\((0,0)\)</span>: if <span class="math inline">\(5\mid x\)</span> then <span class="math inline">\(x\equiv0,\pm5\pmod{25}\)</span>, since otherwise <span class="math inline">\(x(x-5)(x+5)\)</span> has valuation <span class="math inline">\(3\)</span>. Translate by the point of order <span class="math inline">\(2\)</span> whose abscissa is congruent to <span class="math inline">\(x\)</span> modulo <span class="math inline">\(25\)</span>. The four points of order dividing <span class="math inline">\(2\)</span> lie in four different cosets of <span class="math inline">\(E_0(\mathbb{Q}_5)\)</span>.</p>
+</dd>
+<dt><a href="#pr:alpha" data-reference-type="ref" data-reference="pr:alpha">9.2.1</a></dt>
+<dd>
+<p>The classes are those of divisors of <span class="math inline">\(25\)</span> with either sign. Evaluate <span class="math inline">\(\alpha\)</span> at the points of order <span class="math inline">\(2\)</span>.</p>
+</dd>
+<dt><a href="#pr:alpha-bar" data-reference-type="ref" data-reference="pr:alpha-bar">9.2.2</a></dt>
+<dd>
+<p>The classes are those of divisors of <span class="math inline">\(100\)</span>, and <span class="math inline">\(x^3+100x\ge0\)</span> forces <span class="math inline">\(x\ge0\)</span>. For the class <span class="math inline">\(2\)</span> take <span class="math inline">\(b_1\in\{2,50\}\)</span>: the equation <span class="math inline">\(w^2=2m^4+50e^4\)</span> forces <span class="math inline">\(5\mid m\)</span> and then <span class="math inline">\(5\mid e\)</span>, and likewise with <span class="math inline">\(m\)</span> and <span class="math inline">\(e\)</span> exchanged. For the class <span class="math inline">\(10\)</span> take <span class="math inline">\(b_1=10\)</span>: the valuation of <span class="math inline">\(10(m^4+e^4)\)</span> at <span class="math inline">\(5\)</span> is odd.</p>
+</dd>
+<dt><a href="#pr:rank" data-reference-type="ref" data-reference="pr:rank">9.2.3</a></dt>
+<dd>
+<p>Use part (iii) of Fact <a href="#fact:descent" data-reference-type="ref" data-reference="fact:descent">9.2.1</a>.</p>
+</dd>
+<dt><a href="#pr:rank-zero" data-reference-type="ref" data-reference="pr:rank-zero">9.2.4</a></dt>
+<dd>
+<p>Here <span class="math inline">\(b=-1\)</span> and <span class="math inline">\(-4b=4\)</span>; negative classes are excluded on <span class="math inline">\(y^2=x^3+4x\)</span> by sign.</p>
+</dd>
+<dt><a href="#pr:dirichlet" data-reference-type="ref" data-reference="pr:dirichlet">9.3.1</a></dt>
+<dd>
+<p>Hasse’s bound gives <span class="math inline">\(\lvert a_p\rvert\le p\)</span>. At a good prime <span class="math inline">\(4p-a_p^2\)</span> is a positive integer congruent to <span class="math inline">\(0\)</span> or <span class="math inline">\(3\)</span> modulo <span class="math inline">\(4\)</span>, so it is at least <span class="math inline">\(3\)</span>. Sum the geometric progression in the two roots of <span class="math inline">\(X^2-a_pX+p\)</span> to get <span class="math inline">\(\lvert a_{p^j}\rvert\le2p^{(j+1)/2}/\sqrt{3}\le p^j\)</span> for <span class="math inline">\(j\ge2\)</span>. Then use multiplicativity.</p>
+</dd>
+<dt><a href="#pr:series-bound" data-reference-type="ref" data-reference="pr:series-bound">9.3.2</a></dt>
+<dd>
+<p>Sum the geometric series. For the second inequality use <span class="math inline">\(e^t-1&gt;te^{t/2}\)</span> and maximize <span class="math inline">\(te^{-t/2}\)</span>. At additive reduction <span class="math inline">\(a_n=0\)</span> for even <span class="math inline">\(n\)</span>.</p>
+</dd>
+<dt><a href="#pr:parts" data-reference-type="ref" data-reference="pr:parts">9.3.3</a></dt>
+<dd>
+<p>For <span class="math inline">\(r\ge1\)</span> integrate by parts in the formula of Fact <a href="20270130T010000--the-coefficient-term-by-term__workbook.html#fact:series" data-reference-type="ref" data-reference="bs1-fact:series">1.5.1</a> and use <span class="math inline">\(\int_1^{\infty}u^{-\lambda}\log^{r-1}u\,d u/u=(r-1)!/\lambda^r\)</span>. For <span class="math inline">\(r=0\)</span> the formula is <span class="math inline">\(L(E,1)=2F(1)\)</span>.</p>
+</dd>
+<dt><a href="#pr:squares" data-reference-type="ref" data-reference="pr:squares">9.4.1</a></dt>
+<dd>
+<p>Square the slope of the tangent and subtract <span class="math inline">\(a+2x\)</span>. Then move each root of <span class="math inline">\(x^3-25x\)</span> to <span class="math inline">\(0\)</span> in turn.</p>
+</dd>
+<dt><a href="#pr:twelve" data-reference-type="ref" data-reference="pr:twelve">9.4.2</a></dt>
+<dd>
+<p>The numbers <span class="math inline">\(a^2-5b^2\)</span> and <span class="math inline">\(a^2+5b^2\)</span> are squares. Reduce modulo <span class="math inline">\(3\)</span>, then modulo <span class="math inline">\(8\)</span>.</p>
+</dd>
+<dt><a href="#pr:common" data-reference-type="ref" data-reference="pr:common">9.4.3</a></dt>
+<dd>
+<p>Only <span class="math inline">\(2\)</span> and <span class="math inline">\(5\)</span> can divide both. If <span class="math inline">\(2\)</span> divides both then <span class="math inline">\(u\)</span> and <span class="math inline">\(v\)</span> are odd and the numerator has valuation <span class="math inline">\(2\)</span>. If <span class="math inline">\(5\)</span> divides both then <span class="math inline">\(5\mid u\)</span>; write <span class="math inline">\(u=5z\)</span> and compare the valuations at <span class="math inline">\(5\)</span>.</p>
+</dd>
+<dt><a href="#pr:height-bound" data-reference-type="ref" data-reference="pr:height-bound">9.4.4</a></dt>
+<dd>
+<p>The numerator is at least <span class="math inline">\(B^4\)</span>. Iterate and sum a geometric series in <span class="math inline">\(4^{-k}\)</span>.</p>
+</dd>
+<dt><a href="#pr:generator" data-reference-type="ref" data-reference="pr:generator">9.4.5</a></dt>
+<dd>
+<p>If <span class="math inline">\(P=mT+T&#39;\)</span> with <span class="math inline">\(T&#39;\)</span> of finite order and <span class="math inline">\(\lvert m\rvert\ge2\)</span>, then <span class="math inline">\(H(P)=m^2H(T)\ge4\cdot0.99\)</span>.</p>
+</dd>
+<dt><a href="#pr:period" data-reference-type="ref" data-reference="pr:period">9.5.1</a></dt>
+<dd>
+<p>Both components of <span class="math inline">\(E_5(\mathbb{R})\)</span> carry the same integral (Problem <a href="20270130T010000--the-coefficient-term-by-term__workbook.html#pr:components" data-reference-type="ref" data-reference="bs1-pr:components">1.2.1</a>). Substitute <span class="math inline">\(x\mapsto5x\)</span>, then use <span class="math inline">\(x^3-x&lt;x^3\)</span>.</p>
+</dd>
+<dt><a href="#pr:L-bound" data-reference-type="ref" data-reference="pr:L-bound">9.5.2</a></dt>
+<dd>
+<p>The curve has additive reduction at <span class="math inline">\(2\)</span>. The sign comes from the square.</p>
+</dd>
+<dt><a href="#pr:one" data-reference-type="ref" data-reference="pr:one">9.5.3</a></dt>
+<dd>
+<p>Use <span class="math inline">\(\operatorname{Reg}_{E_5}=H(P)\ge0.99\)</span>, <span class="math inline">\(\Omega&gt;4/\sqrt{5}\)</span> and <span class="math inline">\(2L&#39;(E_5,1)&lt;10\)</span>. The odd squares are <span class="math inline">\(1,9,25,\dotsc\)</span>.</p>
+</dd>
+<dt><a href="#pr:what-remains" data-reference-type="ref" data-reference="pr:what-remains">9.5.4</a></dt>
+<dd>
+<p>The squares are <span class="math inline">\(0,1,4,\dotsc\)</span>, and <span class="math inline">\(0\)</span> is excluded by the simple zero.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">9.6</a></h2>
+<dl>
+<dt><a href="#pr:back-outline" data-reference-type="ref" data-reference="pr:back-outline">9.6.1</a></dt>
+<dd>
+<p>An upper bound for <span class="math inline">\(L&#39;\)</span> from the conductor, of size <span class="math inline">\(\sqrt{N}/(2\pi)\)</span>. A lower bound for the period. A lower bound for the height from <span class="math inline">\(12\mid b\)</span>. Then an odd square below <span class="math inline">\(9\)</span>.</p>
+</dd>
+<dt><a href="#pr:back-twelve" data-reference-type="ref" data-reference="pr:back-twelve">9.6.2</a></dt>
+<dd>
+<p>With <span class="math inline">\(a^2&gt;5\)</span> only, compare <span class="math inline">\(\log5\)</span> with <span class="math inline">\(\tfrac13\log2500\)</span>.</p>
+</dd>
+<dt><a href="#pr:back-additive" data-reference-type="ref" data-reference="pr:back-additive">9.6.3</a></dt>
+<dd>
+<p>The first bound gives <span class="math inline">\(2A_N^2/e\approx14.9\)</span>; divide twice this by the lower bounds for <span class="math inline">\(\Omega\)</span> and <span class="math inline">\(H(P)\)</span>.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-Cre">
+<p><span class="bib-label">[Cre]</span> J. E. Cremona, <a href="https://johncremona.github.io/book/"><em>Algorithms for Modular Elliptic Curves</em></a>, 2nd ed., Cambridge University Press, 1997.</p>
+</div>
+<div class="bib-entry" id="ref-Ell">
+<p><span class="bib-label">[Ell]</span> OpenAI, <em>The strong Birch and Swinnerton-Dyer conjecture for elliptic curves over <span class="math inline">\(\mathbb{Q}\)</span></em>, December 25, 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0364b3e</code>.</p>
+</div>
+<div class="bib-entry" id="ref-Kob">
+<p><span class="bib-label">[Kob]</span> S. Kobayashi, <a href="https://www.kurims.kyoto-u.ac.jp/~kenkyubu/bessatsu/open/B32/pdf/B32_006.pdf"><em>On the <span class="math inline">\(p\)</span>-adic Gross–Zagier formula for elliptic curves at supersingular primes</em></a>, RIMS Kôkyûroku Bessatsu <strong>B32</strong> (2012), 61–79.</p>
+</div>
+<div class="bib-entry" id="ref-Sil">
+<p><span class="bib-label">[Sil]</span> J. H. Silverman, <em>The Arithmetic of Elliptic Curves</em>, 2nd ed., Grad. Texts in Math. 106, Springer, 2009.</p>
+</div>
+<div class="bib-entry" id="ref-ST">
+<p><span class="bib-label">[ST]</span> J. H. Silverman and J. T. Tate, <em>Rational Points on Elliptic Curves</em>, 2nd ed., Undergrad. Texts in Math., Springer, 2015.</p>
+</div>
+<div class="bib-entry" id="ref-TYZ">
+<p><span class="bib-label">[TYZ]</span> Y. Tian, X. Yuan and S.-W. Zhang, <a href="https://web.math.princeton.edu/~shouwu/publications/cn.pdf"><em>Genus periods, genus points and congruent number problem</em></a>, Asian J. Math. <strong>21</strong> (2017), 721–774.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

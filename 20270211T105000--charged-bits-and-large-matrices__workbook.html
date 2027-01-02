@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-6f65/w987WQGNVAaNXrHQI3o7Ont1xqeOcAYL8Z4ZqI=' 'sha256-7usVrUZMo/5YRs/iYRxDmVAqdjaOCthtqx83Y59oNQI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>RCC 20. Charged bits and large matrices</title>
+  <link rel="stylesheet" href="tex-site/tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/constantterm/gln/blob/9924a35/#1\\#L#2}{\\texttt{#3} (\\nolinkurl{#1}:#2)}",3],"R":"\\mathbb{R}","Q":"\\mathbb{Q}","Z":"\\mathbb{Z}","rk":"\\operatorname{rk}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20270211T105000--charged-bits-and-large-matrices__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="RCC 20">
+<meta name="tex-site:chapter" content="RCC 20">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org","bsd.org","rcc.org","lgn.org","pcv.org","rmo.org","sec.org","atc.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *","BSD Part *","RCC Part *","LGN Part *","PCV Part *","RMO Part *","SEC Part *","ATC Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20270211T105000--charged-bits-and-large-matrices__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-29 17:23:11
+      <a href="20270211T105000--charged-bits-and-large-matrices__workbook.tex" class="my-link">tex</a>
+      <a href="20270211T105000--charged-bits-and-large-matrices__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20270211T105000--charged-bits-and-large-matrices__workbook.tex" class="my-link">history</a>
+
+      <a href="rcc.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">RCC 20. Charged bits and large matrices <a class="stable-tag" href="tag/ECYY.html" title="Stable tag: cite as Tag ECYY">Tag ECYY</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:matrices" id="toc-sec:matrices">§20.1. The matrix action</a></li>
+<li><a href="#sec:units" id="toc-sec:units">§20.2. Matrix units and packing</a></li>
+<li><a href="#sec:charges" id="toc-sec:charges">§20.3. From fixed spaces to charges</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§20.4. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secmatrices" id="toc-secmatrices">§20.1</a></li>
+<li><a href="#secunits" id="toc-secunits">§20.2</a></li>
+<li><a href="#seccharges" id="toc-seccharges">§20.3</a></li>
+<li><a href="#secback" id="toc-secback">§20.4</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<p>For each <span class="math inline">\(m\ge1\)</span> and every <span class="math inline">\(n\ge m\)</span>, a block of <span class="math inline">\(n!\)</span> polynomial coefficients splits into <span class="math inline">\(m\)</span> equal pieces. The corresponding matrix units give a packing of <span class="math inline">\(m\)</span> copies in one coordinate. We define the action of large matrices of Theorem <a href="20270211T080000--rank-height-and-tensor-products__workbook.html#thm:world" data-reference-type="ref" data-reference="rcc17-thm:world">17.3.1</a>, recover the packings from it and quote the construction that proves the theorem.</p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Chapters <a href="20270211T080000--rank-height-and-tensor-products__workbook.html#chap" data-reference-type="ref" data-reference="rcc17-chap">RCC 17</a>–<a href="20270211T100000--from-the-cost-of-a-swap-to-a-world__workbook.html#chap" data-reference-type="ref" data-reference="rcc19-chap">RCC 19</a>, prime ideals and absolute values in number fields. Throughout, <span class="math inline">\(K\)</span> is a number field of degree <span class="math inline">\(d\)</span> over <span class="math inline">\(\mathbb{Q}\)</span>.</p>
+<h1 id="sec:matrices">§20.1. The matrix action <a class="stable-tag" href="tag/ECYZ.html" title="Stable tag: cite as Tag ECYZ">Tag ECYZ</a></h1>
+<p>We specify the action in Theorem <a href="20270211T080000--rank-height-and-tensor-products__workbook.html#thm:world" data-reference-type="ref" data-reference="rcc17-thm:world">17.3.1</a> and the degree estimate it gives for a change of coefficients.</p>
+<div id="def:large" class="definition tex-env" data-tex-kind="definition" data-tex-number="20.1.1"><a class="stable-tag" href="tag/ECZ2.html" title="Stable tag: cite as Tag ECZ2">Tag ECZ2</a>
+<p><strong>Definition 20.1.1</strong>. The <em>spots</em> of <span class="math inline">\(K\)</span> are the nonzero prime ideals of <span class="math inline">\(\mathcal{O}_K\)</span> and a single symbol <span class="math inline">\(\infty\)</span>. For <span class="math inline">\(x\in K\)</span>, <span class="math inline">\(x\ne0\)</span>, write <span class="math display">\[|x|_{\mathfrak{p}}:=
+    \lvert\mathcal{O}_K/\mathfrak{p}\rvert^{-\operatorname{ord}_{\mathfrak{p}}(x)},
+    \qquad
+    |x|_{\infty}:=\left(\max_{\sigma:K\hookrightarrow\mathbb{C}}
+      |\sigma(x)|\right)^d ,\]</span> with both quantities zero at zero. Here the order is the exponent in the factorization of <span class="math inline">\(x\mathcal{O}_K\)</span>. The maximum before raising to the power <span class="math inline">\(d\)</span> is the <em>house</em>.</p>
+<p>For <span class="math inline">\(A=(A_n)_{n\ge0}\)</span>, with <span class="math inline">\(A_n\)</span> an <span class="math inline">\(n!\)</span>-square matrix over <span class="math inline">\(K\)</span>, write <span class="math inline">\(b_v(A_n):=\max_{i,j}|(A_n)_{ij}|_v\)</span>. The sequence is <em>admissible</em> if there is a finitely supported real function <span class="math inline">\(B\)</span> on the spots such that <span class="math display">\[b_v(A_n)\le \exp(B_v n!)\qquad\text{for all }v,n.\]</span> For another finitely supported real function <span class="math inline">\(D\)</span> write <span class="math inline">\(\operatorname{size}(A)\le D\)</span> if <span class="math display">\[\text{for each }v\text{ and each }c&gt;D_v,\qquad
+    b_v(A_n)\le\exp(c n!)\quad\text{for all sufficiently large }n.\]</span></p>
+<p>An <em>action of large matrices</em> on a world consists of a site <span class="math inline">\(s_*\)</span>, effective divisors <span class="math inline">\(P_v\)</span> of degree one with <span class="math inline">\(P_v\wedge P_w=0\)</span> for <span class="math inline">\(v\ne w\)</span>, and a ring homomorphism <span class="math display">\[A\longmapsto T_A\in\operatorname{End}(M)\]</span> from the ring of admissible sequences with termwise operations. Sequences that agree for all sufficiently large <span class="math inline">\(n\)</span> must have equal images. Every graph <span class="math inline">\(G_A:=\{(x,T_Ax):x\in M\}\)</span> must be a bundle supported on <span class="math inline">\(\{s_*\}\)</span>. Require <span class="math display">\[\operatorname{size}(A)\le D\quad\Longrightarrow\quad
+    \deg_{(0,\sum_v D_vP_v)}(G_A)=0\]</span> (<span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span>, <a href="#lean:matrices">Lean details</a>).</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270215T060000--translation-and-the-absolute-cover__workbook.html">Chapter LGN 6</a>: <a href="20270215T060000--translation-and-the-absolute-cover__workbook.html#def:matrices">Definition 6.4.2</a>; <a href="20270211T080000--rank-height-and-tensor-products__workbook.html">Chapter RCC 17</a>; <a href="20270211T110000--interpolation-on-an-adelic-lattice__workbook.html">Chapter RCC 21</a>; <a href="20270211T120000--the-prime-congruences-of-the-interpolation-code__workbook.html">Chapter RCC 22</a>; <a href="20270211T125000--the-code-and-its-quotient__workbook.html">Chapter RCC 23</a></div><!-- used-in:end -->
+</div>
+<div id="eg:identity" class="example tex-env" data-tex-kind="example" data-tex-number="20.1.1">
+<p><strong>Example 20.1.1</strong>. For the sequence of identities take <span class="math inline">\(B=D=0\)</span>. The action gives the diagonal of <span class="math inline">\(M^2\)</span>, with volume and height both zero at these weights.</p>
+</div>
+<div id="pr:scalar" class="problem tex-env" data-tex-kind="problem" data-tex-number="20.1.1" data-progress-ids="[&quot;ECZ3&quot;,&quot;20270211T105000--charged-bits-and-large-matrices__workbook.tex#pr:scalar&quot;]"><a class="stable-tag" href="tag/ECZ3.html" title="Stable tag: cite as Tag ECZ3">Tag ECZ3</a>
+<p><strong>Problem 20.1.1</strong>. Over <span class="math inline">\(\mathbb{Q}\)</span> take <span class="math inline">\(A_n=2^{n!}\mathrm{Id}_{n!}\)</span>. Check that the least exponents <span class="math inline">\(D_v\)</span> are <span class="math inline">\(\log 2\)</span> at infinity, <span class="math inline">\(-\log 2\)</span> at <span class="math inline">\(2\)</span> and zero elsewhere. Write the target weight giving graph degree zero.</p>
+</div>
+<div id="pr:escape" class="problem tex-env" data-tex-kind="problem" data-tex-number="20.1.2" data-progress-ids="[&quot;ECZ4&quot;,&quot;20270211T105000--charged-bits-and-large-matrices__workbook.tex#pr:escape&quot;]"><a class="stable-tag" href="tag/ECZ4.html" title="Stable tag: cite as Tag ECZ4">Tag ECZ4</a>
+<p><strong>Problem 20.1.2</strong>. Over <span class="math inline">\(\mathbb{Q}\)</span> let <span class="math inline">\(p_n\)</span> run through distinct primes. Show that <span class="math inline">\(p_n^{-1}\mathrm{Id}_{n!}\)</span> satisfies the size condition with <span class="math inline">\(D=0\)</span> but is not admissible.</p>
+</div>
+<div id="pr:ring" class="problem tex-env" data-tex-kind="problem" data-tex-number="20.1.3" data-progress-ids="[&quot;ECZ5&quot;,&quot;20270211T105000--charged-bits-and-large-matrices__workbook.tex#pr:ring&quot;]"><a class="stable-tag" href="tag/ECZ5.html" title="Stable tag: cite as Tag ECZ5">Tag ECZ5</a>
+<p><strong>Problem 20.1.3</strong>. Prove that the admissible sequences form a ring. In the product of two sequences with bounds <span class="math inline">\(B,B&#39;\)</span>, check that one can use <span class="math inline">\(B+B&#39;\)</span> with <span class="math inline">\(d\)</span> added at infinity.</p>
+</div>
+<div id="pr:small" class="problem tex-env" data-tex-kind="problem" data-tex-number="20.1.4" data-progress-ids="[&quot;ECZ6&quot;,&quot;20270211T105000--charged-bits-and-large-matrices__workbook.tex#pr:small&quot;]"><a class="stable-tag" href="tag/ECZ6.html" title="Stable tag: cite as Tag ECZ6">Tag ECZ6</a>
+<p><strong>Problem 20.1.4</strong>. Show that if two admissible sequences satisfy size bounds <span class="math inline">\(D,E\)</span>, their product satisfies the bound <span class="math inline">\(D+E\)</span> with no addition at infinity.</p>
+</div>
+<div id="pr:graph" class="problem tex-env" data-tex-kind="problem" data-tex-number="20.1.5" data-progress-ids="[&quot;ECZ7&quot;,&quot;20270211T105000--charged-bits-and-large-matrices__workbook.tex#pr:graph&quot;]"><a class="stable-tag" href="tag/ECZ7.html" title="Stable tag: cite as Tag ECZ7">Tag ECZ7</a>
+<p><strong>Problem 20.1.5</strong>. Show that for every admissible <span class="math inline">\(A\)</span> and every divisor <span class="math inline">\(V\)</span> the graph satisfies <span class="math inline">\(\deg_{(0,V)}(G_A)\le0\)</span>.</p>
+</div>
+<h1 id="sec:units">§20.2. Matrix units and packing <a class="stable-tag" href="tag/ECZ8.html" title="Stable tag: cite as Tag ECZ8">Tag ECZ8</a></h1>
+<p>We recover a packing from any action as in Definition <a href="#def:large" data-reference-type="ref" data-reference="def:large">20.1.1</a> (<span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span>, <a href="#lean:units">Lean details</a>). Recall that a packing of <span class="math inline">\(m\)</span> copies is an isomorphism <span class="math inline">\(Q^m\to M\)</span>, for a subspace <span class="math inline">\(Q\subseteq M\)</span>, with neutral graph (Definition <a href="20270211T080000--rank-height-and-tensor-products__workbook.html#def:degree" data-reference-type="ref" data-reference="rcc17-def:degree">17.2.1</a>).</p>
+<p>Fix <span class="math inline">\(m\ge1\)</span>. For <span class="math inline">\(n\ge m\)</span> index the coordinates by <span class="math inline">\((i,h)\)</span> with <span class="math inline">\(1\le i\le m\)</span> and <span class="math inline">\(1\le h\le n!/m\)</span>. Let <span class="math inline">\(A^{ij}_n\)</span> send basis vector <span class="math inline">\((j,h)\)</span> to <span class="math inline">\((i,h)\)</span> and kill the other blocks. Take zero matrices for <span class="math inline">\(n&lt;m\)</span>. Write <span class="math inline">\(E_{ij}:=T_{A^{ij}}\)</span>.</p>
+<div id="pr:units" class="problem tex-env" data-tex-kind="problem" data-tex-number="20.2.1" data-progress-ids="[&quot;ECZ9&quot;,&quot;20270211T105000--charged-bits-and-large-matrices__workbook.tex#pr:units&quot;]"><a class="stable-tag" href="tag/ECZ9.html" title="Stable tag: cite as Tag ECZ9">Tag ECZ9</a>
+<p><strong>Problem 20.2.1</strong>. Prove that the <span class="math inline">\(E_{ij}\)</span> have neutral graphs and satisfy <span class="math display">\[\sum_i E_{ii}=1,\qquad E_{ij}E_{kl}=[j=k]E_{il},\]</span> where the bracket is <span class="math inline">\(1\)</span> for equality and <span class="math inline">\(0\)</span> otherwise.</p>
+</div>
+<div id="pr:inverse" class="problem tex-env" data-tex-kind="problem" data-tex-number="20.2.2" data-progress-ids="[&quot;ECZA&quot;,&quot;20270211T105000--charged-bits-and-large-matrices__workbook.tex#pr:inverse&quot;]"><a class="stable-tag" href="tag/ECZA.html" title="Stable tag: cite as Tag ECZA">Tag ECZA</a>
+<p><strong>Problem 20.2.2</strong>. Write <span class="math inline">\(Q:=E_{11}M\)</span>. Show that the maps <span class="math display">\[M\longrightarrow Q^m,\quad x\longmapsto(E_{1i}x)_i,
+    \qquad Q^m\longrightarrow M,\quad
+    (x_i)_i\longmapsto\sum_i E_{i1}x_i\]</span> are inverse isomorphisms of abelian groups.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:packing">Problem 20.2.4</a></div><!-- used-in:end -->
+</div>
+<div id="pr:kernel" class="problem tex-env" data-tex-kind="problem" data-tex-number="20.2.3" data-progress-ids="[&quot;ECZB&quot;,&quot;20270211T105000--charged-bits-and-large-matrices__workbook.tex#pr:kernel&quot;]"><a class="stable-tag" href="tag/ECZB.html" title="Stable tag: cite as Tag ECZB">Tag ECZB</a>
+<p><strong>Problem 20.2.3</strong>. Prove that the intersection of two neutral subspaces in a common power is neutral, by applying subtraction to their product. Recall the height inequality of Problem <a href="20270211T080000--rank-height-and-tensor-products__workbook.html#pr:sign" data-reference-type="ref" data-reference="rcc17-pr:sign">17.2.2</a>.</p>
+</div>
+<div id="pr:packing" class="problem tex-env" data-tex-kind="problem" data-tex-number="20.2.4" data-progress-ids="[&quot;ECZC&quot;,&quot;20270211T105000--charged-bits-and-large-matrices__workbook.tex#pr:packing&quot;]"><a class="stable-tag" href="tag/ECZC.html" title="Stable tag: cite as Tag ECZC">Tag ECZC</a>
+<p><strong>Problem 20.2.4</strong>. Prove that <span class="math inline">\(Q\)</span> is a subspace and that the second map in Problem <a href="#pr:inverse" data-reference-type="ref" data-reference="pr:inverse">20.2.2</a> is a packing.</p>
+</div>
+<h1 id="sec:charges">§20.3. From fixed spaces to charges <a class="stable-tag" href="tag/ECZD.html" title="Stable tag: cite as Tag ECZD">Tag ECZD</a></h1>
+<p>The charges of Theorem <a href="20270211T080000--rank-height-and-tensor-products__workbook.html#thm:world" data-reference-type="ref" data-reference="rcc17-thm:world">17.3.1</a> must exist in the same world as the matrix action. Assume the crossing obstruction as in Theorem <a href="20270211T080000--rank-height-and-tensor-products__workbook.html#thm:world" data-reference-type="ref" data-reference="rcc17-thm:world">17.3.1</a>. We quote from <span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span> the existence of a world with both a matrix action and a family of projections (<a href="#lean:operators">Lean details</a>).</p>
+<div id="fact:world" class="fact tex-env" data-tex-kind="fact" data-tex-number="20.3.1">
+<p><strong>Fact 20.3.1</strong>. <em>There is a world with the action of Definition <a href="#def:large" data-reference-type="ref" data-reference="def:large">20.1.1</a> and commuting additive endomorphisms <span class="math inline">\(e_{\xi,t}\)</span> of <span class="math inline">\(M\)</span>, for finitely supported real <span class="math inline">\(\xi\)</span> on the sites and <span class="math inline">\(t\in\mathbb{R}\)</span>. Their graphs are neutral and <span class="math inline">\(e_{\xi,s}e_{\xi,t}=e_{\xi,t}\)</span> for <span class="math inline">\(s\le t\)</span>. Write <span class="math inline">\(U_{\xi,t}:=\ker(1-e_{\xi,t})\)</span> and <span class="math inline">\(u_i\)</span> for the coordinate vector at site <span class="math inline">\(i\)</span>. Let <span class="math inline">\(i:=s_*\)</span> be the site of the matrix action. For some site <span class="math inline">\(j\)</span> and some <span class="math inline">\(t,w&gt;0\)</span> one has <span class="math display">\[1-\operatorname{rk}(U_{u_i-u_j,t})+
+    w\sum_{k\ge0}\left(1-\operatorname{rk}\bigl(
+      U_{u_i,-k^{1/4}}\cap U_{-u_i,-k^{1/4}}\bigr)\right)&lt;1.\]</span></em></p>
+</div>
+<div id="pr:fixed" class="problem tex-env" data-tex-kind="problem" data-tex-number="20.3.1" data-progress-ids="[&quot;ECZE&quot;,&quot;20270211T105000--charged-bits-and-large-matrices__workbook.tex#pr:fixed&quot;]"><a class="stable-tag" href="tag/ECZE.html" title="Stable tag: cite as Tag ECZE">Tag ECZE</a>
+<p><strong>Problem 20.3.1</strong>. Prove that <span class="math inline">\(U_{\xi,t}\)</span> is a neutral subspace and decreases with <span class="math inline">\(t\)</span>. Check that <span class="math inline">\(U_{u_i-u_j,t}\ne0\)</span> at the threshold in Fact <a href="#fact:world" data-reference-type="ref" data-reference="fact:world">20.3.1</a>.</p>
+</div>
+<div id="pr:tail" class="problem tex-env" data-tex-kind="problem" data-tex-number="20.3.2" data-progress-ids="[&quot;ECZF&quot;,&quot;20270211T105000--charged-bits-and-large-matrices__workbook.tex#pr:tail&quot;]"><a class="stable-tag" href="tag/ECZF.html" title="Stable tag: cite as Tag ECZF">Tag ECZF</a>
+<p><strong>Problem 20.3.2</strong>. To explain the fourth roots in Fact <a href="#fact:world" data-reference-type="ref" data-reference="fact:world">20.3.1</a>, let <span class="math inline">\(Y\)</span> and <span class="math inline">\(-Y\)</span> have the joint law of two flags <span class="math inline">\(y,z\)</span>. Prove <span class="math display">\[\sum_{k\ge0}\bigl(1-\operatorname{rk}(y(-k^{1/4})\cap z(-k^{1/4}))\bigr)
+    =\mathbb{E}\lceil |Y|^4\rceil .\]</span></p>
+</div>
+<p>We quote the passage to flags and the gate action from <span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span> (<a href="#lean:normalize">Lean details</a>).</p>
+<div id="fact:charges" class="fact tex-env" data-tex-kind="fact" data-tex-number="20.3.2">
+<p><strong>Fact 20.3.2</strong>. <em>In this construction the left limits of <span class="math inline">\(U_{\xi,t}\)</span> in the rank metric form flags <span class="math inline">\(z&#39;_{\xi}\)</span>. Write <span class="math inline">\(\mu_{\xi}\)</span> for the mean and <span class="math inline">\(y_{\xi}(t):=z&#39;_{\xi}(t+\mu_{\xi})\)</span> for the steps of the centered flag. The centered flags <span class="math inline">\(y_{\xi}\)</span> are neutral, supported on <span class="math inline">\(\operatorname{supp}\xi\)</span> and additive in <span class="math inline">\(\xi\)</span>. For some <span class="math inline">\(v&gt;0\)</span> and all <span class="math inline">\(\xi,\eta\)</span>, <span class="math display">\[\langle y_{\xi},y_{\eta}\rangle=v\,\xi\cdot\eta.\]</span> There is a <span class="math inline">\(C\ge3\)</span> such that if <span class="math inline">\(\xi\)</span> is supported on at most one site and <span class="math inline">\(Y_{\xi}\)</span> has the law of <span class="math inline">\(y_{\xi}\)</span>, then <span class="math display">\[\mathbb{E}Y_{\xi}^4\le C\|y_{\xi}\|^4.\]</span> On any finite set of distinct sites the construction gives an action satisfying Definition <a href="20270211T090000--gaussian-flags-and-charged-bits__workbook.html#def:charge" data-reference-type="ref" data-reference="rcc18-def:charge">18.3.1</a>(ii)–(iii) for these flags, extending vectors by zero elsewhere.</em></p>
+</div>
+<div id="pr:independent" class="problem tex-env" data-tex-kind="problem" data-tex-number="20.3.3" data-progress-ids="[&quot;ECZG&quot;,&quot;20270211T105000--charged-bits-and-large-matrices__workbook.tex#pr:independent&quot;]"><a class="stable-tag" href="tag/ECZG.html" title="Stable tag: cite as Tag ECZG">Tag ECZG</a>
+<p><strong>Problem 20.3.3</strong>. Show that when <span class="math inline">\(\xi,\eta\)</span> have disjoint supports, the joint law of <span class="math inline">\(y_{\xi},y_{\eta}\)</span> is the product of their laws. Use the rank rule for one-coordinate subspaces.</p>
+</div>
+<div id="pr:sum" class="problem tex-env" data-tex-kind="problem" data-tex-number="20.3.4" data-progress-ids="[&quot;ECZH&quot;,&quot;20270211T105000--charged-bits-and-large-matrices__workbook.tex#pr:sum&quot;]"><a class="stable-tag" href="tag/ECZH.html" title="Stable tag: cite as Tag ECZH">Tag ECZH</a>
+<p><strong>Problem 20.3.4</strong>. Let <span class="math inline">\(C\ge3\)</span>, and let <span class="math inline">\(X,Y\)</span> be independent centered random variables whose fourth moments are at most <span class="math inline">\(C\)</span> times the squares of their variances. Prove the same bound for <span class="math inline">\(X+Y\)</span>.</p>
+</div>
+<div id="pr:normalize" class="problem tex-env" data-tex-kind="problem" data-tex-number="20.3.5" data-progress-ids="[&quot;ECZJ&quot;,&quot;20270211T105000--charged-bits-and-large-matrices__workbook.tex#pr:normalize&quot;]"><a class="stable-tag" href="tag/ECZJ.html" title="Stable tag: cite as Tag ECZJ">Tag ECZJ</a>
+<p><strong>Problem 20.3.5</strong>. Obtain the charges of Theorem <a href="20270211T080000--rank-height-and-tensor-products__workbook.html#thm:world" data-reference-type="ref" data-reference="rcc17-thm:world">17.3.1</a> by using <span class="math inline">\(q_{\xi}:=y_{\xi/\sqrt{v}}\)</span> on each finite set of bits placed at distinct sites. Check that the same <span class="math inline">\(C\)</span> works for every placement.</p>
+</div>
+<div id="rem:lean" class="leanremark tex-env" data-tex-kind="leanremark" data-tex-number="20.3">
+<p><em>In the Lean formalization 1</em>. </p>
+<p><span id="lean:matrices" data-label="lean:matrices"></span> In <span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span> see <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/ChargedBits/LargeMatrices.lean#L12"><code>Spot.abs</code> (<code>GaussianModel/Foundations/ChargedBits/LargeMatrices.lean</code>:12)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/ChargedBits/LargeMatrices.lean#L47"><code>Admissible</code> (<code>GaussianModel/Foundations/ChargedBits/LargeMatrices.lean</code>:47)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/ChargedBits/LargeMatrices.lean#L49"><code>SizeLe</code> (<code>GaussianModel/Foundations/ChargedBits/LargeMatrices.lean</code>:49)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/ChargedBits/LargeMatrices.lean#L80"><code>Large</code> (<code>GaussianModel/Foundations/ChargedBits/LargeMatrices.lean</code>:80)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/ChargedBits/LargeMatrices.lean#L88"><code>LargeMatrices</code> (<code>GaussianModel/Foundations/ChargedBits/LargeMatrices.lean</code>:88)</a>. The divisors are <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Defs/Code.lean#L19"><code>PrimeDivisors</code> (<code>GaussianModel/Foundations/Defs/Code.lean</code>:19)</a>.</p>
+<p><span id="lean:units" data-label="lean:units"></span> The matrix units and the graph of a packing occur in <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/ChargedBits/OperatorRelations.lean#L45"><code>Operators.hasUnits</code> (<code>GaussianModel/Foundations/ChargedBits/OperatorRelations.lean</code>:45)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/ChargedBits/HiddenVariables.lean#L85"><code>isPacking</code> (<code>GaussianModel/Foundations/ChargedBits/HiddenVariables.lean</code>:85)</a> in the namespace <span class="math inline">\(\mathrm{TestsBoundedBy}\)</span>.</p>
+<p><span id="lean:charges" data-label="lean:charges"></span><span id="fact:initial" data-label="fact:initial"></span> See <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/ChargedBits/InitialAction.lean#L10"><code>FirstWorld</code> (<code>GaussianModel/Foundations/ChargedBits/InitialAction.lean</code>:10)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Cube/InfinitelyManySites/Main.lean#L181"><code>exists_initialChargedBitModel_of_fibres</code> (<code>GaussianModel/Foundations/Cube/InfinitelyManySites/Main.lean</code>:181)</a> in the infinite site limit and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Cube/Main.lean#L8"><code>Cube.initialChargedBitModelsExist_of_seedClaim</code> (<code>GaussianModel/Foundations/Cube/Main.lean</code>:8)</a>.</p>
+<p><span id="lean:operators" data-label="lean:operators"></span> In the namespace <span class="math inline">\(\mathrm{TestsBoundedBy}\)</span> see <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/ChargedBits/OperatorRelations.lean#L14"><code>Operators</code> (<code>GaussianModel/Foundations/ChargedBits/OperatorRelations.lean</code>:14)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/ChargedBits/OperatorRelations.lean#L79"><code>exists_operators</code> (<code>GaussianModel/Foundations/ChargedBits/OperatorRelations.lean</code>:79)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/ChargedBits/ApproximateActions.lean#L80"><code>Approx.fine</code> (<code>GaussianModel/Foundations/ChargedBits/ApproximateActions.lean</code>:80)</a>. The extremal choice gives <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/ChargedBits/SlopeSpread.lean#L78"><code>Final.pure</code> (<code>GaussianModel/Foundations/ChargedBits/SlopeSpread.lean</code>:78)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/ChargedBits/HiddenVariables.lean#L57"><code>toTensorDegreeStructure</code> (<code>GaussianModel/Foundations/ChargedBits/HiddenVariables.lean</code>:57)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/ChargedBits/HiddenVariables.lean#L166"><code>exists_tensorDegreeStructure_hasSum_le</code> (<code>GaussianModel/Foundations/ChargedBits/HiddenVariables.lean</code>:166)</a>. The indicated bound uses the kernel of one minus a product of commuting projections. See <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/ChargedBits/Main.lean#L18"><code>Action.large</code> (<code>GaussianModel/Foundations/ChargedBits/Main.lean</code>:18)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/ChargedBits/Main.lean#L66"><code>Action.exists_steps</code> (<code>GaussianModel/Foundations/ChargedBits/Main.lean</code>:66)</a>.</p>
+<p><span id="lean:normalize" data-label="lean:normalize"></span> For the fourth moment and the centering see <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/ChargedBits/Charge.lean#L25"><code>HasKurtosisBound.add</code> (<code>GaussianModel/Foundations/ChargedBits/Charge.lean</code>:25)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/ChargedBits/Charge.lean#L39"><code>integrable_iff</code> (<code>GaussianModel/Foundations/ChargedBits/Charge.lean</code>:39)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/ChargedBits/Charge.lean#L115"><code>Steps.raw</code> (<code>GaussianModel/Foundations/ChargedBits/Charge.lean</code>:115)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/ChargedBits/Charge.lean#L118"><code>Steps.tendsto</code> (<code>GaussianModel/Foundations/ChargedBits/Charge.lean</code>:118)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/ChargedBits/Charge.lean#L141"><code>Steps.flag</code> (<code>GaussianModel/Foundations/ChargedBits/Charge.lean</code>:141)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Flag/MonotoneFunctions.lean#L148"><code>Flag.shift_apply</code> (<code>GaussianModel/Foundations/Flag/MonotoneFunctions.lean</code>:148)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/ChargedBits/Charge.lean#L147"><code>Steps.additive</code> (<code>GaussianModel/Foundations/ChargedBits/Charge.lean</code>:147)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/ChargedBits/Charge.lean#L170"><code>Steps.exists_pair</code> (<code>GaussianModel/Foundations/ChargedBits/Charge.lean</code>:170)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/ChargedBits/Charge.lean#L197"><code>Steps.exists_hasKurtosisBound</code> (<code>GaussianModel/Foundations/ChargedBits/Charge.lean</code>:197)</a>. The normalization in <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/ChargedBits/Main.lean#L92"><code>Action.exists_charges</code> (<code>GaussianModel/Foundations/ChargedBits/Main.lean</code>:92)</a> gives the flags of <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/ChargedBits/Defs.lean#L33"><code>ChargedBitModelsExist</code> (<code>GaussianModel/Foundations/ChargedBits/Defs.lean</code>:33)</a>.</p>
+</div>
+<h1 id="sec:back">§20.4. Looking back <a class="stable-tag" href="tag/ECZK.html" title="Stable tag: cite as Tag ECZK">Tag ECZK</a></h1>
+<p>Recall Definition <a href="#def:large" data-reference-type="ref" data-reference="def:large">20.1.1</a>, Fact <a href="#fact:world" data-reference-type="ref" data-reference="fact:world">20.3.1</a> and Fact <a href="#fact:charges" data-reference-type="ref" data-reference="fact:charges">20.3.2</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-action" class="problem tex-env" data-tex-kind="problem" data-tex-number="20.4.1" data-progress-ids="[&quot;ECZL&quot;,&quot;20270211T105000--charged-bits-and-large-matrices__workbook.tex#pr:back-action&quot;]" data-progress-review=""><a class="stable-tag" href="tag/ECZL.html" title="Stable tag: cite as Tag ECZL">Tag ECZL</a>
+<p><strong>Problem 20.4.1</strong>. <em>Why this way?</em> Given an admissible sequence <span class="math inline">\(A\)</span> with <span class="math inline">\(\operatorname{size}(A)\le D\)</span>, what data beyond a neutral flag let us apply <span class="math inline">\(A\)</span> to <span class="math inline">\(M\)</span>? With source weight zero, what target weight gives the graph degree zero?</p>
+</div>
+<div id="pr:back-block" class="problem tex-env" data-tex-kind="problem" data-tex-number="20.4.2" data-progress-ids="[&quot;ECZM&quot;,&quot;20270211T105000--charged-bits-and-large-matrices__workbook.tex#pr:back-block&quot;]" data-progress-review=""><a class="stable-tag" href="tag/ECZM.html" title="Stable tag: cite as Tag ECZM">Tag ECZM</a>
+<p><strong>Problem 20.4.2</strong>. <em>Vary it.</em> Replace <span class="math inline">\(n!\)</span> by <span class="math inline">\(2^n\)</span> in the matrix unit construction. For which <span class="math inline">\(m\)</span> can the same equal-block construction work eventually?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secmatrices">§<a href="#sec:matrices" data-reference-type="ref" data-reference="sec:matrices">20.1</a></h2>
+<dl>
+<dt><a href="#pr:scalar" data-reference-type="ref" data-reference="pr:scalar">20.1.1</a></dt>
+<dd>
+<p>Take logarithms of the maximum entry sizes and divide by <span class="math inline">\(n!\)</span> before assembling the divisor.</p>
+</dd>
+<dt><a href="#pr:escape" data-reference-type="ref" data-reference="pr:escape">20.1.2</a></dt>
+<dd>
+<p>Hold the spot fixed first. Then choose a prime outside the support of a proposed common bound.</p>
+</dd>
+<dt><a href="#pr:ring" data-reference-type="ref" data-reference="pr:ring">20.1.3</a></dt>
+<dd>
+<p>At a finite spot take the maximum over summands. At infinity bound the sum at each embedding and use <span class="math inline">\(n!\le e^{n!}\)</span>. Treat addition with two summands.</p>
+</dd>
+<dt><a href="#pr:small" data-reference-type="ref" data-reference="pr:small">20.1.4</a></dt>
+<dd>
+<p>Split the slack in the exponent between the two factors and the sum. Use <span class="math inline">\(\log(n!)/n!\to0\)</span>.</p>
+</dd>
+<dt><a href="#pr:graph" data-reference-type="ref" data-reference="pr:graph">20.1.5</a></dt>
+<dd>
+<p>Project to the source with weight zero. Check integrality and identify both terms on the right of the degree inequality.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secunits">§<a href="#sec:units" data-reference-type="ref" data-reference="sec:units">20.2</a></h2>
+<dl>
+<dt><a href="#pr:units" data-reference-type="ref" data-reference="pr:units">20.2.1</a></dt>
+<dd>
+<p>Use the zero bound for zero-one entries. Check the matrix identities only for <span class="math inline">\(n\ge m\)</span>.</p>
+</dd>
+<dt><a href="#pr:inverse" data-reference-type="ref" data-reference="pr:inverse">20.2.2</a></dt>
+<dd>
+<p>Multiply on the left by <span class="math inline">\(E_{11}\)</span> to test membership in <span class="math inline">\(Q\)</span>. Expand both composites.</p>
+</dd>
+<dt><a href="#pr:kernel" data-reference-type="ref" data-reference="pr:kernel">20.2.3</a></dt>
+<dd>
+<p>Identify the kernel by projection onto one of the two factors. Apply the height inequality again.</p>
+</dd>
+<dt><a href="#pr:packing" data-reference-type="ref" data-reference="pr:packing">20.2.4</a></dt>
+<dd>
+<p>Project the graph of <span class="math inline">\(E_{11}\)</span>. Express the graph of the inverse pair by the conditions <span class="math inline">\(x_i=E_{1i}x\)</span>, pulling back each graph by a coordinate projection. A pullback here just adds free coordinates and reorders them.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="seccharges">§<a href="#sec:charges" data-reference-type="ref" data-reference="sec:charges">20.3</a></h2>
+<dl>
+<dt><a href="#pr:fixed" data-reference-type="ref" data-reference="pr:fixed">20.3.1</a></dt>
+<dd>
+<p>Pull the graph back along the diagonal, or intersect it with the diagonal and project. For inclusion apply the product identity to a fixed vector.</p>
+</dd>
+<dt><a href="#pr:tail" data-reference-type="ref" data-reference="pr:tail">20.3.2</a></dt>
+<dd>
+<p>Write the intersection rank as a joint tail. Count integers before taking expectation.</p>
+</dd>
+<dt><a href="#pr:independent" data-reference-type="ref" data-reference="pr:independent">20.3.3</a></dt>
+<dd>
+<p>Identify the tensor product with the intersection after reindexing. Compare upper tails.</p>
+</dd>
+<dt><a href="#pr:sum" data-reference-type="ref" data-reference="pr:sum">20.3.4</a></dt>
+<dd>
+<p>Expand the fourth power. Compare the mixed term with twice the product of the variances times <span class="math inline">\(C\)</span>.</p>
+</dd>
+<dt><a href="#pr:normalize" data-reference-type="ref" data-reference="pr:normalize">20.3.5</a></dt>
+<dd>
+<p>Induct on the size of the support, using the law of a sum in Fact <a href="20270211T090000--gaussian-flags-and-charged-bits__workbook.html#fact:joint" data-reference-type="ref" data-reference="rcc18-fact:joint">18.1.1</a>. Check the pairing and gate action after rescaling.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">20.4</a></h2>
+<dl>
+<dt><a href="#pr:back-action" data-reference-type="ref" data-reference="pr:back-action">20.4.1</a></dt>
+<dd>
+<p>Identify the map attached to the sequence and assemble the target divisor from the entry bounds.</p>
+</dd>
+<dt><a href="#pr:back-block" data-reference-type="ref" data-reference="pr:back-block">20.4.2</a></dt>
+<dd>
+<p>Translate equal sizes into divisibility and inspect the prime factors of the proposed block length.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-GLN">
+<p><span class="bib-label">[GLN]</span> <a href="https://github.com/constantterm/gln/tree/9924a35">constantterm/gln</a> (anonymous), commit <code>9924a35</code>, Apache 2.0.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

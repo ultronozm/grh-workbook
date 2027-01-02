@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-6f65/w987WQGNVAaNXrHQI3o7Ont1xqeOcAYL8Z4ZqI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-ylTx6AmJxXQY2+p8whprw76oiWS3t9ySuloGYRYNg6g='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>BSD 38. Closing the loop</title>
+  <link rel="stylesheet" href="tex-site/tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0364b3e/lean/#1\\#L#2}{#3}",3],"Q":"\\mathbb{Q}","R":"\\mathbb{R}","C":"\\mathbb{C}","Qbar":"\\overline{\\mathbb{Q}}","Gm":"\\mathbb{G}_m","Bc":"\\mathcal{B}","Ac":"\\mathcal{A}","Ic":"\\mathcal{I}","Vc":"\\mathcal{V}","Xc":"\\mathcal{X}","Yc":"\\mathcal{Y}","Dc":"\\mathcal{D}","trans":"\\operatorname{trans}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20270203T060000--closing-the-loop__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="BSD 38">
+<meta name="tex-site:chapter" content="BSD 38">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org","bsd.org","rcc.org","lgn.org","pcv.org","rmo.org","sec.org","atc.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *","BSD Part *","RCC Part *","LGN Part *","PCV Part *","RMO Part *","SEC Part *","ATC Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20270203T060000--closing-the-loop__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-27 23:30:17
+      <a href="20270203T060000--closing-the-loop__workbook.tex" class="my-link">tex</a>
+      <a href="20270203T060000--closing-the-loop__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20270203T060000--closing-the-loop__workbook.tex" class="my-link">history</a>
+
+      <a href="bsd.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">BSD 38. Closing the loop <a class="stable-tag" href="tag/EC27.html" title="Stable tag: cite as Tag EC27">Tag EC27</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:lines" id="toc-sec:lines">§38.1. Lines and translations</a></li>
+<li><a href="#sec:paths" id="toc-sec:paths">§38.2. Two maps at each place</a></li>
+<li><a href="#sec:conjugates" id="toc-sec:conjugates">§38.3. A rational determinant</a></li>
+<li><a href="#sec:central" id="toc-sec:central">§38.4. The central reading and the degree</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§38.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secback" id="toc-secback">§38.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<p>By Proposition <a href="20270203T050000--the-zeta-pole__workbook.html#prop:expansion" data-reference-type="ref" data-reference="bs31-prop:expansion">37.3.1</a>, for an abelian variety <span class="math inline">\(A\)</span> over <span class="math inline">\(\mathbb{Q}\)</span> of rank <span class="math inline">\(r_A\)</span>, the function <span class="math inline">\(P_A-\log\mathcal{B}(A)-r_A(\log b_{S_0}-\tfrac12\Phi_+)\)</span> tends at <span class="math inline">\(z=0\)</span> to a number <span class="math inline">\(\rho(A)=\sum_v\rho_v(A)\)</span>. Let <span class="math inline">\(\mathcal{X}\)</span> and <span class="math inline">\(\mathcal{Y}\)</span> be two lists of abelian varieties as in the central reading (Theorem <a href="20270201T040000--the-value-of-a-quotient__workbook.html#thm:C" data-reference-type="ref" data-reference="bs16-thm:C">16.1.2</a>). Since the ranks of the two products agree, the terms with <span class="math inline">\(\Phi_+\)</span> cancel in <span class="math inline">\(\sum_{A\in\mathcal{X}}P_A-\sum_{A\in\mathcal{Y}}P_A\)</span>, and the central reading becomes the equality <span class="math display">\[\sum_{A\in\mathcal{X}}\rho(A)=\sum_{A\in\mathcal{Y}}\rho(A).\]</span> The numbers <span class="math inline">\(\rho_{\infty}(A)\)</span> at the real place are not computed in <span class="citation" data-cites="S3">[<a href="#ref-S3">S3</a>]</span>. The equality is proved as a product formula. At each place <span class="math inline">\(v\)</span>, the difference of the two sides at <span class="math inline">\(v\)</span> is the translation of a composite of four maps between lines of volumes (Section <a href="#sec:lines" data-reference-type="ref" data-reference="sec:lines">38.1</a>), and each of the four maps is induced, at all places at once, by isomorphisms and exact sequences of one category of objects over <span class="math inline">\(\mathbb{Q}\)</span>. This chapter states what it uses about these maps (Theorem <a href="#thm:O" data-reference-type="ref" data-reference="thm:O">38.2.1</a>), proves the equality, and deduces the central reading and the degree at the center (Theorem <a href="20270131T050000--the-rank-term__workbook.html#thm:D" data-reference-type="ref" data-reference="bs11-thm:D">11.3.1</a>). For the curve <span class="math inline">\(E\)</span> of conductor <span class="math inline">\(389\)</span> and its twists <span class="math inline">\(F_0\)</span> and <span class="math inline">\(F_1\)</span>, the equality <span class="math inline">\(\rho(E)+\rho(F_0)=2\rho(F_1)\)</span> is obtained on two copies of each list, with the rational number <span class="math inline">\(-\tfrac18\)</span>.</p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Chapter <a href="20270203T050000--the-zeta-pole__workbook.html#chap" data-reference-type="ref" data-reference="bs31-chap">BSD 37</a>: the list <span class="math inline">\(\mathcal{A}\)</span> and its common system, the numbers <span class="math inline">\(\rho_v(A)\)</span> and <span class="math inline">\(\rho(A)\)</span> (Theorem <a href="20270203T050000--the-zeta-pole__workbook.html#thm:L" data-reference-type="ref" data-reference="bs31-thm:L">37.1.1</a>), Proposition <a href="20270203T050000--the-zeta-pole__workbook.html#prop:expansion" data-reference-type="ref" data-reference="bs31-prop:expansion">37.3.1</a>, Definition <a href="20270203T050000--the-zeta-pole__workbook.html#def:degree" data-reference-type="ref" data-reference="bs31-def:degree">37.3.1</a>, Problems <a href="20270203T050000--the-zeta-pole__workbook.html#pr:L-form" data-reference-type="ref" data-reference="bs31-pr:L-form">37.1.1</a>, <a href="20270203T050000--the-zeta-pole__workbook.html#pr:zeta-germ" data-reference-type="ref" data-reference="bs31-pr:zeta-germ">37.2.1</a> and <a href="20270203T050000--the-zeta-pole__workbook.html#pr:D-a" data-reference-type="ref" data-reference="bs31-pr:D-a">37.3.4</a>. Chapter <a href="20270201T040000--the-value-of-a-quotient__workbook.html#chap" data-reference-type="ref" data-reference="bs16-chap">BSD 16</a>: Theorem <a href="20270201T040000--the-value-of-a-quotient__workbook.html#thm:C" data-reference-type="ref" data-reference="bs16-thm:C">16.1.2</a>. Chapter <a href="20270131T050000--the-rank-term__workbook.html#chap" data-reference-type="ref" data-reference="bs11-chap">BSD 11</a>: limits in planar density (Definition <a href="20270131T050000--the-rank-term__workbook.html#def:density" data-reference-type="ref" data-reference="bs11-def:density">11.2.1</a>, Problem <a href="20270131T050000--the-rank-term__workbook.html#pr:density-rules" data-reference-type="ref" data-reference="bs11-pr:density-rules">11.2.1</a>), Theorem <a href="20270131T050000--the-rank-term__workbook.html#thm:D" data-reference-type="ref" data-reference="bs11-thm:D">11.3.1</a> and Problem <a href="20270131T050000--the-rank-term__workbook.html#pr:kappa" data-reference-type="ref" data-reference="bs11-pr:kappa">11.3.2</a>. Chapter <a href="20270131T060000--one-constant-per-isogeny-class__workbook.html#chap" data-reference-type="ref" data-reference="bs12-chap">BSD 12</a>: Problems <a href="20270131T060000--one-constant-per-isogeny-class__workbook.html#pr:one-prime" data-reference-type="ref" data-reference="bs12-pr:one-prime">12.3.2</a> and <a href="20270131T060000--one-constant-per-isogeny-class__workbook.html#pr:global" data-reference-type="ref" data-reference="bs12-pr:global">12.3.3</a> and Theorem <a href="20270131T060000--one-constant-per-isogeny-class__workbook.html#thm:J" data-reference-type="ref" data-reference="bs12-thm:J">12.3.1</a>. Chapter <a href="20270131T010000--a-quotient-with-no-zero__workbook.html#chap" data-reference-type="ref" data-reference="bs7-chap">BSD 7</a>: the curves <span class="math inline">\(E\)</span>, <span class="math inline">\(F_0\)</span>, <span class="math inline">\(F_1\)</span> and Problem <a href="20270131T010000--a-quotient-with-no-zero__workbook.html#pr:isomorphisms" data-reference-type="ref" data-reference="bs7-pr:isomorphisms">7.1.3</a>. The product formula <span class="math inline">\(\sum_v\log\lvert q\rvert_v=0\)</span> for a nonzero rational number <span class="math inline">\(q\)</span>, the sum being over the places of <span class="math inline">\(\mathbb{Q}\)</span>; Haar measures on finite-dimensional vector spaces over <span class="math inline">\(\mathbb{Q}_v\)</span>, where <span class="math inline">\(\mathbb{Q}_{\infty}:=\mathbb{R}\)</span>. As in Chapter <a href="20270203T050000--the-zeta-pole__workbook.html#chap" data-reference-type="ref" data-reference="bs31-chap">BSD 37</a>, <span class="math inline">\(z=s-1\)</span>, <span class="math inline">\(\mathcal{B}(A):=\mathcal{B}(A/\mathbb{Q})\)</span>, and <span class="math inline">\(r_A\)</span> is the rank of <span class="math inline">\(A(\mathbb{Q})\)</span>. For a list <span class="math inline">\(\mathcal{X}\)</span> we write <span class="math inline">\(\prod\mathcal{X}\)</span> for the product of its members.</p>
+<h1 id="sec:lines">§38.1. Lines and translations <a class="stable-tag" href="tag/EC28.html" title="Stable tag: cite as Tag EC28">Tag EC28</a></h1>
+<p>This section defines lines and the translation of an automorphism of a line; <span class="citation" data-cites="S2 S3">[<a href="#ref-S2">S2</a>; <a href="#ref-S3">S3</a>]</span> compare volumes in these terms.</p>
+<div id="def:line" class="definition tex-env" data-tex-kind="definition" data-tex-number="38.1.1"><a class="stable-tag" href="tag/EC29.html" title="Stable tag: cite as Tag EC29">Tag EC29</a>
+<p><strong>Definition 38.1.1</strong>. A <em>line</em> is a set <span class="math inline">\(\mathcal{D}\)</span> with a simply transitive action of the group <span class="math inline">\((\mathbb{R},+)\)</span>, written <span class="math inline">\(\lambda\mapsto\lambda+c\)</span>. An <em>isomorphism</em> of lines is a bijection <span class="math inline">\(\phi\)</span> with <span class="math inline">\(\phi(\lambda+c)=\phi(\lambda)+c\)</span> for all <span class="math inline">\(\lambda\)</span> and <span class="math inline">\(c\)</span>.</p>
+</div>
+<p>The <em>line of volumes</em> of a finite-dimensional vector space <span class="math inline">\(V\)</span> over <span class="math inline">\(\mathbb{Q}_v\)</span> is the set of Haar measures <span class="math inline">\(\mu\)</span> on <span class="math inline">\(V\)</span>, with <span class="math inline">\(\mu+c:=e^c\mu\)</span>. A linear isomorphism <span class="math inline">\(T\colon V\to V&#39;\)</span> induces the isomorphism of lines <span class="math inline">\(\mu\mapsto T_*\mu\)</span>, where <span class="math inline">\((T_*\mu)(X):=\mu(T^{-1}X)\)</span> <span class="citation" data-cites="S2">[<a href="#ref-S2">S2</a>, §7.4]</span>.</p>
+<div id="pr:translations" class="problem tex-env" data-tex-kind="problem" data-tex-number="38.1.1" data-progress-ids="[&quot;EC2A&quot;,&quot;20270203T060000--closing-the-loop__workbook.tex#pr:translations&quot;]"><a class="stable-tag" href="tag/EC2A.html" title="Stable tag: cite as Tag EC2A">Tag EC2A</a>
+<p><strong>Problem 38.1.1</strong>. </p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> Show that every automorphism <span class="math inline">\(\phi\)</span> of a line is <span class="math inline">\(\lambda\mapsto\lambda+c\)</span> for one real number <span class="math inline">\(c=:\operatorname{trans}(\phi)\)</span>, and that <span class="math inline">\(\operatorname{trans}\)</span> is additive under composition.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> Let <span class="math inline">\(h\colon\mathcal{D}\to\mathcal{D}&#39;\)</span> be an isomorphism of lines and <span class="math inline">\(\phi\)</span> an automorphism of <span class="math inline">\(\mathcal{D}&#39;\)</span>. Show that <span class="math inline">\(\operatorname{trans}(h^{-1}\phi h)=\operatorname{trans}(\phi)\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iii)</span> Let <span class="math inline">\(T\)</span> be a linear automorphism of <span class="math inline">\(V\)</span>. Show that <span class="math inline">\(\operatorname{trans}(T_*)=-\log\lvert\det T\rvert_v\)</span> on the line of volumes of <span class="math inline">\(V\)</span>. For <span class="math inline">\(V=\mathbb{Q}_v\)</span> and <span class="math inline">\(T\)</span> the multiplication by a rational number <span class="math inline">\(q\ne0\)</span>, deduce that the numbers <span class="math inline">\(\operatorname{trans}(T_*)\)</span> at the places <span class="math inline">\(v\)</span> of <span class="math inline">\(\mathbb{Q}\)</span> have sum <span class="math inline">\(0\)</span>.</p></li>
+</ol>
+</div>
+<p>Problem <a href="20270131T060000--one-constant-per-isogeny-class__workbook.html#pr:one-prime" data-reference-type="ref" data-reference="bs12-pr:one-prime">12.3.2</a> shows that a family of maps that is chosen separately at each place can have translations with any sum, and Problem <a href="20270131T060000--one-constant-per-isogeny-class__workbook.html#pr:global" data-reference-type="ref" data-reference="bs12-pr:global">12.3.3</a> that a family induced by one linear map over <span class="math inline">\(\mathbb{Q}\)</span> has sum <span class="math inline">\(0\)</span>, as in (iii). The product formula of <span class="citation" data-cites="S2">[<a href="#ref-S2">S2</a>, Theorem 7.10]</span> extends the second statement to the isomorphisms and the exact sequences of the category in which the complexes of <span class="citation" data-cites="S3">[<a href="#ref-S3">S3</a>]</span> are formed.</p>
+<h1 id="sec:paths">§38.2. Two maps at each place <a class="stable-tag" href="tag/EC2B.html" title="Stable tag: cite as Tag EC2B">Tag EC2B</a></h1>
+<p>This section defines the numbers <span class="math inline">\(\rho_v\)</span> of a list of abelian varieties and states the quoted theorem.</p>
+<p>Keep the list <span class="math inline">\(\mathcal{A}\)</span> and the common system of Chapter <a href="20270203T050000--the-zeta-pole__workbook.html#chap" data-reference-type="ref" data-reference="bs31-chap">BSD 37</a>, and let <span class="math inline">\(\mathcal{X}=(A_1,\dots,A_k)\)</span> be a list of members of <span class="math inline">\(\mathcal{A}\)</span>, repetitions allowed. Write <span class="math inline">\(g\)</span> for the dimension of <span class="math inline">\(\prod\mathcal{X}\)</span> and <span class="math inline">\(r\)</span> for the rank of its group of rational points. For each place <span class="math inline">\(v\)</span> of <span class="math inline">\(\mathbb{Q}\)</span>, the construction of <span class="citation" data-cites="S3">[<a href="#ref-S3">S3</a>, §6.1 and proof of Theorem 89.1]</span> gives two lines and two isomorphisms between them. We describe them; the chapter uses only Definition <a href="#def:shift" data-reference-type="ref" data-reference="def:shift">38.2.1</a> and Theorem <a href="#thm:O" data-reference-type="ref" data-reference="thm:O">38.2.1</a>.</p>
+<ul>
+<li><p><span class="math inline">\(\mathcal{D}_{\mathcal{X},v}\)</span> is the line of volumes of the counterpart at <span class="math inline">\(v\)</span> of the Lie algebra of <span class="math inline">\(\prod_iG_{A_i}\)</span>, a space of dimension <span class="math inline">\(g+r\)</span> over <span class="math inline">\(\mathbb{Q}_v\)</span>. This space is an extension of the Lie algebra of <span class="math inline">\(\prod\mathcal{X}\)</span> by that of <span class="math inline">\(\mathbb{G}_m^r\)</span>, so that a volume on it is a product of a volume on each.</p></li>
+<li><p><span class="math inline">\(U_v\)</span> is the line of volumes of a reference space of dimension <span class="math inline">\(g+r\)</span> over <span class="math inline">\(\mathbb{Q}_v\)</span>, with one coordinate for each loop and each path of the groups <span class="math inline">\(G_{A_i}\)</span>. It is the same line for every list with the same number <span class="math inline">\(g+r\)</span>.</p></li>
+<li><p><span class="math inline">\(a_{\mathcal{X},v}\colon\mathcal{D}_{\mathcal{X},v}\to U_v\)</span> is obtained from the cohomology of the complex at <span class="math inline">\(z=0\)</span>, in the basis given by the loops and paths.</p></li>
+<li><p><span class="math inline">\(b_{\mathcal{X},v}\colon\mathcal{D}_{\mathcal{X},v}\to U_v\)</span> is induced by coordinates on the Lie algebras: integration of the invariant differentials at the real place, and the logarithm at a prime.</p></li>
+</ul>
+<p>As in <span class="citation" data-cites="S3">[<a href="#ref-S3">S3</a>, §6.1]</span>, the lines <span class="math inline">\(\mathcal{D}_{\mathcal{X},v}\)</span> and <span class="math inline">\(U_v\)</span> carry the reversed action <span class="math inline">\(\mu+c:=e^{-c}\mu\)</span> on volumes <span class="math inline">\(\mu\)</span>. This changes the sign of every translation on these lines, and it changes neither Theorem <a href="#thm:O" data-reference-type="ref" data-reference="thm:O">38.2.1</a> nor the problems below.</p>
+<div id="def:shift" class="definition tex-env" data-tex-kind="definition" data-tex-number="38.2.1"><a class="stable-tag" href="tag/EC2C.html" title="Stable tag: cite as Tag EC2C">Tag EC2C</a>
+<p><strong>Definition 38.2.1</strong>. For a place <span class="math inline">\(v\)</span> of <span class="math inline">\(\mathbb{Q}\)</span> put <span class="math display">\[\rho_v(\mathcal{X}):=\operatorname{trans}\bigl(b_{\mathcal{X},v}^{-1}\,a_{\mathcal{X},v}\bigr).\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270203T050000--the-zeta-pole__workbook.html">Chapter BSD 37</a></div><!-- used-in:end -->
+</div>
+<p>For a list with one member <span class="math inline">\(A\)</span> this is the number <span class="math inline">\(\rho_v(A)\)</span> of Theorem <a href="20270203T050000--the-zeta-pole__workbook.html#thm:L" data-reference-type="ref" data-reference="bs31-thm:L">37.1.1</a> <span class="citation" data-cites="S3">[<a href="#ref-S3">S3</a>, Definition 6.1]</span>, and in general <span id="eq:shift-sum" class="math display">\[\begin{equation}
+\label{eq:shift-sum}\tag{38.2.1}
+  \rho_v(\mathcal{X})=\sum_{i=1}^k\rho_v(A_i)
+\end{equation}\]</span> <span class="citation" data-cites="S3">[<a href="#ref-S3">S3</a>, proof of Theorem 89.1]</span>.</p>
+<p>Now let <span class="math inline">\(\mathcal{X}=(A_1,\dots,A_k)\)</span> and <span class="math inline">\(\mathcal{Y}=(A&#39;_1,\dots,A&#39;_{k&#39;})\)</span> be two lists of members of <span class="math inline">\(\mathcal{A}\)</span> such that <span class="math inline">\(\prod\mathcal{X}\)</span> and <span class="math inline">\(\prod\mathcal{Y}\)</span> have the same rank <span class="math inline">\(r\)</span>, and let <span class="math inline">\(f\colon\prod\mathcal{X}\to\prod\mathcal{Y}\)</span> be an isogeny over <span class="math inline">\(\overline{\mathbb{Q}}\)</span>. Then the two products have the same dimension <span class="math inline">\(g\)</span>, and both lists have the same lines <span class="math inline">\(U_v\)</span>. Choose a homomorphism <span class="math inline">\(f&#39;\colon\prod\mathcal{Y}\to\prod\mathcal{X}\)</span> such that <span class="math inline">\(f&#39;\circ f\)</span> is the multiplication by a positive integer. We suppose that the common system includes the components <span class="math inline">\(A_i\to A&#39;_j\)</span> of <span class="math inline">\(f\)</span>, those of <span class="math inline">\(f&#39;\)</span>, and their conjugates under the Galois group of <span class="math inline">\(\overline{\mathbb{Q}}\)</span> over <span class="math inline">\(\mathbb{Q}\)</span>; this is possible by <span class="citation" data-cites="S3">[<a href="#ref-S3">S3</a>, Proposition 87.1]</span>. Choose bases over <span class="math inline">\(\mathbb{Q}\)</span> of the Lie algebras of <span class="math inline">\(\prod\mathcal{X}\)</span> and <span class="math inline">\(\prod\mathcal{Y}\)</span>. The differential <span class="math inline">\(df\)</span> has a matrix in these bases, with entries in <span class="math inline">\(\overline{\mathbb{Q}}\)</span>. Suppose that its determinant is a rational number <span class="math inline">\(q\)</span>; Section <a href="#sec:conjugates" data-reference-type="ref" data-reference="sec:conjugates">38.3</a> removes this assumption. Let</p>
+<ul>
+<li><p><span class="math inline">\(h_v\colon\mathcal{D}_{\mathcal{X},v}\to\mathcal{D}_{\mathcal{Y},v}\)</span> be the isomorphism induced by <span class="math inline">\(df\)</span> on the Lie algebras of the abelian varieties and by the identity on the Lie algebra of <span class="math inline">\(\mathbb{G}_m^r\)</span>, and</p></li>
+<li><p><span class="math inline">\(k_v\colon U_v\to U_v\)</span> the automorphism induced by the multiplication of the first coordinate of the reference space by <span class="math inline">\(q\)</span>.</p></li>
+</ul>
+<p>The following theorem is quoted from <span class="citation" data-cites="S3">[<a href="#ref-S3">S3</a>, Theorem 74.8, Corollary 85.2 and proof of Theorem 89.1]</span> and <span class="citation" data-cites="S2">[<a href="#ref-S2">S2</a>, Theorem 7.10]</span>; this Part does not prove it.</p>
+<div id="thm:O" class="theorem tex-env" data-tex-kind="theorem" data-tex-number="38.2.1"><a class="stable-tag" href="tag/EC2D.html" title="Stable tag: cite as Tag EC2D">Tag EC2D</a>
+<p><strong>Theorem 38.2.1</strong> (O, the loop). <em>With these data, the following two conditions hold for every place <span class="math inline">\(v\)</span> of <span class="math inline">\(\mathbb{Q}\)</span>.</em></p>
+<ol>
+<li class="tex-labeled-item"><p><em><span class="tex-item-label">(i)</span> <span class="math inline">\(k_v\,b_{\mathcal{X},v}=b_{\mathcal{Y},v}\,h_v\)</span>.</em></p></li>
+<li class="tex-labeled-item"><p><em><span class="tex-item-label">(ii)</span> The automorphism <span class="math inline">\(h_v^{-1}\,a_{\mathcal{Y},v}^{-1}\,k_v\,a_{\mathcal{X},v}\)</span> of <span class="math inline">\(\mathcal{D}_{\mathcal{X},v}\)</span> is the translation by a real number <span class="math inline">\(c_v\)</span>, and <span class="math display">\[\sum_v\lvert c_v\rvert&lt;\infty,\qquad\sum_vc_v=0.\]</span></em></p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:conjugates">Problem 38.3.4</a>, <a href="#pr:back-central">Problem 38.5.1</a>, <a href="#pr:back-one-variety">Problem 38.5.2</a>; <a href="20270203T010000--the-volume-of-a-circle__workbook.html">Chapter BSD 33</a></div><!-- used-in:end -->
+</div>
+<p>Condition (i) says that, in the coordinates <span class="math inline">\(b\)</span>, the map <span class="math inline">\(h_v\)</span> changes volumes as the multiplication of one coordinate by <span class="math inline">\(q\)</span> does. It holds at every prime, including the primes that divide the degree of <span class="math inline">\(f\)</span> <span class="citation" data-cites="S3">[<a href="#ref-S3">S3</a>, Corollary 85.2]</span>. Condition (ii) is the product formula of <span class="citation" data-cites="S2">[<a href="#ref-S2">S2</a>, Theorem 7.10]</span> for the four maps <span class="math inline">\(a_{\mathcal{X}}\)</span>, <span class="math inline">\(k\)</span>, <span class="math inline">\(a_{\mathcal{Y}}^{-1}\)</span>, <span class="math inline">\(h^{-1}\)</span>: each of them is induced at all places by isomorphisms and exact sequences in one category. For <span class="math inline">\(h^{-1}\)</span> this uses <span class="math inline">\(f&#39;\)</span>. For <span class="math inline">\(a_{\mathcal{Y}}^{-1}\)</span> it uses that the loops and paths give a basis of the cohomology in that category, and not only at each place <span class="citation" data-cites="S3">[<a href="#ref-S3">S3</a>, Theorem 74.8]</span>. The maps <span class="math inline">\(b_{\mathcal{X},v}\)</span> are given place by place, and Theorem <a href="#thm:O" data-reference-type="ref" data-reference="thm:O">38.2.1</a> asserts nothing about <span class="math inline">\(\sum_v\rho_v(\mathcal{X})\)</span> for one list. The next problem deduces the equality <span class="citation" data-cites="S3">[<a href="#ref-S3">S3</a>, (89.1)]</span> of the sums for two lists.</p>
+<div id="pr:loop" class="problem tex-env" data-tex-kind="problem" data-tex-number="38.2.1" data-progress-ids="[&quot;EC2E&quot;,&quot;20270203T060000--closing-the-loop__workbook.tex#pr:loop&quot;]"><a class="stable-tag" href="tag/EC2E.html" title="Stable tag: cite as Tag EC2E">Tag EC2E</a>
+<p><strong>Problem 38.2.1</strong>. Deduce from (i) that <span class="math inline">\(c_v=\rho_v(\mathcal{X})-\rho_v(\mathcal{Y})\)</span> for every place <span class="math inline">\(v\)</span>, and from (ii) and <a href="#eq:shift-sum" data-reference-type="eqref" data-reference="eq:shift-sum">(38.2.1)</a> that <span class="math display">\[\sum_{A\in\mathcal{X}}\rho(A)=\sum_{A\in\mathcal{Y}}\rho(A).\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:shifts-389">Problem 38.3.3</a>, <a href="#pr:conjugates">Problem 38.3.4</a></div><!-- used-in:end -->
+</div>
+<p>The next problem asks where the equality of the ranks is used. Any two lines are isomorphic, so the question is which isomorphisms are induced by linear maps over <span class="math inline">\(\mathbb{Q}\)</span>.</p>
+<div id="pr:same-U" class="problem tex-env" data-tex-kind="problem" data-tex-number="38.2.2" data-progress-ids="[&quot;EC2F&quot;,&quot;20270203T060000--closing-the-loop__workbook.tex#pr:same-U&quot;]"><a class="stable-tag" href="tag/EC2F.html" title="Stable tag: cite as Tag EC2F">Tag EC2F</a>
+<p><strong>Problem 38.2.2</strong>. Suppose that <span class="math inline">\(\prod\mathcal{X}\)</span> and <span class="math inline">\(\prod\mathcal{Y}\)</span> are isogenous over <span class="math inline">\(\overline{\mathbb{Q}}\)</span> and have ranks <span class="math inline">\(r\ne r&#39;\)</span>. The definitions of <span class="math inline">\(h_v\)</span> and of <span class="math inline">\(k_v\)</span> each name a linear map. For each of the two, between which spaces would the map have to act, and why does no such map exist?</p>
+</div>
+<h1 id="sec:conjugates">§38.3. A rational determinant <a class="stable-tag" href="tag/EC2G.html" title="Stable tag: cite as Tag EC2G">Tag EC2G</a></h1>
+<p>The determinant of <span class="math inline">\(df\)</span> need not be rational. This section computes it for the three curves of Chapter <a href="20270131T010000--a-quotient-with-no-zero__workbook.html#chap" data-reference-type="ref" data-reference="bs7-chap">BSD 7</a>, and proves the equality of Problem <a href="#pr:loop" data-reference-type="ref" data-reference="pr:loop">38.2.1</a> without the assumption on the determinant.</p>
+<p>The equations of <span class="math inline">\(E\)</span>, <span class="math inline">\(F_0\)</span>, <span class="math inline">\(F_1\)</span> are in Chapter <a href="20270131T010000--a-quotient-with-no-zero__workbook.html#chap" data-reference-type="ref" data-reference="bs7-chap">BSD 7</a>; their invariant differentials are <span class="math inline">\(\omega_E=dx/(2y+1)\)</span> and <span class="math inline">\(\omega_{F_j}=dx/(2y)\)</span> for <span class="math inline">\(j=0,1\)</span>. Let <span class="math display">\[\varphi\colon E\to F_1,\quad
+  (x,y)\mapsto\bigl(-4x,\,-8i(y+\tfrac12)\bigr),\qquad
+  \psi\colon F_0\to F_1,\quad(x,y)\mapsto(2x,\,2\sqrt{2}\,y)\]</span> be the isomorphisms of Problem <a href="20270131T010000--a-quotient-with-no-zero__workbook.html#pr:isomorphisms" data-reference-type="ref" data-reference="bs7-pr:isomorphisms">7.1.3</a>, which are defined over <span class="math inline">\(K:=\mathbb{Q}(i,\sqrt{2})\)</span>.</p>
+<div id="pr:twist-maps" class="problem tex-env" data-tex-kind="problem" data-tex-number="38.3.1" data-progress-ids="[&quot;EC2H&quot;,&quot;20270203T060000--closing-the-loop__workbook.tex#pr:twist-maps&quot;]"><a class="stable-tag" href="tag/EC2H.html" title="Stable tag: cite as Tag EC2H">Tag EC2H</a>
+<p><strong>Problem 38.3.1</strong>. Show that <span class="math inline">\(\varphi^*\omega_{F_1}=-\tfrac{i}{2}\,\omega_E\)</span> and <span class="math inline">\(\psi^*\omega_{F_1}=\tfrac1{\sqrt{2}}\,\omega_{F_0}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:real-points">Problem 38.3.5</a></div><!-- used-in:end -->
+</div>
+<div id="pr:det-389" class="problem tex-env" data-tex-kind="problem" data-tex-number="38.3.2" data-progress-ids="[&quot;EC2J&quot;,&quot;20270203T060000--closing-the-loop__workbook.tex#pr:det-389&quot;]"><a class="stable-tag" href="tag/EC2J.html" title="Stable tag: cite as Tag EC2J">Tag EC2J</a>
+<p><strong>Problem 38.3.2</strong>. Let <span class="math inline">\(f:=\varphi\times\psi\colon E\times F_0\to F_1\times F_1\)</span>. In the bases of the Lie algebras that are dual to the differentials above, show that <span class="math inline">\(\det df=-i\sqrt{2}/4\)</span>, so that <span class="math inline">\((\det df)^2=-\tfrac18\)</span>. Show that the four conjugates of <span class="math inline">\(\det df\)</span> under the Galois group of <span class="math inline">\(K\)</span> over <span class="math inline">\(\mathbb{Q}\)</span> are <span class="math inline">\(\pm\det df\)</span>, each twice, with product <span class="math inline">\(\tfrac1{64}\)</span>.</p>
+</div>
+<p>Thus <span class="math inline">\(\det df\)</span> is not rational, and <span class="math inline">\(f\times f\)</span>, from the product of the list <span class="math inline">\((E,F_0,E,F_0)\)</span> to that of <span class="math inline">\((F_1,F_1,F_1,F_1)\)</span>, has the rational determinant <span class="math inline">\(q=-\tfrac18\)</span>. This is how <span class="citation" data-cites="S3">[<a href="#ref-S3">S3</a>, §89.1]</span> treats the three curves. For the next problem, suppose that <span class="math inline">\(E\)</span> is in <span class="math inline">\(\mathcal{A}\)</span> and that the common system includes <span class="math inline">\(\varphi\)</span>, <span class="math inline">\(\psi\)</span>, their inverses and their conjugates.</p>
+<div id="pr:shifts-389" class="problem tex-env" data-tex-kind="problem" data-tex-number="38.3.3" data-progress-ids="[&quot;EC2K&quot;,&quot;20270203T060000--closing-the-loop__workbook.tex#pr:shifts-389&quot;]"><a class="stable-tag" href="tag/EC2K.html" title="Stable tag: cite as Tag EC2K">Tag EC2K</a>
+<p><strong>Problem 38.3.3</strong>. Let <span class="math inline">\(q=-\tfrac18\)</span>. Check that <span class="math inline">\(\log\lvert q\rvert_v\)</span> is <span class="math inline">\(-3\log2\approx-2.07944\)</span> at the real place, <span class="math inline">\(3\log2\)</span> at <span class="math inline">\(v=2\)</span> and <span class="math inline">\(0\)</span> at every other place. Deduce from Problem <a href="#pr:loop" data-reference-type="ref" data-reference="pr:loop">38.2.1</a>, applied to the two lists of four curves and to <span class="math inline">\(f\times f\)</span>, that <span class="math inline">\(\rho(E)+\rho(F_0)=2\rho(F_1)\)</span>.</p>
+</div>
+<p>In general the product of <span class="math inline">\(f\)</span> with itself does not have a rational determinant, and <span class="citation" data-cites="S3">[<a href="#ref-S3">S3</a>, §89.1]</span> takes the product of all conjugates of <span class="math inline">\(f\)</span>. For a list <span class="math inline">\(\mathcal{X}\)</span> and an integer <span class="math inline">\(n\ge1\)</span> write <span class="math inline">\(\mathcal{X}^n\)</span> for the list in which each member of <span class="math inline">\(\mathcal{X}\)</span> is repeated <span class="math inline">\(n\)</span> times.</p>
+<div id="pr:conjugates" class="problem tex-env" data-tex-kind="problem" data-tex-number="38.3.4" data-progress-ids="[&quot;EC2L&quot;,&quot;20270203T060000--closing-the-loop__workbook.tex#pr:conjugates&quot;]"><a class="stable-tag" href="tag/EC2L.html" title="Stable tag: cite as Tag EC2L">Tag EC2L</a>
+<p><strong>Problem 38.3.4</strong>. Let <span class="math inline">\(\mathcal{X}\)</span>, <span class="math inline">\(\mathcal{Y}\)</span> and <span class="math inline">\(f\)</span> be as before Theorem <a href="#thm:O" data-reference-type="ref" data-reference="thm:O">38.2.1</a>, without the assumption on <span class="math inline">\(\det df\)</span>. Let <span class="math inline">\(K\)</span> be a finite Galois extension of <span class="math inline">\(\mathbb{Q}\)</span> of degree <span class="math inline">\(n\)</span> over which <span class="math inline">\(f\)</span> is defined, and put <span class="math display">\[F:=\prod_{\sigma\in\operatorname{Gal}(K/\mathbb{Q})}\sigma(f)\colon
+    \prod\mathcal{X}^n\longrightarrow\prod\mathcal{Y}^n.\]</span> Show that, in bases over <span class="math inline">\(\mathbb{Q}\)</span> of the Lie algebras, <span class="math inline">\(\det dF=N_{K/\mathbb{Q}}(\det df)\in\mathbb{Q}^{\times}\)</span>. Show that the equality of Problem <a href="#pr:loop" data-reference-type="ref" data-reference="pr:loop">38.2.1</a> for the lists <span class="math inline">\(\mathcal{X}^n\)</span>, <span class="math inline">\(\mathcal{Y}^n\)</span> implies the same equality for <span class="math inline">\(\mathcal{X}\)</span>, <span class="math inline">\(\mathcal{Y}\)</span>.</p>
+</div>
+<p>The map <span class="math inline">\(F\)</span> is an isogeny. The product <span class="math inline">\(F&#39;\)</span> of the conjugates of <span class="math inline">\(f&#39;\)</span> is a homomorphism such that <span class="math inline">\(F&#39;\circ F\)</span> is the multiplication by the same integer as <span class="math inline">\(f&#39;\circ f\)</span>, and the common system includes the components of <span class="math inline">\(F\)</span> and <span class="math inline">\(F&#39;\)</span>. Hence Theorem <a href="#thm:O" data-reference-type="ref" data-reference="thm:O">38.2.1</a> applies to <span class="math inline">\(\mathcal{X}^n\)</span>, <span class="math inline">\(\mathcal{Y}^n\)</span> and <span class="math inline">\(F\)</span>, and Problems <a href="#pr:loop" data-reference-type="ref" data-reference="pr:loop">38.2.1</a> and <a href="#pr:conjugates" data-reference-type="ref" data-reference="pr:conjugates">38.3.4</a> give <span id="eq:rho-equal" class="math display">\[\begin{equation}
+\label{eq:rho-equal}\tag{38.3.1}
+  \sum_{A\in\mathcal{X}}\rho(A)=\sum_{A\in\mathcal{Y}}\rho(A)
+\end{equation}\]</span> for all lists <span class="math inline">\(\mathcal{X}\)</span>, <span class="math inline">\(\mathcal{Y}\)</span> of members of <span class="math inline">\(\mathcal{A}\)</span> whose products have the same rank, and every isogeny <span class="math inline">\(f\colon\prod\mathcal{X}\to\prod\mathcal{Y}\)</span> over <span class="math inline">\(\overline{\mathbb{Q}}\)</span> such that the common system includes the components of <span class="math inline">\(f\)</span> and of <span class="math inline">\(f&#39;\)</span> and their conjugates.</p>
+<p>The isogeny <span class="math inline">\(f\)</span> serves to compare volumes on the two Lie algebras, and the matrices <span class="math inline">\(\Pi_G\)</span> of the two lists are formed separately, each from the rational points of its own varieties <span class="citation" data-cites="S3">[<a href="#ref-S3">S3</a>, §1]</span>. For the three curves, no nonzero homomorphism between the two products is defined over <span class="math inline">\(\mathbb{Q}\)</span> (Problem <a href="20270131T010000--a-quotient-with-no-zero__workbook.html#pr:no-map" data-reference-type="ref" data-reference="bs7-pr:no-map">7.1.5</a>), and the next problem shows that <span class="math inline">\(\varphi\)</span> does not map real points to real points.</p>
+<div id="pr:real-points" class="problem tex-env" data-tex-kind="problem" data-tex-number="38.3.5" data-progress-ids="[&quot;EC2M&quot;,&quot;20270203T060000--closing-the-loop__workbook.tex#pr:real-points&quot;]"><a class="stable-tag" href="tag/EC2M.html" title="Stable tag: cite as Tag EC2M">Tag EC2M</a>
+<p><strong>Problem 38.3.5</strong>. Show that the points <span class="math inline">\((x,y)\)</span> of <span class="math inline">\(E(\mathbb{C})\)</span> with <span class="math inline">\(\varphi(x,y)\in F_1(\mathbb{R})\)</span> are those with <span class="math inline">\(x\)</span> real and <span class="math inline">\(y+\tfrac12\)</span> purely imaginary, so that <span class="math inline">\(\varphi\bigl(E(\mathbb{R})\bigr)\not\subset F_1(\mathbb{R})\)</span>. Deduce from Problem <a href="#pr:twist-maps" data-reference-type="ref" data-reference="pr:twist-maps">38.3.1</a> that the integral of <span class="math inline">\(\omega_E\)</span> over the preimage of a component of <span class="math inline">\(F_1(\mathbb{R})\)</span> is purely imaginary, of absolute value <span class="math inline">\(\Omega_{F_1}\approx1.9717377\)</span>.</p>
+</div>
+<h1 id="sec:central">§38.4. The central reading and the degree <a class="stable-tag" href="tag/EC2N.html" title="Stable tag: cite as Tag EC2N">Tag EC2N</a></h1>
+<p>This section proves Theorems <a href="20270201T040000--the-value-of-a-quotient__workbook.html#thm:C" data-reference-type="ref" data-reference="bs16-thm:C">16.1.2</a> and <a href="20270131T050000--the-rank-term__workbook.html#thm:D" data-reference-type="ref" data-reference="bs11-thm:D">11.3.1</a>.</p>
+<div id="pr:C" class="problem tex-env" data-tex-kind="problem" data-tex-number="38.4.1" data-progress-ids="[&quot;EC2P&quot;,&quot;20270203T060000--closing-the-loop__workbook.tex#pr:C&quot;]"><a class="stable-tag" href="tag/EC2P.html" title="Stable tag: cite as Tag EC2P">Tag EC2P</a>
+<p><strong>Problem 38.4.1</strong>. Let <span class="math inline">\(\mathcal{X}\)</span>, <span class="math inline">\(\mathcal{Y}\)</span> and <span class="math inline">\(f\)</span> be as in <a href="#eq:rho-equal" data-reference-type="eqref" data-reference="eq:rho-equal">(38.3.1)</a>. Deduce from Proposition <a href="20270203T050000--the-zeta-pole__workbook.html#prop:expansion" data-reference-type="ref" data-reference="bs31-prop:expansion">37.3.1</a> and <a href="#eq:rho-equal" data-reference-type="eqref" data-reference="eq:rho-equal">(38.3.1)</a> that <span class="math display">\[\sum_{A\in\mathcal{X}}P_A-\sum_{A\in\mathcal{Y}}P_A
+    \quad\text{tends to}\quad
+    \log\frac{\prod_{A\in\mathcal{X}}\mathcal{B}(A)}{\prod_{A\in\mathcal{Y}}\mathcal{B}(A)}\]</span> in planar density at <span class="math inline">\(0\)</span>. With which coefficient does the function <span class="math inline">\(\log b_{S_0}-\tfrac12\Phi_+\)</span> occur in the sum?</p>
+</div>
+<p>Problems <a href="20270203T050000--the-zeta-pole__workbook.html#pr:expansion" data-reference-type="ref" data-reference="bs31-pr:expansion">37.3.1</a>, <a href="#pr:loop" data-reference-type="ref" data-reference="pr:loop">38.2.1</a>, <a href="#pr:conjugates" data-reference-type="ref" data-reference="pr:conjugates">38.3.4</a> and <a href="#pr:C" data-reference-type="ref" data-reference="pr:C">38.4.1</a> prove the central reading, which we restate <span class="citation" data-cites="S3">[<a href="#ref-S3">S3</a>, Theorems 1.1 and 89.1]</span>. The proof uses three quoted theorems: the limit of the marked potential (Theorem <a href="20270203T050000--the-zeta-pole__workbook.html#thm:L" data-reference-type="ref" data-reference="bs31-thm:L">37.1.1</a>), exact decomposition (Theorem <a href="20270203T050000--the-zeta-pole__workbook.html#thm:X" data-reference-type="ref" data-reference="bs31-thm:X">37.2.1</a>) and the loop (Theorem <a href="#thm:O" data-reference-type="ref" data-reference="thm:O">38.2.1</a>). It uses the formula for the volume (Proposition <a href="20270203T040000--changing-lattices__workbook.html#prop:volume" data-reference-type="ref" data-reference="bs30-prop:volume">36.2.1</a>), which rests on Facts <a href="20270203T020000--heights-in-a-period-matrix__workbook.html#fact:bloch" data-reference-type="ref" data-reference="bs28-fact:bloch">34.2.1</a>, <a href="20270203T020000--heights-in-a-period-matrix__workbook.html#fact:lattice" data-reference-type="ref" data-reference="bs28-fact:lattice">34.3.1</a>, <a href="20270203T030000--the-selmer-determinant__workbook.html#fact:groups" data-reference-type="ref" data-reference="bs29-fact:groups">35.3.1</a>, <a href="20270203T030000--the-selmer-determinant__workbook.html#fact:infinity" data-reference-type="ref" data-reference="bs29-fact:infinity">35.3.2</a> and <a href="20270203T040000--changing-lattices__workbook.html#fact:local-index" data-reference-type="ref" data-reference="bs30-fact:local-index">36.1.1</a> and on Proposition <a href="20270203T020000--heights-in-a-period-matrix__workbook.html#prop:period" data-reference-type="ref" data-reference="bs28-prop:period">34.4.1</a>, and the finiteness of the Tate–Shafarevich groups (Theorem <a href="20270130T050000--the-leading-coefficient-from-three-statements__workbook.html#thm:sha" data-reference-type="ref" data-reference="bs5-thm:sha">5.1.1</a>). It uses nothing from Parts II and III except definitions.</p>
+<div id="thm:C-proved" class="theorem tex-env" data-tex-kind="theorem" data-tex-number="38.4.1"><a class="stable-tag" href="tag/EC2Q.html" title="Stable tag: cite as Tag EC2Q">Tag EC2Q</a>
+<p><strong>Theorem 38.4.1</strong> (C, the central reading). <em>Let <span class="math inline">\(X_1,\dots,X_k\)</span> and <span class="math inline">\(Y_1,\dots,Y_{k&#39;}\)</span> be abelian varieties over <span class="math inline">\(\mathbb{Q}\)</span>, repetitions allowed, such that <span class="math inline">\(\prod_iX_i\)</span> and <span class="math inline">\(\prod_jY_j\)</span> are isogenous over <span class="math inline">\(\overline{\mathbb{Q}}\)</span> and their groups of rational points have the same rank. Take a common system for a list that contains these varieties, which includes the components of an isogeny <span class="math inline">\(f\colon\prod_iX_i\to\prod_jY_j\)</span> over <span class="math inline">\(\overline{\mathbb{Q}}\)</span>, those of a homomorphism <span class="math inline">\(f&#39;\)</span> such that <span class="math inline">\(f&#39;\circ f\)</span> is the multiplication by a positive integer, and their conjugates. Then the function <span class="math display">\[\sum_iP_{X_i}-\sum_jP_{Y_j}
+    \quad\text{tends to}\quad
+    \log\frac{\prod_i\mathcal{B}(X_i)}{\prod_j\mathcal{B}(Y_j)}\]</span> in planar density at <span class="math inline">\(0\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-central">Problem 38.5.1</a>, <a href="#pr:back-unequal-lists">Problem 38.5.3</a>; <a href="20270201T040000--the-value-of-a-quotient__workbook.html">Chapter BSD 16</a></div><!-- used-in:end -->
+</div>
+<div id="eg:assembled" class="example tex-env" data-tex-kind="example" data-tex-number="38.4.1">
+<p><strong>Example 38.4.1</strong>. Let <span class="math inline">\(\mathcal{X}=(E,F_0)\)</span> and <span class="math inline">\(\mathcal{Y}=(F_1,F_1)\)</span>, with <span class="math inline">\(m=2\)</span> for each curve. The table lists, for each list, the sum over its members of the terms of the limit of <span class="math inline">\(\tfrac12\Psi_{G_A}\)</span> at <span class="math inline">\(z=0\)</span> (Problem <a href="20270203T050000--the-zeta-pole__workbook.html#pr:L-form" data-reference-type="ref" data-reference="bs31-pr:L-form">37.1.1</a>, Definition <a href="20270203T040000--changing-lattices__workbook.html#def:volume" data-reference-type="ref" data-reference="bs30-def:volume">36.2.1</a>). <span class="math display">\[\begin{array}{l|rr|r}
+      &amp;\mathcal{X}&amp;\mathcal{Y}&amp;\text{difference}\\ \hline
+      \log\lvert\det\Pi_G\rvert&amp;2.13645&amp;4.73575&amp;-2.59930\\
+      \sum_{\ell}\beta_{\ell,G}\log\ell&amp;-1.38629&amp;-1.38629&amp;0\\
+      \text{rank}\times\log b_{S_0}&amp;2\log b_{S_0}&amp;2\log b_{S_0}&amp;0\\
+      \rho&amp;\rho(E)+\rho(F_0)&amp;2\rho(F_1)&amp;0
+    \end{array}\]</span> The first row is <span class="math inline">\(\log(6.07453\cdot1.39423)\)</span> and <span class="math inline">\(2\log10.67468\)</span> (Problem <a href="20270203T020000--heights-in-a-period-matrix__workbook.html#pr:three" data-reference-type="ref" data-reference="bs28-pr:three">34.4.2</a>), and the second is <span class="math inline">\(\log(\tfrac18\cdot2)\)</span> and <span class="math inline">\(2\log\tfrac12\)</span> (Problem <a href="20270203T030000--the-selmer-determinant__workbook.html#pr:examples" data-reference-type="ref" data-reference="bs29-pr:examples">35.4.2</a>). The last difference is <span class="math inline">\(0\)</span> by Problem <a href="#pr:shifts-389" data-reference-type="ref" data-reference="pr:shifts-389">38.3.3</a>. The table omits the terms <span class="math inline">\(\log c_p(A)\)</span>, which are <span class="math inline">\(0\)</span> for these curves (Problem <a href="20270131T010000--a-quotient-with-no-zero__workbook.html#pr:smooth" data-reference-type="ref" data-reference="bs7-pr:smooth">7.1.2</a>), the terms <span class="math inline">\(\log D_{A,S_0}(0)\)</span>, which the definition of <span class="math inline">\(P_A\)</span> subtracts, and the functions <span class="math inline">\(\tfrac12r_A\Phi_+\)</span>, whose sums over the two lists are both <span class="math inline">\(\Phi_+\)</span>. The limit of <span class="math inline">\(P_E+P_{F_0}-2P_{F_1}\)</span> is therefore <span class="math inline">\(-2.59930\approx\log0.0743254\)</span>, the entry at <span class="math inline">\(z=0\)</span> of Example <a href="20270201T040000--the-value-of-a-quotient__workbook.html#eg:axis" data-reference-type="ref" data-reference="bs16-eg:axis">16.3.1</a>.</p>
+</div>
+<p>We turn to Theorem <a href="20270131T050000--the-rank-term__workbook.html#thm:D" data-reference-type="ref" data-reference="bs11-thm:D">11.3.1</a>. Let <span class="math inline">\(\mathcal{A}\)</span> contain <span class="math inline">\(F_0\)</span> and <span class="math inline">\(F_1\)</span>, and let <span class="math inline">\(\kappa\)</span>, <span class="math inline">\(d_+\)</span> and <span class="math inline">\(d(A)\)</span> be as in Definition <a href="20270203T050000--the-zeta-pole__workbook.html#def:degree" data-reference-type="ref" data-reference="bs31-def:degree">37.3.1</a>. Clause (a) of the theorem is Problem <a href="20270203T050000--the-zeta-pole__workbook.html#pr:D-a" data-reference-type="ref" data-reference="bs31-pr:D-a">37.3.4</a>. Clause (b), for a pair <span class="math inline">\((A,A&#39;)\)</span>, is the central reading for the two lists of the next problem, combined with Proposition <a href="20270203T050000--the-zeta-pole__workbook.html#prop:expansion" data-reference-type="ref" data-reference="bs31-prop:expansion">37.3.1</a>. The lists add copies of <span class="math inline">\(F_0\)</span> and <span class="math inline">\(F_1\)</span> so that the ranks agree, as in Chapter <a href="20270131T020000--every-curve-from-two-twists__workbook.html#chap" data-reference-type="ref" data-reference="bs8-chap">BSD 8</a> and in <span class="citation" data-cites="S3">[<a href="#ref-S3">S3</a>, (92.4)]</span>.</p>
+<div id="pr:D-b" class="problem tex-env" data-tex-kind="problem" data-tex-number="38.4.2" data-progress-ids="[&quot;EC2R&quot;,&quot;20270203T060000--closing-the-loop__workbook.tex#pr:D-b&quot;]"><a class="stable-tag" href="tag/EC2R.html" title="Stable tag: cite as Tag EC2R">Tag EC2R</a>
+<p><strong>Problem 38.4.2</strong>. Let <span class="math inline">\(A\)</span> and <span class="math inline">\(A&#39;\)</span> be members of <span class="math inline">\(\mathcal{A}\)</span> of ranks <span class="math inline">\(r\)</span> and <span class="math inline">\(r&#39;\)</span> that are isogenous over <span class="math inline">\(\overline{\mathbb{Q}}\)</span>, and put <span class="math display">\[\mathcal{X}:=(A,\underbrace{F_1,\dots,F_1}_{r&#39;},
+    \underbrace{F_0,\dots,F_0}_{r}),\qquad
+    \mathcal{Y}:=(A&#39;,\underbrace{F_1,\dots,F_1}_{r},
+    \underbrace{F_0,\dots,F_0}_{r&#39;}).\]</span> Show that <span class="math inline">\(\prod\mathcal{X}\)</span> and <span class="math inline">\(\prod\mathcal{Y}\)</span> have the same rank and are isogenous over <span class="math inline">\(\overline{\mathbb{Q}}\)</span>. Suppose that the common system includes such an isogeny as in <a href="#eq:rho-equal" data-reference-type="eqref" data-reference="eq:rho-equal">(38.3.1)</a>. Deduce that <span class="math inline">\(d(A)=d(A&#39;)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#prop:D-proved">Proposition 38.4.1</a>; <a href="20270203T050000--the-zeta-pole__workbook.html">Chapter BSD 37</a></div><!-- used-in:end -->
+</div>
+<p>Problems <a href="20270203T050000--the-zeta-pole__workbook.html#pr:D-a" data-reference-type="ref" data-reference="bs31-pr:D-a">37.3.4</a> and <a href="#pr:D-b" data-reference-type="ref" data-reference="pr:D-b">38.4.2</a> prove the following. By <span class="citation" data-cites="S3">[<a href="#ref-S3">S3</a>, Proposition 87.1]</span> a common system with the required isogenies exists; this is the sentence “the choices can be made so that …” before Theorem <a href="20270131T050000--the-rank-term__workbook.html#thm:D" data-reference-type="ref" data-reference="bs11-thm:D">11.3.1</a>. The proof of <span class="citation" data-cites="S3">[<a href="#ref-S3">S3</a>, Theorem 92.2]</span> is different: it applies the commutative square of condition (i), and the product formula for <span class="math inline">\(h\)</span> and <span class="math inline">\(k\)</span>, to the Lie algebras of the abelian varieties alone, which requires no condition on the ranks.</p>
+<div id="prop:D-proved" class="proposition tex-env" data-tex-kind="proposition" data-tex-number="38.4.1"><a class="stable-tag" href="tag/EC2S.html" title="Stable tag: cite as Tag EC2S">Tag EC2S</a>
+<p><strong>Proposition 38.4.1</strong>. <em>Let <span class="math inline">\(\mathcal{A}\)</span> be a finite list of abelian varieties over <span class="math inline">\(\mathbb{Q}\)</span> that contains <span class="math inline">\(F_0\)</span> and <span class="math inline">\(F_1\)</span>, and <span class="math inline">\(\mathcal{I}\)</span> a finite set of pairs of members of <span class="math inline">\(\mathcal{A}\)</span> that are isogenous over <span class="math inline">\(\overline{\mathbb{Q}}\)</span>. Take a common system that includes, for each pair <span class="math inline">\((A,A&#39;)\in\mathcal{I}\)</span>, an isogeny between the products of the two lists of Problem <a href="#pr:D-b" data-reference-type="ref" data-reference="pr:D-b">38.4.2</a> as in <a href="#eq:rho-equal" data-reference-type="eqref" data-reference="eq:rho-equal">(38.3.1)</a>. Then the function <span class="math inline">\(\kappa\)</span> and the numbers <span class="math inline">\(d(A)\)</span> of Definition <a href="20270203T050000--the-zeta-pole__workbook.html#def:degree" data-reference-type="ref" data-reference="bs31-def:degree">37.3.1</a> satisfy the two conditions of Theorem <a href="20270131T050000--the-rank-term__workbook.html#thm:D" data-reference-type="ref" data-reference="bs11-thm:D">11.3.1</a>:</em></p>
+<ol>
+<li class="tex-labeled-item"><p><em><span class="tex-item-label">(a)</span> for each <span class="math inline">\(A\)</span> in <span class="math inline">\(\mathcal{A}\)</span>, the function <span class="math inline">\(P_A-\log\mathcal{B}(A)-r_A\,\kappa\)</span> tends to <span class="math inline">\(d(A)\)</span> in planar density at <span class="math inline">\(0\)</span>;</em></p></li>
+<li class="tex-labeled-item"><p><em><span class="tex-item-label">(b)</span> <span class="math inline">\(d(A)=d(A&#39;)\)</span> for every pair <span class="math inline">\((A,A&#39;)\in\mathcal{I}\)</span>.</em></p></li>
+</ol>
+</div>
+<p>Chapter <a href="20270131T060000--one-constant-per-isogeny-class__workbook.html#chap" data-reference-type="ref" data-reference="bs12-chap">BSD 12</a> calls <span class="math inline">\(d(A)\)</span> the degree and uses the formula <a href="20270131T060000--one-constant-per-isogeny-class__workbook.html#eq:degree" data-reference-type="eqref" data-reference="bs12-eq:degree">(12.3.2)</a> for it. The next problem shows that the two conditions determine the numbers <span class="math inline">\(d(A)\)</span>. Hence the numbers of Definition <a href="20270203T050000--the-zeta-pole__workbook.html#def:degree" data-reference-type="ref" data-reference="bs31-def:degree">37.3.1</a> are the degrees of Chapter <a href="20270131T060000--one-constant-per-isogeny-class__workbook.html#chap" data-reference-type="ref" data-reference="bs12-chap">BSD 12</a>; the formula <a href="20270131T060000--one-constant-per-isogeny-class__workbook.html#eq:degree" data-reference-type="eqref" data-reference="bs12-eq:degree">(12.3.2)</a> remains quoted from <span class="citation" data-cites="S3">[<a href="#ref-S3">S3</a>, Theorem 92.2]</span>.</p>
+<div id="pr:unique" class="problem tex-env" data-tex-kind="problem" data-tex-number="38.4.3" data-progress-ids="[&quot;EC2T&quot;,&quot;20270203T060000--closing-the-loop__workbook.tex#pr:unique&quot;]"><a class="stable-tag" href="tag/EC2T.html" title="Stable tag: cite as Tag EC2T">Tag EC2T</a>
+<p><strong>Problem 38.4.3</strong>. Let <span class="math inline">\((\kappa,d)\)</span> and <span class="math inline">\((\kappa&#39;,d&#39;)\)</span> both satisfy conditions (a) and (b) of Theorem <a href="20270131T050000--the-rank-term__workbook.html#thm:D" data-reference-type="ref" data-reference="bs11-thm:D">11.3.1</a>, for a set <span class="math inline">\(\mathcal{I}\)</span> that contains <span class="math inline">\((F_0,F_1)\)</span>. Show that <span class="math inline">\(d&#39;(A)=d(A)\)</span> for every <span class="math inline">\(A\)</span> in <span class="math inline">\(\mathcal{A}\)</span>, and that <span class="math inline">\(\kappa&#39;-\kappa\)</span> tends to <span class="math inline">\(0\)</span> in planar density at <span class="math inline">\(0\)</span>.</p>
+</div>
+<p>The last problem is not a step of the proofs above. For it, suppose that the common system is chosen as in Chapter <a href="20270131T050000--the-rank-term__workbook.html#chap" data-reference-type="ref" data-reference="bs11-chap">BSD 11</a>, so that Theorem <a href="20270131T050000--the-rank-term__workbook.html#thm:P" data-reference-type="ref" data-reference="bs11-thm:P">11.1.1</a> holds. The problem uses Problem <a href="20270131T050000--the-rank-term__workbook.html#pr:kappa" data-reference-type="ref" data-reference="bs11-pr:kappa">11.3.2</a>, which rests on the formula for <span class="math inline">\(F_0\)</span> and <span class="math inline">\(F_1\)</span> (Theorem <a href="20270131T020000--every-curve-from-two-twists__workbook.html#thm:second" data-reference-type="ref" data-reference="bs8-thm:second">8.3.2</a>) and so on the central reading; Problem <a href="20270203T050000--the-zeta-pole__workbook.html#pr:zeta-germ" data-reference-type="ref" data-reference="bs31-pr:zeta-germ">37.2.1</a>, which rests on Fact <a href="20270203T050000--the-zeta-pole__workbook.html#fact:zeta" data-reference-type="ref" data-reference="bs31-fact:zeta">37.2.1</a>; and Theorem <a href="20270131T060000--one-constant-per-isogeny-class__workbook.html#thm:J" data-reference-type="ref" data-reference="bs12-thm:J">12.3.1</a>. Its conclusion is <span class="citation" data-cites="S4">[<a href="#ref-S4">S4</a>, Theorem 32.4]</span>: for one abelian variety, the numbers <span class="math inline">\(\rho_v\)</span> have sum <span class="math inline">\(0\)</span>. The proof in <span class="citation" data-cites="S4">[<a href="#ref-S4">S4</a>]</span> shows that the coordinates <span class="math inline">\(b_v\)</span> on the Lie algebras also come from one map over <span class="math inline">\(\mathbb{Q}\)</span>, which is the subject of Chapter <a href="20270131T060000--one-constant-per-isogeny-class__workbook.html#chap" data-reference-type="ref" data-reference="bs12-chap">BSD 12</a>. The proofs of this chapter did not need this: for two lists, the two sums of numbers <span class="math inline">\(\rho\)</span> are equal without being known.</p>
+<div id="pr:absolute" class="problem tex-env" data-tex-kind="problem" data-tex-number="38.4.4" data-progress-ids="[&quot;EC2U&quot;,&quot;20270203T060000--closing-the-loop__workbook.tex#pr:absolute&quot;]"><a class="stable-tag" href="tag/EC2U.html" title="Stable tag: cite as Tag EC2U">Tag EC2U</a>
+<p><strong>Problem 38.4.4</strong>. </p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> Deduce from Problems <a href="20270131T050000--the-rank-term__workbook.html#pr:kappa" data-reference-type="ref" data-reference="bs11-pr:kappa">11.3.2</a> and <a href="20270203T050000--the-zeta-pole__workbook.html#pr:zeta-germ" data-reference-type="ref" data-reference="bs31-pr:zeta-germ">37.2.1</a> that <span class="math inline">\(d_+=0\)</span>, so that <span class="math inline">\(\rho(A)=d(A)\)</span> for every <span class="math inline">\(A\)</span> in <span class="math inline">\(\mathcal{A}\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> Deduce from Theorem <a href="20270131T060000--one-constant-per-isogeny-class__workbook.html#thm:J" data-reference-type="ref" data-reference="bs12-thm:J">12.3.1</a> that <span class="math inline">\(\rho(A)=0\)</span>, and that <span class="math inline">\(\tfrac12\Psi_{G_A}\)</span> tends to <span class="math inline">\(\log\mathcal{V}_{S_0}(G_A)\)</span> in planar density at <span class="math inline">\(0\)</span>.</p></li>
+</ol>
+</div>
+<div class="leanremark tex-env">
+<p><em>In the Lean formalization 1</em>. The file <code>lean/formalization.yaml</code> lists <span class="citation" data-cites="S3">[<a href="#ref-S3">S3</a>]</span> as a source and names no declaration for the theorems of <span class="citation" data-cites="S3">[<a href="#ref-S3">S3</a>]</span> that this Part quotes or proves. The theorem <a href="https://github.com/openai/math/blob/0364b3e/lean/OAI/NumberTheory/BirchSwinnertonDyer/BSD/P6/Interpolation/PairLaw.lean#L10"><code>OAI.NumberTheory.BirchSwinnertonDyer.BSD.P6.Interpolation.pairLaw</code></a>, described in Chapter <a href="20270201T040000--the-value-of-a-quotient__workbook.html#chap" data-reference-type="ref" data-reference="bs16-chap">BSD 16</a>, states in absolute value, for quotients of four elliptic curves, the conclusion of Theorem <a href="20270201T040000--the-value-of-a-quotient__workbook.html#thm:Q-proved" data-reference-type="ref" data-reference="bs16-thm:Q-proved">16.2.1</a>, which the workbook deduces from the central reading.</p>
+</div>
+<h1 id="sec:back">§38.5. Looking back <a class="stable-tag" href="tag/EC2V.html" title="Stable tag: cite as Tag EC2V">Tag EC2V</a></h1>
+<p>Recall Theorems <a href="20270203T050000--the-zeta-pole__workbook.html#thm:L" data-reference-type="ref" data-reference="bs31-thm:L">37.1.1</a>, <a href="20270203T050000--the-zeta-pole__workbook.html#thm:X" data-reference-type="ref" data-reference="bs31-thm:X">37.2.1</a>, <a href="#thm:O" data-reference-type="ref" data-reference="thm:O">38.2.1</a> and <a href="#thm:C-proved" data-reference-type="ref" data-reference="thm:C-proved">38.4.1</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-central" class="problem tex-env" data-tex-kind="problem" data-tex-number="38.5.1" data-progress-ids="[&quot;EC2W&quot;,&quot;20270203T060000--closing-the-loop__workbook.tex#pr:back-central&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EC2W.html" title="Stable tag: cite as Tag EC2W">Tag EC2W</a>
+<p><strong>Problem 38.5.1</strong>. <em>Reconstruct.</em> Outline the proof of the central reading (Theorem <a href="#thm:C-proved" data-reference-type="ref" data-reference="thm:C-proved">38.4.1</a>). Inputs: the limit of the marked potential (Theorem <a href="20270203T050000--the-zeta-pole__workbook.html#thm:L" data-reference-type="ref" data-reference="bs31-thm:L">37.1.1</a>); exact decomposition (Theorem <a href="20270203T050000--the-zeta-pole__workbook.html#thm:X" data-reference-type="ref" data-reference="bs31-thm:X">37.2.1</a>); the loop (Theorem <a href="#thm:O" data-reference-type="ref" data-reference="thm:O">38.2.1</a>). Say which input gives the periods and the heights, which removes the coordinates of the tori, and which removes the numbers <span class="math inline">\(\rho\)</span>.</p>
+</div>
+<div id="pr:back-one-variety" class="problem tex-env" data-tex-kind="problem" data-tex-number="38.5.2" data-progress-ids="[&quot;EC2X&quot;,&quot;20270203T060000--closing-the-loop__workbook.tex#pr:back-one-variety&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EC2X.html" title="Stable tag: cite as Tag EC2X">Tag EC2X</a>
+<p><strong>Problem 38.5.2</strong>. <em>Why this way?</em> The numbers <span class="math inline">\(\rho_{\ell}(A)=-m_{\ell,G}\log\ell\)</span> are known at every prime, and <span class="math inline">\(\rho_{\infty}(A)\)</span> is not. Apply Theorem <a href="#thm:O" data-reference-type="ref" data-reference="thm:O">38.2.1</a> to <span class="math inline">\(\mathcal{X}=\mathcal{Y}=(A)\)</span> and <span class="math inline">\(f\)</span> the identity. What does it say about <span class="math inline">\(\sum_v\rho_v(A)\)</span>? Which of the maps <span class="math inline">\(a\)</span>, <span class="math inline">\(b\)</span>, <span class="math inline">\(h\)</span>, <span class="math inline">\(k\)</span> does the theorem not assert to come from one map over <span class="math inline">\(\mathbb{Q}\)</span>?</p>
+</div>
+<div id="pr:back-unequal-lists" class="problem tex-env" data-tex-kind="problem" data-tex-number="38.5.3" data-progress-ids="[&quot;EC2Y&quot;,&quot;20270203T060000--closing-the-loop__workbook.tex#pr:back-unequal-lists&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EC2Y.html" title="Stable tag: cite as Tag EC2Y">Tag EC2Y</a>
+<p><strong>Problem 38.5.3</strong>. <em>Vary it.</em> Take <span class="math inline">\(\mathcal{X}=(F_1)\)</span> and <span class="math inline">\(\mathcal{Y}=(F_0)\)</span>. Which hypothesis of Theorem <a href="#thm:C-proved" data-reference-type="ref" data-reference="thm:C-proved">38.4.1</a> fails? Show that <span class="math inline">\(P_{F_1}-P_{F_0}-\kappa\)</span> tends to <span class="math inline">\(\log\bigl(\mathcal{B}(F_1)/\mathcal{B}(F_0)\bigr)\approx0.64924\)</span> in planar density at <span class="math inline">\(0\)</span>, for the function <span class="math inline">\(\kappa\)</span> of Definition <a href="20270203T050000--the-zeta-pole__workbook.html#def:degree" data-reference-type="ref" data-reference="bs31-def:degree">37.3.1</a>. Which function does Problem <a href="20270131T050000--the-rank-term__workbook.html#pr:pair-germ" data-reference-type="ref" data-reference="bs11-pr:pair-germ">11.3.1</a> have in the place of <span class="math inline">\(\kappa\)</span>?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<dl>
+<dt><a href="#pr:translations" data-reference-type="ref" data-reference="pr:translations">38.1.1</a></dt>
+<dd>
+<p>(i) Fix <span class="math inline">\(\lambda_0\)</span> and define <span class="math inline">\(c\)</span> by <span class="math inline">\(\phi(\lambda_0)=\lambda_0+c\)</span>. (ii) Evaluate at <span class="math inline">\(h^{-1}(\lambda&#39;)\)</span>. (iii) A Haar measure satisfies <span class="math inline">\(\mu(T^{-1}X)=\lvert\det T\rvert_v^{-1}\mu(X)\)</span>; then use the product formula.</p>
+</dd>
+<dt><a href="#pr:loop" data-reference-type="ref" data-reference="pr:loop">38.2.1</a></dt>
+<dd>
+<p>Substitute <span class="math inline">\(k_v=b_{\mathcal{Y},v}\,h_v\,b_{\mathcal{X},v}^{-1}\)</span> in (ii). The result is the composite of <span class="math inline">\(b_{\mathcal{X},v}^{-1}a_{\mathcal{X},v}\)</span> with a conjugate of <span class="math inline">\(a_{\mathcal{Y},v}^{-1}b_{\mathcal{Y},v}\)</span>; use Problem <a href="#pr:translations" data-reference-type="ref" data-reference="pr:translations">38.1.1</a>(i) and (ii). The numbers <span class="math inline">\(\rho_v\)</span> vanish for all but finitely many <span class="math inline">\(v\)</span>.</p>
+</dd>
+<dt><a href="#pr:same-U" data-reference-type="ref" data-reference="pr:same-U">38.2.2</a></dt>
+<dd>
+<p>The identity is a map from a space to itself. Multiplication of a coordinate by <span class="math inline">\(q\)</span> does not change the number of coordinates.</p>
+</dd>
+<dt><a href="#pr:twist-maps" data-reference-type="ref" data-reference="pr:twist-maps">38.3.1</a></dt>
+<dd>
+<p>Substitute <span class="math inline">\(x&#39;=-4x\)</span>, <span class="math inline">\(y&#39;=-8i(y+\tfrac12)\)</span> in <span class="math inline">\(dx&#39;/(2y&#39;)\)</span>, and likewise for <span class="math inline">\(\psi\)</span>.</p>
+</dd>
+<dt><a href="#pr:det-389" data-reference-type="ref" data-reference="pr:det-389">38.3.2</a></dt>
+<dd>
+<p>In dual bases, the matrix of <span class="math inline">\(df\)</span> is the transpose of the matrix of <span class="math inline">\(f^*\)</span> on differentials, here diagonal. An element of the Galois group changes the sign of <span class="math inline">\(i\)</span>, of <span class="math inline">\(\sqrt{2}\)</span>, of both or of neither.</p>
+</dd>
+<dt><a href="#pr:shifts-389" data-reference-type="ref" data-reference="pr:shifts-389">38.3.3</a></dt>
+<dd>
+<p>The differential of <span class="math inline">\(f\times f\)</span> is the block sum of two copies of <span class="math inline">\(df\)</span>. Each side of the equality of Problem <a href="#pr:loop" data-reference-type="ref" data-reference="pr:loop">38.2.1</a> for the lists of four curves is twice the corresponding side for <span class="math inline">\((E,F_0)\)</span> and <span class="math inline">\((F_1,F_1)\)</span>.</p>
+</dd>
+<dt><a href="#pr:conjugates" data-reference-type="ref" data-reference="pr:conjugates">38.3.4</a></dt>
+<dd>
+<p>Since the bases are defined over <span class="math inline">\(\mathbb{Q}\)</span>, the matrix of <span class="math inline">\(d\sigma(f)\)</span> is obtained by applying <span class="math inline">\(\sigma\)</span> to the entries of the matrix of <span class="math inline">\(df\)</span>, and <span class="math inline">\(dF\)</span> is a block sum. Each side of the equality for <span class="math inline">\(\mathcal{X}^n\)</span>, <span class="math inline">\(\mathcal{Y}^n\)</span> is <span class="math inline">\(n\)</span> times the corresponding side for <span class="math inline">\(\mathcal{X}\)</span>, <span class="math inline">\(\mathcal{Y}\)</span>.</p>
+</dd>
+<dt><a href="#pr:real-points" data-reference-type="ref" data-reference="pr:real-points">38.3.5</a></dt>
+<dd>
+<p>The coordinates <span class="math inline">\(-4x\)</span> and <span class="math inline">\(-8i(y+\tfrac12)\)</span> are both real. On such points <span class="math inline">\(\varphi^*\omega_{F_1}=-\tfrac{i}{2}\omega_E\)</span> is real, and each component of <span class="math inline">\(F_1(\mathbb{R})\)</span> has integral <span class="math inline">\(\tfrac12\Omega_{F_1}\)</span> for <span class="math inline">\(\lvert\omega_{F_1}\rvert\)</span> (Problem <a href="20270130T010000--the-coefficient-term-by-term__workbook.html#pr:components" data-reference-type="ref" data-reference="bs1-pr:components">1.2.1</a>).</p>
+</dd>
+<dt><a href="#pr:C" data-reference-type="ref" data-reference="pr:C">38.4.1</a></dt>
+<dd>
+<p>Add the statements of Proposition <a href="20270203T050000--the-zeta-pole__workbook.html#prop:expansion" data-reference-type="ref" data-reference="bs31-prop:expansion">37.3.1</a> for the members of <span class="math inline">\(\mathcal{X}\)</span> and subtract those for the members of <span class="math inline">\(\mathcal{Y}\)</span>, by Problem <a href="20270131T050000--the-rank-term__workbook.html#pr:density-rules" data-reference-type="ref" data-reference="bs11-pr:density-rules">11.2.1</a>(ii). The coefficient is the difference of the ranks of the two products.</p>
+</dd>
+<dt><a href="#pr:D-b" data-reference-type="ref" data-reference="pr:D-b">38.4.2</a></dt>
+<dd>
+<p>The ranks of <span class="math inline">\(F_0\)</span> and <span class="math inline">\(F_1\)</span> are <span class="math inline">\(0\)</span> and <span class="math inline">\(1\)</span>. Take the product of an isogeny <span class="math inline">\(A\to A&#39;\)</span> with copies of <span class="math inline">\(\psi\colon F_0\to F_1\)</span> and of <span class="math inline">\(\psi^{-1}\)</span>. Then write <a href="#eq:rho-equal" data-reference-type="eqref" data-reference="eq:rho-equal">(38.3.1)</a> for these lists and substitute <span class="math inline">\(\rho=d+r\,d_+\)</span>.</p>
+</dd>
+<dt><a href="#pr:unique" data-reference-type="ref" data-reference="pr:unique">38.4.3</a></dt>
+<dd>
+<p>Condition (a) for <span class="math inline">\(F_0\)</span>, of rank <span class="math inline">\(0\)</span>, gives <span class="math inline">\(d&#39;(F_0)=d(F_0)\)</span> by Problem <a href="20270131T050000--the-rank-term__workbook.html#pr:density-rules" data-reference-type="ref" data-reference="bs11-pr:density-rules">11.2.1</a>(i). Condition (a) for <span class="math inline">\(F_1\)</span> shows that <span class="math inline">\(\kappa&#39;-\kappa\)</span> tends to <span class="math inline">\(d(F_1)-d&#39;(F_1)\)</span>, which is <span class="math inline">\(0\)</span> by (b). Then compare the two conditions (a) for <span class="math inline">\(A\)</span>.</p>
+</dd>
+<dt><a href="#pr:absolute" data-reference-type="ref" data-reference="pr:absolute">38.4.4</a></dt>
+<dd>
+<p>(i) By Proposition <a href="#prop:D-proved" data-reference-type="ref" data-reference="prop:D-proved">38.4.1</a>, Problem <a href="20270131T050000--the-rank-term__workbook.html#pr:kappa" data-reference-type="ref" data-reference="bs11-pr:kappa">11.3.2</a> applies to the function <span class="math inline">\(\kappa\)</span> of Definition <a href="20270203T050000--the-zeta-pole__workbook.html#def:degree" data-reference-type="ref" data-reference="bs31-def:degree">37.3.1</a>; compare its limit with Problem <a href="20270203T050000--the-zeta-pole__workbook.html#pr:zeta-germ" data-reference-type="ref" data-reference="bs31-pr:zeta-germ">37.2.1</a>. (ii) Use Problem <a href="#pr:unique" data-reference-type="ref" data-reference="pr:unique">38.4.3</a> and Problem <a href="20270203T050000--the-zeta-pole__workbook.html#pr:L-form" data-reference-type="ref" data-reference="bs31-pr:L-form">37.1.1</a>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">38.5</a></h2>
+<dl>
+<dt><a href="#pr:back-central" data-reference-type="ref" data-reference="pr:back-central">38.5.1</a></dt>
+<dd>
+<p>First the limit of <span class="math inline">\(\tfrac12\Psi_G\)</span>, with the formula for the volume. Then the passage from <span class="math inline">\(\Psi_G\)</span> to <span class="math inline">\(P_A\)</span>, which leaves a multiple of one function of <span class="math inline">\(z\)</span> that depends only on the rank. Then the equality of the sums of the numbers <span class="math inline">\(\rho\)</span> for two lists.</p>
+</dd>
+<dt><a href="#pr:back-one-variety" data-reference-type="ref" data-reference="pr:back-one-variety">38.5.2</a></dt>
+<dd>
+<p>For the identity, <span class="math inline">\(q=1\)</span> and <span class="math inline">\(h\)</span> and <span class="math inline">\(k\)</span> are identities, so the composite of (ii) is the identity. The theorem applies the product formula to the maps <span class="math inline">\(a\)</span>, <span class="math inline">\(h\)</span>, <span class="math inline">\(k\)</span> only.</p>
+</dd>
+<dt><a href="#pr:back-unequal-lists" data-reference-type="ref" data-reference="pr:back-unequal-lists">38.5.3</a></dt>
+<dd>
+<p>Compare the ranks. Subtract the statements of Proposition <a href="20270203T050000--the-zeta-pole__workbook.html#prop:expansion" data-reference-type="ref" data-reference="bs31-prop:expansion">37.3.1</a> for <span class="math inline">\(F_1\)</span> and <span class="math inline">\(F_0\)</span>, and use the definition of <span class="math inline">\(d_+\)</span>.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-S2">
+<p><span class="bib-label">[S2]</span> OpenAI, <em>Synthetic arithmetic cohomology II. Comparison to Galois cohomology</em>, December 25, 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0364b3e</code>.</p>
+</div>
+<div class="bib-entry" id="ref-S3">
+<p><span class="bib-label">[S3]</span> OpenAI, <em>Synthetic arithmetic cohomology III. Periods, heights and regulators</em>, December 25, 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0364b3e</code>.</p>
+</div>
+<div class="bib-entry" id="ref-S4">
+<p><span class="bib-label">[S4]</span> OpenAI, <em>Synthetic arithmetic cohomology IV. <span class="math inline">\(L\)</span>-functions of abelian varieties</em>, December 25, 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0364b3e</code>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-6f65/w987WQGNVAaNXrHQI3o7Ont1xqeOcAYL8Z4ZqI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-xmHE7Dj4rANabtza+jQ79f+998rBVGk1xw6T7x/xJl8='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>BSD 40. From frequency bands to sharp cutoffs</title>
+  <link rel="stylesheet" href="tex-site/tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"Q":"\\mathbb{Q}","R":"\\mathbb{R}","Z":"\\mathbb{Z}","C":"\\mathbb{C}","Frob":"\\mathrm{Frob}","cyc":"\\chi_{\\mathrm{cyc}}","Ic":"\\mathcal{I}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="BSD 40">
+<meta name="tex-site:chapter" content="BSD 40">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org","bsd.org","rcc.org","lgn.org","pcv.org","rmo.org","sec.org","atc.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *","BSD Part *","RCC Part *","LGN Part *","PCV Part *","RMO Part *","SEC Part *","ATC Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-29 04:24:47
+      <a href="20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.tex" class="my-link">tex</a>
+      <a href="20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.tex" class="my-link">history</a>
+
+      <a href="bsd.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">BSD 40. From frequency bands to sharp cutoffs <a class="stable-tag" href="tag/EC86.html" title="Stable tag: cite as Tag EC86">Tag EC86</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:bands" id="toc-sec:bands">§40.1. Frequency bands</a></li>
+<li><a href="#sec:smooth" id="toc-sec:smooth">§40.2. Smooth functions of any width</a></li>
+<li><a href="#sec:sharp" id="toc-sec:sharp">§40.3. Sharp cutoffs</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§40.4. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secback" id="toc-secback">§40.4</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<p>Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a> bounds sums over primes against a smooth function of fixed support. Sums with a sharp cutoff, such as <span class="math inline">\(\sum_{p\le X}a_p\log p\)</span> for an elliptic curve over <span class="math inline">\(\mathbb{Q}\)</span>, are not of this form, and <span class="citation" data-cites="BSD">[<a href="#ref-BSD">BSD</a>, Section 1.3]</span> bounds this one by <span class="math inline">\(X^{7/6+\varepsilon}\)</span>. Where does the exponent <span class="math inline">\(\tfrac76\)</span> come from, and why is it not <span class="math inline">\(1\)</span>, which the Riemann hypothesis for the curve gives? The source is a bound of <span class="citation" data-cites="BSD">[<a href="#ref-BSD">BSD</a>]</span> for the Fourier transform of the sum over primes on each band of frequencies <span class="math inline">\(L\le\lvert\xi\rvert\le2L\)</span>, with a factor <span class="math inline">\(L^{(Z+1)/2}\)</span> that grows with the frequency (Theorem <a href="#thm:B" data-reference-type="ref" data-reference="thm:B">40.1.1</a>, which we quote). The number <span class="math inline">\(Z\)</span> is <span class="math inline">\(0\)</span> for a Dirichlet character and <span class="math inline">\(2\)</span> for an elliptic curve over <span class="math inline">\(\mathbb{Q}\)</span>. This chapter deduces three statements from Theorem <a href="#thm:B" data-reference-type="ref" data-reference="thm:B">40.1.1</a>: a bound for smooth functions of width <span class="math inline">\(X^{-a}\)</span> (Theorem <a href="#thm:varying" data-reference-type="ref" data-reference="thm:varying">40.2.1</a>); Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a>, with a value for the number <span class="math inline">\(k\)</span> of derivatives (Theorem <a href="#thm:F" data-reference-type="ref" data-reference="thm:F">40.2.2</a>); and the bound for sharp cutoffs (Theorem <a href="#thm:sharp" data-reference-type="ref" data-reference="thm:sharp">40.3.1</a>).</p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Chapter <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#chap" data-reference-type="ref" data-reference="bs4-chap">BSD 4</a> (Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a>) and Chapter <a href="20270204T010000--the-strength-of-the-trace-estimate__workbook.html#chap" data-reference-type="ref" data-reference="bs33-chap">BSD 39</a> (Definition <a href="20270204T010000--the-strength-of-the-trace-estimate__workbook.html#def:rank" data-reference-type="ref" data-reference="bs33-def:rank">39.1.1</a>, Problems <a href="20270204T010000--the-strength-of-the-trace-estimate__workbook.html#pr:one-dim" data-reference-type="ref" data-reference="bs33-pr:one-dim">39.1.1</a>, <a href="20270204T010000--the-strength-of-the-trace-estimate__workbook.html#pr:mellin" data-reference-type="ref" data-reference="bs33-pr:mellin">39.2.2</a>, <a href="20270204T010000--the-strength-of-the-trace-estimate__workbook.html#pr:from-grh" data-reference-type="ref" data-reference="bs33-pr:from-grh">39.2.3</a> and <a href="20270204T010000--the-strength-of-the-trace-estimate__workbook.html#pr:rank" data-reference-type="ref" data-reference="bs33-pr:rank">39.4.2</a>, and Fact <a href="20270204T010000--the-strength-of-the-trace-estimate__workbook.html#fact:cm" data-reference-type="ref" data-reference="bs33-fact:cm">39.4.1</a>). The Fourier transform on <span class="math inline">\(L^2(\mathbb{R})\)</span> and Plancherel’s formula; the Cauchy–Schwarz inequality. In estimates the following are <em>fixed</em>: the data <span class="math inline">\(\rho,c,\iota\)</span> and the exponents <span class="math inline">\(\alpha_{\iota&#39;}\)</span> of Section <a href="#sec:bands" data-reference-type="ref" data-reference="sec:bands">40.1</a>; the functions <span class="math inline">\(\omega\)</span>, <span class="math inline">\(\varrho\)</span>, <span class="math inline">\(\phi\)</span>; the interval <span class="math inline">\(I_0\)</span>; the number <span class="math inline">\(\varepsilon&gt;0\)</span>, on which every implied constant may depend. The numbers <span class="math inline">\(X,L,L_0,a,u,v,\xi\)</span> and the functions <span class="math inline">\(\psi,h\)</span> are not fixed.</p>
+<h1 id="sec:bands">§40.1. Frequency bands <a class="stable-tag" href="tag/EC87.html" title="Stable tag: cite as Tag EC87">Tag EC87</a></h1>
+<p>This section defines the Fourier transform of a sum over primes, bounds it without cancellation, and states the bound that we quote.</p>
+<p>In the setting of Definition <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#def:translates" data-reference-type="ref" data-reference="bs4-def:translates">4.1.1</a>, let <span class="math inline">\(c\)</span> be a conjugation-invariant matrix coefficient of <span class="math inline">\(\rho\)</span> that satisfies conditions (1) and (2) of Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a>. For each embedding <span class="math inline">\(\iota&#39;\colon\Xi\to\mathbb{C}\)</span> fix a real number <span class="math inline">\(\alpha_{\iota&#39;}\ge0\)</span> with <span class="math inline">\(\lvert\iota&#39;(c(\mathrm{Frob}_p))\rvert\ll p^{\alpha_{\iota&#39;}}\)</span> for <span class="math inline">\(p\notin S\)</span>, the same for <span class="math inline">\(\iota&#39;\)</span> and for its complex conjugate. Fix one embedding <span class="math inline">\(\iota\)</span>, and write <span class="math display">\[\alpha:=\alpha_{\iota},\quad c_p:=\iota(c(\mathrm{Frob}_p)),\quad
+  A:=\sum_{\iota&#39;}\alpha_{\iota&#39;},\quad Z:=rA,\quad
+  \beta:=\min(Z/2,1),\]</span> where <span class="math inline">\(r\)</span> is the translation rank of <span class="math inline">\(c\)</span> (Definition <a href="20270204T010000--the-strength-of-the-trace-estimate__workbook.html#def:rank" data-reference-type="ref" data-reference="bs33-def:rank">39.1.1</a>). For a Dirichlet character <span class="math inline">\(\nu\ne1\)</span> we have <span class="math inline">\(Z=0\)</span> and <span class="math inline">\(\beta=0\)</span> (Problem <a href="20270204T010000--the-strength-of-the-trace-estimate__workbook.html#pr:one-dim" data-reference-type="ref" data-reference="bs33-pr:one-dim">39.1.1</a>). For the trace of <span class="math inline">\(G_{\mathbb{Q}}\)</span> on <span class="math inline">\(V_{\ell}E\)</span>, with <span class="math inline">\(E\)</span> an elliptic curve over <span class="math inline">\(\mathbb{Q}\)</span>, we have <span class="math inline">\(\Xi=\mathbb{Q}\)</span>, <span class="math inline">\(A=\tfrac12\)</span> and <span class="math inline">\(r=4\)</span> (Problem <a href="20270204T010000--the-strength-of-the-trace-estimate__workbook.html#pr:rank" data-reference-type="ref" data-reference="bs33-pr:rank">39.4.2</a>), so <span class="math inline">\(Z=2\)</span> and <span class="math inline">\(\beta=1\)</span>.</p>
+<p>The Fourier transform of an integrable function <span class="math inline">\(h\)</span> on <span class="math inline">\(\mathbb{R}\)</span> is <span class="math inline">\(\widehat{h}(\xi):=\int_{\mathbb{R}}h(t)e^{-it\xi}\,dt\)</span>. Fix a smooth function <span class="math inline">\(\omega\colon\mathbb{R}\to\mathbb{C}\)</span> of compact support.</p>
+<div id="def:measure" class="definition tex-env" data-tex-kind="definition" data-tex-number="40.1.1"><a class="stable-tag" href="tag/EC88.html" title="Stable tag: cite as Tag EC88">Tag EC88</a>
+<p><strong>Definition 40.1.1</strong>. For <span class="math inline">\(X\ge2\)</span> we denote by <span class="math inline">\(m_X\)</span> the complex measure on <span class="math inline">\(\mathbb{R}\)</span> that is the sum, over the primes <span class="math inline">\(p\notin S\)</span>, of the point mass at <span class="math inline">\(\log(p/X)\)</span> with weight <span class="math inline">\(X^{-\alpha-1}(\log p)\,c_p\,\omega(\log(p/X))\)</span>. For a continuous function <span class="math inline">\(h\)</span> we write <span class="math inline">\(m_X(h):=\int h\,dm_X\)</span>. The <em>Fourier transform</em> of <span class="math inline">\(m_X\)</span> is <span class="math display">\[\widehat{m_X}(\xi):=X^{-\alpha-1}\sum_{p\notin S}(\log p)\,c_p\,
+    \omega\bigl(\log(p/X)\bigr)\,(p/X)^{-i\xi}.\]</span></p>
+</div>
+<p>The sum is finite. If <span class="math inline">\(\psi\)</span> is supported in a set on which <span class="math inline">\(\omega=1\)</span>, then <span id="eq:measure-sum" class="math display">\[\begin{equation}
+\label{eq:measure-sum}\tag{40.1.1}
+  \sum_{p\notin S}\frac{\log p}{p}\,c_p\,\psi\bigl(\log(p/X)\bigr)
+  =X^{\alpha}\,m_X\bigl(e^{-t}\psi\bigr),
+\end{equation}\]</span> because <span class="math inline">\((\log p)/X=e^{t}(\log p)/p\)</span> at <span class="math inline">\(t=\log(p/X)\)</span>.</p>
+<div id="fact:mean-value" class="fact tex-env" data-tex-kind="fact" data-tex-number="40.1.1">
+<p><strong>Fact 40.1.1</strong> (<span><span class="citation" data-cites="IK">[<a href="#ref-IK">IK</a>, Theorem 9.1]</span></span>). <em>For complex numbers <span class="math inline">\(b_1,\dots,b_N\)</span> and <span class="math inline">\(T&gt;0\)</span>, <span class="math display">\[\int_0^T\Bigl\lvert\sum_{n\le N}b_nn^{-i\xi}\Bigr\rvert^2d\xi
+    =\bigl(T+O(N)\bigr)\sum_{n\le N}\lvert b_n\rvert^2,\]</span> with an absolute implied constant.</em></p>
+</div>
+<div id="pr:trivial-band" class="problem tex-env" data-tex-kind="problem" data-tex-number="40.1.1" data-progress-ids="[&quot;EC89&quot;,&quot;20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.tex#pr:trivial-band&quot;]"><a class="stable-tag" href="tag/EC89.html" title="Stable tag: cite as Tag EC89">Tag EC89</a>
+<p><strong>Problem 40.1.1</strong>. Show that <span class="math inline">\(\lVert\widehat{m_X}\rVert_{L^2([-2L,2L])}
+  \ll(\log X)^{1/2}(1+L/X)^{1/2}\)</span> for <span class="math inline">\(X\ge2\)</span> and <span class="math inline">\(L\ge1\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:dyadic">Problem 40.2.1</a></div><!-- used-in:end -->
+</div>
+<p>A <em>band at height <span class="math inline">\(L\ge1\)</span></em> is one of the intervals <span class="math inline">\([L,2L]\)</span> and <span class="math inline">\([-2L,-L]\)</span>; for <span class="math inline">\(L=1\)</span> the interval <span class="math inline">\([-1,1]\)</span> is also a band.</p>
+<p>The following theorem is quoted from <span class="citation" data-cites="BSD">[<a href="#ref-BSD">BSD</a>, Theorem 8.11]</span>, second display, where it is stated for the measure <span class="math inline">\(X^{\alpha}m_X\)</span>; it is the hypothesis of <span class="citation" data-cites="BSD">[<a href="#ref-BSD">BSD</a>, Definition 2.7]</span> for the numbers <span class="math inline">\(c_p\)</span>. This Part does not prove it. Its proof in <span class="citation" data-cites="BSD">[<a href="#ref-BSD">BSD</a>, Section 8.8]</span> applies <span class="citation" data-cites="BSD">[<a href="#ref-BSD">BSD</a>, Lemma 4.5]</span>, which Chapter <a href="20270204T030000--translating-the-test__workbook.html#chap" data-reference-type="ref" data-reference="bs35-chap">BSD 41</a> states for <span class="math inline">\(\Xi=\mathbb{Q}\)</span> (Theorem <a href="20270204T030000--translating-the-test__workbook.html#thm:U" data-reference-type="ref" data-reference="bs35-thm:U">41.2.1</a>).</p>
+<div id="thm:B" class="theorem tex-env" data-tex-kind="theorem" data-tex-number="40.1.1"><a class="stable-tag" href="tag/EC8A.html" title="Stable tag: cite as Tag EC8A">Tag EC8A</a>
+<p><strong>Theorem 40.1.1</strong> (B, the band bound). <em>Let <span class="math inline">\(c\)</span>, <span class="math inline">\(Z\)</span> and <span class="math inline">\(\beta\)</span> be as above. For every <span class="math inline">\(\varepsilon&gt;0\)</span> and every smooth <span class="math inline">\(\omega\)</span> of compact support, <span class="math display">\[\sum_J\lVert\widehat{m_X}\rVert_{L^2(J)}
+    \ll X^{-1/2+\varepsilon}L^{(Z+1)/2}\]</span> for all <span class="math inline">\(X\ge2\)</span>, all <span class="math inline">\(L\ge1\)</span>, every band <span class="math inline">\(\mathcal{I}\)</span> at height <span class="math inline">\(L\)</span>, and every partition of <span class="math inline">\(\mathcal{I}\)</span> into intervals <span class="math inline">\(J\)</span> of length <span class="math inline">\(L^{1-\beta}\)</span>, where the intervals at the two ends of <span class="math inline">\(\mathcal{I}\)</span> may be shorter.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:band-grh">Problem 40.1.2</a>, <a href="#pr:dyadic">Problem 40.2.1</a>, <a href="#pr:band-sup">Problem 40.3.4</a>, <a href="#pr:gamma">Problem 40.3.6</a>, <a href="#pr:back-cutoff-chain">Problem 40.4.1</a>, <a href="#pr:back-loss">Problem 40.4.3</a> <details><summary>and 3 more</summary><div><a href="20270130T010000--the-coefficient-term-by-term__workbook.html">Chapter BSD 1</a>; <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html">Chapter BSD 4</a>; <a href="20270204T010000--the-strength-of-the-trace-estimate__workbook.html">Chapter BSD 39</a></div></details></div><!-- used-in:end -->
+</div>
+<p>Since <span class="math inline">\(\bigl(\sum_Jx_J\bigr)^2\ge\sum_Jx_J^2\)</span> for nonnegative numbers <span class="math inline">\(x_J\)</span>, Theorem <a href="#thm:B" data-reference-type="ref" data-reference="thm:B">40.1.1</a> bounds <span class="math inline">\(\lVert\widehat{m_X}\rVert_{L^2(\mathcal{I})}\)</span> by the same quantity. Apart from the factor <span class="math inline">\(X^{\varepsilon}\)</span>, this is smaller than the bound of Problem <a href="#pr:trivial-band" data-reference-type="ref" data-reference="pr:trivial-band">40.1.1</a> when <span class="math inline">\(L&lt;X^{1/(Z+1)}\)</span>. For <span class="math inline">\(\beta=0\)</span> the partition is <span class="math inline">\(\mathcal{I}\)</span> itself. For an elliptic curve over <span class="math inline">\(\mathbb{Q}\)</span> the intervals <span class="math inline">\(J\)</span> have length <span class="math inline">\(1\)</span>, and the bound is <span class="math inline">\(X^{-1/2+\varepsilon}L^{3/2}\)</span>.</p>
+<p>For a Dirichlet character, Theorem <a href="#thm:B" data-reference-type="ref" data-reference="thm:B">40.1.1</a> follows from a bound for <span class="math inline">\(\widehat{m_X}(\xi)\)</span> at each <span class="math inline">\(\xi\)</span>.</p>
+<div id="pr:band-grh" class="problem tex-env" data-tex-kind="problem" data-tex-number="40.1.2" data-progress-ids="[&quot;EC8B&quot;,&quot;20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.tex#pr:band-grh&quot;]"><a class="stable-tag" href="tag/EC8B.html" title="Stable tag: cite as Tag EC8B">Tag EC8B</a>
+<p><strong>Problem 40.1.2</strong>. Let <span class="math inline">\(\nu\ne1\)</span> be a primitive Dirichlet character and <span class="math inline">\(c=\nu\)</span>, as in Section <a href="20270204T010000--the-strength-of-the-trace-estimate__workbook.html#sec:character" data-reference-type="ref" data-reference="bs33-sec:character">39.1</a>. Using Theorem <a href="20261126T031100--theorem-c-and-the-main-inequality__workbook.html#thm:grh" data-reference-type="ref" data-reference="mi-thm:grh">GRH 42.2.2</a>, show that <span class="math inline">\(\widehat{m_X}(\xi)\ll X^{-1/2+\varepsilon}
+  \log(\lvert\xi\rvert+2)\)</span> for <span class="math inline">\(X\ge2\)</span> and all real <span class="math inline">\(\xi\)</span>. Deduce the bound of Theorem <a href="#thm:B" data-reference-type="ref" data-reference="thm:B">40.1.1</a> for <span class="math inline">\(c=\nu\)</span>.</p>
+</div>
+<h1 id="sec:smooth">§40.2. Smooth functions of any width <a class="stable-tag" href="tag/EC8C.html" title="Stable tag: cite as Tag EC8C">Tag EC8C</a></h1>
+<p>This section deduces from Theorem <a href="#thm:B" data-reference-type="ref" data-reference="thm:B">40.1.1</a> a bound for <span class="math inline">\(m_X(h)\)</span> in terms of the <span class="math inline">\(L^2\)</span> norms of <span class="math inline">\(h\)</span> and of one derivative of <span class="math inline">\(h\)</span>, and from it Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a>.</p>
+<p>In this section <span class="math inline">\(L\)</span> runs over the powers <span class="math inline">\(1,2,4,\dots\)</span> of <span class="math inline">\(2\)</span>. For <span class="math inline">\(h\in L^2(\mathbb{R})\)</span> we denote by <span class="math inline">\(h_L^{+}\)</span>, <span class="math inline">\(h_L^{-}\)</span> and <span class="math inline">\(h_0\)</span> the functions in <span class="math inline">\(L^2(\mathbb{R})\)</span> whose Fourier transforms are the restrictions of <span class="math inline">\(\widehat{h}\)</span> to <span class="math inline">\((L,2L]\)</span>, to <span class="math inline">\([-2L,-L)\)</span> and to <span class="math inline">\([-1,1]\)</span>, extended by zero. These intervals partition <span class="math inline">\(\mathbb{R}\)</span>. We write <span class="math display">\[N_L(h):=\lVert h_L^{+}\rVert_2+\lVert h_L^{-}\rVert_2
+  \quad(L\ge2),\qquad
+  N_1(h):=\lVert h_1^{+}\rVert_2+\lVert h_1^{-}\rVert_2
+  +\lVert h_0\rVert_2.\]</span></p>
+<div id="pr:dyadic" class="problem tex-env" data-tex-kind="problem" data-tex-number="40.2.1" data-progress-ids="[&quot;EC8D&quot;,&quot;20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.tex#pr:dyadic&quot;]"><a class="stable-tag" href="tag/EC8D.html" title="Stable tag: cite as Tag EC8D">Tag EC8D</a>
+<p><strong>Problem 40.2.1</strong>. Let <span class="math inline">\(h\)</span> be a smooth function of compact support. Show that <span class="math inline">\(m_X(h)=\frac{1}{2\pi}\int_{\mathbb{R}}\widehat{h}(\xi)\,
+  \widehat{m_X}(-\xi)\,d\xi\)</span>, and deduce from Theorem <a href="#thm:B" data-reference-type="ref" data-reference="thm:B">40.1.1</a> and Problem <a href="#pr:trivial-band" data-reference-type="ref" data-reference="pr:trivial-band">40.1.1</a> that <span class="math display">\[\lvert m_X(h)\rvert\ll X^{-1/2+\varepsilon}
+    \Bigl(\sum_{L\le X}L^{(Z+1)/2}N_L(h)+\sum_{L&gt;X}L^{1/2}N_L(h)\Bigr)
+    \qquad(X\ge2).\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:width">Problem 40.2.3</a></div><!-- used-in:end -->
+</div>
+<div id="pr:pieces" class="problem tex-env" data-tex-kind="problem" data-tex-number="40.2.2" data-progress-ids="[&quot;EC8E&quot;,&quot;20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.tex#pr:pieces&quot;]"><a class="stable-tag" href="tag/EC8E.html" title="Stable tag: cite as Tag EC8E">Tag EC8E</a>
+<p><strong>Problem 40.2.2</strong>. Let <span class="math inline">\(k\ge1\)</span> be an integer and <span class="math inline">\(h\)</span> a smooth function of compact support. Show that <span class="math inline">\(N_L(h)\le3\lVert h\rVert_2\)</span> for every <span class="math inline">\(L\)</span>, and that <span class="math inline">\(N_L(h)\le2L^{-k}\lVert h^{(k)}\rVert_2\)</span> for <span class="math inline">\(L\ge2\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:width">Problem 40.2.3</a></div><!-- used-in:end -->
+</div>
+<p>Fix a compact interval <span class="math inline">\(I_0\subset\mathbb{R}\)</span>. For <span class="math inline">\(X\ge2\)</span>, a real number <span class="math inline">\(a\ge0\)</span>, an integer <span class="math inline">\(k\ge0\)</span> and a smooth function <span class="math inline">\(\psi\)</span> supported in <span class="math inline">\(I_0\)</span> write <span class="math display">\[\lVert\psi\rVert_{X,a,k}:=\max_{0\le j\le k}
+  X^{-aj}\lVert\psi^{(j)}\rVert_2.\]</span> The norm is at most <span class="math inline">\(1\)</span> when the <span class="math inline">\(j\)</span>th derivative of <span class="math inline">\(\psi\)</span> has <span class="math inline">\(L^2\)</span> norm at most <span class="math inline">\(X^{aj}\)</span> for <span class="math inline">\(j\le k\)</span>; such a function may vary on the scale <span class="math inline">\(X^{-a}\)</span>.</p>
+<div id="pr:width" class="problem tex-env" data-tex-kind="problem" data-tex-number="40.2.3" data-progress-ids="[&quot;EC8F&quot;,&quot;20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.tex#pr:width&quot;]"><a class="stable-tag" href="tag/EC8F.html" title="Stable tag: cite as Tag EC8F">Tag EC8F</a>
+<p><strong>Problem 40.2.3</strong>. Let <span class="math inline">\(k:=\lceil(Z+1)/2\rceil\)</span>, and let <span class="math inline">\(h:=e^{-t}\psi\)</span> with <span class="math inline">\(\psi\)</span> smooth and supported in <span class="math inline">\(I_0\)</span>. Show that <span class="math inline">\(\lVert h\rVert_2\ll\lVert\psi\rVert_{X,a,k}\)</span> and <span class="math inline">\(\lVert h^{(k)}\rVert_2\ll X^{ak}\lVert\psi\rVert_{X,a,k}\)</span>. Deduce from Problem <a href="#pr:pieces" data-reference-type="ref" data-reference="pr:pieces">40.2.2</a> that the sum in parentheses in Problem <a href="#pr:dyadic" data-reference-type="ref" data-reference="pr:dyadic">40.2.1</a> is <span class="math inline">\(O\bigl((\log X)\,X^{(Z+1)a/2}\lVert\psi\rVert_{X,a,k}\bigr)\)</span>, for <span class="math inline">\(X\ge2\)</span> and <span class="math inline">\(a\ge0\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:dyadic" data-reference-type="ref" data-reference="pr:dyadic">40.2.1</a>–<a href="#pr:width" data-reference-type="ref" data-reference="pr:width">40.2.3</a>, applied with a function <span class="math inline">\(\omega\)</span> equal to <span class="math inline">\(1\)</span> on <span class="math inline">\(I_0\)</span>, and <a href="#eq:measure-sum" data-reference-type="eqref" data-reference="eq:measure-sum">(40.1.1)</a> give the following. It is <span class="citation" data-cites="BSD">[<a href="#ref-BSD">BSD</a>, Theorem 2.3]</span>, which <span class="citation" data-cites="BSD">[<a href="#ref-BSD">BSD</a>, Section 2.3]</span> deduces from <span class="citation" data-cites="BSD">[<a href="#ref-BSD">BSD</a>, Theorem 8.11]</span>.</p>
+<div id="thm:varying" class="theorem tex-env" data-tex-kind="theorem" data-tex-number="40.2.1"><a class="stable-tag" href="tag/EC8G.html" title="Stable tag: cite as Tag EC8G">Tag EC8G</a>
+<p><strong>Theorem 40.2.1</strong>. <em>Let <span class="math inline">\(k:=\lceil(Z+1)/2\rceil\)</span>. For each compact interval <span class="math inline">\(I_0\subset\mathbb{R}\)</span> and each <span class="math inline">\(\varepsilon&gt;0\)</span>, <span class="math display">\[\Bigl\lvert\sum_{p\notin S}\frac{\log p}{p}\,c_p\,
+    \psi\bigl(\log(p/X)\bigr)\Bigr\rvert
+    \ll X^{\alpha-1/2+(Z+1)a/2+\varepsilon}\lVert\psi\rVert_{X,a,k}\]</span> for all <span class="math inline">\(X\ge2\)</span>, all <span class="math inline">\(a\ge0\)</span> and all smooth <span class="math inline">\(\psi\colon\mathbb{R}\to\mathbb{C}\)</span> supported in <span class="math inline">\(I_0\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:short">Problem 40.2.4</a>, <a href="#pr:F">Problem 40.2.5</a>, <a href="#pr:back-smoothing">Problem 40.4.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:short" class="problem tex-env" data-tex-kind="problem" data-tex-number="40.2.4" data-progress-ids="[&quot;EC8H&quot;,&quot;20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.tex#pr:short&quot;]"><a class="stable-tag" href="tag/EC8H.html" title="Stable tag: cite as Tag EC8H">Tag EC8H</a>
+<p><strong>Problem 40.2.4</strong>. Let <span class="math inline">\(I_0=[-1,1]\)</span>, let <span class="math inline">\(\phi\ne0\)</span> be a smooth function supported in <span class="math inline">\(I_0\)</span>, and <span class="math inline">\(\psi(t):=\phi(X^{a}t)\)</span> with <span class="math inline">\(0\le a\le1\)</span>. Show that <span class="math inline">\(\lVert\psi\rVert_{X,a,k}=X^{-a/2}\lVert\phi\rVert_{X,0,k}\)</span>, so that Theorem <a href="#thm:varying" data-reference-type="ref" data-reference="thm:varying">40.2.1</a> bounds the sum for <span class="math inline">\(\psi\)</span> by <span class="math inline">\(X^{\alpha-1/2+Za/2+\varepsilon}\)</span>. Show that the bound <span class="math inline">\(\lvert c_p\rvert\ll p^{\alpha}\)</span> alone gives <span class="math inline">\(X^{\alpha-a}\log X\)</span>. For which <span class="math inline">\(a\)</span> is the first exponent of <span class="math inline">\(X\)</span> the smaller one, in general and for an elliptic curve over <span class="math inline">\(\mathbb{Q}\)</span>?</p>
+</div>
+<p>At <span class="math inline">\(a=0\)</span>, Theorem <a href="#thm:varying" data-reference-type="ref" data-reference="thm:varying">40.2.1</a> bounds the sum of Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a> by the <span class="math inline">\(L^2\)</span> norms of <span class="math inline">\(\psi,\psi&#39;,\dots,\psi^{(k)}\)</span>. Problem <a href="#pr:F" data-reference-type="ref" data-reference="pr:F">40.2.5</a> deduces the following theorem, which is Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a> with a value for <span class="math inline">\(k\)</span>; its proof quotes only Theorem <a href="#thm:B" data-reference-type="ref" data-reference="thm:B">40.1.1</a>. Numbers <span class="math inline">\(\alpha_{\iota&#39;}\)</span> as in it exist for every <span class="math inline">\(c\)</span> as in Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a>: take <span class="math inline">\(\alpha\)</span> at <span class="math inline">\(\iota\)</span> and at its complex conjugate, and at each other pair of conjugate embeddings the largest of <span class="math inline">\(0\)</span> and the two exponents of condition (2).</p>
+<div id="thm:F" class="theorem tex-env" data-tex-kind="theorem" data-tex-number="40.2.2"><a class="stable-tag" href="tag/EC8J.html" title="Stable tag: cite as Tag EC8J">Tag EC8J</a>
+<p><strong>Theorem 40.2.2</strong> (F, with the number of derivatives). <em>Let <span class="math inline">\(\rho\)</span>, <span class="math inline">\(c\)</span>, <span class="math inline">\(\iota\)</span> and <span class="math inline">\(\alpha\)</span> be as in Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a>. For each embedding <span class="math inline">\(\iota&#39;\colon\Xi\to\mathbb{C}\)</span> let <span class="math inline">\(\alpha_{\iota&#39;}\ge0\)</span> be a real number with <span class="math inline">\(\lvert\iota&#39;(c(\mathrm{Frob}_p))\rvert\ll p^{\alpha_{\iota&#39;}}\)</span>, the same for <span class="math inline">\(\iota&#39;\)</span> and for its complex conjugate, with <span class="math inline">\(\alpha_{\iota}=\alpha\)</span>. Let <span class="math inline">\(r\)</span> be the translation rank of <span class="math inline">\(c\)</span> and <span class="math inline">\(A:=\sum_{\iota&#39;}\alpha_{\iota&#39;}\)</span>. Then for each compact interval <span class="math inline">\(I\subset\mathbb{R}\)</span> and each <span class="math inline">\(\varepsilon&gt;0\)</span> the conclusion of Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a> holds with <span class="math display">\[k=\Bigl\lceil\frac{rA+1}{2}\Bigr\rceil.\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:F">Problem 40.2.5</a>, <a href="#pr:back-loss">Problem 40.4.3</a>; <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html">Chapter BSD 4</a>; <a href="20270204T010000--the-strength-of-the-trace-estimate__workbook.html">Chapter BSD 39</a>; <a href="20270204T030000--translating-the-test__workbook.html">Chapter BSD 41</a>: <a href="20270204T030000--translating-the-test__workbook.html#pr:derivatives">Problem 41.3.6</a></div><!-- used-in:end -->
+</div>
+<div id="pr:F" class="problem tex-env" data-tex-kind="problem" data-tex-number="40.2.5" data-progress-ids="[&quot;EC8K&quot;,&quot;20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.tex#pr:F&quot;]"><a class="stable-tag" href="tag/EC8K.html" title="Stable tag: cite as Tag EC8K">Tag EC8K</a>
+<p><strong>Problem 40.2.5</strong>. Deduce Theorem <a href="#thm:F" data-reference-type="ref" data-reference="thm:F">40.2.2</a> from Theorem <a href="#thm:varying" data-reference-type="ref" data-reference="thm:varying">40.2.1</a>. Show that <span class="math inline">\(k=1\)</span> for a Dirichlet character <span class="math inline">\(\nu\ne1\)</span>, that <span class="math inline">\(k=2\)</span> for the trace on <span class="math inline">\(V_{\ell}E\)</span> of an elliptic curve <span class="math inline">\(E\)</span> over <span class="math inline">\(\mathbb{Q}\)</span>, and that <span class="math inline">\(k\le g^2+1\)</span> for the trace on <span class="math inline">\(V_{\ell}A_0\)</span> of an abelian variety <span class="math inline">\(A_0\)</span> over <span class="math inline">\(\mathbb{Q}\)</span> of dimension <span class="math inline">\(g\)</span>.</p>
+</div>
+<h1 id="sec:sharp">§40.3. Sharp cutoffs <a class="stable-tag" href="tag/EC8L.html" title="Stable tag: cite as Tag EC8L">Tag EC8L</a></h1>
+<p>This section bounds the sum <span class="math display">\[\Theta(Y):=\sum_{p\le Y,\ p\notin S}(\log p)\,c_p\qquad(Y&gt;0).\]</span> The bound <span class="math inline">\(\lvert c_p\rvert\ll p^{\alpha}\)</span> alone gives <span class="math inline">\(\Theta(Y)\ll Y^{\alpha+1}\)</span>. We compare <span class="math inline">\(m_X\)</span> with smooth functions whose Fourier transforms are <span class="math inline">\(\widehat{m_X}\)</span> cut off at the frequencies <span class="math inline">\(1,2,4,\dots\)</span>, and stop at a frequency <span class="math inline">\(L_0\)</span> at which two errors balance.</p>
+<p>From now on <span class="math inline">\(\omega=1\)</span> on <span class="math inline">\([-1,1]\)</span>. Then for <span class="math inline">\(-\log2\le u&lt;v\le0\)</span>, <span id="eq:increment" class="math display">\[\begin{equation}
+\label{eq:increment}\tag{40.3.1}
+  \Theta(Xe^{v})-\Theta(Xe^{u})=X^{\alpha+1}\,m_X\bigl((u,v]\bigr).
+\end{equation}\]</span> Fix a smooth even function <span class="math inline">\(\varrho\colon\mathbb{R}\to[0,1]\)</span> with <span class="math inline">\(\varrho=1\)</span> on <span class="math inline">\([-1,1]\)</span> and support in <span class="math inline">\([-2,2]\)</span>, and let <span class="math inline">\(K\)</span> be the function with <span class="math inline">\(\widehat{K}=\varrho\)</span>; it is real, even and rapidly decreasing, and <span class="math inline">\(\int K=1\)</span>. For <span class="math inline">\(L\ge1\)</span> write <span class="math display">\[K_L(t):=LK(Lt),\qquad
+  m_{X,L}(t):=\int_{\mathbb{R}}K_L(t-x)\,dm_X(x).\]</span> The function <span class="math inline">\(m_{X,L}\)</span> is smooth and bounded, and its Fourier transform is <span class="math inline">\(\widehat{m_X}(\xi)\varrho(\xi/L)\)</span>. We write <span class="math inline">\(\lvert m_X\rvert\)</span> for the measure whose weight at each point <span class="math inline">\(\log(p/X)\)</span> is the absolute value of the weight of <span class="math inline">\(m_X\)</span>.</p>
+<div id="pr:local-mass" class="problem tex-env" data-tex-kind="problem" data-tex-number="40.3.1" data-progress-ids="[&quot;EC8M&quot;,&quot;20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.tex#pr:local-mass&quot;]"><a class="stable-tag" href="tag/EC8M.html" title="Stable tag: cite as Tag EC8M">Tag EC8M</a>
+<p><strong>Problem 40.3.1</strong>. Show that for <span class="math inline">\(X\ge2\)</span> and <span class="math inline">\(1\le L\le X\)</span> every interval of length <span class="math inline">\(1/L\)</span> has <span class="math inline">\(\lvert m_X\rvert\)</span>-measure <span class="math inline">\(O(L^{-1}\log X)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-smoothing">Problem 40.4.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:cutoff-error" class="problem tex-env" data-tex-kind="problem" data-tex-number="40.3.2" data-progress-ids="[&quot;EC8N&quot;,&quot;20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.tex#pr:cutoff-error&quot;]"><a class="stable-tag" href="tag/EC8N.html" title="Stable tag: cite as Tag EC8N">Tag EC8N</a>
+<p><strong>Problem 40.3.2</strong>. Show that for <span class="math inline">\(X\ge2\)</span>, <span class="math inline">\(1\le L\le X\)</span> and real <span class="math inline">\(u&lt;v\)</span>, <span class="math display">\[\int_u^vm_{X,L}(t)\,dt=m_X\bigl((u,v]\bigr)+O(L^{-1}\log X).\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:balance">Problem 40.3.5</a></div><!-- used-in:end -->
+</div>
+<div id="pr:sup" class="problem tex-env" data-tex-kind="problem" data-tex-number="40.3.3" data-progress-ids="[&quot;EC8P&quot;,&quot;20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.tex#pr:sup&quot;]"><a class="stable-tag" href="tag/EC8P.html" title="Stable tag: cite as Tag EC8P">Tag EC8P</a>
+<p><strong>Problem 40.3.3</strong>. Let <span class="math inline">\(F\in L^2(\mathbb{R})\)</span> have a Fourier transform supported in an interval of length <span class="math inline">\(H\)</span>. Show that <span class="math inline">\(F\)</span> is continuous and <span class="math inline">\(\lVert F\rVert_{\infty}\le(H/2\pi)^{1/2}\lVert F\rVert_2\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:band-sup">Problem 40.3.4</a></div><!-- used-in:end -->
+</div>
+<p>For a power <span class="math inline">\(L\)</span> of <span class="math inline">\(2\)</span> we denote by <span class="math inline">\(F_L\)</span> the function with Fourier transform <span class="math display">\[\widehat{F_L}(\xi)
+  :=\widehat{m_X}(\xi)\,\frac{\varrho(\xi/2L)-\varrho(\xi/L)}{i\xi},\]</span> which vanishes for <span class="math inline">\(\lvert\xi\rvert\le L\)</span> and for <span class="math inline">\(\lvert\xi\rvert\ge4L\)</span>.</p>
+<div id="pr:band-sup" class="problem tex-env" data-tex-kind="problem" data-tex-number="40.3.4" data-progress-ids="[&quot;EC8Q&quot;,&quot;20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.tex#pr:band-sup&quot;]"><a class="stable-tag" href="tag/EC8Q.html" title="Stable tag: cite as Tag EC8Q">Tag EC8Q</a>
+<p><strong>Problem 40.3.4</strong>. Show that <span class="math inline">\(F_L&#39;=m_{X,2L}-m_{X,L}\)</span>. Deduce from Theorem <a href="#thm:B" data-reference-type="ref" data-reference="thm:B">40.1.1</a> and Problem <a href="#pr:sup" data-reference-type="ref" data-reference="pr:sup">40.3.3</a> that <span class="math display">\[\lVert F_L\rVert_{\infty}\ll X^{-1/2+\varepsilon}L^{(Z-\beta)/2}
+    \qquad\text{and}\qquad
+    \lVert m_{X,1}\rVert_{\infty}\ll X^{-1/2+\varepsilon}\]</span> for <span class="math inline">\(X\ge2\)</span> and every power <span class="math inline">\(L\)</span> of <span class="math inline">\(2\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:balance">Problem 40.3.5</a></div><!-- used-in:end -->
+</div>
+<p>Write <span class="math display">\[\gamma:=\frac{1}{Z+2-\beta}.\]</span></p>
+<div id="pr:balance" class="problem tex-env" data-tex-kind="problem" data-tex-number="40.3.5" data-progress-ids="[&quot;EC8R&quot;,&quot;20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.tex#pr:balance&quot;]"><a class="stable-tag" href="tag/EC8R.html" title="Stable tag: cite as Tag EC8R">Tag EC8R</a>
+<p><strong>Problem 40.3.5</strong>. Let <span class="math inline">\(-\log2\le u&lt;v\le0\)</span>, and let <span class="math inline">\(L_0\le X\)</span> be a power of <span class="math inline">\(2\)</span>. Deduce from Problems <a href="#pr:cutoff-error" data-reference-type="ref" data-reference="pr:cutoff-error">40.3.2</a> and <a href="#pr:band-sup" data-reference-type="ref" data-reference="pr:band-sup">40.3.4</a> that <span class="math display">\[m_X\bigl((u,v]\bigr)
+    \ll X^{-1/2+\varepsilon}L_0^{(Z-\beta)/2}+L_0^{-1}\log X.\]</span> Choose <span class="math inline">\(L_0\)</span> and conclude that <span class="math inline">\(\Theta(X)-\Theta(X/2)\ll X^{\alpha+1-\gamma+\varepsilon}\)</span> for <span class="math inline">\(X\ge2\)</span>.</p>
+</div>
+<p>Problem <a href="#pr:balance" data-reference-type="ref" data-reference="pr:balance">40.3.5</a>, applied at <span class="math inline">\(X,X/2,X/4,\dots\)</span>, gives the first assertion of <span class="citation" data-cites="BSD">[<a href="#ref-BSD">BSD</a>, Corollary 2.8]</span> for the numbers <span class="math inline">\(c_p\)</span>:</p>
+<div id="thm:sharp" class="theorem tex-env" data-tex-kind="theorem" data-tex-number="40.3.1"><a class="stable-tag" href="tag/EC8S.html" title="Stable tag: cite as Tag EC8S">Tag EC8S</a>
+<p><strong>Theorem 40.3.1</strong>. <em>For every <span class="math inline">\(\varepsilon&gt;0\)</span> and <span class="math inline">\(X\ge2\)</span>, <span class="math display">\[\sum_{p\le X,\ p\notin S}(\log p)\,c_p
+    \ll X^{\alpha+1-\gamma+\varepsilon},
+    \qquad\gamma=\frac{1}{Z+2-\beta}.\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:gamma">Problem 40.3.6</a>, <a href="#pr:euler-order">Problem 40.3.7</a>, <a href="#pr:back-loss">Problem 40.4.3</a></div><!-- used-in:end -->
+</div>
+<div id="pr:gamma" class="problem tex-env" data-tex-kind="problem" data-tex-number="40.3.6" data-progress-ids="[&quot;EC8T&quot;,&quot;20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.tex#pr:gamma&quot;]"><a class="stable-tag" href="tag/EC8T.html" title="Stable tag: cite as Tag EC8T">Tag EC8T</a>
+<p><strong>Problem 40.3.6</strong>. </p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> Show that <span class="math inline">\(\gamma=\tfrac12\)</span> for a Dirichlet character <span class="math inline">\(\nu\ne1\)</span> and <span class="math inline">\(\gamma=\tfrac13\)</span> for an elliptic curve over <span class="math inline">\(\mathbb{Q}\)</span>, so that Theorem <a href="#thm:sharp" data-reference-type="ref" data-reference="thm:sharp">40.3.1</a> gives the exponent <span class="math inline">\(\tfrac76\)</span> for the curve. Which exponent results for the curve if Theorem <a href="#thm:B" data-reference-type="ref" data-reference="thm:B">40.1.1</a> is used only in the form <span class="math inline">\(\lVert\widehat{m_X}\rVert_{L^2(\mathcal{I})}
+    \ll X^{-1/2+\varepsilon}L^{(Z+1)/2}\)</span>?</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> In <span class="citation" data-cites="BSD">[<a href="#ref-BSD">BSD</a>, Section 1.3]</span> the saving is <span class="math inline">\(\min\{4/(R+8),\,2/(R+2)\}\)</span> with an integer <span class="math inline">\(R\)</span>; there <span class="math inline">\(\alpha=\tfrac12\)</span>, and <span class="citation" data-cites="BSD">[<a href="#ref-BSD">BSD</a>, Section 2.3]</span> takes <span class="math inline">\(Z=R\alpha\)</span>. Check that this saving is <span class="math inline">\(1/(Z+2-\beta)\)</span> for <span class="math inline">\(Z=R/2\)</span>.</p></li>
+</ol>
+</div>
+<div id="eg:sharp" class="example tex-env" data-tex-kind="example" data-tex-number="40.3.1">
+<p><strong>Example 40.3.1</strong>. For the curve <span class="math inline">\(E_1\colon y^2=x^3-x\)</span> and <span class="math inline">\(\ell=3\)</span>, the set <span class="math inline">\(S\)</span> is <span class="math inline">\(\{2,3\}\)</span> and <span class="math inline">\(a_3=0\)</span>, so <span class="math inline">\(\Theta(X)=\sum_{2&lt;p\le X}a_p\log p\)</span> with the traces <span class="math inline">\(a_p\)</span> of Fact <a href="20270204T010000--the-strength-of-the-trace-estimate__workbook.html#fact:cm" data-reference-type="ref" data-reference="bs33-fact:cm">39.4.1</a>. Let <span class="math inline">\(\chi_{-4}\)</span> be the character of Definition <a href="20270203T010000--the-volume-of-a-circle__workbook.html#def:circle" data-reference-type="ref" data-reference="bs27-def:circle">33.1.1</a>, and write <span class="math inline">\(\Theta_{\chi}(X):=\sum_{p\le X}\chi_{-4}(p)\log p\)</span> and <span class="math inline">\(\Theta_1(X):=\sum_{p\le X}\log p\)</span>. <span class="math display">\[\begin{array}{r|rrr|r|r}
+      X&amp;\Theta(X)&amp;\Theta(X)/X&amp;\Theta(X)/X^{7/6}
+      &amp;\Theta_{\chi}(X)/\sqrt{X}
+      &amp;(\Theta_1(X)-X)/\sqrt{X}\\ \hline
+      10^3&amp;108.4&amp;0.108&amp;0.034&amp;-1.12&amp;-1.38\\
+      10^4&amp;1736.0&amp;0.174&amp;0.037&amp;-0.59&amp;-1.04\\
+      10^5&amp;111597.1&amp;1.116&amp;0.164&amp;-0.65&amp;-0.99\\
+      10^6&amp;561528.3&amp;0.562&amp;0.056&amp;-1.82&amp;-1.52
+    \end{array}\]</span> Theorem <a href="#thm:sharp" data-reference-type="ref" data-reference="thm:sharp">40.3.1</a> bounds the entries <span class="math inline">\(\Theta(X)/X^{7/6}\)</span> and <span class="math inline">\(\Theta_{\chi}(X)/\sqrt{X}\)</span> by <span class="math inline">\(O(X^{\varepsilon})\)</span>. The Riemann hypothesis for <span class="math inline">\(E_1\)</span> (Theorem <a href="20270110T010000--do-the-errors-in-hasses-bound-cancel__workbook.html#thm:rh" data-reference-type="ref" data-reference="hw1-thm:rh">EC 1.3.2</a>) gives <span class="math inline">\(O(X^{\varepsilon})\)</span> for <span class="math inline">\(\Theta(X)/X\)</span>; compare Problem <a href="20270130T060000--twists-by-artin-characters__workbook.html#pr:back-cutoff" data-reference-type="ref" data-reference="bs6-pr:back-cutoff">6.4.3</a>. The last column is <span class="math inline">\(O(X^{\varepsilon})\)</span> by the Riemann hypothesis for <span class="math inline">\(\zeta\)</span> <span class="citation" data-cites="Dav">[<a href="#ref-Dav">Dav</a>, Ch. 18]</span>.</p>
+</div>
+<div id="pr:euler-order" class="problem tex-env" data-tex-kind="problem" data-tex-number="40.3.7" data-progress-ids="[&quot;EC8U&quot;,&quot;20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.tex#pr:euler-order&quot;]"><a class="stable-tag" href="tag/EC8U.html" title="Stable tag: cite as Tag EC8U">Tag EC8U</a>
+<p><strong>Problem 40.3.7</strong>. Deduce from Theorem <a href="#thm:sharp" data-reference-type="ref" data-reference="thm:sharp">40.3.1</a> that <span class="math inline">\(\sum_{p\le Y,\ p\notin S}c_pp^{-s}\)</span> converges as <span class="math inline">\(Y\to\infty\)</span>, uniformly on compact subsets of <span class="math inline">\(\operatorname{Re}s&gt;\alpha+1-\gamma\)</span>. For an elliptic curve <span class="math inline">\(E\)</span> over <span class="math inline">\(\mathbb{Q}\)</span>, deduce with Problem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#pr:powers" data-reference-type="ref" data-reference="bs4-pr:powers">4.2.4</a> that the product of the Euler factors of <span class="math inline">\(L(E,s)\)</span> at the primes <span class="math inline">\(p\le Y\)</span> converges as <span class="math inline">\(Y\to\infty\)</span> for <span class="math inline">\(\operatorname{Re}s&gt;\tfrac76\)</span>.</p>
+</div>
+<div class="leanremark tex-env">
+<p><em>In the Lean formalization 1</em>. The file <code>lean/formalization.yaml</code> names no declaration for Theorem <a href="#thm:B" data-reference-type="ref" data-reference="thm:B">40.1.1</a> or for the three theorems that this chapter deduces from it.</p>
+</div>
+<h1 id="sec:back">§40.4. Looking back <a class="stable-tag" href="tag/EC8V.html" title="Stable tag: cite as Tag EC8V">Tag EC8V</a></h1>
+<p>Recall Theorems <a href="#thm:B" data-reference-type="ref" data-reference="thm:B">40.1.1</a>, <a href="#thm:varying" data-reference-type="ref" data-reference="thm:varying">40.2.1</a>, <a href="#thm:F" data-reference-type="ref" data-reference="thm:F">40.2.2</a> and <a href="#thm:sharp" data-reference-type="ref" data-reference="thm:sharp">40.3.1</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-cutoff-chain" class="problem tex-env" data-tex-kind="problem" data-tex-number="40.4.1" data-progress-ids="[&quot;EC8W&quot;,&quot;20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.tex#pr:back-cutoff-chain&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EC8W.html" title="Stable tag: cite as Tag EC8W">Tag EC8W</a>
+<p><strong>Problem 40.4.1</strong>. <em>Reconstruct.</em> Outline the proof of the bound <span class="math inline">\(X^{\alpha+1-\gamma+\varepsilon}\)</span> for <span class="math inline">\(\sum_{p\le X}(\log p)\,c_p\)</span> from the bound on frequency bands (Theorem <a href="#thm:B" data-reference-type="ref" data-reference="thm:B">40.1.1</a>). Say which two bounds are balanced, at which frequency, and where the partition of a band into intervals of length <span class="math inline">\(L^{1-\beta}\)</span> is used.</p>
+</div>
+<div id="pr:back-smoothing" class="problem tex-env" data-tex-kind="problem" data-tex-number="40.4.2" data-progress-ids="[&quot;EC8X&quot;,&quot;20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.tex#pr:back-smoothing&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EC8X.html" title="Stable tag: cite as Tag EC8X">Tag EC8X</a>
+<p><strong>Problem 40.4.2</strong>. <em>Why this way?</em> Bound <span class="math inline">\(\Theta(X)-\Theta(X/2)\)</span> using only Theorem <a href="#thm:varying" data-reference-type="ref" data-reference="thm:varying">40.2.1</a>: replace the indicator of <span class="math inline">\((-\log2,0]\)</span> by a smooth function that differs from it on two intervals of length <span class="math inline">\(X^{-a}\)</span>, bound the difference by Problem <a href="#pr:local-mass" data-reference-type="ref" data-reference="pr:local-mass">40.3.1</a>, and choose <span class="math inline">\(a\)</span>. Which saving replaces <span class="math inline">\(\gamma\)</span>? Evaluate both for an elliptic curve over <span class="math inline">\(\mathbb{Q}\)</span>.</p>
+</div>
+<div id="pr:back-loss" class="problem tex-env" data-tex-kind="problem" data-tex-number="40.4.3" data-progress-ids="[&quot;EC8Y&quot;,&quot;20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.tex#pr:back-loss&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EC8Y.html" title="Stable tag: cite as Tag EC8Y">Tag EC8Y</a>
+<p><strong>Problem 40.4.3</strong>. <em>Vary it.</em> Suppose that Theorem <a href="#thm:B" data-reference-type="ref" data-reference="thm:B">40.1.1</a> held for an elliptic curve over <span class="math inline">\(\mathbb{Q}\)</span> with <span class="math inline">\(0\)</span> in place of <span class="math inline">\(Z=2\)</span>. Which bound for <span class="math inline">\(\sum_{p\le X}a_p\log p\)</span> would the proof of Theorem <a href="#thm:sharp" data-reference-type="ref" data-reference="thm:sharp">40.3.1</a> give, and which value of <span class="math inline">\(k\)</span> the proof of Theorem <a href="#thm:F" data-reference-type="ref" data-reference="thm:F">40.2.2</a>?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<dl>
+<dt><a href="#pr:trivial-band" data-reference-type="ref" data-reference="pr:trivial-band">40.1.1</a></dt>
+<dd>
+<p>The absolute value of <span class="math inline">\(\widehat{m_X}(\xi)\)</span> is that of <span class="math inline">\(\sum_pb_pp^{-i\xi}\)</span> with <span class="math inline">\(b_p=X^{-\alpha-1}(\log p)\,c_p\,\omega(\log(p/X))\)</span>. There are <span class="math inline">\(O(X/\log X)\)</span> primes with <span class="math inline">\(b_p\ne0\)</span>, each with <span class="math inline">\(\lvert b_p\rvert\ll X^{-1}\log X\)</span>. Apply Fact <a href="#fact:mean-value" data-reference-type="ref" data-reference="fact:mean-value">40.1.1</a> to the <span class="math inline">\(b_p\)</span> and to their complex conjugates.</p>
+</dd>
+<dt><a href="#pr:band-grh" data-reference-type="ref" data-reference="pr:band-grh">40.1.2</a></dt>
+<dd>
+<p>Write <span class="math inline">\(\widehat{m_X}(\xi)\)</span> as a sum of <span class="math inline">\((\log p/p)\,\nu(p)\,g(\log(p/X))\)</span> with <span class="math inline">\(g(t)=e^{t}\omega(t)e^{-it\xi}\)</span>. In Problem <a href="20270204T010000--the-strength-of-the-trace-estimate__workbook.html#pr:mellin" data-reference-type="ref" data-reference="bs33-pr:mellin">39.2.2</a>(iii) the transform of <span class="math inline">\(g\)</span> is <span class="math inline">\(\Omega(w+1-i\xi)\)</span>, where <span class="math inline">\(\Omega(w):=\int\omega(t)e^{wt}\,dt\)</span> does not depend on <span class="math inline">\(\xi\)</span>. Move the line as in Problem <a href="20270204T010000--the-strength-of-the-trace-estimate__workbook.html#pr:from-grh" data-reference-type="ref" data-reference="bs33-pr:from-grh">39.2.3</a>, using <a href="20270204T010000--the-strength-of-the-trace-estimate__workbook.html#eq:log-derivative" data-reference-type="eqref" data-reference="bs33-eq:log-derivative">(39.2.1)</a>. For <span class="math inline">\(L&gt;X\)</span> use Problem <a href="#pr:trivial-band" data-reference-type="ref" data-reference="pr:trivial-band">40.1.1</a> instead.</p>
+</dd>
+<dt><a href="#pr:dyadic" data-reference-type="ref" data-reference="pr:dyadic">40.2.1</a></dt>
+<dd>
+<p>Insert Fourier inversion for <span class="math inline">\(h\)</span> at each point <span class="math inline">\(\log(p/X)\)</span>. Apply the Cauchy–Schwarz inequality on each of the intervals that define <span class="math inline">\(h_L^{\pm}\)</span> and <span class="math inline">\(h_0\)</span>, and Plancherel’s formula for the pieces of <span class="math inline">\(h\)</span>.</p>
+</dd>
+<dt><a href="#pr:pieces" data-reference-type="ref" data-reference="pr:pieces">40.2.2</a></dt>
+<dd>
+<p>The Fourier transform of <span class="math inline">\(h^{(k)}\)</span> is <span class="math inline">\((i\xi)^k\widehat{h}(\xi)\)</span>, and <span class="math inline">\(\lvert\xi\rvert\ge L\)</span> on the two intervals.</p>
+</dd>
+<dt><a href="#pr:width" data-reference-type="ref" data-reference="pr:width">40.2.3</a></dt>
+<dd>
+<p>Differentiate <span class="math inline">\(e^{-t}\psi\)</span> by Leibniz’s rule. Split the sum at <span class="math inline">\(L=X^{a}\)</span>. For <span class="math inline">\(L\le X^{a}\)</span> use the first bound of Problem <a href="#pr:pieces" data-reference-type="ref" data-reference="pr:pieces">40.2.2</a> and sum a geometric series. For <span class="math inline">\(L&gt;X^{a}\)</span> use the second. If <span class="math inline">\((Z+1)/2\)</span> is the integer <span class="math inline">\(k\)</span>, the terms with <span class="math inline">\(X^{a}&lt;L\le X\)</span> are all of the same size; count them.</p>
+</dd>
+<dt><a href="#pr:short" data-reference-type="ref" data-reference="pr:short">40.2.4</a></dt>
+<dd>
+<p>Substitute <span class="math inline">\(x=X^{a}t\)</span> in the integral of <span class="math inline">\(\lvert\psi^{(j)}\rvert^2\)</span>. For the second bound count the integers <span class="math inline">\(p\)</span> with <span class="math inline">\(\lvert\log(p/X)\rvert\le X^{-a}\)</span>.</p>
+</dd>
+<dt><a href="#pr:F" data-reference-type="ref" data-reference="pr:F">40.2.5</a></dt>
+<dd>
+<p>Take <span class="math inline">\(I_0=I\)</span>. On an interval of length <span class="math inline">\(\lvert I\rvert\)</span> the <span class="math inline">\(L^2\)</span> norm is at most <span class="math inline">\(\lvert I\rvert^{1/2}\)</span> times the sup norm. For the three values use Problems <a href="20270204T010000--the-strength-of-the-trace-estimate__workbook.html#pr:one-dim" data-reference-type="ref" data-reference="bs33-pr:one-dim">39.1.1</a> and <a href="20270204T010000--the-strength-of-the-trace-estimate__workbook.html#pr:rank" data-reference-type="ref" data-reference="bs33-pr:rank">39.4.2</a> and the bound <span class="math inline">\(r\le(\dim\rho)^2\)</span>.</p>
+</dd>
+<dt><a href="#pr:local-mass" data-reference-type="ref" data-reference="pr:local-mass">40.3.1</a></dt>
+<dd>
+<p>The interval contains <span class="math inline">\(\log(p/X)\)</span> for at most <span class="math inline">\(O(X/L)+1\)</span> integers <span class="math inline">\(p\)</span>, all of size comparable to <span class="math inline">\(X\)</span>.</p>
+</dd>
+<dt><a href="#pr:cutoff-error" data-reference-type="ref" data-reference="pr:cutoff-error">40.3.2</a></dt>
+<dd>
+<p>The left side is the integral against <span class="math inline">\(m_X\)</span> of the convolution of the indicator of <span class="math inline">\((u,v]\)</span> with <span class="math inline">\(K_L\)</span>. This convolution differs from the indicator at <span class="math inline">\(x\)</span> by at most <span class="math inline">\(G(L\operatorname{dist}(x,\{u,v\}))\)</span>, with <span class="math inline">\(G(y):=\int_{\lvert z\rvert\ge y}\lvert K(z)\rvert\,dz\)</span>. Sum Problem <a href="#pr:local-mass" data-reference-type="ref" data-reference="pr:local-mass">40.3.1</a> over intervals of length <span class="math inline">\(1/L\)</span>.</p>
+</dd>
+<dt><a href="#pr:sup" data-reference-type="ref" data-reference="pr:sup">40.3.3</a></dt>
+<dd>
+<p>Write <span class="math inline">\(F\)</span> by Fourier inversion and apply the Cauchy–Schwarz inequality on the interval.</p>
+</dd>
+<dt><a href="#pr:band-sup" data-reference-type="ref" data-reference="pr:band-sup">40.3.4</a></dt>
+<dd>
+<p>The support of <span class="math inline">\(\widehat{F_L}\)</span> lies in four bands, at the heights <span class="math inline">\(L\)</span> and <span class="math inline">\(2L\)</span>. Cut <span class="math inline">\(F_L\)</span> into pieces whose Fourier transforms live on the intervals <span class="math inline">\(J\)</span> of Theorem <a href="#thm:B" data-reference-type="ref" data-reference="thm:B">40.1.1</a>. On <span class="math inline">\(J\)</span> the factor <span class="math inline">\(1/(i\xi)\)</span> is at most <span class="math inline">\(1/L\)</span>. Apply Problem <a href="#pr:sup" data-reference-type="ref" data-reference="pr:sup">40.3.3</a> to each piece and add. For <span class="math inline">\(m_{X,1}\)</span> use the three bands at height <span class="math inline">\(1\)</span>.</p>
+</dd>
+<dt><a href="#pr:balance" data-reference-type="ref" data-reference="pr:balance">40.3.5</a></dt>
+<dd>
+<p>Write <span class="math inline">\(m_{X,L_0}\)</span> as <span class="math inline">\(m_{X,1}\)</span> plus the sum of <span class="math inline">\(F_L&#39;\)</span> over <span class="math inline">\(L&lt;L_0\)</span>, and integrate from <span class="math inline">\(u\)</span> to <span class="math inline">\(v\)</span>. The two terms of the bound are equal up to <span class="math inline">\(X^{\varepsilon}\)</span> at <span class="math inline">\(L_0=X^{\gamma}\)</span>.</p>
+</dd>
+<dt><a href="#pr:gamma" data-reference-type="ref" data-reference="pr:gamma">40.3.6</a></dt>
+<dd>
+<p>For the second question of (i) repeat Problems <a href="#pr:band-sup" data-reference-type="ref" data-reference="pr:band-sup">40.3.4</a> and <a href="#pr:balance" data-reference-type="ref" data-reference="pr:balance">40.3.5</a> with a single interval <span class="math inline">\(J=\mathcal{I}\)</span>. For (ii) treat <span class="math inline">\(R\le4\)</span> and <span class="math inline">\(R\ge4\)</span> separately.</p>
+</dd>
+<dt><a href="#pr:euler-order" data-reference-type="ref" data-reference="pr:euler-order">40.3.7</a></dt>
+<dd>
+<p>Sum by parts: the sum is the integral of <span class="math inline">\(y^{-s}/\log y\)</span> against <span class="math inline">\(d\Theta(y)\)</span>. The primes in <span class="math inline">\(S\)</span> and the primes of bad reduction contribute finitely many factors.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">40.4</a></h2>
+<dl>
+<dt><a href="#pr:back-cutoff-chain" data-reference-type="ref" data-reference="pr:back-cutoff-chain">40.4.1</a></dt>
+<dd>
+<p>Cut the Fourier transform of the measure at the frequencies <span class="math inline">\(1,2,4,\dots,L_0\)</span>. Bound the primitive of each difference in sup norm by the band bound, and the error of the last cutoff by counting integers in an interval.</p>
+</dd>
+<dt><a href="#pr:back-smoothing" data-reference-type="ref" data-reference="pr:back-smoothing">40.4.2</a></dt>
+<dd>
+<p>The smoothed indicator has norm <span class="math inline">\(\lVert\psi\rVert_{X,a,k}\asymp1\)</span>. Balance the exponents <span class="math inline">\(\tfrac12+(Z+1)a/2\)</span> and <span class="math inline">\(1-a\)</span>.</p>
+</dd>
+<dt><a href="#pr:back-loss" data-reference-type="ref" data-reference="pr:back-loss">40.4.3</a></dt>
+<dd>
+<p>Recompute <span class="math inline">\(\gamma\)</span> and <span class="math inline">\(k\)</span> with <span class="math inline">\(Z=0\)</span>, and compare with the bound that the Riemann hypothesis for the curve gives (Example <a href="#eg:sharp" data-reference-type="ref" data-reference="eg:sharp">40.3.1</a>).</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-BSD">
+<p><span class="bib-label">[BSD]</span> OpenAI, <em>The Birch and Swinnerton-Dyer conjecture for abelian varieties over number fields</em>, December 25, 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0364b3e</code>.</p>
+</div>
+<div class="bib-entry" id="ref-Dav">
+<p><span class="bib-label">[Dav]</span> H. Davenport, <em>Multiplicative Number Theory</em>, 3rd ed., Grad. Texts in Math. 74, Springer, 2000.</p>
+</div>
+<div class="bib-entry" id="ref-IK">
+<p><span class="bib-label">[IK]</span> H. Iwaniec and E. Kowalski, <em>Analytic Number Theory</em>, Amer. Math. Soc. Colloq. Publ. 53, Amer. Math. Soc., 2004.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

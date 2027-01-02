@@ -1,0 +1,571 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/suquark/understanding-rh/blob/72c2dc6/#1\#L#2}{#3}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\Kc}{\mathcal{K}}
+\newcommand{\blank}{\sqcup}
+\newcommand{\flip}[2]{#1\oplus2^{#2}}
+\title{Sorting and shifting on a cube}
+
+\paragraph{Prerequisites.}
+No other chapter; Chapter~\ref{zo14-chap} explains where the cube
+comes from.  We use binary expansions of integers.  For a condition
+\(P\) we write \(\one_P\) for the number that is \(1\) when \(P\)
+holds and \(0\) otherwise.  Throughout the chapter \(b'\ge0\) is an
+integer.  An \emph{index} is an integer \(a\) with \(0\le a<2^{b'}\);
+we write \(a=\sum_{d=0}^{b'-1}a_d2^d\) with \(a_d\in\bits\) and call
+\(a_d\) \emph{bit \(d\)} of \(a\).  For \(0\le d<b'\) we write
+\(\flip{a}{d}\) for the index that differs from \(a\) in bit \(d\)
+and in no other bit.  An \emph{array} of length \(2^{b'}\) with
+entries in a set \(E\) is a family \(y=(y_a)\) of elements of \(E\),
+one for each index \(a\); we write it as the list
+\(y_0,y_1,\dots,y_{2^{b'}-1}\).
+
+In Chapter~\ref{zo18-chap} each of the \(2^{\ell}\) addresses of
+Chapter~\ref{zo14-chap} holds a block of consecutive entries of one
+array, and every computation on the array must be checked from data at
+one address and at the \(\ell\) addresses that differ from it in one
+bit.  There the entries are sorted by name, and for each name the sum
+of the entries with that name is compared with a bound.  This chapter
+supplies two tools, following \cite[\S15.5]{Z}: 
+a sort in \(b'(b'+1)/2\) steps (Proposition~\ref{prop:sort}, Batcher's
+bitonic network \cite[\S5.3.4]{Kn}) and a move of each entry to the
+next address in \(\ell\) steps (Proposition~\ref{prop:shift}).  Each
+step computes the new entry at \(a\) from the old entries at \(a\) and
+at \(\flip{a}{d}\) for one bit \(d\).  Section~\ref{sec:runs} combines
+the two tools into the test of the sums.
+Theorem~\ref{b02-thm:bitonic} states the same sort for
+Parts~XII--XVII; its layers are stages in the sense of
+Definition~\ref{def:stage}.
+
+\section{Arrays indexed by a cube}\label{sec:cube}
+
+This section defines stages and shows that a stage combines entries
+at one address or at two addresses that differ in one bit.
+
+\begin{definition}\label{def:stage}
+  Let \(E,E'\) be sets and let \(d\) be an integer with
+  \(0\le d<b'\).  A \emph{stage in bit \(d\)} is a map \(\Phi\) from
+  the arrays of length \(2^{b'}\) with entries in \(E\) to the arrays
+  of length \(2^{b'}\) with entries in \(E'\) with the following
+  property: for each index \(a\) there is a function
+  \(\varphi_a\colon E\times E\to E'\) such that
+  \[
+    \Phi(y)_a=\varphi_a\bigl(y_a,\,y_{\flip{a}{d}}\bigr)
+    \qquad\text{for every array \(y\) and every index \(a\).}
+  \]
+\end{definition}
+
+\begin{example}\label{eg:stage}
+  Let \(b'=2\) and \(E=E'=\Z\).  The pairs \(\{a,\flip{a}{1}\}\) are
+  \(\{0,2\}\) and \(\{1,3\}\), and the map
+  \[
+    (y_0,y_1,y_2,y_3)\longmapsto
+    \bigl(\min(y_0,y_2),\ \min(y_1,y_3),\ \max(y_0,y_2),\
+    \max(y_1,y_3)\bigr)
+  \]
+  is a stage in bit \(1\).  The map that exchanges \(y_0\) and \(y_3\)
+  is not a stage in bit \(0\) or in bit \(1\): its entry at the index
+  \(0\) is \(y_3\), which is not a function of \((y_0,y_1)\) or of
+  \((y_0,y_2)\).
+\end{example}
+
+Let \(\ell\) be an integer with \(0\le\ell\le b'\).  The
+\emph{address} of an index \(a\) is the word
+\((a_{b'-1},\dots,a_{b'-\ell})\) of its \(\ell\) highest bits, and
+the \emph{offset} of \(a\) is the word \((a_{b'-\ell-1},\dots,a_0)\)
+of its other bits.  Thus the addresses are the elements of
+\(\bits^{\ell}\), each address is the address of \(2^{b'-\ell}\)
+consecutive indices, and the addresses increase with the index.
+
+\begin{problem}\label{pr:index}
+  Let \(a\) be an index and \(0\le d<b'\).  Show that \(a\) and
+  \(\flip{a}{d}\) have the same address if \(d<b'-\ell\), and that
+  they have the same offset and addresses that differ in exactly one
+  bit if \(d\ge b'-\ell\).  Check that for \(b'=3\), \(\ell=2\) and
+  \(a=5\) the indices \(\flip{a}{0}=4\), \(\flip{a}{1}=7\),
+  \(\flip{a}{2}=1\) have addresses \((1,0)\), \((1,1)\), \((0,0)\) and
+  offsets \((0)\), \((1)\), \((1)\).
+\end{problem}
+% End problem: EAH9
+
+\section{Sorting}\label{sec:sort}
+
+This section defines a sequence of \(b'(b'+1)/2\) stages and proves
+that it sorts every array (Proposition~\ref{prop:sort}).  Let \(\Kc\)
+be a totally ordered set, whose elements we call \emph{keys}.  Until
+Problem~\ref{pr:depth} the entries of the arrays are keys.  An array
+is \emph{nondecreasing} on a set of consecutive indices if
+\(y_a\le y_{a+1}\) whenever \(a\) and \(a+1\) are in the set, and
+\emph{nonincreasing} if \(y_a\ge y_{a+1}\) there.
+
+For \(0\le e\le b'\), a \emph{block of level \(e\)} is a set of
+indices of the form \(\{c2^e,\,c2^e+1,\dots,(c+1)2^e-1\}\) with
+\(0\le c<2^{b'-e}\).  The \emph{position} of an index \(a\) of this
+block is \(a-c2^e\).  For \(e\ge1\) the \emph{first half} of the block
+consists of its indices of position less than \(2^{e-1}\), and the
+\emph{second half} of the others; both are blocks of level \(e-1\).
+Two indices of a block of level \(e\) are \emph{opposite} if their
+positions differ by \(2^{e-1}\), that is, if they differ in bit
+\(e-1\) only.
+
+\begin{definition}\label{def:sort}
+  Let \(0\le d<b'\), let \(a\) be an index with \(a_d=0\), and put
+  \(a':=a+2^d\).  The \emph{upward comparison} of the pair
+  \(\{a,a'\}\) replaces the entries \((y_a,y_{a'})\) of an array by
+  \((\min(y_a,y_{a'}),\max(y_a,y_{a'}))\), and the \emph{downward
+    comparison} replaces them by
+  \((\max(y_a,y_{a'}),\min(y_a,y_{a'}))\).
+
+  An \emph{operation in bit \(d\)} applies a comparison, upward or
+  downward, to each pair of a set of pairs \(\{a,a+2^d\}\) with
+  \(a_d=0\).  An operation in bit \(d\) is a stage in bit \(d\)
+  (Definition~\ref{def:stage}), since the new entry at each index
+  \(a\) depends only on the old entries at \(a\) and at
+  \(\flip{a}{d}\).
+
+  Let \(B\) be a block of level \(e\).  The \emph{upward merge} of
+  \(B\) is the following sequence of \(e\) operations: for
+  \(d=e-1,e-2,\dots,0\), in this order, apply the upward comparison to
+  every pair \(\{a,a+2^d\}\) with \(a\in B\) and \(a_d=0\).  The
+  \emph{downward merge} of \(B\) is the same sequence with downward
+  comparisons.  We call both a \emph{bitonic merge}.
+
+  The \emph{upward sort} and the \emph{downward sort} of \(B\) are
+  defined by recursion on \(e\).  For \(e=0\) they do nothing.  For
+  \(e\ge1\), perform the upward sort of the first half of \(B\) and
+  the downward sort of the second half of \(B\) together, the \(k\)th
+  operation of the one with the \(k\)th operation of the other.  Then
+  apply the upward merge of \(B\) for the upward sort of \(B\), and
+  the downward merge of \(B\) for the downward sort of \(B\).
+\end{definition}
+
+The first operation of a merge of \(B\) compares opposite indices of
+\(B\), and the remaining operations are the merges of the two halves
+of \(B\), in the same direction.  By induction on \(e\), the upward
+and the downward sort of a block of level \(e\) both consist of
+operations in the bits \(e'-1,e'-2,\dots,0\) for \(e'=1,\dots,e\), in
+this order, so the \(k\)th operations of the sorts of the two halves
+are in the same bit and together form one operation.
+
+\begin{example}\label{eg:four}
+  Let \(b'=2\).  The upward sort of the block \(\{0,1,2,3\}\) has
+  three operations.  The first is the upward comparison of \(\{0,1\}\)
+  together with the downward comparison of \(\{2,3\}\); the second and
+  the third form the upward merge, namely the upward comparisons of
+  \(\{0,2\}\) and \(\{1,3\}\) and then those of \(\{0,1\}\) and
+  \(\{2,3\}\).  They are stages in the bits \(0,1,0\).  The array
+  \(4,2,3,1\) becomes
+  \[
+    2,4,3,1\qquad\text{then}\qquad 2,1,3,4\qquad\text{then}\qquad
+    1,2,3,4.
+  \]
+\end{example}
+
+\begin{problem}\label{pr:eight}
+  Let \(b'=3\).  Show that the upward sort of the block of level \(3\)
+  consists of six stages, in the bits \(0,1,0,2,1,0\), and apply them
+  to the array \(3,7,4,8,6,2,1,5\).  The arrays after the third and the
+  fourth stage are
+  \[
+    3,4,7,8,6,5,2,1\qquad\text{and}\qquad 3,4,2,1,6,5,7,8,
+  \]
+  and the array after the sixth stage is \(1,2,\dots,8\).
+\end{problem}
+% End problem: EAHC
+
+The result of a comparison depends only on the order of the two keys.
+For two indices \(a,c\), \(y_a\le y_c\) holds if and only if
+\(y_c\ge\tau\) for every key \(\tau\) with \(y_a\ge\tau\).  For a key
+\(\tau\), the \emph{indicator at the threshold \(\tau\)} of an array
+\(y\) of keys is the array of zeros and ones \((\one_{y_a\ge\tau})_a\).
+Zeros and ones are ordered by \(0<1\).
+
+\begin{problem}\label{pr:thresholds}
+  Let \(y\) be an array of keys.
+  \begin{enumerate}
+  \item[(a)] Show that \(y\) is nondecreasing on a block if and only
+    if, for every key \(\tau\), its indicator at the threshold \(\tau\)
+    is nondecreasing on that block.
+  \item[(b)] Let \(y'\) be obtained from \(y\) by an upward or a
+    downward comparison of a pair.  Show that for every key \(\tau\)
+    the indicator of \(y'\) at \(\tau\) is obtained from the indicator
+    of \(y\) at \(\tau\) by the same comparison.
+  \end{enumerate}
+\end{problem}
+% End problem: EAHD
+
+By Problem~\ref{pr:thresholds}, a sequence of comparisons sorts every
+array of keys if it sorts every array of zeros and ones.  An array of
+zeros and ones is a \emph{cyclic interval} on a block of level \(e\)
+if there are integers \(s\) and \(k\) with \(0\le k\le2^e\) such that
+the entry is \(1\) exactly at the indices of the block whose position
+is congruent modulo \(2^e\) to one of \(s,s+1,\dots,s+k-1\).  An array
+of keys is \emph{bitonic} on a block if for every key \(\tau\) its
+indicator at the threshold \(\tau\) is a cyclic interval on that
+block.  For \(e=3\) the arrays \(0,0,1,1,1,0,0,0\) and
+\(1,1,0,0,0,0,1,1\) are cyclic intervals with \((s,k)=(2,3)\) and
+\((6,4)\), and \(0,1,0,1,0,0,0,0\) is not a cyclic interval.
+
+\begin{problem}\label{pr:interval}
+  Let \(y\) be an array of keys that is nondecreasing on the first
+  half of a block \(B\) of level \(e\ge1\) and nonincreasing on the
+  second half.  Show that \(y\) is bitonic on \(B\).  For the array
+  \(3,4,7,8,6,5,2,1\) of Problem~\ref{pr:eight}, check that the ones of
+  the indicators at the thresholds \(3\), \(5\), \(7\) are the first
+  six entries, the third to the sixth entry, and the third and fourth
+  entries.
+\end{problem}
+% End problem: EAHE
+
+\begin{problem}\label{pr:half}
+  Let \(y\) be an array of zeros and ones that is a cyclic interval
+  with \(k\) ones on a block \(B\) of level \(e\ge1\), and apply the
+  upward comparison to every pair of opposite indices of \(B\).
+  \begin{enumerate}
+  \item[(a)] Suppose that \(k\le2^{e-1}\).  Show that afterwards all
+    entries on the first half of \(B\) are \(0\), and that the array is
+    a cyclic interval with \(k\) ones on the second half.
+  \item[(b)] Suppose that \(k>2^{e-1}\).  Show that afterwards all
+    entries on the second half of \(B\) are \(1\), and that the array
+    is a cyclic interval with \(k-2^{e-1}\) ones on the first half.
+  \end{enumerate}
+\end{problem}
+% End problem: EAHF
+
+\begin{problem}\label{pr:merge}
+  Let \(B\) be a block of level \(e\).
+  \begin{enumerate}
+  \item[(a)] Show that the upward merge of \(B\) turns every array of
+    keys that is bitonic on \(B\) into an array that is nondecreasing
+    on \(B\), and that the downward merge turns it into an array that
+    is nonincreasing on \(B\).
+  \item[(b)] Deduce that the upward sort of \(B\) turns every array of
+    keys into an array that is nondecreasing on \(B\), and the downward
+    sort into one that is nonincreasing on \(B\).
+  \end{enumerate}
+\end{problem}
+% End problem: EAHG
+
+\begin{problem}\label{pr:depth}
+  Show that the upward sort of the block of level \(b'\) consists of
+  \(b'(b'+1)/2\le b'^2\) stages.  For \(e=1,2,\dots,b'\) in this order,
+  consider the stages in the bits \(e-1,e-2,\dots,0\).  Show that in
+  the stage in bit \(d\) with this \(e\) the comparison of a pair
+  \(\{a,a+2^d\}\) with \(a_d=0\) is upward if \(e=b'\) or \(a_e=0\),
+  and downward otherwise.  The numbers of stages for \(b'=1,2,3,4\)
+  are \(1,3,6,10\).
+\end{problem}
+% End problem: EAHH
+
+Chapter~\ref{zo18-chap} sorts entries that contain more than their
+key, and several entries may have the same key.  Let \(E\) be a set with a map
+\(\kappa\colon E\to\Kc\); we call \(\kappa(y)\) the key of \(y\in E\).
+For arrays with entries in \(E\) a comparison of a pair compares the
+keys of the two entries; it leaves both entries in place if their keys
+are equal or already in the required order, and exchanges the two
+entries otherwise.  Entries with equal keys need not keep their order:
+for \(b'=2\) the upward sort turns
+\((0,\mathsf{a}),(1,\mathsf{b}),(0,\mathsf{c}),(0,\mathsf{d})\), with
+the key in the first place, into
+\((0,\mathsf{a}),(0,\mathsf{d}),(0,\mathsf{c}),(1,\mathsf{b})\).
+
+\begin{problem}\label{pr:payload}
+  Let \(y\) be an array with entries in \(E\), and let \(y'\) be the
+  result of the upward sort of the block of level \(b'\).  Show that
+  \(y'\) is determined by \(y\), that there is a permutation \(\pi\) of
+  the indices with \(y'_a=y_{\pi(a)}\) for every \(a\), and that
+  \(\kappa(y'_0)\le\kappa(y'_1)\le\dots\le\kappa(y'_{2^{b'}-1})\).
+\end{problem}
+% End problem: EAHJ
+
+Problems~\ref{pr:thresholds}--\ref{pr:payload} give the following.
+
+\begin{proposition}\label{prop:sort}
+  
+  Let \(E\) be a set with a map \(\kappa\) to a totally ordered set.
+  The upward sort of the block of level \(b'\) is a sequence of
+  \(b'(b'+1)/2\) stages on the arrays of length \(2^{b'}\) with entries
+  in \(E\).  The bit of each stage, and for each pair whether its
+  comparison is upward or downward, depend only on \(b'\) and on the
+  number of the stage.  The sequence turns every array \(y\) into an
+  array \(y'\), determined by \(y\), that is a rearrangement of \(y\)
+  and satisfies
+  \(\kappa(y'_0)\le\kappa(y'_1)\le\dots\le\kappa(y'_{2^{b'}-1})\).
+\end{proposition}
+
+\section{Shifting by one address}\label{sec:shift}
+
+After a sort, the test of Section~\ref{sec:runs} compares the entries
+at the indices \(a-1\) and \(a\), which can differ in many bits
+(\(3\) and \(4\) differ in three).  This section moves every entry from
+an address \(p\) to the address \(p+1\) in \(\ell\) stages
+\cite[\S15.5]{Z}. 
+In this section the arrays have length \(2^{\ell}\), with one entry at
+each address \(p\in\bits^{\ell}\), which we identify with the integer
+\(\sum_jp_j2^j\); a stage in bit \(j\), for \(0\le j<\ell\), is
+defined as in Definition~\ref{def:stage} with \(\ell\) in place of
+\(b'\).  Addition is modulo \(2^{\ell}\).
+
+\begin{proposition}\label{prop:shift}
+  
+  For \(0\le j<\ell\) let \(\Sigma_j\) be the map that exchanges the
+  entries at \(p\) and at \(\flip{p}{j}\) for every address \(p\) whose
+  bits \(0,1,\dots,j-1\) are all \(1\), and leaves the other entries in
+  place.  Then each \(\Sigma_j\) is a stage in bit \(j\), and
+  \(\Sigma_0\circ\Sigma_1\circ\dots\circ\Sigma_{\ell-1}\), which applies
+  \(\Sigma_{\ell-1}\) first, maps every array \(y\) to the array \(y'\)
+  with \(y'_{p+1}=y_p\) for every address \(p\).
+\end{proposition}
+
+\begin{problem}\label{pr:carry}
+  Prove Proposition~\ref{prop:shift}.  For \(\ell=3\), check that the
+  array \(\mathsf{a},\mathsf{b},\dots,\mathsf{h}\) becomes
+  \[
+    \mathsf{a}\mathsf{b}\mathsf{c}\mathsf{h}\mathsf{e}\mathsf{f}\mathsf{g}\mathsf{d},\qquad
+    \mathsf{a}\mathsf{h}\mathsf{c}\mathsf{b}\mathsf{e}\mathsf{d}\mathsf{g}\mathsf{f},\qquad
+    \mathsf{h}\mathsf{a}\mathsf{b}\mathsf{c}\mathsf{d}\mathsf{e}\mathsf{f}\mathsf{g}
+  \]
+  after \(\Sigma_2\), \(\Sigma_1\) and \(\Sigma_0\).
+\end{problem}
+% End problem: EATX
+
+\section{Totals in runs}\label{sec:runs}
+
+This section tests that, in a list of integer amounts sorted by name,
+the total for each name is at most a bound for that name; the test
+reads data at one address and at its neighbors only
+\cite[\S15.5]{Z}. 
+Let \(\Kc\) be a totally ordered set, the set of \emph{names}, and let
+a \emph{bound} \(\lambda(\alpha)\in\Z_{\ge0}\) be given for each name
+\(\alpha\).  Let \(y\) be an array whose entries are pairs
+\((\alpha,q)\) of a name and an integer \emph{amount}, sorted by name
+(Proposition~\ref{prop:sort}).  A \emph{run} is a set of consecutive
+indices whose entries have one common name and that is contained in
+no larger such set; its \emph{first member} and its \emph{last member}
+are its smallest and its largest index, and its \emph{total} is the sum
+of the amounts of its entries.  The condition to be tested is
+\begin{equation}\label{eq:run-test}
+  \text{the total of every run with name \(\alpha\) is at most
+    \(\lambda(\alpha)\).}
+\end{equation}
+Since \(y\) is sorted by name, the indices whose entries have the name
+\(\alpha\) form a single run if \(\alpha\) occurs and no run otherwise.
+Thus \eqref{eq:run-test} says that for every name \(\alpha\) the sum of
+the amounts of the entries with name \(\alpha\) is at most
+\(\lambda(\alpha)\).  For a name that occurs in no entry this sum is
+\(0\le\lambda(\alpha)\).
+
+The \emph{running totals} of \(y\) are the integers \(s_a\) defined by
+\(s_a:=q_a\) if \(a\) is the first member of its run and
+\(s_a:=s_{a-1}+q_a\) otherwise, where \(q_a\) is the amount at \(a\).
+An index \(a\ge1\) is the first member of its run if and only if the
+names at \(a-1\) and at \(a\) differ, and then \(a-1\) is the last
+member of its run.
+
+\begin{problem}\label{pr:runs}
+  \begin{enumerate}
+  \item[(a)] Let \(a\) be an index of a run.  Show that \(s_a\) is the
+    sum of the amounts at the indices \(a'\le a\) of that run.  Deduce
+    that \eqref{eq:run-test} holds if and only if
+    \(s_a\le\lambda(\alpha)\) at the last member \(a\) of every run,
+    \(\alpha\) being its name.
+  \item[(b)] A run has three entries with the amounts \(5,-4,3\), in
+    this order, and bound \(4\).  Check that the numbers \(s_a\) are
+    \(5,1,4\), so that the run passes the test of (a), although
+    \(s_a\) exceeds the bound at its first member.
+  \end{enumerate}
+\end{problem}
+% End problem: EAHT
+
+Now let \(0\le\ell\le b'\) and use the addresses of
+Section~\ref{sec:cube}.  The \emph{local rules} at an index \(a\ge1\)
+are: if the names at \(a-1\) and \(a\) agree, then
+\(s_a=s_{a-1}+q_a\); if they differ, then \(s_a=q_a\) and
+\(s_{a-1}\le\lambda(\alpha)\), where \(\alpha\) is the name at
+\(a-1\).  At \(a=0\) the rule is \(s_0=q_0\), and at the last index
+\(2^{b'}-1\) it includes \(s_{2^{b'}-1}\le\lambda(\alpha)\) for its
+name \(\alpha\).  The rules at \(a\) read the entries and totals at
+\(a\) and at \(a-1\).  If \(a\) is not the first index of its address,
+then \(a-1\) has the same address.  The rules at the first index of an
+address \(p\ne0\) read the pair (entry, total) at the last index of
+the address \(p-1\).  Proposition~\ref{prop:shift}, applied to the
+array of these pairs, one for each address, moves this pair to
+\(p\).  At the
+address \(0\) the pair brought from the address \(2^{\ell}-1\) is not
+used.
+
+\begin{problem}\label{pr:forced-entries}
+  Let \(y\) be an array of length \(2^{b'}\) of pairs (name, amount).
+  Suppose that integers \(t_a\), one for each index, and arrays
+  \(z^{(0)},z^{(1)},\dots,z^{(\ell)}\) of length \(2^{\ell}\) satisfy:
+  \(z^{(0)}\) is the array of the pairs \((y_a,t_a)\) at the last
+  indices \(a\) of the addresses; \(z^{(k)}\) is \(\Sigma_{\ell-k}\)
+  applied to \(z^{(k-1)}\) for \(1\le k\le\ell\); and the local rules
+  hold at every index with \(t\) in place of \(s\), the pair at the
+  last index of \(p-1\) being read in \(z^{(\ell)}\) at \(p\).  Show
+  that \(t_a=s_a\) for every \(a\), that the arrays \(z^{(k)}\) are
+  determined by \(y\), and that such \(t\) and \(z^{(k)}\) exist if and
+  only if \eqref{eq:run-test} holds.
+\end{problem}
+% End problem: EATY
+
+\begin{leanremark}
+  The Lean files of the repository \cite{Z} contain the sorting network
+  in the file
+  \href{https://github.com/suquark/understanding-rh/blob/72c2dc6/RH/Tensor/Identities/Batcher.lean}{\nolinkurl{RH/Tensor/Identities/Batcher.lean}}.  The functions
+  \leansrc{RH/Tensor/Identities/Batcher.lean}{85}{\nolinkurl{merge}} and
+  \leansrc{RH/Tensor/Identities/Batcher.lean}{92}{\nolinkurl{sort}} are
+  the merge and the sort of Definition~\ref{def:sort}, with a Boolean
+  argument for the direction.
+  \leansrc{RH/Tensor/Identities/Batcher.lean}{187}{\nolinkurl{sort_perm}}
+  states that the output is a rearrangement of the input,
+  \leansrc{RH/Tensor/Identities/Batcher.lean}{348}{\nolinkurl{sort_bits}}
+  that an array of Boolean values is sorted, and
+  \leansrc{RH/Tensor/Identities/Batcher.lean}{371}{\nolinkurl{sort_monotone}}
+  that the upward sort of an array with entries in a linear order is
+  monotone; the proof of the last uses thresholds as in
+  Problem~\ref{pr:thresholds}.
+  \leansrc{RH/Tensor/Identities/Batcher.lean}{416}{\nolinkurl{partner_local}}
+  and
+  \leansrc{RH/Tensor/Identities/Batcher.lean}{423}{\nolinkurl{partner_cross}}
+  are the two cases of Problem~\ref{pr:index}.
+  \leansrc{RH/Tensor/Identities/Batcher.lean}{657}{\nolinkurl{length_layers}}
+  bounds the number of stages by \(b'^2\), and
+  \leansrc{RH/Tensor/Identities/Batcher.lean}{659}{\nolinkurl{layers_fold}}
+  states that performing the stages one after another is the upward
+  sort; the rule
+  \leansrc{RH/Tensor/Identities/Batcher.lean}{599}{\nolinkurl{Layer.minSel}}
+  for the direction of a comparison is that of Problem~\ref{pr:depth}.
+  The shift is
+  \leansrc{RH/Tensor/Simulation/HostNetwork.lean}{375}{\nolinkurl{shift}},
+  with \(\ell\) stages
+  (\leansrc{RH/Tensor/Simulation/HostNetwork.lean}{386}{\nolinkurl{shift_depth}})
+  and output \(y'_{p+1}=y_p\)
+  (\leansrc{RH/Tensor/Simulation/HostNetwork.lean}{388}{\nolinkurl{shift_output}});
+  it takes the bits from low to high, with the borrow condition of
+  subtracting one in place of the carry condition of
+  Proposition~\ref{prop:shift}.  The local rules of
+  Section~\ref{sec:runs} are
+  \leansrc{RH/Tensor/Simulation/HostCargo.lean}{148}{\nolinkurl{Cargo.Step}},
+  which tests the total of the last member of a run at the next index
+  and, at the index \(0\), the total at the last index;
+  \leansrc{RH/Tensor/Simulation/HostCargo.lean}{243}{\nolinkurl{Cargo.steps_iff}}
+  is Problem~\ref{pr:forced-entries} for one array without addresses,
+  and
+  \leansrc{RH/Tensor/Simulation/HostCargo.lean}{335}{\nolinkurl{Cargo.check_iff}}
+  adds the sort and the shift, distributed over the addresses.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall stages (Definition~\ref{def:stage}), the sort
+(Definition~\ref{def:sort}, Proposition~\ref{prop:sort}) and the shift
+(Proposition~\ref{prop:shift}).  Attempt these problems without
+consulting the chapter.
+
+\begin{problem}\label{pr:back-sort}
+  \emph{Reconstruct.}  Prove that the upward merge of a block turns an
+  array that is nondecreasing on the first half of the block and
+  nonincreasing on the second half into an array that is nondecreasing
+  on the block.  Say which property of arrays of zeros and ones is
+  preserved from one operation of the merge to the next, and why it
+  suffices to treat zeros and ones.
+\end{problem}
+% End problem: EAHX
+
+\begin{problem}\label{pr:back-partial}
+  \emph{Vary it.}  In Section~\ref{sec:runs}, replace the test at the
+  last member of each run by the test \(s_a\le\lambda(\alpha)\) at
+  every member \(a\).  Show that a run with the amounts \(5,-4,3\) and
+  the bound \(4\) is rejected and that the same amounts in the order
+  \(-4,5,3\) are accepted.  Deduce that the changed test is not
+  equivalent to \eqref{eq:run-test}, and that its result depends on
+  the order of the entries inside a run, which the sort by name does
+  not prescribe.
+\end{problem}
+% End problem: EAHY
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:cube}}
+\begin{description}
+\item[\ref{pr:index}] The address consists of the bits
+  \(b'-\ell,\dots,b'-1\) and the offset of the bits
+  \(0,\dots,b'-\ell-1\); the index \(\flip{a}{d}\) changes one of
+  them.  Write \(5\), \(4\), \(7\), \(1\) with three binary digits.
+\end{description}
+
+\subsection*{\S\ref{sec:sort}}
+\begin{description}
+\item[\ref{pr:eight}] The first stage compares \(\{0,1\}\) and
+  \(\{4,5\}\) upward and \(\{2,3\}\) and \(\{6,7\}\) downward.  The
+  second and third stages are the upward merge of \(\{0,1,2,3\}\)
+  together with the downward merge of \(\{4,5,6,7\}\), as in
+  Example~\ref{eg:four}.
+\item[\ref{pr:thresholds}] For (a), if \(y_a>y_{a+1}\) take
+  \(\tau=y_a\).  For (b), the map \(y\mapsto\one_{y\ge\tau}\) from
+  keys to \(\{0,1\}\) is nondecreasing, so it maps the smaller of two
+  keys to the smaller of their two images.
+\item[\ref{pr:interval}] At a threshold the ones of the first half are
+  its last entries and the ones of the second half are its first
+  entries, so at each threshold the ones form one interval of
+  consecutive positions.
+\item[\ref{pr:half}] A set of at most \(2^{e-1}\) consecutive residues
+  modulo \(2^e\) contains at most one index of each opposite pair, and
+  reduction modulo \(2^{e-1}\) maps it to consecutive residues.  For
+  (b), the zeros of a cyclic interval form a cyclic interval; exchange
+  the roles of \(0\) and \(1\) and of the two halves.
+\item[\ref{pr:merge}] For (a), induct on \(e\).  By
+  Problems~\ref{pr:thresholds}(b) and~\ref{pr:half}, after the first
+  operation the array is bitonic on each half, and at every threshold
+  the first half is all zeros or the second half is all ones.  For the
+  downward merge reverse the order of the keys.  An array bitonic for
+  one order is bitonic for the other, since \(\{a:y_a>\tau\}\) is
+  \(\{a:y_a\ge\sigma\}\) for the least entry \(\sigma>\tau\) or is
+  empty, and the complement of a cyclic interval is one.  For (b),
+  induct on \(e\) with Problem~\ref{pr:interval}.
+\item[\ref{pr:depth}] Write \(c_e\) for the number of operations of a
+  sort of a block of level \(e\); then \(c_e=c_{e-1}+e\).  A block of
+  level \(e<b'\) is the first half of a block of level \(e+1\) if and
+  only if bit \(e\) of its indices is \(0\).
+\item[\ref{pr:payload}] Each comparison either leaves two entries in
+  place or exchanges them, by a rule that reads only their keys; apply
+  Problem~\ref{pr:merge}(b) to the array of keys.
+\end{description}
+
+\subsection*{\S\ref{sec:shift}}
+\begin{description}
+\item[\ref{pr:carry}] The condition on \(p\) holds for \(p\) if and
+  only if it holds for \(\flip{p}{j}\).  Follow the entry that starts
+  at \(p\): when \(\Sigma_j\) acts, bits \(0,\dots,j-1\) of its
+  current address are still those of \(p\), so it moves exactly when
+  adding \(1\) to \(p\) carries into bit \(j\).
+\end{description}
+
+\subsection*{\S\ref{sec:runs}}
+\begin{description}
+\item[\ref{pr:runs}] Induct along the run.  In (b) the totals are
+  \(5\), \(5-4\), \(5-4+3\).
+\item[\ref{pr:forced-entries}] By Proposition~\ref{prop:shift} the
+  pair read at \(p\ne0\) is \((y_a,t_a)\) for the last index \(a\) of
+  \(p-1\).  Then induct on the index: the rule at \(a\) fixes \(t_a\)
+  from \(t_{a-1}\).  The tests in the rules are those of
+  Problem~\ref{pr:runs}(a).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-sort}] Pass to the indicator at each threshold;
+  show that the ones form a cyclic interval; follow one comparison of
+  opposite indices in the two cases of at most half and more than half
+  ones; then recurse on the two halves.
+\item[\ref{pr:back-partial}] Compute the partial totals in both
+  orders, compare each with the bound, and compare the total with the
+  bound.
+\end{description}
+
+\begin{thebibliography}{Kn}
+\bibitem[Kn]{Kn} D. E. Knuth, \emph{The Art of Computer Programming, Volume 3: Sorting and Searching}, 2nd ed., Addison--Wesley, 1998.
+\bibitem[Z]{Z} S.~Zhuang, \emph{A constructive bound for weighted prime sums in the tensor proof of the Riemann hypothesis}, version~2, 2026, \url{https://github.com/suquark/understanding-rh/tree/72c2dc6}, commit \texttt{72c2dc6}.
+\end{thebibliography}

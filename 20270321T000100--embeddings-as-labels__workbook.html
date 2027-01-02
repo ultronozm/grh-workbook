@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-6f65/w987WQGNVAaNXrHQI3o7Ont1xqeOcAYL8Z4ZqI=' 'sha256-A6mx3I3VnqcN0R8/JTLpSIYsdCL/Hx1fzMeiUVlcXQM=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>ATC 1. Embeddings as labels</title>
+  <link rel="stylesheet" href="tex-site/tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"Q":"\\mathbb{Q}","R":"\\mathbb{R}","Z":"\\mathbb{Z}","F":"\\mathbb{F}","Qbar":"\\overline{\\Q}","Gal":"\\operatorname{Gal}","SU":"\\mathrm{SU}","re":"\\operatorname{Re}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20270321T000100--embeddings-as-labels__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="ATC 1">
+<meta name="tex-site:chapter" content="ATC 1">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org","bsd.org","rcc.org","lgn.org","pcv.org","rmo.org","sec.org","atc.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *","BSD Part *","RCC Part *","LGN Part *","PCV Part *","RMO Part *","SEC Part *","ATC Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20270321T000100--embeddings-as-labels__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2027-01-02 01:54:00
+      <a href="20270321T000100--embeddings-as-labels__workbook.tex" class="my-link">tex</a>
+      <a href="20270321T000100--embeddings-as-labels__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20270321T000100--embeddings-as-labels__workbook.tex" class="my-link">history</a>
+
+      <a href="atc.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">ATC 1. Embeddings as labels <a class="stable-tag" href="tag/EGU7.html" title="Stable tag: cite as Tag EGU7">Tag EGU7</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:galois" id="toc-sec:galois">§1.1. Embeddings and Frobenius</a></li>
+<li><a href="#sec:limit" id="toc-sec:limit">§1.2. The Galois system and the group <span class="math inline">\(K\)</span></a></li>
+<li><a href="#sec:more" id="toc-sec:more">§1.3. What the larger system adds</a></li>
+<li><a href="#sec:framing" id="toc-sec:framing">§1.4. What the source says about the analogy</a></li>
+<li><a href="#sec:plan" id="toc-sec:plan">§1.5. What is quoted and what is proved</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§1.6. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secgalois" id="toc-secgalois">§1.1</a></li>
+<li><a href="#seclimit" id="toc-seclimit">§1.2</a></li>
+<li><a href="#secmore" id="toc-secmore">§1.3</a></li>
+<li><a href="#secback" id="toc-secback">§1.6</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<p>For a finite Galois extension <span class="math inline">\(L/\mathbb{Q}\)</span>, the group <span class="math inline">\(\operatorname{Gal}(L/\mathbb{Q})\)</span> permutes the embeddings of <span class="math inline">\(L\)</span> in <span class="math inline">\(\overline{\mathbb{Q}}\)</span>, and the inverse limit of these groups is <span class="math inline">\(\operatorname{Gal}(\overline{\mathbb{Q}}/\mathbb{Q})\)</span>. The arithmetic tensor curve of <span class="citation" data-cites="I">[<a href="#ref-I">I</a>]</span> has a <em>group of motions</em> <span class="math inline">\(\mathbb{R}\times K\)</span>. Here <span class="math inline">\(K\)</span> is a compact group that maps onto <span class="math inline">\(\operatorname{Gal}(\overline{\mathbb{Q}}/\mathbb{Q})\)</span>, and it is an inverse limit of compact Lie groups. Which inverse system gives <span class="math inline">\(K\)</span>, and what takes the place of the embeddings?</p>
+<p>We start with the embeddings themselves. The embeddings of <span class="math inline">\(L\)</span> are the elements of <span class="math inline">\(\operatorname{Gal}(L/\mathbb{Q})\)</span>, and we call the inverse of an embedding its label. At each prime <span class="math inline">\(p\)</span> unramified in <span class="math inline">\(L\)</span>, the construction of <span class="citation" data-cites="I">[<a href="#ref-I">I</a>]</span> multiplies the labels on the right by a Frobenius element at <span class="math inline">\(p\)</span> and adds <span class="math inline">\(\log p\)</span> to a real coordinate, the time. The system that gives <span class="math inline">\(K\)</span> contains the groups <span class="math inline">\(\operatorname{Gal}(L/\mathbb{Q})\)</span> and also infinite compact Lie groups <span class="math inline">\(G\)</span>. The elements of <span class="math inline">\(G\)</span> are again called labels, and at each prime outside a finite set they are multiplied on the right by an element of <span class="math inline">\(G\)</span>. Even <span class="math inline">\(\mathrm{SU}(2)\)</span> occurs as <span class="math inline">\(G\)</span>.</p>
+<p>Chapters <a href="#chap" data-reference-type="ref" data-reference="chap">ATC 1</a>–<a href="20270321T000960--where-the-compact-factor-comes-from__workbook.html#chap" data-reference-type="ref" data-reference="atc15-chap">ATC 15</a> construct <span class="math inline">\(K\)</span> as the inverse limit of this system and prove the following, for a prime <span class="math inline">\(p\)</span> and a number field <span class="math inline">\(F\subset\overline{\mathbb{Q}}\)</span>. The construction starts from one quoted existence theorem: for an admissible price (Definition <a href="20270321T000200--an-admissible-price__workbook.html#def:admissible" data-reference-type="ref" data-reference="atc2-def:admissible">2.2.1</a>) there is an <em>arithmetic</em>, an arithmetic system with place evaluations at every prime and with restriction families (Fact <a href="20270321T000400--evaluation-at-frobenius-translates__workbook.html#fact:arithmetic" data-reference-type="ref" data-reference="atc4-fact:arithmetic">4.4.1</a>). A marked level is a compact Lie group with a marking on a restriction family of this arithmetic (Definition <a href="20270321T000600--a-marked-level__workbook.html#def:level" data-reference-type="ref" data-reference="atc6-def:level">6.1.2</a>). The group <span class="math inline">\(K\)</span> is the inverse limit of the groups of the marked levels, and it has a continuous surjective homomorphism <span class="math inline">\(\gamma\colon K\to\operatorname{Gal}(\overline{\mathbb{Q}}/\mathbb{Q})\)</span> (Theorem <a href="20270321T000900--the-group-of-motions__workbook.html#thm:group" data-reference-type="ref" data-reference="atc9-thm:group">9.1.1</a>). An element <span class="math inline">\((x,k)\)</span> of <span class="math inline">\(Z:=\mathbb{R}\times K\)</span> is a motion of time <span class="math inline">\(x\)</span>, and <span class="math inline">\(Z_F:=\mathbb{R}\times\gamma^{-1}(\operatorname{Gal}(\overline{\mathbb{Q}}/F))\)</span>. The group <span class="math inline">\(Z\)</span> acts transitively on a compact set, the positions over <span class="math inline">\(p\)</span> (Definition <a href="20270321T000920--the-orbit-over-a-prime__workbook.html#def:position" data-reference-type="ref" data-reference="atc11-def:position">11.2.1</a>). A position <span class="math inline">\(\xi\)</span> determines a place <span class="math inline">\(w\)</span> of <span class="math inline">\(\overline{\mathbb{Q}}\)</span> above <span class="math inline">\(p\)</span>, and <span class="math inline">\(\gamma\)</span> maps the motions of time zero that fix <span class="math inline">\(\xi\)</span> onto the inertia group of <span class="math inline">\(w\)</span> (Theorem <a href="20270321T000930--the-place-of-a-position__workbook.html#thm:place" data-reference-type="ref" data-reference="atc12-thm:place">12.3.1</a>). Let <span class="math inline">\(v\)</span> be the place of <span class="math inline">\(F\)</span> below <span class="math inline">\(w\)</span>, with ramification index <span class="math inline">\(e_v\)</span>, residue degree <span class="math inline">\(f_v\)</span> and <span class="math inline">\(q_v:=p^{f_v}\)</span>. A <em>return</em> in <span class="math inline">\(Z_F\)</span> is a motion in <span class="math inline">\(Z_F\)</span> of positive time that fixes <span class="math inline">\(\xi\)</span>, and the least time of a return in <span class="math inline">\(Z_F\)</span> is <span class="math inline">\(\log q_v\)</span> (Theorem <a href="20270321T000950--sheets-periods-and-ramification__workbook.html#thm:places" data-reference-type="ref" data-reference="atc14-thm:places">14.1.1</a>, Problem <a href="20270321T000960--where-the-compact-factor-comes-from__workbook.html#pr:field" data-reference-type="ref" data-reference="atc15-pr:field">15.4.3</a>). The motions of time zero that fix <span class="math inline">\(\xi\)</span> permute the <span class="math inline">\(e_vf_v\)</span> sheets of <span class="math inline">\(F\)</span> above <span class="math inline">\(v\)</span> in <span class="math inline">\(f_v\)</span> orbits of size <span class="math inline">\(e_v\)</span>. The group of the motions in <span class="math inline">\(Z_F\)</span> that fix <span class="math inline">\(\xi\)</span> maps onto the product <span class="math inline">\(W_{F_v}\times\mathrm{SU}(2)\)</span> of the local Weil group with a compact group (Problem <a href="20270321T000960--where-the-compact-factor-comes-from__workbook.html#pr:onto" data-reference-type="ref" data-reference="atc15-pr:onto">15.4.1</a>), and this map is an isomorphism by a theorem that we quote (Fact <a href="20270321T000960--where-the-compact-factor-comes-from__workbook.html#fact:local" data-reference-type="ref" data-reference="atc15-fact:local">15.4.1</a>). The factor <span class="math inline">\(\mathrm{SU}(2)\)</span> here is a quotient of the stabilizer of one position. It is the image of that stabilizer in the marked level of the elliptic curve <span class="math inline">\(y^2+xy=x^3+p\)</span> (Theorem <a href="20270321T000960--where-the-compact-factor-comes-from__workbook.html#thm:node" data-reference-type="ref" data-reference="atc15-thm:node">15.3.1</a>), one of the marked levels with group <span class="math inline">\(\mathrm{SU}(2)\)</span> of Section <a href="#sec:more" data-reference-type="ref" data-reference="sec:more">1.3</a>. Chapters <a href="20270321T000200--an-admissible-price__workbook.html#chap" data-reference-type="ref" data-reference="atc2-chap">ATC 2</a> and <a href="20270321T000940--coordinates-and-positions__workbook.html#chap" data-reference-type="ref" data-reference="atc13-chap">ATC 13</a> are not used in the proofs of these statements, except for the existence of an admissible price (Theorem <a href="20270321T000200--an-admissible-price__workbook.html#thm:exist" data-reference-type="ref" data-reference="atc2-thm:exist">2.3.1</a>). Section <a href="#sec:plan" data-reference-type="ref" data-reference="sec:plan">1.5</a> lists the inputs and results.</p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Decomposition groups, inertia groups and Frobenius elements of a finite Galois extension of <span class="math inline">\(\mathbb{Q}\)</span> <span class="citation" data-cites="Ne">[<a href="#ref-Ne">Ne</a>, Ch. I, §9]</span>, and the Galois group of <span class="math inline">\(\overline{\mathbb{Q}}\)</span> as an inverse limit <span class="citation" data-cites="Ne">[<a href="#ref-Ne">Ne</a>, Ch. IV, §1]</span>. Of Chebotarev’s density theorem (Section <a href="20270310T080000--frobenius-elements-in-a-compact-group__workbook.html#sec:cover" data-reference-type="ref" data-reference="rmo8-sec:cover">RMO 8.1</a>) we need only that each of the classes <span class="math inline">\(1,3\)</span> modulo <span class="math inline">\(4\)</span> contains infinitely many primes. No other chapter on the arithmetic tensor curve is assumed. We fix an algebraic closure <span class="math inline">\(\overline{\mathbb{Q}}\)</span> of <span class="math inline">\(\mathbb{Q}\)</span> and write <span class="math inline">\(\Gamma:=\operatorname{Gal}(\overline{\mathbb{Q}}/\mathbb{Q})\)</span>. Number fields are subfields of <span class="math inline">\(\overline{\mathbb{Q}}\)</span>. Finite groups are compact Lie groups of dimension zero.</p>
+<h1 id="sec:galois">§1.1. Embeddings and Frobenius <a class="stable-tag" href="tag/EGU8.html" title="Stable tag: cite as Tag EGU8">Tag EGU8</a></h1>
+<p>We define the motion of a prime in <span class="math inline">\(\mathbb{R}\times\operatorname{Gal}(L/\mathbb{Q})\)</span>. Let <span class="math inline">\(L\)</span> be a finite Galois extension of <span class="math inline">\(\mathbb{Q}\)</span> and <span class="math inline">\(G:=\operatorname{Gal}(L/\mathbb{Q})\)</span>. Every embedding of <span class="math inline">\(L\)</span> in <span class="math inline">\(\overline{\mathbb{Q}}\)</span> has image <span class="math inline">\(L\)</span>, so the embeddings of <span class="math inline">\(L\)</span> are the elements <span class="math inline">\(\gamma\)</span> of <span class="math inline">\(G\)</span>. For a prime <span class="math inline">\(p\)</span> unramified in <span class="math inline">\(L\)</span> and a prime ideal <span class="math inline">\(\mathfrak{p}\)</span> of <span class="math inline">\(L\)</span> above <span class="math inline">\(p\)</span>, the <em>arithmetic Frobenius</em> <span class="math inline">\(\phi_{\mathfrak{p}}\in G\)</span> is the element with <span class="math inline">\(\phi_{\mathfrak{p}}(a)\equiv a^p\)</span> modulo <span class="math inline">\(\mathfrak{p}\)</span> for every integer <span class="math inline">\(a\)</span> of <span class="math inline">\(L\)</span>.</p>
+<p>In <span class="citation" data-cites="I">[<a href="#ref-I">I</a>, Section 8]</span> orders of vanishing are prescribed at the pairs <span class="math inline">\((x,\gamma)\)</span> of a real number <span class="math inline">\(x\)</span>, the <em>log frequency</em>, and an embedding <span class="math inline">\(\gamma\)</span> of <span class="math inline">\(L\)</span>; Chapters <a href="20270321T000500--tapes-slots-and-scalar-profiles__workbook.html#chap" data-reference-type="ref" data-reference="atc5-chap">ATC 5</a> and <a href="20270321T000600--a-marked-level__workbook.html#chap" data-reference-type="ref" data-reference="atc6-chap">ATC 6</a> give the definitions. At an unramified prime <span class="math inline">\(p\)</span>, passing from log frequency <span class="math inline">\(x\)</span> to <span class="math inline">\(x+\log p\)</span> replaces <span class="math inline">\(\gamma\)</span> by <span class="math inline">\(\phi_{\mathfrak{p}}^{-1}\gamma\)</span>, where <span class="math inline">\(\mathfrak{p}\)</span> is a prime above <span class="math inline">\(p\)</span> that depends on a place evaluation at <span class="math inline">\(p\)</span> (Fact <a href="20270321T000600--a-marked-level__workbook.html#fact:levels" data-reference-type="ref" data-reference="atc6-fact:levels">6.2.1</a>(1)). In this chapter we use only this rule, and we write it in terms of the inverse of the embedding.</p>
+<div id="def:crossing" class="definition tex-env" data-tex-kind="definition" data-tex-number="1.1.1"><a class="stable-tag" href="tag/EGU9.html" title="Stable tag: cite as Tag EGU9">Tag EGU9</a>
+<p><strong>Definition 1.1.1</strong>. A <em>label</em> of <span class="math inline">\(L\)</span> is an element <span class="math inline">\(k\)</span> of <span class="math inline">\(G\)</span>; it is the label of the embedding <span class="math inline">\(\gamma=k^{-1}\)</span>. The elements of the group <span class="math inline">\(\mathbb{R}\times G\)</span> are the <em>motions</em> of <span class="math inline">\(L\)</span>, and the <em>time</em> of <span class="math inline">\((x,k)\)</span> is <span class="math inline">\(x\)</span>. Let <span class="math inline">\(p\)</span> be a prime unramified in <span class="math inline">\(L\)</span> and <span class="math inline">\(\mathfrak{p}\)</span> a prime of <span class="math inline">\(L\)</span> above <span class="math inline">\(p\)</span>. The <em>motion at</em> <span class="math inline">\(\mathfrak{p}\)</span> is <span class="math inline">\((\log p,\phi_{\mathfrak{p}})\)</span>, and the <em>crossing at</em> <span class="math inline">\(\mathfrak{p}\)</span> is right multiplication by it: <span class="math display">\[\mathbb{R}\times G\longrightarrow\mathbb{R}\times G,\qquad
+    (x,k)\longmapsto(x+\log p,\;k\phi_{\mathfrak{p}}).\]</span> The primes unramified in <span class="math inline">\(L\)</span> are <em>retained</em> by <span class="math inline">\(L\)</span>, and the primes ramified in <span class="math inline">\(L\)</span> are <em>omitted</em> by <span class="math inline">\(L\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270321T000400--evaluation-at-frobenius-translates__workbook.html">Chapter ATC 4</a>; <a href="20270321T000600--a-marked-level__workbook.html">Chapter ATC 6</a>; <a href="20270325T030000--one-group-at-every-price__workbook.html">Chapter ATC 47</a></div><!-- used-in:end -->
+</div>
+<p>A label in this sense is an element of a group, as in <span class="citation" data-cites="I">[<a href="#ref-I">I</a>]</span>. It is not the label of a field on a cover of Definition <a href="20270215T070000--cusp-forms-are-covers__workbook.html#def:label" data-reference-type="ref" data-reference="lgn7-def:label">LGN 7.1.2</a>.</p>
+<div id="eg:gaussian" class="example tex-env" data-tex-kind="example" data-tex-number="1.1.1">
+<p><strong>Example 1.1.1</strong>. Let <span class="math inline">\(L=\mathbb{Q}(i)\)</span>, so that <span class="math inline">\(G=\{1,c\}\)</span> with <span class="math inline">\(c\)</span> the complex conjugation. The prime <span class="math inline">\(2\)</span> is omitted. For an odd prime <span class="math inline">\(p\)</span> we have <span class="math inline">\(i^p=i\)</span> if <span class="math inline">\(p\equiv1\)</span> and <span class="math inline">\(i^p=-i\)</span> if <span class="math inline">\(p\equiv3\)</span> modulo <span class="math inline">\(4\)</span>, so <span class="math inline">\(\phi_{\mathfrak{p}}=1\)</span> in the first case and <span class="math inline">\(\phi_{\mathfrak{p}}=c\)</span> in the second, for every <span class="math inline">\(\mathfrak{p}\)</span> above <span class="math inline">\(p\)</span>. The crossing at a prime above <span class="math inline">\(5\)</span> fixes both labels, and the crossing at <span class="math inline">\(3\)</span> exchanges them.</p>
+</div>
+<div id="pr:right" class="problem tex-env" data-tex-kind="problem" data-tex-number="1.1.1" data-progress-ids="[&quot;EGUA&quot;,&quot;20270321T000100--embeddings-as-labels__workbook.tex#pr:right&quot;]"><a class="stable-tag" href="tag/EGUA.html" title="Stable tag: cite as Tag EGUA">Tag EGUA</a>
+<p><strong>Problem 1.1.1</strong>. Show that replacing an embedding <span class="math inline">\(\gamma\)</span> by <span class="math inline">\(\phi^{-1}\gamma\)</span> multiplies its label on the right by <span class="math inline">\(\phi\)</span>.</p>
+</div>
+<div id="pr:inverse" class="problem tex-env" data-tex-kind="problem" data-tex-number="1.1.2" data-progress-ids="[&quot;EGUB&quot;,&quot;20270321T000100--embeddings-as-labels__workbook.tex#pr:inverse&quot;]"><a class="stable-tag" href="tag/EGUB.html" title="Stable tag: cite as Tag EGUB">Tag EGUB</a>
+<p><strong>Problem 1.1.2</strong>. In Example <a href="#eg:gaussian" data-reference-type="ref" data-reference="eg:gaussian">1.1.1</a> start from the embedding <span class="math inline">\(\gamma=c\)</span> at log frequency <span class="math inline">\(0\)</span>. Show that its label is <span class="math inline">\(c\)</span>, and that the crossing at <span class="math inline">\(3\)</span>, the crossing at a prime above <span class="math inline">\(5\)</span>, and the crossing at <span class="math inline">\(3\)</span> applied twice give <span class="math inline">\((\log3,1)\)</span>, <span class="math inline">\((\log5,c)\)</span> and <span class="math inline">\((2\log3,c)\)</span>, respectively.</p>
+</div>
+<div id="pr:conj" class="problem tex-env" data-tex-kind="problem" data-tex-number="1.1.3" data-progress-ids="[&quot;EGUC&quot;,&quot;20270321T000100--embeddings-as-labels__workbook.tex#pr:conj&quot;]"><a class="stable-tag" href="tag/EGUC.html" title="Stable tag: cite as Tag EGUC">Tag EGUC</a>
+<p><strong>Problem 1.1.3</strong>. Let <span class="math inline">\(p\)</span> be retained by <span class="math inline">\(L\)</span>, let <span class="math inline">\(\mathfrak{p}\)</span> be a prime of <span class="math inline">\(L\)</span> above <span class="math inline">\(p\)</span>, and let <span class="math inline">\(g\in G\)</span>. Show that <span class="math inline">\(\phi_{g\mathfrak{p}}=g\phi_{\mathfrak{p}}g^{-1}\)</span>. Deduce that the conjugacy class of the motion at <span class="math inline">\(\mathfrak{p}\)</span> in <span class="math inline">\(\mathbb{R}\times G\)</span> depends only on <span class="math inline">\(p\)</span>.</p>
+</div>
+<p>The conjugacy class of <span class="math inline">\(\phi_{\mathfrak{p}}\)</span> in <span class="math inline">\(G\)</span> is the <em>arithmetic Frobenius class</em> of <span class="math inline">\(p\)</span>. Write <span class="math inline">\(\phi_p\)</span> for any of its elements.</p>
+<div id="pr:dense" class="problem tex-env" data-tex-kind="problem" data-tex-number="1.1.4" data-progress-ids="[&quot;EGUD&quot;,&quot;20270321T000100--embeddings-as-labels__workbook.tex#pr:dense&quot;]"><a class="stable-tag" href="tag/EGUD.html" title="Stable tag: cite as Tag EGUD">Tag EGUD</a>
+<p><strong>Problem 1.1.4</strong>. Let <span class="math inline">\(B\)</span> be a finite set of primes containing <span class="math inline">\(2\)</span>. Show that the motions <span class="math inline">\((\log p,\phi_p)\)</span> of <span class="math inline">\(\mathbb{Q}(i)\)</span> at the primes <span class="math inline">\(p\notin B\)</span> generate a dense subgroup of <span class="math inline">\(\mathbb{R}\times\{1,c\}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-trivial">Problem 1.6.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:euler" class="problem tex-env" data-tex-kind="problem" data-tex-number="1.1.5" data-progress-ids="[&quot;EGUE&quot;,&quot;20270321T000100--embeddings-as-labels__workbook.tex#pr:euler&quot;]"><a class="stable-tag" href="tag/EGUE.html" title="Stable tag: cite as Tag EGUE">Tag EGUE</a>
+<p><strong>Problem 1.1.5</strong>. Let <span class="math inline">\(\chi\)</span> be the character of <span class="math inline">\(\{1,c\}\)</span> with <span class="math inline">\(\chi(c)=-1\)</span>. Show that for <span class="math inline">\(\operatorname{Re}s&gt;1\)</span> the product over the primes retained by <span class="math inline">\(\mathbb{Q}(i)\)</span>, <span class="math display">\[\prod_{p\ne2}\bigl(1-\chi(\phi_p)p^{-s}\bigr)^{-1},\]</span> is the Dirichlet <span class="math inline">\(L\)</span>-function of the nontrivial character modulo <span class="math inline">\(4\)</span>, whose Euler factor at <span class="math inline">\(2\)</span> is <span class="math inline">\(1\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-trivial">Problem 1.6.2</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:limit">§1.2. The Galois system and the group <span class="math inline">\(K\)</span> <a class="stable-tag" href="tag/EGUF.html" title="Stable tag: cite as Tag EGUF">Tag EGUF</a></h1>
+<p>We pass to the limit over <span class="math inline">\(L\)</span> and state what <span class="citation" data-cites="I">[<a href="#ref-I">I</a>]</span> provides in the place of the limit group <span class="math inline">\(\mathbb{R}\times\Gamma\)</span>.</p>
+<p>Let <span class="math inline">\(L\subseteq L&#39;\)</span> be finite Galois extensions of <span class="math inline">\(\mathbb{Q}\)</span>. The restriction <span class="math inline">\(\operatorname{Gal}(L&#39;/\mathbb{Q})\to\operatorname{Gal}(L/\mathbb{Q})\)</span> is surjective. For a prime <span class="math inline">\(p\)</span> unramified in <span class="math inline">\(L&#39;\)</span> and a prime <span class="math inline">\(\mathfrak{p}&#39;\)</span> of <span class="math inline">\(L&#39;\)</span> above <span class="math inline">\(p\)</span>, it maps <span class="math inline">\(\phi_{\mathfrak{p}&#39;}\)</span> to <span class="math inline">\(\phi_{\mathfrak{p}}\)</span> with <span class="math inline">\(\mathfrak{p}:=\mathfrak{p}&#39;\cap L\)</span>, because both act as <span class="math inline">\(a\mapsto a^p\)</span> on the integers of <span class="math inline">\(L\)</span> modulo <span class="math inline">\(\mathfrak{p}\)</span>. Hence the identity of <span class="math inline">\(\mathbb{R}\)</span> and the restriction map carry the motion at <span class="math inline">\(\mathfrak{p}&#39;\)</span> to the motion at <span class="math inline">\(\mathfrak{p}\)</span>. The groups <span class="math inline">\(\mathbb{R}\times\operatorname{Gal}(L/\mathbb{Q})\)</span> with these maps form an inverse system, and its limit is <span class="math inline">\(\mathbb{R}\times\Gamma\)</span>.</p>
+<div id="pr:restrict" class="problem tex-env" data-tex-kind="problem" data-tex-number="1.2.1" data-progress-ids="[&quot;EGUG&quot;,&quot;20270321T000100--embeddings-as-labels__workbook.tex#pr:restrict&quot;]"><a class="stable-tag" href="tag/EGUG.html" title="Stable tag: cite as Tag EGUG">Tag EGUG</a>
+<p><strong>Problem 1.2.1</strong>. Choose <span class="math inline">\(\zeta\)</span> with <span class="math inline">\(\zeta^2=i\)</span> and let <span class="math inline">\(L&#39;=\mathbb{Q}(\zeta)\)</span>. Identify <span class="math inline">\(\operatorname{Gal}(L&#39;/\mathbb{Q})\)</span> with <span class="math inline">\((\mathbb{Z}/8)^{\times}\)</span>, where <span class="math inline">\(a\)</span> acts by <span class="math inline">\(\zeta\mapsto\zeta^a\)</span>. Show that the motions at the primes above <span class="math inline">\(3,5,7\)</span> are <span class="math inline">\((\log3,3)\)</span>, <span class="math inline">\((\log5,5)\)</span>, <span class="math inline">\((\log7,7)\)</span>, and that their images in <span class="math inline">\(\mathbb{R}\times\operatorname{Gal}(\mathbb{Q}(i)/\mathbb{Q})\)</span> have second coordinates <span class="math inline">\(c,1,c\)</span>.</p>
+</div>
+<p>A prime retained by <span class="math inline">\(L&#39;\)</span> is retained by <span class="math inline">\(L\)</span>, but not conversely: the prime <span class="math inline">\(2\)</span> is retained by <span class="math inline">\(\mathbb{Q}\)</span> and omitted by <span class="math inline">\(\mathbb{Q}(i)\)</span>. The next problem shows that every prime is omitted by some <span class="math inline">\(L\)</span>, and that <span class="math inline">\(\mathbb{R}\times\Gamma\)</span> contains, for each place of <span class="math inline">\(\overline{\mathbb{Q}}\)</span> above <span class="math inline">\(p\)</span>, a coset of elements of time <span class="math inline">\(\log p\)</span> in the place of one motion at <span class="math inline">\(p\)</span>. Recall that a place <span class="math inline">\(w\)</span> of <span class="math inline">\(\overline{\mathbb{Q}}\)</span> above <span class="math inline">\(p\)</span> has a decomposition group <span class="math inline">\(\Gamma_w\subset\Gamma\)</span>, which acts on the residue field <span class="math inline">\(\overline{\mathbb{F}}_p\)</span> of <span class="math inline">\(w\)</span>, and that the kernel of this action is the inertia group <span class="math inline">\(I_w\)</span>.</p>
+<div id="pr:omit" class="problem tex-env" data-tex-kind="problem" data-tex-number="1.2.2" data-progress-ids="[&quot;EGUH&quot;,&quot;20270321T000100--embeddings-as-labels__workbook.tex#pr:omit&quot;]"><a class="stable-tag" href="tag/EGUH.html" title="Stable tag: cite as Tag EGUH">Tag EGUH</a>
+<p><strong>Problem 1.2.2</strong>. Let <span class="math inline">\(p\)</span> be a prime and <span class="math inline">\(w\)</span> a place of <span class="math inline">\(\overline{\mathbb{Q}}\)</span> above <span class="math inline">\(p\)</span>.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> Show that <span class="math inline">\(p\)</span> is omitted by <span class="math inline">\(\mathbb{Q}(\sqrt{p})\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> Show that the elements of <span class="math inline">\(\Gamma_w\)</span> that act on <span class="math inline">\(\overline{\mathbb{F}}_p\)</span> by <span class="math inline">\(a\mapsto a^p\)</span> form a coset <span class="math inline">\(\phi I_w\)</span>, that they all restrict to the arithmetic Frobenius at the prime of <span class="math inline">\(L\)</span> below <span class="math inline">\(w\)</span> when <span class="math inline">\(L\)</span> retains <span class="math inline">\(p\)</span>, and that each of the two elements of <span class="math inline">\(\operatorname{Gal}(\mathbb{Q}(\sqrt{p})/\mathbb{Q})\)</span> is the restriction of one of them.</p></li>
+</ol>
+</div>
+<p>A <em>level</em> of a compact group <span class="math inline">\(K\)</span> is a quotient <span class="math inline">\(G=K/N\)</span> by a closed normal subgroup <span class="math inline">\(N\)</span> such that <span class="math inline">\(G\)</span> is a Lie group. A level <span class="math inline">\(K/N&#39;\)</span> <em>refines</em> <span class="math inline">\(K/N\)</span> if <span class="math inline">\(N&#39;\subseteq N\)</span>. The levels of <span class="math inline">\(\Gamma\)</span> are the groups <span class="math inline">\(\operatorname{Gal}(L/\mathbb{Q})\)</span>, because a compact Lie group that is totally disconnected is finite. The following Fact summarizes results of Chapters <a href="20270321T000200--an-admissible-price__workbook.html#chap" data-reference-type="ref" data-reference="atc2-chap">ATC 2</a>–<a href="20270321T000930--the-place-of-a-position__workbook.html#chap" data-reference-type="ref" data-reference="atc12-chap">ATC 12</a>. In this chapter we use it only for the comparison of Sections <a href="#sec:more" data-reference-type="ref" data-reference="sec:more">1.3</a> and <a href="#sec:framing" data-reference-type="ref" data-reference="sec:framing">1.4</a>. An admissible price is defined in Definition <a href="20270321T000200--an-admissible-price__workbook.html#def:admissible" data-reference-type="ref" data-reference="atc2-def:admissible">2.2.1</a>. A level of <span class="math inline">\(K\)</span> retains a prime if one of its markings does (Remark <a href="20270321T000900--the-group-of-motions__workbook.html#rem:retained" data-reference-type="ref" data-reference="atc9-rem:retained">9.1.1</a>).</p>
+<div id="fact:group" class="fact tex-env" data-tex-kind="fact" data-tex-number="1.2.1">
+<p><strong>Fact 1.2.1</strong> (<span><span class="citation" data-cites="I">[<a href="#ref-I">I</a>, Theorems 4.1, 8.8 and 17.5, Proposition 10.10]</span></span>). <em>For each admissible price there are a compact metrizable group <span class="math inline">\(K\)</span> and a continuous surjective homomorphism <span class="math display">\[\gamma:K\longrightarrow\Gamma=\operatorname{Gal}(\overline{\mathbb{Q}}/\mathbb{Q}),\]</span> with the following data. Each level <span class="math inline">\(G\)</span> of <span class="math inline">\(K\)</span> has a finite set of primes, said to be <em>omitted</em> at <span class="math inline">\(G\)</span>. Every other prime <span class="math inline">\(p\)</span> is said to be <em>retained</em> at <span class="math inline">\(G\)</span> and has a conjugacy class of <span class="math inline">\(G\)</span>, the <em>class of <span class="math inline">\(p\)</span> at <span class="math inline">\(G\)</span></em>. If <span class="math inline">\(G&#39;\)</span> refines <span class="math inline">\(G\)</span> and <span class="math inline">\(p\)</span> is retained at both levels, then the projection <span class="math inline">\(G&#39;\to G\)</span> maps the class of <span class="math inline">\(p\)</span> at <span class="math inline">\(G&#39;\)</span> onto the class of <span class="math inline">\(p\)</span> at <span class="math inline">\(G\)</span>. At the level <span class="math inline">\(\operatorname{Gal}(L/\mathbb{Q})\)</span> defined by <span class="math inline">\(\gamma\)</span> and a finite Galois extension <span class="math inline">\(L\)</span> of <span class="math inline">\(\mathbb{Q}\)</span>, the omitted primes are the primes ramified in <span class="math inline">\(L\)</span>, and the class of a retained prime is its arithmetic Frobenius class.</em></p>
+</div>
+<p>We write <span class="math inline">\(Z:=\mathbb{R}\times K\)</span> for the <em>group of motions</em> and call its elements <em>motions</em>; the <em>time</em> of <span class="math inline">\((x,k)\)</span> is <span class="math inline">\(x\)</span>. For a number field <span class="math inline">\(F\)</span> we write <span class="math inline">\(\Gamma_F:=\operatorname{Gal}(\overline{\mathbb{Q}}/F)\)</span>, <span class="math inline">\(K_F:=\gamma^{-1}(\Gamma_F)\)</span> and <span class="math inline">\(Z_F:=\mathbb{R}\times K_F\)</span>.</p>
+<h1 id="sec:more">§1.3. What the larger system adds <a class="stable-tag" href="tag/EGUJ.html" title="Stable tag: cite as Tag EGUJ">Tag EGUJ</a></h1>
+<p>The group <span class="math inline">\(K\)</span> of Fact <a href="#fact:group" data-reference-type="ref" data-reference="fact:group">1.2.1</a> is the inverse limit of a system of compact Lie groups that contains the groups <span class="math inline">\(\operatorname{Gal}(L/\mathbb{Q})\)</span> (Theorem <a href="20270321T000900--the-group-of-motions__workbook.html#thm:group" data-reference-type="ref" data-reference="atc9-thm:group">9.1.1</a>). We describe three features of this system that the Galois system lacks.</p>
+<h4 id="labels-that-are-not-embeddings." data-workbook-navigation>Labels that are not embeddings.</h4>
+<p>Let <span class="math inline">\(A\)</span> be an elliptic curve over <span class="math inline">\(\mathbb{Q}\)</span> without complex multiplication over <span class="math inline">\(\overline{\mathbb{Q}}\)</span>. The system has a member with group <span class="math inline">\(G=\mathrm{SU}(2)\)</span> in which the motion at a retained prime <span class="math inline">\(p\)</span> is <span class="math inline">\((\log p,h_p)\)</span>, where <span class="math inline">\(h_p\in\mathrm{SU}(2)\)</span> is determined up to conjugacy by <span class="math display">\[\operatorname{tr}h_p=\frac{p+1-\lvert A(\mathbb{F}_p)\rvert}{\sqrt{p}}\]</span> <span class="citation" data-cites="I">[<a href="#ref-I">I</a>, Theorem 8.8(2)]</span>. The labels are the elements of <span class="math inline">\(\mathrm{SU}(2)\)</span>, and its Borel subsets index projections of spaces of values (Definition <a href="20270321T000600--a-marked-level__workbook.html#def:level" data-reference-type="ref" data-reference="atc6-def:level">6.1.2</a>). For a curve with complex multiplication over <span class="math inline">\(\overline{\mathbb{Q}}\)</span> the group is the normalizer of the diagonal circle in <span class="math inline">\(\mathrm{SU}(2)\)</span>, with the same trace formula.</p>
+<p>For <span class="math inline">\(A\)</span> without complex multiplication and a finite Galois extension <span class="math inline">\(L\)</span>, the system has a member whose group is a closed subgroup of <span class="math inline">\(\mathrm{SU}(2)\times\operatorname{Gal}(L/\mathbb{Q})\)</span> that projects onto both factors (Fact <a href="20270321T000700--joining-two-levels__workbook.html#fact:refinement" data-reference-type="ref" data-reference="atc7-fact:refinement">7.2.1</a>). By the next problem this group is the whole product <span class="citation" data-cites="I">[<a href="#ref-I">I</a>, Section 1.2]</span>.</p>
+<div id="pr:connected" class="problem tex-env" data-tex-kind="problem" data-tex-number="1.3.1" data-progress-ids="[&quot;EGUK&quot;,&quot;20270321T000100--embeddings-as-labels__workbook.tex#pr:connected&quot;]"><a class="stable-tag" href="tag/EGUK.html" title="Stable tag: cite as Tag EGUK">Tag EGUK</a>
+<p><strong>Problem 1.3.1</strong>. Let <span class="math inline">\(G\)</span> be a finite group and <span class="math inline">\(H\)</span> a closed subgroup of <span class="math inline">\(\mathrm{SU}(2)\times G\)</span> that projects onto both factors. Show that <span class="math inline">\(H=\mathrm{SU}(2)\times G\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270321T000700--joining-two-levels__workbook.html">Chapter ATC 7</a></div><!-- used-in:end -->
+</div>
+<div id="pr:trace" class="problem tex-env" data-tex-kind="problem" data-tex-number="1.3.2" data-progress-ids="[&quot;EGUL&quot;,&quot;20270321T000100--embeddings-as-labels__workbook.tex#pr:trace&quot;]"><a class="stable-tag" href="tag/EGUL.html" title="Stable tag: cite as Tag EGUL">Tag EGUL</a>
+<p><strong>Problem 1.3.2</strong>. The curve <span class="math inline">\(M:y^2=x^3-x\)</span> has complex multiplication by <span class="math inline">\(\mathbb{Z}[i]\)</span>. Show that <span class="math inline">\(\lvert M(\mathbb{F}_5)\rvert=8\)</span>, so that <span class="math inline">\(\operatorname{tr}h_5=-2/\sqrt{5}\)</span> for <span class="math inline">\(M\)</span>.</p>
+</div>
+<h4 id="time." data-workbook-navigation>Time.</h4>
+<p>Each member <span class="math inline">\(G\)</span> of the system gives a group <span class="math inline">\(\mathbb{R}\times G\)</span>, and a crossing at <span class="math inline">\(p\)</span> adds <span class="math inline">\(\log p\)</span> to the first coordinate. We call the members of the larger system <em>marked levels</em> and its maps <em>comparisons</em> (Definitions <a href="20270321T000600--a-marked-level__workbook.html#def:level" data-reference-type="ref" data-reference="atc6-def:level">6.1.2</a> and <a href="20270321T000700--joining-two-levels__workbook.html#def:comparison" data-reference-type="ref" data-reference="atc7-def:comparison">7.1.1</a>). The comparisons are continuous surjective homomorphisms <span class="math inline">\(\mathbb{R}\times G&#39;\to\mathbb{R}\times G\)</span> preserving time. Such a map sends <span class="math inline">\((x,1)\)</span> to <span class="math inline">\((x,u(x))\)</span> with <span class="math inline">\(u\)</span> a continuous homomorphism from <span class="math inline">\(\mathbb{R}\)</span> to the center of <span class="math inline">\(G\)</span>. In the Galois system <span class="math inline">\(u\)</span> is trivial, since <span class="math inline">\(G\)</span> is finite. In the larger system it is a theorem that <span class="math inline">\(u\)</span> is trivial (Theorem <a href="20270321T000800--why-time-cannot-rotate__workbook.html#thm:clock" data-reference-type="ref" data-reference="atc8-thm:clock">8.2.1</a>). Thus every map of the system is the identity from <span class="math inline">\(\mathbb{R}\times\{1\}\)</span> to <span class="math inline">\(\mathbb{R}\times\{1\}\)</span>.</p>
+<h4 id="ramified-primes." data-workbook-navigation>Ramified primes.</h4>
+<p>By Problem <a href="#pr:omit" data-reference-type="ref" data-reference="pr:omit">1.2.2</a> and Fact <a href="#fact:group" data-reference-type="ref" data-reference="fact:group">1.2.1</a>, every prime is omitted at some level of <span class="math inline">\(K\)</span>, and Fact <a href="#fact:group" data-reference-type="ref" data-reference="fact:group">1.2.1</a> gives no class of <span class="math inline">\(p\)</span> at such a level. Chapter <a href="20270321T000920--the-orbit-over-a-prime__workbook.html#chap" data-reference-type="ref" data-reference="atc11-chap">ATC 11</a> defines the positions over <span class="math inline">\(p\)</span>, on which <span class="math inline">\(Z\)</span> acts, and Theorem <a href="20270321T000930--the-place-of-a-position__workbook.html#thm:place" data-reference-type="ref" data-reference="atc12-thm:place">12.3.1</a> shows that the stabilizer of a position in <span class="math inline">\(Z\)</span> consists of motions of times in <span class="math inline">\((\log p)\mathbb{Z}\)</span>, that <span class="math inline">\(\gamma\)</span> maps its elements of time <span class="math inline">\(0\)</span> onto an inertia group <span class="math inline">\(I_w\)</span>, and that <span class="math inline">\(\gamma\)</span> maps its elements of time <span class="math inline">\(\log p\)</span> onto a coset <span class="math inline">\(\phi I_w\)</span> as in Problem <a href="#pr:omit" data-reference-type="ref" data-reference="pr:omit">1.2.2</a>.</p>
+<h1 id="sec:framing">§1.4. What the source says about the analogy <a class="stable-tag" href="tag/EGUM.html" title="Stable tag: cite as Tag EGUM">Tag EGUM</a></h1>
+<p>In <span class="citation" data-cites="I">[<a href="#ref-I">I</a>]</span> the group <span class="math inline">\(K\)</span> is defined as an inverse limit of groups of labels <span class="citation" data-cites="I">[<a href="#ref-I">I</a>, Section 1.2 and Theorem 17.5]</span>. It is not defined as the automorphism group of a field or of a functor, and the words “Tannakian”, “fiber functor” and “fundamental group” do not occur in <span class="citation" data-cites="I">[<a href="#ref-I">I</a>]</span>. Three statements of Galois type are proved there.</p>
+<ul>
+<li><p>Every continuous homomorphism from <span class="math inline">\(K\)</span> to a Lie group factors through a member of the system <span class="citation" data-cites="I">[<a href="#ref-I">I</a>, proof of Theorem 17.5]</span>. Every Lie quotient of a member also occurs, so the system contains all levels of <span class="math inline">\(K\)</span>, as the groups <span class="math inline">\(\operatorname{Gal}(L/\mathbb{Q})\)</span> are all levels of <span class="math inline">\(\Gamma\)</span>.</p></li>
+<li><p>Each number field <span class="math inline">\(F\)</span> has a curve (Definition <a href="20270321T000940--coordinates-and-positions__workbook.html#def:curve" data-reference-type="ref" data-reference="atc13-def:curve">13.3.2</a>). For number fields <span class="math inline">\(F\subseteq E\)</span>, the curve of <span class="math inline">\(E\)</span> is a finite covering of the curve of <span class="math inline">\(F\)</span> with fiber <span class="math inline">\(K_F/K_E\simeq\operatorname{Gal}(\overline{\mathbb{Q}}/F)/\operatorname{Gal}(\overline{\mathbb{Q}}/E)\)</span>, and if <span class="math inline">\(E/F\)</span> is Galois this quotient group acts by deck transformations <span class="citation" data-cites="I">[<a href="#ref-I">I</a>, Section 21.7]</span>. Chapter <a href="20270321T000950--sheets-periods-and-ramification__workbook.html#chap" data-reference-type="ref" data-reference="atc14-chap">ATC 14</a> treats the set <span class="math inline">\(K/K_F\)</span>.</p></li>
+<li><p>For finite extensions <span class="math inline">\(E,L\)</span> of <span class="math inline">\(F\)</span>, the maps from the curve of <span class="math inline">\(E\)</span> to the curve of <span class="math inline">\(L\)</span> over the curve of <span class="math inline">\(F\)</span>, up to isomorphism, correspond to the <span class="math inline">\(F\)</span>-embeddings <span class="math inline">\(L\to E\)</span> <span class="citation" data-cites="I">[<a href="#ref-I">I</a>, Corollary 21.18]</span>.</p></li>
+</ul>
+<p>A <em>point</em> is defined in <span class="citation" data-cites="I">[<a href="#ref-I">I</a>, Section 18.1]</span> as the rank function of a right exact symmetric tensor functor (Definition <a href="20270321T000910--points__workbook.html#def:point" data-reference-type="ref" data-reference="atc10-def:point">10.2.1</a>). Points are used there to define positions. They are not used to reconstruct <span class="math inline">\(K\)</span> from a category.</p>
+<p>The construction of <span class="math inline">\(K\)</span> requires choices. By <span class="citation" data-cites="I">[<a href="#ref-I">I</a>, Theorem 4.1]</span> there is an arithmetic for each admissible price and each countable list of elliptic curves over <span class="math inline">\(\mathbb{Q}\)</span>. We fix these data in Section <a href="20270321T000400--evaluation-at-frobenius-translates__workbook.html#sec:arithmetic" data-reference-type="ref" data-reference="atc4-sec:arithmetic">4.4</a>. A later paper compares two such constructions, whose prices may differ, and proves that their groups of motions are isomorphic <span class="citation" data-cites="X">[<a href="#ref-X">X</a>, Theorem 1.1]</span>. Such an isomorphism maps one compact factor onto the other, since every compact subgroup of <span class="math inline">\(\mathbb{R}\times K\)</span> lies in <span class="math inline">\(K\)</span>.</p>
+<p>A later paper of the series proves, for the arithmetic of <span class="citation" data-cites="I">[<a href="#ref-I">I</a>]</span>, that <span class="math inline">\(\gamma\)</span> induces an isomorphism of the group of connected components of <span class="math inline">\(K\)</span> with <span class="math inline">\(\Gamma\)</span> <span class="citation" data-cites="VI">[<a href="#ref-VI">VI</a>, Theorem 82.1]</span>. Hence every finite level of <span class="math inline">\(K\)</span> is a group <span class="math inline">\(\operatorname{Gal}(L/\mathbb{Q})\)</span>. We do not use this result in the construction of <span class="math inline">\(K\)</span>. See also Fact <a href="20270325T010000--the-kernel-over-the-weil-group__workbook.html#fact:quotient" data-reference-type="ref" data-reference="atc45-fact:quotient">45.1.1</a>(ii) for the corresponding assertion over a number field.</p>
+<h1 id="sec:plan">§1.5. What is quoted and what is proved <a class="stable-tag" href="tag/EGUN.html" title="Stable tag: cite as Tag EGUN">Tag EGUN</a></h1>
+<p>We list the results that Chapters <a href="20270321T000200--an-admissible-price__workbook.html#chap" data-reference-type="ref" data-reference="atc2-chap">ATC 2</a>–<a href="20270321T000960--where-the-compact-factor-comes-from__workbook.html#chap" data-reference-type="ref" data-reference="atc15-chap">ATC 15</a> quote from <span class="citation" data-cites="I">[<a href="#ref-I">I</a>]</span> and <span class="citation" data-cites="III">[<a href="#ref-III">III</a>]</span> without proof, and then the results that they prove.</p>
+<h4 id="quoted." data-workbook-navigation>Quoted.</h4>
+<ul>
+<li><p>The existence of the arithmetic (Fact <a href="20270321T000400--evaluation-at-frobenius-translates__workbook.html#fact:arithmetic" data-reference-type="ref" data-reference="atc4-fact:arithmetic">4.4.1</a>) and of its scalar, Galois and elliptic members (Fact <a href="20270321T000600--a-marked-level__workbook.html#fact:levels" data-reference-type="ref" data-reference="atc6-fact:levels">6.2.1</a>). Their proofs use <span class="citation" data-cites="I">[<a href="#ref-I">I</a>, Sections 3 and 5–8]</span> and the earlier preprints <span class="citation" data-cites="H">[<a href="#ref-H">H</a>]</span> and <span class="citation" data-cites="S">[<a href="#ref-S">S</a>]</span>.</p></li>
+<li><p>The height bound for an admissible price and the product formula at that price (Facts <a href="20270321T000200--an-admissible-price__workbook.html#fact:price" data-reference-type="ref" data-reference="atc2-fact:price">2.4.1</a> and <a href="20270321T000200--an-admissible-price__workbook.html#fact:product" data-reference-type="ref" data-reference="atc2-fact:product">2.4.2</a>).</p></li>
+<li><p>On one member of the system: the number of conditions that a profile imposes (Fact <a href="20270321T000600--a-marked-level__workbook.html#fact:interpolation" data-reference-type="ref" data-reference="atc6-fact:interpolation">6.4.2</a>), the independence of the class of a prime from the evaluation (Fact <a href="20270321T000600--a-marked-level__workbook.html#fact:class" data-reference-type="ref" data-reference="atc6-fact:class">6.2.2</a>), and the zeros and poles of its Euler products (Fact <a href="20270321T000700--joining-two-levels__workbook.html#fact:divisor" data-reference-type="ref" data-reference="atc7-fact:divisor">7.3.1</a>).</p></li>
+<li><p>The common refinement of two members (Fact <a href="20270321T000700--joining-two-levels__workbook.html#fact:refinement" data-reference-type="ref" data-reference="atc7-fact:refinement">7.2.1</a>) and the analytic input to Theorem <a href="20270321T000800--why-time-cannot-rotate__workbook.html#thm:clock" data-reference-type="ref" data-reference="atc8-thm:clock">8.2.1</a> (Fact <a href="20270321T000800--why-time-cannot-rotate__workbook.html#fact:twists" data-reference-type="ref" data-reference="atc8-fact:twists">8.2.1</a>).</p></li>
+<li><p>That the points used are points (Fact <a href="20270321T000910--points__workbook.html#fact:points" data-reference-type="ref" data-reference="atc10-fact:points">10.3.1</a>), the mean over a period (Fact <a href="20270321T000920--the-orbit-over-a-prime__workbook.html#fact:mean" data-reference-type="ref" data-reference="atc11-fact:mean">11.1.1</a>) and the laws of the returns (Fact <a href="20270321T000930--the-place-of-a-position__workbook.html#fact:return" data-reference-type="ref" data-reference="atc12-fact:return">12.1.1</a>).</p></li>
+<li><p>The separation of positions by coordinates (Fact <a href="20270321T000940--coordinates-and-positions__workbook.html#fact:separation" data-reference-type="ref" data-reference="atc13-fact:separation">13.1.1</a>).</p></li>
+<li><p>The map from <span class="math inline">\(Z_F\)</span> onto the idèle class group of <span class="math inline">\(F\)</span> <span class="citation" data-cites="I">[<a href="#ref-I">I</a>, Theorem 23.1]</span>, which these chapters do not use.</p></li>
+<li><p>The local structure at a prime from <span class="citation" data-cites="III">[<a href="#ref-III">III</a>]</span> (Facts <a href="20270321T000960--where-the-compact-factor-comes-from__workbook.html#fact:readings" data-reference-type="ref" data-reference="atc15-fact:readings">15.1.1</a> and <a href="20270321T000960--where-the-compact-factor-comes-from__workbook.html#fact:spin" data-reference-type="ref" data-reference="atc15-fact:spin">15.2.1</a>).</p></li>
+</ul>
+<h4 id="proved." data-workbook-navigation>Proved.</h4>
+<p>An admissible price exists, given the properties of a price and of a family of local functions at <span class="math inline">\(2\)</span> from <span class="citation" data-cites="H">[<a href="#ref-H">H</a>]</span> (Theorem <a href="20270321T000200--an-admissible-price__workbook.html#thm:exist" data-reference-type="ref" data-reference="atc2-thm:exist">2.3.1</a>). For a Dirichlet series with completely multiplicative coefficients of modulus one, under the continuation and growth hypotheses of Theorem <a href="20270321T000800--why-time-cannot-rotate__workbook.html#thm:twist" data-reference-type="ref" data-reference="atc8-thm:twist">8.1.1</a>, a bound of order <span class="math inline">\((k(3+|t|))^b\)</span> at <span class="math inline">\(c+it\)</span> for all twists modulo <span class="math inline">\(k\)</span> and all <span class="math inline">\(k\)</span> forces <span class="math inline">\(2c+b\ge1\)</span>. Hence, given Fact <a href="20270321T000800--why-time-cannot-rotate__workbook.html#fact:twists" data-reference-type="ref" data-reference="atc8-fact:twists">8.2.1</a>, the center of each member of the system is finite and every map of the system is the identity on <span class="math inline">\(\mathbb{R}\times\{1\}\)</span> (Theorem <a href="20270321T000800--why-time-cannot-rotate__workbook.html#thm:clock" data-reference-type="ref" data-reference="atc8-thm:clock">8.2.1</a>). The group <span class="math inline">\(K\)</span> exists, is metrizable and has a countable cofinal system of levels (Theorem <a href="20270321T000900--the-group-of-motions__workbook.html#thm:group" data-reference-type="ref" data-reference="atc9-thm:group">9.1.1</a>), and every prime is omitted at some level. The positions over <span class="math inline">\(p\)</span> form one orbit of <span class="math inline">\(Z\)</span>, and the times of the motions fixing a position are the multiples of <span class="math inline">\(\log p\)</span> (Theorems <a href="20270321T000920--the-orbit-over-a-prime__workbook.html#thm:circle" data-reference-type="ref" data-reference="atc11-thm:circle">11.1.1</a> and <a href="20270321T000920--the-orbit-over-a-prime__workbook.html#thm:orbit" data-reference-type="ref" data-reference="atc11-thm:orbit">11.2.1</a>). Given Fact <a href="20270321T000930--the-place-of-a-position__workbook.html#fact:return" data-reference-type="ref" data-reference="atc12-fact:return">12.1.1</a>, a position <span class="math inline">\(\xi\)</span> over <span class="math inline">\(p\)</span> determines a place <span class="math inline">\(w\)</span> of <span class="math inline">\(\overline{\mathbb{Q}}\)</span> above <span class="math inline">\(p\)</span>, and for every integer <span class="math inline">\(j\)</span> the map <span class="math inline">\(\gamma\)</span> carries the elements of time <span class="math inline">\(j\log p\)</span> in the stabilizer of <span class="math inline">\(\xi\)</span> onto the elements of <span class="math inline">\(\Gamma_w\)</span> that act on the residue field by the <span class="math inline">\(j\)</span>-th power of <span class="math inline">\(a\mapsto a^p\)</span> (Theorem <a href="20270321T000930--the-place-of-a-position__workbook.html#thm:place" data-reference-type="ref" data-reference="atc12-thm:place">12.3.1</a>). The elements of time zero in the stabilizer map onto the inertia group <span class="math inline">\(I_w\)</span>, and their image in any level retaining <span class="math inline">\(p\)</span> is trivial (Theorem <a href="20270321T000920--the-orbit-over-a-prime__workbook.html#thm:cyclic" data-reference-type="ref" data-reference="atc11-thm:cyclic">11.3.1</a>, <span class="citation" data-cites="I">[<a href="#ref-I">I</a>, Corollary 19.11 and Theorem 20.5]</span>). Hence the level <span class="math inline">\(\operatorname{Gal}(L/\mathbb{Q})\)</span> omits every prime ramified in <span class="math inline">\(L\)</span>, as Fact <a href="#fact:group" data-reference-type="ref" data-reference="fact:group">1.2.1</a> states.</p>
+<p>Coordinates for a fixed color commute (Proposition <a href="20270321T000940--coordinates-and-positions__workbook.html#prop:commutative" data-reference-type="ref" data-reference="atc13-prop:commutative">13.2.1</a>). The stabilizer at time zero has <span class="math inline">\(f_v\)</span> orbits of size <span class="math inline">\(e_v\)</span> on the sheets above a place <span class="math inline">\(v\)</span> of a number field (Theorem <a href="20270321T000950--sheets-periods-and-ramification__workbook.html#thm:places" data-reference-type="ref" data-reference="atc14-thm:places">14.1.1</a>). The compact quotient of the stabilizer of a position over <span class="math inline">\(p\)</span> that Fact <a href="20270321T000960--where-the-compact-factor-comes-from__workbook.html#fact:spin" data-reference-type="ref" data-reference="atc15-fact:spin">15.2.1</a> provides is isomorphic to <span class="math inline">\(\mathrm{SU}(2)\)</span> (Theorem <a href="20270321T000960--where-the-compact-factor-comes-from__workbook.html#thm:node" data-reference-type="ref" data-reference="atc15-thm:node">15.3.1</a>).</p>
+<h4 id="conventions." data-workbook-navigation>Conventions.</h4>
+<p>Labels move by right multiplication, as in Definition <a href="#def:crossing" data-reference-type="ref" data-reference="def:crossing">1.1.1</a>. Frobenius elements are arithmetic. A <em>marked level</em> (Definition <a href="20270321T000600--a-marked-level__workbook.html#def:level" data-reference-type="ref" data-reference="atc6-def:level">6.1.2</a>) is a member of the system: a compact Lie group with data in the arithmetic. A <em>level</em> is a Lie quotient of <span class="math inline">\(K\)</span>. By Theorem <a href="20270321T000900--the-group-of-motions__workbook.html#thm:group" data-reference-type="ref" data-reference="atc9-thm:group">9.1.1</a> every level of <span class="math inline">\(K\)</span> is the group of a marked level.</p>
+<h1 id="sec:back">§1.6. Looking back <a class="stable-tag" href="tag/EGUP.html" title="Stable tag: cite as Tag EGUP">Tag EGUP</a></h1>
+<p>Recall Definition <a href="#def:crossing" data-reference-type="ref" data-reference="def:crossing">1.1.1</a> and Fact <a href="#fact:group" data-reference-type="ref" data-reference="fact:group">1.2.1</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-left" class="problem tex-env" data-tex-kind="problem" data-tex-number="1.6.1" data-progress-ids="[&quot;EGUQ&quot;,&quot;20270321T000100--embeddings-as-labels__workbook.tex#pr:back-left&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EGUQ.html" title="Stable tag: cite as Tag EGUQ">Tag EGUQ</a>
+<p><strong>Problem 1.6.1</strong>. <em>Why this way?</em> The group <span class="math inline">\(G=\operatorname{Gal}(L/\mathbb{Q})\)</span> acts on the embeddings of <span class="math inline">\(L\)</span> by <span class="math inline">\(g\cdot\gamma:=\gamma g^{-1}\)</span>. Show that on labels this action is left multiplication, and that it commutes with every crossing. Show that the permutation of labels at a crossing is also a left multiplication precisely when the Frobenius element is central.</p>
+</div>
+<div id="pr:back-trivial" class="problem tex-env" data-tex-kind="problem" data-tex-number="1.6.2" data-progress-ids="[&quot;EGUR&quot;,&quot;20270321T000100--embeddings-as-labels__workbook.tex#pr:back-trivial&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EGUR.html" title="Stable tag: cite as Tag EGUR">Tag EGUR</a>
+<p><strong>Problem 1.6.2</strong>. <em>Extreme case.</em> Take <span class="math inline">\(L=\mathbb{Q}\)</span>. Which primes are retained, which subgroup of <span class="math inline">\(\mathbb{R}\)</span> do their motions generate, and which Euler product does the trivial character give in Problem <a href="#pr:euler" data-reference-type="ref" data-reference="pr:euler">1.1.5</a>? Which step of your proof of Problem <a href="#pr:dense" data-reference-type="ref" data-reference="pr:dense">1.1.4</a> is not needed?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secgalois">§<a href="#sec:galois" data-reference-type="ref" data-reference="sec:galois">1.1</a></h2>
+<dl>
+<dt><a href="#pr:right" data-reference-type="ref" data-reference="pr:right">1.1.1</a></dt>
+<dd>
+<p>Invert the product <span class="math inline">\(\phi^{-1}\gamma\)</span>.</p>
+</dd>
+<dt><a href="#pr:inverse" data-reference-type="ref" data-reference="pr:inverse">1.1.2</a></dt>
+<dd>
+<p>Use <span class="math inline">\(\phi_{\mathfrak{p}}=c\)</span> at <span class="math inline">\(3\)</span> and <span class="math inline">\(\phi_{\mathfrak{p}}=1\)</span> above <span class="math inline">\(5\)</span>, and multiply on the right.</p>
+</dd>
+<dt><a href="#pr:conj" data-reference-type="ref" data-reference="pr:conj">1.1.3</a></dt>
+<dd>
+<p>Apply <span class="math inline">\(g\)</span> to the congruence that defines <span class="math inline">\(\phi_{\mathfrak{p}}\)</span>. Conjugation in <span class="math inline">\(\mathbb{R}\times G\)</span> does not change the time.</p>
+</dd>
+<dt><a href="#pr:dense" data-reference-type="ref" data-reference="pr:dense">1.1.4</a></dt>
+<dd>
+<p>Take two primes outside <span class="math inline">\(B\)</span> that are <span class="math inline">\(1\)</span> modulo <span class="math inline">\(4\)</span>. Is the ratio of their logarithms rational? A subgroup of <span class="math inline">\(\mathbb{R}\)</span> with two generators of irrational ratio is dense. Then add one prime that is <span class="math inline">\(3\)</span> modulo <span class="math inline">\(4\)</span>.</p>
+</dd>
+<dt><a href="#pr:euler" data-reference-type="ref" data-reference="pr:euler">1.1.5</a></dt>
+<dd>
+<p>Evaluate <span class="math inline">\(\chi(\phi_p)\)</span> by Example <a href="#eg:gaussian" data-reference-type="ref" data-reference="eg:gaussian">1.1.1</a>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="seclimit">§<a href="#sec:limit" data-reference-type="ref" data-reference="sec:limit">1.2</a></h2>
+<dl>
+<dt><a href="#pr:restrict" data-reference-type="ref" data-reference="pr:restrict">1.2.1</a></dt>
+<dd>
+<p>The Frobenius at <span class="math inline">\(p\)</span> raises <span class="math inline">\(\zeta\)</span> to the power <span class="math inline">\(p\)</span>. Compute <span class="math inline">\(i^a=\zeta^{2a}\)</span> for <span class="math inline">\(a=3,5,7\)</span>.</p>
+</dd>
+<dt><a href="#pr:omit" data-reference-type="ref" data-reference="pr:omit">1.2.2</a></dt>
+<dd>
+<p>For (i), <span class="math inline">\(x^2-p\)</span> is an Eisenstein polynomial at <span class="math inline">\(p\)</span>, even for <span class="math inline">\(p=2\)</span>. For (ii), lift the residue Frobenius to <span class="math inline">\(\Gamma_w\)</span>. Two elements with the same action on the residue field differ by an element of <span class="math inline">\(I_w\)</span>, and <span class="math inline">\(I_w\)</span> maps onto the inertia group of the place of <span class="math inline">\(\mathbb{Q}(\sqrt{p})\)</span> below <span class="math inline">\(w\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secmore">§<a href="#sec:more" data-reference-type="ref" data-reference="sec:more">1.3</a></h2>
+<dl>
+<dt><a href="#pr:connected" data-reference-type="ref" data-reference="pr:connected">1.3.1</a></dt>
+<dd>
+<p>The subgroup <span class="math inline">\(H\cap(\mathrm{SU}(2)\times1)\)</span> has finite index in <span class="math inline">\(H\)</span>. What is the index of its projection in <span class="math inline">\(\mathrm{SU}(2)\)</span>? A closed subgroup of finite index is open, and <span class="math inline">\(\mathrm{SU}(2)\)</span> is connected.</p>
+</dd>
+<dt><a href="#pr:trace" data-reference-type="ref" data-reference="pr:trace">1.3.2</a></dt>
+<dd>
+<p>Count the solutions of <span class="math inline">\(y^2=x^3-x\)</span> for each <span class="math inline">\(x\in\mathbb{F}_5\)</span> and add the point at infinity.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">1.6</a></h2>
+<dl>
+<dt><a href="#pr:back-left" data-reference-type="ref" data-reference="pr:back-left">1.6.1</a></dt>
+<dd>
+<p>Write the label of <span class="math inline">\(\gamma g^{-1}\)</span>, then compare <span class="math inline">\((gk)\phi\)</span> with <span class="math inline">\(g(k\phi)\)</span>. If left and right multiplication agree, compare their values at <span class="math inline">\(1\)</span>.</p>
+</dd>
+<dt><a href="#pr:back-trivial" data-reference-type="ref" data-reference="pr:back-trivial">1.6.2</a></dt>
+<dd>
+<p>Use unique factorization to identify the additive group of times. Compare the local factors with those of the Riemann zeta function.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-Ne">
+<p><span class="bib-label">[Ne]</span> J. Neukirch, <em>Algebraic Number Theory</em>, Grundlehren Math. Wiss. 322, Springer, 1999.</p>
+</div>
+<div class="bib-entry" id="ref-H">
+<p><span class="bib-label">[H]</span> OpenAI, <em>The Riemann hypothesis for elliptic curves over <span class="math inline">\(\mathbb{Q}\)</span> and their symmetric powers</em>, December 19, 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>25d68c0</code>.</p>
+</div>
+<div class="bib-entry" id="ref-S">
+<p><span class="bib-label">[S]</span> OpenAI, <em>Synthetic arithmetic cohomology I. Construction and Riemann–Roch</em>, December 25, 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0364b3e</code>.</p>
+</div>
+<div class="bib-entry" id="ref-I">
+<p><span class="bib-label">[I]</span> OpenAI, <em>The arithmetic tensor curve and the zeros of Euler products</em>, preprint, 30 December 2026, in <em>The arithmetic tensor curve</em>, <a href="https://github.com/openai/math/tree/a2bbc6fd79/preprints/The-arithmetic-tensor-curve-December-30-2026/I" class="uri">https://github.com/openai/math/tree/a2bbc6fd79/preprints/The-arithmetic-tensor-curve-December-30-2026/I</a>.</p>
+</div>
+<div class="bib-entry" id="ref-III">
+<p><span class="bib-label">[III]</span> OpenAI, <em>Local Weil groups and ramification on the arithmetic tensor curve</em>, preprint, 30 December 2026, in <em>The arithmetic tensor curve</em>, <a href="https://github.com/openai/math/tree/a2bbc6fd79/preprints/The-arithmetic-tensor-curve-December-30-2026/III" class="uri">https://github.com/openai/math/tree/a2bbc6fd79/preprints/The-arithmetic-tensor-curve-December-30-2026/III</a>.</p>
+</div>
+<div class="bib-entry" id="ref-VI">
+<p><span class="bib-label">[VI]</span> OpenAI, <em>Geometric Galois representations and their companions on the arithmetic tensor curve</em>, preprint, 30 December 2026, in <em>The arithmetic tensor curve</em>, <a href="https://github.com/openai/math/tree/a2bbc6fd79/preprints/The-arithmetic-tensor-curve-December-30-2026/VI" class="uri">https://github.com/openai/math/tree/a2bbc6fd79/preprints/The-arithmetic-tensor-curve-December-30-2026/VI</a>.</p>
+</div>
+<div class="bib-entry" id="ref-X">
+<p><span class="bib-label">[X]</span> OpenAI, <em>The canonical Langlands group and its local maps</em>, preprint, 30 December 2026, in <em>The arithmetic tensor curve</em>, <a href="https://github.com/openai/math/tree/a2bbc6fd79/preprints/The-arithmetic-tensor-curve-December-30-2026/X" class="uri">https://github.com/openai/math/tree/a2bbc6fd79/preprints/The-arithmetic-tensor-curve-December-30-2026/X</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,520 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/suquark/understanding-rh/blob/72c2dc6/#1\#L#2}{#3}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\cb}{\mathbf{c}}
+\newcommand{\Ac}{\mathcal{A}}
+\newcommand{\Qc}{\mathcal{Q}}
+\newcommand{\Rc}{\mathcal{R}}
+\title{A signed count on the cube and permitted addresses}
+
+\paragraph{Prerequisites.}
+Circuits, the bits they compute and the value of a circuit with two
+outputs (Definition~\ref{zo13-def:circuit} and the text after it).
+From Chapter~\ref{zo1-chap} we use passing lengths
+(Definition~\ref{zo1-def:passes}) and the relation
+\(y\simeq_{\epsilon}y'\), which means
+\(y-y'\in2\Z+[-\epsilon,\epsilon]\); from
+Lemma~\ref{zo10-lem:compression}, only its integers
+\(D_{\square},R_{\square}\).  In this chapter and the next four the
+integers
+\[
+  \mu:=10^{1400},\qquad\beta:=10^{1000},\qquad\delta:=10^{900}
+\]
+and an integer \(b\ge1\) are \emph{fixed}, and a statement holds
+\emph{for \(T\ggg1\)} if it holds for every integer \(T\) at least a
+threshold that depends only on the fixed integers.  From this chapter
+on, \(n\) denotes the length of the words on the cables of a cube,
+not the length of Chapter~\ref{zo1-chap}.  For a condition
+\(\mathcal{C}\) we write \(\one_{\mathcal{C}}\) for the number that is
+\(1\) when \(\mathcal{C}\) holds and \(0\) otherwise.
+
+The proof of Theorem~\ref{zo1-thm:obstruction} ends by comparing two
+functions of an input \(x\in\bits^N\), where \(N=2^{\ell}\).  The
+\emph{host count} \(F_f(x)\) (Definition~\ref{def:host}) is a signed
+sum of products of values of a table \(f\), which a circuit with at
+most \(2n^6\) gates computes.  The \emph{address count}
+\(V_{\Ac}(x)\) (Definition~\ref{def:address-count}) is a signed sum
+defined from a set \(\Ac\) of \(\ell\)-bit words, the
+\emph{permitted addresses}, and its definition does not involve
+\(f\).  Proposition~\ref{prop:addresses} says that for every allowed
+table \(f\) one set \(\Ac_f\) gives
+\(F_f(x)\simeq_{1/4}V_{\Ac_f}(x)\) at every input \(x\).  This
+chapter proves that one set of \(\ell\)-bit words can encode the
+computation of a circuit (Lemma~\ref{lem:permitted}); Chapters
+\ref{zo15-chap} and~\ref{zo16-chap} prove the rest
+(Proposition~\ref{prop:rows}).  We follow \cite[\S15.4]{Z}. 
+
+\section{Addresses, sites and cables}\label{sec:host}
+
+This section defines the cube, its cables and the host count.  Let
+\(\ell\ge3\) and \(n\ge1\) be integers and put \(N:=2^{\ell}\).  An
+\emph{address} is a word \(p\in\bits^{\ell}\), read as the integer
+\(\sum_jp_j2^j\) in \([0,N)\); bit \(j\) of \(p\) is \(p_j\), counted
+from the low bit \(j=0\).  A \emph{site} is a pair \(s=(p,j)\) of an
+address and an integer \(0\le j<\ell\); these are not the sites of a
+tensor (Section~\ref{zp1-sec:sites}).  Put the \(N\ell\) sites on
+one cycle in lexicographic order: the successor of \((p,j)\) is
+\((p,j+1)\) if \(j<\ell-1\), and \((p+1,0)\) if \(j=\ell-1\), with
+\(p+1\) read modulo \(N\).  The \emph{edges} of the cube are the
+\(N\ell\) pairs of consecutive sites on the cycle and the pairs
+\(\{(p,j),(p',j)\}\) of sites whose addresses differ exactly in
+bit~\(j\).  Thus each site has three neighbors: its predecessor and
+its successor on the cycle, and the site across bit \(j\).
+
+A \emph{cable assignment} \(\cb\) gives, for each edge and each of its
+two ends \(s\), a word of \(n\) bits \emph{read at \(s\)}, such that
+the word read at one end is the word read at the other end in reverse
+order.  At a site \(s\) we write \(\cb_s\) for the triple of the words
+read at \(s\) on the edges to the predecessor, the successor and the
+site across bit \(j\), in this order.  For an input
+\(x=(x_p)_p\in\bits^N\) and a site \(s=(p,j)\) put \(\xi_s:=x_p\) if
+\(j=0\) and \(\xi_s:=0\) otherwise.  These definitions are those of
+\cite[\S15.4]{Z}. 
+
+\begin{example}\label{eg:neighbors}
+  
+  Take \(\ell=n=4\), as in \cite[Example~85]{Z}.  The neighbors of
+  \((0101,1)\) are \((0101,0)\) and \((0101,2)\) on the cycle and
+  \((0111,1)\) across bit \(1\).  The neighbors of \((0101,0)\) are
+  \((0100,3)\) and \((0101,1)\) on the cycle and \((0100,0)\) across
+  bit \(0\).  If the word \(1010\) is read at one end of an edge, the
+  word \(0101\) is read at the other end.
+\end{example}
+
+\begin{problem}\label{pr:cable-count}
+  Show that the three neighbors of every site are distinct and that
+  the cube has \(3N\ell/2\) edges.  Deduce that a cable assignment is
+  determined by \(3N\ell n/2\) freely chosen bits.
+\end{problem}
+% End problem: EASM
+
+From now on let \(T\ge1\) be an integer and
+\[
+  h:=2^T,\qquad \ell:=h^{10^6},\qquad N=2^{\ell},\qquad n:=h^{\beta}.
+\]
+The \emph{header} of a site \(s=(p,j)\) for a bit \(\xi\), an integer
+\(0\le I\le N^2\) and a bit \(\sigma\) is the word formed by the
+\(\ell\) bits of \(p\), the binary digits of \(j\), the bit \(\xi\),
+the \(2\ell+1\) binary digits of \(I\) and the bit \(\sigma\).
+
+\begin{definition}\label{def:host}
+  
+  
+  An \emph{allowed table} is a function
+  \(f(s,\xi,I,\sigma,\cb)\in\{0,1,-1\}\) of a site \(s\), a bit
+  \(\xi\), an integer \(0\le I\le N^2\), a bit \(\sigma\) and a triple
+  \(\cb\) of words of \(n\) bits, such that some circuit
+  (Definition~\ref{zo13-def:circuit}) with at most \(2n^6\) gates,
+  each of fan-in at most four, and two outputs computes \(f\) as a
+  function of its inputs: the bits of the header of \(s\) for
+  \(\xi,I,\sigma\), followed by the \(3n\) bits of \(\cb\).  The
+  \emph{host count} of \(f\) is the function of the input
+  \(x\in\bits^N\)
+  \begin{equation}\label{eq:host}
+    F_f(x):=\sum_{I=0}^{N^2}2^{-I}\sum_{\sigma\in\bits}\sum_{\cb}\
+    \prod_sf(s,\xi_s,I,\sigma,\cb_s),
+  \end{equation}
+  where \(\cb\) runs over the cable assignments and \(s\) over the
+  sites.
+\end{definition}
+
+The integer \(I\) and the bit \(\sigma\) are common to all sites.
+The host count depends on \(x\) only through the bits
+\(\xi_{(p,0)}=x_p\).  The definition has this form for the table of
+Lemma~\ref{zo18-lem:host}.  In the host count of that table the terms
+with \(\sigma=1\) have the sum \(1\), as in Problem~\ref{pr:unit}.
+The terms with \(\sigma=0\) have the sum \(V_{\Ac}(x)\) of
+Definition~\ref{def:address-count} for \(\Ac=\{p:x_p=1\}\), with \(I\)
+as the index \(i\) of that definition.  There the words on the edges
+of the cycle carry the data of an address \(p\) to its \(\ell\)
+sites, and the words on the edges across bit \(j\) carry them to the
+address that differs from \(p\) in bit \(j\).
+
+\begin{problem}\label{pr:unit}
+  Let \(f(s,\xi,I,\sigma,\cb)\) be \(1\) if \(\sigma=1\), \(I=0\)
+  and the three words of \(\cb\) are zero, and \(0\) otherwise.
+  \begin{enumerate}
+  \item[(a)] Show that \(F_f(x)=1\) for every \(x\).
+  \item[(b)] Show that \(f\) is an allowed table for \(T\ggg1\).
+  \end{enumerate}
+\end{problem}
+% End problem: EASN
+
+\begin{problem}\label{pr:inputs}
+  Show that \(2\ell+1\) binary digits suffice to write every integer
+  \(0\le I\le N^2\) and that \(2\ell\) do not.  Show that the header of
+  a site has \(3\ell+\log_2\ell+3\) bits, so that the circuit of an
+  allowed table has \(3\ell+\log_2\ell+3+3n\) inputs.
+\end{problem}
+% End problem: EAEJ
+
+\section{Permitted addresses}\label{sec:rows}
+
+This section constructs, from a circuit \(C\) with one output, a set
+\(\Ac_C\) of words such that the membership of certain words in
+\(\Ac_C\) tests whether \(C\) accepts an input
+(Lemma~\ref{lem:permitted}).  Here a gate may have fan-in up to
+\(w_*\), not at most four as in
+Proposition~\ref{zo13-prop:circuit}.  In this section
+\(\lambda,k,w_*\ge1\) are any integers; Section~\ref{sec:statement}
+chooses them.
+
+\begin{definition}\label{def:permitted}
+  
+  Let \(C\) be a circuit (Definition~\ref{zo13-def:circuit}) with
+  inputs \(z_0,\dots,z_{\lambda-1}\), exactly \(k\) gates, each of
+  fan-in at most \(w_*\), and one output, gate \(k\).  For
+  \(z\in\bits^{\lambda}\) write \(C(z)\) for the bit of gate \(k\) at
+  \(z\); the circuit \emph{accepts} \(z\) if \(C(z)=1\).
+  \begin{enumerate}
+  \item[(a)] A \emph{gate-word list} is a family
+    \(u=(u_1,\dots,u_k)\) of words \(u_g\in\bits^{w_*}\), its
+    \emph{gate words}.  The
+    \emph{true} list \(u^C(z)\) at \(z\) has as \(u_g\) the bits at
+    \(z\) of the \(r_g\) signals of the list of gate \(g\), in order,
+    followed by \(w_*-r_g\) zeros.
+  \item[(b)] The \emph{address list} \(\Qc(z,u)\) consists of the
+    tuples
+    \[
+      (0,g,u_g,\nu,z_{\nu})\quad(1\le g\le k,\ 0\le\nu<\lambda),
+      \qquad
+      (1,g,u_g,g',u_{g'})\quad(1\le g'\le g\le k).
+    \]
+  \item[(c)] The \emph{permitted set} of \(C\) is
+    \[
+      \Ac_C:=\bigcup_{z:\,C(z)=1}\Qc\bigl(z,u^C(z)\bigr).
+    \]
+  \end{enumerate}
+  When \(1+2\lceil\log_2(k+\lambda)\rceil+2w_*\le\ell\), each tuple is
+  written as a word of exactly \(\ell\) bits: its first entry; then
+  \(g\) and the fourth entry in binary with
+  \(\lceil\log_2(k+\lambda)\rceil\) digits each; then \(u_g\); then
+  \(z_{\nu}\) followed by \(w_*-1\) zeros, or \(u_{g'}\); then zeros.
+  This rule is injective, so \(\Qc(z,u)\) is a list of \(\ell\)-bit
+  words and \(\Ac_C\subseteq\bits^{\ell}\).
+\end{definition}
+
+The first entry distinguishes the two kinds of tuples.  The list
+\(\Qc(z,u)\) has \(k\lambda+k(k+1)/2\) members, and it pairs each gate
+word with every bit of \(z\), with every earlier gate word and with
+itself.
+
+\begin{lemma}\label{lem:permitted}
+  
+  For every \(z\in\bits^{\lambda}\),
+  \[
+    \sum_u\ \prod_{\alpha\in\Qc(z,u)}\one_{\alpha\in\Ac_C}
+    =\one_{C(z)=1},
+  \]
+  the sum over all gate-word lists \(u\).  If \(C(z)=1\), the only
+  list with a nonzero term is \(u^C(z)\).
+\end{lemma}
+
+\begin{example}\label{eg:permitted}
+  Take \(\lambda=k=w_*=2\).  Gate \(1\) has the list \((z_0,z_1)\) and
+  the table \(y_1y_2\mapsto y_1\oplus y_2\); gate \(2\) has the list
+  \((1)\) and the table \(y\mapsto1-y\).  Thus \(C(z)=1\) exactly for
+  \(z=00\) and \(z=11\), and the true lists there are
+  \((u_1,u_2)=(00,00)\) and \((11,00)\).  The permitted set \(\Ac_C\)
+  has \(13\) members: the list of \(z=00\) has seven distinct tuples,
+  the list of \(z=11\) has seven, and \((1,2,00,2,00)\) is on both.
+\end{example}
+
+\begin{problem}\label{pr:permitted-toy}
+  In Example~\ref{eg:permitted}, list the \(13\) members of \(\Ac_C\).
+  For \(z=01\), show that both tuples \((0,2,00,\nu,z_{\nu})\) lie
+  in \(\Ac_C\), but that no word \(u_1\) has both \((0,1,u_1,0,0)\) and
+  \((0,1,u_1,1,1)\) in \(\Ac_C\).  Check Lemma~\ref{lem:permitted} at
+  the four inputs.
+\end{problem}
+% End problem: EASR
+
+\begin{problem}\label{pr:permitted-forward}
+  Show that if \(C(z)=1\), the list \(u^C(z)\) has the term \(1\) in
+  Lemma~\ref{lem:permitted}.
+\end{problem}
+% End problem: EASS
+
+\begin{problem}\label{pr:permitted-converse}
+  Let \(z\in\bits^{\lambda}\) and let \(u\) be a gate-word list with
+  \(\Qc(z,u)\subseteq\Ac_C\).  Show by induction on \(g\) that
+  \(u_g\) is the true gate word of gate \(g\) at \(z\), and then that
+  \(C(z)=1\).  Deduce Lemma~\ref{lem:permitted}.
+\end{problem}
+% End problem: EAST
+
+\section{The statement}\label{sec:statement}
+
+This section defines the address count and states the result of
+Chapters~\ref{chap}--\ref{zo16-chap}.  Put
+\[
+  L_*:=n/h^{\delta/10},\qquad k:=h^{10^{700}},\qquad w_*:=h^{30000};
+\]
+these are integers, and \(k,w_*\) are the values of
+\cite[\S15.4]{Z}. 
+The
+size bounds in the following definition are those that the host table
+of Chapter~\ref{zo18-chap} uses.  Write \(\varepsilon(a)\in\bits\) for
+the last bit of a word \(a\).
+
+\begin{definition}\label{def:row}
+  
+  
+  A \emph{row format} consists of the following data:
+  \begin{itemize}
+  \item an integer \(\lambda_0\ge1\) and a set
+    \(\Rc\subseteq\bits^{\lambda_0}\) of \emph{row names} that contains
+    the \emph{blank} name \(0\cdots0\); names are compared as
+    integers;
+  \item for each name \(r\), a \emph{sign} \(\omega(r)\in\{1,-1\}\),
+    an \emph{exponent} \(e(r)\in\Z\) and a list of
+    \emph{contributions}, each a pair \((a,q)\) of a word \(a\) and
+    an integer \(q\); we call \(a\) the name of a \emph{sum} and
+    \(\varepsilon(a)\) its \emph{bound};
+  \item for each address \(p\), bit \(\xi\) and integer
+    \(0\le i\le N^2\), a list of contributions of the triple
+    \((p,\xi,i)\), the \emph{header} of the address \(p\) for \(\xi\)
+    and \(i\); the header of a site (Section~\ref{sec:host}) is
+    another object;
+  \end{itemize}
+  such that the following conditions hold.
+  \begin{enumerate}
+  \item[(R1)] \(\lambda_0+3\ell+3<k\).
+  \item[(R2)] The blank name has sign \(1\), exponent \(0\) and no
+    contributions, and \(\lvert e(r)\rvert\le N^2\) for every name.
+  \item[(R3)] Every list of contributions has at most
+    \(h^{10^{600}}\) members, each written in at most
+    \(h^{10^{610}}\) bits.
+  \item[(R4)] At positions that are the same for all names, the
+    bits of a name \(r\) are: one bit equal to \(1\) exactly when
+    \(\omega(r)=-1\); the exponent \(e(r)\) in a fixed signed binary
+    notation; and the contributions of \(r\), padded with zero entries
+    to \(h^{10^{600}}\) entries of \(h^{10^{610}}\) bits.
+  \item[(R5)] A circuit with at most \(n^2\) gates, each of fan-in at
+    most four, decides from the \(\lambda_0\) bits of a word whether
+    it is a row name, and another computes from the bits of \(p\),
+    \(\xi\) and \(i\) the contributions of the header \((p,\xi,i)\),
+    padded as in (R4).
+  \end{enumerate}
+  Let \(x\in\bits^N\) and \(0\le i\le N^2\).  A \emph{filling} is a
+  family \((r_{p,t})\) of names, one for each address \(p\) and
+  \(1\le t\le L_*\); the pair \((p,t)\) is an \emph{ordinary slot}.
+  Each address \(p\) also has one \emph{header slot}, which holds the
+  header \((p,x_p,i)\); a \emph{slot} is an ordinary slot or a header
+  slot.  The \emph{slot word} of the ordinary slot
+  \((p,t)\) is \((0,r_{p,t},p,x_p,i)\) and that of the header slot of
+  \(p\) is \((1,0\cdots0,p,x_p,i)\), with \(i\) in \(2\ell+1\) binary
+  digits; both are words of length \(\lambda:=\lambda_0+3\ell+3\).
+  The filling \emph{passes the tests} at \((x,i)\) if:
+  \begin{enumerate}
+  \item[(T1)] the names \(r_{p,t}\) are nondecreasing when the
+    ordinary slots are ordered by \(p\) and then by \(t\);
+  \item[(T2)] for every name \(a\) of a sum, the sum of the integers
+    \(q\) over the contributions \((a,q)\) of all names \(r_{p,t}\) and
+    of all headers \((p,x_p,i)\) is at most \(\varepsilon(a)\);
+  \item[(T3)] \(\sum_{p,t}e(r_{p,t})=-i\).
+  \end{enumerate}
+  The \emph{sign} of a filling \(\mathbf{r}=(r_{p,t})\) is
+  \(\omega(\mathbf{r}):=\prod_{p,t}\omega(r_{p,t})\).
+\end{definition}
+
+By (R1) a slot word has fewer than \(k\) bits.
+
+\begin{definition}\label{def:address-count}
+  
+  Fix a row format, and take \(\lambda,k,w_*\) of this section in
+  Definition~\ref{def:permitted}, so that \(\Qc(z,u)\) is defined for
+  every slot word \(z\) and every gate-word list \(u\).  For
+  \(\Ac\subseteq\bits^{\ell}\) and \(x\in\bits^N\) put
+  \[
+    V_{\Ac}(x):=\sum_{i=0}^{N^2}2^{-i}\sum_{\mathbf{r}}
+    \omega(\mathbf{r})\prod_{\tau}\ \sum_{u}\
+    \prod_{\alpha\in\Qc(z_{\tau},u)}\one_{\alpha\in\Ac},
+  \]
+  where \(\mathbf{r}\) runs over the fillings that pass the tests at
+  \((x,i)\), \(\tau\) runs over the \(N(L_*+1)\) slots, \(z_{\tau}\)
+  is the slot word of \(\tau\), and \(u\) runs over the gate-word
+  lists.
+\end{definition}
+
+Expanding the product over \(\tau\) gives a sum over the choices of
+one gate-word list for each slot.  The definition of \(V_{\Ac}(x)\)
+does not involve any table \(f\); it depends on \(\Ac\), and on \(x\)
+through the slot words and the test (T2).  A subset \(\Ac\) of
+\(\bits^{\ell}\) is given by the \(N\) bits \(\one_{p\in\Ac}\), one for
+each address \(p\), and an input \(x\) has \(N\) bits; Chapter~\ref{zo18-chap}
+takes \(\Ac=\{p:x_p=1\}\).
+The statement of \cite[Proposition~86]{Z} calls it ``a rule
+\(V_{\Ac}(x)\) for counting with a set \(\Ac\)'', and its proof defines
+it. 
+
+\begin{problem}\label{pr:address-length}
+  Show that \(1+2\lceil\log_2(k+\lambda)\rceil+2w_*\le\ell\) for
+  \(T\ggg1\), so that \(\Qc(z,u)\) is a list of \(\ell\)-bit words,
+  and that a slot word together with one gate-word list has fewer
+  than \(h^{10^{710}}\) bits.
+\end{problem}
+% End problem: EASV
+
+\begin{problem}\label{pr:extreme-sets}
+  Show that \(V_{\varnothing}(x)=0\), and that
+  \(V_{\bits^{\ell}}(x)\) is \(2^{kw_*N(L_*+1)}\) times the sum over
+  \(i\) of \(2^{-i}\) times the sum of the signs of the fillings that
+  pass the tests at \((x,i)\).
+\end{problem}
+% End problem: EASW
+
+The following proposition is \cite[Proposition~86]{Z}. 
+
+\begin{proposition}\label{prop:addresses}
+  Let \(b\) be the fixed integer, put \(a:=2^{\mu+1}\), and suppose
+  that every positive multiple of \(b\) passes
+  (Definition~\ref{zo1-def:passes}) for the integers
+  \((D_{\square},R_{\square})\) of Lemma~\ref{zo10-lem:compression}
+  with this \(a\).  For \(T\ggg1\) there is a row format, not depending
+  on \(f\) or on \(x\), such that for every allowed table \(f\) there
+  is a set \(\Ac_f\subseteq\bits^{\ell}\) with
+  \[
+    F_f(x)\simeq_{1/4}V_{\Ac_f}(x)\qquad\text{for every }x\in\bits^N.
+  \]
+\end{proposition}
+
+The next proposition and Lemma~\ref{lem:permitted} imply
+Proposition~\ref{prop:addresses}
+(Problem~\ref{pr:addresses-proof}).  Chapters~\ref{zo15-chap}
+and~\ref{zo16-chap} prove the next proposition, following \cite[\S15.4]{Z}. 
+
+\begin{proposition}\label{prop:rows}
+  Under the hypotheses of Proposition~\ref{prop:addresses}, for
+  \(T\ggg1\) there is a row format, not depending on \(f\) or on
+  \(x\), such that for every allowed table \(f\) there is a circuit
+  \(C_f\) with inputs the \(\lambda\) bits of a slot word, exactly
+  \(k\) gates, each of fan-in at most \(w_*\), and one output, gate
+  \(k\), with
+  \[
+    F_f(x)\simeq_{1/4}\sum_{i=0}^{N^2}2^{-i}\sum_{\mathbf{r}}
+    \omega(\mathbf{r})\qquad\text{for every }x\in\bits^N,
+  \]
+  where \(\mathbf{r}\) runs over the fillings that pass the tests at \((x,i)\)
+  and satisfy \(C_f(z_{\tau})=1\) for every slot \(\tau\).
+\end{proposition}
+
+\begin{problem}\label{pr:addresses-proof}
+  Deduce Proposition~\ref{prop:addresses} from
+  Proposition~\ref{prop:rows} and Lemma~\ref{lem:permitted}, with
+  \(\Ac_f:=\Ac_{C_f}\).  Why does one set \(\Ac_f\) serve for every
+  input \(x\)?
+\end{problem}
+% End problem: EASZ
+
+\begin{leanremark}
+  The host count is
+  \leansrc{RH/Tensor/Simulation/RingSpec.lean}{48}{\nolinkurl{RingHost.Table.val}},
+  with the reversed reading of a cable in
+  \leansrc{RH/Tensor/Simulation/RingSpec.lean}{23}{\nolinkurl{RingHost.Paired}}
+  and the bits \(\xi_s\) in
+  \leansrc{RH/Tensor/Simulation/RingSpec.lean}{31}{\nolinkurl{RingHost.input}};
+  the condition
+  \leansrc{RH/Tensor/Simulation/RingSpec.lean}{41}{\nolinkurl{RingHost.Table.Fast}}
+  bounds the table by a description of its digits rather than by a
+  circuit.
+  \leansrc{RH/Tensor/Grammar/DSLLift.lean}{277}{\nolinkurl{JointPairs.realize_gates}}
+  is Lemma~\ref{lem:permitted}: for a property decided by \(k\) gates
+  there are a set of words and a map \(H\) such that all requests
+  \leansrc{RH/Tensor/Grammar/DSLLift.lean}{260}{\nolinkurl{JointPairs.request}}
+  of an input \(x\) and a list \(y\) lie in the set if and only if
+  \(x\) has the property and \(y=H(x)\).  The inner sum of the address
+  count at fixed \(i\) is
+  \leansrc{RH/Tensor/Simulation/HostPacket.lean}{197}{\nolinkurl{Host.scoreAt}},
+  with the tests in
+  \leansrc{RH/Tensor/Simulation/HostPacket.lean}{192}{\nolinkurl{Host.AdmissibleAt}}
+  (permitted requests, sorted ordinary names, and each sum at most a
+  bound read from its name), and the address count is
+  \leansrc{RH/Tensor/Simulation/RingCount.lean}{126}{\nolinkurl{RingHost.reading}}.
+  \leansrc{RH/Tensor/Regroup/Failure.lean}{106}{\nolinkurl{Grammar.Mark.uniform_listing}}
+  is Proposition~\ref{prop:addresses}, with an explicit error in place
+  of \(1/4\); it combines
+  \leansrc{RH/Tensor/Regroup/Failure.lean}{50}{\nolinkurl{Grammar.Mark.sharp_listing}}
+  with
+  \leansrc{RH/Tensor/Simulation/RingCount.lean}{131}{\nolinkurl{RingHost.public_input}}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the host count (Definition~\ref{def:host}), permitted sets
+(Definition~\ref{def:permitted}), the address count
+(Definition~\ref{def:address-count}) and
+Proposition~\ref{prop:addresses}.  Attempt these problems without
+consulting the chapter.
+
+\begin{problem}\label{pr:back-addresses}
+  \emph{Reconstruct.}  Prove Lemma~\ref{lem:permitted}.  You may look
+  up Definition~\ref{def:permitted}.
+\end{problem}
+% End problem: EAT2
+
+\begin{problem}\label{pr:back-earlier-words}
+  \emph{Why this way?}  Where does the proof of
+  Lemma~\ref{lem:permitted} use that a gate word lists the values of
+  \emph{all} inputs of its gate, where the pairs of a gate word with
+  earlier gate words, and where the pair of a gate word with itself?
+\end{problem}
+% End problem: EAT3
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:host}}
+\begin{description}
+\item[\ref{pr:cable-count}] The neighbors on the cycle have bit
+  positions \(j\pm1\) modulo \(\ell\), and \(\ell\ge3\).  Each site
+  is on two edges of the cycle and on one edge across a bit.
+\item[\ref{pr:unit}] For (a), only \(I=0\), \(\sigma=1\) and the zero
+  cable assignment contribute.  For (b), gates of fan-in four can test
+  whether \(m\) bits are all zero with fewer than \(m\) gates, and the
+  second output can be a gate with a constant table.
+\item[\ref{pr:inputs}] The largest integer with \(2\ell\) binary
+  digits is \(2^{2\ell}-1=N^2-1\).  Since \(\ell=2^{10^6T}\), an
+  integer \(0\le j<\ell\) has \(\log_2\ell\) binary digits.
+\end{description}
+
+\subsection*{\S\ref{sec:rows}}
+\begin{description}
+\item[\ref{pr:permitted-toy}] The tuple \((0,2,00,0,0)\) comes from
+  \(z=00\) and \((0,2,00,1,1)\) from \(z=11\).
+\item[\ref{pr:permitted-forward}] Every tuple of
+  \(\Qc(z,u^C(z))\) lies in the union that defines \(\Ac_C\).
+\item[\ref{pr:permitted-converse}] A tuple \((0,g,u_g,\nu,z_{\nu})\)
+  in \(\Ac_C\) comes from an accepted input \(z'\) with the same
+  \(u_g\) and \(z'_{\nu}=z_{\nu}\).  A tuple
+  \((1,g,u_g,g',u_{g'})\) with \(g'<g\) fixes the bit of gate \(g'\),
+  which is a function of \(u_{g'}\) alone.  The tuple
+  \((1,g,u_g,g,u_g)\) fixes the padding, and for \(g=k\) gives
+  acceptance.
+\end{description}
+
+\subsection*{\S\ref{sec:statement}}
+\begin{description}
+\item[\ref{pr:address-length}] \(k+\lambda<2k\) by (R1), and
+  \(\log_2k=10^{700}T\), while \(\ell=h^{10^6}\) and
+  \(w_*=h^{30000}\).  A gate-word list has \(kw_*\) bits.
+\item[\ref{pr:extreme-sets}] Every address list is nonempty; when
+  every word is permitted, every gate-word list contributes \(1\).
+\item[\ref{pr:addresses-proof}] Apply Lemma~\ref{lem:permitted} to
+  the inner sum over \(u\) at each slot.  The bit \(x_p\) is part of
+  the slot word, hence an input of \(C_f\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-addresses}] The forward direction is the
+  definition.  For the converse go through the gates in order and
+  compare each tuple with the accepted input that supplies it.
+\item[\ref{pr:back-earlier-words}] The bit of gate \(g'\) must be a
+  function of \(u_{g'}\) alone; padding and acceptance are properties
+  of one word.
+\end{description}
+
+\begin{thebibliography}{Z}
+\bibitem[Z]{Z} S.~Zhuang, \emph{A constructive bound for weighted prime sums in the tensor proof of the Riemann hypothesis}, version~2, 2026, \url{https://github.com/suquark/understanding-rh/tree/72c2dc6}, commit \texttt{72c2dc6}.
+\end{thebibliography}

@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-6f65/w987WQGNVAaNXrHQI3o7Ont1xqeOcAYL8Z4ZqI=' 'sha256-WbzZtfrHCurjGFCsRu3C156/Zh1x5BVN4N7mewbrnL0=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>LGN 37. Removing a finite kernel</title>
+  <link rel="stylesheet" href="tex-site/tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/constantterm/gln/blob/9924a35/#1\\#L#2}{\\texttt{#3} (\\nolinkurl{#1}:#2)}",3],"R":"\\mathbb{R}","Z":"\\mathbb{Z}","Q":"\\mathbb{Q}","rk":"\\operatorname{rk}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20270215T180000--removing-a-finite-kernel__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="LGN 37">
+<meta name="tex-site:chapter" content="LGN 37">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org","bsd.org","rcc.org","lgn.org","pcv.org","rmo.org","sec.org","atc.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *","BSD Part *","RCC Part *","LGN Part *","PCV Part *","RMO Part *","SEC Part *","ATC Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20270215T180000--removing-a-finite-kernel__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2027-01-02 06:27:23
+      <a href="20270215T180000--removing-a-finite-kernel__workbook.tex" class="my-link">tex</a>
+      <a href="20270215T180000--removing-a-finite-kernel__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20270215T180000--removing-a-finite-kernel__workbook.tex" class="my-link">history</a>
+
+      <a href="lgn.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">LGN 37. Removing a finite kernel <a class="stable-tag" href="tag/EHMR.html" title="Stable tag: cite as Tag EHMR">Tag EHMR</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:lip" id="toc-sec:lip">§37.1. Lipschitz families</a></li>
+<li><a href="#sec:orbits" id="toc-sec:orbits">§37.2. The orbits of a field</a></li>
+<li><a href="#sec:sum" id="toc-sec:sum">§37.3. Summing over the kernel</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§37.4. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#seclip" id="toc-seclip">§37.1</a></li>
+<li><a href="#secorbits" id="toc-secorbits">§37.2</a></li>
+<li><a href="#secsum" id="toc-secsum">§37.3</a></li>
+<li><a href="#secback" id="toc-secback">§37.4</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<p>This chapter is optional. Its result, Theorem <a href="#thm:theta" data-reference-type="ref" data-reference="thm:theta">37.3.1</a>, is used only in the proof in <span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span> of Fact <a href="20270215T181000--the-theta-family-and-the-codes-of-the-ground__workbook.html#fact:theta-limit" data-reference-type="ref" data-reference="lgn38-fact:theta-limit">38.1.1</a>, which Chapter <a href="20270215T181000--the-theta-family-and-the-codes-of-the-ground__workbook.html#chap" data-reference-type="ref" data-reference="lgn38-chap">LGN 38</a> quotes. It shows how a theta family is obtained from a Lipschitz code on a flow with finite kernel.</p>
+<p>Given the crossing obstruction, Theorem <a href="20270211T125000--the-code-and-its-quotient__workbook.html#thm:code" data-reference-type="ref" data-reference="rcc23-thm:code">RCC 23.3.1</a> for the field <span class="math inline">\(\mathbb{Q}\)</span> gives a Lipschitz code <span class="math inline">\(\Psi(z)\)</span> on a Lie quotient <span class="math inline">\(Z_1\)</span> of the idèle class group of <span class="math inline">\(\mathbb{Q}\)</span>. The kernel <span class="math inline">\(H_1\)</span> of the position on <span class="math inline">\(Z_1\)</span> is finite: it is the image of the profinite group of finite units, and a Lie group has no small subgroups. A theta family is indexed by <span class="math inline">\(\mathbb{R}\)</span>. If <span class="math inline">\(H_1\)</span> has order two, with nontrivial element <span class="math inline">\(f\)</span>, the sum <span class="math inline">\(\Psi(z)+\Psi(zf)\)</span> depends only on the position of <span class="math inline">\(z\)</span>. Does the sum satisfy the congruences that <span class="math inline">\(\Psi\)</span> satisfies at the primes?</p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>We use codes and Lipschitz codes (Definition <a href="20270211T010000--how-closely-do-two-subspaces-agree-at-a-prime__workbook.html#def:code" data-reference-type="ref" data-reference="rcc10-def:code">RCC 10.2.1</a>), the reduced distance <span class="math inline">\(d_V\)</span> and the height (Definitions <a href="20270211T080000--rank-height-and-tensor-products__workbook.html#def:reduction" data-reference-type="ref" data-reference="rcc17-def:reduction">RCC 17.2.2</a> and <a href="20270211T080000--rank-height-and-tensor-products__workbook.html#def:degree" data-reference-type="ref" data-reference="rcc17-def:degree">RCC 17.2.1</a>), theta families, fields, constants and flows (Definitions <a href="20270215T060000--translation-and-the-absolute-cover__workbook.html#def:theta" data-reference-type="ref" data-reference="lgn6-def:theta">6.1.1</a>, <a href="20270215T060000--translation-and-the-absolute-cover__workbook.html#def:base" data-reference-type="ref" data-reference="lgn6-def:base">6.1.2</a> and <a href="20270215T060000--translation-and-the-absolute-cover__workbook.html#def:flow" data-reference-type="ref" data-reference="lgn6-def:flow">6.2.1</a>) and the conjugacy of embeddings of a Galois extension (Fact <a href="20270215T130000--fixed-fields-and-closed-subgroups__workbook.html#fact:conj" data-reference-type="ref" data-reference="lgn13-fact:conj">13.1.1</a>).</p>
+<p>Fix a world <span class="math inline">\(M\)</span> and write <span class="math inline">\(h\)</span> for its height. Fix a flow <span class="math inline">\((Z_1,\ell,r_0)\)</span> whose kernel <span class="math inline">\(H_1:=\ker\ell\)</span> is finite, effective pairwise disjoint divisors <span class="math inline">\(P_p\)</span> of degree one indexed by the rational primes, and elements <span class="math inline">\(\theta_p\in Z_1\)</span> with <span class="math inline">\(\ell(\theta_p)=\log p\)</span>. In Definition <a href="20270211T010000--how-closely-do-two-subspaces-agree-at-a-prime__workbook.html#def:code" data-reference-type="ref" data-reference="rcc10-def:code">RCC 10.2.1</a> these are <span class="math inline">\(D_p\)</span> and <span class="math inline">\(a_p\)</span>. For a code we also assume the prime distribution of Problem <a href="20270211T020000--prime-windows-and-translation-invariance__workbook.html#pr:quotient" data-reference-type="ref" data-reference="rcc11-pr:quotient">RCC 11.1.2</a>: for every continuous compactly supported <span class="math inline">\(g:Z_1\to\mathbb{R}\)</span>, <span class="math display">\[\lim_{\ell(x)\to\infty}
+  \sum_p\frac{\log p}{p}g(\theta_p x^{-1})
+  =\int_{Z_1}g(z)\,d z ,\]</span> where the Haar measure of <span class="math inline">\(Z_1\)</span> is the product of the probability measure on <span class="math inline">\(H_1\)</span> and Lebesgue measure on <span class="math inline">\(r_0(\mathbb{R})\)</span>. <em>Almost all</em> primes means all but finitely many.</p>
+<h1 id="sec:lip">§37.1. Lipschitz families <a class="stable-tag" href="tag/EHMS.html" title="Stable tag: cite as Tag EHMS">Tag EHMS</a></h1>
+<div id="def:lip" class="definition tex-env" data-tex-kind="definition" data-tex-number="37.1.1"><a class="stable-tag" href="tag/EHMT.html" title="Stable tag: cite as Tag EHMT">Tag EHMT</a>
+<p><strong>Definition 37.1.1</strong>. Let <span class="math inline">\(I\)</span> be a finite set. A family of subspaces <span class="math inline">\(L(z)\subseteq M^I\)</span>, <span class="math inline">\(z\in Z_1\)</span>, is <em>Lipschitz</em> with constants <span class="math inline">\((C,C&#39;)\)</span> if the following conditions hold.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> Each <span class="math inline">\(L(z)\)</span> is a bundle and <span class="math inline">\(h(L(z))\le Ce^{\ell(z)}\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> For every <span class="math inline">\(a&gt;0\)</span>, almost all <span class="math inline">\(p\)</span> satisfy <span class="math display">\[d_V\bigl(L(z\theta_p^j),L(z)\bigr)\le C&#39;a,\qquad
+      V:=ae^{\ell(z)}\log p\,P_p,\]</span> for every <span class="math inline">\(z\in Z_1\)</span> and every integer <span class="math inline">\(j\ge1\)</span>.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:assemble">Problem 37.3.5</a></div><!-- used-in:end -->
+</div>
+<p>The family of a Lipschitz code is Lipschitz (<a href="#lean:lip">Lean details</a>).</p>
+<div id="pr:theta-is-lip" class="problem tex-env" data-tex-kind="problem" data-tex-number="37.1.1" data-progress-ids="[&quot;EHMU&quot;,&quot;20270215T180000--removing-a-finite-kernel__workbook.tex#pr:theta-is-lip&quot;]"><a class="stable-tag" href="tag/EHMU.html" title="Stable tag: cite as Tag EHMU">Tag EHMU</a>
+<p><strong>Problem 37.1.1</strong>. Take <span class="math inline">\(Z_1=\mathbb{R}\)</span>, <span class="math inline">\(\ell=r_0=\operatorname{id}\)</span> and <span class="math inline">\(\theta_p=\log p\)</span>. Show that the family <span class="math inline">\(A\)</span> of a theta family <span class="math inline">\((P_p,A)\)</span> is Lipschitz. Which two clauses of Definition <a href="20270215T060000--translation-and-the-absolute-cover__workbook.html#def:theta" data-reference-type="ref" data-reference="lgn6-def:theta">6.1.1</a> does a Lipschitz family <span class="math inline">\(L(t)\subseteq M\)</span>, <span class="math inline">\(t\in\mathbb{R}\)</span>, need in addition to be the family of a theta family with the divisors <span class="math inline">\(P_p\)</span>?</p>
+</div>
+<div id="pr:shift" class="problem tex-env" data-tex-kind="problem" data-tex-number="37.1.2" data-progress-ids="[&quot;EHMV&quot;,&quot;20270215T180000--removing-a-finite-kernel__workbook.tex#pr:shift&quot;]"><a class="stable-tag" href="tag/EHMV.html" title="Stable tag: cite as Tag EHMV">Tag EHMV</a>
+<p><strong>Problem 37.1.2</strong>. Let <span class="math inline">\(L\)</span> be Lipschitz with constants <span class="math inline">\((C,C&#39;)\)</span> and <span class="math inline">\(u\in Z_1\)</span>. Show that <span class="math inline">\(z\mapsto L(uz)\)</span> is Lipschitz with constants <span class="math inline">\((Ce^{\ell(u)},C&#39;e^{-\ell(u)})\)</span>. For <span class="math inline">\(\ell(u)=\log2\)</span> and <span class="math inline">\((C,C&#39;)=(3,3)\)</span>, what are the new constants?</p>
+</div>
+<div id="pr:lines" class="problem tex-env" data-tex-kind="problem" data-tex-number="37.1.3" data-progress-ids="[&quot;EHMW&quot;,&quot;20270215T180000--removing-a-finite-kernel__workbook.tex#pr:lines&quot;]"><a class="stable-tag" href="tag/EHMW.html" title="Stable tag: cite as Tag EHMW">Tag EHMW</a>
+<p><strong>Problem 37.1.3</strong>. In <span class="math inline">\(\mathbb{Z}^2\)</span> with basis <span class="math inline">\(e_1,e_2\)</span> and a prime <span class="math inline">\(p\)</span>, let <span class="math display">\[X=X&#39;=Y=\mathbb{Z}e_1,\qquad Y&#39;=\mathbb{Z}(e_1+pe_2).\]</span> Show that <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> have the same image in <span class="math inline">\((\mathbb{Z}/p)^2\)</span>, and so do <span class="math inline">\(X&#39;\)</span> and <span class="math inline">\(Y&#39;\)</span>, but <span class="math inline">\(X+X&#39;\)</span> and <span class="math inline">\(Y+Y&#39;\)</span> have ranks <span class="math inline">\(1\)</span> and <span class="math inline">\(2\)</span>. Do congruences of the summands force equality of the ranks of the sums?</p>
+</div>
+<p>The next Fact is quoted from <span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span> (<a href="#lean:lip-ops">Lean details</a>).</p>
+<div id="fact:lip-ops" class="fact tex-env" data-tex-kind="fact" data-tex-number="37.1.1">
+<p><strong>Fact 37.1.1</strong>. <em>Let <span class="math inline">\(L\)</span> and <span class="math inline">\(L&#39;\)</span> be Lipschitz families with constants <span class="math inline">\((C_1,C&#39;_1)\)</span> and <span class="math inline">\((C_2,C&#39;_2)\)</span>.</em></p>
+<ol>
+<li class="tex-labeled-item"><p><em><span class="tex-item-label">(a)</span> The family <span class="math inline">\(z\mapsto L(z)\times L&#39;(z)\)</span> is Lipschitz with constants <span class="math inline">\((C_1+C_2,C&#39;_1+C&#39;_2)\)</span>.</em></p></li>
+<li class="tex-labeled-item"><p><em><span class="tex-item-label">(b)</span> Let <span class="math inline">\(f\)</span> be an integer matrix such that the rank of <span class="math inline">\(fB(z)\)</span> does not depend on <span class="math inline">\(z\)</span>. Then <span class="math inline">\(z\mapsto fB(z)\)</span> is Lipschitz with constants <span class="math inline">\((C_1,2(C&#39;_1+1))\)</span>. The same holds for inverse images <span class="math inline">\(f^{-1}L(z)\)</span> of constant rank.</em></p></li>
+<li class="tex-labeled-item"><p><em><span class="tex-item-label">(c)</span> For a site permutation <span class="math inline">\(g\)</span>, the family <span class="math inline">\(z\mapsto gB(z)\)</span> is Lipschitz with constants <span class="math inline">\((C_1,C&#39;_1)\)</span>. A constant family with neutral value is Lipschitz with constants <span class="math inline">\((0,0)\)</span>.</em></p></li>
+</ol>
+</div>
+<div id="pr:sum-constant" class="problem tex-env" data-tex-kind="problem" data-tex-number="37.1.4" data-progress-ids="[&quot;EHMX&quot;,&quot;20270215T180000--removing-a-finite-kernel__workbook.tex#pr:sum-constant&quot;]"><a class="stable-tag" href="tag/EHMX.html" title="Stable tag: cite as Tag EHMX">Tag EHMX</a>
+<p><strong>Problem 37.1.4</strong>. Let <span class="math inline">\(L,L&#39;\subseteq M^I\)</span> be Lipschitz with constants <span class="math inline">\((1,1)\)</span> and <span class="math inline">\((1,2)\)</span>, and suppose <span class="math inline">\(\mathop{\mathrm{rk}}(L(z)+L&#39;(z))\)</span> does not depend on <span class="math inline">\(z\)</span>. Find constants for <span class="math inline">\(z\mapsto L(z)+L&#39;(z)\)</span> from Fact <a href="#fact:lip-ops" data-reference-type="ref" data-reference="fact:lip-ops">37.1.1</a>.</p>
+</div>
+<h1 id="sec:orbits">§37.2. The orbits of a field <a class="stable-tag" href="tag/EHMY.html" title="Stable tag: cite as Tag EHMY">Tag EHMY</a></h1>
+<p>Let <span class="math inline">\(c\)</span> be a Lipschitz code on <span class="math inline">\(Z_1\)</span> with divisors <span class="math inline">\(P_p\)</span>, elements <span class="math inline">\(\theta_p\)</span> and family <span class="math inline">\(\Psi(z)\subseteq M\)</span>. Write <span class="math inline">\(N_c\)</span> for the smallest field containing the constants and all <span class="math inline">\(\Psi(z)\)</span>. The next Fact is quoted from <span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span> (<a href="#lean:acts">Lean details</a>).</p>
+<div id="fact:acts" class="fact tex-env" data-tex-kind="fact" data-tex-number="37.2.1">
+<p><strong>Fact 37.2.1</strong>. <em></em></p>
+<ol>
+<li class="tex-labeled-item"><p><em><span class="tex-item-label">(a)</span> There is a right action of <span class="math inline">\(Z_1\)</span> on the members of <span class="math inline">\(N_c\)</span> in every power, with continuous orbit maps, such that each <span class="math inline">\(u\in Z_1\)</span> acts by an embedding of <span class="math inline">\(N_c\)</span> that fixes the constants and <span class="math display">\[\Psi(z)\cdot u=\Psi(zu)\qquad(z,u\in Z_1).\]</span></em></p></li>
+<li class="tex-labeled-item"><p><em><span class="tex-item-label">(b)</span> Write <span class="math inline">\(N_c^{H_1}\)</span> for the field of members fixed by <span class="math inline">\(H_1\)</span>. The extension <span class="math inline">\(N_c/N_c^{H_1}\)</span> is Galois (Definition <a href="20270215T060000--translation-and-the-absolute-cover__workbook.html#def:absolute" data-reference-type="ref" data-reference="lgn6-def:absolute">6.3.1</a>) for the image of <span class="math inline">\(H_1\)</span> in the group of permutations of the members of <span class="math inline">\(N_c\)</span>.</em></p></li>
+<li class="tex-labeled-item"><p><em><span class="tex-item-label">(c)</span> For every member <span class="math inline">\(X\)</span> of <span class="math inline">\(N_c\)</span> there is a member <span class="math inline">\(Y\subseteq M\)</span> of <span class="math inline">\(N_c\)</span> such that each <span class="math inline">\(u\in Z_1\)</span> fixes <span class="math inline">\(Y\)</span> if and only if it fixes <span class="math inline">\(X\)</span>.</em></p></li>
+<li class="tex-labeled-item"><p><em><span class="tex-item-label">(d)</span> If <span class="math inline">\(\Psi(z)=\Psi(z&#39;)\)</span>, then <span class="math inline">\(\ell(z)=\ell(z&#39;)\)</span>.</em></p></li>
+</ol>
+</div>
+<p>Each embedding preserves rank, intersections, images and inverse images by integer matrices and commutes with site permutations. Write <span class="math inline">\(\mathcal{L}\)</span> for the set of members <span class="math inline">\(X\)</span> of <span class="math inline">\(N_c\)</span> whose orbit <span class="math inline">\(u\mapsto X\cdot u\)</span> is a Lipschitz family.</p>
+<div id="pr:class" class="problem tex-env" data-tex-kind="problem" data-tex-number="37.2.1" data-progress-ids="[&quot;EHMZ&quot;,&quot;20270215T180000--removing-a-finite-kernel__workbook.tex#pr:class&quot;]"><a class="stable-tag" href="tag/EHMZ.html" title="Stable tag: cite as Tag EHMZ">Tag EHMZ</a>
+<p><strong>Problem 37.2.1</strong>. Show that <span class="math inline">\(\mathcal{L}\)</span> contains the constants and every <span class="math inline">\(\Psi(z)\)</span>. Show that <span class="math inline">\(\mathcal{L}\)</span> is closed under products, under images and inverse images by integer matrices and under site permutations.</p>
+</div>
+<div id="pr:cap" class="problem tex-env" data-tex-kind="problem" data-tex-number="37.2.2" data-progress-ids="[&quot;EHN2&quot;,&quot;20270215T180000--removing-a-finite-kernel__workbook.tex#pr:cap&quot;]"><a class="stable-tag" href="tag/EHN2.html" title="Stable tag: cite as Tag EHN2">Tag EHN2</a>
+<p><strong>Problem 37.2.2</strong>. Express <span class="math inline">\(X\cap Y\)</span> as an inverse image of <span class="math inline">\(X\times Y\)</span>, and <span class="math inline">\(X+Y\)</span> as an image. Deduce that <span class="math inline">\(\mathcal{L}\)</span> is closed under intersections and sums.</p>
+</div>
+<p>We quote from <span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span> a description of <span class="math inline">\(N_c\)</span> (<a href="#lean:acts">Lean details</a>). The members of <span class="math inline">\(N_c\)</span> in a power <span class="math inline">\(M^I\)</span> are the limits, for the rank distance, of subspaces obtained from constants and site permutations of the <span class="math inline">\(\Psi(z)\)</span> by finitely many products, intersections, images and inverse images.</p>
+<div id="pr:dense" class="problem tex-env" data-tex-kind="problem" data-tex-number="37.2.3" data-progress-ids="[&quot;EHN3&quot;,&quot;20270215T180000--removing-a-finite-kernel__workbook.tex#pr:dense&quot;]"><a class="stable-tag" href="tag/EHN3.html" title="Stable tag: cite as Tag EHN3">Tag EHN3</a>
+<p><strong>Problem 37.2.3</strong>. Deduce from this description that <span class="math inline">\(\mathcal{L}\)</span> is dense in <span class="math inline">\(N_c\)</span> in every power.</p>
+</div>
+<h1 id="sec:sum">§37.3. Summing over the kernel <a class="stable-tag" href="tag/EHN4.html" title="Stable tag: cite as Tag EHN4">Tag EHN4</a></h1>
+<p>For <span class="math inline">\(Y\in\mathcal{L}\)</span> put <span class="math display">\[S(Y):=\sum_{f\in H_1}Y\cdot f .\]</span></p>
+<div id="pr:sums" class="problem tex-env" data-tex-kind="problem" data-tex-number="37.3.1" data-progress-ids="[&quot;EHN5&quot;,&quot;20270215T180000--removing-a-finite-kernel__workbook.tex#pr:sums&quot;]"><a class="stable-tag" href="tag/EHN5.html" title="Stable tag: cite as Tag EHN5">Tag EHN5</a>
+<p><strong>Problem 37.3.1</strong>. Show that <span class="math inline">\(S(Y)\in\mathcal{L}\)</span> and <span class="math inline">\(S(Y)\cdot f=S(Y)\)</span> for <span class="math inline">\(f\in H_1\)</span>. Answer the opening question.</p>
+</div>
+<div id="pr:approximate" class="problem tex-env" data-tex-kind="problem" data-tex-number="37.3.2" data-progress-ids="[&quot;EHN6&quot;,&quot;20270215T180000--removing-a-finite-kernel__workbook.tex#pr:approximate&quot;]"><a class="stable-tag" href="tag/EHN6.html" title="Stable tag: cite as Tag EHN6">Tag EHN6</a>
+<p><strong>Problem 37.3.2</strong>. Let <span class="math inline">\(X\)</span> be a member of <span class="math inline">\(N_c^{H_1}\)</span> and <span class="math inline">\(Y_n\in\mathcal{L}\)</span> with <span class="math inline">\(d(Y_n,X)\to0\)</span>. Show that <span class="math inline">\(d(S(Y_n),X)\to0\)</span>.</p>
+</div>
+<div id="pr:descend" class="problem tex-env" data-tex-kind="problem" data-tex-number="37.3.3" data-progress-ids="[&quot;EHN7&quot;,&quot;20270215T180000--removing-a-finite-kernel__workbook.tex#pr:descend&quot;]"><a class="stable-tag" href="tag/EHN7.html" title="Stable tag: cite as Tag EHN7">Tag EHN7</a>
+<p><strong>Problem 37.3.3</strong>. Let <span class="math inline">\(Y\in\mathcal{L}\)</span>, <span class="math inline">\(Y\subseteq M\)</span>, and put <span class="math inline">\(L(t):=S(Y)\cdot r_0(t)\)</span> for <span class="math inline">\(t\in\mathbb{R}\)</span>. Show that <span class="math inline">\(L(\ell(z))=S(Y)\cdot z\)</span> for <span class="math inline">\(z\in Z_1\)</span>. Deduce that <span class="math inline">\(z\mapsto L(\ell(z))\)</span> is Lipschitz, and show that <span class="math inline">\(L\)</span> is uniformly continuous on <span class="math inline">\(\mathbb{R}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:contradiction">Problem 37.3.4</a>, <a href="#pr:assemble">Problem 37.3.5</a></div><!-- used-in:end -->
+</div>
+<p>Chapter <a href="20270215T130000--fixed-fields-and-closed-subgroups__workbook.html#chap" data-reference-type="ref" data-reference="lgn13-chap">LGN 13</a> states Fact <a href="20270215T130000--fixed-fields-and-closed-subgroups__workbook.html#fact:conj" data-reference-type="ref" data-reference="lgn13-fact:conj">13.1.1</a> for a world that has swaps and for a Galois extension whose smaller field contains the constants. The field <span class="math inline">\(N_c^{H_1}\)</span> contains the constants by Fact <a href="#fact:acts" data-reference-type="ref" data-reference="fact:acts">37.2.1</a>(a). In <span class="citation" data-cites="GLN">[<a href="#ref-GLN">GLN</a>]</span> the Fact is proved for every world, and we use it for <span class="math inline">\(M\)</span> (<a href="#lean:theta">Lean details</a>).</p>
+<div id="pr:contradiction" class="problem tex-env" data-tex-kind="problem" data-tex-number="37.3.4" data-progress-ids="[&quot;EHN8&quot;,&quot;20270215T180000--removing-a-finite-kernel__workbook.tex#pr:contradiction&quot;]"><a class="stable-tag" href="tag/EHN8.html" title="Stable tag: cite as Tag EHN8">Tag EHN8</a>
+<p><strong>Problem 37.3.4</strong>. Suppose that <span class="math inline">\(L(1)=L(0)\)</span> for every family <span class="math inline">\(L\)</span> as in Problem <a href="#pr:descend" data-reference-type="ref" data-reference="pr:descend">37.3.3</a>. Show that <span class="math inline">\(r_0(1)\)</span> fixes every member of <span class="math inline">\(N_c^{H_1}\)</span>. Deduce from Fact <a href="20270215T130000--fixed-fields-and-closed-subgroups__workbook.html#fact:conj" data-reference-type="ref" data-reference="lgn13-fact:conj">13.1.1</a>, applied to the Galois extension <span class="math inline">\(N_c/N_c^{H_1}\)</span> of Fact <a href="#fact:acts" data-reference-type="ref" data-reference="fact:acts">37.2.1</a>(b), that there is <span class="math inline">\(f\in H_1\)</span> with <span class="math inline">\(X\cdot r_0(1)=X\cdot f\)</span> for all <span class="math inline">\(X\)</span> in <span class="math inline">\(N_c\)</span>. Apply this to <span class="math inline">\(X=\Psi(1)\)</span>, with <span class="math inline">\(1\)</span> the identity of <span class="math inline">\(Z_1\)</span>, and obtain the equality <span class="math inline">\(1=0\)</span> of positions from Fact <a href="#fact:acts" data-reference-type="ref" data-reference="fact:acts">37.2.1</a>(d).</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:assemble">Problem 37.3.5</a>, <a href="#pr:back-why">Problem 37.4.1</a></div><!-- used-in:end -->
+</div>
+<div id="pr:assemble" class="problem tex-env" data-tex-kind="problem" data-tex-number="37.3.5" data-progress-ids="[&quot;EHN9&quot;,&quot;20270215T180000--removing-a-finite-kernel__workbook.tex#pr:assemble&quot;]"><a class="stable-tag" href="tag/EHN9.html" title="Stable tag: cite as Tag EHN9">Tag EHN9</a>
+<p><strong>Problem 37.3.5</strong>. Prove Theorem <a href="#thm:theta" data-reference-type="ref" data-reference="thm:theta">37.3.1</a>. For each clause of Definition <a href="20270215T060000--translation-and-the-absolute-cover__workbook.html#def:theta" data-reference-type="ref" data-reference="lgn6-def:theta">6.1.1</a>, say which of Definition <a href="#def:lip" data-reference-type="ref" data-reference="def:lip">37.1.1</a> and Problems <a href="#pr:descend" data-reference-type="ref" data-reference="pr:descend">37.3.3</a> and <a href="#pr:contradiction" data-reference-type="ref" data-reference="pr:contradiction">37.3.4</a> supplies it.</p>
+</div>
+<div id="thm:theta" class="theorem tex-env" data-tex-kind="theorem" data-tex-number="37.3.1"><a class="stable-tag" href="tag/EHNA.html" title="Stable tag: cite as Tag EHNA">Tag EHNA</a>
+<p><strong>Theorem 37.3.1</strong>. <em>Let <span class="math inline">\(c\)</span> be a Lipschitz code on a flow <span class="math inline">\(Z_1\)</span> with finite kernel. There is a uniformly continuous family of bundles <span class="math inline">\(A&#39;(t)\subseteq M\)</span>, <span class="math inline">\(t\in\mathbb{R}\)</span>, with <span class="math inline">\(A&#39;(1)\ne A&#39;(0)\)</span>, such that <span class="math inline">\(z\mapsto A&#39;(\ell(z))\)</span> is Lipschitz. With the divisors <span class="math inline">\(P_p\)</span> of <span class="math inline">\(c\)</span>, the family <span class="math inline">\(A&#39;\)</span> is a theta family.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:assemble">Problem 37.3.5</a>, <a href="#pr:back-extreme">Problem 37.4.2</a>; <a href="20270215T181000--the-theta-family-and-the-codes-of-the-ground__workbook.html">Chapter LGN 38</a>; <a href="20270215T183500--from-a-generic-set-to-a-large-world__workbook.html">Chapter LGN 41</a></div><!-- used-in:end -->
+</div>
+<div id="eg:line-code" class="example tex-env" data-tex-kind="example" data-tex-number="37.3.1">
+<p><strong>Example 37.3.1</strong>. Let <span class="math inline">\(Z_1=\mathbb{R}\)</span>. Then <span class="math inline">\(H_1=1\)</span>, <span class="math inline">\(S(Y)=Y\)</span> and <span class="math inline">\(N_c^{H_1}=N_c\)</span>. The family <span class="math inline">\(L(t)=\Psi(0)\cdot t=\Psi(t)\)</span> of Problem <a href="#pr:descend" data-reference-type="ref" data-reference="pr:descend">37.3.3</a> is the family of the code, and <span class="math inline">\(\Psi(1)\ne\Psi(0)\)</span> by Fact <a href="#fact:acts" data-reference-type="ref" data-reference="fact:acts">37.2.1</a>(d).</p>
+</div>
+<div id="rem:lean" class="leanremark tex-env" data-tex-kind="leanremark" data-tex-number="37.3">
+<p><em>In the Lean formalization 1</em>. </p>
+<p><span id="lean:lip" data-label="lean:lip"></span> The prime distribution is part of <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Defs/Code.lean#L9"><code>Primes</code> (<code>GaussianModel/Foundations/Defs/Code.lean</code>:9)</a>. Definition <a href="#def:lip" data-reference-type="ref" data-reference="def:lip">37.1.1</a> is <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Orbits/Congruence.lean#L12"><code>Orbits.Lipschitz</code> (<code>GaussianModel/Foundations/Orbits/Congruence.lean</code>:12)</a>; the family of a Lipschitz code satisfies it by <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Orbits/Congruence.lean#L18"><code>Code.Lipschitz.family</code> (<code>GaussianModel/Foundations/Orbits/Congruence.lean</code>:18)</a>. For a theta family the code on the flow <span class="math inline">\(\mathbb{R}\)</span> and its properties are <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Integers/ThetaCode.lean#L36"><code>Theta.code</code> (<code>GaussianModel/Foundations/Integers/ThetaCode.lean</code>:36)</a>, <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Integers/ThetaCode.lean#L48"><code>Theta.lipschitz</code> (<code>GaussianModel/Foundations/Integers/ThetaCode.lean</code>:48)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Integers/ThetaCode.lean#L51"><code>Theta.faithful</code> (<code>GaussianModel/Foundations/Integers/ThetaCode.lean</code>:51)</a>. For one coordinate Problem <a href="#pr:shift" data-reference-type="ref" data-reference="pr:shift">37.1.2</a> is <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Integers/ThetaCodeExistence.lean#L15"><code>shift</code> (<code>GaussianModel/Foundations/Integers/ThetaCodeExistence.lean</code>:15)</a>.</p>
+<p><span id="lean:lip-ops" data-label="lean:lip-ops"></span> Fact <a href="#fact:lip-ops" data-reference-type="ref" data-reference="fact:lip-ops">37.1.1</a>(a) is <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Orbits/Congruence.lean#L44"><code>Lipschitz.prod</code> (<code>GaussianModel/Foundations/Orbits/Congruence.lean</code>:44)</a>. Part (b) is <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Orbits/Congruence.lean#L62"><code>Lipschitz.map</code> (<code>GaussianModel/Foundations/Orbits/Congruence.lean</code>:62)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Orbits/Congruence.lean#L72"><code>Lipschitz.comap</code> (<code>GaussianModel/Foundations/Orbits/Congruence.lean</code>:72)</a>, both proved from <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Orbits/Congruence.lean#L51"><code>Lipschitz.step</code> (<code>GaussianModel/Foundations/Orbits/Congruence.lean</code>:51)</a>, which produces the constant <span class="math inline">\(2(C&#39;+1)\)</span>. Part (c) is <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Orbits/Congruence.lean#L41"><code>Lipschitz.perm</code> (<code>GaussianModel/Foundations/Orbits/Congruence.lean</code>:41)</a> and <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Orbits/Congruence.lean#L34"><code>Lipschitz.const</code> (<code>GaussianModel/Foundations/Orbits/Congruence.lean</code>:34)</a>.</p>
+<p><span id="lean:acts" data-label="lean:acts"></span> Fact <a href="#fact:acts" data-reference-type="ref" data-reference="fact:acts">37.2.1</a>(a) is <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Integers/Basic.lean#L151"><code>exists_acts</code> (<code>GaussianModel/Foundations/Integers/Basic.lean</code>:151)</a>, applied at line 26 of <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Integers/ThetaCodeExistence.lean#L24"><code>exists_invariant</code> (<code>GaussianModel/Foundations/Integers/ThetaCodeExistence.lean</code>:24)</a>. Part (b) is the action <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Integers/Algebraic.lean#L21"><code>action</code> (<code>GaussianModel/Foundations/Integers/Algebraic.lean</code>:21)</a> of the kernel with <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Integers/Algebraic.lean#L29"><code>fixed_action</code> (<code>GaussianModel/Foundations/Integers/Algebraic.lean</code>:29)</a>. Part (c) is <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Integers/PrimitiveElement.lean#L12"><code>Acts.exists_unit</code> (<code>GaussianModel/Foundations/Integers/PrimitiveElement.lean</code>:12)</a> and part (d) is <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/CodesAndCurves/Translation.lean#L174"><code>Code.pos_eq</code> (<code>GaussianModel/Foundations/CodesAndCurves/Translation.lean</code>:174)</a>. The description of the members of <span class="math inline">\(N_c\)</span> in Problem <a href="#pr:dense" data-reference-type="ref" data-reference="pr:dense">37.2.3</a> is <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Integers/Basic.lean#L73"><code>fieldOf_toClass</code> (<code>GaussianModel/Foundations/Integers/Basic.lean</code>:73)</a>.</p>
+<p><span id="lean:theta" data-label="lean:theta"></span> Theorem <a href="#thm:theta" data-reference-type="ref" data-reference="thm:theta">37.3.1</a> is <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Integers/ThetaCodeExistence.lean#L24"><code>exists_invariant</code> (<code>GaussianModel/Foundations/Integers/ThetaCodeExistence.lean</code>:24)</a>. Its proof is the argument of Problems <a href="#pr:class" data-reference-type="ref" data-reference="pr:class">37.2.1</a>–<a href="#pr:contradiction" data-reference-type="ref" data-reference="pr:contradiction">37.3.4</a>: lines 27–36 define <span class="math inline">\(\mathcal{L}\)</span> and prove its density, lines 39–50 treat the sums and lines 52–58 give the contradiction, using <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Galois/Conjugate.lean#L96"><code>conjugate</code> (<code>GaussianModel/Foundations/Galois/Conjugate.lean</code>:96)</a>, which has no hypothesis on swaps. The theta family is formed in the proof of <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Integers/ThetaCodeExistence.lean#L71"><code>exists_level</code> (<code>GaussianModel/Foundations/Integers/ThetaCodeExistence.lean</code>:71)</a>, for the code over <span class="math inline">\(\mathbb{Q}\)</span> given by <a href="https://github.com/constantterm/gln/blob/9924a35/GaussianModel/Foundations/Theta/Main.lean#L16"><code>exists_code</code> (<code>GaussianModel/Foundations/Theta/Main.lean</code>:16)</a>.</p>
+</div>
+<h1 id="sec:back">§37.4. Looking back <a class="stable-tag" href="tag/EHNB.html" title="Stable tag: cite as Tag EHNB">Tag EHNB</a></h1>
+<p>Recall Definition <a href="#def:lip" data-reference-type="ref" data-reference="def:lip">37.1.1</a>, Facts <a href="#fact:lip-ops" data-reference-type="ref" data-reference="fact:lip-ops">37.1.1</a> and <a href="#fact:acts" data-reference-type="ref" data-reference="fact:acts">37.2.1</a> and Theorem <a href="#thm:theta" data-reference-type="ref" data-reference="thm:theta">37.3.1</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-why" class="problem tex-env" data-tex-kind="problem" data-tex-number="37.4.1" data-progress-ids="[&quot;EHNC&quot;,&quot;20270215T180000--removing-a-finite-kernel__workbook.tex#pr:back-why&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EHNC.html" title="Stable tag: cite as Tag EHNC">Tag EHNC</a>
+<p><strong>Problem 37.4.1</strong>. <em>Why this way?</em> The proof forms <span class="math inline">\(S(Y)\)</span> for <span class="math inline">\(Y\in\mathcal{L}\)</span> and not only <span class="math inline">\(S(\Psi(z))\)</span>. Which step of Problem <a href="#pr:contradiction" data-reference-type="ref" data-reference="pr:contradiction">37.3.4</a> would fail with the sums <span class="math inline">\(S(\Psi(z))\)</span> alone?</p>
+</div>
+<div id="pr:back-extreme" class="problem tex-env" data-tex-kind="problem" data-tex-number="37.4.2" data-progress-ids="[&quot;EHND&quot;,&quot;20270215T180000--removing-a-finite-kernel__workbook.tex#pr:back-extreme&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EHND.html" title="Stable tag: cite as Tag EHND">Tag EHND</a>
+<p><strong>Problem 37.4.2</strong>. <em>Extreme case.</em> Let <span class="math inline">\(H_1\)</span> be trivial. Prove Theorem <a href="#thm:theta" data-reference-type="ref" data-reference="thm:theta">37.3.1</a> directly from the code axioms and Fact <a href="#fact:acts" data-reference-type="ref" data-reference="fact:acts">37.2.1</a>(d).</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="seclip">§<a href="#sec:lip" data-reference-type="ref" data-reference="sec:lip">37.1</a></h2>
+<dl>
+<dt><a href="#pr:theta-is-lip" data-reference-type="ref" data-reference="pr:theta-is-lip">37.1.1</a></dt>
+<dd>
+<p>Compare Definition <a href="#def:lip" data-reference-type="ref" data-reference="def:lip">37.1.1</a> with Definition <a href="20270215T060000--translation-and-the-absolute-cover__workbook.html#def:theta" data-reference-type="ref" data-reference="lgn6-def:theta">6.1.1</a>(ii)–(iii) term by term. A Lipschitz family may be constant, and Definition <a href="#def:lip" data-reference-type="ref" data-reference="def:lip">37.1.1</a> does not mention continuity.</p>
+</dd>
+<dt><a href="#pr:shift" data-reference-type="ref" data-reference="pr:shift">37.1.2</a></dt>
+<dd>
+<p>Write <span class="math inline">\(ae^{\ell(z)}=(ae^{-\ell(u)})e^{\ell(uz)}\)</span> and apply Definition <a href="#def:lip" data-reference-type="ref" data-reference="def:lip">37.1.1</a>(ii) to <span class="math inline">\(L\)</span> at <span class="math inline">\(uz\)</span> with <span class="math inline">\(ae^{-\ell(u)}\)</span> in place of <span class="math inline">\(a\)</span>. The constants are <span class="math inline">\((6,3/2)\)</span>.</p>
+</dd>
+<dt><a href="#pr:lines" data-reference-type="ref" data-reference="pr:lines">37.1.3</a></dt>
+<dd>
+<p>The image of <span class="math inline">\(Y+Y&#39;\)</span> in <span class="math inline">\((\mathbb{Z}/p)^2\)</span> is still a line. Before reduction the two generators have determinant <span class="math inline">\(p\)</span>.</p>
+</dd>
+<dt><a href="#pr:sum-constant" data-reference-type="ref" data-reference="pr:sum-constant">37.1.4</a></dt>
+<dd>
+<p>The sum is the image of <span class="math inline">\(L(z)\times L&#39;(z)\)</span> under <span class="math inline">\((x,y)\mapsto x+y\)</span>. The constants are <span class="math inline">\((2,8)\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secorbits">§<a href="#sec:orbits" data-reference-type="ref" data-reference="sec:orbits">37.2</a></h2>
+<dl>
+<dt><a href="#pr:class" data-reference-type="ref" data-reference="pr:class">37.2.1</a></dt>
+<dd>
+<p>The orbit of <span class="math inline">\(\Psi(z)\)</span> is <span class="math inline">\(u\mapsto\Psi(zu)\)</span>; use Problem <a href="#pr:shift" data-reference-type="ref" data-reference="pr:shift">37.1.2</a>. The orbit of <span class="math inline">\(fX\)</span> is <span class="math inline">\(u\mapsto f(X\cdot u)\)</span>, and its rank does not depend on <span class="math inline">\(u\)</span> because each <span class="math inline">\(u\)</span> preserves rank.</p>
+</dd>
+<dt><a href="#pr:cap" data-reference-type="ref" data-reference="pr:cap">37.2.2</a></dt>
+<dd>
+<p>Use the diagonal <span class="math inline">\(x\mapsto(x,x)\)</span> and the addition <span class="math inline">\((x,y)\mapsto x+y\)</span>.</p>
+</dd>
+<dt><a href="#pr:dense" data-reference-type="ref" data-reference="pr:dense">37.2.3</a></dt>
+<dd>
+<p>Each subspace in the description lies in <span class="math inline">\(\mathcal{L}\)</span> by Problems <a href="#pr:class" data-reference-type="ref" data-reference="pr:class">37.2.1</a> and <a href="#pr:cap" data-reference-type="ref" data-reference="pr:cap">37.2.2</a>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secsum">§<a href="#sec:sum" data-reference-type="ref" data-reference="sec:sum">37.3</a></h2>
+<dl>
+<dt><a href="#pr:sums" data-reference-type="ref" data-reference="pr:sums">37.3.1</a></dt>
+<dd>
+<p>The orbit of <span class="math inline">\(Y\cdot f\)</span> is <span class="math inline">\(u\mapsto Y\cdot(fu)\)</span>, a shift of the orbit of <span class="math inline">\(Y\)</span> as in Problem <a href="#pr:shift" data-reference-type="ref" data-reference="pr:shift">37.1.2</a>. Then use Problem <a href="#pr:cap" data-reference-type="ref" data-reference="pr:cap">37.2.2</a>. Right multiplication by <span class="math inline">\(f\)</span> permutes <span class="math inline">\(H_1\)</span>.</p>
+</dd>
+<dt><a href="#pr:approximate" data-reference-type="ref" data-reference="pr:approximate">37.3.2</a></dt>
+<dd>
+<p>Each <span class="math inline">\(f\)</span> is an isometry and <span class="math inline">\(X\cdot f=X\)</span>. For sums, <span class="math inline">\(d(X_1+X_2,Y_1+Y_2)\le d(X_1,Y_1)+d(X_2,Y_2)\)</span>.</p>
+</dd>
+<dt><a href="#pr:descend" data-reference-type="ref" data-reference="pr:descend">37.3.3</a></dt>
+<dd>
+<p>Write <span class="math inline">\(z=r_0(\ell(z))f\)</span> with <span class="math inline">\(f\in H_1\)</span>. The orbit map of <span class="math inline">\(S(Y)\)</span> is continuous, <span class="math inline">\(r_0\)</span> is a homomorphism, and each element of <span class="math inline">\(Z_1\)</span> acts by an isometry; hence <span class="math inline">\(d(L(s),L(t))=d(L(s-t),L(0))\)</span>.</p>
+</dd>
+<dt><a href="#pr:contradiction" data-reference-type="ref" data-reference="pr:contradiction">37.3.4</a></dt>
+<dd>
+<p>For <span class="math inline">\(X\subseteq M\)</span> in <span class="math inline">\(N_c^{H_1}\)</span> use Problems <a href="#pr:dense" data-reference-type="ref" data-reference="pr:dense">37.2.3</a> and <a href="#pr:approximate" data-reference-type="ref" data-reference="pr:approximate">37.3.2</a> and pass to the limit; for a member in another power use Fact <a href="#fact:acts" data-reference-type="ref" data-reference="fact:acts">37.2.1</a>(c). In Fact <a href="20270215T130000--fixed-fields-and-closed-subgroups__workbook.html#fact:conj" data-reference-type="ref" data-reference="lgn13-fact:conj">13.1.1</a> take the inclusion of <span class="math inline">\(N_c\)</span> and the embedding <span class="math inline">\(X\mapsto X\cdot r_0(1)\)</span>, and the identity for both points. Finally <span class="math inline">\(\Psi(1)\cdot r_0(1)=\Psi(r_0(1))\)</span> and <span class="math inline">\(\Psi(1)\cdot f=\Psi(f)\)</span>.</p>
+</dd>
+<dt><a href="#pr:assemble" data-reference-type="ref" data-reference="pr:assemble">37.3.5</a></dt>
+<dd>
+<p>Take <span class="math inline">\(A&#39;=L\)</span> for a family of Problem <a href="#pr:descend" data-reference-type="ref" data-reference="pr:descend">37.3.3</a> with <span class="math inline">\(L(1)\ne L(0)\)</span>. At <span class="math inline">\(z=r_0(t)\)</span> the Lipschitz condition is Definition <a href="20270215T060000--translation-and-the-absolute-cover__workbook.html#def:theta" data-reference-type="ref" data-reference="lgn6-def:theta">6.1.1</a>(iii), because <span class="math inline">\(\ell(r_0(t)\theta_p^j)=t+j\log p\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">37.4</a></h2>
+<dl>
+<dt><a href="#pr:back-why" data-reference-type="ref" data-reference="pr:back-why">37.4.1</a></dt>
+<dd>
+<p>We proved density for <span class="math inline">\(\mathcal{L}\)</span>. What would give the approximation in Problem <a href="#pr:approximate" data-reference-type="ref" data-reference="pr:approximate">37.3.2</a> using only <span class="math inline">\(Y_n=\Psi(z_n)\)</span>?</p>
+</dd>
+<dt><a href="#pr:back-extreme" data-reference-type="ref" data-reference="pr:back-extreme">37.4.2</a></dt>
+<dd>
+<p>Take <span class="math inline">\(A&#39;(t):=\Psi(r_0(t))\)</span>.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-GLN">
+<p><span class="bib-label">[GLN]</span> <a href="https://github.com/constantterm/gln/tree/9924a35">constantterm/gln</a> (anonymous), commit <code>9924a35</code>, Apache 2.0.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

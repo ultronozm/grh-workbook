@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-6f65/w987WQGNVAaNXrHQI3o7Ont1xqeOcAYL8Z4ZqI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-lBiv/16QHc7kOcNLVvlB5HKVoFTA9gnTnDMY2HVttac='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>BSD 27. From local bounds to the mixed difference</title>
+  <link rel="stylesheet" href="tex-site/tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"Q":"\\mathbb{Q}","R":"\\mathbb{R}","Z":"\\mathbb{Z}","Ga":"\\Gamma_{\\mathrm{arith}}","Ec":"\\mathcal{E}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20270206T110000--from-local-bounds-to-the-mixed-difference__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="BSD 27">
+<meta name="tex-site:chapter" content="BSD 27">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org","bsd.org","rcc.org","lgn.org","pcv.org","rmo.org","sec.org","atc.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *","BSD Part *","RCC Part *","LGN Part *","PCV Part *","RMO Part *","SEC Part *","ATC Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20270206T110000--from-local-bounds-to-the-mixed-difference__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-29 04:24:47
+      <a href="20270206T110000--from-local-bounds-to-the-mixed-difference__workbook.tex" class="my-link">tex</a>
+      <a href="20270206T110000--from-local-bounds-to-the-mixed-difference__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20270206T110000--from-local-bounds-to-the-mixed-difference__workbook.tex" class="my-link">history</a>
+
+      <a href="bsd.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">BSD 27. From local bounds to the mixed difference <a class="stable-tag" href="tag/EC6M.html" title="Stable tag: cite as Tag EC6M">Tag EC6M</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:guard" id="toc-sec:guard">§27.1. A quotient of a quotient</a></li>
+<li><a href="#sec:local" id="toc-sec:local">§27.2. Which coefficients suffice?</a></li>
+<li><a href="#sec:sum" id="toc-sec:sum">§27.3. Summing the pieces</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§27.4. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secguard" id="toc-secguard">§27.1</a></li>
+<li><a href="#seclocal" id="toc-seclocal">§27.2</a></li>
+<li><a href="#secsum" id="toc-secsum">§27.3</a></li>
+<li><a href="#secback" id="toc-secback">§27.4</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Chapters <a href="20270206T020000--lengths-poles-and-seams__workbook.html#chap" data-reference-type="ref" data-reference="rr2-chap">BSD 18</a>, <a href="20270206T090000--the-intersection-of-two-conditions__workbook.html#chap" data-reference-type="ref" data-reference="rr9-chap">BSD 25</a> and <a href="20270206T100000--one-frobenius-displacement__workbook.html#chap" data-reference-type="ref" data-reference="rr10-chap">BSD 26</a>. From Chapter <a href="20270206T030000--riemann-roch-on-two-arithmetic-axes__workbook.html#chap" data-reference-type="ref" data-reference="rr3-chap">BSD 19</a>: allowances (Definition <a href="20270206T030000--riemann-roch-on-two-arithmetic-axes__workbook.html#def:allowance" data-reference-type="ref" data-reference="rr3-def:allowance">19.1.1</a>) and their existence (Problem <a href="20270206T030000--riemann-roch-on-two-arithmetic-axes__workbook.html#pr:allowance" data-reference-type="ref" data-reference="rr3-pr:allowance">19.3.1</a>, which applies Theorem <a href="20270106T010000--tests-invisible-at-every-zero__workbook.html#thm:PI" data-reference-type="ref" data-reference="pi1-thm:PI">ART 25.2.1</a>). From Chapter <a href="20270206T050000--why-the-correction-is-the-energy__workbook.html#chap" data-reference-type="ref" data-reference="rr5-chap">BSD 21</a>: Fact <a href="20270206T050000--why-the-correction-is-the-energy__workbook.html#fact:width" data-reference-type="ref" data-reference="rr5-fact:width">21.1.1</a>, Problem <a href="20270206T050000--why-the-correction-is-the-energy__workbook.html#pr:quadratic" data-reference-type="ref" data-reference="rr5-pr:quadratic">21.1.2</a>, the statements of Fact <a href="20270206T050000--why-the-correction-is-the-energy__workbook.html#fact:mixed" data-reference-type="ref" data-reference="rr5-fact:mixed">21.1.2</a> and Theorem <a href="20270206T050000--why-the-correction-is-the-energy__workbook.html#thm:energy" data-reference-type="ref" data-reference="rr5-thm:energy">21.4.1</a>, and the mixed differences <span class="math inline">\(\Delta_r\Delta_s\Phi(p)\)</span> and time supports defined in its introduction. From Chapter <a href="20270206T060000--sections-as-an-intersection__workbook.html#chap" data-reference-type="ref" data-reference="rr6-chap">BSD 22</a>: wide divisors (Definition <a href="20270206T060000--sections-as-an-intersection__workbook.html#def:wide" data-reference-type="ref" data-reference="rr6-def:wide">22.1.1</a>), Problem <a href="20270206T060000--sections-as-an-intersection__workbook.html#pr:envelope" data-reference-type="ref" data-reference="rr6-pr:envelope">22.1.1</a> and the complexes <span class="math inline">\(R(D)\)</span> with their slots (Definition <a href="20270206T060000--sections-as-an-intersection__workbook.html#def:slot" data-reference-type="ref" data-reference="rr6-def:slot">22.2.1</a>, Fact <a href="20270206T060000--sections-as-an-intersection__workbook.html#fact:diagram" data-reference-type="ref" data-reference="rr6-fact:diagram">22.2.1</a>). Smooth partitions of unity on <span class="math inline">\(\mathbb{R}\)</span>. The level <span class="math inline">\(L\)</span>, with group <span class="math inline">\(G\)</span>, is as in Chapter <a href="20270206T020000--lengths-poles-and-seams__workbook.html#chap" data-reference-type="ref" data-reference="rr2-chap">BSD 18</a>, and <span class="math inline">\(\beta_v\)</span>, <span class="math inline">\(I_v\)</span>, <span class="math inline">\(\phi_v\)</span>, <span class="math inline">\(\tau_v\)</span> are as in Chapter <a href="20270206T100000--one-frobenius-displacement__workbook.html#chap" data-reference-type="ref" data-reference="rr10-chap">BSD 26</a>.</p>
+<p>We recall notation. As in Chapter <a href="20270206T060000--sections-as-an-intersection__workbook.html#chap" data-reference-type="ref" data-reference="rr6-chap">BSD 22</a>, <span class="math inline">\(\Gamma_{\mathrm{arith}}(D):=H^0(D)\)</span> is the object of sections of a divisor <span class="math inline">\(D\)</span>, two nonnegative functions are <em>disjoint</em> if at no point both are positive, and a seam is <em>compact</em> if its time support is compact. Two disjoint compact effective seams form a contact (Problem <a href="20270206T060000--sections-as-an-intersection__workbook.html#pr:envelope" data-reference-type="ref" data-reference="rr6-pr:envelope">22.1.1</a>), and so do a seam cut and a unary cut. The double slot of a contact has no cohomology outside degree <span class="math inline">\(0\)</span> (Fact <a href="20270206T060000--sections-as-an-intersection__workbook.html#fact:diagram" data-reference-type="ref" data-reference="rr6-fact:diagram">22.2.1</a>). As in Chapter <a href="20270206T090000--the-intersection-of-two-conditions__workbook.html#chap" data-reference-type="ref" data-reference="rr9-chap">BSD 25</a>, a <em>pin divisor</em> is a pole <span class="math inline">\(P=\sum_vP_v\mathbf{1}_v\)</span> with every <span class="math inline">\(P_v\ge0\)</span>, of width <span class="math inline">\(w(P)=\sum_v\beta_vP_v\)</span>. In this chapter pin divisors are on the second axis: <span class="math inline">\(D-P\)</span> means <span class="math inline">\(D-(0,P;0)\)</span>, and in a slot <span class="math inline">\(P\)</span> stands for the cut <span class="math inline">\((0,P;0)\)</span>.</p>
+<p>Throughout, <span class="math inline">\(r\)</span> and <span class="math inline">\(s\)</span> are compact effective seams whose time supports are at positive distance from each other, and <span class="math inline">\(V_v\)</span> is the function defined from <span class="math inline">\(s\)</span> by <a href="20270206T100000--one-frobenius-displacement__workbook.html#eq:V" data-reference-type="eqref" data-reference="rr10-eq:V">(26.1.1)</a> (Problems <a href="20270206T100000--one-frobenius-displacement__workbook.html#pr:finite" data-reference-type="ref" data-reference="rr10-pr:finite">26.1.1</a> and <a href="20270206T100000--one-frobenius-displacement__workbook.html#pr:infinite" data-reference-type="ref" data-reference="rr10-pr:infinite">26.1.3</a>). The level and the seams <span class="math inline">\(r,s\)</span> are <em>fixed</em>: <span class="math inline">\(A\ll B\)</span> means <span class="math inline">\(\lvert A\rvert\le C\lvert B\rvert\)</span> with <span class="math inline">\(C\)</span> depending only on <span class="math inline">\(L,r,s\)</span>.</p>
+<p>Before Proposition <a href="#prop:mixed" data-reference-type="ref" data-reference="prop:mixed">27.3.1</a> this chapter does not use part (1) of Theorem <a href="20270206T030000--riemann-roch-on-two-arithmetic-axes__workbook.html#thm:RR" data-reference-type="ref" data-reference="rr3-thm:RR">19.1.1</a>. It uses Fact <a href="20270206T050000--why-the-correction-is-the-energy__workbook.html#fact:width" data-reference-type="ref" data-reference="rr5-fact:width">21.1.1</a>, with its function <span class="math inline">\(c\)</span>, as Chapter <a href="20270206T090000--the-intersection-of-two-conditions__workbook.html#chap" data-reference-type="ref" data-reference="rr9-chap">BSD 25</a> does.</p>
+<p>This chapter proves Fact <a href="20270206T050000--why-the-correction-is-the-energy__workbook.html#fact:mixed" data-reference-type="ref" data-reference="rr5-fact:mixed">21.1.2</a>: for every seam <span class="math inline">\(p\)</span>, <span class="math display">\[\Delta_r\Delta_s(c-\mathcal{E})(p)\ge0 .\]</span> By two earlier results, this is an upper bound for a length. The number <span class="math inline">\(\Delta_r\Delta_s(\mu\nu-c)(p)\)</span> is the length of <span class="math inline">\(\Gamma_{\mathrm{arith}}(D)/(\Gamma_{\mathrm{arith}}(D-r)+\Gamma_{\mathrm{arith}}(D-s))\)</span>, for a divisor <span class="math inline">\(D\)</span> with seam <span class="math inline">\(p+r+s\)</span> and large widths (Proposition <a href="20270206T090000--the-intersection-of-two-conditions__workbook.html#prop:obstruction" data-reference-type="ref" data-reference="rr9-prop:obstruction">25.3.1</a>). The number <span class="math inline">\(\Delta_r\Delta_s(\mu\nu-\mathcal{E})(p)\)</span> is <span class="math inline">\(\sum_v\beta_v\int rV_v\,dt\,dg\)</span> (Proposition <a href="20270206T100000--one-frobenius-displacement__workbook.html#prop:polar" data-reference-type="ref" data-reference="rr10-prop:polar">26.1.1</a>). So the inequality says that the length of the quotient is at most this sum over the places. The quotient is small if a small decrease of the pole of <span class="math inline">\(D\)</span> on the second axis, by a pin divisor <span class="math inline">\(P\)</span>, leaves only sections that are sums of a section of <span class="math inline">\(D-r\)</span> and a section of <span class="math inline">\(D-s\)</span>: its length is then at most <span class="math inline">\(\mu(r)w(P)\)</span> (Problem <a href="#pr:cost" data-reference-type="ref" data-reference="pr:cost">27.1.4</a>). Which pin divisors <span class="math inline">\(P\)</span> have this property? <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>]</span> gives a sufficient condition: at each place <span class="math inline">\(v\)</span>, the coefficient of <span class="math inline">\(P\)</span> is at least a supremum over pairs of points (Fact <a href="#fact:propagation" data-reference-type="ref" data-reference="fact:propagation">27.2.1</a>). When <span class="math inline">\(r\)</span> is replaced by a piece supported at one label, in a short time interval and of small height, this supremum is at most <span class="math inline">\(V_v\)</span> at any point of the piece, up to a small error (Problem <a href="#pr:sup" data-reference-type="ref" data-reference="pr:sup">27.2.7</a>). Cutting <span class="math inline">\(r\)</span> into such pieces and adding the bounds gives the inequality.</p>
+<h1 id="sec:guard">§27.1. A quotient of a quotient <a class="stable-tag" href="tag/EC6N.html" title="Stable tag: cite as Tag EC6N">Tag EC6N</a></h1>
+<p>This section shows that a pin divisor <span class="math inline">\(P\)</span> with the property of the following definition bounds <span class="math inline">\(\Delta_r\Delta_s(\mu\nu-c)(p)\)</span> by <span class="math inline">\(\mu(r)w(P)\)</span>. Its problems use only that <span class="math inline">\(r,s\)</span> are compact effective seams with time supports at positive distance, and so hold for every such pair.</p>
+<div id="def:guard" class="definition tex-env" data-tex-kind="definition" data-tex-number="27.1.1"><a class="stable-tag" href="tag/EC6P.html" title="Stable tag: cite as Tag EC6P">Tag EC6P</a>
+<p><strong>Definition 27.1.1</strong> (Guard). Let <span class="math inline">\(r&#39;,s&#39;\)</span> be disjoint compact effective seams. A <em>guard</em> for <span class="math inline">\((r&#39;,s&#39;)\)</span> is a pin divisor <span class="math inline">\(P\)</span> such that for every divisor <span class="math inline">\(D\)</span> the morphism <span class="math display">\[H^0K_{r&#39;,s&#39;}R(D-P)\longrightarrow H^0K_{r&#39;,s&#39;}R(D)\]</span> induced by the increases <span class="math inline">\(R(D&#39;-P)\to R(D&#39;)\)</span> at the four corners <span class="math inline">\(D&#39;\)</span> is zero.</p>
+</div>
+<p>This is the case of <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>, Definition 11.6]</span> that we use. The next problem uses that every seam has an allowance (Problem <a href="20270206T030000--riemann-roch-on-two-arithmetic-axes__workbook.html#pr:allowance" data-reference-type="ref" data-reference="rr3-pr:allowance">19.3.1</a>, which rests on Theorem <a href="20270106T010000--tests-invisible-at-every-zero__workbook.html#thm:PI" data-reference-type="ref" data-reference="pi1-thm:PI">ART 25.2.1</a>).</p>
+<div id="pr:eight" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.1.1" data-progress-ids="[&quot;EC6Q&quot;,&quot;20270206T110000--from-local-bounds-to-the-mixed-difference__workbook.tex#pr:eight&quot;]"><a class="stable-tag" href="tag/EC6Q.html" title="Stable tag: cite as Tag EC6Q">Tag EC6Q</a>
+<p><strong>Problem 27.1.1</strong>. Let <span class="math inline">\(p\)</span> be a seam and <span class="math inline">\(P\)</span> a pin divisor. Show that there is a divisor <span class="math inline">\(D\)</span> with seam <span class="math inline">\(p+r+s\)</span> such that the eight divisors obtained from <span class="math inline">\(D\)</span> by subtracting some of <span class="math inline">\(r\)</span>, <span class="math inline">\(s\)</span>, <span class="math inline">\(P\)</span> are wide.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:zero-map">Problem 27.1.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:zero-map" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.1.2" data-progress-ids="[&quot;EC6R&quot;,&quot;20270206T110000--from-local-bounds-to-the-mixed-difference__workbook.tex#pr:zero-map&quot;]"><a class="stable-tag" href="tag/EC6R.html" title="Stable tag: cite as Tag EC6R">Tag EC6R</a>
+<p><strong>Problem 27.1.2</strong>. Let <span class="math inline">\(P\)</span> be a guard for <span class="math inline">\((r,s)\)</span> and <span class="math inline">\(D\)</span> as in Problem <a href="#pr:eight" data-reference-type="ref" data-reference="pr:eight">27.1.1</a>. Show that, as subobjects of <span class="math inline">\(\Gamma_{\mathrm{arith}}(D)\)</span>, <span class="math display">\[\Gamma_{\mathrm{arith}}(D-P)\subseteq \Gamma_{\mathrm{arith}}(D-r)+\Gamma_{\mathrm{arith}}(D-s).\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:onto">Problem 27.1.3</a></div><!-- used-in:end -->
+</div>
+<div id="pr:onto" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.1.3" data-progress-ids="[&quot;EC6S&quot;,&quot;20270206T110000--from-local-bounds-to-the-mixed-difference__workbook.tex#pr:onto&quot;]"><a class="stable-tag" href="tag/EC6S.html" title="Stable tag: cite as Tag EC6S">Tag EC6S</a>
+<p><strong>Problem 27.1.3</strong>. For <span class="math inline">\(P\)</span> and <span class="math inline">\(D\)</span> as in Problem <a href="#pr:zero-map" data-reference-type="ref" data-reference="pr:zero-map">27.1.2</a>, show that the identity of <span class="math inline">\(\Gamma_{\mathrm{arith}}(D)\)</span> induces an epimorphism <span class="math display">\[H^0K_{r,P}R(D)\longrightarrow H^0K_{r,s}R(D).\]</span></p>
+</div>
+<div id="pr:cost" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.1.4" data-progress-ids="[&quot;EC6T&quot;,&quot;20270206T110000--from-local-bounds-to-the-mixed-difference__workbook.tex#pr:cost&quot;]"><a class="stable-tag" href="tag/EC6T.html" title="Stable tag: cite as Tag EC6T">Tag EC6T</a>
+<p><strong>Problem 27.1.4</strong>. Deduce that for every guard <span class="math inline">\(P\)</span> for <span class="math inline">\((r,s)\)</span> and every seam <span class="math inline">\(p\)</span> <span class="math display">\[\Delta_r\Delta_s(\mu\nu-c)(p)\le\mu(r)\,w(P).\]</span></p>
+</div>
+<h1 id="sec:local">§27.2. Which coefficients suffice? <a class="stable-tag" href="tag/EC6U.html" title="Stable tag: cite as Tag EC6U">Tag EC6U</a></h1>
+<p>This section states coefficients that suffice for a guard according to <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>]</span>, when <span class="math inline">\(r\)</span> is replaced by a piece at one label with a short time support, and compares them with <span class="math inline">\(V_v\)</span>.</p>
+<div id="def:tests" class="definition tex-env" data-tex-kind="definition" data-tex-number="27.2.1"><a class="stable-tag" href="tag/EC6V.html" title="Stable tag: cite as Tag EC6V">Tag EC6V</a>
+<p><strong>Definition 27.2.1</strong> (Costs). Let <span class="math inline">\(r&#39;\)</span> be an effective seam with <span class="math inline">\(r&#39;\le r\)</span> that vanishes outside one label <span class="math inline">\(g_0\)</span> and whose time support lies in an interval of length less than <span class="math inline">\(\log2\)</span>. A <em>first point</em> is a point <span class="math inline">\(X=(t,g_0)\)</span> with <span class="math inline">\(r&#39;(X)&gt;0\)</span>, and a <em>second point</em> is a point <span class="math inline">\(Y=(y,g&#39;)\)</span> with <span class="math inline">\(s(Y)&gt;0\)</span>. Let <span class="math inline">\(v\)</span> be a place of <span class="math inline">\(L\)</span>. The <em>cost</em> at <span class="math inline">\(v\)</span> of a first point <span class="math inline">\(X\)</span> and a second point <span class="math inline">\(Y\)</span> is defined in the following two cases.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> Let <span class="math inline">\(v\)</span> be infinite and <span class="math inline">\(g&#39;=g_0h_{\sigma}\)</span> with <span class="math inline">\(\sigma=\pm1\)</span>, where <span class="math inline">\(h_1:=1\)</span> and <span class="math inline">\(h_{-1}:=\tau_v\)</span>. The <em>coordinates</em> of <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> are <span class="math inline">\(e^{-t}\)</span> and <span class="math inline">\(\sigma e^{-y}\)</span>. For real <span class="math inline">\(z\)</span> put <span class="math display">\[\Lambda(z):=\frac12\sum_{\epsilon=\pm1}\int_{\mathbb{R}}
+      \frac{(r&#39;+s)(t&#39;,g_0h_{\epsilon})}
+      {\lvert\epsilon e^{-t&#39;}-z\rvert}\,dt&#39; .\]</span> The cost is the infimum of <span class="math inline">\(\Lambda(z)\)</span> over the <span class="math inline">\(z\)</span> strictly between the two coordinates.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> Let <span class="math inline">\(v\)</span> lie above a prime <span class="math inline">\(q\)</span>. The <em>orbit</em> of <span class="math inline">\(X\)</span> is the set of the points <span class="math inline">\((t+m\log q,g_0a)\)</span> with <span class="math inline">\(m\in\mathbb{Z}\)</span> and <span class="math inline">\(a\in I_v\phi_v^m\)</span>. For a point <span class="math inline">\(Y&#39;\)</span> of the orbit, at the time <span class="math inline">\(y&#39;\)</span>, put <span class="math display">\[M(X,Y&#39;):=\frac{\log q}{\lvert I_v\rvert}\,e^{\min(t,y&#39;)} .\]</span> Let <span class="math inline">\(Y\)</span> be in the orbit of <span class="math inline">\(X\)</span>. The cost is <span class="math display">\[r&#39;(X)\,M(X,Y)+\sum_{Y&#39;}s(Y&#39;)\min\bigl\{M(X,Y),M(X,Y&#39;)\bigr\},\]</span> the sum over the second points <span class="math inline">\(Y&#39;\)</span> in the orbit of <span class="math inline">\(X\)</span>.</p></li>
+</ol>
+<p>The <em>cost</em> <span class="math inline">\(\kappa_v\)</span> of <span class="math inline">\((r&#39;,s)\)</span> at <span class="math inline">\(v\)</span> is the supremum of the costs at <span class="math inline">\(v\)</span> of all pairs <span class="math inline">\((X,Y)\)</span> in cases (i) and (ii), and <span class="math inline">\(0\)</span> if there is no such pair.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:one-point">Problem 27.2.1</a>, <a href="#pr:three">Problem 27.2.2</a>, <a href="#pr:cap">Problem 27.2.3</a>, <a href="#pr:gap">Problem 27.2.4</a></div><!-- used-in:end -->
+</div>
+<p>The following is the rule of propagation of <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>]</span>, for the seams <span class="math inline">\(r&#39;,s\)</span> and no pins on the first axis: the costs are those of <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>, Definition 6.3]</span>, simplified as in the proof of <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>, Lemma 13.8]</span>, and the assertion is Rule 3 of <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>, Definition 11.7]</span>, which the complexes <span class="math inline">\(R(D)\)</span> satisfy <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>, proof of Theorem 2.8]</span>. These sheets do not prove it. For the pieces used in Section <a href="#sec:sum" data-reference-type="ref" data-reference="sec:sum">27.3</a>, Problem <a href="#pr:sup" data-reference-type="ref" data-reference="pr:sup">27.2.7</a> shows that the costs are finite, and zero at all but finitely many places.</p>
+<div id="fact:propagation" class="fact tex-env" data-tex-kind="fact" data-tex-number="27.2.1">
+<p><strong>Fact 27.2.1</strong> (Propagation). <em>Let <span class="math inline">\(r&#39;\)</span> be as in Definition <a href="#def:tests" data-reference-type="ref" data-reference="def:tests">27.2.1</a>. Every pin divisor <span class="math inline">\(P\)</span> with <span class="math inline">\(P_v\ge\kappa_v\)</span> at every place <span class="math inline">\(v\)</span> of <span class="math inline">\(L\)</span> is a guard for <span class="math inline">\((r&#39;,s)\)</span>.</em></p>
+</div>
+<div id="pr:one-point" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.2.1" data-progress-ids="[&quot;EC6W&quot;,&quot;20270206T110000--from-local-bounds-to-the-mixed-difference__workbook.tex#pr:one-point&quot;]"><a class="stable-tag" href="tag/EC6W.html" title="Stable tag: cite as Tag EC6W">Tag EC6W</a>
+<p><strong>Problem 27.2.1</strong>. In case (ii) of Definition <a href="#def:tests" data-reference-type="ref" data-reference="def:tests">27.2.1</a>, show that <span class="math inline">\(X\)</span> is the only point of its orbit at which <span class="math inline">\(r&#39;\)</span> is positive, and that the orbit contains finitely many second points, none of them at the time <span class="math inline">\(t\)</span>.</p>
+</div>
+<div id="pr:three" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.2.2" data-progress-ids="[&quot;EC6X&quot;,&quot;20270206T110000--from-local-bounds-to-the-mixed-difference__workbook.tex#pr:three&quot;]"><a class="stable-tag" href="tag/EC6X.html" title="Stable tag: cite as Tag EC6X">Tag EC6X</a>
+<p><strong>Problem 27.2.2</strong>. Let <span class="math inline">\(r,s\)</span> be the seams of Example <a href="20270206T100000--one-frobenius-displacement__workbook.html#eg:three" data-reference-type="ref" data-reference="rr10-eg:three">26.2.1</a>, <span class="math inline">\(v_3\)</span> the place above <span class="math inline">\(3\)</span>, and <span class="math inline">\(r&#39;\)</span> as in Definition <a href="#def:tests" data-reference-type="ref" data-reference="def:tests">27.2.1</a>. Show that the orbit of a first point <span class="math inline">\(X=(t,1)\)</span> contains exactly one second point, and that the cost of this pair is <span class="math display">\[(\log3)\Bigl(1+\frac{r&#39;(t,1)}{x}\Bigr),\qquad x:=e^{-t}.\]</span> Deduce that <span class="math inline">\(\kappa_{v_3}\le(\log3)(1+\tfrac{16}{15}\delta)\)</span> if <span class="math inline">\(r&#39;\le\delta\)</span>, while <span class="math inline">\(V_{v_3}(t,1)=\log3\)</span>.</p>
+</div>
+<p>From here on <span class="math inline">\(0&lt;\delta&lt;\log2\)</span>, and <span class="math inline">\(r&#39;\)</span> is as in Definition <a href="#def:tests" data-reference-type="ref" data-reference="def:tests">27.2.1</a>, with time support in an interval of length at most <span class="math inline">\(\delta\)</span> and with <span class="math inline">\(r&#39;\le\delta\)</span> everywhere. The constants in <span class="math inline">\(\ll\)</span> do not depend on <span class="math inline">\(\delta\)</span>, on <span class="math inline">\(r&#39;\)</span>, on the place or on the pair of points.</p>
+<div id="pr:cap" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.2.3" data-progress-ids="[&quot;EC6Y&quot;,&quot;20270206T110000--from-local-bounds-to-the-mixed-difference__workbook.tex#pr:cap&quot;]"><a class="stable-tag" href="tag/EC6Y.html" title="Stable tag: cite as Tag EC6Y">Tag EC6Y</a>
+<p><strong>Problem 27.2.3</strong>. In case (ii) of Definition <a href="#def:tests" data-reference-type="ref" data-reference="def:tests">27.2.1</a>, show that <span class="math display">\[\sum_{Y&#39;}s(Y&#39;)\min\bigl\{M(X,Y),M(X,Y&#39;)\bigr\}\le V_v(t,g_0),
+    \qquad r&#39;(X)\,M(X,Y)\ll\delta .\]</span></p>
+</div>
+<div id="pr:gap" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.2.4" data-progress-ids="[&quot;EC6Z&quot;,&quot;20270206T110000--from-local-bounds-to-the-mixed-difference__workbook.tex#pr:gap&quot;]"><a class="stable-tag" href="tag/EC6Z.html" title="Stable tag: cite as Tag EC6Z">Tag EC6Z</a>
+<p><strong>Problem 27.2.4</strong>. Show that there are <span class="math inline">\(c&gt;0\)</span> and <span class="math inline">\(\delta_0&gt;0\)</span>, depending only on <span class="math inline">\(L,r,s\)</span>, with the following properties in case (i) of Definition <a href="#def:tests" data-reference-type="ref" data-reference="def:tests">27.2.1</a>. The coordinates of <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> differ by at least <span class="math inline">\(c\)</span>. If <span class="math inline">\(\delta&lt;\delta_0\)</span> and <span class="math inline">\(z\)</span> is the point at distance <span class="math inline">\(\sqrt{\delta}\)</span> from the coordinate <span class="math inline">\(e^{-t}\)</span> of <span class="math inline">\(X\)</span>, on the side of the coordinate of <span class="math inline">\(Y\)</span>, then <span class="math inline">\(z\)</span> is strictly between the two coordinates, and <span class="math inline">\(\lvert e^{-t&#39;}-z\rvert\ge\tfrac12\sqrt{\delta}\)</span> for every <span class="math inline">\(t&#39;\)</span> in the time support of <span class="math inline">\(r&#39;\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:short">Problem 27.2.5</a>, <a href="#pr:move">Problem 27.2.6</a>, <a href="#pr:sup">Problem 27.2.7</a></div><!-- used-in:end -->
+</div>
+<div id="pr:short" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.2.5" data-progress-ids="[&quot;EC72&quot;,&quot;20270206T110000--from-local-bounds-to-the-mixed-difference__workbook.tex#pr:short&quot;]"><a class="stable-tag" href="tag/EC72.html" title="Stable tag: cite as Tag EC72">Tag EC72</a>
+<p><strong>Problem 27.2.5</strong>. For <span class="math inline">\(z\)</span> as in Problem <a href="#pr:gap" data-reference-type="ref" data-reference="pr:gap">27.2.4</a>, show that the part of <span class="math inline">\(\Lambda(z)\)</span> that contains <span class="math inline">\(r&#39;\)</span> is at most <span class="math inline">\(\delta^{3/2}\)</span>.</p>
+</div>
+<div id="pr:move" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.2.6" data-progress-ids="[&quot;EC73&quot;,&quot;20270206T110000--from-local-bounds-to-the-mixed-difference__workbook.tex#pr:move&quot;]"><a class="stable-tag" href="tag/EC73.html" title="Stable tag: cite as Tag EC73">Tag EC73</a>
+<p><strong>Problem 27.2.6</strong>. For <span class="math inline">\(z\)</span> as in Problem <a href="#pr:gap" data-reference-type="ref" data-reference="pr:gap">27.2.4</a>, show that the part of <span class="math inline">\(\Lambda(z)\)</span> that contains <span class="math inline">\(s\)</span> differs from <span class="math inline">\(V_v(t,g_0)\)</span> by <span class="math inline">\(\ll\sqrt{\delta}\)</span>.</p>
+</div>
+<div id="pr:sup" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.2.7" data-progress-ids="[&quot;EC74&quot;,&quot;20270206T110000--from-local-bounds-to-the-mixed-difference__workbook.tex#pr:sup&quot;]"><a class="stable-tag" href="tag/EC74.html" title="Stable tag: cite as Tag EC74">Tag EC74</a>
+<p><strong>Problem 27.2.7</strong>. Deduce that there are a finite set <span class="math inline">\(S\)</span> of places of <span class="math inline">\(L\)</span> and a function <span class="math inline">\(\varepsilon(\delta)\)</span> with <span class="math inline">\(\varepsilon(\delta)\to0\)</span> as <span class="math inline">\(\delta\to0\)</span>, both depending only on <span class="math inline">\(L,r,s\)</span>, such that for <span class="math inline">\(\delta&lt;\delta_0\)</span>, with <span class="math inline">\(\delta_0\)</span> as in Problem <a href="#pr:gap" data-reference-type="ref" data-reference="pr:gap">27.2.4</a>, <span class="math inline">\(\kappa_v=0\)</span> for <span class="math inline">\(v\notin S\)</span> and <span class="math display">\[\kappa_v\le V_v(t,g_0)+\varepsilon(\delta)\]</span> for every <span class="math inline">\(v\in S\)</span> and every <span class="math inline">\(t\)</span> in the time support of <span class="math inline">\(r&#39;\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:weighted">Problem 27.3.3</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:sum">§27.3. Summing the pieces <a class="stable-tag" href="tag/EC75.html" title="Stable tag: cite as Tag EC75">Tag EC75</a></h1>
+<p>A mixed difference <span class="math inline">\(\Delta_r\Delta_s\Phi(p)\)</span> is not additive in <span class="math inline">\(r\)</span>. This section cuts <span class="math inline">\(r\)</span> into pieces to which Problem <a href="#pr:sup" data-reference-type="ref" data-reference="pr:sup">27.2.7</a> applies, and adds the mixed differences of the pieces, each at its own base (Problem <a href="#pr:bases" data-reference-type="ref" data-reference="pr:bases">27.3.2</a>).</p>
+<div id="pr:divide" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.3.1" data-progress-ids="[&quot;EC76&quot;,&quot;20270206T110000--from-local-bounds-to-the-mixed-difference__workbook.tex#pr:divide&quot;]"><a class="stable-tag" href="tag/EC76.html" title="Stable tag: cite as Tag EC76">Tag EC76</a>
+<p><strong>Problem 27.3.1</strong>. Let <span class="math inline">\(0&lt;\delta&lt;\log2\)</span>. Show that <span class="math inline">\(r=\sum_{i=1}^{n}r_i\)</span> for some <span class="math inline">\(n\)</span> and some effective seams <span class="math inline">\(r_i\)</span>, each of which vanishes outside one label, has time support in an interval of length at most <span class="math inline">\(\delta\)</span>, and satisfies <span class="math inline">\(r_i\le\delta\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-low-pieces">Problem 27.4.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:bases" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.3.2" data-progress-ids="[&quot;EC77&quot;,&quot;20270206T110000--from-local-bounds-to-the-mixed-difference__workbook.tex#pr:bases&quot;]"><a class="stable-tag" href="tag/EC77.html" title="Stable tag: cite as Tag EC77">Tag EC77</a>
+<p><strong>Problem 27.3.2</strong>. Let <span class="math inline">\(r=\sum_{i=1}^{n}r_i\)</span> with seams <span class="math inline">\(r_i\)</span>, and put <span class="math inline">\(p_i:=p+\sum_{j&lt;i}r_j\)</span>. Show that for every real function <span class="math inline">\(\Phi\)</span> on the set of seams <span class="math display">\[\Delta_r\Delta_s\Phi(p)=\sum_{i=1}^{n}\Delta_{r_i}\Delta_s\Phi(p_i).\]</span></p>
+</div>
+<div id="pr:weighted" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.3.3" data-progress-ids="[&quot;EC78&quot;,&quot;20270206T110000--from-local-bounds-to-the-mixed-difference__workbook.tex#pr:weighted&quot;]"><a class="stable-tag" href="tag/EC78.html" title="Stable tag: cite as Tag EC78">Tag EC78</a>
+<p><strong>Problem 27.3.3</strong>. With <span class="math inline">\(S\)</span> and <span class="math inline">\(\varepsilon\)</span> as in Problem <a href="#pr:sup" data-reference-type="ref" data-reference="pr:sup">27.2.7</a>, show that for every seam <span class="math inline">\(p\)</span> and every <span class="math inline">\(\delta&lt;\delta_0\)</span> <span class="math display">\[\Delta_r\Delta_s(\mu\nu-c)(p)\le
+    \sum_v\beta_v\int_{\mathbb{R}\times G}r(t,g)\,V_v(t,g)\,dt\,dg
+    +\lvert S\rvert\,\varepsilon(\delta)\,\mu(r).\]</span></p>
+</div>
+<div id="pr:sign" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.3.4" data-progress-ids="[&quot;EC79&quot;,&quot;20270206T110000--from-local-bounds-to-the-mixed-difference__workbook.tex#pr:sign&quot;]"><a class="stable-tag" href="tag/EC79.html" title="Stable tag: cite as Tag EC79">Tag EC79</a>
+<p><strong>Problem 27.3.4</strong>. Deduce that <span class="math inline">\(\Delta_r\Delta_s(c-\mathcal{E})(p)\ge0\)</span> for every seam <span class="math inline">\(p\)</span>.</p>
+</div>
+<p>Since <span class="math inline">\(r,s\)</span> were arbitrary, Problems <a href="#pr:eight" data-reference-type="ref" data-reference="pr:eight">27.1.1</a>–<a href="#pr:sign" data-reference-type="ref" data-reference="pr:sign">27.3.4</a> prove the following. It is <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>, Lemma 13.8]</span>, and it is Fact <a href="20270206T050000--why-the-correction-is-the-energy__workbook.html#fact:mixed" data-reference-type="ref" data-reference="rr5-fact:mixed">21.1.2</a>.</p>
+<div id="prop:mixed" class="proposition tex-env" data-tex-kind="proposition" data-tex-number="27.3.1"><a class="stable-tag" href="tag/EC7A.html" title="Stable tag: cite as Tag EC7A">Tag EC7A</a>
+<p><strong>Proposition 27.3.1</strong>. <em>Let <span class="math inline">\(p\)</span> be a seam, and <span class="math inline">\(r,s\)</span> effective seams with compact time supports at positive distance from each other. Then <span class="math display">\[\Delta_r\Delta_s(c-\mathcal{E})(p)\ge0 .\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-guard">Problem 27.4.1</a>; <a href="20270206T010000--riemann-roch-on-the-square-of-a-curve__workbook.html">Chapter BSD 17</a>; <a href="20270206T050000--why-the-correction-is-the-energy__workbook.html">Chapter BSD 21</a>; <a href="20270210T070000--bezout-for-closed-orbits__workbook.html">Chapter RCC 7</a></div><!-- used-in:end -->
+</div>
+<p>Chapter <a href="20270206T050000--why-the-correction-is-the-energy__workbook.html#chap" data-reference-type="ref" data-reference="rr5-chap">BSD 21</a> deduces from this inequality, from Fact <a href="20270206T050000--why-the-correction-is-the-energy__workbook.html#fact:width" data-reference-type="ref" data-reference="rr5-fact:width">21.1.1</a> and from Corollary <a href="20270106T040000--imposing-the-support__workbook.html#cor:separated" data-reference-type="ref" data-reference="pi4-cor:separated">ART 28.4.1</a> that <span class="math inline">\(c=\mathcal{E}\)</span> (Theorem <a href="20270206T050000--why-the-correction-is-the-energy__workbook.html#thm:energy" data-reference-type="ref" data-reference="rr5-thm:energy">21.4.1</a>). With <span class="math inline">\(c=\mathcal{E}\)</span>, Propositions <a href="20270206T090000--the-intersection-of-two-conditions__workbook.html#prop:obstruction" data-reference-type="ref" data-reference="rr9-prop:obstruction">25.3.1</a> and <a href="20270206T100000--one-frobenius-displacement__workbook.html#prop:polar" data-reference-type="ref" data-reference="rr10-prop:polar">26.1.1</a> give the following, which is <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>, Corollary 13.10]</span> without pins and for time supports at positive distance.</p>
+<div id="cor:length" class="corollary tex-env" data-tex-kind="corollary" data-tex-number="27.3.2">
+<p><strong>Corollary 27.3.2</strong>. <em>Let <span class="math inline">\(D\)</span> be a divisor on two axes. Then <span class="math inline">\(H^jK_{r,s}R(D)=0\)</span> for <span class="math inline">\(j\ne0\)</span>, and <span class="math display">\[\ell H^0K_{r,s}R(D)
+    =\sum_v\beta_v\int_{\mathbb{R}\times G}r(t,g)\,V_v(t,g)\,dt\,dg .\]</span></em></p>
+</div>
+<p>The corollary gives the length as a sum over the places. It does not say that the term of one place is the length of an object.</p>
+<div id="pr:return" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.3.5" data-progress-ids="[&quot;EC7B&quot;,&quot;20270206T110000--from-local-bounds-to-the-mixed-difference__workbook.tex#pr:return&quot;]"><a class="stable-tag" href="tag/EC7B.html" title="Stable tag: cite as Tag EC7B">Tag EC7B</a>
+<p><strong>Problem 27.3.5</strong>. Let <span class="math inline">\(r,s\)</span> be the seams of Example <a href="20270206T100000--one-frobenius-displacement__workbook.html#eg:three" data-reference-type="ref" data-reference="rr10-eg:three">26.2.1</a> and <span class="math inline">\(J_{\infty}\)</span> the integral of Problem <a href="20270206T100000--one-frobenius-displacement__workbook.html#pr:arch" data-reference-type="ref" data-reference="rr10-pr:arch">26.2.7</a>. Show that <span class="math inline">\(\ell H^0K_{r,s}R(D)=\tfrac12\log3+J_{\infty}\)</span> for every divisor <span class="math inline">\(D\)</span> at the level <span class="math inline">\(\mathbb{Q}(i)\)</span>, and that this number, which lies between <span class="math inline">\(0.581\)</span> and <span class="math inline">\(0.588\)</span>, is the length of <span class="math inline">\(\Gamma_{\mathrm{arith}}(D)/(\Gamma_{\mathrm{arith}}(D-r)+\Gamma_{\mathrm{arith}}(D-s))\)</span> when the four corners of <span class="math inline">\((D;r,s)\)</span> are wide.</p>
+</div>
+<h1 id="sec:back">§27.4. Looking back <a class="stable-tag" href="tag/EC7C.html" title="Stable tag: cite as Tag EC7C">Tag EC7C</a></h1>
+<p>Recall Definition <a href="#def:guard" data-reference-type="ref" data-reference="def:guard">27.1.1</a>, Fact <a href="#fact:propagation" data-reference-type="ref" data-reference="fact:propagation">27.2.1</a>, Proposition <a href="#prop:mixed" data-reference-type="ref" data-reference="prop:mixed">27.3.1</a> and Corollary <a href="#cor:length" data-reference-type="ref" data-reference="cor:length">27.3.2</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-guard" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.4.1" data-progress-ids="[&quot;EC7D&quot;,&quot;20270206T110000--from-local-bounds-to-the-mixed-difference__workbook.tex#pr:back-guard&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EC7D.html" title="Stable tag: cite as Tag EC7D">Tag EC7D</a>
+<p><strong>Problem 27.4.1</strong>. <em>Reconstruct.</em> Outline the proof of Proposition <a href="#prop:mixed" data-reference-type="ref" data-reference="prop:mixed">27.3.1</a>. The inputs are the sufficient coefficients for a guard (Fact <a href="#fact:propagation" data-reference-type="ref" data-reference="fact:propagation">27.2.1</a>), the length of the double slot (Proposition <a href="20270206T090000--the-intersection-of-two-conditions__workbook.html#prop:obstruction" data-reference-type="ref" data-reference="rr9-prop:obstruction">25.3.1</a>) and the polarized explicit formula (Proposition <a href="20270206T100000--one-frobenius-displacement__workbook.html#prop:polar" data-reference-type="ref" data-reference="rr10-prop:polar">26.1.1</a>). You may look up the definition of the costs.</p>
+</div>
+<div id="pr:back-low-pieces" class="problem tex-env" data-tex-kind="problem" data-tex-number="27.4.2" data-progress-ids="[&quot;EC7E&quot;,&quot;20270206T110000--from-local-bounds-to-the-mixed-difference__workbook.tex#pr:back-low-pieces&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EC7E.html" title="Stable tag: cite as Tag EC7E">Tag EC7E</a>
+<p><strong>Problem 27.4.2</strong>. <em>Why this way?</em> The pieces of Problem <a href="#pr:divide" data-reference-type="ref" data-reference="pr:divide">27.3.1</a> have small height as well as short time supports. For pieces with short time supports and height of order one, which term of the cost at a place above a prime is not at most <span class="math inline">\(V_v+\varepsilon(\delta)\)</span>?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secguard">§<a href="#sec:guard" data-reference-type="ref" data-reference="sec:guard">27.1</a></h2>
+<dl>
+<dt><a href="#pr:eight" data-reference-type="ref" data-reference="pr:eight">27.1.1</a></dt>
+<dd>
+<p>The eight divisors have the four seams <span class="math inline">\(p\)</span>, <span class="math inline">\(p+r\)</span>, <span class="math inline">\(p+s\)</span>, <span class="math inline">\(p+r+s\)</span>. Each has an allowance. Choose the poles of <span class="math inline">\(D\)</span> so that both widths of all eight divisors exceed the entries of the four allowances.</p>
+</dd>
+<dt><a href="#pr:zero-map" data-reference-type="ref" data-reference="pr:zero-map">27.1.2</a></dt>
+<dd>
+<p>At <span class="math inline">\(D\)</span> and at <span class="math inline">\(D-P\)</span> the four corners are wide, so both objects in Definition <a href="#def:guard" data-reference-type="ref" data-reference="def:guard">27.1.1</a> are quotients of sections (Problem <a href="20270206T090000--the-intersection-of-two-conditions__workbook.html#pr:quotient" data-reference-type="ref" data-reference="rr9-pr:quotient">25.2.1</a>). The morphism between them is induced by <span class="math inline">\(\Gamma_{\mathrm{arith}}(D-P)\to \Gamma_{\mathrm{arith}}(D)\)</span>.</p>
+</dd>
+<dt><a href="#pr:onto" data-reference-type="ref" data-reference="pr:onto">27.1.3</a></dt>
+<dd>
+<p>The pair <span class="math inline">\((r,P)\)</span> is a contact with four wide corners, so <span class="math inline">\(H^0K_{r,P}R(D)\)</span> is the quotient of <span class="math inline">\(\Gamma_{\mathrm{arith}}(D)\)</span> by <span class="math inline">\(\Gamma_{\mathrm{arith}}(D-r)+\Gamma_{\mathrm{arith}}(D-P)\)</span>. Compare this subobject with <span class="math inline">\(\Gamma_{\mathrm{arith}}(D-r)+\Gamma_{\mathrm{arith}}(D-s)\)</span>.</p>
+</dd>
+<dt><a href="#pr:cost" data-reference-type="ref" data-reference="pr:cost">27.1.4</a></dt>
+<dd>
+<p>Take lengths in Problem <a href="#pr:onto" data-reference-type="ref" data-reference="pr:onto">27.1.3</a>. The length of the target is given by Proposition <a href="20270206T090000--the-intersection-of-two-conditions__workbook.html#prop:obstruction" data-reference-type="ref" data-reference="rr9-prop:obstruction">25.3.1</a> and Problem <a href="20270206T050000--why-the-correction-is-the-energy__workbook.html#pr:quadratic" data-reference-type="ref" data-reference="rr5-pr:quadratic">21.1.2</a>, that of the source by Problems <a href="20270206T090000--the-intersection-of-two-conditions__workbook.html#pr:contact" data-reference-type="ref" data-reference="rr9-pr:contact">25.1.3</a> and <a href="20270206T090000--the-intersection-of-two-conditions__workbook.html#pr:pin" data-reference-type="ref" data-reference="rr9-pr:pin">25.1.5</a>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="seclocal">§<a href="#sec:local" data-reference-type="ref" data-reference="sec:local">27.2</a></h2>
+<dl>
+<dt><a href="#pr:one-point" data-reference-type="ref" data-reference="pr:one-point">27.2.1</a></dt>
+<dd>
+<p>Two points of the orbit at different times are at least <span class="math inline">\(\log2\)</span> apart in time, and two at the same time have different labels. The time support of <span class="math inline">\(s\)</span> is compact and does not contain <span class="math inline">\(t\)</span>.</p>
+</dd>
+<dt><a href="#pr:three" data-reference-type="ref" data-reference="pr:three">27.2.2</a></dt>
+<dd>
+<p>By Problem <a href="20270206T100000--one-frobenius-displacement__workbook.html#pr:only" data-reference-type="ref" data-reference="rr10-pr:only">26.2.4</a> the second point is <span class="math inline">\((t+\log3,\tau)\)</span>, where <span class="math inline">\(s\)</span> takes the value <span class="math inline">\(x\)</span>. The inertia group is trivial and <span class="math inline">\(M(X,Y)=(\log3)e^{t}\)</span>. On the support of <span class="math inline">\(r\)</span>, <span class="math inline">\(x\ge\tfrac{15}{16}\)</span>.</p>
+</dd>
+<dt><a href="#pr:cap" data-reference-type="ref" data-reference="pr:cap">27.2.3</a></dt>
+<dd>
+<p>Replace each minimum by <span class="math inline">\(M(X,Y&#39;)\)</span> and compare with the formula of Problem <a href="20270206T100000--one-frobenius-displacement__workbook.html#pr:finite" data-reference-type="ref" data-reference="rr10-pr:finite">26.1.1</a>. For the first term, <span class="math inline">\(\log q\)</span> is bounded by Problem <a href="20270206T100000--one-frobenius-displacement__workbook.html#pr:span" data-reference-type="ref" data-reference="rr10-pr:span">26.1.2</a> and <span class="math inline">\(e^{t}\)</span> is bounded on the time support of <span class="math inline">\(r\)</span>.</p>
+</dd>
+<dt><a href="#pr:gap" data-reference-type="ref" data-reference="pr:gap">27.2.4</a></dt>
+<dd>
+<p>The function <span class="math inline">\(\lvert e^{-t}-e^{-y}\rvert\)</span> is continuous and positive on the product of the two time supports, which is compact, and <span class="math inline">\(e^{-t}+e^{-y}\)</span> is larger. On the time support of <span class="math inline">\(r&#39;\)</span>, <span class="math inline">\(e^{-t&#39;}\)</span> varies by <span class="math inline">\(\ll\delta\)</span>.</p>
+</dd>
+<dt><a href="#pr:short" data-reference-type="ref" data-reference="pr:short">27.2.5</a></dt>
+<dd>
+<p>The seam <span class="math inline">\(r&#39;\)</span> vanishes at the label <span class="math inline">\(g_0\tau_v\)</span>. Its integral over time is at most <span class="math inline">\(\delta^2\)</span>.</p>
+</dd>
+<dt><a href="#pr:move" data-reference-type="ref" data-reference="pr:move">27.2.6</a></dt>
+<dd>
+<p>The part with <span class="math inline">\(s\)</span> is the formula of Problem <a href="20270206T100000--one-frobenius-displacement__workbook.html#pr:infinite" data-reference-type="ref" data-reference="rr10-pr:infinite">26.1.3</a> with <span class="math inline">\(z\)</span> in place of <span class="math inline">\(e^{-t}\)</span>. The two denominators differ by at most <span class="math inline">\(\sqrt{\delta}\)</span> and are at least <span class="math inline">\(c-\sqrt{\delta}\)</span>.</p>
+</dd>
+<dt><a href="#pr:sup" data-reference-type="ref" data-reference="pr:sup">27.2.7</a></dt>
+<dd>
+<p>Take for <span class="math inline">\(S\)</span> the infinite places and the places above the primes <span class="math inline">\(q\le e^{M}\)</span>, with <span class="math inline">\(M\)</span> as in Problem <a href="20270206T100000--one-frobenius-displacement__workbook.html#pr:span" data-reference-type="ref" data-reference="rr10-pr:span">26.1.2</a> for the time support of <span class="math inline">\(r\)</span>. The cost of a pair with first point <span class="math inline">\((t_0,g_0)\)</span> is at most <span class="math inline">\(V_v(t_0,g_0)\)</span> plus a term <span class="math inline">\(\ll\sqrt{\delta}\)</span>. Pass from <span class="math inline">\(t_0\)</span> to <span class="math inline">\(t\)</span> by the uniform continuity of the finitely many <span class="math inline">\(V_v\)</span> (Problem <a href="20270206T100000--one-frobenius-displacement__workbook.html#pr:continuous" data-reference-type="ref" data-reference="rr10-pr:continuous">26.1.4</a>).</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secsum">§<a href="#sec:sum" data-reference-type="ref" data-reference="sec:sum">27.3</a></h2>
+<dl>
+<dt><a href="#pr:divide" data-reference-type="ref" data-reference="pr:divide">27.3.1</a></dt>
+<dd>
+<p>Write <span class="math inline">\(r\)</span> as the sum of its restrictions to the labels. Multiply by a smooth partition of unity on <span class="math inline">\(\mathbb{R}\)</span> whose functions have supports of length at most <span class="math inline">\(\delta\)</span>. Divide a piece of height at most <span class="math inline">\(k\delta\)</span> into <span class="math inline">\(k\)</span> equal parts.</p>
+</dd>
+<dt><a href="#pr:bases" data-reference-type="ref" data-reference="pr:bases">27.3.2</a></dt>
+<dd>
+<p>Apply <span class="math inline">\(\Delta_s\Phi\)</span> at the successive partial sums <span class="math inline">\(p_i\)</span>, and telescope.</p>
+</dd>
+<dt><a href="#pr:weighted" data-reference-type="ref" data-reference="pr:weighted">27.3.3</a></dt>
+<dd>
+<p>For each <span class="math inline">\(i\)</span> take the pin divisor with coefficients the costs of <span class="math inline">\((r_i,s)\)</span>; it is a guard by Fact <a href="#fact:propagation" data-reference-type="ref" data-reference="fact:propagation">27.2.1</a>. Apply Problem <a href="#pr:cost" data-reference-type="ref" data-reference="pr:cost">27.1.4</a> to <span class="math inline">\((r_i,s)\)</span> at the base <span class="math inline">\(p_i\)</span>. By Problem <a href="#pr:sup" data-reference-type="ref" data-reference="pr:sup">27.2.7</a>, <span class="math inline">\(\mu(r_i)\kappa_v\le\int r_i(V_v+\varepsilon(\delta))\,dt\,dg\)</span> for <span class="math inline">\(v\in S\)</span>. Sum over <span class="math inline">\(v\)</span> and <span class="math inline">\(i\)</span>.</p>
+</dd>
+<dt><a href="#pr:sign" data-reference-type="ref" data-reference="pr:sign">27.3.4</a></dt>
+<dd>
+<p>Let <span class="math inline">\(\delta\to0\)</span> in Problem <a href="#pr:weighted" data-reference-type="ref" data-reference="pr:weighted">27.3.3</a>, and substitute Proposition <a href="20270206T100000--one-frobenius-displacement__workbook.html#prop:polar" data-reference-type="ref" data-reference="rr10-prop:polar">26.1.1</a>. The terms with <span class="math inline">\(\mu\nu\)</span> cancel.</p>
+</dd>
+<dt><a href="#pr:return" data-reference-type="ref" data-reference="pr:return">27.3.5</a></dt>
+<dd>
+<p>The length is <span class="math inline">\(\Delta_r\Delta_s(\mu\nu-\mathcal{E})(p)\)</span>, where <span class="math inline">\(p+r+s\)</span> is the seam of <span class="math inline">\(D\)</span>; its value is in Problem <a href="20270206T100000--one-frobenius-displacement__workbook.html#pr:check" data-reference-type="ref" data-reference="rr10-pr:check">26.2.8</a>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">27.4</a></h2>
+<dl>
+<dt><a href="#pr:back-guard" data-reference-type="ref" data-reference="pr:back-guard">27.4.1</a></dt>
+<dd>
+<p>A guard makes one quotient of sections a quotient of another, whose length is a mass times a width. Cut one seam into pieces, bound the coefficients for each piece by the local terms of the explicit formula, and telescope over moving bases.</p>
+</dd>
+<dt><a href="#pr:back-low-pieces" data-reference-type="ref" data-reference="pr:back-low-pieces">27.4.2</a></dt>
+<dd>
+<p>Look at the term of the cost that contains the first point itself, and at the example with the prime <span class="math inline">\(3\)</span>.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-S1">
+<p><span class="bib-label">[S1]</span> OpenAI, <em>Synthetic arithmetic cohomology I. Construction and Riemann–Roch</em>, December 25, 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0364b3e</code>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

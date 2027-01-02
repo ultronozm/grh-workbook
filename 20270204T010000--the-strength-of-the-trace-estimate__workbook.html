@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-6f65/w987WQGNVAaNXrHQI3o7Ont1xqeOcAYL8Z4ZqI=' 'sha256-AwC1ec8Vsw6dK+pXDt3PxLqp/WNB/B0YY+nNzjKYyCA=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M='; connect-src 'self' https://api.anthropic.com https://api.openai.com https://grh-progress-sync.ultrono.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>BSD 39. The strength of the trace estimate</title>
+  <link rel="stylesheet" href="tex-site/tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0364b3e/lean/#1\\#L#2}{#3}",3],"Q":"\\mathbb{Q}","R":"\\mathbb{R}","Z":"\\mathbb{Z}","C":"\\mathbb{C}","Frob":"\\mathrm{Frob}","cyc":"\\chi_{\\mathrm{cyc}}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20270204T010000--the-strength-of-the-trace-estimate__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="BSD 39">
+<meta name="tex-site:chapter" content="BSD 39">
+<script type="application/json" id="tex-site-config">{"site":{"id":"grh-workbook","title":"GRH and more via exercises"},"modules":{"chapters":{"index":"all.org","books":[{"name":"grh","index":"grh.org","output":"grh-via-exercises.pdf","title":"GRH via exercises","subtitle":"All GRH sheets in one file","frontLinks":["Overview"],"siteUrl":"https://ultronozm.github.io/grh-workbook/grh.html","linkPrefix":" · ","linkText":"GRH as one PDF"},{"name":"erh","index":"erh.org","output":"erh-via-exercises.pdf","title":"ERH via exercises","subtitle":"All ERH sheets in one file","siteUrl":"https://ultronozm.github.io/grh-workbook/erh.html","linkPrefix":" · ","linkText":"ERH as one PDF"}]},"comments":{"transport":"iframe","repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Announcements","categoryId":"DIC_kwDOV7yRc84DL9oo","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"aliases":"exercise-aliases.tsv","documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"sync":{"endpoint":"https://grh-progress-sync.ultrono.workers.dev"},"tutor":true,"feedback":{"providers":["anthropic","openai"],"preamble":"The reader is working through a sheet from GRH and more via exercises, a collection presenting recent proofs in a series of problems.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/grh-workbook","repoId":"R_kgDOV7yRcw","category":"Solutions","categoryId":"DIC_kwDOV7yRc84DNec_"},"importFrom":["erh-workbook"],"progressPages":["grh.org","erh.org","all.org","artin.org","abc.org","elliptic.org","bsd.org","rcc.org","lgn.org","pcv.org","rmo.org","sec.org","atc.org"]},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"assignParts":["GRH Part I.*","GRH Part II.*","GRH Part III.*","GRH Part IV.*","GRH Part V.*","ERH Part *","Side sheets","Artin Part *","ABC Part *","Elliptic Part *","BSD Part *","RCC Part *","LGN Part *","PCV Part *","RMO Part *","SEC Part *","ATC Part *"],"assignChapters":["GRH S1","GRH S2"],"assignDocuments":["*--overview__workbook.tex"],"frontMatter":["*--overview__workbook.tex"],"environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","stylesheet":"site-theme.css","restorationCommits":["f01804256a8c9399473e1be5d5b0628c4cfc4635"],"registry":"tags.tsv","firstTag":"E5UM","listModules":["reference-previews"]}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20270204T010000--the-strength-of-the-trace-estimate__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-29 04:24:47
+      <a href="20270204T010000--the-strength-of-the-trace-estimate__workbook.tex" class="my-link">tex</a>
+      <a href="20270204T010000--the-strength-of-the-trace-estimate__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/grh-workbook/commits/main/20270204T010000--the-strength-of-the-trace-estimate__workbook.tex" class="my-link">history</a>
+
+      <a href="bsd.html" class="my-link">contents</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title">BSD 39. The strength of the trace estimate <a class="stable-tag" href="tag/EC7F.html" title="Stable tag: cite as Tag EC7F">Tag EC7F</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:character" id="toc-sec:character">§39.1. A character in place of a trace</a></li>
+<li><a href="#sec:grh" id="toc-sec:grh">§39.2. The bound is the Riemann hypothesis for <span class="math inline">\(L(s,\nu)\)</span></a></li>
+<li><a href="#sec:zeta" id="toc-sec:zeta">§39.3. The trivial character</a></li>
+<li><a href="#sec:curve" id="toc-sec:curve">§39.4. The curve <span class="math inline">\(y^2=x^3-x\)</span></a></li>
+<li><a href="#sec:plan" id="toc-sec:plan">§39.5. The plan of the Part</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§39.6. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secback" id="toc-secback">§39.6</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<p>Frobenius cancellation (Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a>) bounds by <span class="math inline">\(X^{\alpha-1/2+\varepsilon}\)</span> a sum of <span class="math inline">\((\log p/p)\,c(\mathrm{Frob}_p)\)</span> against a smooth function, over the primes between two multiples of <span class="math inline">\(X\)</span>, when <span class="math inline">\(\lvert c(\mathrm{Frob}_p)\rvert\ll p^{\alpha}\)</span>. Part I quoted it and deduced that <span class="math inline">\(\log L(A,s)\)</span> extends to a holomorphic function on <span class="math inline">\(\operatorname{Re}s&gt;1\)</span> (Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:log" data-reference-type="ref" data-reference="bs4-thm:log">4.2.1</a>). How strong is the bound, and why does the theorem exclude the powers of the cyclotomic character? This chapter answers both questions for Dirichlet characters, where the answers are classical. For a Dirichlet character <span class="math inline">\(\nu\ne1\)</span> the bound holds if and only if <span class="math inline">\(L(s,\nu)\)</span> has no zeros on <span class="math inline">\(\operatorname{Re}s&gt;\tfrac12\)</span> (Proposition <a href="#prop:grh" data-reference-type="ref" data-reference="prop:grh">39.2.1</a>). The trivial character is the power <span class="math inline">\(\chi_{\mathrm{cyc}}^0\)</span>, which the theorem excludes. For it the bound <span class="math inline">\(X^{-1/2+\varepsilon}\)</span> fails, because <span class="math inline">\(\zeta\)</span> has a pole at <span class="math inline">\(1\)</span>, and it holds after the term from the pole is subtracted (Proposition <a href="#prop:trivial" data-reference-type="ref" data-reference="prop:trivial">39.3.1</a>).</p>
+<p>This chapter opens Part VII. The Part quotes two statements of <span class="citation" data-cites="BSD">[<a href="#ref-BSD">BSD</a>]</span>: a bound for Fourier transforms on bands of frequencies (Theorem <a href="20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.html#thm:B" data-reference-type="ref" data-reference="bs34-thm:B">40.1.1</a>), and the allocation of digits (Theorem <a href="20270204T030000--translating-the-test__workbook.html#thm:U" data-reference-type="ref" data-reference="bs35-thm:U">41.2.1</a>), from which <span class="citation" data-cites="BSD">[<a href="#ref-BSD">BSD</a>]</span> deduces the first. From Theorem <a href="20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.html#thm:B" data-reference-type="ref" data-reference="bs34-thm:B">40.1.1</a> the Part proves Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a> as Chapter <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#chap" data-reference-type="ref" data-reference="bs4-chap">BSD 4</a> states it, for every coefficient field <span class="math inline">\(\Xi\)</span> (Chapter <a href="20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.html#chap" data-reference-type="ref" data-reference="bs34-chap">BSD 40</a>). From Theorem <a href="20270204T030000--translating-the-test__workbook.html#thm:U" data-reference-type="ref" data-reference="bs35-thm:U">41.2.1</a> it proves Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a> a second time, for <span class="math inline">\(\Xi=\mathbb{Q}\)</span> (Chapter <a href="20270204T030000--translating-the-test__workbook.html#chap" data-reference-type="ref" data-reference="bs35-chap">BSD 41</a>), and it describes the proof of Theorem <a href="20270204T030000--translating-the-test__workbook.html#thm:U" data-reference-type="ref" data-reference="bs35-thm:U">41.2.1</a> without giving it (Chapter <a href="20270204T040000--digits-and-an-energy-gap__workbook.html#chap" data-reference-type="ref" data-reference="bs36-chap">BSD 42</a>). From Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a> it deduces, for abelian varieties <span class="math inline">\(A,B\)</span> over <span class="math inline">\(\mathbb{Q}\)</span>, the mean of <span class="math inline">\(a_p(A)a_p(B)/p\)</span> over the primes and the order of the pole at <span class="math inline">\(s=2\)</span> of the Euler product of <span class="math inline">\(V_{\ell}A\otimes V_{\ell}B\)</span> (Chapter <a href="20270204T050000--poles-and-prime-moments__workbook.html#chap" data-reference-type="ref" data-reference="bs37-chap">BSD 43</a>). Section <a href="#sec:plan" data-reference-type="ref" data-reference="sec:plan">39.5</a> lists these statements in a table.</p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Chapter <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#chap" data-reference-type="ref" data-reference="bs4-chap">BSD 4</a>: Definition <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#def:translates" data-reference-type="ref" data-reference="bs4-def:translates">4.1.1</a>, Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a> and the blocks of Section <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#sec:blocks" data-reference-type="ref" data-reference="bs4-sec:blocks">4.2</a>. Dirichlet characters and their <span class="math inline">\(L\)</span>-functions; the von Mangoldt function <span class="math inline">\(\Lambda\)</span>; Fourier inversion for smooth functions of compact support. Two theorems of this site are used as stated: <span class="math inline">\(L(s,\nu)\ne0\)</span> for <span class="math inline">\(\operatorname{Re}s&gt;\tfrac12\)</span> and every Dirichlet character <span class="math inline">\(\nu\)</span>, with <span class="math inline">\(s\ne1\)</span> if <span class="math inline">\(\nu\)</span> is principal (Theorem <a href="20261126T031100--theorem-c-and-the-main-inequality__workbook.html#thm:grh" data-reference-type="ref" data-reference="mi-thm:grh">GRH 42.2.2</a>), and Theorem <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#thm:erh" data-reference-type="ref" data-reference="ar1-thm:erh">ART 1.1.3</a> for the field <span class="math inline">\(\mathbb{Q}\)</span>. In estimates the following are <em>fixed</em>: the character <span class="math inline">\(\nu\)</span>, the prime <span class="math inline">\(\ell\)</span>, the interval <span class="math inline">\(I\)</span>, and the numbers <span class="math inline">\(\varepsilon\)</span>, <span class="math inline">\(\delta\)</span>, <span class="math inline">\(k\)</span>, <span class="math inline">\(m\)</span>. The number <span class="math inline">\(X\)</span> and the function <span class="math inline">\(\psi\)</span> are not fixed.</p>
+<h1 id="sec:character">§39.1. A character in place of a trace <a class="stable-tag" href="tag/EC7G.html" title="Stable tag: cite as Tag EC7G">Tag EC7G</a></h1>
+<p>This section applies Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a> to a representation of dimension one.</p>
+<p>Let <span class="math inline">\(\nu\)</span> be a primitive Dirichlet character modulo <span class="math inline">\(q\)</span>; for <span class="math inline">\(q=1\)</span> it is the trivial character <span class="math inline">\(\nu=1\)</span>. Write <span class="math inline">\(\Xi\subset\mathbb{C}\)</span> for the field generated by the values of <span class="math inline">\(\nu\)</span>, and let <span class="math inline">\(\lambda\)</span> be a place of <span class="math inline">\(\Xi\)</span> above a prime <span class="math inline">\(\ell\)</span>. An element <span class="math inline">\(g\)</span> of <span class="math inline">\(G_{\mathbb{Q}}\)</span> raises every <span class="math inline">\(q\)</span>th root of unity to the power <span class="math inline">\(a\)</span>, for one <span class="math inline">\(a\in(\mathbb{Z}/q)^{\times}\)</span>, and we write <span class="math inline">\(\nu(g):=\nu(a)\)</span>. This makes <span class="math inline">\(\nu\)</span> a character <span class="math inline">\(G_{\mathbb{Q}}\to\Xi^{\times}\)</span> with <span class="math inline">\(\nu(\mathrm{Frob}_p)=\nu(p)\)</span> for <span class="math inline">\(p\nmid q\)</span>. For an integer <span class="math inline">\(m\ge0\)</span> the product <span class="math inline">\(c:=\nu\,\chi_{\mathrm{cyc}}^m\)</span> is a continuous representation of <span class="math inline">\(G_{\mathbb{Q}}\)</span> on <span class="math inline">\(\Xi_{\lambda}\)</span>, unramified outside the set <span class="math inline">\(S\)</span> of primes that divide <span class="math inline">\(q\ell\)</span>. It is its own trace, so it is a conjugation-invariant matrix coefficient (Definition <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#def:translates" data-reference-type="ref" data-reference="bs4-def:translates">4.1.1</a>).</p>
+<div id="def:rank" class="definition tex-env" data-tex-kind="definition" data-tex-number="39.1.1"><a class="stable-tag" href="tag/EC7H.html" title="Stable tag: cite as Tag EC7H">Tag EC7H</a>
+<p><strong>Definition 39.1.1</strong> (<span><span class="citation" data-cites="BSD">[<a href="#ref-BSD">BSD</a>, Definition 2.1]</span></span>). In the setting of Definition <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#def:translates" data-reference-type="ref" data-reference="bs4-def:translates">4.1.1</a>, let <span class="math inline">\(c\)</span> be a conjugation-invariant matrix coefficient of <span class="math inline">\(\rho\)</span>. The <em>translation rank</em> of <span class="math inline">\(c\)</span> is the dimension <span class="math inline">\(r\)</span> over <span class="math inline">\(\Xi_{\lambda}\)</span> of the span of the translates of <span class="math inline">\(c\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.html">Chapter BSD 40</a>; <a href="20270204T030000--translating-the-test__workbook.html">Chapter BSD 41</a>; <a href="20270204T040000--digits-and-an-energy-gap__workbook.html">Chapter BSD 42</a></div><!-- used-in:end -->
+</div>
+<p>Every translate of <span class="math inline">\(c\)</span> is a matrix coefficient of <span class="math inline">\(\rho\)</span>, so <span class="math inline">\(r\le(\dim\rho)^2\)</span>.</p>
+<div id="pr:one-dim" class="problem tex-env" data-tex-kind="problem" data-tex-number="39.1.1" data-progress-ids="[&quot;EC7J&quot;,&quot;20270204T010000--the-strength-of-the-trace-estimate__workbook.tex#pr:one-dim&quot;]"><a class="stable-tag" href="tag/EC7J.html" title="Stable tag: cite as Tag EC7J">Tag EC7J</a>
+<p><strong>Problem 39.1.1</strong>. For <span class="math inline">\(c=\nu\,\chi_{\mathrm{cyc}}^m\)</span> show:</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> the translation rank of <span class="math inline">\(c\)</span> is <span class="math inline">\(1\)</span>;</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> condition (1) of Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a> holds if and only if <span class="math inline">\(\nu\ne1\)</span>;</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iii)</span> condition (2) holds, and <span class="math inline">\(\lvert\iota&#39;(c(\mathrm{Frob}_p))\rvert=p^m\)</span> for every embedding <span class="math inline">\(\iota&#39;\colon\Xi\to\mathbb{C}\)</span> and every <span class="math inline">\(p\notin S\)</span>.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.html">Chapter BSD 40</a></div><!-- used-in:end -->
+</div>
+<p>In the next problem and below, <span class="math inline">\(\iota\)</span> is the inclusion of <span class="math inline">\(\Xi\)</span> in <span class="math inline">\(\mathbb{C}\)</span>.</p>
+<div id="pr:twist-m" class="problem tex-env" data-tex-kind="problem" data-tex-number="39.1.2" data-progress-ids="[&quot;EC7K&quot;,&quot;20270204T010000--the-strength-of-the-trace-estimate__workbook.tex#pr:twist-m&quot;]"><a class="stable-tag" href="tag/EC7K.html" title="Stable tag: cite as Tag EC7K">Tag EC7K</a>
+<p><strong>Problem 39.1.2</strong>. Show that the conclusion of Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a> for <span class="math inline">\(c=\nu\,\chi_{\mathrm{cyc}}^m\)</span> with <span class="math inline">\(\alpha=m\)</span> is equivalent to its conclusion for <span class="math inline">\(c=\nu\)</span> with <span class="math inline">\(\alpha=0\)</span>.</p>
+</div>
+<p>We say that <em>the square-root bound holds for <span class="math inline">\(\nu\)</span></em> if for each compact interval <span class="math inline">\(I\subset\mathbb{R}\)</span> and each <span class="math inline">\(\varepsilon&gt;0\)</span> there is an integer <span class="math inline">\(k\ge0\)</span> such that <span id="eq:char-bound" class="math display">\[\begin{equation}
+\label{eq:char-bound}\tag{39.1.1}
+  \sum_{p}\frac{\log p}{p}\,\nu(p)\,\psi\bigl(\log(p/X)\bigr)
+  \ll X^{-1/2+\varepsilon}\max_{0\le j\le k}\lVert\psi^{(j)}\rVert_{\infty}
+\end{equation}\]</span> for all <span class="math inline">\(X\ge2\)</span> and all smooth <span class="math inline">\(\psi\colon\mathbb{R}\to\mathbb{C}\)</span> supported in <span class="math inline">\(I\)</span>. The sum runs over all primes, and <span class="math inline">\(\nu(p)=0\)</span> for <span class="math inline">\(p\mid q\)</span>. It differs from the sum of Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a> for <span class="math inline">\(c=\nu\)</span> at most by the term <span class="math inline">\(p=\ell\)</span>, which vanishes for <span class="math inline">\(X&gt;\ell e^{-\min I}\)</span>. Hence, by Problem <a href="#pr:one-dim" data-reference-type="ref" data-reference="pr:one-dim">39.1.1</a>, Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a> asserts that the square-root bound holds for every <span class="math inline">\(\nu\ne1\)</span>. The bound <span class="math inline">\(\lvert\nu(p)\rvert\le1\)</span> alone gives <span class="math inline">\(O(\lVert\psi\rVert_{\infty})\)</span> for the left side of <a href="#eq:char-bound" data-reference-type="eqref" data-reference="eq:char-bound">(39.1.1)</a> (Problem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#pr:weil-size" data-reference-type="ref" data-reference="bs4-pr:weil-size">4.1.1</a>).</p>
+<h1 id="sec:grh">§39.2. The bound is the Riemann hypothesis for <span class="math inline">\(L(s,\nu)\)</span> <a class="stable-tag" href="tag/EC7L.html" title="Stable tag: cite as Tag EC7L">Tag EC7L</a></h1>
+<p>This section proves that the square-root bound holds for a primitive character <span class="math inline">\(\nu\ne1\)</span> if and only if <span class="math inline">\(L(s,\nu)\ne0\)</span> for <span class="math inline">\(\operatorname{Re}s&gt;\tfrac12\)</span>.</p>
+<div id="pr:to-grh" class="problem tex-env" data-tex-kind="problem" data-tex-number="39.2.1" data-progress-ids="[&quot;EC7M&quot;,&quot;20270204T010000--the-strength-of-the-trace-estimate__workbook.tex#pr:to-grh&quot;]"><a class="stable-tag" href="tag/EC7M.html" title="Stable tag: cite as Tag EC7M">Tag EC7M</a>
+<p><strong>Problem 39.2.1</strong>. Let <span class="math inline">\(\nu\ne1\)</span>, and suppose that the square-root bound holds for <span class="math inline">\(\nu\)</span>. Show that <span class="math inline">\(\sum_p\nu(p)p^{-s}\)</span> extends from <span class="math inline">\(\operatorname{Re}s&gt;1\)</span> to a holomorphic function on <span class="math inline">\(\operatorname{Re}s&gt;\tfrac12\)</span>. Deduce that <span class="math inline">\(L(s,\nu)\ne0\)</span> for <span class="math inline">\(\operatorname{Re}s&gt;\tfrac12\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-artin">Problem 39.6.3</a></div><!-- used-in:end -->
+</div>
+<p>The converse uses the following classical statements <span class="citation" data-cites="Dav">[<a href="#ref-Dav">Dav</a>, Ch. 15 and 16]</span>. A zero <span class="math inline">\(z\)</span> of <span class="math inline">\(L(s,\nu)\)</span> is <em>nontrivial</em> if <span class="math inline">\(0&lt;\operatorname{Re}z&lt;1\)</span>.</p>
+<div id="fact:log-derivative" class="fact tex-env" data-tex-kind="fact" data-tex-number="39.2.1">
+<p><strong>Fact 39.2.1</strong>. <em>Let <span class="math inline">\(\nu\)</span> be a primitive Dirichlet character modulo <span class="math inline">\(q\)</span>, and put <span class="math inline">\(e_{\nu}:=1\)</span> if <span class="math inline">\(\nu=1\)</span> and <span class="math inline">\(e_{\nu}:=0\)</span> otherwise. The function <span class="math inline">\((s-1)^{e_{\nu}}L(s,\nu)\)</span> is entire, and <span class="math inline">\(L(s,\nu)\)</span> has infinitely many nontrivial zeros. For every real <span class="math inline">\(t\)</span> the number of nontrivial zeros <span class="math inline">\(z\)</span> with <span class="math inline">\(\lvert t-\operatorname{Im}z\rvert&lt;1\)</span>, counted with multiplicity, is <span class="math inline">\(O(\log(q(\lvert t\rvert+2)))\)</span>. For <span class="math inline">\(s=\sigma+it\)</span> with <span class="math inline">\(\tfrac12\le\sigma\le2\)</span> that is neither <span class="math inline">\(1\)</span> nor a zero, <span class="math display">\[\frac{L&#39;}{L}(s,\nu)=-\frac{e_{\nu}}{s-1}
+    +\sum_{\lvert t-\operatorname{Im}z\rvert&lt;1}\frac{1}{s-z}
+    +O\bigl(\log(q(\lvert t\rvert+2))\bigr),\]</span> the sum over the same zeros. The implied constants are absolute.</em></p>
+</div>
+<p>Suppose that <span class="math inline">\(L(s,\nu)\)</span> has no zero with <span class="math inline">\(\operatorname{Re}s&gt;\tfrac12\)</span>, and let <span class="math inline">\(\delta&gt;0\)</span>. For <span class="math inline">\(\operatorname{Re}s\ge\tfrac12+\delta\)</span> each term of the sum in Fact <a href="#fact:log-derivative" data-reference-type="ref" data-reference="fact:log-derivative">39.2.1</a> has absolute value at most <span class="math inline">\(1/\delta\)</span>. Hence <span id="eq:log-derivative" class="math display">\[\begin{equation}
+\label{eq:log-derivative}\tag{39.2.1}
+  \frac{L&#39;}{L}(s,\nu)+\frac{e_{\nu}}{s-1}
+  \ll\log\bigl(q(\lvert s\rvert+2)\bigr)
+  \qquad(\tfrac12+\delta\le\operatorname{Re}s\le2).
+\end{equation}\]</span></p>
+<p>For a smooth function <span class="math inline">\(\psi\colon\mathbb{R}\to\mathbb{C}\)</span> supported in a compact interval <span class="math inline">\(I\)</span> and <span class="math inline">\(w\in\mathbb{C}\)</span> write <span class="math display">\[\Psi(w):=\int_{\mathbb{R}}\psi(t)e^{wt}\,dt.\]</span></p>
+<div id="pr:mellin" class="problem tex-env" data-tex-kind="problem" data-tex-number="39.2.2" data-progress-ids="[&quot;EC7N&quot;,&quot;20270204T010000--the-strength-of-the-trace-estimate__workbook.tex#pr:mellin&quot;]"><a class="stable-tag" href="tag/EC7N.html" title="Stable tag: cite as Tag EC7N">Tag EC7N</a>
+<p><strong>Problem 39.2.2</strong>. Let <span class="math inline">\(\nu\)</span> be a primitive Dirichlet character, <span class="math inline">\(\psi\)</span> and <span class="math inline">\(\Psi\)</span> as above, and <span class="math inline">\(\sigma_0&gt;0\)</span>. Show:</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> <span class="math inline">\(\Psi\)</span> is entire, and there is a constant <span class="math inline">\(C\)</span>, depending only on <span class="math inline">\(I\)</span> and <span class="math inline">\(\sigma_0\)</span>, with <span class="math inline">\(\lvert\Psi(w)\rvert\le C\lvert w\rvert^{-j}
+    \lVert\psi^{(j)}\rVert_{\infty}\)</span> for every integer <span class="math inline">\(j\ge0\)</span> and every <span class="math inline">\(w\ne0\)</span> with <span class="math inline">\(\lvert\operatorname{Re}w\rvert\le\sigma_0\)</span>;</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> <span class="math inline">\(\psi(u)=\frac{1}{2\pi i}
+    \int_{\operatorname{Re}w=b}\Psi(w)e^{-wu}\,dw\)</span> for all real <span class="math inline">\(u\)</span> and <span class="math inline">\(b\)</span>;</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iii)</span> for <span class="math inline">\(b&gt;0\)</span> and <span class="math inline">\(X&gt;0\)</span>, <span class="math display">\[\sum_{n\ge1}\frac{\Lambda(n)\nu(n)}{n}\,
+      \psi\bigl(\log(n/X)\bigr)
+      =\frac{1}{2\pi i}\int_{\operatorname{Re}w=b}\Psi(w)\,X^{w}
+      \Bigl(-\frac{L&#39;}{L}(1+w,\nu)\Bigr)\,dw.\]</span></p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.html">Chapter BSD 40</a></div><!-- used-in:end -->
+</div>
+<div id="pr:from-grh" class="problem tex-env" data-tex-kind="problem" data-tex-number="39.2.3" data-progress-ids="[&quot;EC7P&quot;,&quot;20270204T010000--the-strength-of-the-trace-estimate__workbook.tex#pr:from-grh&quot;]"><a class="stable-tag" href="tag/EC7P.html" title="Stable tag: cite as Tag EC7P">Tag EC7P</a>
+<p><strong>Problem 39.2.3</strong>. Let <span class="math inline">\(\nu\ne1\)</span>, and suppose that <span class="math inline">\(L(s,\nu)\ne0\)</span> for <span class="math inline">\(\operatorname{Re}s&gt;\tfrac12\)</span>. Prove <a href="#eq:char-bound" data-reference-type="eqref" data-reference="eq:char-bound">(39.1.1)</a> with <span class="math inline">\(k=2\)</span>, for each <span class="math inline">\(I\)</span> and each <span class="math inline">\(\varepsilon&gt;0\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:pole">Problem 39.3.1</a>; <a href="20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.html">Chapter BSD 40</a></div><!-- used-in:end -->
+</div>
+<p>Problems <a href="#pr:to-grh" data-reference-type="ref" data-reference="pr:to-grh">39.2.1</a> and <a href="#pr:from-grh" data-reference-type="ref" data-reference="pr:from-grh">39.2.3</a> give the following.</p>
+<div id="prop:grh" class="proposition tex-env" data-tex-kind="proposition" data-tex-number="39.2.1"><a class="stable-tag" href="tag/EC7Q.html" title="Stable tag: cite as Tag EC7Q">Tag EC7Q</a>
+<p><strong>Proposition 39.2.1</strong>. <em>Let <span class="math inline">\(\nu\ne1\)</span> be a primitive Dirichlet character. The square-root bound holds for <span class="math inline">\(\nu\)</span> if and only if <span class="math inline">\(L(s,\nu)\ne0\)</span> for <span class="math inline">\(\operatorname{Re}s&gt;\tfrac12\)</span>.</em></p>
+</div>
+<p>By Theorem <a href="20261126T031100--theorem-c-and-the-main-inequality__workbook.html#thm:grh" data-reference-type="ref" data-reference="mi-thm:grh">GRH 42.2.2</a> the square-root bound therefore holds for every primitive <span class="math inline">\(\nu\ne1\)</span>. For the functions <span class="math inline">\(c=\nu\,\chi_{\mathrm{cyc}}^m\)</span> with <span class="math inline">\(\nu\ne1\)</span>, the conclusion of Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a> is thus proved on this site without <span class="citation" data-cites="BSD">[<a href="#ref-BSD">BSD</a>]</span>. In <span class="citation" data-cites="BSD">[<a href="#ref-BSD">BSD</a>, Section 2.4]</span> the order is the reverse: the bound for a nontrivial irreducible character of a finite Galois group is deduced from <span class="citation" data-cites="BSD">[<a href="#ref-BSD">BSD</a>, Theorem 2.3]</span>, and the estimate for the trivial character is deduced from the Riemann hypothesis for <span class="math inline">\(\zeta\)</span> by an explicit formula.</p>
+<p>Can the exponent <span class="math inline">\(-\tfrac12\)</span> in <a href="#eq:char-bound" data-reference-type="eqref" data-reference="eq:char-bound">(39.1.1)</a> be lowered? By Fact <a href="#fact:log-derivative" data-reference-type="ref" data-reference="fact:log-derivative">39.2.1</a> and Problem <a href="20261126T031100--theorem-c-and-the-main-inequality__workbook.html#pr:line" data-reference-type="ref" data-reference="mi-pr:line">GRH 42.2.9</a>, <span class="math inline">\(L(s,\nu)\)</span> has infinitely many zeros on the line <span class="math inline">\(\operatorname{Re}s=\tfrac12\)</span>. For the character <span class="math inline">\(\chi_{-4}\)</span> of Definition <a href="20270203T010000--the-volume-of-a-circle__workbook.html#def:circle" data-reference-type="ref" data-reference="bs27-def:circle">33.1.1</a> the zero of least positive imaginary part is <span class="math inline">\(\tfrac12+6.0209\ldots i\)</span>.</p>
+<div id="pr:sharp-exponent" class="problem tex-env" data-tex-kind="problem" data-tex-number="39.2.4" data-progress-ids="[&quot;EC7R&quot;,&quot;20270204T010000--the-strength-of-the-trace-estimate__workbook.tex#pr:sharp-exponent&quot;]"><a class="stable-tag" href="tag/EC7R.html" title="Stable tag: cite as Tag EC7R">Tag EC7R</a>
+<p><strong>Problem 39.2.4</strong>. Let <span class="math inline">\(\nu\ne1\)</span> be primitive, <span class="math inline">\(\delta&gt;0\)</span>, and let <span class="math inline">\(z_0\)</span> be a zero of <span class="math inline">\(L(s,\nu)\)</span> with <span class="math inline">\(\operatorname{Re}z_0=\tfrac12\)</span> and <span class="math inline">\(\operatorname{Im}z_0\ne0\)</span>. Show that the statement obtained from the square-root bound for <span class="math inline">\(\nu\)</span> by replacing <span class="math inline">\(X^{-1/2+\varepsilon}\)</span> with <span class="math inline">\(X^{-1/2-\delta}\)</span> is false.</p>
+</div>
+<h1 id="sec:zeta">§39.3. The trivial character <a class="stable-tag" href="tag/EC7S.html" title="Stable tag: cite as Tag EC7S">Tag EC7S</a></h1>
+<p>For <span class="math inline">\(\nu=1\)</span>, condition (1) of Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a> fails (Problem <a href="#pr:one-dim" data-reference-type="ref" data-reference="pr:one-dim">39.1.1</a>), and the square-root bound fails (Problem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#pr:excluded" data-reference-type="ref" data-reference="bs4-pr:excluded">4.1.2</a> with <span class="math inline">\(m=0\)</span>). This section subtracts the term that the pole of <span class="math inline">\(\zeta\)</span> produces and proves the square-root bound for the difference.</p>
+<p>The next proposition is <span class="citation" data-cites="BSD">[<a href="#ref-BSD">BSD</a>, (2.6)]</span> for the field <span class="math inline">\(\mathbb{Q}\)</span>, the trivial class function and a function <span class="math inline">\(\psi\)</span> of fixed support. Problem <a href="#pr:pole" data-reference-type="ref" data-reference="pr:pole">39.3.1</a> proves it from Theorem <a href="20261231T010000--is-the-heilbronn-character-a-character__workbook.html#thm:erh" data-reference-type="ref" data-reference="ar1-thm:erh">ART 1.1.3</a>.</p>
+<div id="prop:trivial" class="proposition tex-env" data-tex-kind="proposition" data-tex-number="39.3.1"><a class="stable-tag" href="tag/EC7T.html" title="Stable tag: cite as Tag EC7T">Tag EC7T</a>
+<p><strong>Proposition 39.3.1</strong>. <em>For each compact interval <span class="math inline">\(I\subset\mathbb{R}\)</span> and each <span class="math inline">\(\varepsilon&gt;0\)</span>, <span class="math display">\[\sum_{p}\frac{\log p}{p}\,\psi\bigl(\log(p/X)\bigr)
+    =\int_{\mathbb{R}}\psi(t)\,dt
+    +O\Bigl(X^{-1/2+\varepsilon}
+    \max_{0\le j\le2}\lVert\psi^{(j)}\rVert_{\infty}\Bigr)\]</span> for all <span class="math inline">\(X\ge2\)</span> and all smooth <span class="math inline">\(\psi\colon\mathbb{R}\to\mathbb{C}\)</span> supported in <span class="math inline">\(I\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:pole">Problem 39.3.1</a>; <a href="20270204T030000--translating-the-test__workbook.html">Chapter BSD 41</a>: <a href="20270204T030000--translating-the-test__workbook.html#pr:cyc-response">Problem 41.1.2</a>; <a href="20270204T050000--poles-and-prime-moments__workbook.html">Chapter BSD 43</a>: <a href="20270204T050000--poles-and-prime-moments__workbook.html#pr:moment">Problem 43.2.1</a>, <a href="20270204T050000--poles-and-prime-moments__workbook.html#pr:back-constant">Problem 43.5.1</a></div><!-- used-in:end -->
+</div>
+<div id="pr:pole" class="problem tex-env" data-tex-kind="problem" data-tex-number="39.3.1" data-progress-ids="[&quot;EC7U&quot;,&quot;20270204T010000--the-strength-of-the-trace-estimate__workbook.tex#pr:pole&quot;]"><a class="stable-tag" href="tag/EC7U.html" title="Stable tag: cite as Tag EC7U">Tag EC7U</a>
+<p><strong>Problem 39.3.1</strong>. Prove Proposition <a href="#prop:trivial" data-reference-type="ref" data-reference="prop:trivial">39.3.1</a> by the method of Problem <a href="#pr:from-grh" data-reference-type="ref" data-reference="pr:from-grh">39.2.3</a>. Which step of that problem changes, and which term does the change produce?</p>
+</div>
+<p>For a representation of the Galois group of a number field <span class="math inline">\(K\)</span> whose Frobenius traces <span class="math inline">\(a_v\)</span> are <span class="math inline">\(O(q_v^{\alpha})\)</span>, <span class="citation" data-cites="BSD">[<a href="#ref-BSD">BSD</a>, Definition 2.5 and Proposition 2.6]</span> subtract from <span class="math inline">\(a_v\)</span> one term <span class="math inline">\(q_v^{m}\,t(\mathrm{Frob}_v)\)</span>, where <span class="math inline">\(m\)</span> is the integer in <span class="math inline">\((\alpha-\tfrac12,\alpha]\)</span> if there is one and <span class="math inline">\(t\)</span> is a character of a finite Galois group; the paragraph after Theorem <a href="20270130T060000--twists-by-artin-characters__workbook.html#thm:FK" data-reference-type="ref" data-reference="bs6-thm:FK">6.2.1</a> recalls this. Proposition <a href="#prop:trivial" data-reference-type="ref" data-reference="prop:trivial">39.3.1</a> is the case <span class="math inline">\(a_v=1\)</span>, <span class="math inline">\(\alpha=m=0\)</span>, and Chapter <a href="20270204T050000--poles-and-prime-moments__workbook.html#chap" data-reference-type="ref" data-reference="bs37-chap">BSD 43</a> treats a case with <span class="math inline">\(\alpha=m=1\)</span>.</p>
+<div id="pr:wasteful" class="problem tex-env" data-tex-kind="problem" data-tex-number="39.3.2" data-progress-ids="[&quot;EC7V&quot;,&quot;20270204T010000--the-strength-of-the-trace-estimate__workbook.tex#pr:wasteful&quot;]"><a class="stable-tag" href="tag/EC7V.html" title="Stable tag: cite as Tag EC7V">Tag EC7V</a>
+<p><strong>Problem 39.3.2</strong>. </p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> Show that the conclusion of Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a> holds for <span class="math inline">\(c=1\)</span> with <span class="math inline">\(\alpha=\tfrac12\)</span>, although condition (1) fails.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> Let <span class="math inline">\(c:=1+\chi_{\mathrm{cyc}}\)</span>, the trace of the representation <span class="math inline">\(1\oplus\chi_{\mathrm{cyc}}\)</span>, and <span class="math inline">\(\alpha=1\)</span>. Which of the two summands must be subtracted from <span class="math inline">\(c\)</span> so that the conclusion of Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a> holds for the difference with <span class="math inline">\(\alpha=1\)</span>?</p></li>
+</ol>
+</div>
+<h1 id="sec:curve">§39.4. The curve <span class="math inline">\(y^2=x^3-x\)</span> <a class="stable-tag" href="tag/EC7W.html" title="Stable tag: cite as Tag EC7W">Tag EC7W</a></h1>
+<p>This section computes the Frobenius traces of the curve <span class="math inline">\(E_1\colon y^2=x^3-x\)</span> of Section <a href="20270131T020000--every-curve-from-two-twists__workbook.html#sec:twists" data-reference-type="ref" data-reference="bs8-sec:twists">8.1</a> and tabulates the sums of Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:window" data-reference-type="ref" data-reference="bs4-thm:window">4.1.2</a> for it, next to the sums for three characters. The curve <span class="math inline">\(E_1\)</span> is the example of Chapters <a href="20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.html#chap" data-reference-type="ref" data-reference="bs34-chap">BSD 40</a>–<a href="20270204T050000--poles-and-prime-moments__workbook.html#chap" data-reference-type="ref" data-reference="bs37-chap">BSD 43</a>.</p>
+<p>The curve <span class="math inline">\(E_1\)</span> has good reduction at every odd prime <span class="math inline">\(p\)</span>. In this chapter and the next three, <span class="math inline">\(a_p:=a_p(E_1)\)</span> is its trace of Frobenius (Definition <a href="20270110T010000--do-the-errors-in-hasses-bound-cancel__workbook.html#def:traces" data-reference-type="ref" data-reference="hw1-def:traces">EC 1.1.1</a>).</p>
+<div id="fact:cm" class="fact tex-env" data-tex-kind="fact" data-tex-number="39.4.1">
+<p><strong>Fact 39.4.1</strong> (<span><span class="citation" data-cites="IR">[<a href="#ref-IR">IR</a>, Ch. 18, §4, Theorem 5]</span></span>). <em>Let <span class="math inline">\(p\)</span> be an odd prime. If <span class="math inline">\(p\equiv3\)</span> modulo <span class="math inline">\(4\)</span>, then <span class="math inline">\(a_p=0\)</span>. If <span class="math inline">\(p\equiv1\)</span> modulo <span class="math inline">\(4\)</span>, there are integers <span class="math inline">\(a,b\)</span> with <span class="math inline">\(p=a^2+b^2\)</span>, <span class="math inline">\(b\)</span> even and <span class="math inline">\(a+b\equiv1\)</span> modulo <span class="math inline">\(4\)</span>; the integer <span class="math inline">\(a\)</span> is determined by these conditions, and <span class="math inline">\(a_p=2a\)</span>.</em></p>
+</div>
+<div id="pr:traces" class="problem tex-env" data-tex-kind="problem" data-tex-number="39.4.1" data-progress-ids="[&quot;EC7X&quot;,&quot;20270204T010000--the-strength-of-the-trace-estimate__workbook.tex#pr:traces&quot;]"><a class="stable-tag" href="tag/EC7X.html" title="Stable tag: cite as Tag EC7X">Tag EC7X</a>
+<p><strong>Problem 39.4.1</strong>. </p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> Count the points of <span class="math inline">\(E_1\)</span> over the field with five elements, and check that the count and Fact <a href="#fact:cm" data-reference-type="ref" data-reference="fact:cm">39.4.1</a> both give <span class="math inline">\(a_5=-2\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> Show from Fact <a href="#fact:cm" data-reference-type="ref" data-reference="fact:cm">39.4.1</a> that <span class="math inline">\(a_{13},a_{17},a_{29}\)</span> are <span class="math inline">\(6,2,-10\)</span>, and that <span class="math inline">\(\lvert a_p\rvert&lt;2\sqrt{p}\)</span> for every odd <span class="math inline">\(p\)</span>.</p></li>
+</ol>
+</div>
+<p>Let <span class="math inline">\(c\)</span> be the trace of <span class="math inline">\(G_{\mathbb{Q}}\)</span> on <span class="math inline">\(V_{\ell}E_1\)</span>, so that <span class="math inline">\(c(\mathrm{Frob}_p)=a_p\)</span> for <span class="math inline">\(p\nmid2\ell\)</span>. By Problem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#pr:abelian" data-reference-type="ref" data-reference="bs4-pr:abelian">4.1.4</a> it satisfies the conditions of Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a> with <span class="math inline">\(\alpha=\tfrac12\)</span>. For <span class="math inline">\(\ell\ne3\)</span>, condition (1) also follows from Problem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#pr:cayley" data-reference-type="ref" data-reference="bs4-pr:cayley">4.1.3</a> at the prime <span class="math inline">\(3\)</span>: since <span class="math inline">\(a_3=0\)</span>, the polynomial <span class="math inline">\(D_3(T)\)</span> is <span class="math inline">\(T^2+3\)</span>, and <span class="math inline">\(D_3(3^m)=9^m+3\ne0\)</span>.</p>
+<div id="eg:table" class="example tex-env" data-tex-kind="example" data-tex-number="39.4.1">
+<p><strong>Example 39.4.1</strong>. Let <span class="math inline">\(\psi_0\)</span> be the function <span class="math inline">\(\psi\)</span> of Example <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#eg:numbers" data-reference-type="ref" data-reference="bs4-eg:numbers">4.1.1</a>: <span class="math inline">\(\psi_0(t):=\exp\bigl(-1/(1-4t^2)\bigr)\)</span> for <span class="math inline">\(\lvert t\rvert&lt;\tfrac12\)</span> and <span class="math inline">\(\psi_0(t):=0\)</span> otherwise. Then <span class="math inline">\(\int\psi_0=0.221997\)</span> and <span class="math inline">\(\int e^{t}\psi_0(t)\,dt=0.226415\)</span>, to six places. For a sequence <span class="math inline">\(c=(c_p)\)</span> of complex numbers write <span class="math display">\[\Sigma_X(c):=\sum_p\frac{\log p}{p}\,c_p\,
+    \psi_0\bigl(\log(p/X)\bigr)\]</span> and <span class="math inline">\(D_X:=\sqrt{X}\,\bigl(\Sigma_X(1)-\int\psi_0\bigr)\)</span>. Let <span class="math inline">\(\chi_{-4}\)</span> be the character of Definition <a href="20270203T010000--the-volume-of-a-circle__workbook.html#def:circle" data-reference-type="ref" data-reference="bs27-def:circle">33.1.1</a> and <span class="math inline">\(\nu_5\)</span> the Dirichlet character modulo <span class="math inline">\(5\)</span> with <span class="math inline">\(\nu_5(2)=i\)</span>. <span class="math display">\[\begin{array}{r|rrrrrr}
+      X&amp;\Sigma_X(1)&amp;D_X
+      &amp;\sqrt{X}\,\Sigma_X(\chi_{-4})
+      &amp;\sqrt{X}\,\lvert\Sigma_X(\nu_5)\rvert
+      &amp;\Sigma_X(a_p)&amp;\Sigma_X(p)/X\\ \hline
+      10^2&amp;0.20602&amp;-0.160&amp;-0.025&amp;0.204&amp;0.158&amp;0.20803\\
+      10^3&amp;0.21626&amp;-0.181&amp;0.087&amp;0.085&amp;0.045&amp;0.22072\\
+      10^4&amp;0.22052&amp;-0.147&amp;-0.117&amp;0.261&amp;0.534&amp;0.22493\\
+      10^5&amp;0.22175&amp;-0.079&amp;-0.244&amp;0.239&amp;0.140&amp;0.22617\\
+      10^6&amp;0.22192&amp;-0.078&amp;-0.204&amp;0.090&amp;-0.362&amp;0.22633
+    \end{array}\]</span> By Proposition <a href="#prop:trivial" data-reference-type="ref" data-reference="prop:trivial">39.3.1</a> the entries <span class="math inline">\(D_X\)</span> are <span class="math inline">\(O(X^{\varepsilon})\)</span>. By Proposition <a href="#prop:grh" data-reference-type="ref" data-reference="prop:grh">39.2.1</a> and Theorem <a href="20261126T031100--theorem-c-and-the-main-inequality__workbook.html#thm:grh" data-reference-type="ref" data-reference="mi-thm:grh">GRH 42.2.2</a> so are the entries for <span class="math inline">\(\chi_{-4}\)</span> and for <span class="math inline">\(\nu_5\)</span>. For <span class="math inline">\(\ell=3\)</span> the entry <span class="math inline">\(\Sigma_X(a_p)\)</span> is the sum of Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:window" data-reference-type="ref" data-reference="bs4-thm:window">4.1.2</a> for <span class="math inline">\(E_1\)</span> with <span class="math inline">\(Y=X\)</span>, because the primes <span class="math inline">\(2\)</span> and <span class="math inline">\(3\)</span> lie outside the five ranges <span class="math inline">\(\lvert\log(p/X)\rvert&lt;\tfrac12\)</span>; it is <span class="math inline">\(O(X^{\varepsilon})\)</span>. By Problem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#pr:excluded" data-reference-type="ref" data-reference="bs4-pr:excluded">4.1.2</a> with <span class="math inline">\(m=1\)</span> the last column tends to <span class="math inline">\(\int e^{t}\psi_0(t)\,dt\)</span>.</p>
+</div>
+<p>Chapters <a href="20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.html#chap" data-reference-type="ref" data-reference="bs34-chap">BSD 40</a>–<a href="20270204T040000--digits-and-an-energy-gap__workbook.html#chap" data-reference-type="ref" data-reference="bs36-chap">BSD 42</a> need the translation rank of the trace of a representation of dimension two.</p>
+<div id="fact:irreducible" class="fact tex-env" data-tex-kind="fact" data-tex-number="39.4.2">
+<p><strong>Fact 39.4.2</strong>. <em>Let <span class="math inline">\(E\)</span> be an elliptic curve over <span class="math inline">\(\mathbb{Q}\)</span> and <span class="math inline">\(\ell\)</span> a prime. The representation of <span class="math inline">\(G_{\mathbb{Q}}\)</span> on <span class="math inline">\(V_{\ell}E\otimes_{\mathbb{Q}_{\ell}}\overline{\mathbb{Q}}_{\ell}\)</span> is irreducible.</em></p>
+</div>
+<p>Indeed <span class="math inline">\(V_{\ell}E\)</span> is a semisimple representation of <span class="math inline">\(G_{\mathbb{Q}}\)</span> whose endomorphisms are <span class="math inline">\(\operatorname{End}_{\mathbb{Q}}(E)\otimes\mathbb{Q}_{\ell}\)</span> <span class="citation" data-cites="Fa">[<a href="#ref-Fa">Fa</a>, Satz 3 and Satz 4]</span>. An endomorphism of <span class="math inline">\(E\)</span> defined over <span class="math inline">\(\mathbb{Q}\)</span> multiplies an invariant differential defined over <span class="math inline">\(\mathbb{Q}\)</span> by a rational number, which is an algebraic integer and determines the endomorphism <span class="citation" data-cites="Sil">[<a href="#ref-Sil">Sil</a>, Ch. III, §5 and Corollary 9.4]</span>; hence <span class="math inline">\(\operatorname{End}_{\mathbb{Q}}(E)=\mathbb{Z}\)</span>. A semisimple representation over <span class="math inline">\(\mathbb{Q}_{\ell}\)</span> whose only endomorphisms are the scalars stays irreducible over <span class="math inline">\(\overline{\mathbb{Q}}_{\ell}\)</span>.</p>
+<p>Problem <a href="#pr:rank" data-reference-type="ref" data-reference="pr:rank">39.4.2</a> uses Burnside’s theorem <span class="citation" data-cites="Lang">[<a href="#ref-Lang">Lang</a>, Ch. XVII, §3]</span>: the image of an irreducible representation over an algebraically closed field spans the algebra of all endomorphisms.</p>
+<div id="pr:rank" class="problem tex-env" data-tex-kind="problem" data-tex-number="39.4.2" data-progress-ids="[&quot;EC7Y&quot;,&quot;20270204T010000--the-strength-of-the-trace-estimate__workbook.tex#pr:rank&quot;]"><a class="stable-tag" href="tag/EC7Y.html" title="Stable tag: cite as Tag EC7Y">Tag EC7Y</a>
+<p><strong>Problem 39.4.2</strong>. In the setting of Definition <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#def:translates" data-reference-type="ref" data-reference="bs4-def:translates">4.1.1</a> let <span class="math inline">\(\rho\)</span> have dimension <span class="math inline">\(2\)</span> and let <span class="math inline">\(c=\operatorname{tr}\rho\)</span>.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> Show that <span class="math inline">\(c(hg)=\sum_{i,j}\rho(h)_{ij}\,\rho(g)_{ji}\)</span> in a basis of <span class="math inline">\(V\)</span>, and deduce that the translation rank of <span class="math inline">\(c\)</span> is at most <span class="math inline">\(4\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> Show that the translation rank is <span class="math inline">\(4\)</span> if the matrices <span class="math inline">\(\rho(g)\)</span>, <span class="math inline">\(g\in G_{\mathbb{Q}}\)</span>, span the space of all <span class="math inline">\(2\times2\)</span> matrices over <span class="math inline">\(\Xi_{\lambda}\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iii)</span> Deduce from Fact <a href="#fact:irreducible" data-reference-type="ref" data-reference="fact:irreducible">39.4.2</a> and Burnside’s theorem that the trace of <span class="math inline">\(G_{\mathbb{Q}}\)</span> on <span class="math inline">\(V_{\ell}E\)</span> has translation rank <span class="math inline">\(4\)</span>, for every elliptic curve <span class="math inline">\(E\)</span> over <span class="math inline">\(\mathbb{Q}\)</span>.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.html">Chapter BSD 40</a>; <a href="20270204T040000--digits-and-an-energy-gap__workbook.html">Chapter BSD 42</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:plan">§39.5. The plan of the Part <a class="stable-tag" href="tag/EC7Z.html" title="Stable tag: cite as Tag EC7Z">Tag EC7Z</a></h1>
+<p>This section lists the statements of Part VII, with the chapter and the status of each.</p>
+<p>The Part quotes two statements of <span class="citation" data-cites="BSD">[<a href="#ref-BSD">BSD</a>]</span> and does not prove them. The first, Theorem <a href="20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.html#thm:B" data-reference-type="ref" data-reference="bs34-thm:B">40.1.1</a>, bounds the Fourier transform of a sum over primes on the frequencies between <span class="math inline">\(L\)</span> and <span class="math inline">\(2L\)</span> <span class="citation" data-cites="BSD">[<a href="#ref-BSD">BSD</a>, Theorem 8.11]</span>. The second, Theorem <a href="20270204T030000--translating-the-test__workbook.html#thm:U" data-reference-type="ref" data-reference="bs35-thm:U">41.2.1</a>, bounds the sum over primes against a function <span class="math inline">\(\psi\)</span> when the sums against the translates of <span class="math inline">\(\psi\)</span> are close to a polynomial in the translation; <span class="citation" data-cites="BSD">[<a href="#ref-BSD">BSD</a>, Lemma 4.5]</span> calls it the allocation of digits. In <span class="citation" data-cites="BSD">[<a href="#ref-BSD">BSD</a>, Section 8.8]</span> the first is deduced from the second.</p>
+<p>The proof of Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a> from Theorem <a href="20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.html#thm:B" data-reference-type="ref" data-reference="bs34-thm:B">40.1.1</a> gives the integer <span class="math inline">\(k=\lceil(rA+1)/2\rceil\)</span> (Theorem <a href="20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.html#thm:F" data-reference-type="ref" data-reference="bs34-thm:F">40.2.2</a>). Here <span class="math inline">\(r\)</span> is the translation rank of <span class="math inline">\(c\)</span>, and <span class="math inline">\(A\)</span> is the sum, over the embeddings <span class="math inline">\(\iota&#39;\colon\Xi\to\mathbb{C}\)</span>, of exponents <span class="math inline">\(\alpha_{\iota&#39;}\ge0\)</span> as in condition (2), equal at complex conjugate embeddings. The proof from Theorem <a href="20270204T030000--translating-the-test__workbook.html#thm:U" data-reference-type="ref" data-reference="bs35-thm:U">41.2.1</a>, for <span class="math inline">\(\Xi=\mathbb{Q}\)</span>, is that of <span class="citation" data-cites="BSD">[<a href="#ref-BSD">BSD</a>, Section 4.6]</span>. In the table, <span class="math inline">\(\gamma\)</span> is a positive number defined in Chapter <a href="20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.html#chap" data-reference-type="ref" data-reference="bs34-chap">BSD 40</a>, equal to <span class="math inline">\(\tfrac13\)</span> for an elliptic curve over <span class="math inline">\(\mathbb{Q}\)</span>.</p>
+<div class="center">
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Statement</th>
+<th style="text-align: left;">Chapter</th>
+<th style="text-align: left;">Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">the square-root bound for <span class="math inline">\(\nu\ne1\)</span> is the Riemann hypothesis for <span class="math inline">\(L(s,\nu)\)</span></td>
+<td style="text-align: left;"><a href="#chap" data-reference-type="ref" data-reference="chap">BSD 39</a></td>
+<td style="text-align: left;">proved</td>
+</tr>
+<tr>
+<td style="text-align: left;">B, a bound for Fourier transforms on frequency bands</td>
+<td style="text-align: left;"><a href="20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.html#chap" data-reference-type="ref" data-reference="bs34-chap">BSD 40</a></td>
+<td style="text-align: left;">quoted</td>
+</tr>
+<tr>
+<td style="text-align: left;">B implies Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a>, with <span class="math inline">\(k=\lceil(rA+1)/2\rceil\)</span></td>
+<td style="text-align: left;"><a href="20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.html#chap" data-reference-type="ref" data-reference="bs34-chap">BSD 40</a></td>
+<td style="text-align: left;">proved</td>
+</tr>
+<tr>
+<td style="text-align: left;">B implies <span class="math inline">\(\sum_{p\le X}(\log p)\,c(\mathrm{Frob}_p)\ll X^{\alpha+1-\gamma+\varepsilon}\)</span></td>
+<td style="text-align: left;"><a href="20270204T020000--from-frequency-bands-to-sharp-cutoffs__workbook.html#chap" data-reference-type="ref" data-reference="bs34-chap">BSD 40</a></td>
+<td style="text-align: left;">proved</td>
+</tr>
+<tr>
+<td style="text-align: left;">U, the allocation of digits</td>
+<td style="text-align: left;"><a href="20270204T030000--translating-the-test__workbook.html#chap" data-reference-type="ref" data-reference="bs35-chap">BSD 41</a></td>
+<td style="text-align: left;">quoted</td>
+</tr>
+<tr>
+<td style="text-align: left;">U implies Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a> for <span class="math inline">\(\Xi=\mathbb{Q}\)</span></td>
+<td style="text-align: left;"><a href="20270204T030000--translating-the-test__workbook.html#chap" data-reference-type="ref" data-reference="bs35-chap">BSD 41</a></td>
+<td style="text-align: left;">proved</td>
+</tr>
+<tr>
+<td style="text-align: left;">the inequality between variances on which the proof of U rests</td>
+<td style="text-align: left;"><a href="20270204T040000--digits-and-an-energy-gap__workbook.html#chap" data-reference-type="ref" data-reference="bs36-chap">BSD 42</a></td>
+<td style="text-align: left;">proved</td>
+</tr>
+<tr>
+<td style="text-align: left;">the proof of U</td>
+<td style="text-align: left;"><a href="20270204T040000--digits-and-an-energy-gap__workbook.html#chap" data-reference-type="ref" data-reference="bs36-chap">BSD 42</a></td>
+<td style="text-align: left;">described</td>
+</tr>
+<tr>
+<td style="text-align: left;">from Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a>: the mean of <span class="math inline">\(a_p(A)a_p(B)/p\)</span>; the order of a pole</td>
+<td style="text-align: left;"><a href="20270204T050000--poles-and-prime-moments__workbook.html#chap" data-reference-type="ref" data-reference="bs37-chap">BSD 43</a></td>
+<td style="text-align: left;">proved over <span class="math inline">\(\mathbb{Q}\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The proofs of the two quoted statements occupy <span class="citation" data-cites="BSD">[<a href="#ref-BSD">BSD</a>, Sections 5–8]</span>. According to <span class="citation" data-cites="BSD">[<a href="#ref-BSD">BSD</a>, Section 1.6]</span> they use <span class="citation" data-cites="S1">[<a href="#ref-S1">S1</a>, Proposition 19.6 and Sections 31–32]</span>, <span class="citation" data-cites="Ar">[<a href="#ref-Ar">Ar</a>, Theorem 1.1]</span>, the Riemann hypothesis for Dedekind zeta functions <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 1.1]</span> and <span class="citation" data-cites="H">[<a href="#ref-H">H</a>, Theorem 4.41]</span>. This Part does not reproduce them.</p>
+<div class="leanremark tex-env">
+<p><em>In the Lean formalization 1</em>. The file <code>lean/formalization.yaml</code> names no declaration for Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a>, for the two statements of <span class="citation" data-cites="BSD">[<a href="#ref-BSD">BSD</a>]</span> that this Part quotes, or for the propositions of this chapter. The theorem <a href="https://github.com/openai/math/blob/0364b3e/lean/OAI/AlgebraicGeometry/AbelianVariety/LFunctionNonvanishing.lean#L63"><code>OAI.AlgebraicGeometry.AbelianVariety.exists_hasseWeilLFunction_and_nonvanishing</code></a>, described in Chapter <a href="20270130T060000--twists-by-artin-characters__workbook.html#chap" data-reference-type="ref" data-reference="bs6-chap">BSD 6</a>, states a consequence of Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a>.</p>
+</div>
+<h1 id="sec:back">§39.6. Looking back <a class="stable-tag" href="tag/EC82.html" title="Stable tag: cite as Tag EC82">Tag EC82</a></h1>
+<p>Recall Propositions <a href="#prop:grh" data-reference-type="ref" data-reference="prop:grh">39.2.1</a> and <a href="#prop:trivial" data-reference-type="ref" data-reference="prop:trivial">39.3.1</a> and Fact <a href="#fact:cm" data-reference-type="ref" data-reference="fact:cm">39.4.1</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-equivalence" class="problem tex-env" data-tex-kind="problem" data-tex-number="39.6.1" data-progress-ids="[&quot;EC83&quot;,&quot;20270204T010000--the-strength-of-the-trace-estimate__workbook.tex#pr:back-equivalence&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EC83.html" title="Stable tag: cite as Tag EC83">Tag EC83</a>
+<p><strong>Problem 39.6.1</strong>. <em>Reconstruct.</em> Outline both directions of the proof that the bound <span class="math inline">\(X^{-1/2+\varepsilon}\)</span> for sums of <span class="math inline">\((\log p/p)\,\nu(p)\)</span> against smooth functions is equivalent to <span class="math inline">\(L(s,\nu)\ne0\)</span> on <span class="math inline">\(\operatorname{Re}s&gt;\tfrac12\)</span>. Say where each direction uses that the bound depends on <span class="math inline">\(\psi\)</span> only through the sup norms of finitely many derivatives.</p>
+</div>
+<div id="pr:back-strength" class="problem tex-env" data-tex-kind="problem" data-tex-number="39.6.2" data-progress-ids="[&quot;EC84&quot;,&quot;20270204T010000--the-strength-of-the-trace-estimate__workbook.tex#pr:back-strength&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EC84.html" title="Stable tag: cite as Tag EC84">Tag EC84</a>
+<p><strong>Problem 39.6.2</strong>. <em>Why this way?</em> Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a> has the hypothesis that no <span class="math inline">\(\chi_{\mathrm{cyc}}^m\)</span> lies in the span of the translates of <span class="math inline">\(c\)</span>. For <span class="math inline">\(c=\nu\,\chi_{\mathrm{cyc}}^m\)</span>, which property of <span class="math inline">\(L(s,\nu)\)</span> distinguishes the characters <span class="math inline">\(\nu\)</span> for which the hypothesis fails? Let <span class="math inline">\(c&#39;\)</span> satisfy the conditions of the theorem with the exponent <span class="math inline">\(\alpha\)</span>, and put <span class="math inline">\(c:=c&#39;+\chi_{\mathrm{cyc}}^{j}\)</span> with an integer <span class="math inline">\(0\le j\le\alpha\)</span>. For which <span class="math inline">\(j\)</span> does the conclusion hold for <span class="math inline">\(c\)</span> with the exponent <span class="math inline">\(\alpha\)</span>, although the hypothesis fails?</p>
+</div>
+<div id="pr:back-artin" class="problem tex-env" data-tex-kind="problem" data-tex-number="39.6.3" data-progress-ids="[&quot;EC85&quot;,&quot;20270204T010000--the-strength-of-the-trace-estimate__workbook.tex#pr:back-artin&quot;]" data-progress-review=""><a class="stable-tag" href="tag/EC85.html" title="Stable tag: cite as Tag EC85">Tag EC85</a>
+<p><strong>Problem 39.6.3</strong>. <em>Vary it.</em> Let <span class="math inline">\(K_1\)</span> be a finite Galois extension of <span class="math inline">\(\mathbb{Q}\)</span>, let <span class="math inline">\(\tau\ne1\)</span> be an irreducible complex representation of <span class="math inline">\(\operatorname{Gal}(K_1/\mathbb{Q})\)</span>, realized over a number field <span class="math inline">\(\Xi\subset\mathbb{C}\)</span>, and let <span class="math inline">\(c:=\operatorname{tr}\tau\)</span>. Verify the conditions of Theorem <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#thm:F" data-reference-type="ref" data-reference="bs4-thm:F">4.1.1</a> with <span class="math inline">\(\alpha=0\)</span>. Deduce, as in Problem <a href="#pr:to-grh" data-reference-type="ref" data-reference="pr:to-grh">39.2.1</a>, that the Euler product <span class="math inline">\(\prod_{p}\det(1-p^{-s}\tau(\mathrm{Frob}_p))^{-1}\)</span> over the primes unramified in <span class="math inline">\(K_1\)</span> extends from <span class="math inline">\(\operatorname{Re}s&gt;1\)</span> to a holomorphic function without zeros on <span class="math inline">\(\operatorname{Re}s&gt;\tfrac12\)</span>. Which step of Problem <a href="#pr:to-grh" data-reference-type="ref" data-reference="pr:to-grh">39.2.1</a> used that <span class="math inline">\(L(s,\nu)\)</span> is entire, and why is it not needed for the function just obtained?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<dl>
+<dt><a href="#pr:one-dim" data-reference-type="ref" data-reference="pr:one-dim">39.1.1</a></dt>
+<dd>
+<p>A translate of <span class="math inline">\(c\)</span> is a multiple of <span class="math inline">\(c\)</span>. For (ii), if <span class="math inline">\(\chi_{\mathrm{cyc}}^{j}\)</span> is a multiple of <span class="math inline">\(\nu\,\chi_{\mathrm{cyc}}^m\)</span>, evaluate at the identity; then use that <span class="math inline">\(\nu\)</span> has finite order and that <span class="math inline">\(\chi_{\mathrm{cyc}}^{i}\)</span> has infinite order for <span class="math inline">\(i\ne0\)</span>.</p>
+</dd>
+<dt><a href="#pr:twist-m" data-reference-type="ref" data-reference="pr:twist-m">39.1.2</a></dt>
+<dd>
+<p>At <span class="math inline">\(t=\log(p/X)\)</span> we have <span class="math inline">\(p^m=X^me^{mt}\)</span>. Replace <span class="math inline">\(\psi\)</span> by <span class="math inline">\(e^{mt}\psi\)</span>, and compare the sup norms of the first <span class="math inline">\(k\)</span> derivatives of the two functions on <span class="math inline">\(I\)</span>.</p>
+</dd>
+<dt><a href="#pr:to-grh" data-reference-type="ref" data-reference="pr:to-grh">39.2.1</a></dt>
+<dd>
+<p>Form the blocks of Section <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#sec:blocks" data-reference-type="ref" data-reference="bs4-sec:blocks">4.2</a> with <span class="math inline">\(\nu(p)\)</span> in place of <span class="math inline">\(t_p\)</span>. Problems <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#pr:test" data-reference-type="ref" data-reference="bs4-pr:test">4.2.1</a> and <a href="20270130T040000--a-holomorphic-logarithm-from-cancellation__workbook.html#pr:norm" data-reference-type="ref" data-reference="bs4-pr:norm">4.2.2</a> hold on compact subsets of <span class="math inline">\(\operatorname{Re}s&gt;\tfrac12\)</span>, with the same proofs. The terms of <span class="math inline">\(\log L(s,\nu)\)</span> from the squares and higher powers of primes converge absolutely for <span class="math inline">\(\operatorname{Re}s&gt;\tfrac12\)</span>. An entire function that is the exponential of a holomorphic function on a half-plane has no zeros there.</p>
+</dd>
+<dt><a href="#pr:mellin" data-reference-type="ref" data-reference="pr:mellin">39.2.2</a></dt>
+<dd>
+<p>(i) Integrate by parts <span class="math inline">\(j\)</span> times. (ii) On the line <span class="math inline">\(w=b+i\tau\)</span> this is Fourier inversion for <span class="math inline">\(e^{bt}\psi(t)\)</span>. (iii) Apply (ii) at <span class="math inline">\(u=\log(n/X)\)</span> and sum the Dirichlet series of <span class="math inline">\(-L&#39;/L\)</span>.</p>
+</dd>
+<dt><a href="#pr:from-grh" data-reference-type="ref" data-reference="pr:from-grh">39.2.3</a></dt>
+<dd>
+<p>Move the line of integration in Problem <a href="#pr:mellin" data-reference-type="ref" data-reference="pr:mellin">39.2.2</a>(iii) to <span class="math inline">\(\operatorname{Re}w=-\tfrac12+\varepsilon\)</span>. Bound the integrand there by <a href="#eq:log-derivative" data-reference-type="eqref" data-reference="eq:log-derivative">(39.2.1)</a> and by Problem <a href="#pr:mellin" data-reference-type="ref" data-reference="pr:mellin">39.2.2</a>(i) with <span class="math inline">\(j=0\)</span> and <span class="math inline">\(j=2\)</span>. Then remove the squares and higher powers of primes from the sum over <span class="math inline">\(n\)</span>.</p>
+</dd>
+<dt><a href="#pr:sharp-exponent" data-reference-type="ref" data-reference="pr:sharp-exponent">39.2.4</a></dt>
+<dd>
+<p>By the argument of Problem <a href="#pr:to-grh" data-reference-type="ref" data-reference="pr:to-grh">39.2.1</a>, the sum <span class="math inline">\(\sum_p\nu(p)p^{-s}\)</span> would extend holomorphically to a neighborhood of <span class="math inline">\(z_0\)</span>. The terms of <span class="math inline">\(\log L(s,\nu)\)</span> from the squares of primes are <span class="math inline">\(\tfrac12\log L(2s,\nu^2)\)</span> plus a function holomorphic on <span class="math inline">\(\operatorname{Re}s&gt;\tfrac14\)</span>. Is <span class="math inline">\(L(s,\nu^2)\)</span> finite and nonzero at <span class="math inline">\(2z_0\)</span>?</p>
+</dd>
+<dt><a href="#pr:pole" data-reference-type="ref" data-reference="pr:pole">39.3.1</a></dt>
+<dd>
+<p>The function <span class="math inline">\(-\zeta&#39;/\zeta(1+w)\)</span> has a simple pole at <span class="math inline">\(w=0\)</span> with residue <span class="math inline">\(1\)</span>, and <span class="math inline">\(\Psi(0)=\int\psi\)</span>. The zeros of <span class="math inline">\(\zeta\)</span> in the strip <span class="math inline">\(0&lt;\operatorname{Re}s&lt;1\)</span> are the zeros of <span class="math inline">\(\xi_{\mathbb{Q}}\)</span>.</p>
+</dd>
+<dt><a href="#pr:wasteful" data-reference-type="ref" data-reference="pr:wasteful">39.3.2</a></dt>
+<dd>
+<p>A summand with <span class="math inline">\(c(\mathrm{Frob}_p)=p^m\)</span> contributes about <span class="math inline">\(X^m\int e^{mt}\psi\)</span>. Compare <span class="math inline">\(X^m\)</span> with <span class="math inline">\(X^{\alpha-1/2}\)</span>.</p>
+</dd>
+<dt><a href="#pr:traces" data-reference-type="ref" data-reference="pr:traces">39.4.1</a></dt>
+<dd>
+<p>The right side <span class="math inline">\(x^3-x\)</span> takes the values <span class="math inline">\(0,0,1,4,0\)</span> at <span class="math inline">\(x=0,\dots,4\)</span> modulo <span class="math inline">\(5\)</span>; add the point at infinity. For (ii), <span class="math inline">\(13=3^2+2^2\)</span>, <span class="math inline">\(17=1^2+4^2\)</span>, <span class="math inline">\(29=5^2+2^2\)</span>; choose the sign of <span class="math inline">\(a\)</span>.</p>
+</dd>
+<dt><a href="#pr:rank" data-reference-type="ref" data-reference="pr:rank">39.4.2</a></dt>
+<dd>
+<p>The translate by <span class="math inline">\(h\)</span> is the function <span class="math inline">\(g\mapsto\operatorname{tr}(\rho(h)\rho(g))\)</span>. The span of the translates is the image of the span of the matrices <span class="math inline">\(\rho(h)\)</span> under the map that sends a matrix <span class="math inline">\(M\)</span> to the function <span class="math inline">\(g\mapsto\operatorname{tr}(M\rho(g))\)</span>. When is this map injective? For (iii), a set of matrices over <span class="math inline">\(\mathbb{Q}_{\ell}\)</span> spans the same dimension over <span class="math inline">\(\mathbb{Q}_{\ell}\)</span> as over <span class="math inline">\(\overline{\mathbb{Q}}_{\ell}\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">39.6</a></h2>
+<dl>
+<dt><a href="#pr:back-equivalence" data-reference-type="ref" data-reference="pr:back-equivalence">39.6.1</a></dt>
+<dd>
+<p>One direction cuts the sum over primes into blocks and puts <span class="math inline">\(p^{-s}\)</span> into the smooth function. The other writes the smooth function as an integral of powers and moves a line of integration past no zero.</p>
+</dd>
+<dt><a href="#pr:back-strength" data-reference-type="ref" data-reference="pr:back-strength">39.6.2</a></dt>
+<dd>
+<p>Compare Problems <a href="#pr:one-dim" data-reference-type="ref" data-reference="pr:one-dim">39.1.1</a> and <a href="#pr:pole" data-reference-type="ref" data-reference="pr:pole">39.3.1</a>. For the second question compare the size of the sum for the summand <span class="math inline">\(\chi_{\mathrm{cyc}}^{j}\)</span> with <span class="math inline">\(X^{\alpha-1/2}\)</span>.</p>
+</dd>
+<dt><a href="#pr:back-artin" data-reference-type="ref" data-reference="pr:back-artin">39.6.3</a></dt>
+<dd>
+<p>The translates of <span class="math inline">\(c\)</span> are functions on a finite group, and they span a representation that is a sum of copies of <span class="math inline">\(\tau\)</span>. A function <span class="math inline">\(\chi_{\mathrm{cyc}}^m\)</span> with finite image has <span class="math inline">\(m=0\)</span>. The eigenvalues of <span class="math inline">\(\tau(\mathrm{Frob}_p)\)</span> are roots of unity.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-Ar">
+<p><span class="bib-label">[Ar]</span> OpenAI, <em>Artin holomorphy and positive interpolation</em>, December 25, 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0364b3e</code>.</p>
+</div>
+<div class="bib-entry" id="ref-BSD">
+<p><span class="bib-label">[BSD]</span> OpenAI, <em>The Birch and Swinnerton-Dyer conjecture for abelian varieties over number fields</em>, December 25, 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0364b3e</code>.</p>
+</div>
+<div class="bib-entry" id="ref-Dav">
+<p><span class="bib-label">[Dav]</span> H. Davenport, <em>Multiplicative Number Theory</em>, 3rd ed., Grad. Texts in Math. 74, Springer, 2000.</p>
+</div>
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-Fa">
+<p><span class="bib-label">[Fa]</span> G. Faltings, <em>Endlichkeitssätze für abelsche Varietäten über Zahlkörpern</em>, Invent. Math. <strong>73</strong> (1983), 349–366.</p>
+</div>
+<div class="bib-entry" id="ref-H">
+<p><span class="bib-label">[H]</span> OpenAI, <em>The Riemann hypothesis for elliptic curves over <span class="math inline">\(\mathbb{Q}\)</span> and their symmetric powers</em>, December 19, 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>25d68c0</code>.</p>
+</div>
+<div class="bib-entry" id="ref-IR">
+<p><span class="bib-label">[IR]</span> K. Ireland and M. Rosen, <em>A Classical Introduction to Modern Number Theory</em>, 2nd ed., Grad. Texts in Math. 84, Springer, 1990.</p>
+</div>
+<div class="bib-entry" id="ref-Lang">
+<p><span class="bib-label">[Lang]</span> S. Lang, <em>Algebra</em>, revised 3rd ed., Grad. Texts in Math. 211, Springer, 2002.</p>
+</div>
+<div class="bib-entry" id="ref-S1">
+<p><span class="bib-label">[S1]</span> OpenAI, <em>Synthetic arithmetic cohomology I. Construction and Riemann–Roch</em>, December 25, 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0364b3e</code>.</p>
+</div>
+<div class="bib-entry" id="ref-Sil">
+<p><span class="bib-label">[Sil]</span> J. H. Silverman, <em>The Arithmetic of Elliptic Curves</em>, 2nd ed., Grad. Texts in Math. 106, Springer, 2009.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>
