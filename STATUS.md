@@ -1,5 +1,9 @@
 # GRH and more via exercises
 
+## 2 January 2027.  The kernel over the Weil group and the absolute cover
+
+[ATC 45–49](atc.org) explain why a torus enters the conjugacy test and state weight–monodromy over a local field.  [LGN 13–41 and 146–149](lgn.org) distinguish the quoted inputs from the deductions and give exercises on the Galois group of the closure and the fields fixed by its subgroups.
+
 ## 2 January 2027.  A seminar on the arithmetic tensor curve
 
 The [seminar plan](atc-seminar.org) divides ATC 1–31 and 43–47 into talks.  Nine sheets in [Part I](atc.org) now spell out more of the definitions and distinguish what they prove from what they quote.
