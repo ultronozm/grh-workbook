@@ -1,5 +1,9 @@
 # GRH and more via exercises
 
+## 2 January 2027.  A seminar on the arithmetic tensor curve
+
+The [seminar plan](atc-seminar.org) divides ATC 1–31 and 43–47 into talks.  Nine sheets in [Part I](atc.org) now spell out more of the definitions and distinguish what they prove from what they quote.
+
 ## 1 January 2027.  The construction of the Langlands group
 
 [LGN 13–41](lgn.org) construct the group of the absolute cover and a large equipped world with a theta family.  LGN 146–149 assemble the datum and verify the eight laws using the cover theorem and other quoted inputs.  The 28 new sheets add 330 problems.  Published filenames and tags are unchanged.
